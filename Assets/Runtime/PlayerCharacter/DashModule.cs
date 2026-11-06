@@ -51,7 +51,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.FacingSign = this.dashDirection;
             velocity.x = this.dashDirection * this.DashSpeed;
             velocity.y = 0f;
-            velocity.z = 0f;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)

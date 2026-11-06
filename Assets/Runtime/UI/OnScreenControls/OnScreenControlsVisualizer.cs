@@ -1,0 +1,109 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
+{
+    /// <summary>
+    /// Mirrors Player action values onto the on-screen stick and buttons so keyboard,
+    /// mouse, gamepad, and touch input are all visible on the UGUI controls.
+    /// </summary>
+    public class OnScreenControlsVisualizer : MonoBehaviour
+    {
+        [SerializeField]
+        private InputActionAsset actions;
+
+        [SerializeField]
+        private RectTransform stick;
+
+        [SerializeField]
+        private Graphic stickGraphic;
+
+        [SerializeField]
+        private float movementRange = 50f;
+
+        [SerializeField]
+        private Graphic jumpGraphic;
+
+        [SerializeField]
+        private Graphic dashGraphic;
+
+        [SerializeField]
+        private Color idleColor = new Color(1f, 1f, 1f, 0.45f);
+
+        [SerializeField]
+        private Color pressedColor = new Color(1f, 0.85f, 0.35f, 0.85f);
+
+        private InputAction move;
+
+        private InputAction jump;
+
+        private InputAction dash;
+
+        private Vector2 stickOrigin;
+
+        private void Awake()
+        {
+            if (this.stick != null)
+            {
+                this.stickOrigin = this.stick.anchoredPosition;
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (this.actions == null)
+            {
+                return;
+            }
+
+            var map = this.actions.FindActionMap("Player", true);
+            this.move = map.FindAction("Move", true);
+            this.jump = map.FindAction("Jump", true);
+            this.dash = map.FindAction("Dash", true);
+            map.Enable();
+        }
+
+        private void OnDisable()
+        {
+            this.move = null;
+            this.jump = null;
+            this.dash = null;
+        }
+
+        private void LateUpdate()
+        {
+            this.UpdateStick();
+            this.UpdateButton(this.jumpGraphic, this.jump);
+            this.UpdateButton(this.dashGraphic, this.dash);
+        }
+
+        private void UpdateStick()
+        {
+            if (this.stick == null)
+            {
+                return;
+            }
+
+            var value = this.move != null ? this.move.ReadValue<Vector2>() : Vector2.zero;
+            value = Vector2.ClampMagnitude(value, 1f);
+            this.stick.anchoredPosition = this.stickOrigin + (value * this.movementRange);
+
+            if (this.stickGraphic != null)
+            {
+                this.stickGraphic.color = value.sqrMagnitude > 0.01f ? this.pressedColor : this.idleColor;
+            }
+        }
+
+        private void UpdateButton(Graphic graphic, InputAction action)
+        {
+            if (graphic == null)
+            {
+                return;
+            }
+
+            var pressed = action != null && action.IsPressed();
+            graphic.color = pressed ? this.pressedColor : this.idleColor;
+        }
+    }
+}

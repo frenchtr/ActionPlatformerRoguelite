@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "com.travisrfrench.signals": {
+      "version": "https://github.com/frenchtr/signals.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "4876620f18ef1c9b67f323509c07be86f6828341"
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 1,

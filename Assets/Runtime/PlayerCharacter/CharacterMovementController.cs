@@ -9,8 +9,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     {
         [SerializeField]
         private Vector3 gravity = new(0f, -30f, 0f);
-        [SerializeField]
-        private float planeZ;
 
         [SerializeField]
         private KinematicCharacterMotor motor;
@@ -75,8 +73,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 velocity += gravity * context.DeltaTime;
             }
 
-            velocity.z = 0f;
-
             foreach (var t in ordered)
             {
                 t.AfterUpdate(context);
@@ -131,13 +127,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public void AfterCharacterUpdate(float deltaTime)
         {
-            var position = this.motor.TransientPosition;
-            if (Mathf.Approximately(position.z, this.planeZ))
-            {
-                return;
-            }
-
-            this.motor.SetPosition(new Vector3(position.x, position.y, this.planeZ));
         }
 
         public bool IsColliderValidForCollisions(Collider coll)
