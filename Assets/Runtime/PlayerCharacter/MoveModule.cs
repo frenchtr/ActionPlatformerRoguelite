@@ -13,28 +13,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
             if (context.SuppressLocomotion)
+            {
                 return;
+            }
 
             if (context.Motor.IsStableOnGround)
+            {
                 this.ApplyGroundMovement(context, ref velocity);
+            }
             else
+            {
                 this.ApplyAirMovement(context, ref velocity);
+            }
         }
 
-        void ApplyGroundMovement(CharacterSimulationContext context, ref Vector3 velocity)
+        private void ApplyGroundMovement(CharacterSimulationContext context, ref Vector3 velocity)
         {
             var normal = context.Motor.GroundNormal;
             if (normal.sqrMagnitude < 0.0001f)
+            {
                 normal = Vector3.up;
+            }
 
             var slopeDirection = Vector3.Cross(Vector3.forward, normal);
             if (slopeDirection.sqrMagnitude < 0.0001f)
+            {
                 slopeDirection = Vector3.right;
+            }
             else
+            {
                 slopeDirection.Normalize();
+            }
 
             if (Vector3.Dot(slopeDirection, Vector3.right) < 0f)
+            {
                 slopeDirection = -slopeDirection;
+            }
 
             var targetVelocity = slopeDirection * (context.Command.MoveX * this.MaxStableSpeed);
             var groundedVelocity = Vector3.ProjectOnPlane(velocity, normal);
@@ -42,11 +56,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             velocity = Vector3.Lerp(groundedVelocity, targetVelocity, blend);
         }
 
-        void ApplyAirMovement(CharacterSimulationContext context, ref Vector3 velocity)
+        private void ApplyAirMovement(CharacterSimulationContext context, ref Vector3 velocity)
         {
             var moveX = context.Command.MoveX;
             if (Mathf.Abs(moveX) <= 0.0001f)
+            {
                 return;
+            }
 
             var added = moveX * this.AirAcceleration * context.DeltaTime;
             var newX = velocity.x + added;
@@ -55,7 +71,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (Mathf.Abs(velocity.x) < cap || added * velocity.x < 0f)
             {
                 if (Mathf.Abs(velocity.x) < cap)
+                {
                     newX = Mathf.Clamp(newX, -cap, cap);
+                }
 
                 velocity.x = newX;
             }

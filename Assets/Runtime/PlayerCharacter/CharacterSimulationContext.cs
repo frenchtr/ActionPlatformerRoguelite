@@ -8,6 +8,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool FoundAnyGround;
         public Vector3 CharacterUp;
         public Vector3 GroundNormal;
+        public bool CanWallJump;
+        public Vector3 WallNormal;
     }
 
     public sealed class CharacterSimulationContext

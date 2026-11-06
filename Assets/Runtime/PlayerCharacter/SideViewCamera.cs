@@ -6,15 +6,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     [RequireComponent(typeof(CinemachineCamera))]
     public class SideViewCamera : MonoBehaviour
     {
-        void Start()
+        private void Start()
         {
             var virtualCamera = this.GetComponent<CinemachineCamera>();
             if (virtualCamera.Follow != null)
+            {
                 return;
+            }
 
-            var player = FindAnyObjectByType<PlayerCharacterController>();
+            var player = FindAnyObjectByType<CharacterMovementController>();
             if (player != null)
+            {
                 virtualCamera.Follow = player.transform;
+            }
         }
     }
 }

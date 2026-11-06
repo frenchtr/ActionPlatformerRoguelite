@@ -5,20 +5,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     public class PlayerCharacterInput : MonoBehaviour
     {
-        [SerializeField] InputActionAsset actions;
+        [SerializeField]
+        private InputActionAsset actions;
 
-        InputAction move;
-        InputAction jump;
-        InputAction dash;
-        bool jumpDown;
-        bool dashDown;
+        private InputAction move;
+
+        private InputAction jump;
+
+        private InputAction dash;
+
+        private bool jumpDown;
+
+        private bool dashDown;
 
         public CharacterCommand Current { get; private set; }
 
-        void OnEnable()
+        private void OnEnable()
         {
             if (this.actions == null)
+            {
                 return;
+            }
 
             var map = this.actions.FindActionMap("Player", true);
             this.move = map.FindAction("Move", true);
@@ -27,21 +34,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             map.Enable();
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
             if (this.actions == null)
+            {
                 return;
+            }
 
             this.actions.FindActionMap("Player", false)?.Disable();
         }
 
-        void Update()
+        private void Update()
         {
             if (this.jump != null && this.jump.WasPressedThisFrame())
+            {
                 this.jumpDown = true;
+            }
 
             if (this.dash != null && this.dash.WasPressedThisFrame())
+            {
                 this.dashDown = true;
+            }
         }
 
         public CharacterCommand Consume()

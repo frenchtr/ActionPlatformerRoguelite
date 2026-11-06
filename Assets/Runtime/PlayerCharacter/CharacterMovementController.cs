@@ -5,27 +5,39 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     [RequireComponent(typeof(KinematicCharacterMotor))]
-    public class PlayerCharacterController : MonoBehaviour, ICharacterController
+    public class CharacterMovementController : MonoBehaviour, ICharacterController
     {
-        public Vector3 Gravity = new Vector3(0f, -30f, 0f);
-        public float PlaneZ;
+        [SerializeField]
+        private Vector3 gravity = new(0f, -30f, 0f);
+        [SerializeField]
+        private float planeZ;
 
-        [SerializeField] KinematicCharacterMotor motor;
-        [SerializeField] PlayerCharacterInput input;
-        [SerializeField] Transform meshRoot;
-        [SerializeField] CharacterModule[] modules;
+        [SerializeField]
+        private KinematicCharacterMotor motor;
+        [SerializeField]
+        private PlayerCharacterInput input;
+        [SerializeField]
+        private Transform meshRoot;
+        [SerializeField]
+        private CharacterModule[] modules;
 
-        int facingSign = 1;
+        private int facingSign = 1;
+        private bool canWallJump;
+        private Vector3 wallNormal;
 
-        void Awake()
+        private void Awake()
         {
             if (this.motor == null)
+            {
                 this.motor = this.GetComponent<KinematicCharacterMotor>();
+            }
 
             this.motor.CharacterController = this;
 
             if (this.modules == null || this.modules.Length == 0)
+            {
                 this.modules = this.GetComponents<CharacterModule>();
+            }
         }
 
         public static void Simulate(
@@ -37,29 +49,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             var ordered = new List<CharacterModule>();
             if (modules != null)
             {
-                for (var i = 0; i < modules.Count; i++)
+                foreach (var module in modules)
                 {
-                    var module = modules[i];
                     if (module != null && module.isActiveAndEnabled)
+                    {
                         ordered.Add(module);
+                    }
                 }
             }
 
             ordered.Sort((a, b) => a.Priority.CompareTo(b.Priority));
 
-            for (var i = 0; i < ordered.Count; i++)
-                ordered[i].BeforeUpdate(context);
+            foreach (var module in ordered)
+            {
+                module.BeforeUpdate(context);
+            }
 
-            for (var i = 0; i < ordered.Count; i++)
-                ordered[i].ContributeVelocity(context, ref velocity);
+            foreach (var t in ordered)
+            {
+                t.ContributeVelocity(context, ref velocity);
+            }
 
             if (!context.SuppressGravity && !context.Motor.IsStableOnGround)
+            {
                 velocity += gravity * context.DeltaTime;
+            }
 
             velocity.z = 0f;
 
-            for (var i = 0; i < ordered.Count; i++)
-                ordered[i].AfterUpdate(context);
+            foreach (var t in ordered)
+            {
+                t.AfterUpdate(context);
+            }
         }
 
         public void BeforeCharacterUpdate(float deltaTime)
@@ -82,16 +103,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 FacingSign = this.facingSign,
             };
 
-            Simulate(context, this.modules, this.Gravity, ref currentVelocity);
+            Simulate(context, this.modules, this.gravity, ref currentVelocity);
+
+            this.canWallJump = false;
 
             if (context.UngroundRequested)
+            {
                 this.motor.ForceUnground();
+            }
 
             if (!context.LockFacing && Mathf.Abs(command.MoveX) > 0.01f)
+            {
                 context.FacingSign = command.MoveX > 0f ? 1 : -1;
+            }
 
             if (context.FacingSign != 0)
+            {
                 this.facingSign = context.FacingSign;
+            }
 
             this.ApplyFacing();
         }
@@ -103,10 +132,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public void AfterCharacterUpdate(float deltaTime)
         {
             var position = this.motor.TransientPosition;
-            if (Mathf.Approximately(position.z, this.PlaneZ))
+            if (Mathf.Approximately(position.z, this.planeZ))
+            {
                 return;
+            }
 
-            this.motor.SetPosition(new Vector3(position.x, position.y, this.PlaneZ));
+            this.motor.SetPosition(new Vector3(position.x, position.y, this.planeZ));
         }
 
         public bool IsColliderValidForCollisions(Collider coll)
@@ -120,6 +151,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public void OnMovementHit(Collider hitCollider, Vector3 hitNormal, Vector3 hitPoint, ref HitStabilityReport hitStabilityReport)
         {
+            if (this.motor.GroundingStatus.IsStableOnGround || hitStabilityReport.IsStable)
+            {
+                return;
+            }
+
+            this.canWallJump = true;
+            this.wallNormal = hitNormal;
         }
 
         public void ProcessHitStabilityReport(Collider hitCollider, Vector3 hitNormal, Vector3 hitPoint, Vector3 atCharacterPosition, Quaternion atCharacterRotation, ref HitStabilityReport hitStabilityReport)
@@ -130,7 +168,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
         }
 
-        CharacterMotorSnapshot ReadMotor()
+        private CharacterMotorSnapshot ReadMotor()
         {
             var grounding = this.motor.GroundingStatus;
             return new CharacterMotorSnapshot
@@ -139,18 +177,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 FoundAnyGround = grounding.FoundAnyGround,
                 CharacterUp = this.motor.CharacterUp,
                 GroundNormal = grounding.GroundNormal,
+                CanWallJump = this.canWallJump,
+                WallNormal = this.wallNormal,
             };
         }
 
-        void ApplyFacing()
+        private void ApplyFacing()
         {
             if (this.meshRoot == null)
+            {
                 return;
+            }
 
             var scale = this.meshRoot.localScale;
             var magnitude = Mathf.Abs(scale.x);
             if (magnitude < 0.0001f)
+            {
                 magnitude = 1f;
+            }
 
             scale.x = this.facingSign * magnitude;
             this.meshRoot.localScale = scale;
