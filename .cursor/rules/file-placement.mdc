@@ -1,0 +1,41 @@
+---
+description: Where to place scripts, tests, editor tools, and third-party files
+alwaysApply: true
+---
+
+# File placement
+
+Identity is `TravisRFrench.ActionPlatformerRoguelite`. Runtime is one assembly. Do not add per-feature asmdefs or layer assemblies.
+
+Feature-specific editor scripts and tests stay next to that feature. An `.asmref` compiles them into the matching editor or test assembly. Do not give a feature its own editor or test asmdef, and do not move that code up to `Assets/Editor` or `Assets/Tests`. Deleting `Assets/Runtime/<Feature>/` must remove that feature's runtime, editor, and test code together.
+
+```
+Assets/Runtime/Health/
+  Health.cs
+  HealthBehaviour.cs
+  Editor/
+    TravisRFrench.ActionPlatformerRoguelite.Editor.asmref
+    HealthBehaviourEditor.cs
+  Tests/
+    EditMode/
+      TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.asmref
+      HealthTests.cs
+    PlayMode/
+      TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.asmref
+      HealthBehaviourTests.cs
+```
+
+Asmref contents are `{ "reference": "<assembly name>" }`.
+
+| Co-located folder | Asmref | Compiles into |
+| --- | --- | --- |
+| `<Feature>/Editor/` | `TravisRFrench.ActionPlatformerRoguelite.Editor.asmref` | `TravisRFrench.ActionPlatformerRoguelite.Editor` |
+| `<Feature>/Tests/EditMode/` | `TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.asmref` | `TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode` |
+| `<Feature>/Tests/PlayMode/` | `TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.asmref` | `TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode` |
+
+`Assets/Editor` owns the Editor asmdef and holds only project-wide editor tools. `Assets/Tests/EditMode` and `Assets/Tests/PlayMode` own the test asmdefs and hold no feature tests.
+
+- Put a feature's scripts and assets in `Assets/Runtime/<Feature>/`.
+- `Assets/Plugins` is for third-party code or DLLs that must stay under Assets. `Assets/ThirdParty` is for Asset Store and other imported bundles, including Kinematic Character Controller.
+- `Assets/ThirdParty/KinematicCharacterController/Core` is the `KinematicCharacterController` assembly, and `Core/Editor` compiles into `KinematicCharacterController.Editor`. Runtime references `KinematicCharacterController`. Leave the package samples and walkthrough outside that assembly. `FrameratePanel.cs` contains an editor class and must stay in the default assembly.
+- Leave template assets where they are: `Assets/Scenes`, `Assets/Settings`, `Assets/InputSystem_Actions.inputactions`, `Assets/TutorialInfo`, `Assets/Readme.asset`. Do not put new gameplay files at the `Assets` root.

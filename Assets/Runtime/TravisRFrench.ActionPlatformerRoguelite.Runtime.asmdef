@@ -1,0 +1,19 @@
+{
+    "name": "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+    "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+    "references": [
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "KinematicCharacterController"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
