@@ -1,0 +1,24 @@
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
+{
+    public struct CharacterMotorSnapshot
+    {
+        public bool IsStableOnGround;
+        public bool FoundAnyGround;
+        public Vector3 CharacterUp;
+        public Vector3 GroundNormal;
+    }
+
+    public sealed class CharacterSimulationContext
+    {
+        public CharacterCommand Command;
+        public CharacterMotorSnapshot Motor;
+        public float DeltaTime;
+        public bool SuppressLocomotion;
+        public bool SuppressGravity;
+        public bool UngroundRequested;
+        public int FacingSign = 1;
+        public bool LockFacing;
+    }
+}
