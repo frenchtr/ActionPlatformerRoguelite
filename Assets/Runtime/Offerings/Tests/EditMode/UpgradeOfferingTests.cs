@@ -1,0 +1,106 @@
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
+{
+    public class UpgradeOfferingTests
+    {
+        [Test]
+        public void WeaponDamageUpgrade_AddsToDamageBase()
+        {
+            var offering = ScriptableObject.CreateInstance<WeaponDamageUpgradeOffering>();
+            SetField(offering, "amount", 10f);
+            var damage = new Stat { Base = 20f };
+            var host = new MultiHost().With<IWeaponLoadout>(new FakeWeaponLoadout(damage));
+
+            Assert.IsTrue(offering.CanOffer(host));
+            offering.Apply(host);
+
+            Assert.That(damage.Base, Is.EqualTo(30f));
+            Assert.That(offering.Kind, Is.EqualTo(OfferingKind.WeaponUpgrade));
+        }
+
+        [Test]
+        public void AbilityCooldownUpgrade_ReducesDuration_WithFloor()
+        {
+            var offering = ScriptableObject.CreateInstance<AbilityCooldownUpgradeOffering>();
+            SetField(offering, "amount", 0.5f);
+            var loadout = new FakeAbilityLoadout(4f);
+            var host = new MultiHost().With<IAbilityLoadout>(loadout);
+
+            Assert.IsTrue(offering.CanOffer(host));
+            offering.Apply(host);
+            Assert.That(loadout.CooldownDuration, Is.EqualTo(3.5f));
+
+            SetField(offering, "amount", 10f);
+            offering.Apply(host);
+            Assert.That(loadout.CooldownDuration, Is.EqualTo(0.5f));
+            Assert.That(offering.Kind, Is.EqualTo(OfferingKind.AbilityUpgrade));
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, fieldName);
+            field.SetValue(target, value);
+        }
+
+        private sealed class MultiHost : IOfferingHost
+        {
+            private readonly System.Collections.Generic.Dictionary<System.Type, object> map = new();
+
+            public MultiHost With<T>(T capability) where T : class
+            {
+                this.map[typeof(T)] = capability;
+                return this;
+            }
+
+            public bool TryGet<T>(out T capability) where T : class
+            {
+                if (this.map.TryGetValue(typeof(T), out var value))
+                {
+                    capability = (T)value;
+                    return true;
+                }
+
+                capability = null;
+                return false;
+            }
+        }
+
+        private sealed class FakeWeaponLoadout : IWeaponLoadout
+        {
+            public FakeWeaponLoadout(IStat damage)
+            {
+                this.Damage = damage;
+            }
+
+            public IStat Damage { get; }
+        }
+
+        private sealed class FakeAbilityLoadout : IAbilityLoadout
+        {
+            private float duration;
+
+            public FakeAbilityLoadout(float duration)
+            {
+                this.duration = duration;
+            }
+
+            public IAbilityCooldown Cooldown { get; } = null;
+            public float CooldownDuration => this.duration;
+
+            public void SetCooldownDuration(float value)
+            {
+                this.duration = value;
+            }
+        }
+    }
+}
