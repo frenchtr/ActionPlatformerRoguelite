@@ -23,11 +23,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
+        private ExperienceBehaviour playerExperience;
+        [SerializeField]
         [Tooltip("Push the Offering overlay once on Start. Enable in Run; leave off in Hub.")]
         private bool pushOfferingOnStart;
 
         private UIController controller;
         private ISignalBus bus;
+        private int pendingOfferingCount;
+        private bool isOfferingOpen;
 
         public UIController Controller => this.controller;
 
@@ -55,10 +59,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private void Start()
         {
+            this.ResolvePlayerExperience();
+
             if (this.pushOfferingOnStart && this.offeringScreen != null)
             {
-                this.PushOffering();
+                this.pendingOfferingCount++;
+                this.TryPushOffering();
             }
+        }
+
+        private void ResolvePlayerExperience()
+        {
+            if (this.playerExperience != null)
+            {
+                return;
+            }
+
+            this.playerExperience = UnityEngine.Object.FindFirstObjectByType<ExperienceBehaviour>();
         }
 
         private void OnDestroy()
@@ -69,17 +86,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [ContextMenu("Push Offering Overlay")]
         public void PushOffering()
         {
-            if (this.controller == null || this.offeringScreen == null)
+            this.pendingOfferingCount++;
+            this.TryPushOffering();
+        }
+
+        public void NotifyOfferingClosed()
+        {
+            this.isOfferingOpen = false;
+            if (this.pendingOfferingCount > 0)
             {
-                return;
+                this.pendingOfferingCount--;
             }
 
-            this.controller.PushOverlay(this.offeringScreen);
+            this.TryPushOffering();
         }
 
         private void OnLevelUp(LevelUpSignal signal)
         {
-            this.PushOffering();
+            this.ResolvePlayerExperience();
+
+            if (this.playerExperience != null
+                && !ReferenceEquals(signal.Target, this.playerExperience))
+            {
+                return;
+            }
+
+            this.pendingOfferingCount++;
+            this.TryPushOffering();
+        }
+
+        private void TryPushOffering()
+        {
+            if (this.isOfferingOpen
+                || this.pendingOfferingCount <= 0
+                || this.controller == null
+                || this.offeringScreen == null)
+            {
+                return;
+            }
+
+            this.isOfferingOpen = true;
+            this.controller.PushOverlay(this.offeringScreen);
         }
     }
 }

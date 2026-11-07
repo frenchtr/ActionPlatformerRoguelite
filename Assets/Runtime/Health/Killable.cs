@@ -11,6 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         private readonly Action destroy;
         private bool wasDisposed;
         private bool isKilled;
+        private IDamageSource lastDamageSource;
 
         public bool IsKilled => this.isKilled;
 
@@ -22,6 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             this.destroy = destroy;
 
             this.signalBus?.Subscribe<DamagedSignal>(this.OnDamaged);
+            this.signalBus?.Subscribe<HealthResetSignal>(this.OnHealthReset);
         }
 
         public void Kill()
@@ -36,6 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             var signal = new KilledSignal
             {
                 Target = this.entity,
+                Killer = this.lastDamageSource,
             };
 
             this.signalBus?.Publish(signal);
@@ -44,6 +47,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             {
                 this.destroy?.Invoke();
             }
+        }
+
+        public void Revive()
+        {
+            this.isKilled = false;
+            this.lastDamageSource = null;
         }
 
         public void Dispose()
@@ -55,6 +64,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
 
             this.wasDisposed = true;
             this.signalBus?.Unsubscribe<DamagedSignal>(this.OnDamaged);
+            this.signalBus?.Unsubscribe<HealthResetSignal>(this.OnHealthReset);
         }
 
         private void OnDamaged(DamagedSignal signal)
@@ -69,12 +79,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
                 return;
             }
 
+            this.lastDamageSource = signal.Source;
+
             if (this.entity.Health.Current.Value > 0f)
             {
                 return;
             }
 
             this.Kill();
+        }
+
+        private void OnHealthReset(HealthResetSignal signal)
+        {
+            if (!ReferenceEquals(signal.Target, this.entity))
+            {
+                return;
+            }
+
+            this.Revive();
         }
     }
 }

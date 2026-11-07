@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 {
-    public class SignatureAbilityBehaviour : MonoBehaviour, IHasAbilityCooldown
+    public class SignatureAbilityBehaviour : MonoBehaviour, IHasAbilityCooldown, IAbilityLoadout
     {
         [Header("Cooldown")]
         [SerializeField]
@@ -23,6 +23,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         public SignatureAbility Ability => this.ability;
 
         public IAbilityCooldown AbilityCooldown => this.ability;
+
+        public IAbilityCooldown Cooldown => this.ability;
+
+        public float CooldownDuration => this.ability?.Duration ?? this.cooldownDuration;
 
         private void Awake()
         {
@@ -55,6 +59,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
 
             this.ability?.Tick(Time.deltaTime);
+        }
+
+        public void SetCooldownDuration(float duration)
+        {
+            this.cooldownDuration = Mathf.Max(0f, duration);
+            this.ability?.SetDuration(this.cooldownDuration);
         }
 
         [ContextMenu("Force Cast")]
