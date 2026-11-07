@@ -17321,6 +17321,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
+--- !u!114 &6983466090421955298 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4262198056626182989, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
+  m_PrefabInstance: {fileID: 6983466090421955297}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
 --- !u!1001 &7441252811352414475
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17329,10 +17340,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 366663042}
     m_Modifications:
+    - target: {fileID: 294887724500118290, guid: 19f8f4a072fc38847b0124ead55569b3, type: 3}
+      propertyPath: m_PresetInfoIsWorld
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 470825348571053495, guid: 19f8f4a072fc38847b0124ead55569b3, type: 3}
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1547732934431206901, guid: 19f8f4a072fc38847b0124ead55569b3, type: 3}
+      propertyPath: entity
+      value: 
+      objectReference: {fileID: 6983466090421955298}
     - target: {fileID: 2583754655769792296, guid: 19f8f4a072fc38847b0124ead55569b3, type: 3}
       propertyPath: m_Name
       value: HUD

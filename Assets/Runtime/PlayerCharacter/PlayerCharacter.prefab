@@ -138,6 +138,7 @@ GameObject:
   - component: {fileID: 6928574285142783058}
   - component: {fileID: 8349923958030291135}
   - component: {fileID: 4789971507031764044}
+  - component: {fileID: 4262198056626182989}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Untagged
@@ -309,3 +310,17 @@ MonoBehaviour:
   CoyoteTime: 0.1
   BufferTime: 0.1
   JumpCutMultiplier: 0.5
+--- !u!114 &4262198056626182989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
+  baseMaximum: 100
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}

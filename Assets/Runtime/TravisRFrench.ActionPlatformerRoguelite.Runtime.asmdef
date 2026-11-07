@@ -6,7 +6,9 @@
         "Unity.TextMeshPro",
         "Unity.InputSystem",
         "KinematicCharacterController",
-        "Unity.Cinemachine"
+        "Unity.Cinemachine",
+        "TravisRFrench.Signals.Runtime",
+        "PrimeTween.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,0 +1,112 @@
+using System;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
+{
+    public sealed class Health : IHealth, IDisposable
+    {
+        private readonly IHasHealth entity;
+        private readonly ISignalBus signalBus;
+        private readonly Stat current;
+        private readonly Stat maximum;
+        private bool wasDisposed;
+        
+        public Stat Current => this.current;
+        public Stat Maximum => this.maximum;
+        
+        IStat IHealth.Current => this.current;
+        IStat IHealth.Maximum => this.maximum;
+        
+        public Health(IHasHealth entity, ISignalBus signalBus, float baseValue)
+        {
+            this.current = new Stat()
+            {
+                Base = baseValue,
+            };
+            this.maximum = new Stat()
+            {
+                Base = baseValue,
+            };
+            
+            this.entity = entity ?? throw new ArgumentNullException(nameof(entity));
+            this.current = this.current ?? throw new ArgumentNullException(nameof(this.current));
+            this.maximum = this.maximum ?? throw new ArgumentNullException(nameof(this.maximum));
+            this.signalBus = signalBus;
+
+            this.maximum.Changed += this.OnMaximumChanged;
+            this.ClampCurrentToMaximum();
+        }
+
+        private void SetCurrent(float value)
+        {
+            this.current.Base = Mathf.Clamp(value, 0f, this.maximum.Value);
+        }
+
+        public void TakeDamage(IDamageSource source, float amount, IDamageType type)
+        {
+            this.current.Base = Mathf.Clamp(this.current.Base - amount, 0f, this.maximum.Value);
+
+            var signal = new DamagedSignal()
+            {
+                Source = source,
+                Target = this.entity,
+                Amount = amount,
+                Type = type,
+            };
+
+            this.signalBus?.Publish(signal);
+        }
+        
+        public void Heal(IHealingSource source, float amount)
+        {
+            this.current.Base = Mathf.Clamp(this.current.Base + amount, 0f, this.maximum.Value);
+
+            var signal = new HealedSignal()
+            {
+                Source = source,
+                Target = this.entity,
+                Amount = amount,
+            };
+
+            this.signalBus?.Publish(signal);
+        }
+
+        public void Reset()
+        {
+            this.current.Base = this.maximum.Value;
+
+            var signal = new HealthResetSignal()
+            {
+                Target = this.entity,
+            };
+
+            this.signalBus?.Publish(signal);
+        }
+
+        public void Dispose()
+        {
+            if (this.wasDisposed)
+            {
+                return;
+            }
+
+            this.wasDisposed = true;
+            this.maximum.Changed -= this.OnMaximumChanged;
+        }
+
+        private void OnMaximumChanged()
+        {
+            this.ClampCurrentToMaximum();
+        }
+
+        private void ClampCurrentToMaximum()
+        {
+            if (this.current.Base > this.maximum.Value)
+            {
+                this.current.Base = this.maximum.Value;
+            }
+        }
+    }
+}

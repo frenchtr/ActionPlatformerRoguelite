@@ -1,0 +1,99 @@
+root = true
+
+[*.cs]
+
+# ===== Formatting =====
+# Curly braces always go on a new line
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+# ===== Style =====
+# Members prefixed with this.
+dotnet_style_qualification_for_field = true:suggestion
+dotnet_style_qualification_for_property = true:suggestion
+dotnet_style_qualification_for_method = true:suggestion
+dotnet_style_qualification_for_event = true:suggestion
+
+# Specify access modifiers, except on public interface members.
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:suggestion
+
+# Namespaces are relative to Assets/Runtime, which IDE0130 can't express
+# (it measures from the generated .csproj at the project root), so it's disabled.
+dotnet_style_namespace_match_folder = false
+dotnet_diagnostic.IDE0130.severity = none
+
+# Don't explicitly set fields to their default values.
+dotnet_diagnostic.CA1805.severity = suggestion
+
+# ===== Naming: symbol groups =====
+dotnet_naming_symbols.public_fields.applicable_kinds = field
+dotnet_naming_symbols.public_fields.applicable_accessibilities = public, internal
+
+dotnet_naming_symbols.non_public_fields.applicable_kinds = field
+dotnet_naming_symbols.non_public_fields.applicable_accessibilities = private, protected, protected_internal, private_protected
+
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.interfaces.applicable_accessibilities = *
+
+dotnet_naming_symbols.types_and_members.applicable_kinds = namespace, class, struct, enum, delegate, method, local_function, property, event
+dotnet_naming_symbols.types_and_members.applicable_accessibilities = *
+
+dotnet_naming_symbols.parameters_and_locals.applicable_kinds = parameter, local
+dotnet_naming_symbols.parameters_and_locals.applicable_accessibilities = *
+
+# Rider: Unity serialized fields (public/[SerializeField]). Split by accessibility so
+# public Serializable DTOs stay PascalCase while private SerializeField stays camelCase.
+dotnet_naming_symbols.unity_serialized_fields_public.applicable_accessibilities = public, internal
+dotnet_naming_symbols.unity_serialized_fields_public.applicable_kinds =
+dotnet_naming_symbols.unity_serialized_fields_public.resharper_applicable_kinds = unity_serialised_field
+dotnet_naming_symbols.unity_serialized_fields_public.resharper_required_modifiers = instance
+
+dotnet_naming_symbols.unity_serialized_fields_non_public.applicable_accessibilities = private, protected, protected_internal, private_protected
+dotnet_naming_symbols.unity_serialized_fields_non_public.applicable_kinds =
+dotnet_naming_symbols.unity_serialized_fields_non_public.resharper_applicable_kinds = unity_serialised_field
+dotnet_naming_symbols.unity_serialized_fields_non_public.resharper_required_modifiers = instance
+
+# ===== Naming: styles =====
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+dotnet_naming_style.camel_case.capitalization = camel_case
+
+dotnet_naming_style.interface_style.capitalization = pascal_case
+dotnet_naming_style.interface_style.required_prefix = I
+
+# ===== Naming: rules =====
+dotnet_naming_rule.public_fields_are_pascal_case.symbols = public_fields
+dotnet_naming_rule.public_fields_are_pascal_case.style = pascal_case
+dotnet_naming_rule.public_fields_are_pascal_case.severity = suggestion
+
+dotnet_naming_rule.non_public_fields_are_camel_case.symbols = non_public_fields
+dotnet_naming_rule.non_public_fields_are_camel_case.style = camel_case
+dotnet_naming_rule.non_public_fields_are_camel_case.severity = suggestion
+
+dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_start_with_i.style = interface_style
+dotnet_naming_rule.interfaces_start_with_i.severity = suggestion
+
+dotnet_naming_rule.types_and_members_are_pascal_case.symbols = types_and_members
+dotnet_naming_rule.types_and_members_are_pascal_case.style = pascal_case
+dotnet_naming_rule.types_and_members_are_pascal_case.severity = suggestion
+
+dotnet_naming_rule.parameters_and_locals_are_camel_case.symbols = parameters_and_locals
+dotnet_naming_rule.parameters_and_locals_are_camel_case.style = camel_case
+dotnet_naming_rule.parameters_and_locals_are_camel_case.severity = suggestion
+
+# Override Rider's built-in "Unity serialized field" rule (camelCase for all).
+dotnet_naming_rule.unity_serialized_field_public.import_to_resharper = True
+dotnet_naming_rule.unity_serialized_field_public.resharper_description = Unity serialized field (public)
+dotnet_naming_rule.unity_serialized_field_public.severity = warning
+dotnet_naming_rule.unity_serialized_field_public.style = pascal_case
+dotnet_naming_rule.unity_serialized_field_public.symbols = unity_serialized_fields_public
+
+dotnet_naming_rule.unity_serialized_field_rule.import_to_resharper = True
+dotnet_naming_rule.unity_serialized_field_rule.resharper_description = Unity serialized field
+dotnet_naming_rule.unity_serialized_field_rule.resharper_guid = 5f0fdb63-c892-4d2c-9324-15c80b22a7ef
+dotnet_naming_rule.unity_serialized_field_rule.severity = warning
+dotnet_naming_rule.unity_serialized_field_rule.style = camel_case
+dotnet_naming_rule.unity_serialized_field_rule.symbols = unity_serialized_fields_non_public
