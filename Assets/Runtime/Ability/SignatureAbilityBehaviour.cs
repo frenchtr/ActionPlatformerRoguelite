@@ -1,14 +1,37 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 {
-    public class SignatureAbilityBehaviour : MonoBehaviour, IHasAbilityCooldown
+    /// <summary>
+    /// Hotkeyed signature ability: Q / left shoulder casts a self-centered AoE pulse on cooldown.
+    /// </summary>
+    public class SignatureAbilityBehaviour : MonoBehaviour, IHasAbilityCooldown, IDamageSource
     {
+        private static readonly Collider[] HitBuffer = new Collider[32];
+
         [Header("Cooldown")]
         [SerializeField]
-        private float cooldownDuration = 4f;
+        private float cooldownDuration = 3f;
+
+        [Header("Pulse")]
+        [SerializeField]
+        private float damage = 40f;
+
+        [SerializeField]
+        private float radius = 2.5f;
+
+        [SerializeField]
+        private float heightOffset = 1f;
+
+        [SerializeField]
+        private LayerMask hitMask = ~0;
+
+        [SerializeField]
+        private bool drawPulseGizmo = true;
 
         [Header("Dependencies")]
         [SerializeField]
@@ -19,6 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         private SignatureAbility ability;
         private InputAction abilityAction;
+        private IHasHealth selfHealth;
 
         public SignatureAbility Ability => this.ability;
 
@@ -26,6 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         private void Awake()
         {
+            this.selfHealth = this.GetComponent<IHasHealth>();
             this.ability = new SignatureAbility(this, this.signalBus, this.cooldownDuration);
         }
 
@@ -51,16 +76,55 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         {
             if (this.abilityAction != null && this.abilityAction.WasPressedThisFrame())
             {
-                this.ability?.TryCast();
+                this.TryCastPulse();
             }
 
             this.ability?.Tick(Time.deltaTime);
         }
 
+        private void TryCastPulse()
+        {
+            if (this.ability == null || !this.ability.TryCast())
+            {
+                return;
+            }
+
+            this.ApplyPulse();
+        }
+
+        private void ApplyPulse()
+        {
+            var center = this.transform.position + (Vector3.up * this.heightOffset);
+            var hitCount = Physics.OverlapSphereNonAlloc(
+                center,
+                this.radius,
+                HitBuffer,
+                this.hitMask,
+                QueryTriggerInteraction.Ignore);
+
+            var targets = new List<IHasHealth>(hitCount);
+            for (var i = 0; i < hitCount; i++)
+            {
+                var hit = HitBuffer[i];
+                if (hit == null)
+                {
+                    continue;
+                }
+
+                var target = hit.GetComponentInParent<IHasHealth>();
+                if (target != null)
+                {
+                    targets.Add(target);
+                }
+            }
+
+            SignatureAbilityPulse.ApplyHits(this, this.selfHealth, targets, this.damage);
+        }
+
         [ContextMenu("Force Cast")]
         private void ForceCast()
         {
-            this.ability?.TryCast();
+            this.TryCastPulse();
         }
 
         [ContextMenu("Reset Cooldown")]
@@ -73,7 +137,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         private void OnValidate()
         {
             this.cooldownDuration = Mathf.Max(0f, this.cooldownDuration);
+            this.damage = Mathf.Max(0f, this.damage);
+            this.radius = Mathf.Max(0f, this.radius);
             this.ability?.SetDuration(this.cooldownDuration);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (!this.drawPulseGizmo)
+            {
+                return;
+            }
+
+            var center = this.transform.position + (Vector3.up * this.heightOffset);
+            Gizmos.color = new Color(0.35f, 0.75f, 1f, 0.25f);
+            Gizmos.DrawSphere(center, this.radius);
+            Gizmos.color = new Color(0.35f, 0.75f, 1f, 0.9f);
+            Gizmos.DrawWireSphere(center, this.radius);
         }
 #endif
     }
