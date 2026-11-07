@@ -183,6 +183,8 @@ Characters beyond the first are a **later** unlock/expansion goal, not a v1 requ
 - Combat arenas mostly compact and flat; 1–2 height bands when a fight benefits.
 - Save extreme vertical gauntlets for traversal beats, events, or special bosses—not every room.
 
+Metrics, whitebox conventions, and room-design principles: [`level-design-rules.md`](./level-design-rules.md).
+
 ---
 
 ## Out of Scope for Early Vertical Slice
