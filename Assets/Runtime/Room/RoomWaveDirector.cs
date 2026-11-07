@@ -34,6 +34,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         [SerializeField]
         private bool startOnEnable = true;
 
+        [SerializeField]
+        [Tooltip("When enabled, waves loop forever and RoomCleared is never published (testing).")]
+        private bool endlessMode;
+
         private WaveEncounterState state;
         private readonly HashSet<int> aliveInstanceIds = new();
         private bool publishedCleared;
@@ -41,6 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private ISignalBus Bus => this.signalBus;
 
         public bool IsCleared => this.state != null && this.state.IsCleared;
+        public bool EndlessMode => this.endlessMode;
         public int AliveCount => this.state?.AliveCount ?? 0;
         public int WaveIndex => this.state?.WaveIndex ?? -1;
 
@@ -79,9 +84,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             this.aliveInstanceIds.Clear();
             this.publishedCleared = false;
-            this.state = new WaveEncounterState(this.waves);
+            this.state = new WaveEncounterState(this.waves, this.endlessMode);
             this.state.Start();
-            Debug.Log($"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves)", this);
+            Debug.Log(
+                $"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves, endless={this.endlessMode})",
+                this);
         }
 
         private void SpawnWave(WaveDefinition wave)
@@ -94,15 +101,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             // Even spacing prevents overlapping KCC capsules from ejecting through the floor.
             var positions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
+            var absoluteWave = this.state.AbsoluteWaveIndex;
             Debug.Log(
-                $"[RoomWaveDirector] {this.roomId} spawning wave {this.state.WaveIndex + 1}/{this.waves.Length} count={wave.Count}",
+                $"[RoomWaveDirector] {this.roomId} spawning wave {absoluteWave + 1}" +
+                (this.endlessMode ? $" (loop {this.state.LoopsCompleted + 1})" : $"/{this.waves.Length}") +
+                $" count={wave.Count}",
                 this);
 
             for (var i = 0; i < positions.Length; i++)
             {
                 var rotation = this.spawnPoints[i % this.spawnPoints.Length].rotation;
                 var instance = Instantiate(this.enemyPrefab, positions[i], rotation);
-                instance.name = $"{this.enemyPrefab.name}_W{this.state.WaveIndex}_{i}";
+                instance.name = $"{this.enemyPrefab.name}_W{absoluteWave}_{i}";
 
                 if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
                 {
@@ -139,7 +149,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void PublishClearedIfNeeded()
         {
-            if (this.publishedCleared || this.state == null || !this.state.IsCleared)
+            if (this.endlessMode || this.publishedCleared || this.state == null || !this.state.IsCleared)
             {
                 return;
             }

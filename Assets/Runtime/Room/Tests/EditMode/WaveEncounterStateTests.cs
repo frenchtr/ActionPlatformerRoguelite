@@ -79,5 +79,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 
             Assert.That(state.IsCleared, Is.True);
         }
+
+        [Test]
+        public void Endless_LoopsInsteadOfClearing()
+        {
+            var state = new WaveEncounterState(
+                new[]
+                {
+                    new WaveDefinition { Count = 1, DelayBeforeSpawn = 0f },
+                    new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f },
+                },
+                endless: true);
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out var first), Is.True);
+            Assert.That(first.Count, Is.EqualTo(1));
+            state.NotifyEnemyDied();
+
+            Assert.That(state.IsCleared, Is.False);
+            Assert.That(state.TryConsumeSpawn(out var second), Is.True);
+            Assert.That(second.Count, Is.EqualTo(2));
+            state.NotifyEnemyDied();
+            state.NotifyEnemyDied();
+
+            Assert.That(state.IsCleared, Is.False);
+            Assert.That(state.LoopsCompleted, Is.EqualTo(1));
+            Assert.That(state.WaveIndex, Is.EqualTo(0));
+            Assert.That(state.AbsoluteWaveIndex, Is.EqualTo(2));
+            Assert.That(state.TryConsumeSpawn(out var looped), Is.True);
+            Assert.That(looped.Count, Is.EqualTo(1));
+        }
     }
 }

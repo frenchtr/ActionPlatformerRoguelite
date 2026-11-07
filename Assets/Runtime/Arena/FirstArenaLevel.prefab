@@ -374,6 +374,7 @@ MonoBehaviour:
     DelayBeforeSpawn: 1.25
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 1
+  endlessMode: 1
 --- !u!1 &4245655499439320935
 GameObject:
   m_ObjectHideFlags: 0
