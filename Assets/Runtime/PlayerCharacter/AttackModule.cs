@@ -1,8 +1,13 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
+    /// <summary>
+    /// Face-aimed primary strike: press Attack for one swing toward <see cref="CharacterSimulationContext.FacingSign"/>.
+    /// Edge-triggered only — hold does not autofire. Hits each <see cref="IHasHealth"/> at most once per swing.
+    /// </summary>
     public class AttackModule : CharacterModule, IDamageSource
     {
         private static readonly Collider[] HitBuffer = new Collider[16];
@@ -11,7 +16,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float damage = 20f;
 
         [SerializeField]
-        private float cooldown = 0.35f;
+        private float activeDuration = 0.08f;
+
+        [SerializeField]
+        private float recoveryDuration = 0.27f;
 
         [SerializeField]
         private Vector3 hitboxSize = new(1.2f, 1.4f, 1f);
@@ -32,7 +40,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public bool IsAttacking { get; private set; }
 
-        private float cooldownRemaining;
+        private readonly HashSet<IHasHealth> hitThisSwing = new();
+        private float activeRemaining;
+        private float recoveryRemaining;
+        private int swingFacingSign = 1;
         private IHasHealth selfHealth;
 
         private void Awake()
@@ -42,26 +53,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
-            if (this.cooldownRemaining > 0f)
+            if (this.recoveryRemaining > 0f)
             {
-                this.cooldownRemaining = Mathf.Max(0f, this.cooldownRemaining - context.DeltaTime);
+                this.recoveryRemaining = Mathf.Max(0f, this.recoveryRemaining - context.DeltaTime);
             }
 
-            this.IsAttacking = false;
+            if (!this.IsAttacking
+                && context.Command.AttackDown
+                && this.recoveryRemaining <= 0f)
+            {
+                this.BeginSwing(context);
+            }
 
-            if (!context.Command.AttackDown || this.cooldownRemaining > 0f)
+            if (!this.IsAttacking)
             {
                 return;
             }
 
-            this.PerformAttack(context);
-            this.cooldownRemaining = this.cooldown;
-            this.IsAttacking = true;
+            context.LockFacing = true;
+            context.FacingSign = this.swingFacingSign;
+            this.ApplyHits();
         }
 
-        private void PerformAttack(CharacterSimulationContext context)
+        public override void AfterUpdate(CharacterSimulationContext context)
         {
-            var facing = context.FacingSign < 0 ? -1f : 1f;
+            if (!this.IsAttacking)
+            {
+                return;
+            }
+
+            this.activeRemaining -= context.DeltaTime;
+            if (this.activeRemaining > 0f)
+            {
+                return;
+            }
+
+            this.IsAttacking = false;
+            this.hitThisSwing.Clear();
+            this.recoveryRemaining = this.recoveryDuration;
+        }
+
+        private void BeginSwing(CharacterSimulationContext context)
+        {
+            this.swingFacingSign = context.FacingSign < 0 ? -1 : 1;
+            this.IsAttacking = true;
+            this.activeRemaining = this.activeDuration;
+            this.hitThisSwing.Clear();
+        }
+
+        private void ApplyHits()
+        {
+            var facing = this.swingFacingSign < 0 ? -1f : 1f;
             var center = this.transform.position
                 + (Vector3.up * this.hitboxHeightOffset)
                 + (Vector3.right * facing * this.hitboxForwardOffset);
@@ -83,7 +125,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 }
 
                 var target = hit.GetComponentInParent<IHasHealth>();
-                if (target == null || ReferenceEquals(target, this.selfHealth))
+                if (target == null
+                    || ReferenceEquals(target, this.selfHealth)
+                    || !this.hitThisSwing.Add(target))
                 {
                     continue;
                 }
