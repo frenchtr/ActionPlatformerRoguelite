@@ -38,12 +38,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool drawHitboxGizmo = true;
 
         private Stat damageStat;
+        private bool isEvolved;
 
         public override int Priority => 30;
 
         public bool IsAttacking { get; private set; }
 
         public IStat Damage => this.damageStat;
+
+        public bool IsEvolved => this.isEvolved;
 
         private readonly HashSet<IHasHealth> hitThisSwing = new();
         private float activeRemaining;
@@ -58,6 +61,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 Base = this.damage,
             };
+        }
+
+        public void Evolve(float damageBonus)
+        {
+            if (this.isEvolved)
+            {
+                return;
+            }
+
+            this.isEvolved = true;
+            if (this.damageStat != null)
+            {
+                this.damageStat.Base += Mathf.Max(0f, damageBonus);
+            }
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)

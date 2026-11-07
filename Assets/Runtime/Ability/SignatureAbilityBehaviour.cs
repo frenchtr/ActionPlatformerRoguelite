@@ -19,6 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         private SignatureAbility ability;
         private InputAction abilityAction;
+        private bool isEvolved;
 
         public SignatureAbility Ability => this.ability;
 
@@ -28,9 +29,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public float CooldownDuration => this.ability?.Duration ?? this.cooldownDuration;
 
+        public bool IsEvolved => this.isEvolved;
+
         private void Awake()
         {
             this.ability = new SignatureAbility(this, this.signalBus, this.cooldownDuration);
+        }
+
+        public void Evolve(float cooldownReduction)
+        {
+            if (this.isEvolved)
+            {
+                return;
+            }
+
+            this.isEvolved = true;
+            var next = Mathf.Max(0.5f, this.CooldownDuration - Mathf.Max(0f, cooldownReduction));
+            this.SetCooldownDuration(next);
         }
 
         private void OnEnable()
