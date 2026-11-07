@@ -117,6 +117,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             }
 
             public IStat Damage { get; }
+
+            public bool IsEvolved { get; private set; }
+
+            public void Evolve(float damageBonus)
+            {
+                this.IsEvolved = true;
+                if (this.Damage is Stat damage)
+                {
+                    damage.Base += damageBonus;
+                }
+            }
         }
 
         private sealed class FakeAbility : IAbilityLoadout
@@ -132,9 +143,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 
             public float CooldownDuration => this.duration;
 
+            public bool IsEvolved { get; private set; }
+
             public void SetCooldownDuration(float value)
             {
                 this.duration = value;
+            }
+
+            public void Evolve(float cooldownReduction)
+            {
+                this.IsEvolved = true;
+                this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
             }
         }
 
