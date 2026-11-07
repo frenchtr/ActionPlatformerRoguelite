@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     public class RoomWaveDirector : MonoBehaviour
     {
         [SerializeField]
-        private string roomId = "Prototype";
+        private string roomId = "FirstArena";
 
         [SerializeField]
         private GameObject enemyPrefab;

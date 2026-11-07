@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 2623901391790966872}
   - component: {fileID: 6515881011068613504}
   - component: {fileID: 4119636911667145197}
+  - component: {fileID: 6247403517003390699}
   m_Layer: 0
   m_Name: PatrolSlashEnemy
   m_TagString: Untagged
@@ -223,6 +224,20 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &6247403517003390699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476046305144883486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e3f18b3463fbd2d987fb12b75ac9d7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.KillableBehaviour
+  destroyOnKill: 0
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!1 &4874145841119692053
 GameObject:
   m_ObjectHideFlags: 0
