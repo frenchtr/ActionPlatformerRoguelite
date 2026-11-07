@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private KinematicCharacterMotor motor;
         [SerializeField]
-        private PlayerCharacterInput input;
+        private CharacterCommandSource input;
         [SerializeField]
         private Transform meshRoot;
         [SerializeField]
@@ -22,6 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private int facingSign = 1;
         private bool canWallJump;
         private Vector3 wallNormal;
+
+        public int FacingSign => this.facingSign;
 
         private void Awake()
         {
