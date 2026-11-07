@@ -33,6 +33,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         [SerializeField]
         private bool drawPulseGizmo = true;
 
+        [Header("Feedback")]
+        [SerializeField]
+        private Color pulseColor = new(0.35f, 0.85f, 1f, 0.55f);
+
+        [SerializeField]
+        private float pulseFeedbackDuration = 0.35f;
+
         [Header("Dependencies")]
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -123,6 +130,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
 
             SignatureAbilityPulse.ApplyHits(this, this.selfHealth, targets, this.damage);
+            SignatureAbilityPulseFeedback.Play(center, this.radius, this.pulseColor, this.pulseFeedbackDuration);
         }
 
         [ContextMenu("Force Cast")]
@@ -143,6 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.cooldownDuration = Mathf.Max(0f, this.cooldownDuration);
             this.damage = Mathf.Max(0f, this.damage);
             this.radius = Mathf.Max(0f, this.radius);
+            this.pulseFeedbackDuration = Mathf.Max(0.05f, this.pulseFeedbackDuration);
             this.ability?.SetDuration(this.cooldownDuration);
         }
 
