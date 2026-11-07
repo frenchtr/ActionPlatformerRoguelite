@@ -1,5 +1,5 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
@@ -9,7 +9,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
     {
         [SerializeField]
         private ScriptableSignalBus signalBus;
-        
+
+        [SerializeField]
+        private RunSession runSession;
+
+        public IRunSession RunSession => this.runSession;
+
         public void Initialize()
         {
             this.signalBus.Initialize();
