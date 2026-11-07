@@ -76,36 +76,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void Tick_ReducesRemainingAndBecomesReady()
+        public void Tick_ReducesRemainingPublishesProgressAndBecomesReady()
         {
             var entity = new TestEntity();
             var bus = new SignalBus();
-            AbilityCooldownChangedSignal? readyChanged = null;
+            var changedCount = 0;
+            AbilityCooldownChangedSignal? lastChanged = null;
             bus.Subscribe<AbilityCooldownChangedSignal>(signal =>
             {
-                if (signal.IsReady)
-                {
-                    readyChanged = signal;
-                }
+                changedCount++;
+                lastChanged = signal;
             });
 
             var ability = new SignatureAbility(entity, bus, 4f);
             entity.AbilityCooldown = ability;
             ability.TryCast();
+            changedCount = 0;
 
             ability.Tick(1f);
             Assert.That(ability.IsReady, Is.False);
             Assert.That(ability.Remaining, Is.EqualTo(3f));
             Assert.That(ability.GetReadyPercentage(), Is.EqualTo(0.25f).Within(0.0001f));
-            Assert.That(readyChanged, Is.Null);
+            Assert.That(changedCount, Is.EqualTo(1));
+            Assert.That(lastChanged, Is.Not.Null);
+            Assert.That(lastChanged.Value.IsReady, Is.False);
 
             ability.Tick(3f);
             Assert.That(ability.IsReady, Is.True);
             Assert.That(ability.Remaining, Is.EqualTo(0f));
             Assert.That(ability.GetReadyPercentage(), Is.EqualTo(1f));
-            Assert.That(readyChanged, Is.Not.Null);
-            Assert.That(readyChanged.Value.Target, Is.SameAs(entity));
-            Assert.That(readyChanged.Value.IsReady, Is.True);
+            Assert.That(changedCount, Is.EqualTo(2));
+            Assert.That(lastChanged.Value.Target, Is.SameAs(entity));
+            Assert.That(lastChanged.Value.IsReady, Is.True);
         }
 
         [Test]

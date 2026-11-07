@@ -65,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void AbilityCooldownChangedSignal_WhileCoolingDown_AnimatesView()
+        public void AbilityCooldownChangedSignal_WhileCoolingDown_SetsView()
         {
             var cooldown = new FakeCooldown
             {
@@ -88,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 IsReady = false,
             });
 
-            Assert.That(view.LastAnimated, Is.EqualTo(0.4f).Within(0.0001f));
+            Assert.That(view.LastSet, Is.EqualTo(0.4f).Within(0.0001f));
             presenter.Dispose();
         }
 
