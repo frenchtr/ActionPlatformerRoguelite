@@ -2,16 +2,22 @@
 name: create-branches-and-prs
 description: >-
   Creates git branches and GitHub pull requests for this Action Platformer
-  Roguelite repo using APR Jira keys, feature/ and bugfix/ prefixes, deferred
-  push, and gh pr create into main. Use when starting work on an APR Story or
-  Bug, naming a branch, committing implement vs test changes, opening a PR, or
-  when the user mentions branch naming, pull requests, or the APR git workflow.
+  Roguelite repo: deferred push, implement-then-test commits, and gh pr create
+  into main. Use when starting work on an APR Story or Bug, opening a branch
+  after plan approval, committing implement vs test changes, opening a PR, or
+  when the user mentions the APR git workflow. Branch and PR title naming live
+  in the always-applied branch-and-pr-naming rule — follow that rule; do not
+  invent alternate names.
 ---
 
 # Create branches and pull requests
 
 One Jira work item (Story or Bug) maps to one branch and one PR into `main`.
 Do not open a branch during planning — only after the plan is approved.
+
+Branch names and PR titles follow the always-applied
+`.cursor/rules/branch-and-pr-naming.mdc` rule. Read that rule and use its
+examples; this skill covers the workflow around those names.
 
 ## Project links
 
@@ -20,36 +26,11 @@ Do not open a branch during planning — only after the plan is approved.
 | Jira project | `APR` — `https://frenchtr.atlassian.net/browse/APR-<n>` |
 | Confluence | Action Roguelite space — `https://frenchtr.atlassian.net/wiki/spaces/AR` |
 | Default base branch | `main` |
+| Branch / PR title naming | `.cursor/rules/branch-and-pr-naming.mdc` |
 
-## Branch names
+## Create the branch (after plan approval)
 
-```
-{prefix}/{issue-key}-{slugified-title}
-```
-
-| Issue type | Prefix |
-| --- | --- |
-| Story | `feature/` |
-| Bug | `bugfix/` |
-
-Any other type (`Task`, `Epic`, `Subtask`, …): ask before creating the branch.
-Do not invent a new prefix.
-
-### Naming rules
-
-- Everything lowercase
-- Issue key lowercased (`APR-7` → `apr-7`)
-- Title slug: lowercase; each run of non-alphanumeric characters → one `-`;
-  trim leading/trailing dashes
-
-### Examples
-
-```
-feature/apr-7-end-the-run
-bugfix/apr-32-healthbar-not-updating-when-taking-damage
-```
-
-### Create the branch (after plan approval)
+Name the branch per `branch-and-pr-naming`. Then:
 
 ```bash
 git fetch origin main
@@ -107,14 +88,8 @@ When the work is ready for review:
 
 1. Push the branch with `-u`
 2. Open a PR into `main` with `gh pr create`
-3. Do not merge — leave that to review
-
-### Title
-
-`{ISSUE-KEY} {Summary}` — issue key stays uppercase; summary matches the Jira
-summary (or a tight edit of it).
-
-Example: `APR-7 End the Run`
+3. Title the PR per `branch-and-pr-naming`
+4. Do not merge — leave that to review
 
 ### Body
 
@@ -166,11 +141,11 @@ Copy and complete before calling the work ready for review:
 ```
 Branch / PR progress:
 - [ ] Plan approved (no branch before this)
-- [ ] Branch named {feature|bugfix}/apr-<n>-<slug> from latest main
+- [ ] Branch named per branch-and-pr-naming from latest main
 - [ ] Implementation commit names APR-<n> and why
 - [ ] Tests pass, then tests committed separately (still no push)
 - [ ] Pushed with -u only when opening the PR
-- [ ] gh pr create into main; title is APR-<n> + summary
+- [ ] gh pr create into main; title per branch-and-pr-naming
 - [ ] PR body has what changed, Jira link, Confluence test plan, checks run
 - [ ] Left unmerged for review
 ```
