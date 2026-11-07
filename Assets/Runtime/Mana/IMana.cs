@@ -1,0 +1,19 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana
+{
+    public interface IMana
+    {
+        IStat Current { get; }
+        IStat Maximum { get; }
+
+        void Spend(IManaSpendSource source, float amount);
+        void Restore(IManaRestoreSource source, float amount);
+        void Reset();
+
+        float GetPercentage()
+        {
+            return this.Maximum.Value > 0f ? this.Current.Value / this.Maximum.Value : 0f;
+        }
+    }
+}

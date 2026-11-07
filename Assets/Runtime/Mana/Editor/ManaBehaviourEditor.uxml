@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Assets/Runtime/Mana/Editor/ManaBehaviourEditor.uss" />
+    <Style src="project://database/Assets/Runtime/Stats/Editor/StatEditor.uss" />
+    <ui:VisualElement name="root" class="mana-behaviour-editor">
+        <ui:VisualElement name="script-field" class="script-field" />
+
+        <ui:VisualElement name="config" class="config-section">
+            <ui:VisualElement name="config-fields" class="config-fields" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="live" class="live-section">
+            <ui:Label text="Mana" class="section-header" />
+            <ui:ProgressBar name="mana-bar" title="Mana" low-value="0" high-value="100" value="100" class="mana-bar" />
+            <ui:HelpBox name="play-mode-help" text="Enter Play Mode to inspect live mana, apply modifiers, and run spend/restore actions." message-type="Info" />
+            <ui:VisualElement name="actions" class="actions">
+                <ui:FloatField name="amount-field" label="Amount" value="10" class="runtime-field" />
+                <ui:VisualElement class="action-buttons">
+                    <ui:Button name="spend-button" text="Spend" class="action-button" />
+                    <ui:Button name="restore-button" text="Restore" class="action-button" />
+                    <ui:Button name="reset-button" text="Reset" class="action-button action-button--last" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="stats" class="stats-section">
+            <ui:Label text="Stats" class="section-header" />
+            <ui:VisualElement name="stat-cards" class="stat-cards" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
