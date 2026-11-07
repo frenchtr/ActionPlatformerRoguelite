@@ -240,6 +240,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void Attack_RemainsAvailableDuringDash_ForDashStrike()
+        {
+            var attack = this.host.AddComponent<AttackModule>();
+            attack.Register(this.machine);
+
+            var velocity = Vector3.zero;
+            this.Simulate(GroundedContext(moveX: 1f), ref velocity);
+
+            var dashContext = GroundedContext(moveX: 1f, deltaTime: 0.02f);
+            dashContext.Command.DashDown = true;
+            this.Simulate(dashContext, ref velocity);
+            Assert.That(this.machine.ActiveLeaf, Is.InstanceOf<DashState>());
+
+            var attackDuringDash = GroundedContext(moveX: 1f, deltaTime: 0.02f);
+            attackDuringDash.Command.AttackDown = true;
+            this.Simulate(attackDuringDash, ref velocity);
+
+            Assert.That(this.machine.ActiveLeaf, Is.InstanceOf<DashState>());
+            Assert.That(attack.IsAttacking, Is.True);
+        }
+
+        [Test]
         public void MoveHelper_GroundMovement_ApproachesTargetSpeed()
         {
             var helper = new MoveHelper

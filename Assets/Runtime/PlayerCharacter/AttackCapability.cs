@@ -3,6 +3,10 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
+    /// <summary>
+    /// Always-on attack capability. Intentionally not blocked by Dash so Dash+Attack
+    /// (dash-strike) can share this path as the combat kit grows.
+    /// </summary>
     public sealed class AttackCapability : ICharacterCapability
     {
         private static readonly Collider[] HitBuffer = new Collider[16];
