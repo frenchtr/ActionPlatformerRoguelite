@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Assets/Runtime/Experience/Editor/ExperienceBehaviourEditor.uss" />
+    <Style src="project://database/Assets/Runtime/Stats/Editor/StatEditor.uss" />
+    <ui:VisualElement name="root" class="experience-behaviour-editor">
+        <ui:VisualElement name="script-field" class="script-field" />
+
+        <ui:VisualElement name="config" class="config-section">
+            <ui:VisualElement name="config-fields" class="config-fields" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="live" class="live-section">
+            <ui:Label text="Experience" class="section-header" />
+            <ui:Label name="level-label" text="Level 1" class="level-label" />
+            <ui:ProgressBar name="experience-bar" title="Experience" low-value="0" high-value="100" value="0" class="experience-bar" />
+            <ui:HelpBox name="play-mode-help" text="Enter Play Mode to inspect live experience, apply modifiers, and grant XP." message-type="Info" />
+            <ui:VisualElement name="actions" class="actions">
+                <ui:FloatField name="amount-field" label="Amount" value="25" class="runtime-field" />
+                <ui:VisualElement class="action-buttons">
+                    <ui:Button name="gain-button" text="Gain XP" class="action-button" />
+                    <ui:Button name="reset-button" text="Reset" class="action-button action-button--last" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="stats" class="stats-section">
+            <ui:Label text="Stats" class="section-header" />
+            <ui:VisualElement name="stat-cards" class="stat-cards" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

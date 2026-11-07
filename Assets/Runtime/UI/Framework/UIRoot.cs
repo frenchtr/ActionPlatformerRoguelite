@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
@@ -18,10 +21,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private UIScreen offeringScreen;
         [SerializeField]
-        [Tooltip("Prototype helper: push the Offering overlay once on start until LevelUpSignal exists.")]
+        private ScriptableSignalBus signalBus;
+        [SerializeField]
+        [Tooltip("Prototype helper: push the Offering overlay once on start.")]
         private bool pushOfferingOnStart;
 
         private UIController controller;
+        private ISignalBus bus;
 
         public UIController Controller => this.controller;
 
@@ -37,11 +43,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             };
 
             this.controller = new UIController(layers);
+            this.bus = this.signalBus;
 
             if (this.offeringScreen != null)
             {
                 this.offeringScreen.gameObject.SetActive(false);
             }
+
+            this.bus?.Subscribe<LevelUpSignal>(this.OnLevelUp);
         }
 
         private void Start()
@@ -50,6 +59,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             {
                 this.PushOffering();
             }
+        }
+
+        private void OnDestroy()
+        {
+            this.bus?.Unsubscribe<LevelUpSignal>(this.OnLevelUp);
         }
 
         [ContextMenu("Push Offering Overlay")]
@@ -61,6 +75,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             this.controller.PushOverlay(this.offeringScreen);
+        }
+
+        private void OnLevelUp(LevelUpSignal signal)
+        {
+            this.PushOffering();
         }
     }
 }
