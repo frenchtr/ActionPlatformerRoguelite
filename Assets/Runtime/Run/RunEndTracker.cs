@@ -75,6 +75,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 CurrencyEarned = currency,
             };
 
+            Debug.Log(
+                $"[RunEndTracker] EndRun outcome={outcome} kills={this.kills} level={level} currency={currency}");
+
             this.signalBus?.Publish(new RunEndedSignal
             {
                 Outcome = outcome,
