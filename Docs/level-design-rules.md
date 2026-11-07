@@ -6,6 +6,16 @@ Working rules for building rooms, arenas, and traversal in this project. Use wit
 **Camera:** side-view action platformer.  
 **Room fantasy:** readable fights, expressive movement (run / jump / dash / wall-jump), Hades-like encounter structure.
 
+### How agents use this
+
+| Layer | Path | Role |
+| --- | --- | --- |
+| Doc (this file) | `Docs/level-design-rules.md` | Full source of truth — principles, metrics, process |
+| Rule | `.cursor/rules/level-design.mdc` | Always-applied hard invariants (grid, material, containment) |
+| Skill | `.cursor/skills/whitebox-level-room/SKILL.md` | Workflow when whiteboxing / revising a room |
+
+Keep invariants in sync across all three. Change numbers here first, then update the rule and skill.
+
 ---
 
 ## North Stars (for spaces)
