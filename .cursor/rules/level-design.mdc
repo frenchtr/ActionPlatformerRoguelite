@@ -15,5 +15,6 @@ Source of truth: `Docs/level-design-rules.md`. Read it before building or revisi
 - Arena height (floor top → ceiling underside): **at least `4`**. Prefer **`6`** when design and camera allow.
 - Doors and gates are the only intentional exits. Interior lofts must not create a climb-out onto the roof.
 - Arenas lean flat first; add at most 1–2 height bands when the fight needs them. Save extreme vertical gauntlets for traversal, events, or special bosses.
+- **Do not wall off the camera view.** Keep solid collision on a thin play plane. No thick foreground walls, pillars, or Z-slabs between the side-view camera and the action; backdrops go behind the play plane.
 
 When whiteboxing a room or encounter shell, follow `.cursor/skills/whitebox-level-room/SKILL.md`.

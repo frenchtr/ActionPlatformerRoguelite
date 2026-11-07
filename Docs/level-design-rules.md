@@ -53,6 +53,16 @@ Keep invariants in sync across all three. Change numbers here first, then update
 - Floors should read as continuous bands the player can parse at a glance.
 - Silhouette beats detail: a three-box room that plays well beats ornate geometry that muddies hitboxes.
 
+### Camera must see the fight
+
+**Do not wall off the camera view.** The side-view camera looks at the play plane; geometry must not sit between the lens and the action.
+
+- Keep solid collision on the play plane (and thin in Z). Do not build thick foreground walls, pillars, or boxes that occlude the player, enemies, telegraphs, or pickups.
+- Arena end walls and ceilings enclose the *play volume*; they must not extend toward the camera as a slab that hides the room.
+- Backdrops and parallax belong *behind* the play plane (away from the camera), not in front of it.
+- Temporary greybox is still bound by this: if you cannot read the silhouette in Game view, the massing is wrong—fix the shell, don’t “fix it in art.”
+- When in doubt, orbit/check Game view from the gameplay camera and delete anything that steals screen space from the fight.
+
 ### Arena containment
 
 Combat arenas (horde, elite, boss) must keep the player inside the playable volume.
@@ -200,6 +210,7 @@ Before calling a room done in whitebox:
 | Scale | Measured against the gym, not against real-world architecture |
 | Exits | Combat rooms don’t trap without a telegraph; shops don’t feel like arenas |
 | Containment | Arena has walls + ceiling at ≥`4` (prefer `6`); jump / wall-jump cannot escape |
+| Camera clear | No solid geometry walls off the camera; play plane stays fully readable in Game view |
 | Form follows function | Art pass later must preserve collision and sightlines locked here |
 
 ---
@@ -231,7 +242,7 @@ Optional: a one-minute parti thumbnail (core shape) and a beat list (enter → w
 ### 4. Playtest before art
 
 - Solo pad test: movement only, then with combat.
-- Watch for: unreachable ledges, camera losing the player, spawn unfairness, dead space, accidental softlocks, jump / wall-jump escapes over arena rims.
+- Watch for: unreachable ledges, camera losing the player, spawn unfairness, dead space, accidental softlocks, jump / wall-jump escapes over arena rims, foreground meshes walling off the camera.
 - Prefer a **pile of beats**: many small encounter shells, keep the ones that sing, sequence them into regions with teach / test / twist.
 
 ### 5. Art pass constraints
@@ -265,6 +276,7 @@ Aligned with the core loop’s room types:
 - Decoration that only look climbable.
 - Arena so wide the camera and threat reading fall apart.
 - Open-top arenas, rim walls under `4`, or any climb/jump path onto the roof.
+- Foreground walls, deep Z slabs, or props that wall off the camera view of the play plane.
 - Every room as a vertical gauntlet.
 - Unique hero geometry for random filler encounters.
 - Final materials / lighting used to “fix” a broken whitebox.

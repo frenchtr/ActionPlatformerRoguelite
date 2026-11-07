@@ -36,10 +36,11 @@ Room progress:
 - [ ] Grid-snapped ProBuilder shell (1×1×1 multiples)
 - [ ] Default ProBuilder URP material only
 - [ ] Combat containment if horde/elite/boss (walls + ceiling ≥4, prefer 6)
+- [ ] Camera clear — nothing walls off the side-view of the play plane
 - [ ] Door/gate apertures only as intentional exits
 - [ ] Optional loft under ceiling (no roof escape)
 - [ ] Named areas (Gate, Pit, Loft, Alcove, …)
-- [ ] Play Mode: movement + escape attempts (jump / wall-jump / dash)
+- [ ] Play Mode: movement + escape attempts (jump / wall-jump / dash) + Game-view readability
 ```
 
 ## Construction rules
@@ -50,6 +51,7 @@ Room progress:
 | `1×1×1` floors, walls, ceilings, boxes | Sub-`4` open-top arena rims |
 | Default ProBuilder URP material | Final materials / unique tint per room in blockout |
 | Thin, consistent Z depth for side-view | Deep Z playgrounds that fight the camera |
+| Play plane fully visible to the camera | Foreground walls / slabs that wall off the view |
 | Flat arena first; 1–2 bands max when needed | Vertical gauntlet every room |
 | Measure against the metrics gym / doc tables | Ledges that look reachable but sit above jump apex |
 
@@ -75,8 +77,8 @@ In Play Mode (or ask for a pad check):
 
 1. Traverse enter → fight space → exit without softlock.
 2. Attempt escape: full jump, air jump, wall-jump chains, dash into corners.
-3. Confirm camera still frames the playable band.
-4. Only then consider art pass — art must preserve locked collision and sightlines.
+3. Confirm camera still frames the playable band and that no mesh walls off the view of player, enemies, or telegraphs.
+4. Only then consider art pass — art must preserve locked collision, sightlines, and camera clarity.
 
 ## When not to use
 
