@@ -1097,7 +1097,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6704228230911793293}
   - component: {fileID: 4074971225321708894}
-  - component: {fileID: 5700426228455666413}
+  - component: {fileID: 171906571987490237}
   m_Layer: 0
   m_Name: OfferingMenu
   m_TagString: Untagged
@@ -1151,7 +1151,7 @@ MonoBehaviour:
     iconImage: {fileID: 6723845656100015437}
     titleText: {fileID: 35696244072403329}
     descriptionText: {fileID: 2637657450121415206}
---- !u!114 &5700426228455666413
+--- !u!114 &171906571987490237
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1160,14 +1160,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 5627344129591037319}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5cf899633755d539b98c93b3d84942a1, type: 3}
+  m_Script: {fileID: 11500000, guid: 7c6a388839eeb23c7b460958a3c9bec3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu.OfferingMenu
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering.OfferingScreen
+  id: offering
+  pausesGameplay: 1
   recipient: {fileID: 0}
   view: {fileID: 4074971225321708894}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   pool: {fileID: 11400000, guid: 48faccd6b30ca6f62aff95f12de9bfdc, type: 2}
-  openOnStart: 1
+  uiRoot: {fileID: 0}
 --- !u!1 &6199723665634500801
 GameObject:
   m_ObjectHideFlags: 0

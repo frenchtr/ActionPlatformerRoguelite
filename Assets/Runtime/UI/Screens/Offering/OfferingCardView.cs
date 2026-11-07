@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 {
     [Serializable]
     public sealed class OfferingCardView

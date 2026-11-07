@@ -5,7 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.Signals;
 using UnityEngine;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 {
     public class OfferingMenuPresenter
     {
@@ -16,9 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
         private readonly OfferingPool pool;
         private readonly IHasHealth recipient;
         private readonly System.Random random;
+        private readonly Action onCloseRequested;
 
         private IReadOnlyList<IOffering> currentChoices = Array.Empty<IOffering>();
-        private float timeScaleBeforeOpen = 1f;
         private bool isOpen;
 
         public OfferingMenuPresenter(
@@ -26,13 +26,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
             ISignalBus signalBus,
             OfferingPool pool,
             IHasHealth recipient,
-            System.Random random = null)
+            System.Random random = null,
+            Action onCloseRequested = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
             this.pool = pool ?? throw new ArgumentNullException(nameof(pool));
             this.recipient = recipient;
             this.random = random ?? new System.Random();
+            this.onCloseRequested = onCloseRequested;
         }
 
         public bool IsOpen => this.isOpen;
@@ -41,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
         {
             this.view.OfferingChosen += this.OnOfferingChosen;
 
-            // Level-up seam: subscribe to LevelUpSignal here when that system exists.
+            // Level-up seam: subscribe to LevelUpSignal and PushOverlay via UIRoot when that system exists.
             // this.signalBus.Subscribe<LevelUpSignal>(this.OnLevelUp);
             _ = this.signalBus;
         }
@@ -55,11 +57,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
 
             if (this.isOpen)
             {
-                this.CloseWithoutApplying();
+                this.CloseChoices();
             }
         }
 
-        public void Open()
+        public void OpenChoices()
         {
             if (this.isOpen)
             {
@@ -85,14 +87,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
                 };
             }
 
-            this.timeScaleBeforeOpen = Time.timeScale;
-            Time.timeScale = 0f;
             this.isOpen = true;
             this.view.Show(presentations);
         }
 
-        // Level-up seam handler — wire when LevelUpSignal is implemented.
-        // private void OnLevelUp(LevelUpSignal signal) => this.Open();
+        public void CloseChoices()
+        {
+            if (!this.isOpen)
+            {
+                this.view.Hide();
+                return;
+            }
+
+            this.isOpen = false;
+            this.currentChoices = Array.Empty<IOffering>();
+            this.view.Hide();
+        }
 
         private void OnOfferingChosen(int index)
         {
@@ -108,15 +118,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
 
             var offering = this.currentChoices[index];
             offering.Apply(this.recipient);
-            this.CloseWithoutApplying();
-        }
-
-        private void CloseWithoutApplying()
-        {
-            this.isOpen = false;
-            this.currentChoices = Array.Empty<IOffering>();
-            this.view.Hide();
-            Time.timeScale = this.timeScaleBeforeOpen;
+            this.CloseChoices();
+            this.onCloseRequested?.Invoke();
         }
     }
 }

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 {
     public class OfferingMenuView : MonoBehaviour, IOfferingMenuView
     {

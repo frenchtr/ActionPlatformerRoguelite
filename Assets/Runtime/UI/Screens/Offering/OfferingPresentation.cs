@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 {
     public readonly struct OfferingPresentation
     {

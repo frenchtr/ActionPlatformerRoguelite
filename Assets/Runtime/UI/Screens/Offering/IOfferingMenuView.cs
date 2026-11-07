@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 {
     public interface IOfferingMenuView
     {

@@ -4,16 +4,16 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.OfferingMenu;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.Signals;
 using UnityEngine;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.OfferingMenu
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offering
 {
     public class OfferingMenuPresenterTests
     {
         [Test]
-        public void Open_ShowsThreeOfferings_FromPool()
+        public void OpenChoices_ShowsThreeOfferings_FromPool()
         {
             var view = new FakeView();
             var pool = CreatePool(
@@ -25,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Offering
             var presenter = new OfferingMenuPresenter(view, new SignalBus(), pool, null, new System.Random(3));
 
             presenter.Initialize();
-            presenter.Open();
+            presenter.OpenChoices();
 
             Assert.IsTrue(presenter.IsOpen);
             Assert.IsTrue(view.IsVisible);
@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Offering
         }
 
         [Test]
-        public void ChoosingOffering_AppliesUpgradeAndCloses()
+        public void ChoosingOffering_AppliesUpgrade_RequestsClose()
         {
             var view = new FakeView();
             var signalBus = new SignalBus();
@@ -43,15 +43,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Offering
             recipient.Health = health;
             health.TakeDamage(null, 40f, null);
 
+            var closeRequested = 0;
             var pool = CreatePool(
                 CreateOffering("Vital Surge", OfferingEffectType.Heal, 25f),
                 CreateOffering("Iron Skin", OfferingEffectType.IncreaseMaximumHealth, 20f),
                 CreateOffering("Second Wind", OfferingEffectType.Heal, 50f),
                 CreateOffering("Fortify", OfferingEffectType.IncreaseMaximumHealth, 40f));
-            var presenter = new OfferingMenuPresenter(view, signalBus, pool, recipient, new System.Random(11));
+            var presenter = new OfferingMenuPresenter(
+                view,
+                signalBus,
+                pool,
+                recipient,
+                new System.Random(11),
+                () => closeRequested++);
 
             presenter.Initialize();
-            presenter.Open();
+            presenter.OpenChoices();
 
             var beforeCurrent = health.Current.Value;
             var beforeMaximum = health.Maximum.Value;
@@ -59,6 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Offering
 
             Assert.IsFalse(presenter.IsOpen);
             Assert.IsFalse(view.IsVisible);
+            Assert.AreEqual(1, closeRequested);
             Assert.IsTrue(
                 health.Current.Value > beforeCurrent || health.Maximum.Value > beforeMaximum,
                 "Choosing an offering should change health current and/or maximum.");
