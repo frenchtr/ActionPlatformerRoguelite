@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offering
+{
+    public class OfferingMenuPresenterTests
+    {
+        [Test]
+        public void OpenChoices_ShowsThreeOfferings_FromPool()
+        {
+            var view = new FakeView();
+            var pool = CreatePool(
+                CreateOffering("A", OfferingEffectType.Heal, 10f),
+                CreateOffering("B", OfferingEffectType.Heal, 10f),
+                CreateOffering("C", OfferingEffectType.Heal, 10f),
+                CreateOffering("D", OfferingEffectType.Heal, 10f),
+                CreateOffering("E", OfferingEffectType.Heal, 10f));
+            var presenter = new OfferingMenuPresenter(view, new SignalBus(), pool, null, new System.Random(3));
+
+            presenter.Initialize();
+            presenter.OpenChoices();
+
+            Assert.IsTrue(presenter.IsOpen);
+            Assert.IsTrue(view.IsVisible);
+            Assert.AreEqual(3, view.LastShown.Count);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ChoosingOffering_AppliesUpgrade_RequestsClose()
+        {
+            var view = new FakeView();
+            var signalBus = new SignalBus();
+            var recipient = new FakeHasHealth();
+            var health = new Health(recipient, signalBus, 100f);
+            recipient.Health = health;
+            health.TakeDamage(null, 40f, null);
+
+            var closeRequested = 0;
+            var pool = CreatePool(
+                CreateOffering("Vital Surge", OfferingEffectType.Heal, 25f),
+                CreateOffering("Iron Skin", OfferingEffectType.IncreaseMaximumHealth, 20f),
+                CreateOffering("Second Wind", OfferingEffectType.Heal, 50f),
+                CreateOffering("Fortify", OfferingEffectType.IncreaseMaximumHealth, 40f));
+            var presenter = new OfferingMenuPresenter(
+                view,
+                signalBus,
+                pool,
+                recipient,
+                new System.Random(11),
+                () => closeRequested++);
+
+            presenter.Initialize();
+            presenter.OpenChoices();
+
+            var beforeCurrent = health.Current.Value;
+            var beforeMaximum = health.Maximum.Value;
+            view.RaiseChosen(0);
+
+            Assert.IsFalse(presenter.IsOpen);
+            Assert.IsFalse(view.IsVisible);
+            Assert.AreEqual(1, closeRequested);
+            Assert.IsTrue(
+                health.Current.Value > beforeCurrent || health.Maximum.Value > beforeMaximum,
+                "Choosing an offering should change health current and/or maximum.");
+            presenter.Dispose();
+            health.Dispose();
+        }
+
+        private static OfferingDefinition CreateOffering(string displayName, OfferingEffectType type, float amount)
+        {
+            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            offering.name = displayName;
+            SetField(offering, "displayName", displayName);
+            SetField(offering, "description", $"{displayName} description");
+            SetField(offering, "effectType", type);
+            SetField(offering, "amount", amount);
+            return offering;
+        }
+
+        private static OfferingPool CreatePool(params OfferingDefinition[] offerings)
+        {
+            var pool = ScriptableObject.CreateInstance<OfferingPool>();
+            SetField(pool, "offerings", offerings);
+            return pool;
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, fieldName);
+            field.SetValue(target, value);
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public IHealth Health { get; set; }
+        }
+
+        private sealed class FakeView : IOfferingMenuView
+        {
+            public event Action<int> OfferingChosen;
+
+            public bool IsVisible { get; private set; }
+
+            public IReadOnlyList<OfferingPresentation> LastShown { get; private set; } =
+                Array.Empty<OfferingPresentation>();
+
+            public void Show(IReadOnlyList<OfferingPresentation> offerings)
+            {
+                this.LastShown = offerings;
+                this.IsVisible = true;
+            }
+
+            public void Hide()
+            {
+                this.IsVisible = false;
+            }
+
+            public void RaiseChosen(int index)
+            {
+                this.OfferingChosen?.Invoke(index);
+            }
+        }
+    }
+}
