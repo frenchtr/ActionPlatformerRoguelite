@@ -17,7 +17,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
             for (var i = 0; i < this.relics.Count; i++)
             {
-                if (ReferenceEquals(this.relics[i], relic))
+                var owned = this.relics[i];
+                if (ReferenceEquals(owned, relic))
+                {
+                    return true;
+                }
+
+                if (owned != null
+                    && !string.IsNullOrEmpty(owned.Id)
+                    && owned.Id == relic.Id)
                 {
                     return true;
                 }

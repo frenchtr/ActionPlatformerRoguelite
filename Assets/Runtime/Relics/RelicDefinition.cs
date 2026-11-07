@@ -1,0 +1,127 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
+{
+    [CreateAssetMenu(
+        fileName = "Relic",
+        menuName = "Action Platformer/Relics/Relic")]
+    public sealed class RelicDefinition : ScriptableObject, IRelic, IOffering, IHealingSource
+    {
+        [SerializeField]
+        private string id;
+        [SerializeField]
+        private string displayName;
+        [SerializeField]
+        [TextArea]
+        private string description;
+        [SerializeField]
+        private Sprite icon;
+        [SerializeField]
+        private RelicEffectType effectType;
+        [SerializeField]
+        private float amount = 10f;
+
+        public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
+
+        public string DisplayName =>
+            string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public string Description => this.description;
+
+        public Sprite Icon => this.icon;
+
+        public OfferingKind Kind => OfferingKind.Relic;
+
+        public RelicEffectType EffectType => this.effectType;
+
+        public float Amount => this.amount;
+
+        public bool CanOffer(IOfferingHost host)
+        {
+            if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
+            {
+                return false;
+            }
+
+            return !inventory.Owns(this);
+        }
+
+        public void Apply(IOfferingHost host)
+        {
+            if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
+            {
+                return;
+            }
+
+            if (!inventory.TryAdd(this))
+            {
+                return;
+            }
+
+            this.OnAcquired(host);
+        }
+
+        public void OnAcquired(IOfferingHost host)
+        {
+            if (host == null)
+            {
+                return;
+            }
+
+            switch (this.effectType)
+            {
+                case RelicEffectType.IncreaseMaximumHealth:
+                    this.ApplyMaximumHealth(host);
+                    break;
+                case RelicEffectType.IncreaseWeaponDamage:
+                    this.ApplyWeaponDamage(host);
+                    break;
+                case RelicEffectType.ReduceAbilityCooldown:
+                    this.ApplyAbilityCooldown(host);
+                    break;
+            }
+        }
+
+        private void ApplyMaximumHealth(IOfferingHost host)
+        {
+            if (!host.TryGet<IHasHealth>(out var hasHealth) || hasHealth.Health == null)
+            {
+                return;
+            }
+
+            if (hasHealth.Health is not Runtime.Health.Health health)
+            {
+                return;
+            }
+
+            health.Maximum.Base += this.amount;
+            health.Heal(this, this.amount);
+        }
+
+        private void ApplyWeaponDamage(IOfferingHost host)
+        {
+            if (!host.TryGet<IWeaponLoadout>(out var loadout) || loadout.Damage is not Stat damage)
+            {
+                return;
+            }
+
+            damage.Base += this.amount;
+        }
+
+        private void ApplyAbilityCooldown(IOfferingHost host)
+        {
+            if (!host.TryGet<IAbilityLoadout>(out var loadout))
+            {
+                return;
+            }
+
+            var next = Mathf.Max(0.5f, loadout.CooldownDuration - this.amount);
+            loadout.SetCooldownDuration(next);
+        }
+    }
+}
