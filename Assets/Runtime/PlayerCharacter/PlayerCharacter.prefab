@@ -139,6 +139,7 @@ GameObject:
   - component: {fileID: 8349923958030291135}
   - component: {fileID: 4789971507031764044}
   - component: {fileID: 4262198056626182989}
+  - component: {fileID: 416130161211222017}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Untagged
@@ -324,3 +325,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
   baseMaximum: 100
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+--- !u!114 &416130161211222017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb1d956cda646fa9993b4f110bb09ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Abilities.AbilityCasterBehaviour
+  loadout:
+  - {fileID: 11400000, guid: 7be033d007e7c23ec907cb08bba3551b, type: 2}
+  - {fileID: 11400000, guid: f43937e5e26c46ee78a4a14a0299366e, type: 2}
+  - {fileID: 11400000, guid: 64fc53a774eda0cb992cbcb850935153, type: 2}
+  - {fileID: 11400000, guid: b5702fc419b4ac258b5488b6a217a696, type: 2}
+  health: {fileID: 0}
+  movement: {fileID: 0}
+  motor: {fileID: 0}
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  fireballPrefab: {fileID: 0}
+  castOrigin: {fileID: 0}

@@ -3,6 +3,7 @@
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode",
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "TravisRFrench.Signals.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -23,6 +23,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool canWallJump;
         private Vector3 wallNormal;
 
+        public int FacingSign => this.facingSign;
+
         private void Awake()
         {
             if (this.motor == null)
