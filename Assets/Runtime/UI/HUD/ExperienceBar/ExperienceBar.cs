@@ -20,6 +20,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             this.presenter.Initialize();
         }
 
+        private void Start()
+        {
+            if (this.entity == null || this.entity.Experience == null || this.view == null)
+            {
+                return;
+            }
+
+            IExperience experience = this.entity.Experience;
+            this.view.SetLevel(experience.Level);
+            this.view.SetTo(experience.GetPercentage());
+        }
+
         private void OnDestroy()
         {
             this.presenter.Dispose();

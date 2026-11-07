@@ -56,7 +56,7 @@ Lifecycle on `UIScreen`: `OnWillShow` → `OnShown` → `OnWillHide` → `OnHidd
 | --- | --- | --- |
 | Widget | HealthBar, OnScreenControls | `Assets/Runtime/UI/HUD/<Name>/` under HUD layer |
 | Overlay screen | Offering (level-up choice) | `Assets/Runtime/UI/Screens/<Name>/`, hosted on Overlays at runtime |
-| Exclusive screen | Pause, Game Over (future) | `Assets/Runtime/UI/Screens/<Name>/`, hosted on Screens |
+| Exclusive screen | Pause, Run Summary (end of run) | `Assets/Runtime/UI/Screens/<Name>/`, hosted on Screens |
 
 Offering is an **Overlay**, not an exclusive Screen: modal, pauses gameplay, HUD remains.
 
