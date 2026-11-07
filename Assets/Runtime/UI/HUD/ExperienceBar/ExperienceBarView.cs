@@ -17,11 +17,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         [SerializeField]
         private TweenSettings dropTrailTweenSettings = new(0.45f, Ease.InOutSine, startDelay: 0.35f);
         [SerializeField]
-        private float levelUpHoldDuration = 0.2f;
+        private Color celebrationColor = new(1f, 0.84f, 0.2f, 1f);
+        [SerializeField]
+        private Color celebrationFlashColor = Color.white;
+        [SerializeField]
+        private float levelUpPulseDuration = 0.1f;
+        [SerializeField]
+        private int levelUpPulseCycles = 4;
 
+        private Color normalFillColor;
+        private Color normalGainColor;
+        private bool hasCachedNormalColors;
         private bool isPlayingLevelUpSequence;
         private int pendingFullFills;
         private float pendingSettlePercentage;
+
+        private void Awake()
+        {
+            this.CacheNormalColors();
+        }
 
         public void AnimateTo(float percentage)
         {
@@ -61,14 +75,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             this.fillImage.fillAmount = 1f;
             this.gainTrailImage.fillAmount = 1f;
             this.dropTrailImage.fillAmount = 1f;
+            this.PlayLevelUpFlash(this.AdvanceLevelUpSequence);
+        }
 
-            if (this.levelUpHoldDuration > 0f)
-            {
-                Tween.Delay(this, this.levelUpHoldDuration, view => view.AdvanceLevelUpSequence());
-                return;
-            }
+        private void PlayLevelUpFlash(System.Action onComplete)
+        {
+            this.CacheNormalColors();
 
-            this.AdvanceLevelUpSequence();
+            this.fillImage.color = this.celebrationFlashColor;
+            this.gainTrailImage.color = this.celebrationFlashColor;
+
+            var pulseSettings = new TweenSettings(
+                this.levelUpPulseDuration,
+                Ease.InOutSine,
+                cycles: Mathf.Max(1, this.levelUpPulseCycles),
+                cycleMode: CycleMode.Yoyo);
+
+            Tween.Color(this.gainTrailImage, this.celebrationFlashColor, this.celebrationColor, pulseSettings);
+            Tween.Color(this.fillImage, this.celebrationFlashColor, this.celebrationColor, pulseSettings)
+                .OnComplete(this, view =>
+                {
+                    view.RestoreNormalColors();
+                    onComplete?.Invoke();
+                });
         }
 
         private void AdvanceLevelUpSequence()
@@ -133,6 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
 
         private void AnimateFillToFull(System.Action onComplete)
         {
+            this.RestoreNormalColors();
             this.gainTrailImage.fillAmount = 1f;
             this.dropTrailImage.fillAmount = Mathf.Max(1f, this.dropTrailImage.fillAmount);
 
@@ -153,6 +183,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private void SnapTo(float percentage)
         {
             percentage = Mathf.Clamp01(percentage);
+            this.RestoreNormalColors();
 
             Tween.StopAll(this.fillImage);
             Tween.StopAll(this.dropTrailImage);
@@ -163,12 +194,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             this.gainTrailImage.fillAmount = percentage;
         }
 
+        private void CacheNormalColors()
+        {
+            if (this.hasCachedNormalColors || this.fillImage == null || this.gainTrailImage == null)
+            {
+                return;
+            }
+
+            // Capture whatever the prefab/designer set as the resting XP colors.
+            this.normalFillColor = this.fillImage.color;
+            this.normalGainColor = this.gainTrailImage.color;
+            this.hasCachedNormalColors = true;
+        }
+
+        private void RestoreNormalColors()
+        {
+            if (this.fillImage != null)
+            {
+                Tween.StopAll(this.fillImage);
+                this.fillImage.color = this.normalFillColor;
+            }
+
+            if (this.gainTrailImage != null)
+            {
+                Tween.StopAll(this.gainTrailImage);
+                this.gainTrailImage.color = this.normalGainColor;
+            }
+        }
+
         private void CancelLevelUpSequence()
         {
             this.isPlayingLevelUpSequence = false;
             this.pendingFullFills = 0;
             this.pendingSettlePercentage = 0f;
             Tween.StopAll(this);
+            this.RestoreNormalColors();
         }
 
         private void OnDisable()
