@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -75,6 +76,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             this.controller.PushOverlay(this.offeringScreen);
+        }
+
+        /// <summary>
+        /// Pushes the offering overlay using the boss reward pool when available.
+        /// Returns false when the offering UI cannot be shown.
+        /// </summary>
+        public bool PushBossOffering()
+        {
+            if (this.controller == null || this.offeringScreen == null)
+            {
+                return false;
+            }
+
+            if (this.offeringScreen is OfferingScreen offering)
+            {
+                if (offering.BossRewardPool == null)
+                {
+                    return false;
+                }
+
+                offering.PrepareBossReward();
+            }
+
+            this.controller.PushOverlay(this.offeringScreen);
+            return true;
         }
 
         private void OnLevelUp(LevelUpSignal signal)

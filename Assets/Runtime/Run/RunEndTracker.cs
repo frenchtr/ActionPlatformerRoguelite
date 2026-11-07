@@ -22,9 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private readonly float startTime;
         private bool wasDisposed;
         private bool hasEnded;
+        private bool pendingBossVictory;
         private int kills;
 
         public bool HasEnded => this.hasEnded;
+        public bool PendingBossVictory => this.pendingBossVictory;
         public int Kills => this.kills;
         public IReadOnlyList<string> Build => this.build;
 
@@ -104,13 +106,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            // Boss clear is owned by BossClearFlow (reward draft, then Victory).
             if (signal.Target is Component component && component.GetComponent<BossMarker>() != null)
             {
-                this.EndRun(RunOutcome.Victory);
                 return;
             }
 
             this.kills++;
+        }
+
+        /// <summary>
+        /// Marks the boss as cleared and counts the kill without ending the run yet.
+        /// </summary>
+        public void NotifyBossCleared()
+        {
+            if (this.hasEnded || this.pendingBossVictory)
+            {
+                return;
+            }
+
+            this.pendingBossVictory = true;
+            this.kills++;
+        }
+
+        /// <summary>
+        /// Ends the run as Victory after the boss reward draft completes.
+        /// </summary>
+        public void CompleteBossVictory()
+        {
+            if (this.hasEnded)
+            {
+                return;
+            }
+
+            this.pendingBossVictory = false;
+            this.EndRun(RunOutcome.Victory);
         }
 
         private void OnOfferingTaken(OfferingTakenSignal signal)
