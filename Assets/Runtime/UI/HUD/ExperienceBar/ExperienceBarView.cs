@@ -19,12 +19,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         [SerializeField]
         private float levelUpHoldDuration = 0.2f;
 
-        private bool isCelebratingLevelUp;
+        private bool isPlayingLevelUpSequence;
+        private int pendingFullFills;
         private float pendingSettlePercentage;
 
         public void AnimateTo(float percentage)
         {
-            if (this.isCelebratingLevelUp)
+            if (this.isPlayingLevelUpSequence)
             {
                 return;
             }
@@ -35,28 +36,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         public void AnimateLevelUp(float settlePercentage)
         {
             this.pendingSettlePercentage = Mathf.Clamp01(settlePercentage);
+            this.pendingFullFills++;
 
-            if (this.isCelebratingLevelUp)
+            if (!this.isPlayingLevelUpSequence)
             {
-                return;
+                this.isPlayingLevelUpSequence = true;
+                this.PlayNextFullFill();
             }
-
-            this.isCelebratingLevelUp = true;
-            this.AnimateFillToFull(this.OnFillCelebrationComplete);
         }
 
         public void SetTo(float percentage)
         {
-            this.CancelCelebration();
-            percentage = Mathf.Clamp01(percentage);
+            this.CancelLevelUpSequence();
+            this.SnapTo(percentage);
+        }
 
-            Tween.StopAll(this.fillImage);
-            Tween.StopAll(this.dropTrailImage);
-            Tween.StopAll(this.gainTrailImage);
+        private void PlayNextFullFill()
+        {
+            this.AnimateFillToFull(this.OnFullFillComplete);
+        }
 
-            this.fillImage.fillAmount = percentage;
-            this.dropTrailImage.fillAmount = percentage;
-            this.gainTrailImage.fillAmount = percentage;
+        private void OnFullFillComplete()
+        {
+            this.fillImage.fillAmount = 1f;
+            this.gainTrailImage.fillAmount = 1f;
+            this.dropTrailImage.fillAmount = 1f;
+
+            if (this.levelUpHoldDuration > 0f)
+            {
+                Tween.Delay(this, this.levelUpHoldDuration, view => view.AdvanceLevelUpSequence());
+                return;
+            }
+
+            this.AdvanceLevelUpSequence();
+        }
+
+        private void AdvanceLevelUpSequence()
+        {
+            this.pendingFullFills = Mathf.Max(0, this.pendingFullFills - 1);
+            this.SnapTo(0f);
+
+            if (this.pendingFullFills > 0)
+            {
+                this.PlayNextFullFill();
+                return;
+            }
+
+            this.isPlayingLevelUpSequence = false;
+            var settle = this.pendingSettlePercentage;
+            if (settle > 0f)
+            {
+                this.AnimateToInternal(settle);
+            }
         }
 
         private void AnimateToInternal(float percentage)
@@ -119,42 +150,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
                 .OnComplete(this, _ => onComplete?.Invoke());
         }
 
-        private void OnFillCelebrationComplete()
+        private void SnapTo(float percentage)
         {
-            this.fillImage.fillAmount = 1f;
-            this.gainTrailImage.fillAmount = 1f;
-            this.dropTrailImage.fillAmount = 1f;
+            percentage = Mathf.Clamp01(percentage);
 
-            if (this.levelUpHoldDuration > 0f)
-            {
-                Tween.Delay(this, this.levelUpHoldDuration, view => view.SettleAfterCelebration());
-                return;
-            }
+            Tween.StopAll(this.fillImage);
+            Tween.StopAll(this.dropTrailImage);
+            Tween.StopAll(this.gainTrailImage);
 
-            this.SettleAfterCelebration();
+            this.fillImage.fillAmount = percentage;
+            this.dropTrailImage.fillAmount = percentage;
+            this.gainTrailImage.fillAmount = percentage;
         }
 
-        private void SettleAfterCelebration()
+        private void CancelLevelUpSequence()
         {
-            var settle = this.pendingSettlePercentage;
-            this.isCelebratingLevelUp = false;
-            this.SetTo(0f);
-
-            if (settle > 0f)
-            {
-                this.AnimateToInternal(settle);
-            }
-        }
-
-        private void CancelCelebration()
-        {
-            this.isCelebratingLevelUp = false;
+            this.isPlayingLevelUpSequence = false;
+            this.pendingFullFills = 0;
+            this.pendingSettlePercentage = 0f;
             Tween.StopAll(this);
         }
 
         private void OnDisable()
         {
-            this.CancelCelebration();
+            this.CancelLevelUpSequence();
             Tween.StopAll(this.fillImage);
             Tween.StopAll(this.dropTrailImage);
             Tween.StopAll(this.gainTrailImage);
