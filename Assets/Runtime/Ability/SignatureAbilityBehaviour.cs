@@ -76,20 +76,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         {
             if (this.abilityAction != null && this.abilityAction.WasPressedThisFrame())
             {
-                this.TryCastPulse();
+                this.TryCast();
             }
 
             this.ability?.Tick(Time.deltaTime);
         }
 
-        private void TryCastPulse()
+        /// <summary>
+        /// Casts the signature pulse when ready. Returns false while cooling down.
+        /// </summary>
+        public bool TryCast()
         {
             if (this.ability == null || !this.ability.TryCast())
             {
-                return;
+                return false;
             }
 
             this.ApplyPulse();
+            return true;
         }
 
         private void ApplyPulse()
@@ -124,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         [ContextMenu("Force Cast")]
         private void ForceCast()
         {
-            this.TryCastPulse();
+            this.TryCast();
         }
 
         [ContextMenu("Reset Cooldown")]
