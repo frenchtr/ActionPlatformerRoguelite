@@ -46,6 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.startTime = startTimeOverride ?? Time.time;
 
             this.signalBus?.Subscribe<KilledSignal>(this.OnKilled);
+            this.signalBus?.Subscribe<DiedSignal>(this.OnDied);
             this.signalBus?.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.signalBus?.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
         }
@@ -94,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.wasDisposed = true;
             this.signalBus?.Unsubscribe<KilledSignal>(this.OnKilled);
+            this.signalBus?.Unsubscribe<DiedSignal>(this.OnDied);
             this.signalBus?.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.signalBus?.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
         }
@@ -118,6 +120,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             this.kills++;
+        }
+
+        private void OnDied(DiedSignal signal)
+        {
+            // Kill planes / enemies publish DiedSignal from Health; treat player death as run failure
+            // even when Killable/KilledSignal is missing from the target.
+            if (this.hasEnded || signal.Target == null)
+            {
+                return;
+            }
+
+            if (ReferenceEquals(signal.Target, this.player))
+            {
+                this.EndRun(RunOutcome.Death);
+            }
         }
 
         private void OnRoomCleared(RoomClearedSignal signal)

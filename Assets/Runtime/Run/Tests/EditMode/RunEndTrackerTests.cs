@@ -78,6 +78,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void PlayerDiedSignal_EndsRunAsDeath()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            RunEndedSignal? ended = null;
+            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            bus.Publish(new DiedSignal { Target = player });
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.HasValue, Is.True);
+            Assert.That(ended.Value.Outcome, Is.EqualTo(RunOutcome.Death));
+        }
+
+        [Test]
         public void RoomCleared_EndsRunAsVictory()
         {
             var bus = new SignalBus();

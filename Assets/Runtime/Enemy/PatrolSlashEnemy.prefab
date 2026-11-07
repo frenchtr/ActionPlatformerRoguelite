@@ -167,7 +167,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3f1b9b67a230cf4f973ffdda47922f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyPatrolBrain
-  patrolHalfWidth: 3
+  patrolHalfWidth: 2
   slashAttack: {fileID: 2623901391790966872}
 --- !u!114 &2623901391790966872
 MonoBehaviour:

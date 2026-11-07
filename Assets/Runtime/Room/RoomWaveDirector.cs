@@ -36,7 +36,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private WaveEncounterState state;
         private readonly HashSet<int> aliveInstanceIds = new();
-        private int spawnCursor;
         private bool publishedCleared;
 
         private ISignalBus Bus => this.signalBus;
@@ -79,7 +78,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public void BeginEncounter()
         {
             this.aliveInstanceIds.Clear();
-            this.spawnCursor = 0;
             this.publishedCleared = false;
             this.state = new WaveEncounterState(this.waves);
             this.state.Start();
@@ -94,15 +92,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
+            // Even spacing prevents overlapping KCC capsules from ejecting through the floor.
+            var positions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} spawning wave {this.state.WaveIndex + 1}/{this.waves.Length} count={wave.Count}",
                 this);
 
-            for (var i = 0; i < wave.Count; i++)
+            for (var i = 0; i < positions.Length; i++)
             {
-                var point = this.spawnPoints[this.spawnCursor % this.spawnPoints.Length];
-                this.spawnCursor++;
-                var instance = Instantiate(this.enemyPrefab, point.position, point.rotation);
+                var rotation = this.spawnPoints[i % this.spawnPoints.Length].rotation;
+                var instance = Instantiate(this.enemyPrefab, positions[i], rotation);
                 instance.name = $"{this.enemyPrefab.name}_W{this.state.WaveIndex}_{i}";
 
                 if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
