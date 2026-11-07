@@ -17356,6 +17356,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: HUD
       objectReference: {fileID: 0}
+    - target: {fileID: 2796063666454936815, guid: 19f8f4a072fc38847b0124ead55569b3, type: 3}
+      propertyPath: m_PresetInfoIsWorld
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5281973564045057819, guid: 19f8f4a072fc38847b0124ead55569b3, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

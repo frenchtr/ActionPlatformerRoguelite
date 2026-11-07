@@ -1,3 +1,4 @@
+using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using UnityEngine;
 
@@ -20,6 +21,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana
         private void Awake()
         {
             this.mana = new Mana(this, this.signalBus, this.baseMaximum);
+        }
+
+        private void Start()
+        {
             this.mana.Reset();
         }
 
