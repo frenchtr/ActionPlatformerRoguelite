@@ -16,6 +16,8 @@ GameObject:
   - component: {fileID: 8220910373312470176}
   - component: {fileID: 2909490650601374635}
   - component: {fileID: 2623901391790966872}
+  - component: {fileID: 6515881011068613504}
+  - component: {fileID: 4119636911667145197}
   m_Layer: 0
   m_Name: PatrolSlashEnemy
   m_TagString: Untagged
@@ -150,7 +152,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 100
+  baseMaximum: 30
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &2909490650601374635
 MonoBehaviour:
@@ -188,6 +190,39 @@ MonoBehaviour:
     m_Bits: 4294967295
   movement: {fileID: 8953039318579722973}
   slashVisual: {fileID: 7276915283825145165}
+--- !u!114 &6515881011068613504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476046305144883486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 663aa213d1756f10e8bdd0b26bd05a9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyDeath
+  healthBehaviour: {fileID: 8220910373312470176}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+--- !u!114 &4119636911667145197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476046305144883486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d06561504e1e10c0bdd83ce039233b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyContactDamage
+  damage: 5
+  cooldown: 0.5
+  hitboxSize: {x: 1.1, y: 1.8, z: 1}
+  hitboxLocalOffset: {x: 0, y: 1, z: 0}
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &4874145841119692053
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,83 @@
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
+{
+    public class WaveEncounterStateTests
+    {
+        [Test]
+        public void Start_ThenConsume_SpawnsFirstWave()
+        {
+            var state = new WaveEncounterState(new[]
+            {
+                new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f },
+            });
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out var wave), Is.True);
+            Assert.That(wave.Count, Is.EqualTo(3));
+            Assert.That(state.AliveCount, Is.EqualTo(3));
+            Assert.That(state.WaveIndex, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Delay_BlocksSpawnUntilElapsed()
+        {
+            var state = new WaveEncounterState(new[]
+            {
+                new WaveDefinition { Count = 2, DelayBeforeSpawn = 1f },
+            });
+
+            state.Start();
+            Assert.That(state.IsWaitingToSpawn, Is.True);
+            Assert.That(state.TryConsumeSpawn(out _), Is.False);
+
+            state.Tick(0.5f);
+            Assert.That(state.TryConsumeSpawn(out _), Is.False);
+
+            state.Tick(0.6f);
+            Assert.That(state.TryConsumeSpawn(out var wave), Is.True);
+            Assert.That(wave.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ClearingWave_AdvancesToNextThenClears()
+        {
+            var state = new WaveEncounterState(new[]
+            {
+                new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f },
+                new WaveDefinition { Count = 1, DelayBeforeSpawn = 0f },
+            });
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+
+            state.NotifyEnemyDied();
+            Assert.That(state.IsCleared, Is.False);
+            state.NotifyEnemyDied();
+
+            Assert.That(state.WaveIndex, Is.EqualTo(1));
+            Assert.That(state.TryConsumeSpawn(out var wave), Is.True);
+            Assert.That(wave.Count, Is.EqualTo(1));
+
+            state.NotifyEnemyDied();
+            Assert.That(state.IsCleared, Is.True);
+            Assert.That(state.TryConsumeSpawn(out _), Is.False);
+        }
+
+        [Test]
+        public void SingleWave_ClearsAfterLastDeath()
+        {
+            var state = new WaveEncounterState(new[]
+            {
+                new WaveDefinition { Count = 1, DelayBeforeSpawn = 0f },
+            });
+
+            state.Start();
+            state.TryConsumeSpawn(out _);
+            state.NotifyEnemyDied();
+
+            Assert.That(state.IsCleared, Is.True);
+        }
+    }
+}
