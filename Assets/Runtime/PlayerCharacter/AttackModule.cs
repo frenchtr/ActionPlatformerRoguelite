@@ -5,8 +5,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     public class AttackModule : CharacterModule, IDamageSource
     {
-        private static readonly Collider[] HitBuffer = new Collider[16];
-
         [SerializeField]
         private float damage = 20f;
 
@@ -28,68 +26,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private bool drawHitboxGizmo = true;
 
-        public override int Priority => 30;
+        private IHasHealth selfHealth;
+        private AttackCapability capability;
+
+        public float Damage => this.damage;
+        public float Cooldown => this.cooldown;
+        public Vector3 HitboxSize => this.hitboxSize;
+        public float HitboxForwardOffset => this.hitboxForwardOffset;
+        public float HitboxHeightOffset => this.hitboxHeightOffset;
+        public LayerMask HitMask => this.hitMask;
 
         public bool IsAttacking { get; private set; }
-
-        private float cooldownRemaining;
-        private IHasHealth selfHealth;
 
         private void Awake()
         {
             this.selfHealth = this.GetComponent<IHasHealth>();
         }
 
-        public override void BeforeUpdate(CharacterSimulationContext context)
+        public override void Register(CharacterStateMachine machine)
         {
-            if (this.cooldownRemaining > 0f)
-            {
-                this.cooldownRemaining = Mathf.Max(0f, this.cooldownRemaining - context.DeltaTime);
-            }
-
-            this.IsAttacking = false;
-
-            if (!context.Command.AttackDown || this.cooldownRemaining > 0f)
-            {
-                return;
-            }
-
-            this.PerformAttack(context);
-            this.cooldownRemaining = this.cooldown;
-            this.IsAttacking = true;
+            this.capability = new AttackCapability(this, this.transform, this.selfHealth);
+            machine.AddCapability(this.capability);
         }
 
-        private void PerformAttack(CharacterSimulationContext context)
+        public void NotifyAttacking(bool attacking)
         {
-            var facing = context.FacingSign < 0 ? -1f : 1f;
-            var center = this.transform.position
-                + (Vector3.up * this.hitboxHeightOffset)
-                + (Vector3.right * facing * this.hitboxForwardOffset);
-            var halfExtents = this.hitboxSize * 0.5f;
-            var hitCount = Physics.OverlapBoxNonAlloc(
-                center,
-                halfExtents,
-                HitBuffer,
-                Quaternion.identity,
-                this.hitMask,
-                QueryTriggerInteraction.Ignore);
-
-            for (var i = 0; i < hitCount; i++)
-            {
-                var hit = HitBuffer[i];
-                if (hit == null)
-                {
-                    continue;
-                }
-
-                var target = hit.GetComponentInParent<IHasHealth>();
-                if (target == null || ReferenceEquals(target, this.selfHealth))
-                {
-                    continue;
-                }
-
-                target.Health.TakeDamage(this, this.damage, null);
-            }
+            this.IsAttacking = attacking;
         }
 
         private void OnDrawGizmosSelected()

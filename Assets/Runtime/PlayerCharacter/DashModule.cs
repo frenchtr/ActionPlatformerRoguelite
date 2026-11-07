@@ -8,19 +8,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float Duration = 0.12f;
         public float Cooldown = 0.35f;
 
-        public override int Priority => 0;
-
         public bool IsDashing { get; private set; }
 
-        private float timeRemaining;
-
         private float cooldownRemaining;
-
-        private int dashDirection = 1;
-
         private bool airDashAvailable = true;
+        private DashState dashState;
 
-        public override void BeforeUpdate(CharacterSimulationContext context)
+        public override void Register(CharacterStateMachine machine)
+        {
+            this.dashState = new DashState(this);
+            machine.Locomotion?.SetDash(this.dashState);
+            machine.AddCapability(new DashReadinessCapability(this));
+        }
+
+        public bool CanStartDash(CharacterSimulationContext context)
+        {
+            if (this.IsDashing || this.cooldownRemaining > 0f)
+            {
+                return false;
+            }
+
+            return context.Motor.IsStableOnGround || this.airDashAvailable;
+        }
+
+        public void TickReadiness(CharacterSimulationContext context)
         {
             if (context.Motor.IsStableOnGround)
             {
@@ -33,68 +44,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
         }
 
-        public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
+        public void NotifyDashStarted(CharacterSimulationContext context)
         {
-            if (!this.IsDashing && context.Command.DashDown && this.cooldownRemaining <= 0f && this.CanDash(context))
-            {
-                this.BeginDash(context);
-            }
-
-            if (!this.IsDashing)
-            {
-                return;
-            }
-
-            context.SuppressLocomotion = true;
-            context.SuppressGravity = true;
-            context.LockFacing = true;
-            context.FacingSign = this.dashDirection;
-            velocity.x = this.dashDirection * this.DashSpeed;
-            velocity.y = 0f;
-        }
-
-        public override void AfterUpdate(CharacterSimulationContext context)
-        {
-            if (!this.IsDashing)
-            {
-                return;
-            }
-
-            this.timeRemaining -= context.DeltaTime;
-            if (this.timeRemaining > 0f)
-            {
-                return;
-            }
-
-            this.IsDashing = false;
-            this.cooldownRemaining = this.Cooldown;
-        }
-
-        private bool CanDash(CharacterSimulationContext context)
-        {
-            return context.Motor.IsStableOnGround || this.airDashAvailable;
-        }
-
-        private void BeginDash(CharacterSimulationContext context)
-        {
-            this.dashDirection = ResolveDirection(context);
             this.IsDashing = true;
-            this.timeRemaining = this.Duration;
-
             if (!context.Motor.IsStableOnGround)
             {
                 this.airDashAvailable = false;
             }
         }
 
-        private static int ResolveDirection(CharacterSimulationContext context)
+        public void NotifyDashEnded()
         {
-            if (Mathf.Abs(context.Command.MoveX) > 0.01f)
-            {
-                return context.Command.MoveX > 0f ? 1 : -1;
-            }
-
-            return context.FacingSign < 0 ? -1 : 1;
+            this.IsDashing = false;
+            this.cooldownRemaining = this.Cooldown;
         }
     }
 }

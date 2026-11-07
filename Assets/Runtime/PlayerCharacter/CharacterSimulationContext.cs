@@ -17,10 +17,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public CharacterCommand Command;
         public CharacterMotorSnapshot Motor;
         public float DeltaTime;
-        public bool SuppressLocomotion;
-        public bool SuppressGravity;
         public bool UngroundRequested;
         public int FacingSign = 1;
         public bool LockFacing;
+        public bool ApplyGravity;
+        public bool DashRequested;
+        public bool JumpApplied;
+        public Vector3? JumpImpulse;
+        public CharacterStateMachine StateMachine;
     }
 }

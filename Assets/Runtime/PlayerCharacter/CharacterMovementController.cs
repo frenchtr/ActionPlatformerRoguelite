@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using KinematicCharacterController;
 using UnityEngine;
 
@@ -19,9 +18,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private CharacterModule[] modules;
 
+        private readonly CharacterStateMachine stateMachine = new();
+
         private int facingSign = 1;
         private bool canWallJump;
         private Vector3 wallNormal;
+        private bool machineStarted;
 
         private void Awake()
         {
@@ -36,46 +38,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.modules = this.GetComponents<CharacterModule>();
             }
+
+            this.RegisterModules();
+        }
+
+        private void RegisterModules()
+        {
+            // Locomotion must register first so other modules can attach dash / capabilities.
+            for (var i = 0; i < this.modules.Length; i++)
+            {
+                var module = this.modules[i];
+                if (module is LocomotionModule && module.isActiveAndEnabled)
+                {
+                    module.Register(this.stateMachine);
+                }
+            }
+
+            for (var i = 0; i < this.modules.Length; i++)
+            {
+                var module = this.modules[i];
+                if (module == null || !module.isActiveAndEnabled || module is LocomotionModule)
+                {
+                    continue;
+                }
+
+                module.Register(this.stateMachine);
+            }
         }
 
         public static void Simulate(
             CharacterSimulationContext context,
-            IReadOnlyList<CharacterModule> modules,
+            CharacterStateMachine stateMachine,
             Vector3 gravity,
             ref Vector3 velocity)
         {
-            var ordered = new List<CharacterModule>();
-            if (modules != null)
-            {
-                foreach (var module in modules)
-                {
-                    if (module != null && module.isActiveAndEnabled)
-                    {
-                        ordered.Add(module);
-                    }
-                }
-            }
+            context.ApplyGravity = false;
+            context.StateMachine = stateMachine;
+            stateMachine.Tick(context, ref velocity);
 
-            ordered.Sort((a, b) => a.Priority.CompareTo(b.Priority));
-
-            foreach (var module in ordered)
-            {
-                module.BeforeUpdate(context);
-            }
-
-            foreach (var t in ordered)
-            {
-                t.ContributeVelocity(context, ref velocity);
-            }
-
-            if (!context.SuppressGravity && !context.Motor.IsStableOnGround)
+            if (context.ApplyGravity)
             {
                 velocity += gravity * context.DeltaTime;
-            }
-
-            foreach (var t in ordered)
-            {
-                t.AfterUpdate(context);
             }
         }
 
@@ -97,9 +100,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 Motor = this.ReadMotor(),
                 DeltaTime = deltaTime,
                 FacingSign = this.facingSign,
+                StateMachine = this.stateMachine,
             };
 
-            Simulate(context, this.modules, this.gravity, ref currentVelocity);
+            if (!this.machineStarted)
+            {
+                this.stateMachine.Start(context);
+                this.machineStarted = true;
+            }
+
+            Simulate(context, this.stateMachine, this.gravity, ref currentVelocity);
 
             this.canWallJump = false;
 

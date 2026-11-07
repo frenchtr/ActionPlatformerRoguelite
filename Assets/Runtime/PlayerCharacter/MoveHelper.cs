@@ -2,32 +2,13 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
-    public class MoveModule : CharacterModule
+    public sealed class MoveHelper
     {
         public float MaxStableSpeed = 8f;
         public float StableMovementSharpness = 15f;
         public float AirAcceleration = 40f;
 
-        public override int Priority => 10;
-
-        public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
-        {
-            if (context.SuppressLocomotion)
-            {
-                return;
-            }
-
-            if (context.Motor.IsStableOnGround)
-            {
-                this.ApplyGroundMovement(context, ref velocity);
-            }
-            else
-            {
-                this.ApplyAirMovement(context, ref velocity);
-            }
-        }
-
-        private void ApplyGroundMovement(CharacterSimulationContext context, ref Vector3 velocity)
+        public void ApplyGroundMovement(CharacterSimulationContext context, ref Vector3 velocity)
         {
             var normal = context.Motor.GroundNormal;
             if (normal.sqrMagnitude < 0.0001f)
@@ -56,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             velocity = Vector3.Lerp(groundedVelocity, targetVelocity, blend);
         }
 
-        private void ApplyAirMovement(CharacterSimulationContext context, ref Vector3 velocity)
+        public void ApplyAirMovement(CharacterSimulationContext context, ref Vector3 velocity)
         {
             var moveX = context.Command.MoveX;
             if (Mathf.Abs(moveX) <= 0.0001f)
@@ -77,6 +58,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
                 velocity.x = newX;
             }
+        }
+
+        public void TryApplyJumpImpulse(CharacterSimulationContext context, ref Vector3 velocity)
+        {
+            if (!context.JumpImpulse.HasValue)
+            {
+                return;
+            }
+
+            var impulse = context.JumpImpulse.Value;
+            velocity.x = impulse.x != 0f ? impulse.x : velocity.x;
+            velocity.y = impulse.y;
+            context.JumpImpulse = null;
+            context.JumpApplied = true;
+            context.UngroundRequested = true;
         }
     }
 }
