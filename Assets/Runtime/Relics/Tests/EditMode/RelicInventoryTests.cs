@@ -1,0 +1,191 @@
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
+{
+    public class RelicInventoryTests
+    {
+        [Test]
+        public void TryAdd_AddsRelic_AndRejectsDuplicateId()
+        {
+            var inventory = new RelicInventory();
+            var first = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 10f);
+            var duplicate = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 10f);
+
+            Assert.IsTrue(inventory.TryAdd(first));
+            Assert.IsTrue(inventory.Owns(first));
+            Assert.IsTrue(inventory.Owns(duplicate));
+            Assert.IsFalse(inventory.TryAdd(duplicate));
+            Assert.AreEqual(1, inventory.Relics.Count);
+        }
+
+        [Test]
+        public void Provider_ExcludesOwnedRelics()
+        {
+            var inventory = new RelicInventory();
+            var owned = CreateRelic("keen-blade", RelicEffectType.IncreaseWeaponDamage, 5f);
+            var available = CreateRelic("glass-fang", RelicEffectType.IncreaseWeaponDamage, 10f);
+            inventory.TryAdd(owned);
+
+            var host = new FakeHost(inventory: inventory, weapon: new FakeWeapon(10f));
+            var provider = ScriptableObject.CreateInstance<RelicOfferingProvider>();
+            SetField(provider, "relics", new[] { owned, available });
+
+            var into = new List<IOffering>();
+            provider.CollectCandidates(host, into);
+
+            Assert.AreEqual(1, into.Count);
+            Assert.AreSame(available, into[0]);
+        }
+
+        [Test]
+        public void Apply_AddsToInventory_AndAppliesPassive()
+        {
+            var bus = new SignalBus();
+            var healthOwner = new FakeHasHealth();
+            var health = new global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health(
+                healthOwner,
+                bus,
+                100f);
+            healthOwner.Health = health;
+            var inventory = new RelicInventory();
+            var host = new FakeHost(inventory: inventory, health: healthOwner);
+            var relic = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 25f);
+
+            relic.Apply(host);
+
+            Assert.IsTrue(inventory.Owns(relic));
+            Assert.AreEqual(125f, health.Maximum.Value, 0.001f);
+            Assert.AreEqual(125f, health.Current.Value, 0.001f);
+
+            health.Dispose();
+        }
+
+        [Test]
+        public void Apply_WeaponRelic_IncreasesDamage()
+        {
+            var inventory = new RelicInventory();
+            var weapon = new FakeWeapon(20f);
+            var host = new FakeHost(inventory: inventory, weapon: weapon);
+            var relic = CreateRelic("keen-blade", RelicEffectType.IncreaseWeaponDamage, 8f);
+
+            relic.Apply(host);
+
+            Assert.AreEqual(28f, weapon.Damage.Value, 0.001f);
+        }
+
+        private static RelicDefinition CreateRelic(string id, RelicEffectType type, float amount)
+        {
+            var relic = ScriptableObject.CreateInstance<RelicDefinition>();
+            relic.name = id;
+            SetField(relic, "id", id);
+            SetField(relic, "displayName", id);
+            SetField(relic, "description", $"{id} description");
+            SetField(relic, "effectType", type);
+            SetField(relic, "amount", amount);
+            return relic;
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, fieldName);
+            field.SetValue(target, value);
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public IHealth Health { get; set; }
+        }
+
+        private sealed class FakeWeapon : IWeaponLoadout
+        {
+            public FakeWeapon(float damage)
+            {
+                this.Damage = new Stat { Base = damage };
+            }
+
+            public IStat Damage { get; }
+        }
+
+        private sealed class FakeAbility : IAbilityLoadout
+        {
+            private float duration;
+
+            public FakeAbility(float duration)
+            {
+                this.duration = duration;
+            }
+
+            public IAbilityCooldown Cooldown => null;
+
+            public float CooldownDuration => this.duration;
+
+            public void SetCooldownDuration(float value)
+            {
+                this.duration = value;
+            }
+        }
+
+        private sealed class FakeHost : IOfferingHost
+        {
+            private readonly IRelicInventory inventory;
+            private readonly IHasHealth health;
+            private readonly IWeaponLoadout weapon;
+            private readonly IAbilityLoadout ability;
+
+            public FakeHost(
+                IRelicInventory inventory = null,
+                IHasHealth health = null,
+                IWeaponLoadout weapon = null,
+                IAbilityLoadout ability = null)
+            {
+                this.inventory = inventory;
+                this.health = health;
+                this.weapon = weapon;
+                this.ability = ability;
+            }
+
+            public bool TryGet<T>(out T capability) where T : class
+            {
+                if (this.inventory is T inv)
+                {
+                    capability = inv;
+                    return true;
+                }
+
+                if (this.health is T hp)
+                {
+                    capability = hp;
+                    return true;
+                }
+
+                if (this.weapon is T wp)
+                {
+                    capability = wp;
+                    return true;
+                }
+
+                if (this.ability is T ab)
+                {
+                    capability = ab;
+                    return true;
+                }
+
+                capability = null;
+                return false;
+            }
+        }
+    }
+}
