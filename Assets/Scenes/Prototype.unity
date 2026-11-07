@@ -6222,7 +6222,7 @@ MonoBehaviour:
   player: {fileID: 6983466090421955298}
   playerExperience: {fileID: 6983466090421955299}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
-  wallet: {fileID: 0}
+  wallet: {fileID: 11400000, guid: b699258370180b04d9c39ad1ba95e9d2, type: 2}
 --- !u!4 &783378073
 Transform:
   m_ObjectHideFlags: 0

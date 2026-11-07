@@ -723,7 +723,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.HubMenu
   startRunButton: {fileID: 783378072}
-  wallet: {fileID: 0}
+  wallet: {fileID: 11400000, guid: b699258370180b04d9c39ad1ba95e9d2, type: 2}
   currencyLabel: {fileID: 1657078145}
 --- !u!114 &1586221590
 MonoBehaviour:
