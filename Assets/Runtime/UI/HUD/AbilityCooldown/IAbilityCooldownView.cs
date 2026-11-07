@@ -1,0 +1,12 @@
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown
+{
+    public interface IAbilityCooldownView
+    {
+        /// <summary>
+        /// 1 = ready, 0 = just cast / full cooldown remaining.
+        /// </summary>
+        void AnimateTo(float readyPercentage);
+
+        void SetTo(float readyPercentage);
+    }
+}

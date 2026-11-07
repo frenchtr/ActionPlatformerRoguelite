@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: Application Service
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Application.ApplicationService
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  runSession: {fileID: 11400000, guid: 2f18af52b57f46dcae601737ddb690ff, type: 2}

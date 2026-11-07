@@ -22,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 this.view,
                 this.signalBus,
                 onShowRequested: this.ShowSummary,
-                onReturnToHub: SceneFlow.LoadHub);
+                onReturnToHub: RunSceneLoader.LoadHub);
             this.presenter.Initialize();
             this.view.Hide();
         }
@@ -45,15 +45,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         private void ShowSummary(RunSummaryData summary)
         {
             var controller = this.ResolveController();
+            this.presenter.Present(summary);
+
             if (controller == null)
             {
-                this.presenter.Present(summary);
+                // Fallback when UIRoot is missing: still show in-place over the run scene.
                 this.gameObject.SetActive(true);
+                Time.timeScale = 0f;
                 return;
             }
 
-            this.presenter.Present(summary);
-            controller.Show(this);
+            // Stay in the run scene as an overlay until the player chooses Return to Hub.
+            controller.PushOverlay(this);
         }
 
         private UIController ResolveController()

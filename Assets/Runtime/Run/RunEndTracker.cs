@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
+{
+    /// <summary>
+    /// Tracks in-run stats and publishes <see cref="RunEndedSignal"/> on death or boss clear.
+    /// Separate from the ScriptableObject <see cref="RunSession"/> that holds starter-kit state.
+    /// </summary>
+    public sealed class RunEndTracker : IDisposable
+    {
+        private readonly IHasHealth player;
+        private readonly IHasExperience playerExperience;
+        private readonly ISignalBus signalBus;
+        private readonly MetaCurrencyWallet wallet;
+        private readonly IRunSession runSession;
+        private readonly List<string> build = new();
+        private readonly float startTime;
+        private bool wasDisposed;
+        private bool hasEnded;
+        private int kills;
+
+        public bool HasEnded => this.hasEnded;
+        public int Kills => this.kills;
+        public IReadOnlyList<string> Build => this.build;
+
+        public RunEndTracker(
+            IHasHealth player,
+            IHasExperience playerExperience,
+            ISignalBus signalBus,
+            MetaCurrencyWallet wallet,
+            IRunSession runSession = null,
+            float? startTimeOverride = null)
+        {
+            this.player = player ?? throw new ArgumentNullException(nameof(player));
+            this.playerExperience = playerExperience;
+            this.signalBus = signalBus;
+            this.wallet = wallet;
+            this.runSession = runSession;
+            this.startTime = startTimeOverride ?? Time.time;
+
+            this.signalBus?.Subscribe<KilledSignal>(this.OnKilled);
+            this.signalBus?.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+        }
+
+        public void EndRun(RunOutcome outcome)
+        {
+            if (this.hasEnded)
+            {
+                return;
+            }
+
+            this.hasEnded = true;
+
+            var level = this.playerExperience?.Experience?.Level ?? 1;
+            var duration = Mathf.Max(0f, Time.time - this.startTime);
+            var currency = CalculateCurrency(outcome, level, this.kills);
+            this.wallet?.Add(currency);
+            this.runSession?.EndRun();
+
+            var summary = new RunSummaryData
+            {
+                Outcome = outcome,
+                DurationSeconds = duration,
+                Level = level,
+                Kills = this.kills,
+                Build = this.build.ToArray(),
+                CurrencyEarned = currency,
+            };
+
+            this.signalBus?.Publish(new RunEndedSignal
+            {
+                Outcome = outcome,
+                Summary = summary,
+            });
+        }
+
+        public void Dispose()
+        {
+            if (this.wasDisposed)
+            {
+                return;
+            }
+
+            this.wasDisposed = true;
+            this.signalBus?.Unsubscribe<KilledSignal>(this.OnKilled);
+            this.signalBus?.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+        }
+
+        private void OnKilled(KilledSignal signal)
+        {
+            if (this.hasEnded || signal.Target == null)
+            {
+                return;
+            }
+
+            if (ReferenceEquals(signal.Target, this.player))
+            {
+                this.EndRun(RunOutcome.Death);
+                return;
+            }
+
+            if (signal.Target is Component component && component.GetComponent<BossMarker>() != null)
+            {
+                this.EndRun(RunOutcome.Victory);
+                return;
+            }
+
+            this.kills++;
+        }
+
+        private void OnOfferingTaken(OfferingTakenSignal signal)
+        {
+            if (this.hasEnded || string.IsNullOrEmpty(signal.DisplayName))
+            {
+                return;
+            }
+
+            this.build.Add(signal.DisplayName);
+        }
+
+        private static int CalculateCurrency(RunOutcome outcome, int level, int killCount)
+        {
+            var amount = killCount + Mathf.Max(0, level - 1);
+            if (outcome == RunOutcome.Victory)
+            {
+                amount += 25;
+            }
+
+            return Mathf.Max(0, amount);
+        }
+    }
+}
