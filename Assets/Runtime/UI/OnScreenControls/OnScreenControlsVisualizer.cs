@@ -29,6 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
         private Graphic dashGraphic;
 
         [SerializeField]
+        private Graphic attackGraphic;
+
+        [SerializeField]
         private Color idleColor = new Color(1f, 1f, 1f, 0.45f);
 
         [SerializeField]
@@ -39,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
         private InputAction jump;
 
         private InputAction dash;
+
+        private InputAction attack;
 
         private Vector2 stickOrigin;
 
@@ -61,6 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
             this.move = map.FindAction("Move", true);
             this.jump = map.FindAction("Jump", true);
             this.dash = map.FindAction("Dash", true);
+            this.attack = map.FindAction("Attack", true);
             map.Enable();
         }
 
@@ -69,6 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
             this.move = null;
             this.jump = null;
             this.dash = null;
+            this.attack = null;
         }
 
         private void LateUpdate()
@@ -76,6 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
             this.UpdateStick();
             this.UpdateButton(this.jumpGraphic, this.jump);
             this.UpdateButton(this.dashGraphic, this.dash);
+            this.UpdateButton(this.attackGraphic, this.attack);
         }
 
         private void UpdateStick()

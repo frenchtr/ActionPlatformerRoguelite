@@ -6,5 +6,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool JumpDown;
         public bool JumpHeld;
         public bool DashDown;
+        public bool AttackDown;
     }
 }

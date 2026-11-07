@@ -139,6 +139,7 @@ GameObject:
   - component: {fileID: 8349923958030291135}
   - component: {fileID: 4789971507031764044}
   - component: {fileID: 4262198056626182989}
+  - component: {fileID: 2268831825511481586}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Untagged
@@ -247,6 +248,7 @@ MonoBehaviour:
   - {fileID: 6928574285142783058}
   - {fileID: 8349923958030291135}
   - {fileID: 4789971507031764044}
+  - {fileID: 2268831825511481586}
 --- !u!114 &185500560178769556
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -324,3 +326,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
   baseMaximum: 100
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+--- !u!114 &2268831825511481586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 157fc75e82be9f94ca8602bd3fa1e341, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.AttackModule
+  damage: 20
+  cooldown: 0.35
+  hitboxSize: {x: 1.2, y: 1.4, z: 1}
+  hitboxForwardOffset: 0.9
+  hitboxHeightOffset: 1
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  drawHitboxGizmo: 1

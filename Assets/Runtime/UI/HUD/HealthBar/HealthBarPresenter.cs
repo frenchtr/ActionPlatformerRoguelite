@@ -32,17 +32,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
         
         private void OnHealthReset(HealthResetSignal signal)
         {
+            if (signal.Target != this.entity)
+            {
+                return;
+            }
+
             this.view.SetTo(1f);
         }
         
         private void OnDamaged(DamagedSignal signal)
         {
+            if (signal.Target != this.entity)
+            {
+                return;
+            }
+
             var percentage = signal.Target.Health.GetPercentage();
             this.view.AnimateTo(percentage);
         }
         
         private void OnHealed(HealedSignal signal)
         {
+            if (signal.Target != this.entity)
+            {
+                return;
+            }
+
             var percentage = signal.Target.Health.GetPercentage();
             this.view.AnimateTo(percentage);
         }
