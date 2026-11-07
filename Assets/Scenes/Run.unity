@@ -353,7 +353,7 @@ PrefabInstance:
     - target: {fileID: 6132392973259338929, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
       propertyPath: recipient
       value: 
-      objectReference: {fileID: 1729027667}
+      objectReference: {fileID: 0}
     - target: {fileID: 6837427431518792425, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
       propertyPath: entity
       value: 
@@ -777,74 +777,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
---- !u!1001 &1729027666
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 831081466050700837, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8473301515906164022, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-      propertyPath: m_Name
-      value: BossDummy
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
---- !u!114 &1729027667 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5155323790382455539, guid: 54451b8af628550d4bd2fe29fad2eec4, type: 3}
-  m_PrefabInstance: {fileID: 1729027666}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
 --- !u!1001 &1982817525
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -963,4 +895,3 @@ SceneRoots:
   - {fileID: 1206352262}
   - {fileID: 1008498600}
   - {fileID: 1094265362}
-  - {fileID: 1729027666}
