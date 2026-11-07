@@ -15,16 +15,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
         private ScriptableSignalBus signalBus;
         private HealthBarPresenter presenter;
 
-        private void Awake()
+        private void Start()
         {
+            // Resolve in Start so the player's HealthBehaviour.Awake has created Health.
             if (this.entity == null)
             {
                 this.entity = this.ResolvePlayerHealth();
             }
 
-            if (this.entity == null)
+            if (this.entity == null || this.entity.Health == null)
             {
-                Debug.LogError("[HealthBar] No HealthBehaviour assigned or found on the player.", this);
+                Debug.LogError("[HealthBar] No HealthBehaviour/Health available for the player.", this);
+                return;
+            }
+
+            if (this.signalBus == null)
+            {
+                Debug.LogError("[HealthBar] ScriptableSignalBus is not assigned.", this);
                 return;
             }
 

@@ -35,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool startOnEnable = true;
 
         private WaveEncounterState state;
-        private readonly HashSet<IHasHealth> aliveTargets = new();
+        private readonly HashSet<int> aliveInstanceIds = new();
         private int spawnCursor;
         private bool publishedCleared;
 
@@ -78,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void BeginEncounter()
         {
-            this.aliveTargets.Clear();
+            this.aliveInstanceIds.Clear();
             this.spawnCursor = 0;
             this.publishedCleared = false;
             this.state = new WaveEncounterState(this.waves);
@@ -105,28 +105,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 var instance = Instantiate(this.enemyPrefab, point.position, point.rotation);
                 instance.name = $"{this.enemyPrefab.name}_W{this.state.WaveIndex}_{i}";
 
-                if (instance.TryGetComponent<IHasHealth>(out var hasHealth))
+                if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
                 {
-                    this.aliveTargets.Add(hasHealth);
+                    this.aliveInstanceIds.Add(healthBehaviour.GetInstanceID());
+                }
+                else
+                {
+                    Debug.LogError(
+                        $"[RoomWaveDirector] {instance.name} spawned without HealthBehaviour — wave clear will stall",
+                        instance);
                 }
             }
         }
 
         private void OnDied(DiedSignal signal)
         {
-            if (this.state == null || signal.Target == null)
+            if (this.state == null || signal.Target is not Component component)
             {
                 return;
             }
 
-            if (!this.aliveTargets.Remove(signal.Target))
+            // Instance IDs survive Unity fake-nulls better than hashing IHasHealth references.
+            if (!this.aliveInstanceIds.Remove(component.GetInstanceID()))
             {
                 return;
             }
 
             this.state.NotifyEnemyDied();
             Debug.Log(
-                $"[RoomWaveDirector] {this.roomId} enemy died; alive={this.state.AliveCount} wave={this.state.WaveIndex}",
+                $"[RoomWaveDirector] {this.roomId} enemy died; alive={this.state.AliveCount} wave={this.state.WaveIndex} waitingSpawn={this.state.IsWaitingToSpawn} cleared={this.state.IsCleared}",
                 this);
             this.PublishClearedIfNeeded();
         }
