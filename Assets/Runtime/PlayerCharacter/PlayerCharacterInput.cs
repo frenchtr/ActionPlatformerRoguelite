@@ -14,9 +14,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private InputAction dash;
 
+        private InputAction attack;
+
         private bool jumpDown;
 
         private bool dashDown;
+
+        private bool attackDown;
 
         public CharacterCommand Current { get; private set; }
 
@@ -31,6 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.move = map.FindAction("Move", true);
             this.jump = map.FindAction("Jump", true);
             this.dash = map.FindAction("Dash", true);
+            this.attack = map.FindAction("Attack", true);
             map.Enable();
         }
 
@@ -55,6 +60,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.dashDown = true;
             }
+
+            if (this.attack != null && this.attack.WasPressedThisFrame())
+            {
+                this.attackDown = true;
+            }
         }
 
         public override CharacterCommand Consume()
@@ -65,10 +75,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 JumpDown = this.jumpDown,
                 JumpHeld = this.jump != null && this.jump.IsPressed(),
                 DashDown = this.dashDown,
+                AttackDown = this.attackDown,
             };
 
             this.jumpDown = false;
             this.dashDown = false;
+            this.attackDown = false;
             this.Current = command;
             return command;
         }
