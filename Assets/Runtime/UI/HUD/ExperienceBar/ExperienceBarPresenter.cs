@@ -38,13 +38,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private void OnExperienceGained(ExperienceGainedSignal signal)
         {
             var percentage = signal.Target.Experience.GetPercentage();
+
+            // Overflow means level-ups are about to publish; let AnimateLevelUp celebrate the fill.
+            if (percentage >= 1f)
+            {
+                return;
+            }
+
             this.view.AnimateTo(percentage);
         }
 
         private void OnLevelUp(LevelUpSignal signal)
         {
             var percentage = signal.Target.Experience.GetPercentage();
-            this.view.AnimateTo(percentage);
+            this.view.AnimateLevelUp(percentage);
         }
     }
 }

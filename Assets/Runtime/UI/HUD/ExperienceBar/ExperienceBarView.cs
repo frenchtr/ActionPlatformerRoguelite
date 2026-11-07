@@ -16,8 +16,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private TweenSettings fillTweenSettings = new(0.35f, Ease.OutQuad);
         [SerializeField]
         private TweenSettings dropTrailTweenSettings = new(0.45f, Ease.InOutSine, startDelay: 0.35f);
+        [SerializeField]
+        private float levelUpHoldDuration = 0.2f;
+
+        private bool isCelebratingLevelUp;
+        private float pendingSettlePercentage;
 
         public void AnimateTo(float percentage)
+        {
+            if (this.isCelebratingLevelUp)
+            {
+                return;
+            }
+
+            this.AnimateToInternal(percentage);
+        }
+
+        public void AnimateLevelUp(float settlePercentage)
+        {
+            this.pendingSettlePercentage = Mathf.Clamp01(settlePercentage);
+
+            if (this.isCelebratingLevelUp)
+            {
+                return;
+            }
+
+            this.isCelebratingLevelUp = true;
+            this.AnimateFillToFull(this.OnFillCelebrationComplete);
+        }
+
+        public void SetTo(float percentage)
+        {
+            this.CancelCelebration();
+            percentage = Mathf.Clamp01(percentage);
+
+            Tween.StopAll(this.fillImage);
+            Tween.StopAll(this.dropTrailImage);
+            Tween.StopAll(this.gainTrailImage);
+
+            this.fillImage.fillAmount = percentage;
+            this.dropTrailImage.fillAmount = percentage;
+            this.gainTrailImage.fillAmount = percentage;
+        }
+
+        private void AnimateToInternal(float percentage)
         {
             percentage = Mathf.Clamp01(percentage);
 
@@ -58,21 +100,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             }
         }
 
-        public void SetTo(float percentage)
+        private void AnimateFillToFull(System.Action onComplete)
         {
-            percentage = Mathf.Clamp01(percentage);
+            this.gainTrailImage.fillAmount = 1f;
+            this.dropTrailImage.fillAmount = Mathf.Max(1f, this.dropTrailImage.fillAmount);
 
             Tween.StopAll(this.fillImage);
             Tween.StopAll(this.dropTrailImage);
-            Tween.StopAll(this.gainTrailImage);
 
-            this.fillImage.fillAmount = percentage;
-            this.dropTrailImage.fillAmount = percentage;
-            this.gainTrailImage.fillAmount = percentage;
+            if (this.fillImage.fillAmount >= 0.999f)
+            {
+                this.fillImage.fillAmount = 1f;
+                onComplete?.Invoke();
+                return;
+            }
+
+            Tween.UIFillAmount(this.fillImage, 1f, this.fillTweenSettings)
+                .OnComplete(this, _ => onComplete?.Invoke());
+        }
+
+        private void OnFillCelebrationComplete()
+        {
+            this.fillImage.fillAmount = 1f;
+            this.gainTrailImage.fillAmount = 1f;
+            this.dropTrailImage.fillAmount = 1f;
+
+            if (this.levelUpHoldDuration > 0f)
+            {
+                Tween.Delay(this, this.levelUpHoldDuration, view => view.SettleAfterCelebration());
+                return;
+            }
+
+            this.SettleAfterCelebration();
+        }
+
+        private void SettleAfterCelebration()
+        {
+            var settle = this.pendingSettlePercentage;
+            this.isCelebratingLevelUp = false;
+            this.SetTo(0f);
+
+            if (settle > 0f)
+            {
+                this.AnimateToInternal(settle);
+            }
+        }
+
+        private void CancelCelebration()
+        {
+            this.isCelebratingLevelUp = false;
+            Tween.StopAll(this);
         }
 
         private void OnDisable()
         {
+            this.CancelCelebration();
             Tween.StopAll(this.fillImage);
             Tween.StopAll(this.dropTrailImage);
             Tween.StopAll(this.gainTrailImage);
