@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
-        [Tooltip("Prototype helper: push the Offering overlay once on start.")]
+        [Tooltip("Push the Offering overlay once on Start. Enable in Run; leave off in Hub.")]
         private bool pushOfferingOnStart;
 
         private UIController controller;

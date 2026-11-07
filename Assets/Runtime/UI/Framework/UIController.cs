@@ -142,13 +142,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private void RefreshPause()
         {
-            var shouldPause = false;
-            foreach (var overlay in this.overlayStack)
+            var shouldPause = this.activeScreen != null && this.activeScreen.PausesGameplay;
+            if (!shouldPause)
             {
-                if (overlay != null && overlay.PausesGameplay)
+                foreach (var overlay in this.overlayStack)
                 {
-                    shouldPause = true;
-                    break;
+                    if (overlay != null && overlay.PausesGameplay)
+                    {
+                        shouldPause = true;
+                        break;
+                    }
                 }
             }
 

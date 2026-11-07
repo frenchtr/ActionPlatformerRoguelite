@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -118,6 +119,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
             var offering = this.currentChoices[index];
             offering.Apply(this.recipient);
+            this.signalBus.Publish(new OfferingTakenSignal
+            {
+                DisplayName = offering.DisplayName,
+            });
             this.CloseChoices();
             this.onCloseRequested?.Invoke();
         }

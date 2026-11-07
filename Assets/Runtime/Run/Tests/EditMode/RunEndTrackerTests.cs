@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
+{
+    public class RunEndTrackerTests
+    {
+        [Test]
+        public void PlayerKilled_EndsRunAsDeath_AndAwardsCurrency()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var experience = new FakeHasExperience(3);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, experience, bus, wallet, startTimeOverride: 0f);
+
+            player.Health.TakeDamage(null, 10f, null);
+            // Killable publishes KilledSignal; simulate it directly for unit scope.
+            bus.Publish(new KilledSignal { Target = player });
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
+            Assert.That(ended[0].Summary.Level, Is.EqualTo(3));
+            Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(2)); // level-1
+            Assert.That(wallet.Balance, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void NonBossKill_IncrementsKills_DoesNotEndRun()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var other = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = 0;
+            bus.Subscribe<RunEndedSignal>(_ => ended++);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+
+            bus.Publish(new KilledSignal { Target = other });
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.Kills, Is.EqualTo(1));
+            Assert.That(ended, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void EndRunVictory_IncludesWinBonusAndBuild()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            RunEndedSignal? ended = null;
+            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(2), bus, wallet, startTimeOverride: 0f);
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin" });
+            bus.Publish(new KilledSignal { Target = new FakeHasHealth(bus, 1f) });
+
+            tracker.EndRun(RunOutcome.Victory);
+
+            Assert.That(ended.HasValue, Is.True);
+            Assert.That(ended.Value.Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended.Value.Summary.Kills, Is.EqualTo(1));
+            Assert.That(ended.Value.Summary.Build, Is.EquivalentTo(new[] { "Iron Skin" }));
+            Assert.That(ended.Value.Summary.CurrencyEarned, Is.EqualTo(1 + 1 + 25));
+        }
+
+        [Test]
+        public void EndRun_IsIdempotent()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = 0;
+            bus.Subscribe<RunEndedSignal>(_ => ended++);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            tracker.EndRun(RunOutcome.Death);
+            tracker.EndRun(RunOutcome.Victory);
+
+            Assert.That(ended, Is.EqualTo(1));
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public FakeHasHealth(ISignalBus bus, float maximum)
+            {
+                this.Health = new global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health(this, bus, maximum);
+                this.Health.Reset();
+            }
+
+            public IHealth Health { get; }
+        }
+
+        private sealed class FakeHasExperience : IHasExperience
+        {
+            public FakeHasExperience(int level)
+            {
+                this.Experience = new FakeExperience(level);
+            }
+
+            public IExperience Experience { get; }
+        }
+
+        private sealed class FakeExperience : IExperience
+        {
+            public FakeExperience(int level)
+            {
+                this.Level = level;
+            }
+
+            public int Level { get; }
+            public IStat Current { get; } = new FakeStat(0f);
+            public IStat Required { get; } = new FakeStat(100f);
+
+            public void Gain(IExperienceSource source, float amount)
+            {
+            }
+
+            public void Reset()
+            {
+            }
+        }
+
+        private sealed class FakeStat : IStat
+        {
+            public FakeStat(float value)
+            {
+                this.Value = value;
+            }
+
+            public float Base { get; set; }
+            public float Value { get; }
+            public IReadOnlyList<StatModifier> Modifiers { get; } = System.Array.Empty<StatModifier>();
+            public event System.Action Changed
+            {
+                add { }
+                remove { }
+            }
+
+            public void AddModifier(StatModifier modifier)
+            {
+            }
+
+            public bool RemoveModifier(StatModifier modifier) => false;
+
+            public int RemoveModifiersFromSource(object source) => 0;
+
+            public void ClearModifiers()
+            {
+            }
+
+            public void Recalculate()
+            {
+            }
+        }
+    }
+}

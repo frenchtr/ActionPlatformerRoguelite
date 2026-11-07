@@ -1,0 +1,25 @@
+using System;
+using System.Collections.Generic;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
+{
+    public readonly struct RunSummaryData
+    {
+        public RunOutcome Outcome { get; init; }
+        public float DurationSeconds { get; init; }
+        public int Level { get; init; }
+        public int Kills { get; init; }
+        public IReadOnlyList<string> Build { get; init; }
+        public int CurrencyEarned { get; init; }
+
+        public static RunSummaryData Empty(RunOutcome outcome) => new()
+        {
+            Outcome = outcome,
+            DurationSeconds = 0f,
+            Level = 1,
+            Kills = 0,
+            Build = Array.Empty<string>(),
+            CurrencyEarned = 0,
+        };
+    }
+}
