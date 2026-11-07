@@ -43,6 +43,16 @@ Working rules for building rooms, arenas, and traversal in this project. Use wit
 - Floors should read as continuous bands the player can parse at a glance.
 - Silhouette beats detail: a three-box room that plays well beats ornate geometry that muddies hitboxes.
 
+### Arena containment
+
+Combat arenas (horde, elite, boss) must keep the player inside the playable volume.
+
+- Enclose arenas with **walls and a ceiling**—no open-top combat pits the player can jump out of.
+- Wall / ceiling height (floor top → ceiling underside): **at least `4`**. Prefer **`6`** when the design and camera allow.
+- `4` clears full jump apex (~`2.4`) with margin so a jump or wall-jump cannot clear the rim.
+- Doors and gates are the only intentional exits; size them as apertures in the enclosure, not gaps in the ceiling line.
+- Interior lofts and platforms stay under the same ceiling; they must not create a climb-out path onto the roof.
+
 ---
 
 ## Metrics
@@ -73,8 +83,8 @@ Values from `PlayerCharacter` / movement modules. Re-measure in a gym after any 
 | Max intentional single jump-up | `2` high; treat `2.4` as hard ceiling, not a design target |
 | Short gap (walk/run) | `1–2` wide |
 | Dashable gap | about `2` wide with landing forgiveness; test both facing directions |
-| Minimum playable ceiling over flat floor | `3` (player is `2` tall; leave swing / jump headroom) |
-| Comfortable combat ceiling | `4–6` for flat arenas |
+| Minimum playable headroom (non-arena) | `3` (player is `2` tall; swing / jump clearance) |
+| Arena wall + ceiling height | **min `4`, prefer `6`** — required containment; see Arena containment |
 | Wall-jump channel width | start near `2–3`; verify both wall normals and camera framing |
 
 Do **not** place ledges that look reachable but sit just above jump apex. Fake affordances train distrust.
@@ -89,8 +99,8 @@ Codify experience, not real-world architecture. Game spaces should feel consiste
 | Floor thickness | `1` | Readable ledge tops; easy snapping |
 | Wall thickness | `1` | Collision honesty; kit reuse |
 | Flat horde / elite arena width | ~`16–28` | Room to kite without losing the fight off-camera |
-| Flat arena height (floor→ceiling) | ~`4–6` | Compact combat; matches “lean flat” pillar |
-| Raised band / loft | `2–3` above main floor | Optional second band; keep climb path obvious |
+| Arena height (floor→ceiling) | **min `4`, prefer `6`** | Walls + ceiling; player cannot jump out |
+| Raised band / loft | `2–3` above main floor | Optional second band; keep under the arena ceiling; climb path obvious |
 | Door / gate aperture | `2` wide × `3` high | Clear enter/exit read |
 | Shop / event alcove | smaller, quieter footprint | Rest beat; lower combat intensity |
 | Traversal shaft | taller than combat arenas | Vertical expression without becoming every room |
@@ -104,9 +114,9 @@ Maintain a developer-only playground scene that shows:
 - Jump heights (`1`, `2`, near-max)
 - Gap widths (walk, run, dash)
 - Wall-jump shafts
-- Flat arena shells at min / default / wide sizes
-- One lofted band example
-- Door / gate apertures
+- Flat arena shells at min (`4`) and preferred (`6`) ceiling height, plus width variants
+- One lofted band example that cannot climb out onto the roof
+- Door / gate apertures in an enclosed shell
 
 Play the gym after locomotion changes before art-passing rooms. Optional later: ProBuilder-sized ruler prefabs that display dimensions in-editor.
 
@@ -179,6 +189,7 @@ Before calling a room done in whitebox:
 | Affordances | Ledges you can reach look reachable; hazards read as hazards |
 | Scale | Measured against the gym, not against real-world architecture |
 | Exits | Combat rooms don’t trap without a telegraph; shops don’t feel like arenas |
+| Containment | Arena has walls + ceiling at ≥`4` (prefer `6`); jump / wall-jump cannot escape |
 | Form follows function | Art pass later must preserve collision and sightlines locked here |
 
 ---
@@ -210,7 +221,7 @@ Optional: a one-minute parti thumbnail (core shape) and a beat list (enter → w
 ### 4. Playtest before art
 
 - Solo pad test: movement only, then with combat.
-- Watch for: unreachable ledges, camera losing the player, spawn unfairness, dead space, accidental softlocks.
+- Watch for: unreachable ledges, camera losing the player, spawn unfairness, dead space, accidental softlocks, jump / wall-jump escapes over arena rims.
 - Prefer a **pile of beats**: many small encounter shells, keep the ones that sing, sequence them into regions with teach / test / twist.
 
 ### 5. Art pass constraints
@@ -227,9 +238,9 @@ Aligned with the core loop’s room types:
 
 | Type | Spatial job | Whitebox notes |
 | --- | --- | --- |
-| Horde | Readable kite space, clear floors | Flat first; optional light loft; wide enough for waves |
-| Elite | Spotlight arena, telegraph space | Slightly tighter or more authored than horde; one strong landmark |
-| Boss | Set piece | Unique massing allowed; still grid-snapped where possible |
+| Horde | Readable kite space, clear floors | Enclosed shell (walls + ceiling ≥`4`, prefer `6`); flat first; optional loft under the ceiling |
+| Elite | Spotlight arena, telegraph space | Same containment; slightly tighter or more authored; one strong landmark |
+| Boss | Set piece | Same containment; unique massing OK; still grid-snapped where possible |
 | Shop | Rest, lower intensity | Enclosed, obvious non-combat; soft lighting later |
 | Event | Risk / story beat | One clear gimmick; don’t bury the choice |
 | Traversal | Express jump / dash / wall-jump | Vertical OK; keep rewards and exits readable |
@@ -243,6 +254,7 @@ Aligned with the core loop’s room types:
 - Organic sculpted caves as the default combat mesh (hard to kit, hard to read in side-view).
 - Decoration that only look climbable.
 - Arena so wide the camera and threat reading fall apart.
+- Open-top arenas, rim walls under `4`, or any climb/jump path onto the roof.
 - Every room as a vertical gauntlet.
 - Unique hero geometry for random filler encounters.
 - Final materials / lighting used to “fix” a broken whitebox.
@@ -255,7 +267,7 @@ Aligned with the core loop’s room types:
 
 Track here until locked in the gym / combat docs:
 
-1. Exact arena width / height bands after camera framing is final.
+1. Exact arena widths after camera framing is final (height floor is locked: min `4`, prefer `6`).
 2. Fall damage / lethal drop heights (if any).
 3. Spawn-distance and safe-radius combat metrics.
 4. Modular kit catalog (floor, wall, loft, gate, pit pieces) once whitebox vocabulary stabilizes.
