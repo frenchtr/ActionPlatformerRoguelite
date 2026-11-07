@@ -45,15 +45,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown
                 return;
             }
 
-            var readyPercentage = signal.Target.AbilityCooldown.GetReadyPercentage();
-            if (signal.IsReady)
-            {
-                this.view.SetTo(readyPercentage);
-            }
-            else
-            {
-                this.view.AnimateTo(readyPercentage);
-            }
+            // Snap each tick so the radial fill tracks cooldown without fighting short tweens.
+            this.view.SetTo(signal.Target.AbilityCooldown.GetReadyPercentage());
         }
     }
 }

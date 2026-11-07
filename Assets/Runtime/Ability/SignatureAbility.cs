@@ -55,13 +55,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 return;
             }
 
-            var wasCooling = this.remaining > 0f;
             this.remaining = Mathf.Max(0f, this.remaining - Mathf.Max(0f, deltaTime));
-
-            if (wasCooling && this.remaining <= 0f)
-            {
-                this.PublishCooldownChanged();
-            }
+            this.PublishCooldownChanged();
         }
 
         public void Reset()

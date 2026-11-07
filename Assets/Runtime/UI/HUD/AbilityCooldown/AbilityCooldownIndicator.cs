@@ -24,6 +24,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown
             this.presenter.Initialize();
         }
 
+        private void Start()
+        {
+            if (this.entity == null || this.entity.AbilityCooldown == null || this.view == null)
+            {
+                return;
+            }
+
+            this.view.SetTo(this.entity.AbilityCooldown.GetReadyPercentage());
+        }
+
         private void OnDestroy()
         {
             this.presenter?.Dispose();
