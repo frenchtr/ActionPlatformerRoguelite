@@ -218,7 +218,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyContactDamage
   damage: 5
   cooldown: 0.5
-  hitboxSize: {x: 1.1, y: 1.8, z: 1}
+  hitboxSize: {x: 2.2, y: 2, z: 1.2}
   hitboxLocalOffset: {x: 0, y: 1, z: 0}
   hitMask:
     serializedVersion: 2

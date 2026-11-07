@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         private float cooldown = 0.5f;
 
         [SerializeField]
-        private Vector3 hitboxSize = new(1.1f, 1.8f, 1f);
+        private Vector3 hitboxSize = new(2.2f, 2f, 1.2f);
 
         [SerializeField]
         private Vector3 hitboxLocalOffset = new(0f, 1f, 0f);
