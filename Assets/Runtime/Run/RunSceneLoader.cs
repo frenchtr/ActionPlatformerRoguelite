@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     public static class RunSceneLoader
     {
         public const string HubSceneName = "Hub";
-        public const string RunSceneName = "Run";
+        public const string RunSceneName = "RunShell";
 
         public static void LoadHub()
         {
