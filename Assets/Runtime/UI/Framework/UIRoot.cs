@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -21,6 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private UILayer systemLayer;
         [SerializeField]
         private UIScreen offeringScreen;
+        [SerializeField]
+        private UIScreen shopScreen;
         [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
@@ -53,6 +56,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.offeringScreen != null)
             {
                 this.offeringScreen.gameObject.SetActive(false);
+            }
+
+            if (this.shopScreen != null)
+            {
+                this.shopScreen.gameObject.SetActive(false);
             }
 
             this.bus?.Subscribe<LevelUpSignal>(this.OnLevelUp);
@@ -124,6 +132,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             this.controller.PushOverlay(this.offeringScreen);
+            return true;
+        }
+
+        /// <summary>
+        /// Opens the shop overlay. Returns false when the shop screen is not wired.
+        /// </summary>
+        public bool PushShop()
+        {
+            if (this.controller == null || this.shopScreen == null)
+            {
+                return false;
+            }
+
+            if (this.shopScreen is not ShopScreen)
+            {
+                Debug.LogWarning("[UIRoot] shopScreen is assigned but is not a ShopScreen.", this);
+            }
+
+            this.controller.PushOverlay(this.shopScreen);
             return true;
         }
 

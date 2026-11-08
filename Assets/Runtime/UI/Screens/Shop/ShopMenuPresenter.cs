@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
+{
+    public sealed class ShopMenuPresenter
+    {
+        private readonly IShopMenuView view;
+        private readonly ShopStockPool stockPool;
+        private readonly IGoldWallet wallet;
+        private readonly IOfferingHost host;
+        private readonly System.Random random;
+        private readonly Action onCloseRequested;
+
+        private ShopVisit shop;
+        private bool isOpen;
+
+        public ShopMenuPresenter(
+            IShopMenuView view,
+            ShopStockPool stockPool,
+            IGoldWallet wallet,
+            IOfferingHost host,
+            System.Random random = null,
+            Action onCloseRequested = null)
+        {
+            this.view = view ?? throw new ArgumentNullException(nameof(view));
+            this.stockPool = stockPool ?? throw new ArgumentNullException(nameof(stockPool));
+            this.wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+            this.host = host ?? throw new ArgumentNullException(nameof(host));
+            this.random = random ?? new System.Random();
+            this.onCloseRequested = onCloseRequested;
+        }
+
+        public bool IsOpen => this.isOpen;
+
+        public void Initialize()
+        {
+            this.view.ItemChosen += this.OnItemChosen;
+            this.view.LeaveChosen += this.OnLeaveChosen;
+        }
+
+        public void Dispose()
+        {
+            this.view.ItemChosen -= this.OnItemChosen;
+            this.view.LeaveChosen -= this.OnLeaveChosen;
+
+            if (this.isOpen)
+            {
+                this.Close();
+            }
+        }
+
+        public void Open()
+        {
+            if (this.isOpen)
+            {
+                return;
+            }
+
+            var stock = this.stockPool.Draw(this.host, this.random);
+            if (stock.Count == 0)
+            {
+                UnityEngine.Debug.LogWarning("ShopMenuPresenter: stock pool drew no items.");
+                this.onCloseRequested?.Invoke();
+                return;
+            }
+
+            this.shop = new ShopVisit(this.wallet, this.host, stock);
+            this.isOpen = true;
+            this.view.Show(this.BuildPresentations(), this.shop.GoldBalance);
+        }
+
+        public void Close()
+        {
+            if (!this.isOpen)
+            {
+                this.view.Hide();
+                return;
+            }
+
+            this.isOpen = false;
+            this.shop = null;
+            this.view.Hide();
+        }
+
+        private void OnItemChosen(int index)
+        {
+            if (!this.isOpen || this.shop == null)
+            {
+                return;
+            }
+
+            if (!this.shop.TryBuy(index))
+            {
+                this.view.Refresh(this.BuildPresentations(), this.shop.GoldBalance);
+                return;
+            }
+
+            this.view.Refresh(this.BuildPresentations(), this.shop.GoldBalance);
+        }
+
+        private void OnLeaveChosen()
+        {
+            if (!this.isOpen)
+            {
+                return;
+            }
+
+            this.Close();
+            this.onCloseRequested?.Invoke();
+        }
+
+        private IReadOnlyList<ShopPresentation> BuildPresentations()
+        {
+            var stock = this.shop.Stock;
+            var presentations = new ShopPresentation[stock.Count];
+            var gold = this.shop.GoldBalance;
+
+            for (var i = 0; i < stock.Count; i++)
+            {
+                var item = stock[i];
+                var offering = item.Offering;
+                presentations[i] = new ShopPresentation
+                {
+                    Title = offering?.DisplayName,
+                    Description = offering?.Description,
+                    Icon = offering?.Icon,
+                    Price = item.Price,
+                    IsSold = item.IsSold,
+                    CanAfford = !item.IsSold && gold >= item.Price,
+                };
+            }
+
+            return presentations;
+        }
+    }
+}

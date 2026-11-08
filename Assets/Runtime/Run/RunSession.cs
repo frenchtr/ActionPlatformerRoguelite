@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -15,6 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [SerializeField]
         private string abilityId = string.Empty;
+
+        [SerializeField]
+        private GoldWallet goldWallet;
 
         public bool IsActive => this.isActive;
 
@@ -48,6 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.isActive = false;
             this.weaponId = string.Empty;
             this.abilityId = string.Empty;
+            this.goldWallet?.ResetBalance();
         }
     }
 }

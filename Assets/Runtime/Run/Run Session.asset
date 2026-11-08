@@ -15,3 +15,4 @@ MonoBehaviour:
   isActive: 1
   weaponId: starter_weapon
   abilityId: starter_ability
+  goldWallet: {fileID: 11400000, guid: 5f1d7c1fdb6e41da80c84046b640d599, type: 2}
