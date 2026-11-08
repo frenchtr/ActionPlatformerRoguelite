@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -48,7 +47,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.signalBus?.Subscribe<KilledSignal>(this.OnKilled);
             this.signalBus?.Subscribe<DiedSignal>(this.OnDied);
             this.signalBus?.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
-            this.signalBus?.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
+            // Mid-run RoomClearedSignal advances the encounter chain; it must not end the run.
+            // Victory comes from boss clear (BossMarker kill or RunController.EndRun).
         }
 
         public void EndRun(RunOutcome outcome)
@@ -97,7 +97,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.signalBus?.Unsubscribe<KilledSignal>(this.OnKilled);
             this.signalBus?.Unsubscribe<DiedSignal>(this.OnDied);
             this.signalBus?.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
-            this.signalBus?.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
         }
 
         private void OnKilled(KilledSignal signal)
@@ -135,17 +134,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.EndRun(RunOutcome.Death);
             }
-        }
-
-        private void OnRoomCleared(RoomClearedSignal signal)
-        {
-            if (this.hasEnded)
-            {
-                return;
-            }
-
-            // FirstArena is an enemy-clear room; clearing waves ends the run until boss rooms exist.
-            this.EndRun(RunOutcome.Victory);
         }
 
         private void OnOfferingTaken(OfferingTakenSignal signal)
