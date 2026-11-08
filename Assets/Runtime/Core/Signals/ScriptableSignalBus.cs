@@ -11,7 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals
 
         public void Initialize()
         {
-            this.signalBus = new SignalBus();
+            // Keep an existing bus so late/early subscribers are not wiped on re-init.
+            this.signalBus ??= new SignalBus();
         }
 
         public void Dispose()
@@ -19,9 +20,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals
             this.signalBus = null;
         }
 
+        private SignalBus Bus
+        {
+            get
+            {
+                this.signalBus ??= new SignalBus();
+                return this.signalBus;
+            }
+        }
+
         void ISignalBus.Subscribe<T>(Action<T> callback)
         {
-            this.signalBus?.Subscribe(callback);
+            this.Bus.Subscribe(callback);
         }
 
         void ISignalBus.Unsubscribe<T>(Action<T> callback)
@@ -31,12 +41,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals
 
         void ISignalBus.Publish<T>(T signal)
         {
-            this.signalBus?.Publish(signal);
+            this.Bus.Publish(signal);
         }
 
         ISignalScope ISignalBus.CreateScope()
         {
-            return this.signalBus?.CreateScope();
+            return this.Bus.CreateScope();
         }
     }
 }

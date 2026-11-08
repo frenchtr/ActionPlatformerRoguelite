@@ -65,6 +65,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             if (this.currentChoices.Count == 0)
             {
                 Debug.LogWarning("OfferingMenuPresenter: pool drew no offerings.");
+                // Do not leave an empty pausing overlay on the stack.
+                this.onCloseRequested?.Invoke();
                 return;
             }
 

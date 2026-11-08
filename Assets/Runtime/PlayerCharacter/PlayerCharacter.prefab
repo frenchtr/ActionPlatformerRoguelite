@@ -409,7 +409,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0579748aa5f4363bf00f6204ccfe0a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.SignatureAbilityBehaviour
-  cooldownDuration: 4
+  cooldownDuration: 3
+  damage: 40
+  radius: 2.5
+  heightOffset: 1
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  drawPulseGizmo: 1
+  pulseColor: {r: 0.35, g: 0.85, b: 1, a: 0.55}
+  pulseFeedbackDuration: 0.35
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &7712048391827364501
