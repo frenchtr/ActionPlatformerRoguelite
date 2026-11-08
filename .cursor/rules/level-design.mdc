@@ -10,6 +10,7 @@ Source of truth: `Docs/level-design-rules.md`. Read it before building or revisi
 ## Hard invariants
 
 - Build on the Unity grid. Prefer geometry in multiples of `1×1×1`. Keep corners axis-aligned unless an exception is intentional.
+- **Seal the corners.** Wall–floor and wall–ceiling junctions must be solid and flush. No missing `1×1` corner cells or stepped L-notches; outer shells read as clean rectangles unless an aperture is intentional.
 - When whiteboxing, use the **default ProBuilder URP material** only. No final art materials or busy textures during blockout.
 - Combat arenas (horde, elite, boss) are **enclosed**: walls **and** a ceiling. No open-top pits the player can jump out of.
 - Arena height (floor top → ceiling underside): **at least `4`**. Prefer **`6`** when design and camera allow.
