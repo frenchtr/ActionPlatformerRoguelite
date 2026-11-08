@@ -1,0 +1,142 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
+{
+    [CreateAssetMenu(
+        fileName = "Evolution",
+        menuName = "Action Platformer/Evolutions/Evolution")]
+    public sealed class EvolutionDefinition : ScriptableObject, IEvolution, IOffering
+    {
+        [SerializeField]
+        private string id;
+        [SerializeField]
+        private string displayName;
+        [SerializeField]
+        [TextArea]
+        private string description;
+        [SerializeField]
+        private Sprite icon;
+        [SerializeField]
+        private EvolutionTarget target = EvolutionTarget.Weapon;
+        [SerializeField]
+        private string requiredRelicId;
+        [SerializeField]
+        private float transformAmount = 20f;
+
+        public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
+
+        public string DisplayName =>
+            string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public string Description => this.description;
+
+        public Sprite Icon => this.icon;
+
+        public OfferingKind Kind => OfferingKind.Evolve;
+
+        public EvolutionTarget Target => this.target;
+
+        public string RequiredRelicId => this.requiredRelicId;
+
+        public float TransformAmount => this.transformAmount;
+
+        public bool CanOffer(IOfferingHost host)
+        {
+            return this.IsEligible(host);
+        }
+
+        public bool IsEligible(IOfferingHost host)
+        {
+            if (host == null)
+            {
+                return false;
+            }
+
+            if (!host.TryGet<IEvolutionState>(out var evolutionState) || evolutionState.Owns(this.Id))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(this.requiredRelicId))
+            {
+                if (!host.TryGet<IRelicInventory>(out var inventory)
+                    || !OwnsRelicId(inventory, this.requiredRelicId))
+                {
+                    return false;
+                }
+            }
+
+            return this.target switch
+            {
+                EvolutionTarget.Weapon => host.TryGet<IWeaponLoadout>(out var weapon) && !weapon.IsEvolved,
+                EvolutionTarget.Ability => host.TryGet<IAbilityLoadout>(out var ability) && !ability.IsEvolved,
+                _ => false,
+            };
+        }
+
+        public void Apply(IOfferingHost host)
+        {
+            this.ApplyEvolution(host);
+        }
+
+        void IEvolution.Apply(IOfferingHost host)
+        {
+            this.ApplyEvolution(host);
+        }
+
+        private void ApplyEvolution(IOfferingHost host)
+        {
+            if (!this.IsEligible(host))
+            {
+                return;
+            }
+
+            if (!host.TryGet<IEvolutionState>(out var evolutionState) || !evolutionState.TryAcquire(this.Id))
+            {
+                return;
+            }
+
+            switch (this.target)
+            {
+                case EvolutionTarget.Weapon:
+                    if (host.TryGet<IWeaponLoadout>(out var weapon))
+                    {
+                        weapon.Evolve(this.transformAmount);
+                    }
+
+                    break;
+
+                case EvolutionTarget.Ability:
+                    if (host.TryGet<IAbilityLoadout>(out var ability))
+                    {
+                        ability.Evolve(this.transformAmount);
+                    }
+
+                    break;
+            }
+        }
+
+        private static bool OwnsRelicId(IRelicInventory inventory, string relicId)
+        {
+            if (inventory == null)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < inventory.Relics.Count; i++)
+            {
+                var relic = inventory.Relics[i];
+                if (relic != null && relic.Id == relicId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+}

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
@@ -14,8 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private readonly IOfferingMenuView view;
         private readonly ISignalBus signalBus;
-        private readonly OfferingPool pool;
-        private readonly IHasHealth recipient;
+        private readonly IOfferingPool pool;
+        private readonly IOfferingHost host;
         private readonly System.Random random;
         private readonly Action onCloseRequested;
 
@@ -25,15 +24,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public OfferingMenuPresenter(
             IOfferingMenuView view,
             ISignalBus signalBus,
-            OfferingPool pool,
-            IHasHealth recipient,
+            IOfferingPool pool,
+            IOfferingHost host,
             System.Random random = null,
             Action onCloseRequested = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
             this.pool = pool ?? throw new ArgumentNullException(nameof(pool));
-            this.recipient = recipient;
+            this.host = host;
             this.random = random ?? new System.Random();
             this.onCloseRequested = onCloseRequested;
         }
@@ -43,18 +42,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void Initialize()
         {
             this.view.OfferingChosen += this.OnOfferingChosen;
-
-            // Level-up seam: subscribe to LevelUpSignal and PushOverlay via UIRoot when that system exists.
-            // this.signalBus.Subscribe<LevelUpSignal>(this.OnLevelUp);
-            _ = this.signalBus;
         }
 
         public void Dispose()
         {
             this.view.OfferingChosen -= this.OnOfferingChosen;
-
-            // Level-up seam: unsubscribe when LevelUpSignal exists.
-            // this.signalBus.Unsubscribe<LevelUpSignal>(this.OnLevelUp);
 
             if (this.isOpen)
             {
@@ -69,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return;
             }
 
-            this.currentChoices = this.pool.Draw(ChoiceCount, this.random);
+            this.currentChoices = this.pool.Draw(ChoiceCount, this.host, this.random);
             if (this.currentChoices.Count == 0)
             {
                 Debug.LogWarning("OfferingMenuPresenter: pool drew no offerings.");
@@ -120,7 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             var offering = this.currentChoices[index];
-            offering.Apply(this.recipient);
+            offering.Apply(this.host);
             this.signalBus.Publish(new OfferingTakenSignal
             {
                 DisplayName = offering.DisplayName,

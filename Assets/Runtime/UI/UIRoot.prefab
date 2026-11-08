@@ -270,6 +270,7 @@ MonoBehaviour:
   systemLayer: {fileID: 1189696424520919173}
   offeringScreen: {fileID: 6132392973259338929}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerExperience: {fileID: 0}
   pushOfferingOnStart: 0
 --- !u!1 &5603803910938888154
 GameObject:

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -8,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// Face-aimed primary strike: press Attack for one swing toward <see cref="CharacterSimulationContext.FacingSign"/>.
     /// Edge-triggered only — hold does not autofire. Hits each <see cref="IHasHealth"/> at most once per swing.
     /// </summary>
-    public class AttackModule : CharacterModule, IDamageSource
+    public class AttackModule : CharacterModule, IDamageSource, IWeaponLoadout
     {
         private static readonly Collider[] HitBuffer = new Collider[16];
 
@@ -36,9 +37,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private bool drawHitboxGizmo = true;
 
+        private Stat damageStat;
+        private bool isEvolved;
+
         public override int Priority => 30;
 
         public bool IsAttacking { get; private set; }
+
+        public IStat Damage => this.damageStat;
+
+        public bool IsEvolved => this.isEvolved;
 
         private readonly HashSet<IHasHealth> hitThisSwing = new();
         private float activeRemaining;
@@ -49,6 +57,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void Awake()
         {
             this.selfHealth = this.GetComponent<IHasHealth>();
+            this.damageStat = new Stat
+            {
+                Base = this.damage,
+            };
+        }
+
+        public void Evolve(float damageBonus)
+        {
+            if (this.isEvolved)
+            {
+                return;
+            }
+
+            this.isEvolved = true;
+            if (this.damageStat != null)
+            {
+                this.damageStat.Base += Mathf.Max(0f, damageBonus);
+            }
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -132,7 +158,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     continue;
                 }
 
-                target.Health.TakeDamage(this, this.damage, null);
+                target.Health.TakeDamage(this, this.damageStat.Value, null);
             }
         }
 

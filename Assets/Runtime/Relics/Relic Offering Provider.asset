@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa57d49fc28e40f3a8c2e7033c3d9ded, type: 3}
+  m_Name: Relic Offering Provider
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicOfferingProvider
+  relics:
+  - {fileID: 11400000, guid: ca82a3ea775548d2a1c60caad9cfa31a, type: 2}
+  - {fileID: 11400000, guid: 1b11da1018de42bfa5f3517490a4bcb0, type: 2}
+  - {fileID: 11400000, guid: b2508c16e7ca4aaa9ae33031d69f0793, type: 2}
+  - {fileID: 11400000, guid: abd2ce5fd9784a0b975dd77c45d00291, type: 2}
+  - {fileID: 11400000, guid: f8610746507f437aa3111e53336f33e9, type: 2}
+  - {fileID: 11400000, guid: 52acd30f170e41eb8f8c81534e61b0c9, type: 2}

@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
@@ -9,13 +8,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
     public sealed class OfferingScreen : UIScreen
     {
         [SerializeField]
-        private HealthBehaviour recipient;
+        private OfferingHostBehaviour recipientHost;
         [SerializeField]
         private OfferingMenuView view;
         [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
-        private OfferingPool pool;
+        private CompositeOfferingPool pool;
         [SerializeField]
         private UIRoot uiRoot;
 
@@ -23,13 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void Awake()
         {
-            this.presenter = new OfferingMenuPresenter(
-                this.view,
-                this.signalBus,
-                this.pool,
-                this.recipient,
-                onCloseRequested: this.RequestClose);
-            this.presenter.Initialize();
+            this.EnsurePresenter();
             this.view.Hide();
         }
 
@@ -40,7 +33,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         protected override void OnShown()
         {
+            this.EnsurePresenter();
             this.presenter?.OpenChoices();
+        }
+
+        private void EnsurePresenter()
+        {
+            var host = this.ResolveHost();
+            if (this.presenter != null)
+            {
+                this.presenter.Dispose();
+                this.presenter = null;
+            }
+
+            if (this.pool == null || this.view == null || this.signalBus == null)
+            {
+                return;
+            }
+
+            this.presenter = new OfferingMenuPresenter(
+                this.view,
+                this.signalBus,
+                this.pool,
+                host,
+                onCloseRequested: this.RequestClose);
+            this.presenter.Initialize();
+        }
+
+        private IOfferingHost ResolveHost()
+        {
+            if (this.recipientHost != null)
+            {
+                return this.recipientHost;
+            }
+
+            this.recipientHost = UnityEngine.Object.FindFirstObjectByType<OfferingHostBehaviour>();
+            return this.recipientHost;
         }
 
         protected override void OnHidden()
@@ -50,17 +78,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void RequestClose()
         {
-            var controller = this.uiRoot != null ? this.uiRoot.Controller : null;
-            if (controller == null)
-            {
-                var root = UnityEngine.Object.FindFirstObjectByType<UIRoot>();
-                controller = root != null ? root.Controller : null;
-            }
+            var root = this.ResolveUiRoot();
+            var controller = root != null ? root.Controller : null;
 
             if (controller != null)
             {
                 controller.PopOverlay(this);
             }
+
+            root?.NotifyOfferingClosed();
+        }
+
+        private UIRoot ResolveUiRoot()
+        {
+            if (this.uiRoot != null)
+            {
+                return this.uiRoot;
+            }
+
+            return UnityEngine.Object.FindFirstObjectByType<UIRoot>();
         }
     }
 }

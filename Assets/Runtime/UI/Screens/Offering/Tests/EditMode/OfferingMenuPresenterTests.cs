@@ -22,7 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 CreateOffering("C", OfferingEffectType.Heal, 10f),
                 CreateOffering("D", OfferingEffectType.Heal, 10f),
                 CreateOffering("E", OfferingEffectType.Heal, 10f));
-            var presenter = new OfferingMenuPresenter(view, new SignalBus(), pool, null, new System.Random(3));
+            var host = new FakeHost(new FakeHasHealth());
+            var presenter = new OfferingMenuPresenter(view, new SignalBus(), pool, host, new System.Random(3));
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -53,7 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 view,
                 signalBus,
                 pool,
-                recipient,
+                new FakeHost(recipient),
                 new System.Random(11),
                 () => closeRequested++);
 
@@ -85,10 +86,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             return offering;
         }
 
-        private static OfferingPool CreatePool(params OfferingDefinition[] offerings)
+        private static IOfferingPool CreatePool(params OfferingDefinition[] offerings)
         {
-            var pool = ScriptableObject.CreateInstance<OfferingPool>();
-            SetField(pool, "offerings", offerings);
+            var provider = ScriptableObject.CreateInstance<OfferingPool>();
+            SetField(provider, "offerings", offerings);
+            var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+            SetField(pool, "providers", new ScriptableObject[] { provider });
             return pool;
         }
 
@@ -104,6 +107,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
         private sealed class FakeHasHealth : IHasHealth
         {
             public IHealth Health { get; set; }
+        }
+
+        private sealed class FakeHost : IOfferingHost
+        {
+            private readonly IHasHealth health;
+
+            public FakeHost(IHasHealth health)
+            {
+                this.health = health;
+            }
+
+            public bool TryGet<T>(out T capability) where T : class
+            {
+                capability = this.health as T;
+                return capability != null;
+            }
         }
 
         private sealed class FakeView : IOfferingMenuView

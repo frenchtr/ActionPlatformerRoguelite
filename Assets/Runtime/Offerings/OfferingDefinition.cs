@@ -27,13 +27,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
         public Sprite Icon => this.icon;
 
+        public OfferingKind Kind => OfferingKind.Sustain;
+
         public OfferingEffectType EffectType => this.effectType;
 
         public float Amount => this.amount;
 
-        public void Apply(IHasHealth recipient)
+        public bool CanOffer(IOfferingHost host)
         {
-            if (recipient?.Health == null)
+            return host != null && host.TryGet<IHasHealth>(out _);
+        }
+
+        public void Apply(IOfferingHost host)
+        {
+            if (host == null || !host.TryGet<IHasHealth>(out var recipient) || recipient.Health == null)
             {
                 return;
             }
