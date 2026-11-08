@@ -5,8 +5,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Arena
 {
     /// <summary>
     /// Volume that instantly kills any <see cref="HealthBehaviour"/> inside it
-    /// (player or enemies that leave the arena). Uses overlap queries because KCC
-    /// characters often have no Rigidbody, so trigger callbacks are unreliable.
+    /// (player or enemies that leave the arena). Uses overlap queries so it still
+    /// works if a body has no Rigidbody; prefer kinematic Rigidbody on movers so
+    /// normal triggers work project-wide.
     /// </summary>
     [RequireComponent(typeof(BoxCollider))]
     public sealed class KillPlane : MonoBehaviour, IDamageSource

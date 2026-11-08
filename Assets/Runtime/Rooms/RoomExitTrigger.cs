@@ -5,15 +5,13 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 {
     /// <summary>
-    /// Fires once when a player overlaps the exit volume while the room exit is open.
-    /// Polls with Physics overlap — Kinematic Character Controller moves the capsule without a
-    /// Rigidbody, so OnTriggerEnter is unreliable and is not used.
+    /// Fires once when a player enters the exit volume while the room exit is open.
+    /// Uses Unity trigger callbacks. The player needs a kinematic Rigidbody (as in KCC's
+    /// ExampleCharacter) so static trigger volumes receive those callbacks.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class RoomExitTrigger : MonoBehaviour
     {
-        private static readonly Collider[] OverlapBuffer = new Collider[16];
-
         [SerializeField]
         private string playerTag = "Player";
 
@@ -41,59 +39,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             }
         }
 
-        private void FixedUpdate()
+        private void OnTriggerEnter(Collider other)
         {
-            if (!this.wasArmed || this.wasFired || this.triggerCollider == null)
+            this.TryFire(other);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            // Covers arming the exit while the player is already overlapping the volume.
+            this.TryFire(other);
+        }
+
+        private void TryFire(Collider other)
+        {
+            if (!this.wasArmed || this.wasFired || !this.IsPlayer(other))
             {
                 return;
             }
 
-            if (this.OverlapsPlayer())
-            {
-                this.Fire();
-            }
-        }
-
-        private bool OverlapsPlayer()
-        {
-            var box = this.triggerCollider as BoxCollider;
-            int hitCount;
-            if (box != null)
-            {
-                var worldCenter = this.transform.TransformPoint(box.center);
-                var halfExtents = Vector3.Scale(box.size * 0.5f, this.transform.lossyScale);
-                hitCount = Physics.OverlapBoxNonAlloc(
-                    worldCenter,
-                    halfExtents,
-                    OverlapBuffer,
-                    this.transform.rotation,
-                    ~0,
-                    QueryTriggerInteraction.Collide);
-            }
-            else
-            {
-                hitCount = Physics.OverlapSphereNonAlloc(
-                    this.triggerCollider.bounds.center,
-                    this.triggerCollider.bounds.extents.magnitude,
-                    OverlapBuffer,
-                    ~0,
-                    QueryTriggerInteraction.Collide);
-            }
-
-            for (var i = 0; i < hitCount; i++)
-            {
-                var hit = OverlapBuffer[i];
-                if (hit != null && this.IsPlayer(hit))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private void Fire()
-        {
             this.wasFired = true;
             this.Crossed?.Invoke();
         }
