@@ -24,6 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 
             var chain = new EncounterChain(definition);
 
+            Assert.That(chain.Count, Is.EqualTo(7));
+            Assert.That(chain.GetEntry(3).RoomType, Is.EqualTo(RoomType.Elite));
             Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Gap));
             Assert.That(chain.TryAdvanceAfterExit(), Is.True);
             Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Horde));
