@@ -1,0 +1,889 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-6773226085782078614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b27bb6d9a2c8d540a10dff10acc543e, type: 3}
+  m_Name: BossCombat Debug Info
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphDebugInfo
+  m_CodeBreakPointsList: []
+--- !u!114 &-6346591811549759333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c02bb70996b49eba31d0c206e28da24, type: 3}
+  m_Name: BossCombat Blackboard
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.RuntimeBlackboardAsset
+  VersionTimestamp: 639296933711321130
+  AssetID:
+    m_Value0: 0
+    m_Value1: 0
+  m_Blackboard:
+    m_Variables:
+    - rid: 5542421678854242439
+  m_SharedBlackboardVariableGuids: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 5542421678854242439
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bad8f2220607dac4db5082ff333fafb8, type: 3}
+  m_Name: BossCombat
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorAuthoringGraph
+  Blackboard: {fileID: 3814931731289517563}
+  m_Description: 
+  m_Nodes:
+  - rid: 5542421678854242440
+  - rid: 5542421678854242448
+  - rid: 5542421678854242449
+  - rid: 5542421678854242450
+  - rid: 5542421678854242451
+  - rid: 5542421678854242452
+  - rid: 5542421678854242453
+  - rid: 5542421678854242454
+  m_VersionTimestamp: 639296933717036520
+  m_SerializedVersion: 3
+  m_DebugInfo: {fileID: -6773226085782078614}
+  m_RuntimeGraph: {fileID: 5987752952441036709}
+  AssetID:
+    m_Value0: 11501158309966920930
+    m_Value1: 13899386990127834344
+  Story:
+    Story: 
+    StoryVariableNames: []
+    Variables: []
+  m_NodeModelsInfo:
+  - Name: On Start
+    Story: 
+    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral,
+      PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 3335272451348827663
+      m_Value1: 11549843281177505721
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Wait (Seconds)
+    Story: Wait for [SecondsToWait] seconds
+    RuntimeTypeString: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 7729581452106168333
+      m_Value1: 8820302366443624372
+    Variables:
+    - Name: SecondsToWait
+      Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Boss Run Attack
+    Story: Boss runs [AttackKind] attack
+    RuntimeTypeString: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction,
+      TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0, Culture=neutral,
+      PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 1031254060296218032
+      m_Value1: 81838962585420455
+    Variables:
+    - Name: Self
+      Type:
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: AttackKind
+      Type:
+        m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
+          TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral,
+          PublicKeyToken=null
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  m_Blackboards: []
+  m_MainBlackboardAuthoringAsset: {fileID: 3814931731289517563}
+  m_CommandBuffer:
+    m_Commands: []
+  m_SubgraphsInfo: []
+  m_BlackboardMissingManagedRef: 0
+  m_GraphMissingManagedRef: 0
+  m_HasMissingTypeInManagedRef: 0
+  m_EnumDependencyCache:
+    Entries:
+    - EnumTypeId: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
+        TravisRFrench.ActionPlatformerRoguelite.Runtime
+      SignatureHash: c9f4ef42d287b68bec0123d68f4973f6
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 5542421678854242440
+      type: {class: StartNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 0, y: 0}
+        ID:
+          m_Value0: 10352500366084535820
+          m_Value1: 1925034003688387519
+        Parents: []
+        PortModels:
+        - rid: 5542421678854242441
+        NodeType:
+          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 3335272451348827663
+          m_Value1: 11549843281177505721
+        m_FieldValues: []
+        Repeat: 1
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 5542421678854242441
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242440
+        m_Connections:
+        - rid: 5542421678854242455
+    - rid: 5542421678854242448
+      type: {class: SequenceNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        Position: {x: 240, y: 0}
+        ID:
+          m_Value0: 3527453324245492717
+          m_Value1: 4492888494392470152
+        Parents: []
+        PortModels:
+        - rid: 5542421678854242455
+        - rid: 5542421678854242456
+        Nodes:
+        - rid: 5542421678854242449
+        - rid: 5542421678854242450
+        - rid: 5542421678854242451
+        - rid: 5542421678854242452
+        - rid: 5542421678854242453
+        - rid: 5542421678854242454
+    - rid: 5542421678854242449
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 480, y: 0}
+        ID:
+          m_Value0: 17257943798643673413
+          m_Value1: 16141446307195237342
+        Parents:
+        - rid: 5542421678854242448
+        PortModels:
+        - rid: 5542421678854242457
+        - rid: 5542421678854242458
+        NodeType:
+          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 7729581452106168333
+          m_Value1: 8820302366443624372
+        m_FieldValues:
+        - rid: 5542421678854242459
+    - rid: 5542421678854242450
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 480, y: 80}
+        ID:
+          m_Value0: 4528958548192247005
+          m_Value1: 5459545960997909336
+        Parents:
+        - rid: 5542421678854242448
+        PortModels:
+        - rid: 5542421678854242460
+        - rid: 5542421678854242461
+        NodeType:
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction,
+            TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 1031254060296218032
+          m_Value1: 81838962585420455
+        m_FieldValues:
+        - rid: 5542421678854242462
+        - rid: 5542421678854242463
+    - rid: 5542421678854242451
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 480, y: 160}
+        ID:
+          m_Value0: 11497754697073047941
+          m_Value1: 8677295030025600689
+        Parents:
+        - rid: 5542421678854242448
+        PortModels:
+        - rid: 5542421678854242464
+        - rid: 5542421678854242465
+        NodeType:
+          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 7729581452106168333
+          m_Value1: 8820302366443624372
+        m_FieldValues:
+        - rid: 5542421678854242466
+    - rid: 5542421678854242452
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 480, y: 240}
+        ID:
+          m_Value0: 11357535050928583400
+          m_Value1: 10500639414203649708
+        Parents:
+        - rid: 5542421678854242448
+        PortModels:
+        - rid: 5542421678854242467
+        - rid: 5542421678854242468
+        NodeType:
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction,
+            TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 1031254060296218032
+          m_Value1: 81838962585420455
+        m_FieldValues:
+        - rid: 5542421678854242469
+        - rid: 5542421678854242470
+    - rid: 5542421678854242453
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 480, y: 320}
+        ID:
+          m_Value0: 4075335252056571278
+          m_Value1: 7193224496484730154
+        Parents:
+        - rid: 5542421678854242448
+        PortModels:
+        - rid: 5542421678854242471
+        - rid: 5542421678854242472
+        NodeType:
+          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 7729581452106168333
+          m_Value1: 8820302366443624372
+        m_FieldValues:
+        - rid: 5542421678854242473
+    - rid: 5542421678854242454
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 480, y: 400}
+        ID:
+          m_Value0: 12087747168235785992
+          m_Value1: 12478090506781096460
+        Parents:
+        - rid: 5542421678854242448
+        PortModels:
+        - rid: 5542421678854242474
+        - rid: 5542421678854242475
+        NodeType:
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction,
+            TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 1031254060296218032
+          m_Value1: 81838962585420455
+        m_FieldValues:
+        - rid: 5542421678854242476
+        - rid: 5542421678854242477
+    - rid: 5542421678854242455
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242448
+        m_Connections:
+        - rid: 5542421678854242441
+    - rid: 5542421678854242456
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242448
+        m_Connections: []
+    - rid: 5542421678854242457
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242449
+        m_Connections: []
+    - rid: 5542421678854242458
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242449
+        m_Connections: []
+    - rid: 5542421678854242459
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: SecondsToWait
+        Type:
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 5542421678854242478
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242460
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242450
+        m_Connections: []
+    - rid: 5542421678854242461
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242450
+        m_Connections: []
+    - rid: 5542421678854242462
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Self
+        Type:
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 5542421678854242479
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242463
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: AttackKind
+        Type:
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
+            TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral,
+            PublicKeyToken=null
+        LocalValue:
+          rid: 5542421678854242480
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242464
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242451
+        m_Connections: []
+    - rid: 5542421678854242465
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242451
+        m_Connections: []
+    - rid: 5542421678854242466
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: SecondsToWait
+        Type:
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 5542421678854242481
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242467
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242452
+        m_Connections: []
+    - rid: 5542421678854242468
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242452
+        m_Connections: []
+    - rid: 5542421678854242469
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Self
+        Type:
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 5542421678854242482
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242470
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: AttackKind
+        Type:
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
+            TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral,
+            PublicKeyToken=null
+        LocalValue:
+          rid: 5542421678854242483
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242471
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242453
+        m_Connections: []
+    - rid: 5542421678854242472
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242453
+        m_Connections: []
+    - rid: 5542421678854242473
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: SecondsToWait
+        Type:
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 5542421678854242484
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242474
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242454
+        m_Connections: []
+    - rid: 5542421678854242475
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 5542421678854242454
+        m_Connections: []
+    - rid: 5542421678854242476
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Self
+        Type:
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 5542421678854242485
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242477
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: AttackKind
+        Type:
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
+            TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral,
+            PublicKeyToken=null
+        LocalValue:
+          rid: 5542421678854242486
+        LinkedVariable:
+          rid: -2
+    - rid: 5542421678854242478
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1.5
+    - rid: 5542421678854242479
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 5542421678854242480
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 5542421678854242481
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1.25
+    - rid: 5542421678854242482
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 5542421678854242483
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 5542421678854242484
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1.25
+    - rid: 5542421678854242485
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 5542421678854242486
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+--- !u!114 &3814931731289517563
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dd922ae02c94c87a66e46a10a7319b9, type: 3}
+  m_Name: BossCombat Blackboard
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
+  AssetID:
+    m_Value0: 0
+    m_Value1: 0
+  m_Variables:
+  - rid: 5542421678854242442
+  m_VersionTimestamp: 639296933711321130
+  m_CommandBuffer:
+    m_Commands: []
+  m_RuntimeBlackboardAsset: {fileID: -6346591811549759333}
+  references:
+    version: 2
+    RefIds:
+    - rid: 5542421678854242442
+      type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
+--- !u!114 &5987752952441036709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db920e62f70f420bb33c771449926fa4, type: 3}
+  m_Name: BossCombat
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraph
+  Graphs:
+  - rid: 5542421678854242443
+  m_DebugInfo: {fileID: -6773226085782078614}
+  m_WasCompileWithPlaceholderNode: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 5542421678854242443
+      type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        AuthoringAssetID:
+          m_Value0: 11501158309966920930
+          m_Value1: 13899386990127834344
+        m_DebugInfo: {fileID: -6773226085782078614}
+        BlackboardReference:
+          rid: 5542421678854242444
+        BlackboardGroupReferences: []
+        Root:
+          rid: 5542421678854242504
+        m_VersionTimestamp: 639296933717036520
+    - rid: 5542421678854242444
+      type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Blackboard:
+          rid: 5542421678854242446
+        m_Source: {fileID: -6346591811549759333}
+    - rid: 5542421678854242446
+      type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Variables:
+        - rid: 5542421678854242447
+    - rid: 5542421678854242447
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 5542421678854242495
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1.5
+    - rid: 5542421678854242496
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 5542421678854242497
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 5542421678854242498
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1.25
+    - rid: 5542421678854242499
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 5542421678854242500
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 5542421678854242501
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1.25
+    - rid: 5542421678854242502
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 5542421678854242503
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 5542421678854242504
+      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 10352500366084535820
+          m_Value1: 1925034003688387519
+        Graph:
+          rid: 5542421678854242443
+        m_Parent:
+          rid: -2
+        m_Child:
+          rid: 5542421678854242505
+        Repeat: 1
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 5542421678854242505
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 3527453324245492717
+          m_Value1: 4492888494392470152
+        Graph:
+          rid: 5542421678854242443
+        m_Parent:
+          rid: 5542421678854242504
+        m_Children:
+        - rid: 5542421678854242506
+        - rid: 5542421678854242507
+        - rid: 5542421678854242508
+        - rid: 5542421678854242509
+        - rid: 5542421678854242510
+        - rid: 5542421678854242511
+        m_RegisteredObservers: []
+    - rid: 5542421678854242506
+      type: {class: WaitAction, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 17257943798643673413
+          m_Value1: 16141446307195237342
+        Graph:
+          rid: 5542421678854242443
+        m_Parent:
+          rid: 5542421678854242505
+        SecondsToWait:
+          rid: 5542421678854242495
+    - rid: 5542421678854242507
+      type: {class: BossRunAttackAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes}
+      data:
+        ID:
+          m_Value0: 4528958548192247005
+          m_Value1: 5459545960997909336
+        Graph:
+          rid: 5542421678854242443
+        m_Parent:
+          rid: 5542421678854242505
+        Self:
+          rid: 5542421678854242496
+        AttackKind:
+          rid: 5542421678854242497
+    - rid: 5542421678854242508
+      type: {class: WaitAction, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 11497754697073047941
+          m_Value1: 8677295030025600689
+        Graph:
+          rid: 5542421678854242443
+        m_Parent:
+          rid: 5542421678854242505
+        SecondsToWait:
+          rid: 5542421678854242498
+    - rid: 5542421678854242509
+      type: {class: BossRunAttackAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes}
+      data:
+        ID:
+          m_Value0: 11357535050928583400
+          m_Value1: 10500639414203649708
+        Graph:
+          rid: 5542421678854242443
+        m_Parent:
+          rid: 5542421678854242505
+        Self:
+          rid: 5542421678854242499
+        AttackKind:
+          rid: 5542421678854242500
+    - rid: 5542421678854242510
+      type: {class: WaitAction, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 4075335252056571278
+          m_Value1: 7193224496484730154
+        Graph:
+          rid: 5542421678854242443
+        m_Parent:
+          rid: 5542421678854242505
+        SecondsToWait:
+          rid: 5542421678854242501
+    - rid: 5542421678854242511
+      type: {class: BossRunAttackAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes}
+      data:
+        ID:
+          m_Value0: 12087747168235785992
+          m_Value1: 12478090506781096460
+        Graph:
+          rid: 5542421678854242443
+        m_Parent:
+          rid: 5542421678854242505
+        Self:
+          rid: 5542421678854242502
+        AttackKind:
+          rid: 5542421678854242503

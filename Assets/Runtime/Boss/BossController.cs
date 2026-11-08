@@ -5,7 +5,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
-    /// Drives the three readable boss patterns via <see cref="BossBrain"/> + <see cref="BossAttackScheduler"/>.
+    /// Owns boss combat timing, hitboxes, and feedback. Attack selection is driven by
+    /// Unity Behavior (<see cref="BeginAttack"/>) when a BehaviorGraphAgent is present.
     /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
     public sealed class BossController : MonoBehaviour, IDamageSource
@@ -80,6 +81,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private BossTelegraph telegraph;
 
         [SerializeField]
+        private BossAttackFeedback attackFeedback;
+
+        [SerializeField]
         private Transform player;
 
         [SerializeField]
@@ -87,6 +91,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         [SerializeField]
         private KillableBehaviour killable;
+
+        [Header("Legacy brain (fallback when no Behavior agent)")]
+        [SerializeField]
+        private bool useLegacyBrainFallback = true;
 
         private BossBrain brain;
         private BossAttackScheduler scheduler;
@@ -97,10 +105,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private Vector3 chargeStart;
         private Vector3 chargeEnd;
         private float chargeElapsed;
+        private bool behaviorDriven;
 
         public BossAttackPhase Phase => this.scheduler?.Phase ?? BossAttackPhase.Idle;
 
         public BossAttackKind CurrentAttack => this.currentAttack;
+
+        public bool IsBusy => this.scheduler != null && this.scheduler.IsBusy;
+
+        public float GapBetweenAttacks => this.gapBetweenAttacks;
+
+        public float InitialDelay => this.initialDelay;
 
         private void Awake()
         {
@@ -120,8 +135,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 this.facingVisual = gfx != null ? gfx : this.transform;
             }
 
+            if (this.attackFeedback == null)
+            {
+                this.attackFeedback = this.GetComponent<BossAttackFeedback>();
+            }
+
             this.brain = new BossBrain(this.gapBetweenAttacks, this.initialDelay);
             this.scheduler = new BossAttackScheduler();
+            this.behaviorDriven = this.GetComponent("BehaviorGraphAgent") != null;
         }
 
         private void Start()
@@ -134,6 +155,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     this.player = playerGo.transform;
                 }
             }
+
+            // Re-check after all Awakes; BehaviorGraphAgent may be added in the same frame.
+            this.behaviorDriven = this.GetComponent("BehaviorGraphAgent") != null;
         }
 
         private void Update()
@@ -141,12 +165,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             if (this.killable != null && this.killable.IsKilled)
             {
                 this.telegraph?.Hide();
+                this.attackFeedback?.HideActive();
                 return;
             }
 
             var dt = Time.deltaTime;
             this.scheduler.Tick(dt);
 
+            // Edge flags are produced inside Tick; read them after it returns.
             if (this.scheduler.JustEnteredTelegraph)
             {
                 this.ShowTelegraphForCurrent();
@@ -162,6 +188,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     this.chargeEnd = this.chargeStart + (Vector3.right * this.facingSign * this.chargeDistance);
                     this.chargeElapsed = 0f;
                 }
+
+                this.ShowActiveFeedback();
             }
 
             if (this.scheduler.Phase == BossAttackPhase.Active)
@@ -172,6 +200,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             if (this.scheduler.JustEnteredRecovery || this.scheduler.JustCompleted)
             {
                 this.telegraph?.Hide();
+                this.attackFeedback?.HideActive();
+            }
+
+            if (this.behaviorDriven || !this.useLegacyBrainFallback)
+            {
+                return;
             }
 
             this.brain.Tick(dt, this.scheduler.IsBusy);
@@ -181,8 +215,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
         }
 
-        private void BeginAttack(BossAttackKind kind)
+        /// <summary>
+        /// Starts a telegraphed attack. Called by Behavior graph actions (or legacy brain).
+        /// </summary>
+        public bool BeginAttack(BossAttackKind kind)
         {
+            if (this.scheduler.IsBusy)
+            {
+                return false;
+            }
+
             this.currentAttack = kind;
             this.UpdateFacingTowardPlayer();
 
@@ -201,7 +243,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             this.scheduler.Begin(this.telegraphDuration, active, this.recoveryDuration);
+            // Behavior may call BeginAttack after Update; show immediately so the
+            // JustEnteredTelegraph edge is not lost on the next scheduler.Tick clear.
+            this.ShowTelegraphForCurrent();
             Debug.Log($"[BossController] Begin {kind} facing={this.facingSign}", this);
+            return true;
         }
 
         private void ShowTelegraphForCurrent()
@@ -218,11 +264,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     var center = this.transform.position
                         + (Vector3.up * this.slashHitboxOffset.y)
                         + (Vector3.right * this.facingSign * this.slashHitboxOffset.x);
-                    this.telegraph.Show(center, this.slashHitboxSize);
+                    this.telegraph.Show(center, this.slashHitboxSize, BossAttackKind.Slash);
                     break;
                 }
                 case BossAttackKind.Slam:
-                    this.telegraph.Show(this.slamCenter, this.slamHitboxSize);
+                    this.telegraph.Show(this.slamCenter, this.slamHitboxSize, BossAttackKind.Slam);
                     break;
                 case BossAttackKind.Charge:
                 {
@@ -230,9 +276,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                         + (Vector3.right * this.facingSign * (this.chargeDistance * 0.5f))
                         + this.chargeHitboxOffset;
                     var size = new Vector3(this.chargeDistance, this.chargeHitboxSize.y, this.chargeHitboxSize.z);
-                    this.telegraph.Show(mid, size);
+                    this.telegraph.Show(mid, size, BossAttackKind.Charge);
                     break;
                 }
+            }
+        }
+
+        private void ShowActiveFeedback()
+        {
+            if (this.attackFeedback == null)
+            {
+                return;
+            }
+
+            switch (this.currentAttack)
+            {
+                case BossAttackKind.Slash:
+                {
+                    var center = this.transform.position
+                        + (Vector3.up * this.slashHitboxOffset.y)
+                        + (Vector3.right * this.facingSign * this.slashHitboxOffset.x);
+                    this.attackFeedback.ShowActive(center, this.slashHitboxSize, BossAttackKind.Slash);
+                    break;
+                }
+                case BossAttackKind.Slam:
+                    this.attackFeedback.ShowActive(this.slamCenter, this.slamHitboxSize, BossAttackKind.Slam);
+                    break;
+                case BossAttackKind.Charge:
+                    this.attackFeedback.ShowActive(
+                        this.transform.position + this.chargeHitboxOffset,
+                        this.chargeHitboxSize,
+                        BossAttackKind.Charge);
+                    break;
             }
         }
 
@@ -255,10 +330,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     this.chargeElapsed += deltaTime;
                     var t = Mathf.Clamp01(this.chargeElapsed / Mathf.Max(0.01f, this.chargeActiveDuration));
                     this.transform.position = Vector3.Lerp(this.chargeStart, this.chargeEnd, t);
-                    this.ApplyHits(
-                        this.transform.position + this.chargeHitboxOffset,
-                        this.chargeHitboxSize,
-                        this.chargeDamage);
+                    var chargeCenter = this.transform.position + this.chargeHitboxOffset;
+                    this.ApplyHits(chargeCenter, this.chargeHitboxSize, this.chargeDamage);
+                    this.attackFeedback?.TickChargeTrail(chargeCenter, this.chargeHitboxSize);
                     break;
             }
         }

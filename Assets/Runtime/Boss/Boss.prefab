@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 2115157320767657314}
   - component: {fileID: 2284495795896853718}
   - component: {fileID: 6682923565831359011}
+  - component: {fileID: 2593032100203898220}
+  - component: {fileID: 3563419224391527402}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -118,7 +120,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossTelegraph
   visual: {fileID: 7577430236120028446}
   visualRenderer: {fileID: 2738635710950208144}
-  telegraphColor: {r: 1, g: 0.85, b: 0.15, a: 0.55}
+  slashColor: {r: 1, g: 0.72, b: 0.12, a: 0.55}
+  slamColor: {r: 1, g: 0.18, b: 0.12, a: 0.6}
+  chargeColor: {r: 0.15, g: 0.8, b: 1, a: 0.55}
+  pulseScale: 1.08
+  pulseDuration: 0.35
 --- !u!114 &2115157320767657314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -192,9 +198,62 @@ MonoBehaviour:
     m_Bits: 4294967295
   facingVisual: {fileID: 2323034272055763818}
   telegraph: {fileID: 8102093816724981533}
+  attackFeedback: {fileID: 2593032100203898220}
   player: {fileID: 0}
   selfHealth: {fileID: 7784519981762927539}
   killable: {fileID: 2683687306777214260}
+  useLegacyBrainFallback: 0
+--- !u!114 &2593032100203898220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 838c34305d1a7a1e5a996312a7991359, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackFeedback
+  activeVisual: {fileID: 0}
+  activeRenderer: {fileID: 0}
+  bodyRenderers: []
+  slashActiveColor: {r: 1, g: 0.7, b: 0.15, a: 0.85}
+  slamActiveColor: {r: 1, g: 0.2, b: 0.15, a: 0.9}
+  chargeActiveColor: {r: 0.2, g: 0.85, b: 1, a: 0.85}
+  bodyTintStrength: 0.55
+  slamFlashDuration: 0.12
+  slamFlashScale: 1.45
+  chargeTrailInterval: 0.05
+--- !u!114 &3563419224391527402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphAgent
+  m_Graph: {fileID: 5987752952441036709, guid: e23c1c138c529c9fe864414ed38ae4c0, type: 2}
+  m_BlackboardVariableOverridesList:
+  - rid: 5542421678854242512
+  m_OriginalGraph: {fileID: 5987752952441036709, guid: e23c1c138c529c9fe864414ed38ae4c0, type: 2}
+  m_IsInitialised: 0
+  m_IsStarted: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 5542421678854242512
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 2234114887408636796}
 --- !u!1 &6564488119277757282
 GameObject:
   m_ObjectHideFlags: 0
