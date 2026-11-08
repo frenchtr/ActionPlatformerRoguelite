@@ -71,7 +71,8 @@ public static class WhiteboxAllRooms
             AssetDatabase.LoadAssetAtPath<MetaCurrencyWallet>(WalletPath),
             chain);
 
-        // Gap = quiet downtime antechamber (shop-scale), not a long connector corridor.
+        // Gap = quiet downtime antechamber stub (auto-clears; walk out the far exit).
+        // Placeholder until real downtime content lands — clear criteria is AutoClearCriteria.
         var gap = BuildEncounterRoom(
             "Assets/Scenes/Run/Rooms/GapStub.unity",
             RoomType.Gap,
@@ -315,7 +316,8 @@ public static class WhiteboxAllRooms
         var roomRoot = new GameObject($"Room_{roomType}");
         var controller = roomRoot.AddComponent<RoomController>();
 
-        var shell = new GameObject("Shell");
+        // Geometry-only parent (not a gameplay room). Named clearly so it is not mistaken for RunShell.
+        var shell = new GameObject("WhiteboxGeometry");
         shell.transform.SetParent(roomRoot.transform, false);
         var seals = BuildEnclosedShell(shell.transform, width, hasEntrance: true, hasExit: hasExit, namePrefix: roomType.ToString());
 
@@ -330,12 +332,14 @@ public static class WhiteboxAllRooms
         RoomExitTrigger exitTrigger = null;
         if (hasExit)
         {
+            // Sit in the doorway on the floor (floor spans 0..width). Past-wall placement at
+            // width+WallThickness was unreachable — the player fell off the floor edge first.
             var exitTriggerGo = new GameObject("ExitTrigger");
             exitTriggerGo.transform.SetParent(roomRoot.transform, false);
-            exitTriggerGo.transform.position = new Vector3(width + 2f, DoorHeight * 0.5f, 0f);
+            exitTriggerGo.transform.position = new Vector3(width - 1f, DoorHeight * 0.5f, 0f);
             var box = exitTriggerGo.AddComponent<BoxCollider>();
             box.isTrigger = true;
-            box.size = new Vector3(4f, DoorHeight, DoorWidth);
+            box.size = new Vector3(2f, DoorHeight, DoorWidth);
             exitTrigger = exitTriggerGo.AddComponent<RoomExitTrigger>();
         }
 

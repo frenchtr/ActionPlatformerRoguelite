@@ -5,8 +5,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 {
     /// <summary>
-    /// Fires once when a player enters the exit volume while the room exit is open.
-    /// Uses overlap polling so Kinematic Character Controller players are detected reliably.
+    /// Fires once when a player overlaps the exit volume while the room exit is open.
+    /// Polls with Physics overlap — Kinematic Character Controller moves the capsule without a
+    /// Rigidbody, so OnTriggerEnter is unreliable and is not used.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class RoomExitTrigger : MonoBehaviour
@@ -51,16 +52,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             {
                 this.Fire();
             }
-        }
-
-        private void OnTriggerEnter(Collider other)
-        {
-            if (!this.wasArmed || this.wasFired || !this.IsPlayer(other))
-            {
-                return;
-            }
-
-            this.Fire();
         }
 
         private bool OverlapsPlayer()
