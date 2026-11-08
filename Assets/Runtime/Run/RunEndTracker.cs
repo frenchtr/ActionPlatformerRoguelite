@@ -146,8 +146,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            // FirstArena is an enemy-clear room; clearing waves ends the run until boss rooms exist.
+            // Elite clear is owned by EliteClearFlow (higher-value draft); the run continues.
+            if (IsEliteRoomClear(signal.RoomId))
+            {
+                return;
+            }
+
+            // FirstArena is an enemy-clear room; clearing waves ends the run until the chain exists.
             this.EndRun(RunOutcome.Victory);
+        }
+
+        private static bool IsEliteRoomClear(string roomId)
+        {
+            if (string.IsNullOrEmpty(roomId))
+            {
+                return false;
+            }
+
+            return string.Equals(roomId, "Elite", StringComparison.Ordinal)
+                || string.Equals(roomId, "EliteArena", StringComparison.Ordinal)
+                || string.Equals(roomId, "EliteStub", StringComparison.Ordinal);
         }
 
         /// <summary>

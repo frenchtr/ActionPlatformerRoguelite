@@ -665,7 +665,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5838b41e09d0ffc44a509a7cb8d62729, type: 3}
---- !u!1001 &1529945624
+--- !u!1001 &1364675746
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -673,55 +673,55 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 3373653664345234970, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
-      propertyPath: m_Name
-      value: BossArenaLevel
-      objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5194362285409653623, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+    - target: {fileID: 5593121969043027436, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8545381432557618950, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
+      propertyPath: m_Name
+      value: EliteArenaLevel
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 031eae681a9f9e072a9625274f0413f1, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: e522f0890d03a75b4a2fc5079be00987, type: 3}
 --- !u!1001 &1609678540
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -839,6 +839,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e4a94cb7dfe4698a11593aae8b626b9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.OfferingHostBehaviour
+--- !u!1 &1628222837
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1628222839}
+  - component: {fileID: 1628222838}
+  m_Layer: 0
+  m_Name: EliteClearFlow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1628222838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628222837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6775b711c43eeda5bbd5f798ede0590c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.EliteClearFlowBehaviour
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  runEndTracker: {fileID: 0}
+  uiRoot: {fileID: 0}
+  roomId: Elite
+--- !u!4 &1628222839
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628222837}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1840302143
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1006,7 +1054,6 @@ RectTransform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1529945624}
   - {fileID: 214418783}
   - {fileID: 1609678540}
   - {fileID: 338682198}
@@ -1016,3 +1063,5 @@ SceneRoots:
   - {fileID: 1094265362}
   - {fileID: 1840302143}
   - {fileID: 357413372}
+  - {fileID: 1364675746}
+  - {fileID: 1628222839}
