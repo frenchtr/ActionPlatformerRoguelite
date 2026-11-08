@@ -44,6 +44,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void ShowSummary(RunSummaryData summary)
         {
+            Debug.Log(
+                $"[RunSummaryScreen] ShowSummary outcome={summary.Outcome} kills={summary.Kills} currency={summary.CurrencyEarned}",
+                this);
+
             var controller = this.ResolveController();
             this.presenter.Present(summary);
 
@@ -51,12 +55,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             {
                 // Fallback when UIRoot is missing: still show in-place over the run scene.
                 this.gameObject.SetActive(true);
+                this.transform.SetAsLastSibling();
                 Time.timeScale = 0f;
                 return;
             }
 
-            // Stay in the run scene as an overlay until the player chooses Return to Hub.
+            // Clear leftover overlays (e.g. Offering) so Victory/Defeat is alone on top.
+            while (controller.OverlayCount > 0)
+            {
+                controller.PopOverlay();
+            }
+
             controller.PushOverlay(this);
+            this.transform.SetAsLastSibling();
+            Time.timeScale = 0f;
         }
 
         private UIController ResolveController()
