@@ -16,7 +16,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub
 
         private void OnEnable()
         {
+            if (this.wallet != null)
+            {
+                this.wallet.BalanceChanged += this.Refresh;
+            }
+
             this.Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (this.wallet != null)
+            {
+                this.wallet.BalanceChanged -= this.Refresh;
+            }
         }
 
         public void Refresh()
