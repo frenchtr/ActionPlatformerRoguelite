@@ -41,6 +41,15 @@ Keep invariants in sync across all three. Change numbers here first, then update
 - Occasional exceptions are fine when a mechanic needs them (e.g. a thin gap, a ramp). Document why if the piece will be art-passed or reused.
 - Keep ~90%+ of corners axis-aligned. Odd angles and organic blobs fight modular kits and side-view readability.
 
+### Seal the corners
+
+**Do not leave corners unbuilt.** Where a wall meets a floor or ceiling, the junction must be a solid, flush corner—not a missing `1×1` cell or stepped L-notch.
+
+- Floor, wall, and ceiling runs share the corner cell (or an overlapping footprint that fills it). Outer enclosure silhouettes read as clean rectangles, not stepped frames.
+- Typical failure: a floor strip that stops one unit short of the wall, with the wall column starting one unit above the floor (and the same gap at the ceiling). That leaves skybox showing through the corner—fix it before playtest.
+- Intentional apertures (doors, gates, pits, windows) are exits or hazards, not accidental corner gaps. If a corner is open, it must be a designed aperture with a named job.
+- Apply this to every enclosed shell (arenas, shops, events, hubs): seal every outer wall–floor and wall–ceiling corner unless the brief explicitly opens that edge.
+
 ### Materials
 
 - When whiteboxing / greyboxing, use the **default ProBuilder URP material** only.
@@ -71,6 +80,7 @@ Combat arenas (horde, elite, boss) must keep the player inside the playable volu
 - Wall / ceiling height (floor top → ceiling underside): **at least `4`**. Prefer **`6`** when the design and camera allow.
 - `4` clears full jump apex (~`2.4`) with margin so a jump or wall-jump cannot clear the rim.
 - Doors and gates are the only intentional exits; size them as apertures in the enclosure, not gaps in the ceiling line.
+- Seal every wall–floor and wall–ceiling corner of the shell (see **Seal the corners**). Missing corner blocks are not exits.
 - Interior lofts and platforms stay under the same ceiling; they must not create a climb-out path onto the roof.
 
 ---
@@ -210,6 +220,7 @@ Before calling a room done in whitebox:
 | Scale | Measured against the gym, not against real-world architecture |
 | Exits | Combat rooms don’t trap without a telegraph; shops don’t feel like arenas |
 | Containment | Arena has walls + ceiling at ≥`4` (prefer `6`); jump / wall-jump cannot escape |
+| Corners sealed | Every outer wall–floor and wall–ceiling junction is solid; no missing `1×1` corner cells or stepped notches |
 | Camera clear | No solid geometry walls off the camera; play plane stays fully readable in Game view |
 | Form follows function | Art pass later must preserve collision and sightlines locked here |
 
@@ -237,6 +248,7 @@ Optional: a one-minute parti thumbnail (core shape) and a beat list (enter → w
 
 - ProBuilder (or equivalent) on the Unity grid, `1×1×1` multiples, default ProBuilder URP material.
 - Block collision and player routes only. No set dressing pass yet.
+- Seal wall–floor and wall–ceiling corners so the outer shell has no missing corner cells.
 - Name areas (Gate, Pit, Loft, Alcove) so callouts survive into prefabs.
 
 ### 4. Playtest before art
@@ -276,6 +288,7 @@ Aligned with the core loop’s room types:
 - Decoration that only look climbable.
 - Arena so wide the camera and threat reading fall apart.
 - Open-top arenas, rim walls under `4`, or any climb/jump path onto the roof.
+- Unbuilt corners: missing `1×1` cells or stepped L-notches where walls meet floors or ceilings.
 - Foreground walls, deep Z slabs, or props that wall off the camera view of the play plane.
 - Every room as a vertical gauntlet.
 - Unique hero geometry for random filler encounters.

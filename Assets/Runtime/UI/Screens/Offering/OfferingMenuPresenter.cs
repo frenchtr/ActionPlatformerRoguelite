@@ -54,14 +54,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
         }
 
-        public void OpenChoices()
+        public void OpenChoices(IOfferingPool poolOverride = null)
         {
             if (this.isOpen)
             {
                 return;
             }
 
-            this.currentChoices = this.pool.Draw(ChoiceCount, this.host, this.random);
+            var drawPool = poolOverride ?? this.pool;
+            this.currentChoices = drawPool.Draw(ChoiceCount, this.host, this.random);
             if (this.currentChoices.Count == 0)
             {
                 Debug.LogWarning("OfferingMenuPresenter: pool drew no offerings.");

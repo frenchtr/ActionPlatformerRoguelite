@@ -176,14 +176,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.IsRunActive = false;
             this.UnbindActiveRoom();
 
-            if (this.runEndTracker?.Tracker != null)
-            {
-                this.runEndTracker.Tracker.EndRun(RunOutcome.Victory);
-            }
-            else
+            // Victory EndRun is owned by BossClearFlow after the reward draft (NotifyBossCleared
+            // → CompleteBossVictory). Only fall back if that flow never armed pending victory.
+            var tracker = this.runEndTracker?.Tracker;
+            if (tracker == null)
             {
                 Debug.LogWarning("[RunController] Boss cleared but RunEndTracker is missing; loading hub directly.");
                 RunSceneLoader.LoadHub();
+                return;
+            }
+
+            if (!tracker.HasEnded && !tracker.PendingBossVictory)
+            {
+                tracker.EndRun(RunOutcome.Victory);
             }
         }
 

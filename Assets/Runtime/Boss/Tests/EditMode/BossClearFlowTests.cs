@@ -1,0 +1,181 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
+{
+    public class BossClearFlowTests
+    {
+        [Test]
+        public void BossKill_DefersVictory_UntilOfferingTaken()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new BossClearFlow(bus, tracker, () => offered++);
+
+            var bossGo = new GameObject("Boss");
+            bossGo.AddComponent<BossMarker>();
+            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
+
+            bus.Publish(new KilledSignal { Target = bossHealth });
+
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+            Assert.That(tracker.PendingBossVictory, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(0));
+            Assert.That(tracker.Kills, Is.EqualTo(1));
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift" });
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended[0].Summary.Build, Is.EquivalentTo(new[] { "Boss Gift" }));
+
+            Object.DestroyImmediate(bossGo);
+        }
+
+        [Test]
+        public void BossKill_WithoutOfferingUi_EndsVictoryImmediately()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(bus, tracker, pushBossOffering: null);
+
+            var bossGo = new GameObject("Boss");
+            bossGo.AddComponent<BossMarker>();
+            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
+
+            bus.Publish(new KilledSignal { Target = bossHealth });
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+
+            Object.DestroyImmediate(bossGo);
+        }
+
+        [Test]
+        public void RunEndTracker_IgnoresBossKill_WithoutNotify()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = 0;
+            bus.Subscribe<RunEndedSignal>(_ => ended++);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+
+            var bossGo = new GameObject("Boss");
+            bossGo.AddComponent<BossMarker>();
+            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
+
+            bus.Publish(new KilledSignal { Target = bossHealth });
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.Kills, Is.EqualTo(0));
+            Assert.That(ended, Is.EqualTo(0));
+
+            Object.DestroyImmediate(bossGo);
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public FakeHasHealth(ISignalBus bus, float maximum)
+            {
+                this.Health = new global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health(this, bus, maximum);
+                this.Health.Reset();
+            }
+
+            public IHealth Health { get; }
+        }
+
+        private sealed class FakeHasHealthComponent : MonoBehaviour, IHasHealth
+        {
+            public IHealth Health { get; private set; }
+
+            public static FakeHasHealthComponent Create(ISignalBus bus, float maximum, GameObject host)
+            {
+                var behaviour = host.AddComponent<FakeHasHealthComponent>();
+                behaviour.Health = new global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health(
+                    behaviour, bus, maximum);
+                behaviour.Health.Reset();
+                return behaviour;
+            }
+        }
+
+        private sealed class FakeHasExperience : IHasExperience
+        {
+            public FakeHasExperience(int level)
+            {
+                this.Experience = new FakeExperience(level);
+            }
+
+            public IExperience Experience { get; }
+        }
+
+        private sealed class FakeExperience : IExperience
+        {
+            public FakeExperience(int level) => this.Level = level;
+
+            public int Level { get; }
+            public IStat Current { get; } = new FakeStat(0f);
+            public IStat Required { get; } = new FakeStat(100f);
+
+            public void Gain(IExperienceSource source, float amount)
+            {
+            }
+
+            public void Reset()
+            {
+            }
+        }
+
+        private sealed class FakeStat : IStat
+        {
+            public FakeStat(float value) => this.Value = value;
+
+            public float Base { get; set; }
+            public float Value { get; }
+            public IReadOnlyList<StatModifier> Modifiers { get; } = System.Array.Empty<StatModifier>();
+            public event System.Action Changed
+            {
+                add { }
+                remove { }
+            }
+
+            public void AddModifier(StatModifier modifier)
+            {
+            }
+
+            public bool RemoveModifier(StatModifier modifier) => false;
+
+            public int RemoveModifiersFromSource(object source) => 0;
+
+            public void ClearModifiers()
+            {
+            }
+
+            public void Recalculate()
+            {
+            }
+        }
+    }
+}

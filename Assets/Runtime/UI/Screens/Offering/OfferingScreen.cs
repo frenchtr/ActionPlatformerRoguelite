@@ -16,9 +16,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private CompositeOfferingPool pool;
         [SerializeField]
+        private CompositeOfferingPool bossRewardPool;
+        [SerializeField]
         private UIRoot uiRoot;
 
         private OfferingMenuPresenter presenter;
+        private bool useBossRewardPool;
+
+        public CompositeOfferingPool BossRewardPool => this.bossRewardPool;
 
         private void Awake()
         {
@@ -31,10 +36,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.presenter?.Dispose();
         }
 
+        public void PrepareBossReward()
+        {
+            this.useBossRewardPool = true;
+        }
+
         protected override void OnShown()
         {
             this.EnsurePresenter();
-            this.presenter?.OpenChoices();
+            var overridePool = this.useBossRewardPool ? this.bossRewardPool : null;
+            this.useBossRewardPool = false;
+            this.presenter?.OpenChoices(overridePool);
         }
 
         private void EnsurePresenter()
@@ -73,6 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         protected override void OnHidden()
         {
+            this.useBossRewardPool = false;
             this.presenter?.CloseChoices();
         }
 

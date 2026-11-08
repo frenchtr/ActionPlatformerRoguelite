@@ -8,8 +8,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Tracks in-run stats and publishes <see cref="RunEndedSignal"/> on death,
-    /// room wave clear, or boss clear (boss rooms come later).
+    /// Tracks in-run stats and publishes <see cref="RunEndedSignal"/> on death
+    /// or boss clear (after boss reward draft via <c>BossClearFlow</c>).
+    /// Mid-run room clears advance the encounter chain and must not end the run.
     /// Separate from the ScriptableObject <see cref="RunSession"/> that holds starter-kit state.
     /// </summary>
     public sealed class RunEndTracker : IDisposable
@@ -23,9 +24,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private readonly float startTime;
         private bool wasDisposed;
         private bool hasEnded;
+        private bool pendingBossVictory;
         private int kills;
 
         public bool HasEnded => this.hasEnded;
+        public bool PendingBossVictory => this.pendingBossVictory;
         public int Kills => this.kills;
         public IReadOnlyList<string> Build => this.build;
 
@@ -48,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.signalBus?.Subscribe<DiedSignal>(this.OnDied);
             this.signalBus?.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             // Mid-run RoomClearedSignal advances the encounter chain; it must not end the run.
-            // Victory comes from boss clear (BossMarker kill or RunController.EndRun).
+            // Victory comes from BossClearFlow (NotifyBossCleared → CompleteBossVictory).
         }
 
         public void EndRun(RunOutcome outcome)
@@ -112,9 +115,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            // Boss clear is owned by BossClearFlow (reward draft, then Victory).
             if (signal.Target is Component component && component.GetComponent<BossMarker>() != null)
             {
-                this.EndRun(RunOutcome.Victory);
                 return;
             }
 
@@ -134,6 +137,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.EndRun(RunOutcome.Death);
             }
+        }
+
+        /// <summary>
+        /// Marks the boss as cleared and counts the kill without ending the run yet.
+        /// </summary>
+        public void NotifyBossCleared()
+        {
+            if (this.hasEnded || this.pendingBossVictory)
+            {
+                return;
+            }
+
+            this.pendingBossVictory = true;
+            this.kills++;
+        }
+
+        /// <summary>
+        /// Ends the run as Victory after the boss reward draft completes.
+        /// </summary>
+        public void CompleteBossVictory()
+        {
+            if (this.hasEnded)
+            {
+                return;
+            }
+
+            this.pendingBossVictory = false;
+            this.EndRun(RunOutcome.Victory);
         }
 
         private void OnOfferingTaken(OfferingTakenSignal signal)
