@@ -1,0 +1,131 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
+{
+    public class EliteClearFlowTests
+    {
+        [Test]
+        public void EliteRoomCleared_PushesOffering_DoesNotEndRun()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new EliteClearFlow(bus, tracker, () => offered++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+            Assert.That(flow.RewardGranted, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(0));
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Blood Oak" });
+
+            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(0));
+            Assert.That(tracker.Build, Is.EquivalentTo(new[] { "Blood Oak" }));
+        }
+
+        [Test]
+        public void NonEliteRoomCleared_IsIgnoredByEliteFlow()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new EliteClearFlow(bus, tracker, () => offered++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = "FirstArena" });
+
+            Assert.That(offered, Is.EqualTo(0));
+            Assert.That(flow.RewardGranted, Is.False);
+            Assert.That(tracker.HasEnded, Is.True);
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public FakeHasHealth(ISignalBus bus, float maximum)
+            {
+                this.Health = new global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health(this, bus, maximum);
+                this.Health.Reset();
+            }
+
+            public IHealth Health { get; }
+        }
+
+        private sealed class FakeHasExperience : IHasExperience
+        {
+            public FakeHasExperience(int level)
+            {
+                this.Experience = new FakeExperience(level);
+            }
+
+            public IExperience Experience { get; }
+        }
+
+        private sealed class FakeExperience : IExperience
+        {
+            public FakeExperience(int level) => this.Level = level;
+
+            public int Level { get; }
+            public IStat Current { get; } = new FakeStat(0f);
+            public IStat Required { get; } = new FakeStat(100f);
+
+            public void Gain(IExperienceSource source, float amount)
+            {
+            }
+
+            public void Reset()
+            {
+            }
+        }
+
+        private sealed class FakeStat : IStat
+        {
+            public FakeStat(float value) => this.Value = value;
+
+            public float Base { get; set; }
+            public float Value { get; }
+            public IReadOnlyList<StatModifier> Modifiers { get; } = System.Array.Empty<StatModifier>();
+            public event System.Action Changed
+            {
+                add { }
+                remove { }
+            }
+
+            public void AddModifier(StatModifier modifier)
+            {
+            }
+
+            public bool RemoveModifier(StatModifier modifier) => false;
+
+            public int RemoveModifiersFromSource(object source) => 0;
+
+            public void ClearModifiers()
+            {
+            }
+
+            public void Recalculate()
+            {
+            }
+        }
+    }
+}

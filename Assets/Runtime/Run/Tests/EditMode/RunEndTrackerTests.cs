@@ -117,6 +117,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void EliteRoomCleared_DoesNotEndRun()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = 0;
+            bus.Subscribe<RunEndedSignal>(_ => ended++);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            bus.Publish(new RoomClearedSignal { RoomId = "Elite" });
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended, Is.EqualTo(0));
+        }
+
+        [Test]
         public void EndRun_IsIdempotent()
         {
             var bus = new SignalBus();
