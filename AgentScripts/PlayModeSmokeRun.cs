@@ -34,9 +34,9 @@ public static class PlayModeSmokeRun
         sb.AppendLine($"levelPrefab={(level != null)} spawn={(spawn != null)} player={(player != null)} pos={(player != null ? player.transform.position.ToString("F2") : "n/a")}");
         sb.AppendLine($"healthBar={(healthBar != null)} xpBar={(xpBar != null)} cooldownHud={(cooldown != null)} onScreen={(onScreen != null)}");
 
-        if (ability?.Ability != null)
+        if (ability != null)
         {
-            var cast = ability.Ability.TryCast();
+            var cast = ability.TryCast();
             sb.AppendLine($"castOk={cast} readyAfter={ability.Ability.IsReady} remaining={ability.Ability.Remaining:F2}");
         }
 
