@@ -5,12 +5,12 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 {
     /// <summary>
-    /// Fires once when a player enters the exit volume while the room exit is open.
-    /// Uses Unity trigger callbacks. The player needs a kinematic Rigidbody (as in KCC's
-    /// ExampleCharacter) so static trigger volumes receive those callbacks.
+    /// Fires once when the player enters this room's entrance volume.
+    /// Used to seal the previous room's exit behind them — not to open doors
+    /// (doors open from clear criteria).
     /// </summary>
     [RequireComponent(typeof(Collider))]
-    public class RoomExitTrigger : MonoBehaviour
+    public class RoomEntranceTrigger : MonoBehaviour
     {
         [SerializeField]
         private string playerTag = "Player";
@@ -39,16 +39,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             }
         }
 
-        private void OnTriggerEnter(Collider other)
-        {
-            this.TryFire(other);
-        }
+        private void OnTriggerEnter(Collider other) => this.TryFire(other);
 
-        private void OnTriggerStay(Collider other)
-        {
-            // Covers arming the exit while the player is already overlapping the volume.
-            this.TryFire(other);
-        }
+        private void OnTriggerStay(Collider other) => this.TryFire(other);
 
         private void TryFire(Collider other)
         {

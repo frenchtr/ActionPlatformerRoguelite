@@ -6,8 +6,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     /// <summary>
     /// Orchestrates one run from the Hub shell: loads rooms additively into the seamless world
     /// and ends via <see cref="RunEndTracker"/> on boss clear.
-    /// Keeps a sliding window of rooms loaded (3 behind, current, 3 ahead) so the next doors
-    /// are already present before the player arrives.
+    /// Keeps a sliding window of rooms loaded (3 behind, current, 3 ahead).
+    /// Clear criteria open the current exit (and the next room's entrance). Entering the next
+    /// room seals the previous exit behind the player.
     /// </summary>
     public class RunController : MonoBehaviour
     {
@@ -65,7 +66,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.loader = new RoomSceneLoader();
             this.chain = new EncounterChain(this.chainDefinition);
             this.IsRunActive = true;
-            // Open the shell gate so the player can walk into the first room.
             this.hubExitSeal?.SetSealed(false);
             await this.EnterRoomAsync(walkInFromHub: true, previous: null, alignToHubExit: true);
         }
@@ -98,18 +98,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 var room = await this.loader.EnsureLoadedAsync(index, entry.SceneName, alignExit);
                 await this.EnsureAheadLoadedAsync(index);
                 await this.loader.UnloadOutsideWindowAsync(index, KeepBehind, PreloadAhead);
+                this.WireLoadedRoomEntrances();
 
                 this.BindRoom(room);
 
-                // Seamless Hub: do not teleport the player into the first gap; they walk in.
-                // Later rooms still snap to the entrance so additive alignment stays reliable.
                 if (!walkInFromHub)
                 {
                     this.PlacePlayerAtEntrance(room);
                 }
 
-                // First room keeps its entrance open for the Hub walk-in; later rooms seal behind.
                 room.Activate(sealEntrance: !walkInFromHub);
+                if (walkInFromHub)
+                {
+                    room.ArmEntranceTrigger(true);
+                }
+
+                // Auto-clear rooms open their exit during Activate; unlock the next doorway now.
+                if (room.State == RoomSealState.ExitOpen)
+                {
+                    this.OpenNextRoomEntrance(index);
+                }
             }
             finally
             {
@@ -142,17 +150,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
+        private void WireLoadedRoomEntrances()
+        {
+            foreach (var index in this.loader.LoadedIndices)
+            {
+                if (!this.loader.TryGet(index, out var room) || room == null)
+                {
+                    continue;
+                }
+
+                room.PlayerEntered -= this.OnPlayerEnteredRoom;
+                room.PlayerEntered += this.OnPlayerEnteredRoom;
+            }
+        }
+
         private void BindRoom(RoomController room)
         {
             if (this.activeRoom != null)
             {
                 this.activeRoom.Cleared -= this.OnRoomCleared;
-                this.activeRoom.ExitCrossed -= this.OnRoomExitCrossed;
             }
 
             this.activeRoom = room;
             this.activeRoom.Cleared += this.OnRoomCleared;
-            this.activeRoom.ExitCrossed += this.OnRoomExitCrossed;
         }
 
         private void PlacePlayerAtEntrance(RoomController room)
@@ -162,44 +182,120 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.playerRoot.position = room.EntranceAnchor.position;
+            var motor = this.playerRoot.GetComponent<KinematicCharacterController.KinematicCharacterMotor>();
+            if (motor != null)
+            {
+                motor.SetPosition(room.EntranceAnchor.position);
+            }
+            else
+            {
+                this.playerRoot.position = room.EntranceAnchor.position;
+            }
         }
 
         private void OnRoomCleared(RoomController room)
         {
-            if (room.RoomType != RoomType.Boss)
+            if (room.RoomType == RoomType.Boss)
             {
+                this.chain.CompleteFromBossClear();
+                this.IsRunActive = false;
+                this.UnbindActiveRoom();
+
+                var tracker = this.runEndTracker?.Tracker;
+                if (tracker == null)
+                {
+                    Debug.LogWarning("[RunController] Boss cleared but RunEndTracker is missing; loading hub directly.");
+                    RunSceneLoader.LoadHub();
+                    return;
+                }
+
+                if (!tracker.HasEnded && !tracker.PendingBossVictory)
+                {
+                    tracker.EndRun(RunOutcome.Victory);
+                }
+
                 return;
             }
 
-            this.chain.CompleteFromBossClear();
-            this.IsRunActive = false;
-            this.UnbindActiveRoom();
-
-            // Victory EndRun is owned by BossClearFlow after the reward draft (NotifyBossCleared
-            // → CompleteBossVictory). Only fall back if that flow never armed pending victory.
-            var tracker = this.runEndTracker?.Tracker;
-            if (tracker == null)
-            {
-                Debug.LogWarning("[RunController] Boss cleared but RunEndTracker is missing; loading hub directly.");
-                RunSceneLoader.LoadHub();
-                return;
-            }
-
-            if (!tracker.HasEnded && !tracker.PendingBossVictory)
-            {
-                tracker.EndRun(RunOutcome.Victory);
-            }
+            // Clear opens this room's exit; also open the next room's entrance so the shared
+            // doorway is not still blocked by the preloaded neighbour's sealed gate.
+            this.OpenNextRoomEntrance(this.chain.Index);
         }
 
-        private void OnRoomExitCrossed(RoomController room)
+        private void OpenNextRoomEntrance(int currentIndex)
         {
+            var nextIndex = currentIndex + 1;
+            if (!this.loader.TryGet(nextIndex, out var next) || next == null)
+            {
+                return;
+            }
+
+            next.OpenEntrance();
+        }
+
+        private void OnPlayerEnteredRoom(RoomController room)
+        {
+            if (!this.IsRunActive || room == null)
+            {
+                return;
+            }
+
+            // Entering the already-active first room from Hub: close the shell gate behind.
+            if (ReferenceEquals(room, this.activeRoom))
+            {
+                this.hubExitSeal?.SetSealed(true);
+                return;
+            }
+
+            if (this.isBusy)
+            {
+                return;
+            }
+
+            // Only accept the next room in the chain.
+            var nextIndex = this.chain.Index + 1;
+            if (!this.loader.TryGet(nextIndex, out var expected) || !ReferenceEquals(expected, room))
+            {
+                return;
+            }
+
             if (!this.chain.TryAdvanceAfterExit())
             {
                 return;
             }
 
-            _ = this.EnterRoomAsync(walkInFromHub: false, previous: room, alignToHubExit: false);
+            var previous = this.activeRoom;
+            previous?.SealExit();
+
+            this.BindRoom(room);
+            room.Activate(sealEntrance: true);
+
+            if (room.State == RoomSealState.ExitOpen)
+            {
+                this.OpenNextRoomEntrance(this.chain.Index);
+            }
+
+            _ = this.RefreshWindowAsync();
+        }
+
+        private async System.Threading.Tasks.Task RefreshWindowAsync()
+        {
+            if (this.isBusy)
+            {
+                return;
+            }
+
+            this.isBusy = true;
+            try
+            {
+                await this.EnsureAheadLoadedAsync(this.chain.Index);
+                await this.loader.UnloadOutsideWindowAsync(this.chain.Index, KeepBehind, PreloadAhead);
+                this.WireLoadedRoomEntrances();
+            }
+            finally
+            {
+                this.isBusy = false;
+            }
         }
 
         private void UnbindActiveRoom()
@@ -210,13 +306,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             this.activeRoom.Cleared -= this.OnRoomCleared;
-            this.activeRoom.ExitCrossed -= this.OnRoomExitCrossed;
             this.activeRoom = null;
         }
 
         private void OnDestroy()
         {
             this.UnbindActiveRoom();
+            if (this.loader == null)
+            {
+                return;
+            }
+
+            foreach (var index in this.loader.LoadedIndices)
+            {
+                if (this.loader.TryGet(index, out var room) && room != null)
+                {
+                    room.PlayerEntered -= this.OnPlayerEnteredRoom;
+                }
+            }
         }
 
 #if UNITY_EDITOR

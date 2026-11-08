@@ -329,19 +329,17 @@ public static class WhiteboxAllRooms
         exit.transform.SetParent(roomRoot.transform, false);
         exit.transform.position = new Vector3(width - 1f, 0f, 0f);
 
-        RoomExitTrigger exitTrigger = null;
-        if (hasExit)
-        {
-            // Sit in the doorway on the floor (floor spans 0..width). Past-wall placement at
-            // width+WallThickness was unreachable — the player fell off the floor edge first.
-            var exitTriggerGo = new GameObject("ExitTrigger");
-            exitTriggerGo.transform.SetParent(roomRoot.transform, false);
-            exitTriggerGo.transform.position = new Vector3(width - 1f, DoorHeight * 0.5f, 0f);
-            var box = exitTriggerGo.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            box.size = new Vector3(2f, DoorHeight, DoorWidth);
-            exitTrigger = exitTriggerGo.AddComponent<RoomExitTrigger>();
-        }
+        // Entrance trigger: fires when the player walks into this room so the previous
+        // room can seal its exit behind them. Doors themselves open from clear criteria.
+        var entranceTriggerGo = new GameObject("EntranceTrigger");
+        entranceTriggerGo.transform.SetParent(roomRoot.transform, false);
+        entranceTriggerGo.transform.position = new Vector3(1f, DoorHeight * 0.5f, 0f);
+        var entranceBox = entranceTriggerGo.AddComponent<BoxCollider>();
+        entranceBox.isTrigger = true;
+        entranceBox.size = new Vector3(2f, DoorHeight, DoorWidth);
+        var entranceTrigger = entranceTriggerGo.AddComponent<RoomEntranceTrigger>();
+        // Preloaded neighbours start sealed; trigger arms when previous room opens this entrance.
+        entranceTrigger.SetArmed(false);
 
         if (landmark)
         {
@@ -393,7 +391,7 @@ public static class WhiteboxAllRooms
         so.FindProperty("exitAnchor").objectReferenceValue = exit.transform;
         so.FindProperty("entranceSeal").objectReferenceValue = seals.entranceSeal;
         so.FindProperty("exitSeal").objectReferenceValue = seals.exitSeal;
-        so.FindProperty("exitTrigger").objectReferenceValue = exitTrigger;
+        so.FindProperty("entranceTrigger").objectReferenceValue = entranceTrigger;
         so.FindProperty("roomId").stringValue = roomId;
         so.FindProperty("signalBus").objectReferenceValue = signalBus;
         var targetsProp = so.FindProperty("clearTargets");
@@ -483,8 +481,13 @@ public static class WhiteboxAllRooms
         sealRoot.transform.SetParent(parent, false);
         sealRoot.transform.position = position;
 
-        var blockerMesh = CreateBox("Blocker", sealRoot.transform, position, new Vector3(WallThickness, DoorHeight, DoorWidth));
-        blockerMesh.transform.SetParent(sealRoot.transform, true);
+        var blockerMesh = CreateBox(
+            "Blocker",
+            sealRoot.transform,
+            sealRoot.transform.position,
+            new Vector3(WallThickness, DoorHeight, DoorWidth));
+        blockerMesh.transform.localPosition = Vector3.zero;
+        blockerMesh.transform.localRotation = Quaternion.identity;
 
         var seal = sealRoot.AddComponent<RoomSeal>();
         var so = new SerializedObject(seal);

@@ -7,7 +7,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 {
     /// <summary>
-    /// Owns one additive room scene: seal on activate, clear via criteria, open forward exit.
+    /// Owns one additive room scene.
+    /// Clear criteria open the forward exit immediately. Entering this room (entrance trigger)
+    /// is what seals the previous room's door behind the player.
     /// Boss rooms have no forward exit — clear ends the run via <see cref="Cleared"/>.
     /// </summary>
     public class RoomController : MonoBehaviour
@@ -28,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
         private RoomSeal exitSeal;
 
         [SerializeField]
-        private RoomExitTrigger exitTrigger;
+        private RoomEntranceTrigger entranceTrigger;
 
         [SerializeField]
         private RoomClearTarget[] clearTargets = Array.Empty<RoomClearTarget>();
@@ -52,15 +54,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         public Transform ExitAnchor => this.exitAnchor;
 
+        public RoomSeal EntranceSeal => this.entranceSeal;
+
+        public RoomSeal ExitSeal => this.exitSeal;
+
         public bool HasForwardExit => RoomClearCriteriaFactory.HasForwardExit(this.roomType);
+
+        public bool IsActivated => this.wasActivated;
 
         public event Action<RoomController> Cleared;
 
-        public event Action<RoomController> ExitCrossed;
+        public event Action<RoomController> PlayerEntered;
 
         /// <param name="sealEntrance">
         /// When false, leave the entrance open so the player can walk in from the Hub shell
-        /// (first room). Later rooms keep the entrance sealed after the player is placed inside.
+        /// (first room). Later rooms seal the entrance after the player has walked in.
         /// </param>
         public void Activate(bool sealEntrance = true)
         {
@@ -78,15 +86,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             if (this.HasForwardExit)
             {
                 this.exitSeal?.SetSealed(true);
-                this.exitTrigger?.SetArmed(false);
             }
-            else if (this.exitSeal != null)
+            else
             {
-                this.exitSeal.SetSealed(true);
+                this.exitSeal?.SetSealed(true);
             }
 
             this.State = RoomSealState.Sealed;
             this.criteria.Activate();
+        }
+
+        /// <summary>
+        /// Opens the entrance so the player can walk in from the previous room's open exit.
+        /// </summary>
+        public void OpenEntrance()
+        {
+            this.entranceSeal?.SetSealed(false);
+            this.entranceTrigger?.SetArmed(true);
+        }
+
+        /// <summary>
+        /// Seals the exit behind the player after they have entered the next room.
+        /// </summary>
+        public void SealExit()
+        {
+            this.exitSeal?.SetSealed(true);
+        }
+
+        public void ArmEntranceTrigger(bool armed)
+        {
+            this.entranceTrigger?.SetArmed(armed);
         }
 
         public void Configure(
@@ -95,7 +124,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             Transform exit,
             RoomSeal entranceRoomSeal,
             RoomSeal exitRoomSeal,
-            RoomExitTrigger trigger,
+            RoomEntranceTrigger trigger,
             RoomClearTarget[] targets)
         {
             this.roomType = type;
@@ -103,23 +132,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             this.exitAnchor = exit;
             this.entranceSeal = entranceRoomSeal;
             this.exitSeal = exitRoomSeal;
-            this.exitTrigger = trigger;
+            this.entranceTrigger = trigger;
             this.clearTargets = targets ?? Array.Empty<RoomClearTarget>();
         }
 
         private void OnEnable()
         {
-            if (this.exitTrigger != null)
+            if (this.entranceTrigger != null)
             {
-                this.exitTrigger.Crossed += this.OnExitTriggerCrossed;
+                this.entranceTrigger.Crossed += this.OnEntranceTriggerCrossed;
             }
         }
 
         private void OnDisable()
         {
-            if (this.exitTrigger != null)
+            if (this.entranceTrigger != null)
             {
-                this.exitTrigger.Crossed -= this.OnExitTriggerCrossed;
+                this.entranceTrigger.Crossed -= this.OnEntranceTriggerCrossed;
             }
         }
 
@@ -173,19 +202,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
                 return;
             }
 
+            // Door opens from clear criteria alone — no trigger involved.
             this.exitSeal?.SetSealed(false);
-            this.exitTrigger?.SetArmed(true);
             this.State = RoomSealState.ExitOpen;
         }
 
-        private void OnExitTriggerCrossed()
+        private void OnEntranceTriggerCrossed()
         {
-            if (this.State != RoomSealState.ExitOpen)
-            {
-                return;
-            }
-
-            this.ExitCrossed?.Invoke(this);
+            this.PlayerEntered?.Invoke(this);
         }
     }
 }
