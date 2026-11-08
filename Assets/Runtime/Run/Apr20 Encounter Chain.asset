@@ -16,7 +16,7 @@ MonoBehaviour:
   - roomType: 5
     sceneName: GapStub
   - roomType: 0
-    sceneName: HordeStub
+    sceneName: TeachingHorde
   - roomType: 0
     sceneName: HordeStub
   - roomType: 1

@@ -34,6 +34,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
         private RoomClearTarget[] clearTargets = Array.Empty<RoomClearTarget>();
 
         [SerializeField]
+        private WaveEncounterClearTarget[] waveClearTargets = Array.Empty<WaveEncounterClearTarget>();
+
+        [SerializeField]
         private string roomId;
 
         [SerializeField]
@@ -96,7 +99,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             RoomSeal entranceRoomSeal,
             RoomSeal exitRoomSeal,
             RoomExitTrigger trigger,
-            RoomClearTarget[] targets)
+            RoomClearTarget[] targets,
+            WaveEncounterClearTarget[] waveTargets = null)
         {
             this.roomType = type;
             this.entranceAnchor = entrance;
@@ -105,6 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             this.exitSeal = exitRoomSeal;
             this.exitTrigger = trigger;
             this.clearTargets = targets ?? Array.Empty<RoomClearTarget>();
+            this.waveClearTargets = waveTargets ?? Array.Empty<WaveEncounterClearTarget>();
         }
 
         private void OnEnable()
@@ -146,6 +151,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
                 if (target != null)
                 {
                     target.Bind(killCriteria);
+                }
+            }
+
+            for (var i = 0; i < this.waveClearTargets.Length; i++)
+            {
+                var waveTarget = this.waveClearTargets[i];
+                if (waveTarget != null)
+                {
+                    waveTarget.Bind(killCriteria);
                 }
             }
         }
