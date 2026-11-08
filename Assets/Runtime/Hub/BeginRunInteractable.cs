@@ -2,6 +2,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 {
@@ -132,6 +133,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
             this.runSession.BeginRun(this.starterKit);
             Debug.Log(
                 $"[BeginRunInteractable] Starting run with weapon={this.runSession.WeaponId} ability={this.runSession.AbilityId}");
+
+            // Prefer seamless in-scene run (Hub shell). Fall back to Single-load only if no controller is present.
+            var runController = Object.FindFirstObjectByType<RunController>();
+            if (runController != null)
+            {
+                _ = runController.BeginRunAsync();
+                return;
+            }
+
             RunSceneLoader.LoadRun();
         }
 
