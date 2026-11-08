@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
-    public class PlayerCharacterInput : MonoBehaviour
+    public class PlayerCharacterInput : CharacterCommandSource
     {
         [SerializeField]
         private InputActionAsset actions;
@@ -67,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
         }
 
-        public CharacterCommand Consume()
+        public override CharacterCommand Consume()
         {
             var command = new CharacterCommand
             {

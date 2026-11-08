@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
 {
+    /// <summary>
+    /// Grants XP to the killer when this entity dies (<see cref="DiedSignal"/>).
+    /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
     public class ExperienceRewardBehaviour : MonoBehaviour, IExperienceReward
     {
@@ -27,22 +30,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
 
         private void OnEnable()
         {
-            this.Bus?.Subscribe<KilledSignal>(this.OnKilled);
+            this.Bus?.Subscribe<DiedSignal>(this.OnDied);
         }
 
         private void OnDisable()
         {
-            this.Bus?.Unsubscribe<KilledSignal>(this.OnKilled);
+            this.Bus?.Unsubscribe<DiedSignal>(this.OnDied);
         }
 
-        private void OnKilled(KilledSignal signal)
+        private void OnDied(DiedSignal signal)
         {
             if (!ReferenceEquals(signal.Target, this.healthBehaviour))
             {
                 return;
             }
 
-            if (signal.Killer is not Component killerComponent)
+            if (signal.Source is not Component killerComponent)
             {
                 return;
             }

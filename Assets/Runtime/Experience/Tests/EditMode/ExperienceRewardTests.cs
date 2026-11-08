@@ -25,6 +25,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Experience
         }
 
         [Test]
+        public void DiedSignal_CarriesKillerSource_ForExperienceGrantResolution()
+        {
+            var bus = new SignalBus();
+            var victim = new FakeHasHealth(bus, 10f);
+            var killer = new FakeDamageSource();
+            var deaths = new List<DiedSignal>();
+            bus.Subscribe<DiedSignal>(signal => deaths.Add(signal));
+
+            victim.Health.TakeDamage(killer, 10f, null);
+
+            Assert.That(deaths.Count, Is.EqualTo(1));
+            Assert.That(deaths[0].Source, Is.SameAs(killer));
+            Assert.That(deaths[0].Target, Is.SameAs(victim));
+        }
+
+        [Test]
         public void Killable_PublishesKiller_ForExperienceGrantResolution()
         {
             var bus = new SignalBus();

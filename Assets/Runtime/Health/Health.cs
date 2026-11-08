@@ -12,10 +12,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         private readonly Stat current;
         private readonly Stat maximum;
         private bool wasDisposed;
-        
+        private bool isDead;
+
         public Stat Current => this.current;
         public Stat Maximum => this.maximum;
-        
+        public bool IsDead => this.isDead;
+
         IStat IHealth.Current => this.current;
         IStat IHealth.Maximum => this.maximum;
         
@@ -46,6 +48,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
 
         public void TakeDamage(IDamageSource source, float amount, IDamageType type)
         {
+            if (this.isDead)
+            {
+                return;
+            }
+
             this.current.Base = Mathf.Clamp(this.current.Base - amount, 0f, this.maximum.Value);
 
             var signal = new DamagedSignal()
@@ -57,10 +64,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             };
 
             this.signalBus?.Publish(signal);
+
+            if (this.current.Base > 0f)
+            {
+                return;
+            }
+
+            this.isDead = true;
+            this.signalBus?.Publish(new DiedSignal
+            {
+                Source = source,
+                Target = this.entity,
+                Type = type,
+            });
         }
-        
+
         public void Heal(IHealingSource source, float amount)
         {
+            if (this.isDead)
+            {
+                return;
+            }
+
             this.current.Base = Mathf.Clamp(this.current.Base + amount, 0f, this.maximum.Value);
 
             var signal = new HealedSignal()
@@ -75,6 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
 
         public void Reset()
         {
+            this.isDead = false;
             this.current.Base = this.maximum.Value;
 
             var signal = new HealthResetSignal()

@@ -36,6 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             child.SetParent(this.RectTransform, false);
+            child.SetAsLastSibling();
             child.anchorMin = Vector2.zero;
             child.anchorMax = Vector2.one;
             child.offsetMin = Vector2.zero;
