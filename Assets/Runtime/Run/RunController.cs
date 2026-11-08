@@ -265,10 +265,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             var previous = this.activeRoom;
-            previous?.SealExit();
-
             this.BindRoom(room);
+            // Seal entrance behind only after the player has already crossed the doorway
+            // (entrance trigger sits past the door throat). Then close the previous exit.
             room.Activate(sealEntrance: true);
+            previous?.SealExit();
 
             if (room.State == RoomSealState.ExitOpen)
             {

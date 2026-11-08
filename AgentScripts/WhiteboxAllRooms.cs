@@ -329,11 +329,11 @@ public static class WhiteboxAllRooms
         exit.transform.SetParent(roomRoot.transform, false);
         exit.transform.position = new Vector3(width - 1f, 0f, 0f);
 
-        // Entrance trigger: fires when the player walks into this room so the previous
-        // room can seal its exit behind them. Doors themselves open from clear criteria.
+        // Entrance trigger: past the door throat so sealing the previous exit / this entrance
+        // closes the gate *behind* the player, not in their face while they cross.
         var entranceTriggerGo = new GameObject("EntranceTrigger");
         entranceTriggerGo.transform.SetParent(roomRoot.transform, false);
-        entranceTriggerGo.transform.position = new Vector3(1f, DoorHeight * 0.5f, 0f);
+        entranceTriggerGo.transform.position = new Vector3(WallThickness + 3f, DoorHeight * 0.5f, 0f);
         var entranceBox = entranceTriggerGo.AddComponent<BoxCollider>();
         entranceBox.isTrigger = true;
         entranceBox.size = new Vector3(2f, DoorHeight, DoorWidth);
