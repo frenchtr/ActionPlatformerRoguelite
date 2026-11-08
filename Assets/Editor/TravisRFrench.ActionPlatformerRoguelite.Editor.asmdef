@@ -2,7 +2,9 @@
     "name": "TravisRFrench.ActionPlatformerRoguelite.Editor",
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Editor",
     "references": [
-        "TravisRFrench.ActionPlatformerRoguelite.Runtime"
+        "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes",
+        "Unity.Behavior"
     ],
     "includePlatforms": [
         "Editor"

@@ -1,0 +1,19 @@
+{
+    "name": "TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes",
+    "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior",
+    "references": [
+        "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "Unity.Behavior",
+        "Unity.Behavior.GraphFramework",
+        "Unity.Behavior.SerializableGUID"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
