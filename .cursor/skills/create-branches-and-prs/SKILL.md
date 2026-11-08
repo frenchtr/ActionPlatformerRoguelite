@@ -2,12 +2,13 @@
 name: create-branches-and-prs
 description: >-
   Creates git branches and GitHub pull requests for this Action Platformer
-  Roguelite repo: deferred push, implement-then-test commits, and gh pr create
-  into main. Use when starting work on an APR Story or Bug, opening a branch
-  after plan approval, committing implement vs test changes, opening a PR, or
-  when the user mentions the APR git workflow. Branch and PR title naming live
-  in the always-applied branch-and-pr-naming rule — follow that rule; do not
-  invent alternate names.
+  Roguelite repo: deferred push, implementation commits, and gh pr create into
+  main. Use when starting work on an APR Story or Bug, opening a branch after
+  plan approval, committing work, opening a PR, or when the user mentions the
+  APR git workflow. Branch and PR title naming live in the always-applied
+  branch-and-pr-naming rule — follow that rule; do not invent alternate names.
+  Automated tests follow no-automated-tests-unless-asked — only add them when
+  the user specifically asks.
 ---
 
 # Create branches and pull requests
@@ -43,13 +44,13 @@ Use `bugfix/` instead of `feature/` when the Jira issue type is Bug.
 
 ## Commits on the branch
 
-Keep implementation and tests as separate commits. Do not push until the PR
-is ready.
+Do not push until the PR is ready.
 
 1. **Implement** — commit the change with a message that names the issue key
    and why the change exists. Do not push.
-2. **Test** — commit automated tests on the same branch after they pass.
-   Do not push.
+2. **Tests (only if asked)** — per `.cursor/rules/no-automated-tests-unless-asked.mdc`,
+   do not write automated tests unless the user specifically requested them.
+   When they did, commit those tests separately after they pass. Do not push.
 3. Push only when opening the PR.
 
 ### Commit message shape
@@ -72,7 +73,7 @@ Bank meta currency and show the summary when the run ends by death or clear.
 EOF
 )"
 
-# After EditMode / PlayMode checks pass:
+# Only when the user specifically asked for automated tests:
 git add <test-files>
 git commit -m "$(cat <<'EOF'
 APR-7 Add EditMode coverage for run-end banking
@@ -130,7 +131,7 @@ Do not merge the PR.
 main
   └─ feature/apr-7-…  (or bugfix/…)
        ├─ commit: implementation   (no push)
-       ├─ commit: tests            (no push)
+       ├─ commit: tests            (only if user asked; no push)
        └─ push + PR → main         (do not merge)
 ```
 
@@ -143,7 +144,7 @@ Branch / PR progress:
 - [ ] Plan approved (no branch before this)
 - [ ] Branch named per branch-and-pr-naming from latest main
 - [ ] Implementation commit names APR-<n> and why
-- [ ] Tests pass, then tests committed separately (still no push)
+- [ ] Automated tests skipped unless the user specifically asked; if asked, tests pass then committed separately (still no push)
 - [ ] Pushed with -u only when opening the PR
 - [ ] gh pr create into main; title per branch-and-pr-naming
 - [ ] PR body has what changed, Jira link, Confluence test plan, checks run

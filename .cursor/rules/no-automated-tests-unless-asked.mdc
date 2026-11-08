@@ -1,0 +1,10 @@
+---
+description: Do not write automated tests unless the user asks
+alwaysApply: true
+---
+
+# Automated tests
+
+Never write, add, edit, or generate automated tests (EditMode, PlayMode, unit, integration, or otherwise) unless the user specifically asks for them in the current request.
+
+Do not infer a need for tests from coverage gaps, existing test folders, PR checklists, Confluence test plans, or skill workflows. When tests are not requested, skip creating or changing test files and skip any "add tests" commit steps.
