@@ -23,11 +23,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public int Index { get; private set; }
 
+        public int Count => this.definition.Count;
+
         public bool IsComplete => this.isComplete;
 
         public EncounterChainEntry Current => this.definition.GetEntry(this.Index);
 
         public RoomType CurrentRoomType => this.Current.RoomType;
+
+        public EncounterChainEntry GetEntry(int index) => this.definition.GetEntry(index);
 
         public bool TryAdvanceAfterExit()
         {

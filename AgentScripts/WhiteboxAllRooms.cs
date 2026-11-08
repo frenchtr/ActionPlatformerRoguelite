@@ -17,12 +17,14 @@ using UnityEngine.ProBuilder.MeshOperations;
 /// </summary>
 public static class WhiteboxAllRooms
 {
-    private const float FloorThickness = 1f;
-    private const float WallThickness = 1f;
-    private const float PlayDepth = 4f;
-    private const float CeilingHeight = 6f;
-    private const float DoorWidth = 2f;
-    private const float DoorHeight = 3f;
+    // ~10× prior stub footprints so rooms read as large arenas, not closets.
+    // Doors stay player-scale so the capsule can still walk through.
+    private const float FloorThickness = 2f;
+    private const float WallThickness = 2f;
+    private const float PlayDepth = 12f;
+    private const float CeilingHeight = 40f;
+    private const float DoorWidth = 4f;
+    private const float DoorHeight = 5f;
 
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
     private const string ChainAssetPath = "Assets/Runtime/Run/Apr20 Encounter Chain.asset";
@@ -74,7 +76,7 @@ public static class WhiteboxAllRooms
             "Assets/Scenes/Run/Rooms/GapStub.unity",
             RoomType.Gap,
             "GapStub",
-            width: 14,
+            width: 140,
             hasExit: true,
             clearTargetCount: 0,
             elite: false,
@@ -85,7 +87,7 @@ public static class WhiteboxAllRooms
             "Assets/Scenes/Run/Rooms/HordeStub.unity",
             RoomType.Horde,
             "HordeStub",
-            width: 24,
+            width: 240,
             hasExit: true,
             clearTargetCount: 1,
             elite: false,
@@ -96,7 +98,7 @@ public static class WhiteboxAllRooms
             "Assets/Scenes/Run/Rooms/EliteStub.unity",
             RoomType.Elite,
             "EliteStub",
-            width: 18,
+            width: 180,
             hasExit: true,
             clearTargetCount: 1,
             elite: true,
@@ -107,7 +109,7 @@ public static class WhiteboxAllRooms
             "Assets/Scenes/Run/Rooms/ShopStub.unity",
             RoomType.Shop,
             "ShopStub",
-            width: 12,
+            width: 120,
             hasExit: true,
             clearTargetCount: 0,
             elite: false,
@@ -118,7 +120,7 @@ public static class WhiteboxAllRooms
             "Assets/Scenes/Run/Rooms/BossStub.unity",
             RoomType.Boss,
             "BossStub",
-            width: 22,
+            width: 220,
             hasExit: false,
             clearTargetCount: 1,
             elite: false,
@@ -160,21 +162,21 @@ public static class WhiteboxAllRooms
         MetaCurrencyWallet wallet,
         EncounterChainDefinition chain)
     {
-        const float width = 16f;
+        const float width = 160f;
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var root = new GameObject("Hub");
         BuildEnclosedShell(root.transform, width, hasEntrance: true, hasExit: true, namePrefix: "Hub");
 
         var exitAnchor = new GameObject("HubExitAnchor");
         exitAnchor.transform.SetParent(root.transform, false);
-        exitAnchor.transform.position = new Vector3(width - 1f, 0f, 0f);
+        exitAnchor.transform.position = new Vector3(width - 2f, 0f, 0f);
 
         var beginGo = new GameObject("BeginRunTrigger");
         beginGo.transform.SetParent(root.transform, false);
-        beginGo.transform.position = new Vector3(width - 3f, DoorHeight * 0.5f, 0f);
+        beginGo.transform.position = new Vector3(width - 8f, DoorHeight * 0.5f, 0f);
         var box = beginGo.AddComponent<BoxCollider>();
         box.isTrigger = true;
-        box.size = new Vector3(2f, DoorHeight, DoorWidth);
+        box.size = new Vector3(6f, DoorHeight, DoorWidth);
         var begin = beginGo.AddComponent<HubBeginRunTrigger>();
 
         var runRoot = new GameObject("RunShell");
@@ -242,7 +244,7 @@ public static class WhiteboxAllRooms
     {
         // Legacy Single-load entry: must include a floor so the player does not freefall
         // before the first additive room lands. Prefer Hub as the real shell.
-        const float width = 14f;
+        const float width = 140f;
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         var shellRoot = new GameObject("RunShellPlatform");
@@ -250,7 +252,7 @@ public static class WhiteboxAllRooms
 
         var exitAnchor = new GameObject("HubExitAnchor");
         exitAnchor.transform.SetParent(shellRoot.transform, false);
-        exitAnchor.transform.position = new Vector3(width - 1f, 0f, 0f);
+        exitAnchor.transform.position = new Vector3(width - 2f, 0f, 0f);
 
         var runRoot = new GameObject("RunShell");
         var runController = runRoot.AddComponent<RunController>();
@@ -330,10 +332,10 @@ public static class WhiteboxAllRooms
         {
             var exitTriggerGo = new GameObject("ExitTrigger");
             exitTriggerGo.transform.SetParent(roomRoot.transform, false);
-            exitTriggerGo.transform.position = new Vector3(width + 0.5f, DoorHeight * 0.5f, 0f);
+            exitTriggerGo.transform.position = new Vector3(width + 2f, DoorHeight * 0.5f, 0f);
             var box = exitTriggerGo.AddComponent<BoxCollider>();
             box.isTrigger = true;
-            box.size = new Vector3(1.5f, DoorHeight, DoorWidth);
+            box.size = new Vector3(4f, DoorHeight, DoorWidth);
             exitTrigger = exitTriggerGo.AddComponent<RoomExitTrigger>();
         }
 
@@ -347,11 +349,11 @@ public static class WhiteboxAllRooms
                 _ => "Landmark_Mass",
             };
             var landmarkSize = roomType == RoomType.Boss
-                ? new Vector3(4f, 2f, 2f)
+                ? new Vector3(40f, 20f, 12f)
                 : roomType == RoomType.Gap
-                    ? new Vector3(3f, 1f, 2f)
-                    : new Vector3(2f, 2f, 2f);
-            var landmarkY = roomType == RoomType.Gap ? 0.5f : 1f;
+                    ? new Vector3(30f, 8f, 10f)
+                    : new Vector3(20f, 16f, 10f);
+            var landmarkY = roomType == RoomType.Gap ? 4f : 8f;
             CreateBox(landmarkName, shell.transform, new Vector3(width * 0.5f, landmarkY, 0f), landmarkSize);
         }
 

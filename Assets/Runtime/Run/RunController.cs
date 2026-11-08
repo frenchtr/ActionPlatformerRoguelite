@@ -6,9 +6,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     /// <summary>
     /// Orchestrates one run from the Hub shell: loads rooms additively into the seamless world
     /// and ends via <see cref="RunEndTracker"/> on boss clear.
+    /// Keeps a sliding window of rooms loaded (3 behind, current, 3 ahead) so the next doors
+    /// are already present before the player arrives.
     /// </summary>
     public class RunController : MonoBehaviour
     {
+        public const int PreloadAhead = 3;
+        public const int KeepBehind = 3;
+
         [SerializeField]
         private EncounterChainDefinition chainDefinition;
 
@@ -38,6 +43,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public RoomController ActiveRoom => this.activeRoom;
 
+        public RoomSceneLoader Loader => this.loader;
+
         public bool IsRunActive { get; private set; }
 
         private async void Start()
@@ -60,12 +67,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.IsRunActive = true;
             // Open the shell gate so the player can walk into the first room.
             this.hubExitSeal?.SetSealed(false);
-            await this.LoadCurrentRoomAsync(previous: null, alignToHubExit: true);
+            await this.EnterRoomAsync(walkInFromHub: true, previous: null, alignToHubExit: true);
         }
 
-        private async System.Threading.Tasks.Task LoadCurrentRoomAsync(
+        private async System.Threading.Tasks.Task EnterRoomAsync(
+            bool walkInFromHub,
             RoomController previous,
-            bool alignToHubExit = false)
+            bool alignToHubExit)
         {
             if (this.isBusy)
             {
@@ -75,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.isBusy = true;
             try
             {
-                var entry = this.chain.Current;
+                var index = this.chain.Index;
                 Transform alignExit = null;
                 if (previous != null)
                 {
@@ -86,12 +94,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     alignExit = this.hubExitAnchor;
                 }
 
-                var room = await this.loader.LoadNextAsync(entry.SceneName, alignExit);
+                var entry = this.chain.Current;
+                var room = await this.loader.EnsureLoadedAsync(index, entry.SceneName, alignExit);
+                await this.EnsureAheadLoadedAsync(index);
+                await this.loader.UnloadOutsideWindowAsync(index, KeepBehind, PreloadAhead);
+
                 this.BindRoom(room);
 
                 // Seamless Hub: do not teleport the player into the first gap; they walk in.
                 // Later rooms still snap to the entrance so additive alignment stays reliable.
-                var walkInFromHub = previous == null;
                 if (!walkInFromHub)
                 {
                     this.PlacePlayerAtEntrance(room);
@@ -99,11 +110,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 // First room keeps its entrance open for the Hub walk-in; later rooms seal behind.
                 room.Activate(sealEntrance: !walkInFromHub);
-                await this.loader.UnloadRoomsBehindAsync(keepTrailing: 1);
             }
             finally
             {
                 this.isBusy = false;
+            }
+        }
+
+        private async System.Threading.Tasks.Task EnsureAheadLoadedAsync(int currentIndex)
+        {
+            for (var offset = 1; offset <= PreloadAhead; offset++)
+            {
+                var nextIndex = currentIndex + offset;
+                if (nextIndex >= this.chain.Count)
+                {
+                    break;
+                }
+
+                if (this.loader.IsLoaded(nextIndex))
+                {
+                    continue;
+                }
+
+                if (!this.loader.TryGet(nextIndex - 1, out var previousRoom) || previousRoom.ExitAnchor == null)
+                {
+                    break;
+                }
+
+                var entry = this.chain.GetEntry(nextIndex);
+                await this.loader.EnsureLoadedAsync(nextIndex, entry.SceneName, previousRoom.ExitAnchor);
             }
         }
 
@@ -159,7 +194,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            _ = this.LoadCurrentRoomAsync(previous: room);
+            _ = this.EnterRoomAsync(walkInFromHub: false, previous: room, alignToHubExit: false);
         }
 
         private void UnbindActiveRoom()

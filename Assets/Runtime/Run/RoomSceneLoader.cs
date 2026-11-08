@@ -8,23 +8,60 @@ using UnityEngine.SceneManagement;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Loads room scenes additively, aligns entrance anchors to the prior exit, and unloads rooms behind the player.
+    /// Loads room scenes additively by chain index, aligns entrance anchors to the prior exit,
+    /// and trims rooms outside a keep-behind / preload-ahead window.
     /// </summary>
     public sealed class RoomSceneLoader
     {
-        private readonly List<LoadedRoom> loadedRooms = new();
+        private readonly Dictionary<int, LoadedRoom> loadedByIndex = new();
+        private readonly List<int> loadedOrder = new();
 
-        public IReadOnlyList<LoadedRoom> LoadedRooms => this.loadedRooms;
+        public IReadOnlyList<int> LoadedIndices => this.loadedOrder;
+
+        public int LoadedCount => this.loadedByIndex.Count;
 
         public RoomController CurrentRoom { get; private set; }
+
+        public bool IsLoaded(int chainIndex) => this.loadedByIndex.ContainsKey(chainIndex);
+
+        public bool TryGet(int chainIndex, out RoomController room)
+        {
+            if (this.loadedByIndex.TryGetValue(chainIndex, out var loaded))
+            {
+                room = loaded.Controller;
+                return true;
+            }
+
+            room = null;
+            return false;
+        }
 
         public Task<RoomController> LoadNextAsync(string sceneName, RoomController previousRoom)
         {
             return this.LoadNextAsync(sceneName, previousRoom != null ? previousRoom.ExitAnchor : null);
         }
 
+        /// <summary>
+        /// Legacy single-room load that appends without a chain index. Prefer
+        /// <see cref="EnsureLoadedAsync"/> for windowed preload.
+        /// </summary>
         public async Task<RoomController> LoadNextAsync(string sceneName, Transform alignEntranceToExit)
         {
+            var index = this.loadedOrder.Count == 0 ? 0 : this.loadedOrder[this.loadedOrder.Count - 1] + 1;
+            return await this.EnsureLoadedAsync(index, sceneName, alignEntranceToExit);
+        }
+
+        public async Task<RoomController> EnsureLoadedAsync(
+            int chainIndex,
+            string sceneName,
+            Transform alignEntranceToExit)
+        {
+            if (this.loadedByIndex.TryGetValue(chainIndex, out var existing))
+            {
+                this.CurrentRoom = existing.Controller;
+                return existing.Controller;
+            }
+
             if (string.IsNullOrWhiteSpace(sceneName))
             {
                 throw new ArgumentException("Scene name is required.", nameof(sceneName));
@@ -66,46 +103,64 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 AlignEntranceToExit(room, alignEntranceToExit);
             }
 
-            var loaded = new LoadedRoom(scene, room);
-            this.loadedRooms.Add(loaded);
+            var loaded = new LoadedRoom(chainIndex, scene, room);
+            this.loadedByIndex[chainIndex] = loaded;
+            this.InsertLoadedIndex(chainIndex);
             this.CurrentRoom = room;
             return room;
         }
 
+        public async Task UnloadOutsideWindowAsync(int currentIndex, int keepBehind, int keepAhead)
+        {
+            var minKeep = currentIndex - keepBehind;
+            var maxKeep = currentIndex + keepAhead;
+            var toRemove = new List<int>();
+            for (var i = 0; i < this.loadedOrder.Count; i++)
+            {
+                var index = this.loadedOrder[i];
+                if (index < minKeep || index > maxKeep)
+                {
+                    toRemove.Add(index);
+                }
+            }
+
+            for (var i = 0; i < toRemove.Count; i++)
+            {
+                await this.UnloadIndexAsync(toRemove[i]);
+            }
+        }
+
         public async Task UnloadRoomsBehindAsync(int keepTrailing = 1)
         {
-            var removeCount = this.loadedRooms.Count - keepTrailing - 1;
-            if (removeCount <= 0)
+            if (this.loadedOrder.Count == 0)
             {
                 return;
             }
 
-            for (var i = 0; i < removeCount; i++)
-            {
-                var room = this.loadedRooms[0];
-                var operation = SceneManager.UnloadSceneAsync(room.Scene);
-                if (operation != null)
-                {
-                    while (!operation.isDone)
-                    {
-                        await Task.Yield();
-                    }
-                }
-
-                this.loadedRooms.RemoveAt(0);
-            }
+            var currentIndex = this.loadedOrder[this.loadedOrder.Count - 1];
+            await this.UnloadOutsideWindowAsync(currentIndex, keepBehind: keepTrailing, keepAhead: 0);
         }
 
         public async Task UnloadAllAsync()
         {
-            for (var i = this.loadedRooms.Count - 1; i >= 0; i--)
+            var indices = new List<int>(this.loadedOrder);
+            for (var i = 0; i < indices.Count; i++)
             {
-                var room = this.loadedRooms[i];
-                if (!room.Scene.IsValid() || !room.Scene.isLoaded)
-                {
-                    continue;
-                }
+                await this.UnloadIndexAsync(indices[i]);
+            }
 
+            this.CurrentRoom = null;
+        }
+
+        private async Task UnloadIndexAsync(int chainIndex)
+        {
+            if (!this.loadedByIndex.TryGetValue(chainIndex, out var room))
+            {
+                return;
+            }
+
+            if (room.Scene.IsValid() && room.Scene.isLoaded)
+            {
                 var operation = SceneManager.UnloadSceneAsync(room.Scene);
                 if (operation != null)
                 {
@@ -116,8 +171,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
             }
 
-            this.loadedRooms.Clear();
-            this.CurrentRoom = null;
+            this.loadedByIndex.Remove(chainIndex);
+            this.loadedOrder.Remove(chainIndex);
+            if (ReferenceEquals(this.CurrentRoom, room.Controller))
+            {
+                this.CurrentRoom = null;
+            }
+        }
+
+        private void InsertLoadedIndex(int chainIndex)
+        {
+            var insertAt = this.loadedOrder.Count;
+            for (var i = 0; i < this.loadedOrder.Count; i++)
+            {
+                if (this.loadedOrder[i] > chainIndex)
+                {
+                    insertAt = i;
+                    break;
+                }
+            }
+
+            this.loadedOrder.Insert(insertAt, chainIndex);
         }
 
         private static void AlignEntranceToExit(RoomController next, Transform previousExit)
@@ -189,11 +263,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public readonly struct LoadedRoom
         {
-            public LoadedRoom(Scene scene, RoomController controller)
+            public LoadedRoom(int chainIndex, Scene scene, RoomController controller)
             {
+                this.ChainIndex = chainIndex;
                 this.Scene = scene;
                 this.Controller = controller;
             }
+
+            public int ChainIndex { get; }
 
             public Scene Scene { get; }
 
