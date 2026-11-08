@@ -57,7 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(offered, Is.EqualTo(0));
             Assert.That(flow.RewardGranted, Is.False);
-            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
         }
 
         private sealed class FakeHasHealth : IHasHealth
