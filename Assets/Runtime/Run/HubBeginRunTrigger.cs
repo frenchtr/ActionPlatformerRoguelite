@@ -5,8 +5,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Hub interactable that begins a run session and loads the additive-chain run shell.
-    /// Mirrors <c>BeginRunInteractable</c> but is authored for the APR-20 hub stub scene.
+    /// Hub interactable that begins a run session in-place and starts additive room loading
+    /// from the seamless Hub shell (no Single scene swap).
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class HubBeginRunTrigger : MonoBehaviour
@@ -16,6 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [SerializeField]
         private StarterKitDefinition starterKit;
+
+        [SerializeField]
+        private RunController runController;
 
         [SerializeField]
         private string playerTag = "Player";
@@ -69,11 +72,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            if (this.runController == null)
+            {
+                Debug.LogError("[HubBeginRunTrigger] RunController is not assigned.", this);
+                return;
+            }
+
             this.wasTriggered = true;
             this.runSession.BeginRun(this.starterKit);
             Debug.Log(
-                $"[HubBeginRunTrigger] Starting run with weapon={this.runSession.WeaponId} ability={this.runSession.AbilityId}");
-            RunSceneLoader.LoadRun();
+                $"[HubBeginRunTrigger] Starting seamless run with weapon={this.runSession.WeaponId} ability={this.runSession.AbilityId}");
+            _ = this.runController.BeginRunAsync();
         }
 
         private void ResolveDependencies()
@@ -86,6 +95,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (this.starterKit == null)
             {
                 this.starterKit = Resources.Load<StarterKitDefinition>("DefaultStarterKit");
+            }
+
+            if (this.runController == null)
+            {
+                this.runController = Object.FindFirstObjectByType<RunController>();
             }
         }
 

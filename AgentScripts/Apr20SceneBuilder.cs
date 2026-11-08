@@ -38,6 +38,15 @@ public static class Apr20SceneBuilder
         var runSession = AssetDatabase.LoadAssetAtPath<RunSession>(RunSessionPath);
         var starterKit = AssetDatabase.LoadAssetAtPath<StarterKitDefinition>(StarterKitPath);
 
+        var gapPath = BuildRoomScene(
+            "Assets/Scenes/Run/Rooms/GapStub.unity",
+            RoomType.Gap,
+            "GapStub",
+            hasExit: true,
+            clearTargetCount: 0,
+            elite: false,
+            signalBus,
+            floorLength: 40f);
         var hordePath = BuildRoomScene(
             "Assets/Scenes/Run/Rooms/HordeStub.unity",
             RoomType.Horde,
@@ -80,6 +89,7 @@ public static class Apr20SceneBuilder
 
         var chain = CreateOrUpdateChainAsset(ChainAssetPath, new[]
         {
+            new EncounterChainEntry(RoomType.Gap, "GapStub"),
             new EncounterChainEntry(RoomType.Horde, "HordeStub"),
             new EncounterChainEntry(RoomType.Horde, "HordeStub"),
             new EncounterChainEntry(RoomType.Elite, "EliteStub"),
@@ -94,6 +104,7 @@ public static class Apr20SceneBuilder
         {
             hubPath,
             shellPath,
+            gapPath,
             hordePath,
             elitePath,
             shopPath,
@@ -230,18 +241,22 @@ public static class Apr20SceneBuilder
         bool hasExit,
         int clearTargetCount,
         bool elite,
-        ScriptableSignalBus signalBus)
+        ScriptableSignalBus signalBus,
+        float floorLength = 24f)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         var roomRoot = new GameObject($"Room_{roomType}");
         var controller = roomRoot.AddComponent<RoomController>();
 
+        var exitX = floorLength - 4f;
+        var floorCenterX = floorLength * 0.5f - 2f;
+
         var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
         floor.name = "Floor";
         floor.transform.SetParent(roomRoot.transform, false);
-        floor.transform.position = new Vector3(10f, -0.5f, 0f);
-        floor.transform.localScale = new Vector3(24f, 1f, 8f);
+        floor.transform.position = new Vector3(floorCenterX, -0.5f, 0f);
+        floor.transform.localScale = new Vector3(floorLength, 1f, 8f);
 
         var entrance = new GameObject("EntranceAnchor");
         entrance.transform.SetParent(roomRoot.transform, false);
@@ -249,7 +264,7 @@ public static class Apr20SceneBuilder
 
         var exit = new GameObject("ExitAnchor");
         exit.transform.SetParent(roomRoot.transform, false);
-        exit.transform.position = new Vector3(20f, 0f, 0f);
+        exit.transform.position = new Vector3(exitX, 0f, 0f);
 
         var entranceSealGo = CreateSeal("EntranceSeal", roomRoot.transform, new Vector3(-0.5f, 1.5f, 0f), new Vector3(1f, 3f, 6f));
         RoomSeal exitSeal = null;
@@ -257,12 +272,12 @@ public static class Apr20SceneBuilder
 
         if (hasExit)
         {
-            var exitSealGo = CreateSeal("ExitSeal", roomRoot.transform, new Vector3(20.5f, 1.5f, 0f), new Vector3(1f, 3f, 6f));
+            var exitSealGo = CreateSeal("ExitSeal", roomRoot.transform, new Vector3(exitX + 0.5f, 1.5f, 0f), new Vector3(1f, 3f, 6f));
             exitSeal = exitSealGo.GetComponent<RoomSeal>();
 
             var exitTriggerGo = new GameObject("ExitTrigger");
             exitTriggerGo.transform.SetParent(roomRoot.transform, false);
-            exitTriggerGo.transform.position = new Vector3(21.5f, 1f, 0f);
+            exitTriggerGo.transform.position = new Vector3(exitX + 1.5f, 1f, 0f);
             var box = exitTriggerGo.AddComponent<BoxCollider>();
             box.isTrigger = true;
             box.size = new Vector3(1.5f, 2f, 4f);

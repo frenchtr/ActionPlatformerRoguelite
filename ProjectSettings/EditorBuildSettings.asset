@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Run/RunShell.unity
     guid: aa8daca5c2c4822bbb2cbc8fb88f22bb
   - enabled: 1
+    path: Assets/Scenes/Run/Rooms/GapStub.unity
+    guid: 681f48749eabf3a458220047ca6a4195
+  - enabled: 1
     path: Assets/Scenes/Run/Rooms/HordeStub.unity
     guid: 2d9190d6ffcb6c85fae89b0aadcbe326
   - enabled: 1

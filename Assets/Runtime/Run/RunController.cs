@@ -4,8 +4,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Orchestrates one run: loads the linear encounter chain additively and ends via
-    /// <see cref="RunEndTracker"/> on boss clear (summary UI returns to hub).
+    /// Orchestrates one run from the Hub shell: loads rooms additively into the seamless world
+    /// and ends via <see cref="RunEndTracker"/> on boss clear.
     /// </summary>
     public class RunController : MonoBehaviour
     {
@@ -16,7 +16,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private Transform playerRoot;
 
         [SerializeField]
+        private Transform hubExitAnchor;
+
+        [SerializeField]
         private RunEndTrackerBehaviour runEndTracker;
+
+        [SerializeField]
+        [Tooltip("When false (Hub shell), BeginRun must be called explicitly. When true, starts on Start.")]
+        private bool beginOnStart;
 
         private EncounterChain chain;
         private RoomSceneLoader loader;
@@ -31,7 +38,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async void Start()
         {
-            await this.BeginRunAsync();
+            if (this.beginOnStart)
+            {
+                await this.BeginRunAsync();
+            }
         }
 
         public async System.Threading.Tasks.Task BeginRunAsync()
@@ -44,10 +54,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.loader = new RoomSceneLoader();
             this.chain = new EncounterChain(this.chainDefinition);
             this.IsRunActive = true;
-            await this.LoadCurrentRoomAsync(previous: null);
+            await this.LoadCurrentRoomAsync(previous: null, alignToHubExit: true);
         }
 
-        private async System.Threading.Tasks.Task LoadCurrentRoomAsync(RoomController previous)
+        private async System.Threading.Tasks.Task LoadCurrentRoomAsync(
+            RoomController previous,
+            bool alignToHubExit = false)
         {
             if (this.isBusy)
             {
@@ -58,9 +70,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             try
             {
                 var entry = this.chain.Current;
-                var room = await this.loader.LoadNextAsync(entry.SceneName, previous);
+                Transform alignExit = null;
+                if (previous != null)
+                {
+                    alignExit = previous.ExitAnchor;
+                }
+                else if (alignToHubExit)
+                {
+                    alignExit = this.hubExitAnchor;
+                }
+
+                var room = await this.loader.LoadNextAsync(entry.SceneName, alignExit);
                 this.BindRoom(room);
-                this.PlacePlayerAtEntrance(room);
+
+                // Seamless Hub: do not teleport the player into the first gap; they walk in.
+                // Later rooms still snap to the entrance so additive alignment stays reliable.
+                if (previous != null)
+                {
+                    this.PlacePlayerAtEntrance(room);
+                }
+
                 room.Activate();
                 await this.loader.UnloadRoomsBehindAsync(keepTrailing: 1);
             }
@@ -146,11 +175,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public void EditorConfigure(
             EncounterChainDefinition definition,
             Transform player,
-            RunEndTrackerBehaviour tracker)
+            Transform hubExit,
+            RunEndTrackerBehaviour tracker,
+            bool autoBegin)
         {
             this.chainDefinition = definition;
             this.playerRoot = player;
+            this.hubExitAnchor = hubExit;
             this.runEndTracker = tracker;
+            this.beginOnStart = autoBegin;
         }
 #endif
     }

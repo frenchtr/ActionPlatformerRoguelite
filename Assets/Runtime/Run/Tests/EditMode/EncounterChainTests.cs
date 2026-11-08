@@ -13,6 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
             definition.SetEntries(new[]
             {
+                new EncounterChainEntry(RoomType.Gap, "GapStub"),
                 new EncounterChainEntry(RoomType.Horde, "HordeStub"),
                 new EncounterChainEntry(RoomType.Horde, "HordeStub"),
                 new EncounterChainEntry(RoomType.Elite, "EliteStub"),
@@ -23,6 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 
             var chain = new EncounterChain(definition);
 
+            Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Gap));
+            Assert.That(chain.TryAdvanceAfterExit(), Is.True);
             Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Horde));
             Assert.That(chain.TryAdvanceAfterExit(), Is.True);
             Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Horde));

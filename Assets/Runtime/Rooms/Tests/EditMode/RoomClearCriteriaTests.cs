@@ -72,10 +72,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
         public void Factory_CreatesExpectedCriteriaTypes()
         {
             using var shop = RoomClearCriteriaFactory.Create(RoomType.Shop);
+            using var gap = RoomClearCriteriaFactory.Create(RoomType.Gap);
             using var horde = RoomClearCriteriaFactory.Create(RoomType.Horde);
             using var evt = RoomClearCriteriaFactory.Create(RoomType.Event);
 
             Assert.That(shop, Is.TypeOf<AutoClearCriteria>());
+            Assert.That(gap, Is.TypeOf<AutoClearCriteria>());
             Assert.That(horde, Is.TypeOf<KillTargetsClearCriteria>());
             Assert.That(evt, Is.TypeOf<EventClearCriteria>());
         }

@@ -9,6 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             return roomType switch
             {
                 RoomType.Shop => new AutoClearCriteria(),
+                RoomType.Gap => new AutoClearCriteria(),
                 RoomType.Event => new EventClearCriteria(),
                 RoomType.Horde => new KillTargetsClearCriteria(),
                 RoomType.Elite => new KillTargetsClearCriteria(),

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Apr20 Encounter Chain
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.EncounterChainDefinition
   entries:
+  - roomType: 5
+    sceneName: GapStub
   - roomType: 0
     sceneName: HordeStub
   - roomType: 0

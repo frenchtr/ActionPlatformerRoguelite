@@ -18,7 +18,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public RoomController CurrentRoom { get; private set; }
 
-        public async Task<RoomController> LoadNextAsync(string sceneName, RoomController previousRoom)
+        public Task<RoomController> LoadNextAsync(string sceneName, RoomController previousRoom)
+        {
+            return this.LoadNextAsync(sceneName, previousRoom != null ? previousRoom.ExitAnchor : null);
+        }
+
+        public async Task<RoomController> LoadNextAsync(string sceneName, Transform alignEntranceToExit)
         {
             if (string.IsNullOrWhiteSpace(sceneName))
             {
@@ -56,9 +61,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 throw new InvalidOperationException($"Scene '{sceneName}' is missing a RoomController.");
             }
 
-            if (previousRoom != null)
+            if (alignEntranceToExit != null)
             {
-                AlignEntranceToExit(room, previousRoom);
+                AlignEntranceToExit(room, alignEntranceToExit);
             }
 
             var loaded = new LoadedRoom(scene, room);
@@ -115,15 +120,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.CurrentRoom = null;
         }
 
-        private static void AlignEntranceToExit(RoomController next, RoomController previous)
+        private static void AlignEntranceToExit(RoomController next, Transform previousExit)
         {
-            if (next.EntranceAnchor == null || previous.ExitAnchor == null)
+            if (next.EntranceAnchor == null || previousExit == null)
             {
                 return;
             }
 
             var root = next.transform.root;
-            var delta = previous.ExitAnchor.position - next.EntranceAnchor.position;
+            var delta = previousExit.position - next.EntranceAnchor.position;
             root.position += delta;
         }
 
