@@ -7,59 +7,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
     [CreateAssetMenu(
         fileName = "OfferingPool",
         menuName = "Action Platformer/Offerings/Offering Pool")]
-    public sealed class OfferingPool : ScriptableObject
+    public sealed class OfferingPool : ScriptableObject, IOfferingProvider
     {
         [SerializeField]
         private OfferingDefinition[] offerings = Array.Empty<OfferingDefinition>();
 
         public IReadOnlyList<OfferingDefinition> Offerings => this.offerings;
 
-        /// <summary>
-        /// Draws up to <paramref name="count"/> distinct offerings from the pool.
-        /// </summary>
-        public IReadOnlyList<IOffering> Draw(int count, System.Random random = null)
+        public OfferingKind Kind => OfferingKind.Sustain;
+
+        public void CollectCandidates(IOfferingHost host, ICollection<IOffering> into)
         {
-            if (count < 0)
+            if (into == null || this.offerings == null)
             {
-                throw new ArgumentOutOfRangeException(nameof(count));
+                return;
             }
 
-            if (this.offerings == null || this.offerings.Length == 0 || count == 0)
-            {
-                return Array.Empty<IOffering>();
-            }
-
-            var candidates = new List<OfferingDefinition>(this.offerings.Length);
             for (var i = 0; i < this.offerings.Length; i++)
             {
-                if (this.offerings[i] != null)
+                var offering = this.offerings[i];
+                if (offering == null)
                 {
-                    candidates.Add(this.offerings[i]);
+                    continue;
                 }
+
+                if (!offering.CanOffer(host))
+                {
+                    continue;
+                }
+
+                into.Add(offering);
             }
-
-            if (candidates.Count == 0)
-            {
-                return Array.Empty<IOffering>();
-            }
-
-            random ??= new System.Random();
-            var take = Math.Min(count, candidates.Count);
-
-            // Partial Fisher–Yates: shuffle only the prefix we need.
-            for (var i = 0; i < take; i++)
-            {
-                var swapIndex = random.Next(i, candidates.Count);
-                (candidates[i], candidates[swapIndex]) = (candidates[swapIndex], candidates[i]);
-            }
-
-            var result = new IOffering[take];
-            for (var i = 0; i < take; i++)
-            {
-                result[i] = candidates[i];
-            }
-
-            return result;
         }
     }
 }

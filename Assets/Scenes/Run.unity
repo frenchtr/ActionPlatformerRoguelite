@@ -351,13 +351,13 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1609678543}
     - target: {fileID: 6132392973259338929, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
-      propertyPath: recipient
+      propertyPath: recipientHost
       value: 
-      objectReference: {fileID: 1609678545}
+      objectReference: {fileID: 1609678546}
     - target: {fileID: 6132392973259338929, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
       propertyPath: bossRewardPool
       value: 
-      objectReference: {fileID: 11400000, guid: cb56815603306587ea3c5eb1b2050859, type: 2}
+      objectReference: {fileID: 11400000, guid: 63140d81bde64ecabfcb3cac78b06da7, type: 2}
     - target: {fileID: 6837427431518792425, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
       propertyPath: entity
       value: 
@@ -828,6 +828,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
+--- !u!114 &1609678546 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7712048391827364501, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
+  m_PrefabInstance: {fileID: 1609678540}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4a94cb7dfe4698a11593aae8b626b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.OfferingHostBehaviour
 --- !u!1001 &1840302143
 PrefabInstance:
   m_ObjectHideFlags: 0

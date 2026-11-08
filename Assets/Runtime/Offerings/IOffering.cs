@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
@@ -8,7 +7,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         string DisplayName { get; }
         string Description { get; }
         Sprite Icon { get; }
+        OfferingKind Kind { get; }
 
-        void Apply(IHasHealth recipient);
+        bool CanOffer(IOfferingHost host);
+        void Apply(IOfferingHost host);
     }
 }

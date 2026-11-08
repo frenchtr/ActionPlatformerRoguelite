@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
     /// <summary>
     /// Hotkeyed signature ability: Q / left shoulder casts a self-centered AoE pulse on cooldown.
     /// </summary>
-    public class SignatureAbilityBehaviour : MonoBehaviour, IHasAbilityCooldown, IDamageSource
+    public class SignatureAbilityBehaviour : MonoBehaviour, IHasAbilityCooldown, IAbilityLoadout, IDamageSource
     {
         private static readonly Collider[] HitBuffer = new Collider[32];
 
@@ -49,16 +49,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         private SignatureAbility ability;
         private InputAction abilityAction;
+        private bool isEvolved;
         private IHasHealth selfHealth;
 
         public SignatureAbility Ability => this.ability;
 
         public IAbilityCooldown AbilityCooldown => this.ability;
 
+        public IAbilityCooldown Cooldown => this.ability;
+
+        public float CooldownDuration => this.ability?.Duration ?? this.cooldownDuration;
+
+        public bool IsEvolved => this.isEvolved;
+
         private void Awake()
         {
             this.selfHealth = this.GetComponent<IHasHealth>();
             this.ability = new SignatureAbility(this, this.signalBus, this.cooldownDuration);
+        }
+
+        public void Evolve(float cooldownReduction)
+        {
+            if (this.isEvolved)
+            {
+                return;
+            }
+
+            this.isEvolved = true;
+            var next = Mathf.Max(0.5f, this.CooldownDuration - Mathf.Max(0f, cooldownReduction));
+            this.SetCooldownDuration(next);
         }
 
         private void OnEnable()
@@ -87,6 +106,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
 
             this.ability?.Tick(Time.deltaTime);
+        }
+
+        public void SetCooldownDuration(float duration)
+        {
+            this.cooldownDuration = Mathf.Max(0f, duration);
+            this.ability?.SetDuration(this.cooldownDuration);
         }
 
         /// <summary>

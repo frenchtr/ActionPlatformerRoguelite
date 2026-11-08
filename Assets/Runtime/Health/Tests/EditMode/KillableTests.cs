@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
@@ -27,19 +26,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void DamagedToZero_KillsEntity()
+        public void DamagedToZero_KillsEntity_WithKiller()
         {
             var bus = new SignalBus();
             var entity = new FakeHasHealth(bus, 10f);
-            var kills = 0;
-            bus.Subscribe<KilledSignal>(_ => kills++);
+            var killer = new FakeDamageSource();
+            var kills = new List<KilledSignal>();
+            bus.Subscribe<KilledSignal>(signal => kills.Add(signal));
 
             using var killable = new Killable(entity, bus, destroyOnKill: false);
 
-            entity.Health.TakeDamage(null, 10f, null);
+            entity.Health.TakeDamage(killer, 10f, null);
 
             Assert.That(killable.IsKilled, Is.True);
-            Assert.That(kills, Is.EqualTo(1));
+            Assert.That(kills.Count, Is.EqualTo(1));
+            Assert.That(kills[0].Killer, Is.SameAs(killer));
         }
 
         [Test]
@@ -103,6 +104,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(kills, Is.EqualTo(0));
         }
 
+        [Test]
+        public void Revive_ClearsKilledState()
+        {
+            var bus = new SignalBus();
+            var entity = new FakeHasHealth(bus, 10f);
+
+            using var killable = new Killable(entity, bus, destroyOnKill: false);
+            killable.Kill();
+
+            killable.Revive();
+
+            Assert.That(killable.IsKilled, Is.False);
+        }
+
+        [Test]
+        public void HealthReset_AutoRevives()
+        {
+            var bus = new SignalBus();
+            var entity = new FakeHasHealth(bus, 10f);
+            var kills = 0;
+            bus.Subscribe<KilledSignal>(_ => kills++);
+
+            using var killable = new Killable(entity, bus, destroyOnKill: false);
+            entity.Health.TakeDamage(new FakeDamageSource(), 10f, null);
+            Assert.That(killable.IsKilled, Is.True);
+
+            entity.Health.Reset();
+
+            Assert.That(killable.IsKilled, Is.False);
+
+            entity.Health.TakeDamage(new FakeDamageSource(), 10f, null);
+            Assert.That(kills, Is.EqualTo(2));
+        }
+
         private sealed class FakeHasHealth : IHasHealth
         {
             public FakeHasHealth(ISignalBus signalBus, float maximum)
@@ -112,6 +147,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             }
 
             public IHealth Health { get; }
+        }
+
+        private sealed class FakeDamageSource : IDamageSource
+        {
         }
     }
 }
