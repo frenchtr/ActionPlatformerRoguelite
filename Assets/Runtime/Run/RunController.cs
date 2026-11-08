@@ -19,6 +19,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private Transform hubExitAnchor;
 
         [SerializeField]
+        [Tooltip("Hub/shell gate the player walks through into the first additive room.")]
+        private RoomSeal hubExitSeal;
+
+        [SerializeField]
         private RunEndTrackerBehaviour runEndTracker;
 
         [SerializeField]
@@ -54,6 +58,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.loader = new RoomSceneLoader();
             this.chain = new EncounterChain(this.chainDefinition);
             this.IsRunActive = true;
+            // Open the shell gate so the player can walk into the first room.
+            this.hubExitSeal?.SetSealed(false);
             await this.LoadCurrentRoomAsync(previous: null, alignToHubExit: true);
         }
 
@@ -85,12 +91,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 // Seamless Hub: do not teleport the player into the first gap; they walk in.
                 // Later rooms still snap to the entrance so additive alignment stays reliable.
-                if (previous != null)
+                var walkInFromHub = previous == null;
+                if (!walkInFromHub)
                 {
                     this.PlacePlayerAtEntrance(room);
                 }
 
-                room.Activate();
+                // First room keeps its entrance open for the Hub walk-in; later rooms seal behind.
+                room.Activate(sealEntrance: !walkInFromHub);
                 await this.loader.UnloadRoomsBehindAsync(keepTrailing: 1);
             }
             finally
@@ -177,11 +185,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Transform player,
             Transform hubExit,
             RunEndTrackerBehaviour tracker,
-            bool autoBegin)
+            bool autoBegin,
+            RoomSeal hubExitRoomSeal = null)
         {
             this.chainDefinition = definition;
             this.playerRoot = player;
             this.hubExitAnchor = hubExit;
+            this.hubExitSeal = hubExitRoomSeal;
             this.runEndTracker = tracker;
             this.beginOnStart = autoBegin;
         }

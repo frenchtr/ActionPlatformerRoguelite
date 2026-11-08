@@ -210,12 +210,14 @@ public static class WhiteboxAllRooms
         trackerSo.FindProperty("runSession").objectReferenceValue = runSession;
         trackerSo.ApplyModifiedPropertiesWithoutUndo();
 
+        var hubExitSeal = FindChildSeal(root.transform, "ExitSeal");
         runController.EditorConfigure(
             chain,
             player != null ? player.transform : null,
             exitAnchor.transform,
             tracker,
-            autoBegin: false);
+            autoBegin: false,
+            hubExitRoomSeal: hubExitSeal);
         EditorUtility.SetDirty(runController);
 
         var debugSo = new SerializedObject(runRoot.GetComponent<DebugRoomClearButton>());
@@ -277,12 +279,14 @@ public static class WhiteboxAllRooms
         trackerSo.FindProperty("runSession").objectReferenceValue = runSession;
         trackerSo.ApplyModifiedPropertiesWithoutUndo();
 
+        var shellExitSeal = FindChildSeal(shellRoot.transform, "ExitSeal");
         runController.EditorConfigure(
             chain,
             player != null ? player.transform : null,
             exitAnchor.transform,
             tracker,
-            autoBegin: true);
+            autoBegin: true,
+            hubExitRoomSeal: shellExitSeal);
         EditorUtility.SetDirty(runController);
 
         var debugSo = new SerializedObject(runRoot.GetComponent<DebugRoomClearButton>());
@@ -608,10 +612,25 @@ public static class WhiteboxAllRooms
         var hubExit = exit != null
             ? exit.transform
             : so.FindProperty("hubExitAnchor").objectReferenceValue as Transform;
+        var hubExitSeal = UnityEngine.Object.FindObjectsByType<RoomSeal>(FindObjectsSortMode.None)
+            .FirstOrDefault(seal => seal.name == "ExitSeal" && seal.GetComponentInParent<RoomController>() == null);
 
-        runController.EditorConfigure(chain, player, hubExit, tracker, beginOnStart);
+        runController.EditorConfigure(chain, player, hubExit, tracker, beginOnStart, hubExitSeal);
         EditorUtility.SetDirty(runController);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    private static RoomSeal FindChildSeal(Transform root, string sealName)
+    {
+        foreach (var seal in root.GetComponentsInChildren<RoomSeal>(true))
+        {
+            if (seal.name == sealName)
+            {
+                return seal;
+            }
+        }
+
+        return null;
     }
 }

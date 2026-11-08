@@ -58,7 +58,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         public event Action<RoomController> ExitCrossed;
 
-        public void Activate()
+        /// <param name="sealEntrance">
+        /// When false, leave the entrance open so the player can walk in from the Hub shell
+        /// (first room). Later rooms keep the entrance sealed after the player is placed inside.
+        /// </param>
+        public void Activate(bool sealEntrance = true)
         {
             if (this.wasActivated)
             {
@@ -70,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             this.BindClearTargets();
             this.criteria.Met += this.OnCriteriaMet;
 
-            this.entranceSeal?.SetSealed(true);
+            this.entranceSeal?.SetSealed(sealEntrance);
             if (this.HasForwardExit)
             {
                 this.exitSeal?.SetSealed(true);
