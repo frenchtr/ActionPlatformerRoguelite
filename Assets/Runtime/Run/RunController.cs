@@ -7,13 +7,15 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Orchestrates one run from the Hub shell: additive class scenes, kitbash Room↔Gate coupling,
-    /// and run end via <see cref="RunEndTracker"/> on boss clear.
+    /// Orchestrates one run from the Hub shell: additive class scenes, kitbash Room↔Gate
+    /// coupling, and run end via <see cref="RunEndTracker"/> on boss clear.
+    /// Sliding window is current + 2 ahead (0 behind). Crossed gates lock permanently, then
+    /// unload. After boss clear, Hub relocates onto the boss exit for the walk-out.
     /// </summary>
     public class RunController : MonoBehaviour
     {
-        public const int PreloadAhead = 3;
-        public const int KeepBehind = 3;
+        public const int PreloadAhead = 2;
+        public const int KeepBehind = 0;
 
         [Header("Chain")]
         [SerializeField]
@@ -41,9 +43,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private LevelModule hubExitModule;
 
-        [Tooltip("Respawn / west opening — enabled (sealed) when the run begins.")]
         [SerializeField]
-        private GameObject hubEntranceSeal;
+        [Tooltip("West entrance of the Hub shell — snapped onto the boss exit for the return walk-out.")]
+        private Transform hubEntranceAnchor;
+
+        [SerializeField]
+        [Tooltip("Root moved when relocating Hub after boss clear. Defaults to hubEntranceAnchor root.")]
+        private Transform hubRoot;
+
+        [SerializeField]
+        [Tooltip("Optional whitebox blocker for the hub east exit when no Door/Gate is wired.")]
+        private RoomSeal hubExitSeal;
+
+        [SerializeField]
+        [Tooltip("Hub west entrance seal — opened when Hub relocates after boss clear.")]
+        private RoomSeal hubEntranceSeal;
+
+        [SerializeField]
+        [Tooltip("Fires once when the player walks back into Hub after boss clear.")]
+        private RoomEntranceTrigger hubReturnTrigger;
 
         [SerializeField]
         private RunEndTrackerBehaviour runEndTracker;
@@ -56,6 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private Room activeRoom;
         private Gate forwardGate;
         private bool isBusy;
+        private bool hubRelocatedForReturn;
 
         public EncounterChain Chain => this.chain;
 
@@ -67,6 +86,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async void Start()
         {
+            Time.timeScale = 1f;
+            this.SetHubReturnTriggerActive(false);
+
             if (this.beginOnStart)
             {
                 await this.BeginRunAsync();
@@ -80,18 +102,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            // Defensive: a prior Victory/Defeat overlay can leave the Editor stuck at timeScale 0.
+            Time.timeScale = 1f;
+
             this.loader = new RoomSceneLoader();
             this.chain = new EncounterChain(this.chainDefinition);
             this.IsRunActive = true;
+            this.hubRelocatedForReturn = false;
 
-            // Seal the west respawn opening; open the east exit into the chain.
-            if (this.hubEntranceSeal != null)
-            {
-                this.hubEntranceSeal.SetActive(true);
-            }
-
+            this.hubEntranceSeal?.SetSealed(true);
+            this.SetHubReturnTriggerActive(false);
             await this.OpenHubExitAsync();
             await this.EnterRoomAsync(alignToHub: true, previousRoom: null, previousGate: null);
+        }
+
+        public void DebugClearActiveRoom()
+        {
+            this.activeRoom?.ForceClear();
         }
 
         private System.Threading.Tasks.Task OpenHubExitAsync()
@@ -100,17 +127,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.hubExitGate.ForceOpenDoors();
             }
-            else
+            else if (this.hubExitDoor != null)
             {
                 ForceOpenDoor(this.hubExitDoor);
+            }
+            else
+            {
+                this.hubExitSeal?.SetSealed(false);
             }
 
             return System.Threading.Tasks.Task.CompletedTask;
         }
 
-        public void DebugClearActiveRoom()
+        private void SealHubExitPermanently()
         {
-            this.activeRoom?.ForceClear();
+            if (this.hubExitGate != null)
+            {
+                this.hubExitGate.SealPermanently();
+            }
+            else if (this.hubExitDoor != null)
+            {
+                PermanentlyLockDoor(this.hubExitDoor);
+            }
+            else
+            {
+                this.hubExitSeal?.SetSealed(true);
+            }
         }
 
         private async System.Threading.Tasks.Task EnterRoomAsync(
@@ -127,9 +169,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             try
             {
                 var index = this.chain.Index;
-                var entry = this.chain.Current;
-                var roomPrefab = entry.RoomPrefab != null ? entry.RoomPrefab : this.defaultRoomPrefab;
-
                 LevelModule alignModule = null;
                 if (previousGate != null)
                 {
@@ -144,6 +183,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     alignModule = this.hubExitModule;
                 }
 
+                var entry = this.chain.Current;
+                var roomPrefab = entry.RoomPrefab != null ? entry.RoomPrefab : this.defaultRoomPrefab;
                 var room = await this.loader.EnsureRoomLoadedAsync(
                     index,
                     entry.SceneName,
@@ -160,7 +201,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 this.BindRoom(room);
 
-                // Load the forward gate BEFORE activate so auto-clear (Gap/Shop) can open it.
                 if (room.HasForwardExit)
                 {
                     await this.EnsureForwardGateAsync(index, room);
@@ -193,7 +233,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             gate.PlayerPassedThroat -= this.OnGateThroatPassed;
             gate.PlayerPassedThroat += this.OnGateThroatPassed;
             gate.SetThroatArmed(false);
-            // Sealed until the owning room clears.
             gate.LockDoors();
             this.forwardGate = gate;
         }
@@ -247,7 +286,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 room.PlayerEntered -= this.OnPlayerEnteredRoom;
                 room.PlayerEntered += this.OnPlayerEnteredRoom;
 
-                if (room.HasForwardExit && nextIndex + 1 < this.chain.Count)
+                if (room.HasForwardExit)
                 {
                     await this.EnsureForwardGateAsync(nextIndex, room);
                 }
@@ -276,14 +315,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (room.RoomType == RoomType.Boss)
             {
-                this.HandleBossCleared();
+                await this.HandleBossClearedAsync(room);
                 return;
             }
 
             await this.OpenForwardGateAsync(this.chain.Index);
         }
 
-        private void HandleBossCleared()
+        private async System.Threading.Tasks.Task HandleBossClearedAsync(Room bossRoom)
         {
             try
             {
@@ -311,6 +350,75 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 tracker.NotifyBossCleared();
                 tracker.CompleteBossVictory();
             }
+
+            // Victory recorded — keep gameplay live for the Hub walk-out.
+            Time.timeScale = 1f;
+            await this.OpenForwardGateAsync(this.chain.Index);
+            this.RelocateHubOntoBossExit(bossRoom);
+            this.SealHubExitPermanently();
+            this.hubEntranceSeal?.SetSealed(false);
+            this.SetHubReturnTriggerActive(true);
+        }
+
+        private void RelocateHubOntoBossExit(Room bossRoom)
+        {
+            if (this.hubRelocatedForReturn || bossRoom == null)
+            {
+                return;
+            }
+
+            var bossGateModule = this.forwardGate != null ? this.forwardGate.LevelModule : null;
+            if (bossGateModule == null && this.loader.TryGetGate(this.chain.Index, out var gate))
+            {
+                bossGateModule = gate.LevelModule;
+            }
+
+            var hubModule = this.ResolveHubReturnModule();
+            if (hubModule != null && bossGateModule != null)
+            {
+                // Snap Hub's previous (west entrance) coupler onto the boss gate's next coupler.
+                LevelModuleAlign.SnapPreviousOntoNext(hubModule, bossGateModule);
+                this.hubRelocatedForReturn = true;
+                return;
+            }
+
+            var entrance = this.hubEntranceAnchor;
+            if (entrance == null)
+            {
+                Debug.LogWarning("[RunController] hubEntranceAnchor missing; cannot relocate Hub after boss.", this);
+                return;
+            }
+
+            var anchorPoint = bossGateModule != null && bossGateModule.NextCoupler != null
+                ? bossGateModule.NextCoupler.Position
+                : bossRoom.LevelModule != null && bossRoom.LevelModule.NextCoupler != null
+                    ? bossRoom.LevelModule.NextCoupler.Position
+                    : bossRoom.transform.position;
+
+            var root = this.hubRoot != null ? this.hubRoot : entrance.root;
+            root.position += anchorPoint - entrance.position;
+            this.hubRelocatedForReturn = true;
+        }
+
+        private LevelModule ResolveHubReturnModule()
+        {
+            if (this.hubExitModule != null)
+            {
+                return this.hubExitModule;
+            }
+
+            if (this.hubRoot != null)
+            {
+                return this.hubRoot.GetComponent<LevelModule>()
+                       ?? this.hubRoot.GetComponentInChildren<LevelModule>(true);
+            }
+
+            if (this.hubEntranceAnchor != null)
+            {
+                return this.hubEntranceAnchor.GetComponentInParent<LevelModule>();
+            }
+
+            return null;
         }
 
         private System.Threading.Tasks.Task OpenForwardGateAsync(int roomIndex)
@@ -320,7 +428,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return System.Threading.Tasks.Task.CompletedTask;
             }
 
-            // Room clear: hold open; proximity takes over again after the player passes the throat.
             gate.ForceOpenDoors();
             gate.SetThroatArmed(true);
             this.forwardGate = gate;
@@ -329,8 +436,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async void OnGateThroatPassed(Gate gate)
         {
-            if (!this.IsRunActive || this.isBusy || gate == null)
+            if (this.isBusy || gate == null)
             {
+                return;
+            }
+
+            // Boss walk-out: throat only matters after Hub has relocated.
+            if (!this.IsRunActive)
+            {
+                if (this.hubRelocatedForReturn)
+                {
+                    gate.SetThroatArmed(false);
+                    gate.SealPermanently();
+                }
+
                 return;
             }
 
@@ -341,11 +460,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             gate.SetThroatArmed(false);
-            // Do not slam both doors — return each door to its own proximity trigger.
-            gate.ReleaseDoorsToProximity();
+            // Permanent rear lock — never return crossed gates to proximity.
+            gate.SealPermanently();
 
             if (!this.chain.TryAdvanceAfterExit())
             {
+                await this.loader.UnloadOutsideWindowAsync(this.chain.Index, KeepBehind, PreloadAhead);
                 return;
             }
 
@@ -385,20 +505,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            // First room: hub exit returns to proximity so doors can close behind the player.
-            if (!ReferenceEquals(room, this.activeRoom) || this.chain.Index != 0)
+            // First room: permanently seal the hub exit behind the player.
+            if (ReferenceEquals(room, this.activeRoom) && this.chain.Index == 0)
+            {
+                this.SealHubExitPermanently();
+            }
+        }
+
+        private async void OnHubReturnTriggerCrossed()
+        {
+            if (!this.hubRelocatedForReturn)
             {
                 return;
             }
 
-            if (this.hubExitGate != null)
+            this.SetHubReturnTriggerActive(false);
+            this.hubEntranceSeal?.SetSealed(true);
+
+            if (this.loader != null)
             {
-                this.hubExitGate.ReleaseDoorsToProximity();
+                await this.loader.UnloadAllAsync();
             }
-            else
+        }
+
+        private void SetHubReturnTriggerActive(bool active)
+        {
+            if (this.hubReturnTrigger == null)
             {
-                ReleaseDoorToProximity(this.hubExitDoor);
+                return;
             }
+
+            this.hubReturnTrigger.gameObject.SetActive(active);
+            this.hubReturnTrigger.SetArmed(active);
         }
 
         private static void ForceOpenDoor(Door door)
@@ -414,7 +552,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             _ = door.Open();
         }
 
-        private static void ReleaseDoorToProximity(Door door)
+        private static void PermanentlyLockDoor(Door door)
         {
             if (door == null)
             {
@@ -422,13 +560,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             var proximity = door.GetComponent<DoorProximityController>();
-            if (proximity != null)
-            {
-                proximity.Resume();
-                return;
-            }
-
-            _ = door.Close();
+            proximity?.Suspend();
+            door.Lock();
         }
 
         private void UnbindActiveRoom()
@@ -441,6 +574,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.activeRoom.Cleared -= this.OnRoomCleared;
             this.activeRoom.PlayerEntered -= this.OnPlayerEnteredRoom;
             this.activeRoom = null;
+        }
+
+        private void OnEnable()
+        {
+            if (this.hubReturnTrigger != null)
+            {
+                this.hubReturnTrigger.Crossed += this.OnHubReturnTriggerCrossed;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (this.hubReturnTrigger != null)
+            {
+                this.hubReturnTrigger.Crossed -= this.OnHubReturnTriggerCrossed;
+            }
         }
 
         private void OnDestroy()

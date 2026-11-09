@@ -3271,8 +3271,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunController
   chainDefinition: {fileID: 11400000, guid: 971fec540ae1e58ff93e253e6dd21c73, type: 2}
-  playerRoot: {fileID: 1909305565}
+  defaultRoomPrefab: {fileID: 3587889280852892913, guid: 92367282be87bbe4b8b689531f84c50b, type: 3}
+  gateSceneName: Gate
+  gatePrefab: {fileID: 823629138551687449, guid: 77bbf1486e705924fa1a462f9bb315b8, type: 3}
   hubExitAnchor: {fileID: 1711288470}
+  hubExitDoor: {fileID: 0}
+  hubExitGate: {fileID: 0}
+  hubExitModule: {fileID: 0}
   hubEntranceAnchor: {fileID: 2100066101}
   hubRoot: {fileID: 2100066017}
   hubExitSeal: {fileID: 66870368}

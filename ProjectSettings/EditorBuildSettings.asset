@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Run/Rooms/BossStub.unity
     guid: bc6b17b6d4afc30f496626592b2de21e
+  - enabled: 1
+    path: Assets/Scenes/Run/Rooms/Gate.unity
+    guid: 973f0bf577960814494eb0ec68f924e1
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: 9e75325eb3bb910ad93905d42a79df7c, type: 2}

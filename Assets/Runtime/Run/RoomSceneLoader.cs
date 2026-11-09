@@ -163,8 +163,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var gatesToRemove = new List<int>();
             foreach (var afterIndex in this.loadedGateOrder)
             {
-                // Gate after room N sits between N and N+1; keep if either side is in window.
-                if (afterIndex < minKeep - 1 || afterIndex > maxKeep)
+                // Gate after room N sits between N and N+1. With KeepBehind=0, drop the gate
+                // just crossed (afterIndex < current) once it has been permanently locked.
+                if (afterIndex < minKeep || afterIndex > maxKeep)
                 {
                     gatesToRemove.Add(afterIndex);
                 }

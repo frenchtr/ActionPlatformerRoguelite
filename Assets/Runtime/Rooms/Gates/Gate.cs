@@ -97,6 +97,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
             }
         }
 
+        /// <summary>
+        /// Permanently close and lock — used when the player has crossed a gate that must
+        /// never reopen (rear seals / hub exit after leaving).
+        /// </summary>
+        public void SealPermanently()
+        {
+            this.EnsureProximityControllers();
+            for (var i = 0; i < this.proximityControllers.Length; i++)
+            {
+                this.proximityControllers[i]?.Suspend();
+            }
+
+            this.LockDoors();
+        }
+
         public async UniTask OpenAsync()
         {
             this.EnsureDoors();
