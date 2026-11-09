@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Loads room scenes additively by chain index, aligns entrance anchors to the prior exit,
-    /// and trims rooms outside a keep-behind / preload-ahead window.
+    /// and trims rooms outside a keep-behind / preload-ahead window (0 behind / 2 ahead at run time).
     /// </summary>
     public sealed class RoomSceneLoader
     {

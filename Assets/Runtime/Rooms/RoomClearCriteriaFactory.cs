@@ -20,7 +20,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         public static bool HasForwardExit(RoomType roomType)
         {
-            return roomType != RoomType.Boss;
+            // Every room class including Boss walks forward into the next module (Hub after Boss).
+            _ = roomType;
+            return true;
         }
     }
 }

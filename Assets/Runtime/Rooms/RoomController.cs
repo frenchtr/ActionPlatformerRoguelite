@@ -9,8 +9,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
     /// <summary>
     /// Owns one additive room scene.
     /// Clear criteria open the forward exit immediately. Entering this room (entrance trigger)
-    /// is what seals the previous room's door behind the player.
-    /// Boss rooms have no forward exit — clear ends the run via <see cref="Cleared"/>.
+    /// is what seals the previous room's door behind the player permanently.
+    /// Boss opens a forward exit into the relocated Hub; victory still fires from <see cref="Cleared"/>.
     /// </summary>
     public class RoomController : MonoBehaviour
     {

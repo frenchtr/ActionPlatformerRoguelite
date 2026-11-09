@@ -40,9 +40,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(chain.TryAdvanceAfterExit(), Is.True);
             Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Boss));
 
+            // Boss is last: advancing after exit marks the chain complete (Hub walk-out is not a chain entry).
             Assert.That(chain.TryAdvanceAfterExit(), Is.False);
-            Assert.That(chain.IsComplete, Is.False);
+            Assert.That(chain.IsComplete, Is.True);
+            Assert.That(chain.TryAdvanceAfterExit(), Is.False);
+        }
 
+        [Test]
+        public void CompleteFromBossClear_MarksComplete_WhileStillOnBoss()
+        {
+            var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
+            definition.SetEntries(new[]
+            {
+                new EncounterChainEntry(RoomType.Boss, "BossStub"),
+            });
+
+            var chain = new EncounterChain(definition);
             chain.CompleteFromBossClear();
             Assert.That(chain.IsComplete, Is.True);
             Assert.That(chain.TryAdvanceAfterExit(), Is.False);

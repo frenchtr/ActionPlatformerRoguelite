@@ -1004,7 +1004,7 @@ GameObject:
   - component: {fileID: 270197882}
   - component: {fileID: 270197881}
   m_Layer: 0
-  m_Name: Wall
+  m_Name: Blocker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3686,6 +3686,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1683337939}
+  - component: {fileID: 1683337940}
   m_Layer: 0
   m_Name: Gate_Exit
   m_TagString: Untagged
@@ -3709,6 +3710,22 @@ Transform:
   - {fileID: 270197880}
   m_Father: {fileID: 1796616452}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1683337940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1683337938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57488e854eaea21569d0a2a59486dc9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.RoomSeal
+  blockers:
+  - {fileID: 270197879}
+  blockerColliders:
+  - {fileID: 270197881}
 --- !u!1 &1700060920
 GameObject:
   m_ObjectHideFlags: 0
@@ -3742,7 +3759,7 @@ MonoBehaviour:
   entranceAnchor: {fileID: 1547433976}
   exitAnchor: {fileID: 1222155560}
   entranceSeal: {fileID: 2006662865}
-  exitSeal: {fileID: 0}
+  exitSeal: {fileID: 1683337940}
   entranceTrigger: {fileID: 524348064}
   clearTargets:
   - {fileID: 653441325}

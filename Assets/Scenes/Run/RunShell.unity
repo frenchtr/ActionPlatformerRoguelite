@@ -3744,7 +3744,11 @@ MonoBehaviour:
   chainDefinition: {fileID: 11400000, guid: 971fec540ae1e58ff93e253e6dd21c73, type: 2}
   playerRoot: {fileID: 653441326}
   hubExitAnchor: {fileID: 1796616452}
+  hubEntranceAnchor: {fileID: 0}
+  hubRoot: {fileID: 0}
   hubExitSeal: {fileID: 454159584}
+  hubEntranceSeal: {fileID: 0}
+  hubReturnTrigger: {fileID: 0}
   runEndTracker: {fileID: 1742674996}
   beginOnStart: 1
 --- !u!4 &1742674999

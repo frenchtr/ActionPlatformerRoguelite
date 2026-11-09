@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Plain C# cursor over a linear encounter chain. Advances only after a cleared room exit.
-    /// Boss clear completes the chain without an exit advance.
+    /// Boss clear marks the chain complete for victory; the walk-out into Hub is presentation only.
     /// </summary>
     public sealed class EncounterChain
     {
@@ -36,11 +36,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public bool TryAdvanceAfterExit()
         {
             if (this.isComplete)
-            {
-                return false;
-            }
-
-            if (this.Current.RoomType == RoomType.Boss)
             {
                 return false;
             }

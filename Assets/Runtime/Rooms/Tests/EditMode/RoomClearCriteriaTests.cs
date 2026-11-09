@@ -61,9 +61,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
         }
 
         [Test]
-        public void Factory_BossHasNoForwardExit()
+        public void Factory_AllRoomTypesHaveForwardExit()
         {
-            Assert.That(RoomClearCriteriaFactory.HasForwardExit(RoomType.Boss), Is.False);
+            Assert.That(RoomClearCriteriaFactory.HasForwardExit(RoomType.Boss), Is.True);
             Assert.That(RoomClearCriteriaFactory.HasForwardExit(RoomType.Horde), Is.True);
             Assert.That(RoomClearCriteriaFactory.HasForwardExit(RoomType.Shop), Is.True);
         }
