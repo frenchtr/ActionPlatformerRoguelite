@@ -22,6 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static void Bootstrap()
         {
+            // Victory/Defeat overlays zero timeScale; domain reloads can leave it stuck
+            // so Update still runs but FixedUpdate/KCC and "gameplay" feel frozen —
+            // including on-screen controls that appear to do nothing.
+            Time.timeScale = 1f;
+
             if (instance == null)
             {
                 var prefab = Resources.Load<ApplicationManager>("Application");
