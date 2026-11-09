@@ -66,9 +66,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 controller.PopOverlay();
             }
 
+            // Pause exclusively via UIController (pausesGameplay) so restore cannot
+            // capture an already-zeroed timeScale from a prior direct assignment.
             controller.PushOverlay(this);
             this.transform.SetAsLastSibling();
-            Time.timeScale = 0f;
         }
 
         private UIController ResolveController()

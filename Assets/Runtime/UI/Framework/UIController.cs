@@ -157,13 +157,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
             if (shouldPause && !this.isPausedByUi)
             {
-                this.timeScaleBeforePause = Time.timeScale;
+                // Never remember 0 — RunSummary (and similar) can already have zeroed
+                // timeScale before PushOverlay, which would permanently stick the game.
+                this.timeScaleBeforePause = Time.timeScale > 0f ? Time.timeScale : 1f;
                 Time.timeScale = 0f;
                 this.isPausedByUi = true;
             }
             else if (!shouldPause && this.isPausedByUi)
             {
-                Time.timeScale = this.timeScaleBeforePause;
+                Time.timeScale = this.timeScaleBeforePause > 0f ? this.timeScaleBeforePause : 1f;
                 this.isPausedByUi = false;
             }
         }
