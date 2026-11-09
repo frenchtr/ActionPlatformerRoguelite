@@ -10,6 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public static void LoadHub()
         {
+            Time.timeScale = 1f;
             SceneManager.LoadScene(HubSceneName);
         }
 

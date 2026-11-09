@@ -66,6 +66,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async void Start()
         {
+            Time.timeScale = 1f;
+            this.SetHubReturnTriggerActive(false);
+
             if (this.beginOnStart)
             {
                 await this.BeginRunAsync();
@@ -79,13 +82,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            // Defensive: a prior Victory/Defeat overlay can leave the Editor stuck at timeScale 0.
+            Time.timeScale = 1f;
+
             this.loader = new RoomSceneLoader();
             this.chain = new EncounterChain(this.chainDefinition);
             this.IsRunActive = true;
             this.hubRelocatedForReturn = false;
             this.hubExitSeal?.SetSealed(false);
             this.hubEntranceSeal?.SetSealed(true);
-            this.hubReturnTrigger?.SetArmed(false);
+            this.SetHubReturnTriggerActive(false);
             await this.EnterRoomAsync(walkInFromHub: true, previous: null, alignToHubExit: true);
         }
 
@@ -245,10 +251,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             // Victory already recorded — Hub walk-out is presentation only.
+            // Keep gameplay running so the player can walk out; summary UI may still pause if shown.
+            Time.timeScale = 1f;
             this.RelocateHubOntoBossExit(bossRoom);
             this.hubExitSeal?.SetSealed(true);
             this.hubEntranceSeal?.SetSealed(false);
-            this.hubReturnTrigger?.SetArmed(true);
+            this.SetHubReturnTriggerActive(true);
             await System.Threading.Tasks.Task.CompletedTask;
         }
 
@@ -336,7 +344,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.hubReturnTrigger?.SetArmed(false);
+            this.SetHubReturnTriggerActive(false);
             this.hubEntranceSeal?.SetSealed(true);
 
             if (this.loader != null)
@@ -344,6 +352,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 // Drop the boss (and any leftover chain rooms) once the player is back in Hub.
                 await this.loader.UnloadAllAsync();
             }
+        }
+
+        private void SetHubReturnTriggerActive(bool active)
+        {
+            if (this.hubReturnTrigger == null)
+            {
+                return;
+            }
+
+            this.hubReturnTrigger.gameObject.SetActive(active);
+            this.hubReturnTrigger.SetArmed(active);
         }
 
         private async System.Threading.Tasks.Task RefreshWindowAsync()
