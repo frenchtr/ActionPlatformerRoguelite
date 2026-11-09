@@ -58,6 +58,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
+        public void PushOverlay_WhenTimeScaleAlreadyZero_PopRestoresToOne()
+        {
+            var layers = CreateLayers();
+            var controller = new UIController(layers);
+            var overlay = CreateScreen("summary", pauses: true);
+            Time.timeScale = 0f;
+
+            controller.PushOverlay(overlay);
+            Assert.AreEqual(0f, Time.timeScale);
+
+            controller.PopOverlay();
+            Assert.AreEqual(1f, Time.timeScale);
+
+            Object.DestroyImmediate(overlay.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
         public void PopOverlay_SpecificScreen_OnlyWhenTop()
         {
             var layers = CreateLayers();
