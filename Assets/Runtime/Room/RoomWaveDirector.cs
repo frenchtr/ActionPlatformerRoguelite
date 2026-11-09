@@ -116,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
                 if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
                 {
-                    this.aliveInstanceIds.Add(healthBehaviour.GetInstanceID());
+                    this.aliveInstanceIds.Add((int)healthBehaviour.GetEntityId());
                 }
                 else
                 {
@@ -134,8 +134,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            // Instance IDs survive Unity fake-nulls better than hashing IHasHealth references.
-            if (!this.aliveInstanceIds.Remove(component.GetInstanceID()))
+            // Entity IDs survive Unity fake-nulls better than hashing IHasHealth references.
+            if (!this.aliveInstanceIds.Remove((int)component.GetEntityId()))
             {
                 return;
             }

@@ -67,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 throw new ArgumentException("Scene name is required.", nameof(sceneName));
             }
 
-            var knownHandles = new HashSet<int>();
+            var knownHandles = new HashSet<SceneHandle>();
             for (var i = 0; i < SceneManager.sceneCount; i++)
             {
                 knownHandles.Add(SceneManager.GetSceneAt(i).handle);
@@ -221,7 +221,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return null;
         }
 
-        private Scene FindNewlyLoadedScene(HashSet<int> knownHandles, string baseName)
+        private Scene FindNewlyLoadedScene(HashSet<SceneHandle> knownHandles, string baseName)
         {
             Scene newest = default;
             for (var i = 0; i < SceneManager.sceneCount; i++)
