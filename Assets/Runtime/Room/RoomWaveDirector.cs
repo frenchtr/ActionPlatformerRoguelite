@@ -39,7 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool endlessMode;
 
         private WaveEncounterState state;
-        private readonly HashSet<int> aliveInstanceIds = new();
+        private readonly HashSet<EntityId> aliveInstanceIds = new();
         private bool publishedCleared;
 
         private ISignalBus Bus => this.signalBus;
@@ -116,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
                 if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
                 {
-                    this.aliveInstanceIds.Add(healthBehaviour.GetInstanceID());
+                    this.aliveInstanceIds.Add(healthBehaviour.GetEntityId());
                 }
                 else
                 {
@@ -134,8 +134,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            // Instance IDs survive Unity fake-nulls better than hashing IHasHealth references.
-            if (!this.aliveInstanceIds.Remove(component.GetInstanceID()))
+            // Entity IDs survive Unity fake-nulls better than hashing IHasHealth references.
+            if (!this.aliveInstanceIds.Remove(component.GetEntityId()))
             {
                 return;
             }

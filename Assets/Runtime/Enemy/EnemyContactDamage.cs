@@ -65,7 +65,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
                     continue;
                 }
 
-                var id = (hasHealth as UnityEngine.Object)?.GetInstanceID() ?? hasHealth.GetHashCode();
+                if (hasHealth is not UnityEngine.Object unityObject)
+                {
+                    continue;
+                }
+
+                var id = unityObject.GetEntityId();
                 if (!this.cooldowns.CanHit(id))
                 {
                     continue;
