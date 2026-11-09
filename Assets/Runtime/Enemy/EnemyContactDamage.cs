@@ -65,15 +65,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
                     continue;
                 }
 
-                var id = hasHealth is UnityEngine.Object unityObject
-                    ? (int)unityObject.GetEntityId()
-                    : hasHealth.GetHashCode();
-                if (!this.cooldowns.CanHit(id))
+                if (!this.cooldowns.CanHit(hasHealth))
                 {
                     continue;
                 }
 
-                this.cooldowns.MarkHit(id, this.cooldown);
+                this.cooldowns.MarkHit(hasHealth, this.cooldown);
                 hasHealth.Health.TakeDamage(this, this.damage, null);
                 Debug.Log(
                     $"[EnemyContactDamage] {this.name} hit {col.name} for {this.damage}",

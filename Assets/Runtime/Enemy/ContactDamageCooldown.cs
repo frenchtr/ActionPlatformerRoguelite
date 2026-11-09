@@ -1,24 +1,36 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
 {
     /// <summary>
     /// Tracks per-target cooldowns so continuous contact does not melt health in one frame.
+    /// Keys by <see cref="IHasHealth"/> reference (no obsolete EntityId→int cast).
     /// </summary>
     public sealed class ContactDamageCooldown
     {
-        private readonly Dictionary<int, float> remainingByTarget = new();
-        private readonly List<int> scratchKeys = new();
+        private readonly Dictionary<IHasHealth, float> remainingByTarget = new();
+        private readonly List<IHasHealth> scratchKeys = new();
 
-        public bool CanHit(int targetId)
+        public bool CanHit(IHasHealth target)
         {
-            return !this.remainingByTarget.TryGetValue(targetId, out var remaining) || remaining <= 0f;
+            if (target == null)
+            {
+                return false;
+            }
+
+            return !this.remainingByTarget.TryGetValue(target, out var remaining) || remaining <= 0f;
         }
 
-        public void MarkHit(int targetId, float cooldown)
+        public void MarkHit(IHasHealth target, float cooldown)
         {
-            this.remainingByTarget[targetId] = Mathf.Max(0.01f, cooldown);
+            if (target == null)
+            {
+                return;
+            }
+
+            this.remainingByTarget[target] = Mathf.Max(0.01f, cooldown);
         }
 
         public void Tick(float deltaTime)
