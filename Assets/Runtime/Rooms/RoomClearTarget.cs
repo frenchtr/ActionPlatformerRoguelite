@@ -1,10 +1,13 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.ClearCriteria;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 {
     /// <summary>
-    /// Stub clearable foe for APR-20. Reports death to kill-target clear criteria when health hits zero.
+    /// Clearable foe stub. Reports death to kill-target criteria via <see cref="DiedSignal"/>.
     /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
     public class RoomClearTarget : MonoBehaviour
@@ -13,10 +16,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
         private HealthBehaviour healthBehaviour;
 
         [SerializeField]
+        private ScriptableSignalBus signalBus;
+
+        [SerializeField]
         private bool isElite;
 
         private KillTargetsClearCriteria criteria;
         private bool wasReported;
+        private ISignalBus Bus => this.signalBus;
 
         public bool IsElite => this.isElite;
 
@@ -36,14 +43,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             }
         }
 
-        private void Update()
+        private void OnEnable()
         {
-            if (this.wasReported || this.criteria == null || this.healthBehaviour?.Health == null)
+            this.Bus?.Subscribe<DiedSignal>(this.OnDied);
+        }
+
+        private void OnDisable()
+        {
+            this.Bus?.Unsubscribe<DiedSignal>(this.OnDied);
+        }
+
+        private void OnDied(DiedSignal signal)
+        {
+            if (this.wasReported || this.criteria == null)
             {
                 return;
             }
 
-            if (this.healthBehaviour.Health.Current.Value > 0f)
+            if (!ReferenceEquals(signal.Target, this.healthBehaviour))
             {
                 return;
             }
@@ -51,7 +68,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             this.IsDead = true;
             this.wasReported = true;
             this.criteria.ReportDead(this);
-            this.gameObject.SetActive(false);
         }
     }
 }

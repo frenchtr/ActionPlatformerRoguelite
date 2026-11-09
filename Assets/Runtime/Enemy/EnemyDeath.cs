@@ -7,8 +7,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
 {
     /// <summary>
-    /// Despawns the enemy after death. Destruction is deferred until after the current
-    /// FixedUpdate so KinematicCharacterSystem is not mid-iteration when the motor unregisters.
+    /// Despawns after <see cref="DiedSignal"/>. Combat behaviours are disabled by composition
+    /// (serialized list) rather than hard-coded component lookups.
+    /// Destruction waits until after FixedUpdate so KCC motors unregister safely.
     /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
     public class EnemyDeath : MonoBehaviour
@@ -19,6 +20,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         [SerializeField]
         private ScriptableSignalBus signalBus;
 
+        [SerializeField]
+        private Behaviour[] disableOnDeath;
+
         private bool isDying;
         private ISignalBus Bus => this.signalBus;
 
@@ -27,6 +31,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
             if (this.healthBehaviour == null)
             {
                 this.healthBehaviour = this.GetComponent<HealthBehaviour>();
+            }
+
+            if (this.disableOnDeath == null || this.disableOnDeath.Length == 0)
+            {
+                this.disableOnDeath = new Behaviour[]
+                {
+                    this.GetComponent<EnemyContactDamage>(),
+                    this.GetComponent<EnemySlashAttack>(),
+                    this.GetComponent<EnemyPatrolBrain>(),
+                };
             }
         }
 
@@ -49,30 +63,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
 
             this.isDying = true;
             this.DisableCombatBehaviours();
-            Debug.Log($"[EnemyDeath] {this.name} died (despawn deferred)", this);
             this.StartCoroutine(this.DespawnAfterSimulation());
         }
 
         private void DisableCombatBehaviours()
         {
-            // Leave KinematicCharacterMotor enabled until despawn — disabling it here would
-            // unregister mid-KinematicCharacterSystem.Simulate and blow the motor list.
-            var contact = this.GetComponent<EnemyContactDamage>();
-            if (contact != null)
+            if (this.disableOnDeath == null)
             {
-                contact.enabled = false;
+                return;
             }
 
-            var slash = this.GetComponent<EnemySlashAttack>();
-            if (slash != null)
+            for (var i = 0; i < this.disableOnDeath.Length; i++)
             {
-                slash.enabled = false;
-            }
-
-            var patrol = this.GetComponent<EnemyPatrolBrain>();
-            if (patrol != null)
-            {
-                patrol.enabled = false;
+                if (this.disableOnDeath[i] != null)
+                {
+                    this.disableOnDeath[i].enabled = false;
+                }
             }
         }
 

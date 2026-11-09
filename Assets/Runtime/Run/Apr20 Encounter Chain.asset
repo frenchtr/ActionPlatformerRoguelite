@@ -14,16 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.EncounterChainDefinition
   entries:
   - roomType: 5
-    sceneName: GapStub
+    sceneName: Gap
+    roomPrefab: {fileID: 3587889280852892913, guid: 92367282be87bbe4b8b689531f84c50b, type: 3}
   - roomType: 0
-    sceneName: HordeStub
+    sceneName: Horde
+    roomPrefab: {fileID: 3587889280852892913, guid: 92367282be87bbe4b8b689531f84c50b, type: 3}
   - roomType: 0
-    sceneName: HordeStub
+    sceneName: Horde
+    roomPrefab: {fileID: 3587889280852892913, guid: 92367282be87bbe4b8b689531f84c50b, type: 3}
   - roomType: 1
-    sceneName: EliteStub
+    sceneName: Elite
+    roomPrefab: {fileID: 3587889280852892913, guid: 92367282be87bbe4b8b689531f84c50b, type: 3}
   - roomType: 2
-    sceneName: ShopStub
+    sceneName: Shop
+    roomPrefab: {fileID: 3587889280852892913, guid: 92367282be87bbe4b8b689531f84c50b, type: 3}
   - roomType: 0
-    sceneName: HordeStub
+    sceneName: Horde
+    roomPrefab: {fileID: 3587889280852892913, guid: 92367282be87bbe4b8b689531f84c50b, type: 3}
   - roomType: 3
-    sceneName: BossStub
+    sceneName: Boss
+    roomPrefab: {fileID: 3587889280852892913, guid: 92367282be87bbe4b8b689531f84c50b, type: 3}

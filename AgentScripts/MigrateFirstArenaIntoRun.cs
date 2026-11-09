@@ -235,7 +235,7 @@ public static class MigrateFirstArenaIntoRun
 
     private static void UpdateBuildSettings()
     {
-        var hub = "Assets/Scenes/Hub.unity";
+        var hub = "Assets/Scenes/Hub/Hub.unity";
         var run = RunScenePath;
         EditorBuildSettings.scenes = new[]
         {

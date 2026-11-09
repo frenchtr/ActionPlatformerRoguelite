@@ -1,16 +1,14 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Hub interactable that begins a run session in-place and starts additive room loading
-    /// from the seamless Hub shell (no Single scene swap).
+    /// Hub begin-run composed with <see cref="Trigger"/> — starts the additive encounter chain in-place.
     /// </summary>
-    [RequireComponent(typeof(Collider))]
     public class HubBeginRunTrigger : MonoBehaviour
     {
+        [Header("Dependencies")]
         [SerializeField]
         private RunSession runSession;
 
@@ -19,6 +17,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [SerializeField]
         private RunController runController;
+
+        [SerializeField]
+        private Trigger trigger;
 
         [SerializeField]
         private string playerTag = "Player";
@@ -33,22 +34,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.ResolveDependencies();
         }
 
+        private void OnEnable()
+        {
+            if (this.trigger != null)
+            {
+                this.trigger.Entered += this.OnTriggerEntered;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (this.trigger != null)
+            {
+                this.trigger.Entered -= this.OnTriggerEntered;
+            }
+        }
+
         private void Start()
         {
             if (this.loadOnStart)
             {
                 this.BeginRun();
             }
-        }
-
-        private void OnTriggerEnter(Collider other)
-        {
-            if (this.wasTriggered || !this.IsPlayer(other))
-            {
-                return;
-            }
-
-            this.BeginRun();
         }
 
         public void BeginRun()
@@ -80,38 +87,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.wasTriggered = true;
             this.runSession.BeginRun(this.starterKit);
-            Debug.Log(
-                $"[HubBeginRunTrigger] Starting seamless run with weapon={this.runSession.WeaponId} ability={this.runSession.AbilityId}");
             _ = this.runController.BeginRunAsync();
+        }
+
+        private void OnTriggerEntered(Collider other)
+        {
+            if (this.wasTriggered || other == null || !other.CompareTag(this.playerTag))
+            {
+                return;
+            }
+
+            this.BeginRun();
         }
 
         private void ResolveDependencies()
         {
-            if (this.runSession == null && ApplicationManager.Instance != null)
+            if (this.trigger == null)
             {
-                this.runSession = ApplicationManager.Instance.Service?.RunSession as RunSession;
-            }
-
-            if (this.starterKit == null)
-            {
-                this.starterKit = Resources.Load<StarterKitDefinition>("DefaultStarterKit");
+                this.trigger = this.GetComponent<Trigger>();
             }
 
             if (this.runController == null)
             {
-                this.runController = Object.FindFirstObjectByType<RunController>();
+                this.runController = FindAnyObjectByType<RunController>();
             }
-        }
-
-        private bool IsPlayer(Collider other)
-        {
-            if (!string.IsNullOrEmpty(this.playerTag) && other.CompareTag(this.playerTag))
-            {
-                return true;
-            }
-
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
         }
     }
 }

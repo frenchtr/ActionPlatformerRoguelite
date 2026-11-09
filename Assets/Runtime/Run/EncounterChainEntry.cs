@@ -13,14 +13,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private string sceneName;
 
+        [SerializeField]
+        private GameObject roomPrefab;
+
         public RoomType RoomType => this.roomType;
 
         public string SceneName => this.sceneName;
 
-        public EncounterChainEntry(RoomType roomType, string sceneName)
+        public GameObject RoomPrefab => this.roomPrefab;
+
+        public EncounterChainEntry(RoomType roomType, string sceneName, GameObject roomPrefab = null)
         {
             this.roomType = roomType;
             this.sceneName = sceneName;
+            this.roomPrefab = roomPrefab;
         }
     }
 }

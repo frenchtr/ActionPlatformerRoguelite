@@ -6,7 +6,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
 {
     /// <summary>
     /// Tracks per-target cooldowns so continuous contact does not melt health in one frame.
-    /// Keys by <see cref="IHasHealth"/> reference (no obsolete EntityId→int cast).
     /// </summary>
     public sealed class ContactDamageCooldown
     {
@@ -15,12 +14,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
 
         public bool CanHit(IHasHealth target)
         {
-            if (target == null)
-            {
-                return false;
-            }
-
-            return !this.remainingByTarget.TryGetValue(target, out var remaining) || remaining <= 0f;
+            return target != null
+                && (!this.remainingByTarget.TryGetValue(target, out var remaining) || remaining <= 0f);
         }
 
         public void MarkHit(IHasHealth target, float cooldown)

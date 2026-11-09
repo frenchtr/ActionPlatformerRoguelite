@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Editor.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
@@ -74,6 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             EditorApplication.playModeStateChanged += this.OnPlayModeStateChanged;
             this.root.TrackSerializedObjectValue(this.serializedObject, _ => this.RefreshInspector());
             this.RefreshInspector();
+            ButtonAttributeDrawer.AppendButtons(this.root, this.targets);
             return this.root;
         }
 

@@ -1,47 +1,53 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Playtest helper: F6 instantly kills all <see cref="RoomClearTarget"/>s in the active room.
+    /// Debug clear for the active room (F6 or inspector button).
     /// </summary>
     public class DebugRoomClearButton : MonoBehaviour
     {
         [SerializeField]
         private RunController runController;
 
+        [SerializeField]
+        private KeyCode clearKey = KeyCode.F6;
+
+        private void Awake()
+        {
+            if (this.runController == null)
+            {
+                this.runController = FindAnyObjectByType<RunController>();
+            }
+        }
+
         private void Update()
         {
-            var keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.f6Key.wasPressedThisFrame || this.runController == null)
+            if (!Input.GetKeyDown(this.clearKey))
             {
                 return;
             }
 
-            var room = this.runController.ActiveRoom;
-            if (room == null)
+            this.ClearActiveRoom();
+        }
+
+        [Button(nameof(ClearActiveRoom))]
+        [ContextMenu(nameof(ClearActiveRoom))]
+        public void ClearActiveRoom()
+        {
+            if (this.runController == null)
             {
+                this.runController = FindAnyObjectByType<RunController>();
+            }
+
+            if (this.runController == null)
+            {
+                Debug.LogWarning("[DebugRoomClearButton] No RunController found.", this);
                 return;
             }
 
-            var targets = room.GetComponentsInChildren<RoomClearTarget>(true);
-            for (var i = 0; i < targets.Length; i++)
-            {
-                var health = targets[i].GetComponent<HealthBehaviour>();
-                if (health?.Health == null)
-                {
-                    continue;
-                }
-
-                var amount = health.Health.Current.Value;
-                if (amount > 0f)
-                {
-                    health.Health.TakeDamage(null, amount, null);
-                }
-            }
+            this.runController.DebugClearActiveRoom();
         }
     }
 }
