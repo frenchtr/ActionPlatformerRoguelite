@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         private GameObject slashVisual;
 
         private SlashAttackScheduler scheduler;
-        private readonly HashSet<int> hitThisSlash = new();
+        private readonly HashSet<EntityId> hitThisSlash = new();
 
         public bool IsSlashing => this.scheduler != null && this.scheduler.IsActive;
 
@@ -139,8 +139,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
                     continue;
                 }
 
-                var id = (hasHealth as UnityEngine.Object)?.GetInstanceID() ?? hasHealth.GetHashCode();
-                if (!this.hitThisSlash.Add(id))
+                if (hasHealth is not Object unityObject)
+                {
+                    continue;
+                }
+
+                if (!this.hitThisSlash.Add(unityObject.GetEntityId()))
                 {
                     continue;
                 }

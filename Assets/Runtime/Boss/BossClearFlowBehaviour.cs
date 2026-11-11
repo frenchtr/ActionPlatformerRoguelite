@@ -27,12 +27,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         {
             if (this.runEndTracker == null)
             {
-                this.runEndTracker = UnityEngine.Object.FindFirstObjectByType<RunEndTrackerBehaviour>();
+                this.runEndTracker = UnityEngine.Object.FindAnyObjectByType<RunEndTrackerBehaviour>();
             }
 
             if (this.uiRoot == null)
             {
-                this.uiRoot = UnityEngine.Object.FindFirstObjectByType<UIRoot>();
+                this.uiRoot = UnityEngine.Object.FindAnyObjectByType<UIRoot>();
             }
         }
 

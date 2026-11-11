@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             if (this.player == null)
             {
-                this.player = UnityEngine.Object.FindFirstObjectByType<HealthBehaviour>();
+                this.player = UnityEngine.Object.FindAnyObjectByType<HealthBehaviour>();
             }
 
             if (this.playerExperience == null && this.player != null)

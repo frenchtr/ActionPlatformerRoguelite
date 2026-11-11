@@ -78,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 return this.uiRoot.Controller;
             }
 
-            var root = UnityEngine.Object.FindFirstObjectByType<UIRoot>();
+            var root = UnityEngine.Object.FindAnyObjectByType<UIRoot>();
             return root != null ? root.Controller : null;
         }
     }
