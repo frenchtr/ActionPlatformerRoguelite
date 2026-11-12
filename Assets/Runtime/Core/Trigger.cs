@@ -92,6 +92,75 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
             }
         }
 
+        /// <summary>
+        /// True when <paramref name="collider"/> is currently inside this volume
+        /// (or was seen on the latest FixedUpdate poll).
+        /// </summary>
+        public bool IsOverlapping(Collider collider)
+        {
+            if (collider == null)
+            {
+                return false;
+            }
+
+            if (this.inside.Contains(collider))
+            {
+                return true;
+            }
+
+            if (this.triggerCollider == null)
+            {
+                this.triggerCollider = this.GetComponent<Collider>();
+            }
+
+            if (this.triggerCollider == null)
+            {
+                return false;
+            }
+
+            var hitCount = this.Overlap(OverlapBuffer);
+            for (var i = 0; i < hitCount; i++)
+            {
+                if (OverlapBuffer[i] == collider)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>True when any collider currently overlaps this volume.</summary>
+        public bool HasAnyOverlap()
+        {
+            if (this.inside.Count > 0)
+            {
+                return true;
+            }
+
+            if (this.triggerCollider == null)
+            {
+                this.triggerCollider = this.GetComponent<Collider>();
+            }
+
+            if (this.triggerCollider == null)
+            {
+                return false;
+            }
+
+            var hitCount = this.Overlap(OverlapBuffer);
+            for (var i = 0; i < hitCount; i++)
+            {
+                var hit = OverlapBuffer[i];
+                if (hit != null && hit != this.triggerCollider)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private int Overlap(Collider[] buffer)
         {
             if (this.triggerCollider is BoxCollider box)

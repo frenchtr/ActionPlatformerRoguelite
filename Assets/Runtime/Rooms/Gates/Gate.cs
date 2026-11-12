@@ -45,6 +45,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
             this.throatArmed = armed;
         }
 
+        /// <summary>
+        /// True when a player collider is currently inside the throat.
+        /// Catches the case where the player is already past the throat when the run arms it.
+        /// </summary>
+        public bool IsPlayerInThroat()
+        {
+            if (this.throatTrigger == null)
+            {
+                return false;
+            }
+
+            var col = this.throatTrigger.GetComponent<Collider>();
+            if (col == null)
+            {
+                return false;
+            }
+
+            var hits = Physics.OverlapBox(
+                col.bounds.center,
+                col.bounds.extents,
+                this.throatTrigger.transform.rotation,
+                ~0,
+                QueryTriggerInteraction.Collide);
+
+            for (var i = 0; i < hits.Length; i++)
+            {
+                if (this.IsPlayer(hits[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Room start: close and lock both doors.</summary>
         public void LockDoors()
         {
