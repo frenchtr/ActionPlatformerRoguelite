@@ -47,6 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
         private void FixedUpdate()
         {
+            // KCC has no Rigidbody, so OnTriggerEnter is unreliable — poll overlaps each physics tick.
             if (this.hasTriggered || this.triggerCollider == null)
             {
                 return;

@@ -50,7 +50,7 @@ public static class Apr20KitbashWhitebox
 
     private const int PlayDepthZ = 5;
     private const int CeilingHeight = 6;
-    private const float DoorWidth = 2f;
+    private const float DoorWidth = 3f;
     private const float DoorHeight = 3f;
 
     public static string Build()
@@ -246,11 +246,12 @@ public static class Apr20KitbashWhitebox
     {
         var beginGo = new GameObject("BeginRunExit");
         SceneManager.MoveGameObjectToScene(beginGo, scene);
-        beginGo.transform.position = new Vector3(hubWidth * 0.5f - 3f, 0.15f, 0f);
+        // Sit just inside the east door so walking out of the hub starts the chain.
+        beginGo.transform.position = new Vector3(hubWidth * 0.5f - 1f, 0.15f, 0f);
 
         var box = beginGo.AddComponent<BoxCollider>();
         box.isTrigger = true;
-        box.size = new Vector3(4f, 2.8f, 4f);
+        box.size = new Vector3(3f, 2.8f, 4f);
         box.center = new Vector3(0f, 1.2f, 0f);
 
         var interactable = beginGo.AddComponent<BeginRunInteractable>();
@@ -501,6 +502,18 @@ public static class Apr20KitbashWhitebox
             mesh.Refresh();
         }
 
+        // ProBuilder cubes do not get colliders by default — without these the player falls through.
+        var meshCollider = go.GetComponent<MeshCollider>();
+        if (meshCollider == null)
+        {
+            meshCollider = go.AddComponent<MeshCollider>();
+        }
+
+        meshCollider.convex = false;
+        meshCollider.sharedMesh = go.GetComponent<MeshFilter>() != null
+            ? go.GetComponent<MeshFilter>().sharedMesh
+            : null;
+
         return go;
     }
 
@@ -512,8 +525,12 @@ public static class Apr20KitbashWhitebox
         return go.AddComponent<Coupler>();
     }
 
+    /// <summary>
+    /// Couplers sit on the outer door/wall plane (±half interior + half wall thickness)
+    /// so the next module snaps flush instead of leaving a void past the aperture.
+    /// </summary>
     private static Vector3 CouplerLocalX(int interiorWidth) =>
-        new Vector3(Mathf.Sign(interiorWidth) * (Mathf.Abs(interiorWidth) * 0.5f + 10f), 0f, 0f);
+        new Vector3(Mathf.Sign(interiorWidth) * (Mathf.Abs(interiorWidth) * 0.5f + 0.5f), 0f, 0f);
 
     private static void WireLevelModule(LevelModule module, Coupler previous, Coupler next)
     {
