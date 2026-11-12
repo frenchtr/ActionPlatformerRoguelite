@@ -354,6 +354,7 @@ GameObject:
   - component: {fileID: 160952758}
   - component: {fileID: 160952757}
   - component: {fileID: 160952756}
+  - component: {fileID: 160952759}
   m_Layer: 0
   m_Name: Wall_Back
   m_TagString: Untagged
@@ -650,6 +651,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &160952759
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160952754}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 345541215}
 --- !u!43 &162806340
 Mesh:
   m_ObjectHideFlags: 0
@@ -1020,6 +1043,7 @@ GameObject:
   - component: {fileID: 511968488}
   - component: {fileID: 511968487}
   - component: {fileID: 511968486}
+  - component: {fileID: 511968489}
   m_Layer: 0
   m_Name: Ceiling
   m_TagString: Untagged
@@ -1316,6 +1340,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &511968489
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 511968484}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 919235434}
 --- !u!1 &584683515
 GameObject:
   m_ObjectHideFlags: 0
@@ -1328,6 +1374,7 @@ GameObject:
   - component: {fileID: 584683519}
   - component: {fileID: 584683518}
   - component: {fileID: 584683517}
+  - component: {fileID: 584683520}
   m_Layer: 0
   m_Name: Wall_Front
   m_TagString: Untagged
@@ -1624,6 +1671,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &584683520
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 584683515}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1315585474}
 --- !u!1 &803065780
 GameObject:
   m_ObjectHideFlags: 0
@@ -1636,6 +1705,7 @@ GameObject:
   - component: {fileID: 803065784}
   - component: {fileID: 803065783}
   - component: {fileID: 803065782}
+  - component: {fileID: 803065785}
   m_Layer: 0
   m_Name: Wall_West_SideB
   m_TagString: Untagged
@@ -1932,6 +2002,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &803065785
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803065780}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1151077083}
 --- !u!43 &919235434
 Mesh:
   m_ObjectHideFlags: 0
@@ -2481,6 +2573,7 @@ GameObject:
   - component: {fileID: 1162273132}
   - component: {fileID: 1162273131}
   - component: {fileID: 1162273130}
+  - component: {fileID: 1162273133}
   m_Layer: 0
   m_Name: Wall_West_SideA
   m_TagString: Untagged
@@ -2777,6 +2870,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &1162273133
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1162273128}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 162806340}
 --- !u!1 &1213588649
 GameObject:
   m_ObjectHideFlags: 0
@@ -2789,6 +2904,7 @@ GameObject:
   - component: {fileID: 1213588653}
   - component: {fileID: 1213588652}
   - component: {fileID: 1213588651}
+  - component: {fileID: 1213588654}
   m_Layer: 0
   m_Name: Wall_West_Top
   m_TagString: Untagged
@@ -3085,6 +3201,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &1213588654
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1213588649}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1815864746}
 --- !u!43 &1315585474
 Mesh:
   m_ObjectHideFlags: 0
@@ -3276,6 +3414,7 @@ GameObject:
   - component: {fileID: 1373479354}
   - component: {fileID: 1373479353}
   - component: {fileID: 1373479352}
+  - component: {fileID: 1373479355}
   m_Layer: 0
   m_Name: Floor
   m_TagString: Untagged
@@ -3572,6 +3711,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &1373479355
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1373479350}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1652037778}
 --- !u!1 &1399306415
 GameObject:
   m_ObjectHideFlags: 0
@@ -3584,6 +3745,7 @@ GameObject:
   - component: {fileID: 1399306419}
   - component: {fileID: 1399306418}
   - component: {fileID: 1399306417}
+  - component: {fileID: 1399306420}
   m_Layer: 0
   m_Name: Wall_East_SideA
   m_TagString: Untagged
@@ -3880,6 +4042,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &1399306420
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1399306415}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 66915054}
 --- !u!1 &1550160669
 GameObject:
   m_ObjectHideFlags: 0
@@ -4580,6 +4764,7 @@ GameObject:
   - component: {fileID: 2052090212}
   - component: {fileID: 2052090211}
   - component: {fileID: 2052090210}
+  - component: {fileID: 2052090213}
   m_Layer: 0
   m_Name: Wall_East_SideB
   m_TagString: Untagged
@@ -4876,6 +5061,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &2052090213
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052090208}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1707859909}
 --- !u!1 &2057271448
 GameObject:
   m_ObjectHideFlags: 0
@@ -4888,6 +5095,7 @@ GameObject:
   - component: {fileID: 2057271452}
   - component: {fileID: 2057271451}
   - component: {fileID: 2057271450}
+  - component: {fileID: 2057271453}
   m_Layer: 0
   m_Name: Wall_East_Top
   m_TagString: Untagged
@@ -5184,6 +5392,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &2057271453
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2057271448}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1091679737}
 --- !u!1 &2137735326
 GameObject:
   m_ObjectHideFlags: 0

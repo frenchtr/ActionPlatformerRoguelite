@@ -50,7 +50,7 @@ public static class Apr20KitbashWhitebox
 
     private const int PlayDepthZ = 5;
     private const int CeilingHeight = 6;
-    private const float DoorWidth = 2f;
+    private const float DoorWidth = 3f;
     private const float DoorHeight = 3f;
 
     public static string Build()
@@ -501,6 +501,18 @@ public static class Apr20KitbashWhitebox
 
             mesh.Refresh();
         }
+
+        // ProBuilder cubes do not get colliders by default — without these the player falls through.
+        var meshCollider = go.GetComponent<MeshCollider>();
+        if (meshCollider == null)
+        {
+            meshCollider = go.AddComponent<MeshCollider>();
+        }
+
+        meshCollider.convex = false;
+        meshCollider.sharedMesh = go.GetComponent<MeshFilter>() != null
+            ? go.GetComponent<MeshFilter>().sharedMesh
+            : null;
 
         return go;
     }
