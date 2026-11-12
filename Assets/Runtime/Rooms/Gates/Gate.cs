@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using UnityEngine;
 
@@ -44,6 +45,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
             this.throatArmed = armed;
         }
 
+        /// <summary>
+        /// True when a player collider is currently inside the throat.
+        /// Catches the case where the player is already past the throat when the run arms it.
+        /// </summary>
+        public bool IsPlayerInThroat()
+        {
+            if (this.throatTrigger == null)
+            {
+                return false;
+            }
+
+            var col = this.throatTrigger.GetComponent<Collider>();
+            if (col == null)
+            {
+                return false;
+            }
+
+            var hits = Physics.OverlapBox(
+                col.bounds.center,
+                col.bounds.extents,
+                this.throatTrigger.transform.rotation,
+                ~0,
+                QueryTriggerInteraction.Collide);
+
+            for (var i = 0; i < hits.Length; i++)
+            {
+                if (this.IsPlayer(hits[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Room start: close and lock both doors.</summary>
         public void LockDoors()
         {
@@ -83,7 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 }
 
                 door.Unlock();
-                _ = door.Open();
+                door.SnapOpen();
             }
         }
 
@@ -195,12 +231,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         private void OnThroatEntered(Collider other)
         {
-            if (!this.throatArmed || other == null || !other.CompareTag(this.playerTag))
+            if (!this.throatArmed || !this.IsPlayer(other))
             {
                 return;
             }
 
             this.PlayerPassedThroat?.Invoke(this);
+        }
+
+        private bool IsPlayer(Collider other)
+        {
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(this.playerTag)
+                && (other.CompareTag(this.playerTag) || other.transform.root.CompareTag(this.playerTag)))
+            {
+                return true;
+            }
+
+            return other.GetComponentInParent<PlayerCharacterInput>() != null
+                   || other.GetComponentInParent<CharacterMovementController>() != null;
         }
     }
 }

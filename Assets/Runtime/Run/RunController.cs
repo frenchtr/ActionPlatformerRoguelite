@@ -228,6 +228,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.wiredGate = gate;
                 gate.SetThroatArmed(true);
                 gate.PlayerPassedThroat += this.OnGatePlayerPassedThroat;
+
+                // Player may already be inside the throat after a preload await — don't wait for re-enter.
+                if (gate.IsPlayerInThroat())
+                {
+                    this.OnGatePlayerPassedThroat(gate);
+                }
+
                 return;
             }
 
@@ -235,6 +242,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.wiredRoom = room;
                 room.PlayerEntered += this.OnRoomPlayerEntered;
+
+                // Same race for Gap/Horde/etc.: player can walk in while EnsurePreloadWindowAsync awaits.
+                if (room.IsPlayerInside())
+                {
+                    this.OnRoomPlayerEntered(room);
+                }
             }
         }
 

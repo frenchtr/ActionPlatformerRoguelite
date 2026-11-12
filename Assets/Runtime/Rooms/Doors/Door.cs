@@ -33,6 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
         private Transform doorTransform;
 
         private UniTask activeMotion = UniTask.CompletedTask;
+        private const float PoseEpsilonSqr = 0.0001f;
 
         public DoorState CurrentState => this.currentState;
 
@@ -49,6 +50,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
         public event Action Locked;
 
         public event Action Unlocked;
+
+        private void Awake()
+        {
+            this.ResolveDoorTransform();
+
+            // Prefab/scene overrides can serialize Opening/Closing after a Play Mode session
+            // while the leaf is still at the closed pose — reconcile before anything else runs.
+            if (this.currentState is DoorState.Opening or DoorState.Closing)
+            {
+                this.currentState = DoorState.Closed;
+            }
+
+            this.ApplyPoseForCurrentState();
+        }
 
         /// <summary>Close and reject further opens until unlocked.</summary>
         public void Lock()
@@ -76,6 +91,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             this.Unlocked?.Invoke();
         }
 
+        /// <summary>Instantly open without tweening — used when a room/gate must be passable immediately.</summary>
+        public void SnapOpen()
+        {
+            this.isLocked = false;
+            this.ResolveDoorTransform();
+            this.StopActiveMotion();
+            if (this.doorTransform != null)
+            {
+                this.doorTransform.localPosition = this.openTransition.Destination;
+            }
+
+            this.currentState = DoorState.Open;
+            this.Opened?.Invoke();
+        }
+
         [ContextMenu(nameof(Open))]
         [Button(nameof(Open))]
         public async UniTask Open()
@@ -85,26 +115,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 return;
             }
 
-            if (this.currentState is DoorState.Open or DoorState.Opening)
+            this.ResolveDoorTransform();
+
+            // Early-out only when state AND pose already match open — otherwise a stale
+            // Opening/Open flag with a closed leaf would soft-lock the inspector Open button.
+            if ((this.currentState is DoorState.Open or DoorState.Opening)
+                && this.IsLeafAt(this.openTransition.Destination))
             {
+                this.currentState = DoorState.Open;
                 return;
             }
 
             this.currentState = DoorState.Opening;
             this.Opening?.Invoke();
 
-            var tweenSettings = new TweenSettings
+            if (this.doorTransform == null)
             {
-                duration = this.openTransition.Duration,
-                ease = this.openTransition.Ease,
-                startDelay = 0f,
-                endDelay = 0f,
-            };
+                Debug.LogError("[Door] doorTransform is not assigned.", this);
+                this.currentState = DoorState.Closed;
+                return;
+            }
 
-            this.activeMotion = Tween.LocalPosition(
+            this.StopActiveMotion();
+
+            // Use the ctor so cycles defaults to 1 (object initializers leave cycles=0).
+            var tweenSettings = new TweenSettings(
+                this.openTransition.Duration,
+                this.openTransition.Ease);
+
+            var tween = Tween.LocalPosition(
                 this.doorTransform,
                 this.openTransition.Destination,
-                tweenSettings).ToUniTask();
+                tweenSettings);
+            this.activeMotion = tween.ToUniTask();
             await this.activeMotion;
 
             this.currentState = DoorState.Open;
@@ -115,30 +158,82 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
         [Button(nameof(Close))]
         public async UniTask Close()
         {
-            if (this.currentState is DoorState.Closed or DoorState.Closing)
+            this.ResolveDoorTransform();
+
+            if ((this.currentState is DoorState.Closed or DoorState.Closing)
+                && this.IsLeafAt(this.closeTransition.Destination))
             {
+                this.currentState = DoorState.Closed;
                 return;
             }
 
             this.currentState = DoorState.Closing;
             this.Closing?.Invoke();
 
-            var tweenSettings = new TweenSettings
+            if (this.doorTransform == null)
             {
-                duration = this.closeTransition.Duration,
-                ease = this.closeTransition.Ease,
-                startDelay = 0f,
-                endDelay = 0f,
-            };
+                Debug.LogError("[Door] doorTransform is not assigned.", this);
+                this.currentState = DoorState.Closed;
+                return;
+            }
 
-            this.activeMotion = Tween.LocalPosition(
+            this.StopActiveMotion();
+
+            var tweenSettings = new TweenSettings(
+                this.closeTransition.Duration,
+                this.closeTransition.Ease);
+
+            var tween = Tween.LocalPosition(
                 this.doorTransform,
                 this.closeTransition.Destination,
-                tweenSettings).ToUniTask();
+                tweenSettings);
+            this.activeMotion = tween.ToUniTask();
             await this.activeMotion;
 
             this.currentState = DoorState.Closed;
             this.Closed?.Invoke();
+        }
+
+        private void ResolveDoorTransform()
+        {
+            if (this.doorTransform != null)
+            {
+                return;
+            }
+
+            var leaf = this.transform.Find("Door");
+            if (leaf != null)
+            {
+                this.doorTransform = leaf;
+            }
+        }
+
+        private void ApplyPoseForCurrentState()
+        {
+            if (this.doorTransform == null)
+            {
+                return;
+            }
+
+            this.doorTransform.localPosition = this.currentState == DoorState.Open
+                ? this.openTransition.Destination
+                : this.closeTransition.Destination;
+        }
+
+        private bool IsLeafAt(Vector3 localPosition)
+        {
+            return this.doorTransform != null
+                   && (this.doorTransform.localPosition - localPosition).sqrMagnitude <= PoseEpsilonSqr;
+        }
+
+        private void StopActiveMotion()
+        {
+            if (this.doorTransform != null)
+            {
+                Tween.StopAll(this.doorTransform);
+            }
+
+            this.activeMotion = UniTask.CompletedTask;
         }
 
         [Serializable]
