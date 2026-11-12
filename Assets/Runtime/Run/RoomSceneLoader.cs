@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return null;
             }
 
-            if (!Application.CanStreamedLevelBeLoaded(sceneName))
+            if (!UnityEngine.Application.CanStreamedLevelBeLoaded(sceneName))
             {
                 Debug.LogError($"[RoomSceneLoader] Scene '{sceneName}' is not in the build settings (index {chainIndex}).");
                 return null;

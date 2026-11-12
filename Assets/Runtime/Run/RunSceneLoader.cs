@@ -50,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (!Application.CanStreamedLevelBeLoaded(gameplayName))
+            if (!UnityEngine.Application.CanStreamedLevelBeLoaded(gameplayName))
             {
                 Debug.LogWarning($"[RunSceneLoader] Gameplay scene '{gameplayName}' is not in the build.");
                 return;
@@ -61,12 +61,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public static string ResolveGameplaySceneName()
         {
-            if (Application.CanStreamedLevelBeLoaded(GameplaySceneName))
+            if (UnityEngine.Application.CanStreamedLevelBeLoaded(GameplaySceneName))
             {
                 return GameplaySceneName;
             }
 
-            if (Application.CanStreamedLevelBeLoaded(RunSceneName))
+            if (UnityEngine.Application.CanStreamedLevelBeLoaded(RunSceneName))
             {
                 return RunSceneName;
             }
@@ -76,8 +76,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private static bool CanStreamGameplay()
         {
-            return Application.CanStreamedLevelBeLoaded(GameplaySceneName)
-                   || Application.CanStreamedLevelBeLoaded(RunSceneName);
+            return UnityEngine.Application.CanStreamedLevelBeLoaded(GameplaySceneName)
+                   || UnityEngine.Application.CanStreamedLevelBeLoaded(RunSceneName);
         }
 
         private static bool IsSceneLoaded(string sceneName)
