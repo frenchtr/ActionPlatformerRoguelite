@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
@@ -50,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return false;
         }
 
-        public bool TryGetRoom(int chainIndex, out Room room)
+        public bool TryGetRoom(int chainIndex, out RoomModule room)
         {
             room = null;
             if (!this.TryGet(chainIndex, out var module) || module == null)
@@ -58,7 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return false;
             }
 
-            room = module.GetComponent<Room>() ?? module.GetComponentInChildren<Room>(true);
+            room = module.GetComponent<RoomModule>() ?? module.GetComponentInChildren<RoomModule>(true);
             return room != null;
         }
 

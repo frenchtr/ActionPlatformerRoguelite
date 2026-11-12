@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
@@ -50,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool bossEncounterReached;
         private bool beginInProgress;
         private Gate wiredGate;
-        private Room wiredRoom;
+        private RoomModule wiredRoom;
 
         public bool RunActive => this.runActive;
 
@@ -264,7 +265,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             _ = this.AdvanceToIndexAsync(this.wiredAdvanceTargetIndex);
         }
 
-        private void OnRoomPlayerEntered(Room room)
+        private void OnRoomPlayerEntered(RoomModule room)
         {
             if (!this.runActive || this.wiredAdvanceTargetIndex < 0 || room == null)
             {
