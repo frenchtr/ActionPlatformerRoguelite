@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
@@ -146,7 +147,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
         private bool IsPlayer(Collider other)
         {
-            return other != null && other.CompareTag(this.playerTag);
+            if (other == null)
+            {
+                return false;
+            }
+
+            // Overlaps usually hit the KCC capsule child, which may be untagged.
+            if (!string.IsNullOrEmpty(this.playerTag)
+                && (other.CompareTag(this.playerTag) || other.transform.root.CompareTag(this.playerTag)))
+            {
+                return true;
+            }
+
+            return other.GetComponentInParent<PlayerCharacterInput>() != null
+                   || other.GetComponentInParent<CharacterMovementController>() != null;
         }
     }
 }

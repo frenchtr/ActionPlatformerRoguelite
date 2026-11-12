@@ -76,6 +76,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             this.Unlocked?.Invoke();
         }
 
+        /// <summary>Instantly open without tweening — used when a room/gate must be passable immediately.</summary>
+        public void SnapOpen()
+        {
+            this.isLocked = false;
+            if (this.doorTransform != null)
+            {
+                this.doorTransform.localPosition = this.openTransition.Destination;
+            }
+
+            this.currentState = DoorState.Open;
+            this.Opened?.Invoke();
+        }
+
         [ContextMenu(nameof(Open))]
         [Button(nameof(Open))]
         public async UniTask Open()
@@ -93,18 +106,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             this.currentState = DoorState.Opening;
             this.Opening?.Invoke();
 
-            var tweenSettings = new TweenSettings
+            if (this.doorTransform == null)
             {
-                duration = this.openTransition.Duration,
-                ease = this.openTransition.Ease,
-                startDelay = 0f,
-                endDelay = 0f,
-            };
+                Debug.LogError("[Door] doorTransform is not assigned.", this);
+                this.currentState = DoorState.Closed;
+                return;
+            }
 
-            this.activeMotion = Tween.LocalPosition(
+            // Use the ctor so cycles defaults to 1 (object initializers leave cycles=0).
+            var tweenSettings = new TweenSettings(
+                this.openTransition.Duration,
+                this.openTransition.Ease);
+
+            var tween = Tween.LocalPosition(
                 this.doorTransform,
                 this.openTransition.Destination,
-                tweenSettings).ToUniTask();
+                tweenSettings);
+            this.activeMotion = tween.ToUniTask();
             await this.activeMotion;
 
             this.currentState = DoorState.Open;
@@ -123,18 +141,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             this.currentState = DoorState.Closing;
             this.Closing?.Invoke();
 
-            var tweenSettings = new TweenSettings
+            if (this.doorTransform == null)
             {
-                duration = this.closeTransition.Duration,
-                ease = this.closeTransition.Ease,
-                startDelay = 0f,
-                endDelay = 0f,
-            };
+                Debug.LogError("[Door] doorTransform is not assigned.", this);
+                this.currentState = DoorState.Closed;
+                return;
+            }
 
-            this.activeMotion = Tween.LocalPosition(
+            var tweenSettings = new TweenSettings(
+                this.closeTransition.Duration,
+                this.closeTransition.Ease);
+
+            var tween = Tween.LocalPosition(
                 this.doorTransform,
                 this.closeTransition.Destination,
-                tweenSettings).ToUniTask();
+                tweenSettings);
+            this.activeMotion = tween.ToUniTask();
             await this.activeMotion;
 
             this.currentState = DoorState.Closed;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using UnityEngine;
 
@@ -83,7 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 }
 
                 door.Unlock();
-                _ = door.Open();
+                door.SnapOpen();
             }
         }
 
@@ -195,12 +196,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         private void OnThroatEntered(Collider other)
         {
-            if (!this.throatArmed || other == null || !other.CompareTag(this.playerTag))
+            if (!this.throatArmed || !this.IsPlayer(other))
             {
                 return;
             }
 
             this.PlayerPassedThroat?.Invoke(this);
+        }
+
+        private bool IsPlayer(Collider other)
+        {
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(this.playerTag)
+                && (other.CompareTag(this.playerTag) || other.transform.root.CompareTag(this.playerTag)))
+            {
+                return true;
+            }
+
+            return other.GetComponentInParent<PlayerCharacterInput>() != null
+                   || other.GetComponentInParent<CharacterMovementController>() != null;
         }
     }
 }

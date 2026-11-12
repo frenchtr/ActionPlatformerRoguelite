@@ -1,5 +1,6 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
@@ -77,12 +78,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         private void OnEnterTriggerEntered(Collider other)
         {
-            if (other == null || !other.CompareTag("Player"))
+            if (!this.IsPlayer(other))
             {
                 return;
             }
 
             this.PlayerEntered?.Invoke(this);
+        }
+
+        private bool IsPlayer(Collider other)
+        {
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (other.CompareTag("Player") || other.transform.root.CompareTag("Player"))
+            {
+                return true;
+            }
+
+            return other.GetComponentInParent<PlayerCharacterInput>() != null
+                   || other.GetComponentInParent<CharacterMovementController>() != null;
         }
     }
 }
