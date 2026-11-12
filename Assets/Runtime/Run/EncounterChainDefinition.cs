@@ -1,0 +1,25 @@
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
+{
+    [CreateAssetMenu(
+        fileName = "EncounterChain",
+        menuName = "Action Platformer/Run/Encounter Chain Definition")]
+    public sealed class EncounterChainDefinition : ScriptableObject
+    {
+        [SerializeField]
+        private EncounterChainEntry[] entries = System.Array.Empty<EncounterChainEntry>();
+
+        public int Count => this.entries != null ? this.entries.Length : 0;
+
+        public EncounterChainEntry GetEntry(int index)
+        {
+            if (this.entries == null || index < 0 || index >= this.entries.Length)
+            {
+                return default;
+            }
+
+            return this.entries[index];
+        }
+    }
+}

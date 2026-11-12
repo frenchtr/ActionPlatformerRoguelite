@@ -1,5 +1,5 @@
 using System;
-using Cysharp.Threading.Tasks;
+using System.Threading.Tasks;
 using PrimeTween;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using UnityEngine;
@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
         [SerializeField]
         private Transform doorTransform;
 
-        private UniTask activeMotion = UniTask.CompletedTask;
+        private Task activeMotion = Task.CompletedTask;
 
         public DoorState CurrentState => this.currentState;
 
@@ -78,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
         [ContextMenu(nameof(Open))]
         [Button(nameof(Open))]
-        public async UniTask Open()
+        public async Task Open()
         {
             if (this.isLocked)
             {
@@ -101,10 +101,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 endDelay = 0f,
             };
 
-            this.activeMotion = Tween.LocalPosition(
+            this.activeMotion = AwaitTween(Tween.LocalPosition(
                 this.doorTransform,
                 this.openTransition.Destination,
-                tweenSettings).ToUniTask();
+                tweenSettings));
             await this.activeMotion;
 
             this.currentState = DoorState.Open;
@@ -113,7 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
         [ContextMenu(nameof(Close))]
         [Button(nameof(Close))]
-        public async UniTask Close()
+        public async Task Close()
         {
             if (this.currentState is DoorState.Closed or DoorState.Closing)
             {
@@ -131,14 +131,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 endDelay = 0f,
             };
 
-            this.activeMotion = Tween.LocalPosition(
+            this.activeMotion = AwaitTween(Tween.LocalPosition(
                 this.doorTransform,
                 this.closeTransition.Destination,
-                tweenSettings).ToUniTask();
+                tweenSettings));
             await this.activeMotion;
 
             this.currentState = DoorState.Closed;
             this.Closed?.Invoke();
+        }
+
+        private static Task AwaitTween(Tween tween)
+        {
+            if (!tween.isAlive)
+            {
+                return Task.CompletedTask;
+            }
+
+            var tcs = new TaskCompletionSource<bool>();
+            tween.OnComplete(() => tcs.TrySetResult(true));
+            return tcs.Task;
         }
 
         [Serializable]

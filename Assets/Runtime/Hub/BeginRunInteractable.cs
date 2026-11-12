@@ -17,6 +17,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
         private StarterKitDefinition starterKit;
 
         [SerializeField]
+        private RunController runController;
+
+        [SerializeField]
         private string playerTag = "Player";
 
         private Collider triggerCollider;
@@ -129,9 +132,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
             }
 
             this.hasTriggered = true;
+            if (this.runController == null)
+            {
+                this.runController = UnityEngine.Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            }
+
+            if (this.runController != null)
+            {
+                Debug.Log(
+                    $"[BeginRunInteractable] Starting additive run with weapon={this.runSession.WeaponId} ability={this.runSession.AbilityId}");
+                _ = this.runController.BeginRunAsync(this.starterKit);
+                return;
+            }
+
+            Debug.LogWarning(
+                "[BeginRunInteractable] RunController not found — falling back to legacy run scene load.",
+                this);
             this.runSession.BeginRun(this.starterKit);
-            Debug.Log(
-                $"[BeginRunInteractable] Starting run with weapon={this.runSession.WeaponId} ability={this.runSession.AbilityId}");
             RunSceneLoader.LoadRun();
         }
 

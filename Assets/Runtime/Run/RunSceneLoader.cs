@@ -6,6 +6,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     public static class RunSceneLoader
     {
         public const string HubSceneName = "Hub";
+
+        /// <summary>Persistent shell for <see cref="RunController"/> and run systems.</summary>
+        public const string GameplaySceneName = "Gameplay";
+
+        /// <summary>Legacy single-scene run bootstrap (until Gameplay is in the build).</summary>
         public const string RunSceneName = "Run";
 
         public static void LoadHub()
@@ -15,7 +20,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public static void LoadRun()
         {
+            if (CanStreamGameplay())
+            {
+                SceneManager.LoadScene(ResolveGameplaySceneName());
+                return;
+            }
+
             SceneManager.LoadScene(RunSceneName);
+        }
+
+        /// <summary>
+        /// Hub as the active scene with Gameplay/Run loaded additively for shared run services.
+        /// </summary>
+        public static void EnsureGameplayAndHub()
+        {
+            if (!IsSceneLoaded(HubSceneName))
+            {
+                SceneManager.LoadScene(HubSceneName);
+            }
+
+            EnsureGameplayLoadedAdditive();
+        }
+
+        public static void EnsureGameplayLoadedAdditive()
+        {
+            var gameplayName = ResolveGameplaySceneName();
+            if (string.IsNullOrEmpty(gameplayName) || IsSceneLoaded(gameplayName))
+            {
+                return;
+            }
+
+            if (!Application.CanStreamedLevelBeLoaded(gameplayName))
+            {
+                Debug.LogWarning($"[RunSceneLoader] Gameplay scene '{gameplayName}' is not in the build.");
+                return;
+            }
+
+            SceneManager.LoadScene(gameplayName, LoadSceneMode.Additive);
+        }
+
+        public static string ResolveGameplaySceneName()
+        {
+            if (Application.CanStreamedLevelBeLoaded(GameplaySceneName))
+            {
+                return GameplaySceneName;
+            }
+
+            if (Application.CanStreamedLevelBeLoaded(RunSceneName))
+            {
+                return RunSceneName;
+            }
+
+            return GameplaySceneName;
+        }
+
+        private static bool CanStreamGameplay()
+        {
+            return Application.CanStreamedLevelBeLoaded(GameplaySceneName)
+                   || Application.CanStreamedLevelBeLoaded(RunSceneName);
+        }
+
+        private static bool IsSceneLoaded(string sceneName)
+        {
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.isLoaded && scene.name == sceneName)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }
