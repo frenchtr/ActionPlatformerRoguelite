@@ -134,6 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
             this.hasTriggered = true;
             if (this.runController == null)
             {
+                RunSceneLoader.EnsureGameplayLoadedAdditive();
                 this.runController = UnityEngine.Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
             }
 

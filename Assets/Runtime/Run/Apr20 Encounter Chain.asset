@@ -21,11 +21,11 @@ MonoBehaviour:
     roomType: 5
   - sceneName: Gate
     roomType: 7
-  - sceneName: Horde
+  - sceneName: Horde_01
     roomType: 0
   - sceneName: Gate
     roomType: 7
-  - sceneName: Horde
+  - sceneName: Horde_02
     roomType: 0
   - sceneName: Gate
     roomType: 7
@@ -37,7 +37,7 @@ MonoBehaviour:
     roomType: 2
   - sceneName: Gate
     roomType: 7
-  - sceneName: Horde
+  - sceneName: Horde_03
     roomType: 0
   - sceneName: Gate
     roomType: 7

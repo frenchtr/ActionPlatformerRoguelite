@@ -21,5 +21,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             return this.entries[index];
         }
+
+        /// <summary>Editor / agent tooling: replace the full chain list.</summary>
+        public void SetEntries(EncounterChainEntry[] newEntries)
+        {
+            this.entries = newEntries ?? System.Array.Empty<EncounterChainEntry>();
+        }
     }
 }
