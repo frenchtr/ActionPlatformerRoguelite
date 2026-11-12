@@ -81,6 +81,17 @@ public static class Apr20KitbashWhitebox
         return log.ToString().TrimEnd();
     }
 
+    /// <summary>Refresh chain asset + build settings only (scenes already authored).</summary>
+    public static string FinishWiring()
+    {
+        var log = new StringBuilder();
+        UpdateEncounterChain(null, log);
+        UpdateBuildSettings(log);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        return log.ToString().TrimEnd();
+    }
+
     /// <summary>Opens Hub then Gameplay additively for multi-scene editor play.</summary>
     public static string OpenHubAndGameplay()
     {
