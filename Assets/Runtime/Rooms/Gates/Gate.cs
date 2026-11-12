@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using UnityEngine;
@@ -112,34 +112,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
             this.LockDoors();
         }
 
-        public async Task OpenAsync()
+        public async UniTask OpenAsync()
         {
             this.EnsureDoors();
-            var tasks = new List<Task>(this.doors.Length);
+            var tasks = new UniTask[this.doors.Length];
             for (var i = 0; i < this.doors.Length; i++)
             {
-                if (this.doors[i] != null)
-                {
-                    tasks.Add(this.doors[i].Open());
-                }
+                tasks[i] = this.doors[i] != null ? this.doors[i].Open() : UniTask.CompletedTask;
             }
 
-            await Task.WhenAll(tasks);
+            await UniTask.WhenAll(tasks);
         }
 
-        public async Task CloseAsync()
+        public async UniTask CloseAsync()
         {
             this.EnsureDoors();
-            var tasks = new List<Task>(this.doors.Length);
+            var tasks = new UniTask[this.doors.Length];
             for (var i = 0; i < this.doors.Length; i++)
             {
-                if (this.doors[i] != null)
-                {
-                    tasks.Add(this.doors[i].Close());
-                }
+                tasks[i] = this.doors[i] != null ? this.doors[i].Close() : UniTask.CompletedTask;
             }
 
-            await Task.WhenAll(tasks);
+            await UniTask.WhenAll(tasks);
         }
 
         private void Awake()
