@@ -95,25 +95,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void RoomCleared_EndsRunAsVictory()
+        public void RoomCleared_DoesNotEndRun()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
             var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
-            RunEndedSignal? ended = null;
-            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+            var ended = 0;
+            bus.Subscribe<RunEndedSignal>(_ => ended++);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
             bus.Publish(new KilledSignal { Target = new FakeHasHealth(bus, 1f) });
-            bus.Publish(new KilledSignal { Target = new FakeHasHealth(bus, 1f) });
             bus.Publish(new RoomClearedSignal { RoomId = "FirstArena" });
 
-            Assert.That(tracker.HasEnded, Is.True);
-            Assert.That(ended.HasValue, Is.True);
-            Assert.That(ended.Value.Outcome, Is.EqualTo(RunOutcome.Victory));
-            Assert.That(ended.Value.Summary.Kills, Is.EqualTo(2));
-            Assert.That(ended.Value.Summary.CurrencyEarned, Is.EqualTo(2 + 25));
-            Assert.That(wallet.Balance, Is.EqualTo(2 + 25));
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.Kills, Is.EqualTo(1));
+            Assert.That(ended, Is.EqualTo(0));
         }
 
         [Test]
@@ -130,6 +126,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             tracker.EndRun(RunOutcome.Victory);
 
             Assert.That(ended, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ResetForNewRun_ClearsEndedStateAndAllowsAnotherEnd()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = 0;
+            bus.Subscribe<RunEndedSignal>(_ => ended++);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(2), bus, wallet, startTimeOverride: 0f);
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin" });
+            bus.Publish(new KilledSignal { Target = new FakeHasHealth(bus, 1f) });
+            tracker.EndRun(RunOutcome.Victory);
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(tracker.Kills, Is.EqualTo(1));
+            Assert.That(ended, Is.EqualTo(1));
+
+            tracker.ResetForNewRun(startTimeOverride: 0f);
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.False);
+            Assert.That(tracker.Kills, Is.EqualTo(0));
+            Assert.That(tracker.Build.Count, Is.EqualTo(0));
+
+            tracker.EndRun(RunOutcome.Victory);
+            Assert.That(ended, Is.EqualTo(2));
+            Assert.That(tracker.HasEnded, Is.True);
         }
 
         private sealed class FakeHasHealth : IHasHealth

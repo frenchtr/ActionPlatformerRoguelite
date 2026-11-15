@@ -2,15 +2,14 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Tracks in-run stats and publishes <see cref="RunEndedSignal"/> on death,
-    /// room wave clear, or boss clear (after boss reward draft).
+    /// Tracks in-run stats and publishes <see cref="RunEndedSignal"/> on death
+    /// or boss clear (after boss reward draft).
     /// Separate from the ScriptableObject <see cref="RunSession"/> that holds starter-kit state.
     /// </summary>
     public sealed class RunEndTracker : IDisposable
@@ -21,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private readonly MetaCurrencyWallet wallet;
         private readonly IRunSession runSession;
         private readonly List<string> build = new();
-        private readonly float startTime;
+        private float startTime;
         private bool wasDisposed;
         private bool hasEnded;
         private bool pendingBossVictory;
@@ -50,7 +49,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.signalBus?.Subscribe<KilledSignal>(this.OnKilled);
             this.signalBus?.Subscribe<DiedSignal>(this.OnDied);
             this.signalBus?.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
-            this.signalBus?.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
         }
 
         public void EndRun(RunOutcome outcome)
@@ -88,6 +86,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             });
         }
 
+        /// <summary>
+        /// Clears ended state so another loop can start from the same tracker instance
+        /// (endless Hub → run → Hub).
+        /// </summary>
+        public void ResetForNewRun(float? startTimeOverride = null)
+        {
+            this.hasEnded = false;
+            this.pendingBossVictory = false;
+            this.kills = 0;
+            this.build.Clear();
+            this.startTime = startTimeOverride ?? Time.time;
+        }
+
         public void Dispose()
         {
             if (this.wasDisposed)
@@ -99,7 +110,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.signalBus?.Unsubscribe<KilledSignal>(this.OnKilled);
             this.signalBus?.Unsubscribe<DiedSignal>(this.OnDied);
             this.signalBus?.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
-            this.signalBus?.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
         }
 
         private void OnKilled(KilledSignal signal)
@@ -137,17 +147,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.EndRun(RunOutcome.Death);
             }
-        }
-
-        private void OnRoomCleared(RoomClearedSignal signal)
-        {
-            if (this.hasEnded)
-            {
-                return;
-            }
-
-            // FirstArena is an enemy-clear room; clearing waves ends the run until boss rooms exist.
-            this.EndRun(RunOutcome.Victory);
         }
 
         /// <summary>

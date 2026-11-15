@@ -9,9 +9,29 @@ EditorBuildSettings:
     path: Assets/Scenes/Hub.unity
     guid: 4095f994211b038c59d354e5264b762c
   - enabled: 1
-    path: Assets/Scenes/Run.unity
-    guid: 8c5c3deabea47a41790c57abb3e01a3f
+    path: Assets/Scenes/Gameplay.unity
+    guid: cc83600be1b78a6f58c8d3b970e9a361
+  - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/Gate.unity
+    guid: ef82c93c017cc280dbbd74db4d80d06c
+  - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/Horde_01.unity
+    guid: d461548f60a874b70ad4f80193a4bc30
+  - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/Horde_02.unity
+    guid: 7902efb5abe369e73b3b9f6f102031ae
+  - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/Elite.unity
+    guid: 96d711a5420688c2684a39b3d2262e0b
+  - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/Shop.unity
+    guid: 4201d3954b2aa024e826f6dddde722b5
+  - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/Horde_03.unity
+    guid: 050ad54286cae30f19f37278cc788463
+  - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/Boss.unity
+    guid: 921f74c4f8837ad53af7281101d053e4
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  m_UseUCBPForAssetBundles: 0
