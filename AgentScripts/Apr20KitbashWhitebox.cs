@@ -12,7 +12,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown;
@@ -61,7 +60,6 @@ public static class Apr20KitbashWhitebox
         BuildGameplayScene(log);
         RebuildHubScene(log);
         BuildGateScene(log);
-        BuildRoomScene(log, "Gap", RoomType.Gap, 14, false, false);
         BuildRoomScene(log, "Horde_01", RoomType.Horde, 24, true, false);
         BuildRoomScene(log, "Horde_02", RoomType.Horde, 20, false, false);
         BuildRoomScene(log, "Horde_03", RoomType.Horde, 20, false, false);
@@ -275,13 +273,6 @@ public static class Apr20KitbashWhitebox
         gateInstance.name = "Gate";
         gateInstance.transform.position = Vector3.zero;
 
-        var gate = gateInstance.GetComponent<Gate>();
-        if (gate != null)
-        {
-            gate.ForceOpenDoors();
-            EditorUtility.SetDirty(gate);
-        }
-
         SaveSceneAt(scene, path);
         log.AppendLine(path);
     }
@@ -388,8 +379,6 @@ public static class Apr20KitbashWhitebox
         {
             new EncounterChainEntry("Hub", RoomType.Hub),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Gap", RoomType.Gap),
-            new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Horde_01", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Horde_02", RoomType.Horde),
@@ -401,6 +390,7 @@ public static class Apr20KitbashWhitebox
             new EncounterChainEntry("Horde_03", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Boss", RoomType.Boss),
+            new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Hub", RoomType.Hub),
         };
 
@@ -416,7 +406,6 @@ public static class Apr20KitbashWhitebox
             HubScenePath,
             GameplayScenePath,
             $"{RoomsDir}/Gate.unity",
-            $"{RoomsDir}/Gap.unity",
             $"{RoomsDir}/Horde_01.unity",
             $"{RoomsDir}/Horde_02.unity",
             $"{RoomsDir}/Elite.unity",

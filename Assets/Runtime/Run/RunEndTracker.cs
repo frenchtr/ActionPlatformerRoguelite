@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Tracks in-run stats and publishes <see cref="RunEndedSignal"/> on death
-    /// or boss clear (after boss reward draft / trailing hub walkout).
+    /// or boss clear (after boss reward draft).
     /// Separate from the ScriptableObject <see cref="RunSession"/> that holds starter-kit state.
     /// </summary>
     public sealed class RunEndTracker : IDisposable
@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private readonly MetaCurrencyWallet wallet;
         private readonly IRunSession runSession;
         private readonly List<string> build = new();
-        private readonly float startTime;
+        private float startTime;
         private bool wasDisposed;
         private bool hasEnded;
         private bool pendingBossVictory;
@@ -84,6 +84,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Outcome = outcome,
                 Summary = summary,
             });
+        }
+
+        /// <summary>
+        /// Clears ended state so another loop can start from the same tracker instance
+        /// (endless Hub → run → Hub).
+        /// </summary>
+        public void ResetForNewRun(float? startTimeOverride = null)
+        {
+            this.hasEnded = false;
+            this.pendingBossVictory = false;
+            this.kills = 0;
+            this.build.Clear();
+            this.startTime = startTimeOverride ?? Time.time;
         }
 
         public void Dispose()

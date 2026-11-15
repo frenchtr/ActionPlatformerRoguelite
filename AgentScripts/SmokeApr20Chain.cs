@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -12,8 +11,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Play-mode smoke: BeginRun, verify Gate doors snap open + hub aperture clear,
-/// walk throat→Gap→next Gate, confirm chain advances past Gap.
+/// Play-mode smoke: BeginRun, hub aperture clear, walk throat→Horde_01,
+/// confirm chain advances into the first encounter (doors are proximity-only).
 /// </summary>
 public static class SmokeApr20Chain
 {
@@ -49,7 +48,7 @@ public static class SmokeApr20Chain
             var motor = Object.FindAnyObjectByType<CharacterMovementController>();
             log.AppendLine($"start player={(motor != null)} run={(run != null)} active={(run != null && run.RunActive)} index={(run?.CurrentChainIndex ?? -1)}");
 
-            // Park player in hub interior before beginning so we don't auto-trip gate/gap.
+            // Park player in hub interior before beginning so we don't auto-trip the gate.
             await TeleportAsync(motor, new Vector3(0f, 1f, 0f));
 
             if (run != null && !run.RunActive)
@@ -66,18 +65,8 @@ public static class SmokeApr20Chain
             DumpDoors(log, "afterBegin");
             ProbeHubDoorAperture(log);
 
-            var doorsOpen = true;
-            foreach (var door in Object.FindObjectsByType<Door>(FindObjectsInactive.Exclude))
-            {
-                var so = new SerializedObject(door);
-                var leaf = so.FindProperty("doorTransform")?.objectReferenceValue as Transform;
-                if (door.CurrentState != DoorState.Open || leaf == null || leaf.localPosition.y < 4f)
-                {
-                    doorsOpen = false;
-                }
-            }
-
-            log.AppendLine($"doorsOpen={doorsOpen}");
+            // Doors are proximity-only now — no force-open on BeginRun.
+            DumpDoors(log, "proximityOnly");
 
             // Walk Gate throat using live module position.
             var gate = FindModuleInScene("Gate");
@@ -90,15 +79,15 @@ public static class SmokeApr20Chain
             run = Object.FindAnyObjectByType<RunController>();
             log.AppendLine($"afterThroat index={(run?.CurrentChainIndex ?? -1)} loaded={CountLoaded()}");
 
-            var gap = FindModuleInScene("Gap");
-            if (gap != null)
+            var horde = FindModuleInScene("Horde_01");
+            if (horde != null)
             {
-                await TeleportAsync(motor, gap.transform.position + Vector3.up);
+                await TeleportAsync(motor, horde.transform.position + Vector3.up);
                 await Task.Delay(1500);
             }
 
             run = Object.FindAnyObjectByType<RunController>();
-            log.AppendLine($"afterGap index={(run?.CurrentChainIndex ?? -1)} loaded={CountLoaded()}");
+            log.AppendLine($"afterHorde index={(run?.CurrentChainIndex ?? -1)} loaded={CountLoaded()}");
             DumpScenes(log);
             DumpModules(log);
 
@@ -123,9 +112,9 @@ public static class SmokeApr20Chain
                 }
             }
 
-            var advancedPastGap = run != null && run.CurrentChainIndex >= 2;
-            var pass = doorsOpen && advancedPastGap && (gateCount >= 2 || hasHorde);
-            log.AppendLine($"gateScenes={gateCount} hasHorde={hasHorde} advancedPastGap={advancedPastGap} pass={pass}");
+            var advancedIntoHorde = run != null && run.CurrentChainIndex >= 2;
+            var pass = advancedIntoHorde && (gateCount >= 1 || hasHorde);
+            log.AppendLine($"gateScenes={gateCount} hasHorde={hasHorde} advancedIntoHorde={advancedIntoHorde} pass={pass}");
 
             System.IO.File.WriteAllText(LogPath, log.ToString());
             Debug.Log($"[SmokeApr20Chain]\n{log}");

@@ -6,7 +6,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 {
     /// <summary>
     /// Opens/closes a <see cref="Door"/> from a proximity <see cref="Trigger"/>.
-    /// Suspend while a room holds the door open; resume to return to occupancy-driven motion.
     /// </summary>
     public class DoorProximityController : MonoBehaviour
     {
@@ -20,44 +19,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
         [SerializeField]
         private string playerTag = "Player";
 
-        private int occupants;
-        private bool suspended;
+        private int numberOfOccupants;
 
         public Door Door => this.door;
 
-        public bool IsSuspended => this.suspended;
-
-        public bool HasOccupants => this.occupants > 0;
-
-        /// <summary>Ignore proximity until <see cref="Resume"/> (e.g. room-clear hold-open).</summary>
-        public void Suspend()
-        {
-            this.suspended = true;
-        }
-
-        /// <summary>Return to proximity control and sync to current occupancy.</summary>
-        public void Resume()
-        {
-            this.suspended = false;
-            this.SyncToOccupancy();
-        }
-
-        public void SyncToOccupancy()
-        {
-            if (this.door == null || this.suspended || this.door.IsLocked)
-            {
-                return;
-            }
-
-            if (this.occupants > 0)
-            {
-                _ = this.door.Open();
-            }
-            else
-            {
-                _ = this.door.Close();
-            }
-        }
+        public bool HasOccupants => this.numberOfOccupants > 0;
 
         private void Awake()
         {
@@ -87,11 +53,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 this.trigger.Entered += this.OnEntered;
                 this.trigger.Exited += this.OnExited;
             }
-
-            if (this.door != null)
-            {
-                this.door.Unlocked += this.OnDoorUnlocked;
-            }
         }
 
         private void OnDisable()
@@ -101,48 +62,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 this.trigger.Entered -= this.OnEntered;
                 this.trigger.Exited -= this.OnExited;
             }
-
-            if (this.door != null)
-            {
-                this.door.Unlocked -= this.OnDoorUnlocked;
-            }
-        }
-
-        private void OnDoorUnlocked()
-        {
-            this.SyncToOccupancy();
-        }
-
-        private void OnEntered(Collider other)
-        {
-            if (!this.IsPlayer(other))
-            {
-                return;
-            }
-
-            this.occupants++;
-            if (this.suspended || this.door == null || this.door.IsLocked)
-            {
-                return;
-            }
-
-            _ = this.door.Open();
-        }
-
-        private void OnExited(Collider other)
-        {
-            if (!this.IsPlayer(other))
-            {
-                return;
-            }
-
-            this.occupants = Mathf.Max(0, this.occupants - 1);
-            if (this.suspended || this.door == null || this.door.IsLocked || this.occupants > 0)
-            {
-                return;
-            }
-
-            _ = this.door.Close();
         }
 
         private bool IsPlayer(Collider other)
@@ -161,6 +80,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
             return other.GetComponentInParent<PlayerCharacterInput>() != null
                    || other.GetComponentInParent<CharacterMovementController>() != null;
+        }
+
+        private void OnEntered(Collider other)
+        {
+            if (!this.IsPlayer(other))
+            {
+                return;
+            }
+
+            this.numberOfOccupants++;
+            if (this.door == null)
+            {
+                return;
+            }
+
+            _ = this.door.Open();
+        }
+
+        private void OnExited(Collider other)
+        {
+            if (!this.IsPlayer(other))
+            {
+                return;
+            }
+
+            this.numberOfOccupants = Mathf.Max(0, this.numberOfOccupants - 1);
+            if (this.door == null || this.numberOfOccupants > 0)
+            {
+                return;
+            }
+
+            _ = this.door.Close();
         }
     }
 }

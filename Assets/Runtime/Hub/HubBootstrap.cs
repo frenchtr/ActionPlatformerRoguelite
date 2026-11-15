@@ -1,5 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 {
@@ -11,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
     {
         private void Awake()
         {
+            SceneManager.SetActiveScene(SceneManager.GetSceneByName("Hub"));
             RunSceneLoader.EnsureGameplayLoadedAdditive();
         }
     }

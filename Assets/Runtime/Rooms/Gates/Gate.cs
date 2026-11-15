@@ -1,28 +1,19 @@
 using System;
-using System.Collections.Generic;
-using Cysharp.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 {
     /// <summary>
-    /// Gate coordinator over doors plus a throat trigger for chain progression.
-    /// Proximity open/close lives on each <see cref="DoorProximityController"/>.
+    /// Gate throat for chain progression. Door open/close is owned solely by
+    /// <see cref="Doors.DoorProximityController"/> on each door.
     /// </summary>
     public class Gate : MonoBehaviour
     {
         [Header("Dependencies")]
         [SerializeField]
         private LevelModule levelModule;
-
-        [SerializeField]
-        private Door[] doors = Array.Empty<Door>();
-
-        [SerializeField]
-        private DoorProximityController[] proximityControllers = Array.Empty<DoorProximityController>();
 
         [SerializeField]
         private Trigger throatTrigger;
@@ -35,8 +26,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         public LevelModule LevelModule => this.levelModule;
 
         public Trigger ThroatTrigger => this.throatTrigger;
-
-        public IReadOnlyList<Door> Doors => this.doors;
 
         public event Action<Gate> PlayerPassedThroat;
 
@@ -80,107 +69,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
             return false;
         }
 
-        /// <summary>Room start: close and lock both doors.</summary>
-        public void LockDoors()
-        {
-            this.EnsureDoors();
-            for (var i = 0; i < this.doors.Length; i++)
-            {
-                this.doors[i]?.Lock();
-            }
-        }
-
-        /// <summary>Unlock doors; proximity controllers sync if they have occupants.</summary>
-        public void UnlockDoors()
-        {
-            this.EnsureDoors();
-            for (var i = 0; i < this.doors.Length; i++)
-            {
-                this.doors[i]?.Unlock();
-            }
-        }
-
-        /// <summary>Room clear: unlock, open, and suspend proximity until released.</summary>
-        public void ForceOpenDoors()
-        {
-            this.EnsureDoors();
-            this.EnsureProximityControllers();
-            for (var i = 0; i < this.proximityControllers.Length; i++)
-            {
-                this.proximityControllers[i]?.Suspend();
-            }
-
-            for (var i = 0; i < this.doors.Length; i++)
-            {
-                var door = this.doors[i];
-                if (door == null)
-                {
-                    continue;
-                }
-
-                door.Unlock();
-                door.SnapOpen();
-            }
-        }
-
-        /// <summary>After the player passes, return doors to proximity open/close.</summary>
-        public void ReleaseDoorsToProximity()
-        {
-            this.EnsureProximityControllers();
-            for (var i = 0; i < this.proximityControllers.Length; i++)
-            {
-                this.proximityControllers[i]?.Resume();
-            }
-        }
-
-        /// <summary>
-        /// Permanently close and lock — used when the player has crossed a gate that must
-        /// never reopen (rear seals / hub exit after leaving).
-        /// </summary>
-        public void SealPermanently()
-        {
-            this.EnsureProximityControllers();
-            for (var i = 0; i < this.proximityControllers.Length; i++)
-            {
-                this.proximityControllers[i]?.Suspend();
-            }
-
-            this.LockDoors();
-        }
-
-        public async UniTask OpenAsync()
-        {
-            this.EnsureDoors();
-            var tasks = new UniTask[this.doors.Length];
-            for (var i = 0; i < this.doors.Length; i++)
-            {
-                tasks[i] = this.doors[i] != null ? this.doors[i].Open() : UniTask.CompletedTask;
-            }
-
-            await UniTask.WhenAll(tasks);
-        }
-
-        public async UniTask CloseAsync()
-        {
-            this.EnsureDoors();
-            var tasks = new UniTask[this.doors.Length];
-            for (var i = 0; i < this.doors.Length; i++)
-            {
-                tasks[i] = this.doors[i] != null ? this.doors[i].Close() : UniTask.CompletedTask;
-            }
-
-            await UniTask.WhenAll(tasks);
-        }
-
         private void Awake()
         {
             if (this.levelModule == null)
             {
                 this.levelModule = this.GetComponent<LevelModule>();
             }
-
-            this.EnsureDoors();
-            this.EnsureProximityControllers();
 
             if (this.throatTrigger == null)
             {
@@ -207,26 +101,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
             {
                 this.throatTrigger.Entered -= this.OnThroatEntered;
             }
-        }
-
-        private void EnsureDoors()
-        {
-            if (this.doors != null && this.doors.Length > 0)
-            {
-                return;
-            }
-
-            this.doors = this.GetComponentsInChildren<Door>(true);
-        }
-
-        private void EnsureProximityControllers()
-        {
-            if (this.proximityControllers != null && this.proximityControllers.Length > 0)
-            {
-                return;
-            }
-
-            this.proximityControllers = this.GetComponentsInChildren<DoorProximityController>(true);
         }
 
         private void OnThroatEntered(Collider other)

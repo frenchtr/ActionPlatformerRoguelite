@@ -14,7 +14,6 @@ public static class FixApr20CollidersAndDoor
     private static readonly string[] ScenePaths =
     {
         "Assets/Scenes/Hub.unity",
-        "Assets/Scenes/Gameplay/Rooms/Gap.unity",
         "Assets/Scenes/Gameplay/Rooms/Horde_01.unity",
         "Assets/Scenes/Gameplay/Rooms/Horde_02.unity",
         "Assets/Scenes/Gameplay/Rooms/Horde_03.unity",

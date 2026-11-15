@@ -17,10 +17,6 @@ MonoBehaviour:
     roomType: 6
   - sceneName: Gate
     roomType: 7
-  - sceneName: Gap
-    roomType: 5
-  - sceneName: Gate
-    roomType: 7
   - sceneName: Horde_01
     roomType: 0
   - sceneName: Gate
@@ -43,5 +39,7 @@ MonoBehaviour:
     roomType: 7
   - sceneName: Boss
     roomType: 3
+  - sceneName: Gate
+    roomType: 7
   - sceneName: Hub
     roomType: 6

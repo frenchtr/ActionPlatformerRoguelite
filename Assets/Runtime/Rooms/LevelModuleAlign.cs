@@ -24,6 +24,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
         }
 
         /// <summary>
+        /// Moves <paramref name="moving"/> so its next coupler coincides with
+        /// <paramref name="anchor"/>'s previous coupler (west / behind the anchor).
+        /// </summary>
+        public static void SnapNextOntoPrevious(LevelModule moving, LevelModule anchor)
+        {
+            if (moving == null || anchor == null)
+            {
+                return;
+            }
+
+            SnapCouplerOnto(moving.NextCoupler, anchor.PreviousCoupler);
+        }
+
+        /// <summary>
         /// Moves the module that owns <paramref name="movingCoupler"/> so that coupler
         /// lands on <paramref name="targetCoupler"/>'s world position.
         /// </summary>

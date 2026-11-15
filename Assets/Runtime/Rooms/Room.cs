@@ -7,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 {
     /// <summary>
     /// Thin room identity composed with <see cref="LevelModule"/> on the same GameObject.
-    /// Clear / lock behavior is handled elsewhere; this only exposes type, id, and enter detection.
+    /// Exposes type, id, and enter detection only.
     /// </summary>
     public class Room : MonoBehaviour
     {

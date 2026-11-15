@@ -14,7 +14,6 @@ public static class FixApr20HubExit
     private static readonly (string path, float halfInterior)[] Modules =
     {
         ("Assets/Scenes/Hub.unity", 9f),
-        ("Assets/Scenes/Gameplay/Rooms/Gap.unity", 7f),
         ("Assets/Scenes/Gameplay/Rooms/Horde_01.unity", 12f),
         ("Assets/Scenes/Gameplay/Rooms/Horde_02.unity", 10f),
         ("Assets/Scenes/Gameplay/Rooms/Horde_03.unity", 10f),

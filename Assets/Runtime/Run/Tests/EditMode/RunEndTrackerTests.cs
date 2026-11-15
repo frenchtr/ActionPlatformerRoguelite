@@ -128,6 +128,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended, Is.EqualTo(1));
         }
 
+        [Test]
+        public void ResetForNewRun_ClearsEndedStateAndAllowsAnotherEnd()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = 0;
+            bus.Subscribe<RunEndedSignal>(_ => ended++);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(2), bus, wallet, startTimeOverride: 0f);
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin" });
+            bus.Publish(new KilledSignal { Target = new FakeHasHealth(bus, 1f) });
+            tracker.EndRun(RunOutcome.Victory);
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(tracker.Kills, Is.EqualTo(1));
+            Assert.That(ended, Is.EqualTo(1));
+
+            tracker.ResetForNewRun(startTimeOverride: 0f);
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.False);
+            Assert.That(tracker.Kills, Is.EqualTo(0));
+            Assert.That(tracker.Build.Count, Is.EqualTo(0));
+
+            tracker.EndRun(RunOutcome.Victory);
+            Assert.That(ended, Is.EqualTo(2));
+            Assert.That(tracker.HasEnded, Is.True);
+        }
+
         private sealed class FakeHasHealth : IHasHealth
         {
             public FakeHasHealth(ISignalBus bus, float maximum)

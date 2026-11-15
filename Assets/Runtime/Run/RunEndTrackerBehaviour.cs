@@ -24,6 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public RunEndTracker Tracker => this.tracker;
 
+        public ScriptableSignalBus SignalBus => this.signalBus;
+
         private void Awake()
         {
             if (this.player == null)
