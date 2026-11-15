@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         [SerializeField]
         private MetaCurrencyWallet wallet;
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
 
         private MetaShopPresenter presenter;
 
@@ -77,26 +77,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
         private void RequestClose()
         {
-            var controller = this.ResolveController();
-            if (controller != null && controller.ActiveScreen == this)
+            if (this.uiService != null
+                && this.uiService.IsBound
+                && this.uiService.ActiveScreen == this)
             {
-                controller.Hide();
+                this.uiService.Hide();
                 return;
             }
 
             this.view?.Hide();
             this.gameObject.SetActive(false);
-        }
-
-        private UIController ResolveController()
-        {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot.Controller;
-            }
-
-            var root = FindAnyObjectByType<UIRoot>();
-            return root != null ? root.Controller : null;
         }
 
         private void ResolveDependencies()
@@ -115,11 +105,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             if (this.wallet == null && this.metaProgression != null)
             {
                 this.wallet = this.metaProgression.Wallet;
-            }
-
-            if (this.uiRoot == null)
-            {
-                this.uiRoot = FindAnyObjectByType<UIRoot>();
             }
         }
     }

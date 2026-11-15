@@ -871,7 +871,7 @@ MonoBehaviour:
   view: {fileID: 6248159986269225025}
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
   wallet: {fileID: 11400000, guid: b699258370180b04d9c39ad1ba95e9d2, type: 2}
-  uiRoot: {fileID: 0}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
 --- !u!1 &1291958132393384288
 GameObject:
   m_ObjectHideFlags: 0

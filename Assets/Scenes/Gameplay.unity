@@ -658,7 +658,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossClearFlowBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   runEndTracker: {fileID: 202200867}
-  uiRoot: {fileID: 1512407033}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
 --- !u!4 &1768837695
 Transform:
   m_ObjectHideFlags: 0

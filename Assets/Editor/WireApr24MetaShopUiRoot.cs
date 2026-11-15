@@ -252,12 +252,24 @@ public static class WireApr24MetaShopUiRoot
                 existingScreen = instance.GetComponent<MetaShopScreen>();
             }
 
+            var uiService = AssetDatabase.LoadAssetAtPath<UIService>(
+                "Assets/Runtime/UI/Framework/UI Service.asset");
+
             var so = new SerializedObject(uiRoot);
             so.FindProperty("metaShopScreen").objectReferenceValue = existingScreen;
+            if (uiService != null)
+            {
+                so.FindProperty("uiService").objectReferenceValue = uiService;
+            }
+
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var screenSo = new SerializedObject(existingScreen);
-            screenSo.FindProperty("uiRoot").objectReferenceValue = uiRoot;
+            if (uiService != null)
+            {
+                screenSo.FindProperty("uiService").objectReferenceValue = uiService;
+            }
+
             screenSo.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, UiRootPrefabPath);
