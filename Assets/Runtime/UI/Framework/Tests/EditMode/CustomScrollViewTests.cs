@@ -24,8 +24,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             {
                 button = PointerEventData.InputButton.Left,
                 position = Vector2.zero,
+                pointerDrag = scroll.gameObject,
             };
 
+            scroll.OnInitializePotentialDrag(eventData);
+            Assert.IsNull(eventData.pointerDrag);
+
+            eventData.pointerDrag = scroll.gameObject;
             scroll.OnBeginDrag(eventData);
             eventData.delta = new Vector2(0f, -40f);
             scroll.OnDrag(eventData);
@@ -33,6 +38,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 
             Assert.AreEqual(before, scroll.content.anchoredPosition);
 
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void OnInitializePotentialDrag_ClearsPointerDrag()
+        {
+            var root = new GameObject("Scroll", typeof(RectTransform), typeof(CustomScrollView));
+            var scroll = root.GetComponent<CustomScrollView>();
+            var eventData = new PointerEventData(EventSystem.current)
+            {
+                button = PointerEventData.InputButton.Left,
+                pointerDrag = scroll.gameObject,
+            };
+
+            scroll.OnInitializePotentialDrag(eventData);
+
+            Assert.IsNull(eventData.pointerDrag);
             Object.DestroyImmediate(root);
         }
     }
