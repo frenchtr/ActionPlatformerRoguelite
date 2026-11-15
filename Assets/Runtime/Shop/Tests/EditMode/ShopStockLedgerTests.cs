@@ -1,0 +1,124 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
+{
+    public sealed class ShopStockLedgerTests
+    {
+        [Test]
+        public void GetOrCreate_DrawsOnce_ReusesSameStockIncludingSold()
+        {
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var drawCount = 0;
+            try
+            {
+                IReadOnlyList<ShopStockItem> Draw()
+                {
+                    drawCount++;
+                    return new List<ShopStockItem>
+                    {
+                        new(FakeOffering("A"), 10),
+                        new(FakeOffering("B"), 20),
+                    };
+                }
+
+                var first = ledger.GetOrCreate("Shop_A", Draw);
+                Assert.AreEqual(1, drawCount);
+                Assert.AreEqual(2, first.Count);
+
+                first[0].MarkSold();
+
+                var second = ledger.GetOrCreate("Shop_A", Draw);
+                Assert.AreEqual(1, drawCount);
+                Assert.AreSame(first, second);
+                Assert.IsTrue(second[0].IsSold);
+                Assert.IsFalse(second[1].IsSold);
+            }
+            finally
+            {
+                Object.DestroyImmediate(ledger);
+            }
+        }
+
+        [Test]
+        public void GetOrCreate_DifferentShopIds_DrawIndependently()
+        {
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var drawCount = 0;
+            try
+            {
+                IReadOnlyList<ShopStockItem> Draw()
+                {
+                    drawCount++;
+                    return new List<ShopStockItem> { new(FakeOffering($"Item{drawCount}"), 10) };
+                }
+
+                var a = ledger.GetOrCreate("Shop_A", Draw);
+                var b = ledger.GetOrCreate("Shop_B", Draw);
+
+                Assert.AreEqual(2, drawCount);
+                Assert.AreNotSame(a, b);
+                Assert.AreEqual("Item1", a[0].Offering.DisplayName);
+                Assert.AreEqual("Item2", b[0].Offering.DisplayName);
+            }
+            finally
+            {
+                Object.DestroyImmediate(ledger);
+            }
+        }
+
+        [Test]
+        public void Clear_AllowsRedrawOnNextGetOrCreate()
+        {
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var drawCount = 0;
+            try
+            {
+                IReadOnlyList<ShopStockItem> Draw()
+                {
+                    drawCount++;
+                    return new List<ShopStockItem> { new(FakeOffering("X"), 5) };
+                }
+
+                ledger.GetOrCreate("Shop", Draw);
+                ledger.Clear();
+                ledger.GetOrCreate("Shop", Draw);
+                Assert.AreEqual(2, drawCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(ledger);
+            }
+        }
+
+        private static IOffering FakeOffering(string name)
+        {
+            return new NamedOffering(name);
+        }
+
+        private sealed class NamedOffering : IOffering
+        {
+            public NamedOffering(string displayName)
+            {
+                this.DisplayName = displayName;
+            }
+
+            public string DisplayName { get; }
+
+            public string Description => this.DisplayName;
+
+            public Sprite Icon => null;
+
+            public OfferingKind Kind => OfferingKind.Sustain;
+
+            public bool CanOffer(IOfferingHost host) => true;
+
+            public void Apply(IOfferingHost host)
+            {
+            }
+        }
+    }
+}

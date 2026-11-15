@@ -29,10 +29,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                new System.Random(3));
+                random: new System.Random(3));
 
             presenter.Initialize();
-            presenter.Open();
+            presenter.Open("Shop");
 
             Assert.IsTrue(presenter.IsOpen);
             Assert.IsTrue(view.IsVisible);
@@ -59,11 +59,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                new System.Random(3),
-                () => closeCount++);
+                random: new System.Random(3),
+                onCloseRequested: () => closeCount++);
 
             presenter.Initialize();
-            presenter.Open();
+            presenter.Open("Shop");
             view.RaiseLeave();
 
             Assert.IsFalse(presenter.IsOpen);
@@ -89,10 +89,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                new System.Random(1));
+                random: new System.Random(1));
 
             presenter.Initialize();
-            presenter.Open();
+            presenter.Open("Shop");
             var price = view.LastStock[0].Price;
             view.RaiseItem(0);
 
@@ -101,6 +101,86 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.IsTrue(view.LastStock[0].IsSold);
             presenter.Dispose();
             UnityEngine.Object.DestroyImmediate(wallet);
+        }
+
+        [Test]
+        public void ReopenSameShop_KeepsSoldItems_DoesNotRedraw()
+        {
+            var view = new FakeView();
+            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            wallet.Add(200);
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            var host = new FakeHost(new FakeHasHealth());
+            var random = new System.Random(1);
+
+            var first = new ShopMenuPresenter(view, pool, wallet, host, ledger, random);
+            first.Initialize();
+            first.Open("Shop_A");
+            var firstTitles = new[]
+            {
+                view.LastStock[0].Title,
+                view.LastStock[1].Title,
+                view.LastStock[2].Title,
+                view.LastStock[3].Title,
+            };
+            view.RaiseItem(0);
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            first.Dispose();
+
+            var second = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(99));
+            second.Initialize();
+            second.Open("Shop_A");
+
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            Assert.AreEqual(firstTitles[0], view.LastStock[0].Title);
+            Assert.AreEqual(firstTitles[1], view.LastStock[1].Title);
+            Assert.AreEqual(firstTitles[2], view.LastStock[2].Title);
+            Assert.AreEqual(firstTitles[3], view.LastStock[3].Title);
+
+            second.Dispose();
+            UnityEngine.Object.DestroyImmediate(wallet);
+            UnityEngine.Object.DestroyImmediate(ledger);
+        }
+
+        [Test]
+        public void DifferentShopIds_KeepIndependentStock()
+        {
+            var view = new FakeView();
+            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            wallet.Add(500);
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            var host = new FakeHost(new FakeHasHealth());
+
+            var shopA = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(1));
+            shopA.Initialize();
+            shopA.Open("Shop_A");
+            view.RaiseItem(0);
+            shopA.Dispose();
+
+            var shopB = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(2));
+            shopB.Initialize();
+            shopB.Open("Shop_B");
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            shopB.Dispose();
+
+            var shopAAgain = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(3));
+            shopAAgain.Initialize();
+            shopAAgain.Open("Shop_A");
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            shopAAgain.Dispose();
+
+            UnityEngine.Object.DestroyImmediate(wallet);
+            UnityEngine.Object.DestroyImmediate(ledger);
         }
 
         private static ShopStockPool CreateStockPool(params OfferingDefinition[] offerings)
