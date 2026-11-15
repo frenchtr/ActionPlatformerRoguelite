@@ -1,20 +1,28 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     public sealed class UIController
     {
+        public const string UiInputLockReason = "ui";
+
         private readonly IReadOnlyDictionary<UILayerId, UILayer> layers;
+        private readonly IGameplayInputGate inputGate;
         private readonly Stack<UIScreen> overlayStack = new();
         private UIScreen activeScreen;
         private float timeScaleBeforePause = 1f;
         private bool isPausedByUi;
+        private bool isInputLockedByUi;
 
-        public UIController(IReadOnlyDictionary<UILayerId, UILayer> layers)
+        public UIController(
+            IReadOnlyDictionary<UILayerId, UILayer> layers,
+            IGameplayInputGate inputGate = null)
         {
             this.layers = layers ?? throw new ArgumentNullException(nameof(layers));
+            this.inputGate = inputGate;
             this.RefreshLayerRaycasters();
         }
 
@@ -165,6 +173,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             {
                 Time.timeScale = this.timeScaleBeforePause;
                 this.isPausedByUi = false;
+            }
+
+            if (this.inputGate == null)
+            {
+                return;
+            }
+
+            if (shouldPause && !this.isInputLockedByUi)
+            {
+                this.inputGate.PushLock(UiInputLockReason);
+                this.isInputLockedByUi = true;
+            }
+            else if (!shouldPause && this.isInputLockedByUi)
+            {
+                this.inputGate.PopLock(UiInputLockReason);
+                this.isInputLockedByUi = false;
             }
         }
     }

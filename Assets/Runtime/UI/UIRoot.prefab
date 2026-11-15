@@ -273,6 +273,7 @@ MonoBehaviour:
   offeringScreen: {fileID: 6132392973259338929}
   shopScreen: {fileID: 6038751592605627778}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   playerExperience: {fileID: 0}
   pushOfferingOnStart: 0
 --- !u!1 &5603803910938888154

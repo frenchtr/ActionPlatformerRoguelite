@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -46,6 +47,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         [SerializeField]
         private InputActionAsset actions;
+
+        [SerializeField]
+        private GameplayInputGate inputGate;
 
         private SignatureAbility ability;
         private InputAction abilityAction;
@@ -100,9 +104,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         private void Update()
         {
-            if (this.abilityAction != null && this.abilityAction.WasPressedThisFrame())
+            if (this.inputGate == null || !this.inputGate.IsLocked)
             {
-                this.TryCast();
+                if (this.abilityAction != null && this.abilityAction.WasPressedThisFrame())
+                {
+                    this.TryCast();
+                }
             }
 
             this.ability?.Tick(Time.deltaTime);

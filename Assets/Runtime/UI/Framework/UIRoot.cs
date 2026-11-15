@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
 using TravisRFrench.Signals;
@@ -27,6 +28,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
+        private GameplayInputGate inputGate;
+        [SerializeField]
         private ExperienceBehaviour playerExperience;
         [SerializeField]
         [Tooltip("Push the Offering overlay once on Start. Enable in Run; leave off in Hub.")]
@@ -50,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 [UILayerId.System] = this.systemLayer,
             };
 
-            this.controller = new UIController(layers);
+            this.controller = new UIController(layers, this.inputGate);
             this.bus = this.signalBus;
 
             if (this.offeringScreen != null)

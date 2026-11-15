@@ -1,5 +1,8 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
+using TravisRFrench.Signals;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 {
     /// <summary>
     /// Shop counter: while the player stands in the trigger, press Interact (E) to open the shop overlay.
-    /// Lives in the kitbash Shop room on the APR-20 encounter chain.
+    /// Prompt text is published to the HUD InteractPrompt via the signal bus.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class ShopCounterInteractable : MonoBehaviour
@@ -18,17 +21,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private InputActionAsset actions;
 
         [SerializeField]
+        private ScriptableSignalBus signalBus;
+
+        [SerializeField]
+        private GameplayInputGate inputGate;
+
+        [SerializeField]
         private UIRoot uiRoot;
 
         [SerializeField]
         private string playerTag = "Player";
 
         [SerializeField]
-        private GameObject promptRoot;
+        private string promptLabel = "[E] Shop";
 
         private Collider triggerCollider;
         private InputAction interact;
         private bool playerInRange;
+        private bool promptPublished;
 
         private void Awake()
         {
@@ -37,8 +47,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             {
                 this.triggerCollider.isTrigger = true;
             }
-
-            this.SetPromptVisible(false);
         }
 
         private void OnEnable()
@@ -57,20 +65,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         {
             this.interact = null;
             this.playerInRange = false;
-            this.SetPromptVisible(false);
+            this.PublishPrompt(false);
         }
 
         private void Update()
         {
+            if (this.IsInputLocked())
+            {
+                this.PublishPrompt(false);
+                return;
+            }
+
             this.RefreshPlayerInRange();
 
             if (!this.playerInRange)
             {
-                this.SetPromptVisible(false);
+                this.PublishPrompt(false);
                 return;
             }
 
-            this.SetPromptVisible(true);
+            this.PublishPrompt(true);
 
             if (this.interact != null && this.interact.WasPressedThisFrame())
             {
@@ -123,6 +137,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
         private void TryOpenShop()
         {
+            if (this.IsInputLocked())
+            {
+                return;
+            }
+
             var root = this.uiRoot != null
                 ? this.uiRoot
                 : Object.FindFirstObjectByType<UIRoot>();
@@ -136,15 +155,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             if (!root.PushShop())
             {
                 Debug.LogWarning("[ShopCounterInteractable] Shop screen is not wired on UIRoot.", this);
+                return;
             }
+
+            this.PublishPrompt(false);
         }
 
-        private void SetPromptVisible(bool visible)
+        private void PublishPrompt(bool visible)
         {
-            if (this.promptRoot != null && this.promptRoot.activeSelf != visible)
+            if (visible == this.promptPublished && visible)
             {
-                this.promptRoot.SetActive(visible);
+                return;
             }
+
+            if (!visible && !this.promptPublished)
+            {
+                return;
+            }
+
+            this.promptPublished = visible;
+            ISignalBus bus = this.signalBus;
+            bus?.Publish(new InteractPromptSignal
+            {
+                Source = this,
+                Visible = visible,
+                Label = this.promptLabel,
+            });
+        }
+
+        private bool IsInputLocked()
+        {
+            return this.inputGate != null && this.inputGate.IsLocked;
         }
 
         private bool IsPlayer(Collider other)

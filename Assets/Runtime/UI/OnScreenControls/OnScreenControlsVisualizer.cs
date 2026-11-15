@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -12,6 +13,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
     {
         [SerializeField]
         private InputActionAsset actions;
+
+        [SerializeField]
+        private GameplayInputGate inputGate;
+
+        [SerializeField]
+        private CanvasGroup canvasGroup;
 
         [SerializeField]
         private RectTransform stick;
@@ -53,10 +60,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
             {
                 this.stickOrigin = this.stick.anchoredPosition;
             }
+
+            if (this.canvasGroup == null)
+            {
+                this.canvasGroup = this.GetComponent<CanvasGroup>();
+            }
         }
 
         private void OnEnable()
         {
+            if (this.inputGate != null)
+            {
+                this.inputGate.LockChanged += this.OnLockChanged;
+                this.ApplyLockVisual(this.inputGate.IsLocked);
+            }
+
             if (this.actions == null)
             {
                 return;
@@ -72,6 +90,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
 
         private void OnDisable()
         {
+            if (this.inputGate != null)
+            {
+                this.inputGate.LockChanged -= this.OnLockChanged;
+            }
+
             this.move = null;
             this.jump = null;
             this.dash = null;
@@ -80,10 +103,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
 
         private void LateUpdate()
         {
+            if (this.inputGate != null && this.inputGate.IsLocked)
+            {
+                return;
+            }
+
             this.UpdateStick();
             this.UpdateButton(this.jumpGraphic, this.jump);
             this.UpdateButton(this.dashGraphic, this.dash);
             this.UpdateButton(this.attackGraphic, this.attack);
+        }
+
+        private void OnLockChanged(bool locked)
+        {
+            this.ApplyLockVisual(locked);
+        }
+
+        private void ApplyLockVisual(bool locked)
+        {
+            if (this.canvasGroup == null)
+            {
+                return;
+            }
+
+            this.canvasGroup.alpha = locked ? 0f : 1f;
+            this.canvasGroup.interactable = !locked;
+            this.canvasGroup.blocksRaycasts = !locked;
         }
 
         private void UpdateStick()

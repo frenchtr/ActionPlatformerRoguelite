@@ -8,6 +8,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private InputActionAsset actions;
 
+        [SerializeField]
+        private GameplayInputGate inputGate;
+
         private InputAction move;
 
         private InputAction jump;
@@ -51,6 +54,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private void Update()
         {
+            if (this.IsInputLocked())
+            {
+                this.jumpDown = false;
+                this.dashDown = false;
+                this.attackDown = false;
+                return;
+            }
+
             if (this.jump != null && this.jump.WasPressedThisFrame())
             {
                 this.jumpDown = true;
@@ -69,6 +80,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override CharacterCommand Consume()
         {
+            if (this.IsInputLocked())
+            {
+                this.jumpDown = false;
+                this.dashDown = false;
+                this.attackDown = false;
+                this.Current = default;
+                return default;
+            }
+
             var command = new CharacterCommand
             {
                 MoveX = this.move != null ? this.move.ReadValue<Vector2>().x : 0f,
@@ -83,6 +103,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.attackDown = false;
             this.Current = command;
             return command;
+        }
+
+        private bool IsInputLocked()
+        {
+            return this.inputGate != null && this.inputGate.IsLocked;
         }
     }
 }
