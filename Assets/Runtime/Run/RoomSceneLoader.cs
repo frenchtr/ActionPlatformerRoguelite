@@ -101,6 +101,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return null;
             }
 
+            var posBefore = module.transform.position;
             if (alignToPrevious != null)
             {
                 LevelModuleAlign.SnapPreviousOntoNext(module, alignToPrevious);
@@ -111,6 +112,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Scene = module.gameObject.scene,
                 Module = module,
             };
+
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W1\",\"location\":\"RoomSceneLoader.EnsureLoadedAsync\",\"message\":\"aligned\",\"data\":{\"chainIndex\":" + chainIndex + ",\"sceneName\":\"" + sceneName + "\",\"posBefore\":\"" + posBefore.ToString("F2") + "\",\"posAfter\":\"" + module.transform.position.ToString("F2") + "\",\"prevCoupler\":\"" + (module.PreviousCoupler != null ? module.PreviousCoupler.Position.ToString("F2") : "null") + "\",\"alignNext\":\"" + (alignToPrevious != null && alignToPrevious.NextCoupler != null ? alignToPrevious.NextCoupler.Position.ToString("F2") : "n/a") + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             Debug.Log($"[RoomSceneLoader] Loaded index={chainIndex} scene='{module.gameObject.scene.name}' handle={module.gameObject.scene.handle}");
             return module;
@@ -256,6 +261,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     toUnload.Add(index);
                 }
             }
+
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W2\",\"location\":\"RoomSceneLoader.UnloadOutsideWindowAsync\",\"message\":\"unload plan\",\"data\":{\"currentIndex\":" + currentIndex + ",\"minIndex\":" + minIndex + ",\"maxIndex\":" + maxIndex + ",\"toUnload\":\"" + string.Join(",", toUnload) + "\",\"unloadsGate5\":" + toUnload.Contains(5).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             for (var i = 0; i < toUnload.Count; i++)
             {
