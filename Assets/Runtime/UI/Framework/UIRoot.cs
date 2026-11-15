@@ -76,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return;
             }
 
-            this.playerExperience = UnityEngine.Object.FindFirstObjectByType<ExperienceBehaviour>();
+            this.playerExperience = UnityEngine.Object.FindAnyObjectByType<ExperienceBehaviour>();
         }
 
         private void OnDestroy()

@@ -47,7 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
 
         private HealthBehaviour ResolvePlayerHealth()
         {
-            var player = FindFirstObjectByType<PlayerCharacterInput>();
+            var player = FindAnyObjectByType<PlayerCharacterInput>();
             return player != null ? player.GetComponent<HealthBehaviour>() : null;
         }
     }

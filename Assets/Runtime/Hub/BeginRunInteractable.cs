@@ -17,6 +17,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
         private StarterKitDefinition starterKit;
 
         [SerializeField]
+        private RunController runController;
+
+        [SerializeField]
         private string playerTag = "Player";
 
         private Collider triggerCollider;
@@ -44,6 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
         private void FixedUpdate()
         {
+            // KCC has no Rigidbody, so OnTriggerEnter is unreliable — poll overlaps each physics tick.
             if (this.hasTriggered || this.triggerCollider == null)
             {
                 return;
@@ -128,10 +132,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
                 return;
             }
 
+            if (this.runController == null)
+            {
+                RunSceneLoader.EnsureGameplayLoadedAdditive();
+                this.runController = UnityEngine.Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            }
+
+            // Run start is owned by the first Gate throat after Hub — avoid a double BeginRun.
+            if (this.runController != null)
+            {
+                this.hasTriggered = true;
+                Debug.Log(
+                    "[BeginRunInteractable] Run start is owned by Hub exit Gate — ignoring interactable.",
+                    this);
+                return;
+            }
+
             this.hasTriggered = true;
+            Debug.LogWarning(
+                "[BeginRunInteractable] RunController not found — falling back to legacy run scene load.",
+                this);
             this.runSession.BeginRun(this.starterKit);
-            Debug.Log(
-                $"[BeginRunInteractable] Starting run with weapon={this.runSession.WeaponId} ability={this.runSession.AbilityId}");
             RunSceneLoader.LoadRun();
         }
 

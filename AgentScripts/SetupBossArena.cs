@@ -224,6 +224,8 @@ public static class SetupBossArena
         controllerSo.FindProperty("killable").objectReferenceValue = killable;
         controllerSo.ApplyModifiedPropertiesWithoutUndo();
 
+        root.AddComponent<BossEncounterActivator>();
+
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, BossPrefabPath);
         Object.DestroyImmediate(root);
         return prefab;
