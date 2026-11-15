@@ -3,6 +3,7 @@
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode",
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "TravisRFrench.Signals.Runtime",
         "UnityEngine.TestRunner"
     ],
     "includePlatforms": [],

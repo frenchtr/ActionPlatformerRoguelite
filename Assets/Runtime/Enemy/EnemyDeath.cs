@@ -1,5 +1,7 @@
 using System.Collections;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -73,6 +75,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
             if (patrol != null)
             {
                 patrol.enabled = false;
+            }
+
+            var elite = this.GetComponent<EliteController>();
+            if (elite != null)
+            {
+                elite.enabled = false;
+            }
+
+            var bossContact = this.GetComponent<BossContactDamage>();
+            if (bossContact != null)
+            {
+                bossContact.enabled = false;
             }
         }
 

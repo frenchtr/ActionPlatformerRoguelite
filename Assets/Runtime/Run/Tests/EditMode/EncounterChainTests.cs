@@ -1,0 +1,59 @@
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
+{
+    public class EncounterChainTests
+    {
+        [Test]
+        public void Apr20Cadence_IncludesEliteBetweenHordeAndShop()
+        {
+            var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
+            definition.SetEntries(new[]
+            {
+                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Horde_01", RoomType.Horde),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Horde_02", RoomType.Horde),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Elite", RoomType.Elite),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Shop", RoomType.Shop),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Horde_03", RoomType.Horde),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Boss", RoomType.Boss),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Hub", RoomType.Hub),
+            });
+
+            var chain = new EncounterChain(definition);
+
+            Assert.That(chain.Count, Is.EqualTo(15));
+            Assert.That(chain.StartHubIndex, Is.EqualTo(0));
+            Assert.That(chain.TrailingHubIndex, Is.EqualTo(14));
+            Assert.That(chain.FindFirstIndex(RoomType.Elite), Is.EqualTo(6));
+            Assert.That(chain.GetSceneName(6), Is.EqualTo("Elite"));
+            Assert.That(chain.GetRoomType(6), Is.EqualTo(RoomType.Elite));
+            Assert.That(chain.FindFirstIndex(RoomType.Boss), Is.EqualTo(12));
+            Assert.That(chain.FindLastIndex(RoomType.Hub), Is.EqualTo(14));
+        }
+
+        [Test]
+        public void FindFirstIndex_ReturnsMinusOne_WhenMissing()
+        {
+            var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
+            definition.SetEntries(new[]
+            {
+                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Boss", RoomType.Boss),
+            });
+
+            var chain = new EncounterChain(definition);
+            Assert.That(chain.FindFirstIndex(RoomType.Elite), Is.EqualTo(-1));
+        }
+    }
+}

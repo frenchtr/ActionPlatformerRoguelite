@@ -24,5 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         void NotifyOfferingClosed();
 
         bool PushBossOffering();
+
+        bool PushEliteOffering();
     }
 }

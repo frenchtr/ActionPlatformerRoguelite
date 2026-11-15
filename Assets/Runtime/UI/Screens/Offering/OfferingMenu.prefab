@@ -1169,6 +1169,8 @@ MonoBehaviour:
   view: {fileID: 4074971225321708894}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   pool: {fileID: 11400000, guid: 047bd6be76e943df81fd522eb62cafcf, type: 2}
+  bossRewardPool: {fileID: 0}
+  eliteRewardPool: {fileID: 11400000, guid: a8e4c2f19b7d4e6a9c0d1e2f3a4b5c6d, type: 2}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
 --- !u!1 &6199723665634500801
 GameObject:
