@@ -25,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private MetaShopScreen metaShopScreen;
         [SerializeField]
+        private UIService uiService;
+        [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
         private ExperienceBehaviour playerExperience;
@@ -54,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
             this.controller = new UIController(layers);
             this.bus = this.signalBus;
+            this.uiService?.Initialize(this);
 
             if (this.offeringScreen != null)
             {
@@ -92,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private void OnDestroy()
         {
             this.bus?.Unsubscribe<LevelUpSignal>(this.OnLevelUp);
+            this.uiService?.Dispose(this);
         }
 
         [ContextMenu("Push Offering Overlay")]

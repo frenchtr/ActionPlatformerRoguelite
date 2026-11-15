@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private CompositeOfferingPool bossRewardPool;
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
@@ -91,25 +91,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void RequestClose()
         {
-            var root = this.ResolveUiRoot();
-            var controller = root != null ? root.Controller : null;
-
-            if (controller != null)
+            if (this.uiService == null || !this.uiService.IsBound)
             {
-                controller.PopOverlay(this);
+                return;
             }
 
-            root?.NotifyOfferingClosed();
-        }
-
-        private UIRoot ResolveUiRoot()
-        {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot;
-            }
-
-            return UnityEngine.Object.FindAnyObjectByType<UIRoot>();
+            this.uiService.PopOverlay(this);
+            this.uiService.NotifyOfferingClosed();
         }
     }
 }

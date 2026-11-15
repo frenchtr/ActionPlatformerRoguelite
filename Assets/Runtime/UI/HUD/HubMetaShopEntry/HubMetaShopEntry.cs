@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntr
         [SerializeField]
         private MetaCurrencyWallet wallet;
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
         [SerializeField]
         private MetaShopScreen metaShopScreen;
         [SerializeField]
@@ -55,34 +55,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntr
         private void OpenShop()
         {
             this.ResolveDependencies();
-            if (this.uiRoot?.Controller == null || this.metaShopScreen == null)
+            if (this.uiService == null || !this.uiService.IsBound || this.metaShopScreen == null)
             {
-                Debug.LogWarning("[HubMetaShopEntry] Cannot open MetaShop — UIRoot or screen missing.", this);
+                Debug.LogWarning("[HubMetaShopEntry] Cannot open MetaShop — UIService or screen missing.", this);
                 return;
             }
 
-            this.uiRoot.Controller.Show(this.metaShopScreen);
+            this.uiService.Show(this.metaShopScreen);
         }
 
         private void CloseShopIfOpen()
         {
             this.ResolveDependencies();
-            var controller = this.uiRoot != null ? this.uiRoot.Controller : null;
-            if (controller != null
+            if (this.uiService != null
                 && this.metaShopScreen != null
-                && controller.ActiveScreen == this.metaShopScreen)
+                && this.uiService.ActiveScreen == this.metaShopScreen)
             {
-                controller.Hide();
+                this.uiService.Hide();
             }
         }
 
         private void ResolveDependencies()
         {
-            if (this.uiRoot == null)
-            {
-                this.uiRoot = FindAnyObjectByType<UIRoot>();
-            }
-
             if (this.metaShopScreen == null)
             {
                 this.metaShopScreen = FindAnyObjectByType<MetaShopScreen>(FindObjectsInactive.Include);

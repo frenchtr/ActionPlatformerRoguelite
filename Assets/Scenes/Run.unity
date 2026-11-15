@@ -421,7 +421,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossClearFlowBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   runEndTracker: {fileID: 1094265361}
-  uiRoot: {fileID: 338682199}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
 --- !u!4 &357413372
 Transform:
   m_ObjectHideFlags: 0
@@ -1034,10 +1034,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: RunSummaryScreen
       objectReference: {fileID: 0}
-    - target: {fileID: 7171590210492927945, guid: 428d103dcb93f2a6d97d4abda9048254, type: 3}
-      propertyPath: uiRoot
-      value: 
-      objectReference: {fileID: 338682199}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
