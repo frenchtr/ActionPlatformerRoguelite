@@ -7,6 +7,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
     {
         event Action<string> PurchaseClicked;
 
+        event Action CloseClicked;
+
+        void Show();
+
+        void Hide();
+
         void SetBalance(int balance);
 
         void SetRows(IReadOnlyList<MetaShopRowPresentation> rows);

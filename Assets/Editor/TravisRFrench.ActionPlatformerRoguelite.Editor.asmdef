@@ -4,7 +4,8 @@
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
         "TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes",
-        "Unity.Behavior"
+        "Unity.Behavior",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

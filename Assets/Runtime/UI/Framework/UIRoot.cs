@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -22,6 +23,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private UIScreen offeringScreen;
         [SerializeField]
+        private MetaShopScreen metaShopScreen;
+        [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
         private ExperienceBehaviour playerExperience;
@@ -35,6 +38,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private bool isOfferingOpen;
 
         public UIController Controller => this.controller;
+
+        public MetaShopScreen MetaShopScreen => this.metaShopScreen;
 
         private void Awake()
         {
@@ -53,6 +58,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.offeringScreen != null)
             {
                 this.offeringScreen.gameObject.SetActive(false);
+            }
+
+            if (this.metaShopScreen != null)
+            {
+                this.metaShopScreen.gameObject.SetActive(false);
             }
 
             this.bus?.Subscribe<LevelUpSignal>(this.OnLevelUp);

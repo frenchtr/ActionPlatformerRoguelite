@@ -19,7 +19,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         }
 
         [SerializeField]
+        private GameObject root;
+        [SerializeField]
         private TextMeshProUGUI balanceLabel;
+        [SerializeField]
+        private Button closeButton;
         [SerializeField]
         private RowBindings[] rows = Array.Empty<RowBindings>();
 
@@ -27,14 +31,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
         public event Action<string> PurchaseClicked;
 
+        public event Action CloseClicked;
+
+        private void Awake()
+        {
+            if (this.root == null)
+            {
+                this.root = this.gameObject;
+            }
+        }
+
         private void OnEnable()
         {
             this.BindButtons(true);
+            if (this.closeButton != null)
+            {
+                this.closeButton.onClick.AddListener(this.OnCloseClicked);
+            }
         }
 
         private void OnDisable()
         {
             this.BindButtons(false);
+            if (this.closeButton != null)
+            {
+                this.closeButton.onClick.RemoveListener(this.OnCloseClicked);
+            }
+        }
+
+        public void Show()
+        {
+            if (this.root != null)
+            {
+                this.root.SetActive(true);
+            }
+        }
+
+        public void Hide()
+        {
+            if (this.root != null)
+            {
+                this.root.SetActive(false);
+            }
         }
 
         public void SetBalance(int balance)
@@ -148,6 +186,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             {
                 this.PurchaseClicked?.Invoke(id);
             }
+        }
+
+        private void OnCloseClicked()
+        {
+            this.CloseClicked?.Invoke();
         }
 
         private static void SetRowVisible(RowBindings binding, bool visible)

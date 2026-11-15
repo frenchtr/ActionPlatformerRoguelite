@@ -10,26 +10,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         private readonly IMetaShopView view;
         private readonly IMetaProgressionService metaProgression;
         private readonly MetaCurrencyWallet wallet;
+        private readonly Action onCloseRequested;
 
         public MetaShopPresenter(
             IMetaShopView view,
             IMetaProgressionService metaProgression,
-            MetaCurrencyWallet wallet)
+            MetaCurrencyWallet wallet,
+            Action onCloseRequested = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.metaProgression = metaProgression ?? throw new ArgumentNullException(nameof(metaProgression));
             this.wallet = wallet;
+            this.onCloseRequested = onCloseRequested;
         }
 
         public void Initialize()
         {
             this.view.PurchaseClicked += this.OnPurchaseClicked;
+            this.view.CloseClicked += this.OnCloseClicked;
             this.Refresh();
         }
 
         public void Dispose()
         {
             this.view.PurchaseClicked -= this.OnPurchaseClicked;
+            this.view.CloseClicked -= this.OnCloseClicked;
         }
 
         public void Refresh()
@@ -98,6 +103,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             {
                 this.Refresh();
             }
+        }
+
+        private void OnCloseClicked()
+        {
+            this.onCloseRequested?.Invoke();
         }
     }
 }

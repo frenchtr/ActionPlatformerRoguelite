@@ -114,10 +114,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
         {
             public event Action<string> PurchaseClicked;
 
+            public event Action CloseClicked;
+
             public int LastBalance { get; private set; }
+
+            public bool IsShown { get; private set; }
 
             public IReadOnlyList<MetaShopRowPresentation> LastRows { get; private set; } =
                 Array.Empty<MetaShopRowPresentation>();
+
+            public void Show()
+            {
+                this.IsShown = true;
+            }
+
+            public void Hide()
+            {
+                this.IsShown = false;
+            }
 
             public void SetBalance(int balance)
             {

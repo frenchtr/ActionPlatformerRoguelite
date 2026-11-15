@@ -114,6 +114,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 _ = this.EnsureChainPreparedAsync();
             }
+
+            // Game start in Hub: meta-shop HUD chrome is available until the player begins a run.
+            this.PublishHubChromeAvailability(isAvailable: true);
         }
 
         public async Task BeginRunAsync(StarterKitDefinition starterKit)
@@ -153,6 +156,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 this.bossEncounterReached = false;
                 this.runActive = true;
+                this.PublishHubChromeAvailability(isAvailable: false);
 
                 await this.EnsurePreloadWindowAsync();
                 await this.EnsureTrailingHubAfterBossIfNeededAsync();
@@ -566,6 +570,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.ApplyMetaUpgradesForNewRun();
                 this.bossEncounterReached = false;
                 this.runActive = true;
+                this.PublishHubChromeAvailability(isAvailable: false);
 
                 var gateIndex = this.wiredAdvanceTargetIndex;
                 await this.AdvanceToIndexAsync(gateIndex);
@@ -684,11 +689,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Debug.Log(
                     $"[RunController] Re-anchored encounter chain on Hub as index 0 " +
                     $"(ahead={this.preloadAhead}, westGate={this.roomLoader.HasHubWestPlug}, loaded={this.roomLoader.LoadedCount}).");
+
+                // Post-victory Hub loop: chrome returns once the trailing Hub is the new start Hub.
+                this.PublishHubChromeAvailability(isAvailable: true);
             }
             finally
             {
                 this.reanchorInProgress = false;
             }
+        }
+
+        private void PublishHubChromeAvailability(bool isAvailable)
+        {
+            if (this.signalBus == null)
+            {
+                return;
+            }
+
+            ((ISignalBus)this.signalBus).Publish(new HubChromeAvailabilityChangedSignal
+            {
+                IsAvailable = isAvailable,
+            });
         }
 
         /// <summary>
