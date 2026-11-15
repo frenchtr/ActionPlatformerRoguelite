@@ -4,11 +4,14 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.Signals;
 using UnityEngine;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 {
     /// <summary>
     /// Spawns one elite and escorts, then publishes <see cref="RoomClearedSignal"/> when all die.
+    /// Prefetch may load the Elite scene early; when <see cref="beginOnRoomEnter"/> is set,
+    /// combat only starts after the player enters the room (same pattern as boss arming).
     /// </summary>
     public sealed class EliteEncounterDirector : MonoBehaviour
     {
@@ -16,6 +19,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         [SerializeField]
         private string roomId = DefaultRoomId;
+
+        [SerializeField]
+        private RoomModule room;
 
         [SerializeField]
         private GameObject elitePrefab;
@@ -33,11 +39,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private ScriptableSignalBus signalBus;
 
         [SerializeField]
-        private bool startOnEnable = true;
+        private bool startOnEnable;
+
+        [SerializeField]
+        private bool beginOnRoomEnter = true;
 
         private EliteEncounterState state;
-        private readonly HashSet<int> aliveInstanceIds = new();
+        private readonly HashSet<EntityId> aliveEntityIds = new();
         private bool publishedCleared;
+        private bool hasBegun;
 
         private ISignalBus Bus => this.signalBus;
 
@@ -47,10 +57,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public int AliveCount => this.state?.AliveCount ?? 0;
 
+        public bool HasBegun => this.hasBegun;
+
+        private void Awake()
+        {
+            if (this.room == null)
+            {
+                this.room = this.GetComponentInParent<RoomModule>(true) ?? this.FindRoomInSameScene();
+            }
+        }
+
         private void OnEnable()
         {
             this.Bus?.Subscribe<DiedSignal>(this.OnDied);
+
             if (this.startOnEnable)
+            {
+                this.BeginEncounter();
+                return;
+            }
+
+            if (this.room != null && this.beginOnRoomEnter)
+            {
+                this.room.PlayerEntered += this.OnRoomPlayerEntered;
+            }
+        }
+
+        private void Start()
+        {
+            if (this.hasBegun || this.startOnEnable || !this.beginOnRoomEnter)
+            {
+                return;
+            }
+
+            if (this.room != null && this.room.IsPlayerInside())
             {
                 this.BeginEncounter();
             }
@@ -59,6 +99,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private void OnDisable()
         {
             this.Bus?.Unsubscribe<DiedSignal>(this.OnDied);
+
+            if (this.room != null)
+            {
+                this.room.PlayerEntered -= this.OnRoomPlayerEntered;
+            }
         }
 
         private void Update()
@@ -68,7 +113,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void BeginEncounter()
         {
-            this.aliveInstanceIds.Clear();
+            if (this.hasBegun)
+            {
+                return;
+            }
+
+            this.hasBegun = true;
+            this.aliveEntityIds.Clear();
             this.publishedCleared = false;
             this.state = new EliteEncounterState();
 
@@ -81,6 +132,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 $"[EliteEncounterDirector] {this.roomId} encounter started (alive={spawned})",
                 this);
             this.PublishClearedIfNeeded();
+        }
+
+        private void OnRoomPlayerEntered(RoomModule entered)
+        {
+            this.BeginEncounter();
         }
 
         private int SpawnElite()
@@ -136,7 +192,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
             {
-                this.aliveInstanceIds.Add(healthBehaviour.GetInstanceID());
+                this.aliveEntityIds.Add(healthBehaviour.GetEntityId());
                 return 1;
             }
 
@@ -153,7 +209,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 return;
             }
 
-            if (!this.aliveInstanceIds.Remove(component.GetInstanceID()))
+            if (!this.aliveEntityIds.Remove(component.GetEntityId()))
             {
                 return;
             }
@@ -175,6 +231,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.publishedCleared = true;
             this.Bus?.Publish(new RoomClearedSignal { RoomId = this.roomId });
             Debug.Log($"[EliteEncounterDirector] {this.roomId} CLEARED", this);
+        }
+
+        private RoomModule FindRoomInSameScene()
+        {
+            var scene = this.gameObject.scene;
+            if (!scene.IsValid())
+            {
+                return null;
+            }
+
+            var roots = scene.GetRootGameObjects();
+            for (var i = 0; i < roots.Length; i++)
+            {
+                var candidate = roots[i].GetComponent<RoomModule>()
+                    ?? roots[i].GetComponentInChildren<RoomModule>(true);
+                if (candidate != null)
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
         }
     }
 }

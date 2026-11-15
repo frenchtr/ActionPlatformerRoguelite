@@ -15,6 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         private UIRoot uiRoot;
 
         private RunSummaryPresenter presenter;
+        private RunOutcome pendingOutcome;
 
         private void Awake()
         {
@@ -22,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 this.view,
                 this.signalBus,
                 onShowRequested: this.ShowSummary,
-                onReturnToHub: RunSceneLoader.LoadHub);
+                onReturnToHub: this.OnReturnClicked);
             this.presenter.Initialize();
             this.view.Hide();
         }
@@ -44,6 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void ShowSummary(RunSummaryData summary)
         {
+            this.pendingOutcome = summary.Outcome;
             Debug.Log(
                 $"[RunSummaryScreen] ShowSummary outcome={summary.Outcome} kills={summary.Kills} currency={summary.CurrencyEarned}",
                 this);
@@ -71,6 +73,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             Time.timeScale = 0f;
         }
 
+        private void OnReturnClicked()
+        {
+            var controller = this.ResolveController();
+            if (controller != null)
+            {
+                controller.PopOverlay(this);
+            }
+            else
+            {
+                this.view?.Hide();
+                this.gameObject.SetActive(false);
+            }
+
+            // Victory: stay in the current world and walk Boss → Gate → Hub.
+            // Death: hard-reset back to Hub.
+            if (this.pendingOutcome == RunOutcome.Death)
+            {
+                RunSceneLoader.LoadHub();
+            }
+        }
+
         private UIController ResolveController()
         {
             if (this.uiRoot != null)
@@ -78,7 +101,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 return this.uiRoot.Controller;
             }
 
-            var root = UnityEngine.Object.FindFirstObjectByType<UIRoot>();
+            var root = UnityEngine.Object.FindAnyObjectByType<UIRoot>();
             return root != null ? root.Controller : null;
         }
     }

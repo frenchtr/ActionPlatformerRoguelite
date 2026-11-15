@@ -36,6 +36,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.signalBus.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
+        }
+
+        /// <summary>
+        /// Clears reward state so another Hub → Elite loop can grant again.
+        /// </summary>
+        public void ResetForNewRun()
+        {
+            this.rewardGranted = false;
+            this.waitingForOffering = false;
         }
 
         public void Dispose()
@@ -48,6 +58,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.wasDisposed = true;
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.signalBus.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
+        }
+
+        private void OnRunEnded(RunEndedSignal signal)
+        {
+            this.ResetForNewRun();
         }
 
         private void OnRoomCleared(RoomClearedSignal signal)

@@ -101,7 +101,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return this.recipientHost;
             }
 
-            this.recipientHost = UnityEngine.Object.FindFirstObjectByType<OfferingHostBehaviour>();
+            this.recipientHost = UnityEngine.Object.FindAnyObjectByType<OfferingHostBehaviour>();
             return this.recipientHost;
         }
 
@@ -132,7 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return this.uiRoot;
             }
 
-            return UnityEngine.Object.FindFirstObjectByType<UIRoot>();
+            return UnityEngine.Object.FindAnyObjectByType<UIRoot>();
         }
     }
 }

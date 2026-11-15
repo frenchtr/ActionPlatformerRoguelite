@@ -2,7 +2,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 {
@@ -16,6 +15,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
         [SerializeField]
         private StarterKitDefinition starterKit;
+
+        [SerializeField]
+        private RunController runController;
 
         [SerializeField]
         private string playerTag = "Player";
@@ -45,6 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
         private void FixedUpdate()
         {
+            // KCC has no Rigidbody, so OnTriggerEnter is unreliable — poll overlaps each physics tick.
             if (this.hasTriggered || this.triggerCollider == null)
             {
                 return;
@@ -129,19 +132,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
                 return;
             }
 
-            this.hasTriggered = true;
-            this.runSession.BeginRun(this.starterKit);
-            Debug.Log(
-                $"[BeginRunInteractable] Starting run with weapon={this.runSession.WeaponId} ability={this.runSession.AbilityId}");
-
-            // Prefer seamless in-scene run (Hub shell). Fall back to Single-load only if no controller is present.
-            var runController = Object.FindFirstObjectByType<RunController>();
-            if (runController != null)
+            if (this.runController == null)
             {
-                _ = runController.BeginRunAsync();
+                RunSceneLoader.EnsureGameplayLoadedAdditive();
+                this.runController = UnityEngine.Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            }
+
+            // Run start is owned by the first Gate throat after Hub — avoid a double BeginRun.
+            if (this.runController != null)
+            {
+                this.hasTriggered = true;
+                Debug.Log(
+                    "[BeginRunInteractable] Run start is owned by Hub exit Gate — ignoring interactable.",
+                    this);
                 return;
             }
 
+            this.hasTriggered = true;
+            Debug.LogWarning(
+                "[BeginRunInteractable] RunController not found — falling back to legacy run scene load.",
+                this);
+            this.runSession.BeginRun(this.starterKit);
             RunSceneLoader.LoadRun();
         }
 

@@ -60,6 +60,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(tracker.HasEnded, Is.False);
         }
 
+        [Test]
+        public void RunEnded_ResetsRewardSoNextEliteClearCanGrantAgain()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new EliteClearFlow(bus, tracker, () => offered++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+            Assert.That(flow.RewardGranted, Is.True);
+
+            bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+            Assert.That(flow.RewardGranted, Is.False);
+
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+            Assert.That(offered, Is.EqualTo(2));
+            Assert.That(flow.RewardGranted, Is.True);
+        }
+
         private sealed class FakeHasHealth : IHasHealth
         {
             public FakeHasHealth(ISignalBus bus, float maximum)

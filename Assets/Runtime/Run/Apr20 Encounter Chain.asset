@@ -9,21 +9,37 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0a58cf79dc36491d2b72a481764fc7a2, type: 3}
+  m_Script: {fileID: 11500000, guid: 7f3a9c2e1b4d5e6f8091a2b3c4d5e6f7, type: 3}
   m_Name: Apr20 Encounter Chain
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.EncounterChainDefinition
   entries:
-  - roomType: 5
-    sceneName: GapStub
-  - roomType: 0
-    sceneName: HordeStub
-  - roomType: 0
-    sceneName: HordeStub
-  - roomType: 1
-    sceneName: EliteStub
-  - roomType: 2
-    sceneName: ShopStub
-  - roomType: 0
-    sceneName: HordeStub
-  - roomType: 3
-    sceneName: BossStub
+  - sceneName: Hub
+    roomType: 6
+  - sceneName: Gate
+    roomType: 7
+  - sceneName: Horde_01
+    roomType: 0
+  - sceneName: Gate
+    roomType: 7
+  - sceneName: Horde_02
+    roomType: 0
+  - sceneName: Gate
+    roomType: 7
+  - sceneName: Elite
+    roomType: 1
+  - sceneName: Gate
+    roomType: 7
+  - sceneName: Shop
+    roomType: 2
+  - sceneName: Gate
+    roomType: 7
+  - sceneName: Horde_03
+    roomType: 0
+  - sceneName: Gate
+    roomType: 7
+  - sceneName: Boss
+    roomType: 3
+  - sceneName: Gate
+    roomType: 7
+  - sceneName: Hub
+    roomType: 6

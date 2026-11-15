@@ -8,55 +8,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
     public class EncounterChainTests
     {
         [Test]
-        public void Apr20Cadence_AdvancesThroughExits_AndCompletesOnBossClear()
+        public void Apr20Cadence_IncludesEliteBetweenHordeAndShop()
         {
             var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
             definition.SetEntries(new[]
             {
-                new EncounterChainEntry(RoomType.Gap, "GapStub"),
-                new EncounterChainEntry(RoomType.Horde, "HordeStub"),
-                new EncounterChainEntry(RoomType.Horde, "HordeStub"),
-                new EncounterChainEntry(RoomType.Elite, "EliteStub"),
-                new EncounterChainEntry(RoomType.Shop, "ShopStub"),
-                new EncounterChainEntry(RoomType.Horde, "HordeStub"),
-                new EncounterChainEntry(RoomType.Boss, "BossStub"),
+                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Horde_01", RoomType.Horde),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Horde_02", RoomType.Horde),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Elite", RoomType.Elite),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Shop", RoomType.Shop),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Horde_03", RoomType.Horde),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Boss", RoomType.Boss),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Hub", RoomType.Hub),
             });
 
             var chain = new EncounterChain(definition);
 
-            Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Gap));
-            Assert.That(chain.TryAdvanceAfterExit(), Is.True);
-            Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Horde));
-            Assert.That(chain.TryAdvanceAfterExit(), Is.True);
-            Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Horde));
-            Assert.That(chain.TryAdvanceAfterExit(), Is.True);
-            Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Elite));
-            Assert.That(chain.TryAdvanceAfterExit(), Is.True);
-            Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Shop));
-            Assert.That(chain.TryAdvanceAfterExit(), Is.True);
-            Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Horde));
-            Assert.That(chain.TryAdvanceAfterExit(), Is.True);
-            Assert.That(chain.CurrentRoomType, Is.EqualTo(RoomType.Boss));
-
-            Assert.That(chain.TryAdvanceAfterExit(), Is.False);
-            Assert.That(chain.IsComplete, Is.False);
-
-            chain.CompleteFromBossClear();
-            Assert.That(chain.IsComplete, Is.True);
-            Assert.That(chain.TryAdvanceAfterExit(), Is.False);
+            Assert.That(chain.Count, Is.EqualTo(15));
+            Assert.That(chain.StartHubIndex, Is.EqualTo(0));
+            Assert.That(chain.TrailingHubIndex, Is.EqualTo(14));
+            Assert.That(chain.FindFirstIndex(RoomType.Elite), Is.EqualTo(6));
+            Assert.That(chain.GetSceneName(6), Is.EqualTo("Elite"));
+            Assert.That(chain.GetRoomType(6), Is.EqualTo(RoomType.Elite));
+            Assert.That(chain.FindFirstIndex(RoomType.Boss), Is.EqualTo(12));
+            Assert.That(chain.FindLastIndex(RoomType.Hub), Is.EqualTo(14));
         }
 
         [Test]
-        public void CompleteFromBossClear_Throws_WhenCurrentIsNotBoss()
+        public void FindFirstIndex_ReturnsMinusOne_WhenMissing()
         {
             var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
             definition.SetEntries(new[]
             {
-                new EncounterChainEntry(RoomType.Horde, "HordeStub"),
+                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Boss", RoomType.Boss),
             });
 
             var chain = new EncounterChain(definition);
-            Assert.Throws<System.InvalidOperationException>(() => chain.CompleteFromBossClear());
+            Assert.That(chain.FindFirstIndex(RoomType.Elite), Is.EqualTo(-1));
         }
     }
 }

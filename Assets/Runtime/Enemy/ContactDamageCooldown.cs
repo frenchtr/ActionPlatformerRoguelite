@@ -8,15 +8,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
     /// </summary>
     public sealed class ContactDamageCooldown
     {
-        private readonly Dictionary<int, float> remainingByTarget = new();
-        private readonly List<int> scratchKeys = new();
+        private readonly Dictionary<EntityId, float> remainingByTarget = new();
+        private readonly List<EntityId> scratchKeys = new();
 
-        public bool CanHit(int targetId)
+        public bool CanHit(EntityId targetId)
         {
             return !this.remainingByTarget.TryGetValue(targetId, out var remaining) || remaining <= 0f;
         }
 
-        public void MarkHit(int targetId, float cooldown)
+        public void MarkHit(EntityId targetId, float cooldown)
         {
             this.remainingByTarget[targetId] = Mathf.Max(0.01f, cooldown);
         }

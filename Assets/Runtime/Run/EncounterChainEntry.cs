@@ -8,19 +8,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     public struct EncounterChainEntry
     {
         [SerializeField]
-        private RoomType roomType;
-
-        [SerializeField]
         private string sceneName;
 
-        public RoomType RoomType => this.roomType;
+        [SerializeField]
+        private RoomType roomType;
 
         public string SceneName => this.sceneName;
 
-        public EncounterChainEntry(RoomType roomType, string sceneName)
+        public RoomType RoomType => this.roomType;
+
+        public EncounterChainEntry(string sceneName, RoomType roomType)
         {
-            this.roomType = roomType;
             this.sceneName = sceneName;
+            this.roomType = roomType;
         }
     }
 }

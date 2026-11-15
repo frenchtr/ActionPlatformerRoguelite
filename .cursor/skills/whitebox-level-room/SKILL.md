@@ -35,6 +35,7 @@ Room progress:
 - [ ] Brief (goal / type / restrictions)
 - [ ] Grid-snapped ProBuilder shell (1×1×1 multiples)
 - [ ] Default ProBuilder URP material only
+- [ ] Corners sealed — every wall–floor and wall–ceiling junction is solid (no missing 1×1 cells / L-notches)
 - [ ] Combat containment if horde/elite/boss (walls + ceiling ≥4, prefer 6)
 - [ ] Camera clear — nothing walls off the side-view of the play plane
 - [ ] Door/gate apertures only as intentional exits
@@ -49,6 +50,7 @@ Room progress:
 | --- | --- |
 | Unity grid, whole-unit snaps | Organic caves as default combat mesh |
 | `1×1×1` floors, walls, ceilings, boxes | Sub-`4` open-top arena rims |
+| Solid wall–floor / wall–ceiling corners | Missing corner cells or stepped L-notches |
 | Default ProBuilder URP material | Final materials / unique tint per room in blockout |
 | Thin, consistent Z depth for side-view | Deep Z playgrounds that fight the camera |
 | Play plane fully visible to the camera | Foreground walls / slabs that wall off the view |
@@ -59,6 +61,7 @@ Room progress:
 
 - Enclosed volume: walls + ceiling.
 - Height floor→ceiling: **min `4`, prefer `6`**.
+- Seal every outer corner of the shell; skybox must not show through wall–floor or wall–ceiling junctions.
 - Test that jump and wall-jump cannot clear the rim or climb onto the roof.
 
 ### Room types (spatial job)
