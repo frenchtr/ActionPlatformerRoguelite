@@ -175,7 +175,8 @@ public static class SmokeHorde02WalkEastVoid
             var nearestPast = FindNearestGateModule(motor != null ? motor.transform.position : past, out var distPast);
             log.AppendLine($"pastCoupler feet={feetPast} nearestGateDist={distPast:F1}");
 
-            var hasGate5 = run?.RoomLoader != null && run.RoomLoader.TryGet(5, out var gate5) && gate5 != null;
+            LevelModule gate5 = null;
+            var hasGate5 = run?.RoomLoader != null && run.RoomLoader.TryGet(5, out gate5) && gate5 != null;
             var gate5Aligned =
                 hasGate5
                 && horde2.NextCoupler != null
