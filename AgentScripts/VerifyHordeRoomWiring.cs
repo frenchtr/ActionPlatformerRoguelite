@@ -1,0 +1,75 @@
+#if UNITY_EDITOR
+using System.Text;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
+
+/// <summary>
+/// Validates Horde_01/02/03 have enter-gated RoomWaveDirector wiring.
+/// unity command script run --file AgentScripts/VerifyHordeRoomWiring.cs --entry VerifyHordeRoomWiring.Run
+/// </summary>
+public static class VerifyHordeRoomWiring
+{
+    private static readonly string[] HordeScenes =
+    {
+        "Assets/Scenes/Gameplay/Rooms/Horde_01.unity",
+        "Assets/Scenes/Gameplay/Rooms/Horde_02.unity",
+        "Assets/Scenes/Gameplay/Rooms/Horde_03.unity",
+    };
+
+    public static string Run()
+    {
+        var log = new StringBuilder();
+        var pass = true;
+
+        for (var i = 0; i < HordeScenes.Length; i++)
+        {
+            var path = HordeScenes[i];
+            EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            var room = Object.FindAnyObjectByType<RoomModule>();
+            var director = Object.FindAnyObjectByType<RoomWaveDirector>();
+
+            var roomOk = room != null;
+            var directorOk = director != null;
+            var so = directorOk ? new SerializedObject(director) : null;
+            var roomId = so?.FindProperty("roomId")?.stringValue;
+            var startOnEnable = so?.FindProperty("startOnEnable")?.boolValue ?? true;
+            var beginOnRoomEnter = so?.FindProperty("beginOnRoomEnter")?.boolValue ?? false;
+            var endless = so?.FindProperty("endlessMode")?.boolValue ?? true;
+            var spawnCount = so?.FindProperty("spawnPoints")?.arraySize ?? 0;
+            var enemy = so?.FindProperty("enemyPrefab")?.objectReferenceValue;
+            var bus = so?.FindProperty("signalBus")?.objectReferenceValue;
+            var roomRef = so?.FindProperty("room")?.objectReferenceValue;
+
+            var scenePass = roomOk
+                && directorOk
+                && roomId == System.IO.Path.GetFileNameWithoutExtension(path)
+                && !startOnEnable
+                && beginOnRoomEnter
+                && !endless
+                && spawnCount >= 3
+                && enemy != null
+                && bus != null
+                && roomRef != null;
+
+            pass &= scenePass;
+            log.AppendLine(
+                $"{path} room={roomOk} director={directorOk} roomId={roomId} " +
+                $"startOnEnable={startOnEnable} beginOnRoomEnter={beginOnRoomEnter} " +
+                $"endless={endless} spawns={spawnCount} enemy={enemy != null} bus={bus != null} " +
+                $"roomRef={roomRef != null} pass={scenePass}");
+        }
+
+        log.AppendLine($"overallPass={pass}");
+        Debug.Log(log.ToString());
+        if (!pass)
+        {
+            throw new System.InvalidOperationException("Horde room wiring verification failed.\n" + log);
+        }
+
+        return log.ToString().TrimEnd();
+    }
+}
+#endif
