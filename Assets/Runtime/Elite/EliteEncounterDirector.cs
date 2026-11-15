@@ -128,9 +128,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             spawned += this.SpawnEscorts();
 
             this.state.Start(spawned);
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"J\",\"location\":\"EliteEncounterDirector.cs:BeginEncounter\",\"message\":\"elite encounter started\",\"data\":{\"roomId\":\"" + this.roomId + "\",\"scene\":\"" + this.gameObject.scene.name + "\",\"spawned\":" + spawned + ",\"elitePrefabNull\":" + (this.elitePrefab == null).ToString().ToLower() + ",\"escortPrefabNull\":" + (this.escortPrefab == null).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
             Debug.Log(
                 $"[EliteEncounterDirector] {this.roomId} encounter started (alive={spawned})",
                 this);
@@ -139,9 +136,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void OnRoomPlayerEntered(RoomModule entered)
         {
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"J\",\"location\":\"EliteEncounterDirector.cs:OnRoomPlayerEntered\",\"message\":\"elite room enter\",\"data\":{\"roomId\":\"" + this.roomId + "\",\"hasBegunAlready\":" + this.hasBegun.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
             this.BeginEncounter();
         }
 

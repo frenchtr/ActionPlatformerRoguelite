@@ -150,9 +150,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.publishedCleared = false;
             this.state = new WaveEncounterState(this.waves, this.endlessMode);
             this.state.Start();
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"D\",\"location\":\"RoomWaveDirector.cs:BeginEncounter\",\"message\":\"encounter started\",\"data\":{\"roomId\":\"" + this.roomId + "\",\"scene\":\"" + this.gameObject.scene.name + "\",\"endless\":" + this.endlessMode.ToString().ToLower() + ",\"waves\":" + this.waves.Length + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves, endless={this.endlessMode})",
                 this);
@@ -160,9 +157,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void OnRoomPlayerEntered(RoomModule entered)
         {
-            // #region agent log
-            try { var _p = GameObject.FindGameObjectWithTag("Player"); System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"K\",\"location\":\"RoomWaveDirector.cs:OnRoomPlayerEntered\",\"message\":\"room enter → begin\",\"data\":{\"roomId\":\"" + this.roomId + "\",\"scene\":\"" + this.gameObject.scene.name + "\",\"hasBegunAlready\":" + this.hasBegun.ToString().ToLower() + ",\"playerPos\":\"" + (_p != null ? _p.transform.position.ToString("F2") : "n/a") + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
             this.BeginEncounter();
         }
 
@@ -171,9 +165,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             if (this.enemyPrefab == null || this.spawnPoints == null || this.spawnPoints.Length == 0)
             {
                 Debug.LogError($"[RoomWaveDirector] {this.roomId} missing prefab or spawn points", this);
-                // #region agent log
-                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"L\",\"location\":\"RoomWaveDirector.cs:SpawnWave\",\"message\":\"missing prefab/spawns\",\"data\":{\"roomId\":\"" + this.roomId + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-                // #endregion
                 return;
             }
 
@@ -185,10 +176,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 (this.endlessMode ? $" (loop {this.state.LoopsCompleted + 1})" : $"/{this.waves.Length}") +
                 $" count={wave.Count}",
                 this);
-
-            // #region agent log
-            try { var _p = GameObject.FindGameObjectWithTag("Player"); var _xs = new System.Text.StringBuilder(); for (var _pi = 0; _pi < positions.Length; _pi++) { if (_xs.Length > 0) _xs.Append(';'); _xs.Append(positions[_pi].ToString("F1")); } System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"L\",\"location\":\"RoomWaveDirector.cs:SpawnWave\",\"message\":\"wave spawn\",\"data\":{\"roomId\":\"" + this.roomId + "\",\"wave\":" + (absoluteWave + 1) + ",\"count\":" + wave.Count + ",\"aliveBefore\":" + this.AliveCount + ",\"playerPos\":\"" + (_p != null ? _p.transform.position.ToString("F2") : "n/a") + "\",\"spawnPositions\":\"" + _xs + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
 
             for (var i = 0; i < positions.Length; i++)
             {
@@ -213,10 +200,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                         instance);
                 }
             }
-
-            // #region agent log
-            try { var _spawned = Object.FindObjectsByType<TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyDeath>(FindObjectsSortMode.None); var _inScene = 0; for (var _ei = 0; _ei < _spawned.Length; _ei++) { if (_spawned[_ei] != null && _spawned[_ei].gameObject.scene == this.gameObject.scene) _inScene++; } System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"L\",\"location\":\"RoomWaveDirector.cs:SpawnWave:post\",\"message\":\"spawn scene ownership\",\"data\":{\"roomId\":\"" + this.roomId + "\",\"directorScene\":\"" + this.gameObject.scene.name + "\",\"enemiesInDirectorScene\":" + _inScene + ",\"enemiesTotal\":" + _spawned.Length + ",\"wave\":" + (absoluteWave + 1) + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ",\"runId\":\"post-fix\"}\n"); } catch { }
-            // #endregion
         }
 
         private void OnDied(DiedSignal signal)
@@ -248,9 +231,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             this.publishedCleared = true;
             this.Bus?.Publish(new RoomClearedSignal { RoomId = this.roomId });
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"D\",\"location\":\"RoomWaveDirector.cs:PublishClearedIfNeeded\",\"message\":\"RoomCleared published\",\"data\":{\"roomId\":\"" + this.roomId + "\",\"scene\":\"" + this.gameObject.scene.name + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
             Debug.Log($"[RoomWaveDirector] {this.roomId} CLEARED", this);
         }
 

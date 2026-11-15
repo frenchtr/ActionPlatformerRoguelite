@@ -25,7 +25,6 @@ using UnityEngine.SceneManagement;
 public static class SmokeHorde02FightProgression
 {
     private const string LogPath = "/opt/cursor/artifacts/smoke-horde02-fight-progression.log";
-    private const string DebugLogPath = "/opt/cursor/logs/debug.log";
 
     public static string Run()
     {
@@ -45,18 +44,6 @@ public static class SmokeHorde02FightProgression
         var log = new StringBuilder();
         try
         {
-            // #region agent log
-            try
-            {
-                File.AppendAllText(
-                    DebugLogPath,
-                    "{\"hypothesisId\":\"K\",\"location\":\"SmokeHorde02FightProgression.cs:start\",\"message\":\"fight smoke started\",\"data\":{},\"timestamp\":"
-                    + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-            }
-            catch
-            {
-            }
-            // #endregion
 
             for (var i = 0; i < 120 && !EditorApplication.isPlaying; i++)
             {
@@ -131,26 +118,6 @@ public static class SmokeHorde02FightProgression
             ProbeEastExit(log, run);
             SnapshotChain(log, run, "duringWave1");
 
-            // #region agent log
-            try
-            {
-                var cam = Camera.main;
-                File.AppendAllText(
-                    DebugLogPath,
-                    "{\"hypothesisId\":\"G\",\"location\":\"SmokeHorde02FightProgression.cs:duringWave1\",\"message\":\"wave1 snapshot\",\"data\":{\"alive\":"
-                    + (director?.AliveCount ?? -1)
-                    + ",\"wave\":" + (director?.WaveIndex ?? -1)
-                    + ",\"playerDead\":" + IsPlayerDead().ToString().ToLower()
-                    + ",\"index\":" + (run?.CurrentChainIndex ?? -1)
-                    + ",\"hasGate5\":" + (run?.RoomLoader != null && run.RoomLoader.TryGet(5, out _)).ToString().ToLower()
-                    + ",\"camPos\":\"" + (cam != null ? cam.transform.position.ToString("F2") : "n/a")
-                    + "\"},\"timestamp\":"
-                    + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-            }
-            catch
-            {
-            }
-            // #endregion
 
             if (IsPlayerDead() || (run != null && !run.RunActive))
             {
@@ -234,24 +201,6 @@ public static class SmokeHorde02FightProgression
             SnapshotChain(log, run, "atElite");
             DumpDoors(log, "atElite");
 
-            // #region agent log
-            try
-            {
-                File.AppendAllText(
-                    DebugLogPath,
-                    "{\"hypothesisId\":\"J\",\"location\":\"SmokeHorde02FightProgression.cs:assert\",\"message\":\"elite assert\",\"data\":{\"index\":"
-                    + (run?.CurrentChainIndex ?? -1)
-                    + ",\"eliteBegun\":" + (eliteDirector != null && eliteDirector.HasBegun).ToString().ToLower()
-                    + ",\"eliteAlive\":" + (eliteDirector?.AliveCount ?? -1)
-                    + ",\"playerDead\":" + IsPlayerDead().ToString().ToLower()
-                    + ",\"runActive\":" + (run != null && run.RunActive).ToString().ToLower()
-                    + "},\"timestamp\":"
-                    + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-            }
-            catch
-            {
-            }
-            // #endregion
 
             var pass = run != null
                        && run.CurrentChainIndex >= 5
@@ -350,20 +299,6 @@ public static class SmokeHorde02FightProgression
                 $"  walkStep {i}/{steps} pos={pos:F2} blocked={blocked}" +
                 (blocked ? $" by={hit.collider.name}@{hit.collider.transform.root.name}" : string.Empty));
 
-            // #region agent log
-            try
-            {
-                File.AppendAllText(
-                    DebugLogPath,
-                    "{\"hypothesisId\":\"I\",\"location\":\"SmokeHorde02FightProgression.cs:WalkEast\",\"message\":\"step\",\"data\":{\"step\":"
-                    + i + ",\"pos\":\"" + pos.ToString("F2") + "\",\"blocked\":" + blocked.ToString().ToLower()
-                    + ",\"blocker\":\"" + (blocked ? hit.collider.name : "") + "\",\"playerY\":" + pos.y.ToString("F2")
-                    + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-            }
-            catch
-            {
-            }
-            // #endregion
 
             if (IsPlayerDead())
             {
@@ -454,21 +389,6 @@ public static class SmokeHorde02FightProgression
             log.AppendLine($"  eastProbe CLEAR toward next coupler dist={dist:F1}");
         }
 
-        // #region agent log
-        try
-        {
-            File.AppendAllText(
-                DebugLogPath,
-                "{\"hypothesisId\":\"I\",\"location\":\"SmokeHorde02FightProgression.cs:ProbeEastExit\",\"message\":\"east probe\",\"data\":{\"blocked\":"
-                + (hit.collider != null).ToString().ToLower()
-                + ",\"blocker\":\"" + (hit.collider != null ? hit.collider.name : "")
-                + "\",\"dist\":" + (hit.collider != null ? hit.distance.ToString("F2") : "-1")
-                + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-        }
-        catch
-        {
-        }
-        // #endregion
     }
 
     private static void SnapshotChain(StringBuilder log, RunController run, string tag)
@@ -518,20 +438,6 @@ public static class SmokeHorde02FightProgression
         var pos = player != null ? player.transform.position.ToString("F2") : "n/a";
         log.AppendLine($"  [{tag}] playerPos={pos} hp={hp:F1} dead={dead}");
 
-        // #region agent log
-        try
-        {
-            File.AppendAllText(
-                DebugLogPath,
-                "{\"hypothesisId\":\"G\",\"location\":\"SmokeHorde02FightProgression.cs:LogPlayerHealth\",\"message\":\""
-                + tag + "\",\"data\":{\"hp\":" + hp.ToString("F1") + ",\"dead\":" + dead.ToString().ToLower()
-                + ",\"pos\":\"" + pos + "\"},\"timestamp\":"
-                + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-        }
-        catch
-        {
-        }
-        // #endregion
     }
 
     private static bool IsPlayerDead()

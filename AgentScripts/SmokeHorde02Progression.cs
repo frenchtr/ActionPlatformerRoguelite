@@ -21,7 +21,6 @@ using UnityEngine.SceneManagement;
 public static class SmokeHorde02Progression
 {
     private const string LogPath = "/opt/cursor/artifacts/smoke-horde02-progression.log";
-    private const string DebugLogPath = "/opt/cursor/logs/debug.log";
 
     public static string Run()
     {
@@ -41,18 +40,6 @@ public static class SmokeHorde02Progression
         var log = new StringBuilder();
         try
         {
-            // #region agent log
-            try
-            {
-                File.AppendAllText(
-                    DebugLogPath,
-                    "{\"hypothesisId\":\"A\",\"location\":\"SmokeHorde02Progression.cs:start\",\"message\":\"smoke started\",\"data\":{},\"timestamp\":"
-                    + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-            }
-            catch
-            {
-            }
-            // #endregion
 
             for (var i = 0; i < 120 && !EditorApplication.isPlaying; i++)
             {
@@ -136,27 +123,6 @@ public static class SmokeHorde02Progression
                 && gate5Pos.HasValue
                 && gate5Pos.Value.x > horde2Pos.Value.x - 0.5f;
 
-            // #region agent log
-            try
-            {
-                File.AppendAllText(
-                    DebugLogPath,
-                    "{\"hypothesisId\":\"F\",\"location\":\"SmokeHorde02Progression.cs:assert\",\"message\":\"post Horde_02 window\",\"data\":{\"currentIndex\":"
-                    + (run?.CurrentChainIndex ?? -1)
-                    + ",\"hasGate5\":" + hasGate5.ToString().ToLower()
-                    + ",\"hasGateComp5\":" + hasGateComp5.ToString().ToLower()
-                    + ",\"hasElite6\":" + hasElite6.ToString().ToLower()
-                    + ",\"aligned\":" + aligned.ToString().ToLower()
-                    + ",\"horde2Pos\":\"" + (horde2Pos.HasValue ? horde2Pos.Value.ToString("F2") : "n/a")
-                    + "\",\"gate5Pos\":\"" + (gate5Pos.HasValue ? gate5Pos.Value.ToString("F2") : "n/a")
-                    + "\",\"elite6Pos\":\"" + (elite6Pos.HasValue ? elite6Pos.Value.ToString("F2") : "n/a")
-                    + "\"},\"timestamp\":"
-                    + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-            }
-            catch
-            {
-            }
-            // #endregion
 
             // Try walking into Gate 5 — if missing/unwired, advance stalls
             if (hasGate5 && motor != null)
@@ -232,20 +198,6 @@ public static class SmokeHorde02Progression
         if (module == null)
         {
             log.AppendLine($"{label}: module index {findIndex} NOT LOADED");
-            // #region agent log
-            try
-            {
-                File.AppendAllText(
-                    DebugLogPath,
-                    "{\"hypothesisId\":\"A\",\"location\":\"SmokeHorde02Progression.cs:AdvanceViaTeleport\",\"message\":\"target module missing\",\"data\":{\"label\":\""
-                    + label + "\",\"findIndex\":" + findIndex + ",\"currentIndex\":"
-                    + (run?.CurrentChainIndex ?? -1) + "},\"timestamp\":"
-                    + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n");
-            }
-            catch
-            {
-            }
-            // #endregion
             return;
         }
 

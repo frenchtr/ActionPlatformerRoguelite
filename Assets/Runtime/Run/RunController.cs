@@ -291,10 +291,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 ? currentModule
                 : null;
 
-            // #region agent log
-            try { var _sb = new System.Text.StringBuilder(); for (var _i = 0; _i < this.chain.Count; _i++) { if (this.roomLoader.TryGet(_i, out _)) { if (_sb.Length > 0) _sb.Append(','); _sb.Append(_i); } } System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RunController.cs:EnsurePreloadWindowAsync:entry\",\"message\":\"preload window start\",\"data\":{\"currentIndex\":" + this.currentChainIndex + ",\"preloadAhead\":" + this.preloadAhead + ",\"keepBehind\":" + this.keepBehind + ",\"hasCurrent\":" + (currentModule != null).ToString().ToLower() + ",\"loadedIndices\":\"" + _sb + "\",\"runActive\":" + this.runActive.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
-
             for (var index = this.currentChainIndex + 1;
                  index <= this.currentChainIndex + this.preloadAhead && index < this.chain.Count;
                  index++)
@@ -306,21 +302,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                         previous = loaded;
                     }
 
-                    // #region agent log
-                    try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RunController.cs:EnsurePreloadWindowAsync:skip\",\"message\":\"already loaded\",\"data\":{\"index\":" + index + ",\"scene\":\"" + this.chain.GetSceneName(index) + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-                    // #endregion
                     continue;
                 }
 
                 var sceneName = this.chain.GetSceneName(index);
                 var alignTo = index == this.currentChainIndex + 1 ? previous : this.roomLoader.TryGet(index - 1, out var prior) ? prior : previous;
-                // #region agent log
-                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RunController.cs:EnsurePreloadWindowAsync:load\",\"message\":\"attempting load\",\"data\":{\"index\":" + index + ",\"scene\":\"" + sceneName + "\",\"alignToNull\":" + (alignTo == null).ToString().ToLower() + ",\"alignToScene\":\"" + (alignTo != null ? alignTo.gameObject.scene.name : "") + "\",\"alignNextNull\":" + (alignTo == null || alignTo.NextCoupler == null).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-                // #endregion
                 var loadedModule = await this.roomLoader.EnsureLoadedAsync(index, sceneName, alignTo);
-                // #region agent log
-                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RunController.cs:EnsurePreloadWindowAsync:loaded\",\"message\":\"load result\",\"data\":{\"index\":" + index + ",\"scene\":\"" + sceneName + "\",\"ok\":" + (loadedModule != null).ToString().ToLower() + ",\"pos\":\"" + (loadedModule != null ? loadedModule.transform.position.ToString("F2") : "null") + "\",\"prevCouplerNull\":" + (loadedModule == null || loadedModule.PreviousCoupler == null).ToString().ToLower() + ",\"nextCouplerNull\":" + (loadedModule == null || loadedModule.NextCoupler == null).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ",\"runId\":\"pre-fix\"}\n"); } catch { }
-                // #endregion
                 if (loadedModule != null)
                 {
                     previous = loadedModule;
@@ -328,10 +315,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             await this.roomLoader.UnloadOutsideWindowAsync(this.currentChainIndex, this.keepBehind, this.preloadAhead);
-
-            // #region agent log
-            try { var _sb2 = new System.Text.StringBuilder(); for (var _i = 0; _i < this.chain.Count; _i++) { if (this.roomLoader.TryGet(_i, out _)) { if (_sb2.Length > 0) _sb2.Append(','); _sb2.Append(_i); } } var _has5 = this.roomLoader.TryGet(5, out var _m5); var _hasGate5 = this.roomLoader.TryGetGate(5, out _); System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"E\",\"location\":\"RunController.cs:EnsurePreloadWindowAsync:exit\",\"message\":\"after unload window\",\"data\":{\"currentIndex\":" + this.currentChainIndex + ",\"loadedIndices\":\"" + _sb2 + "\",\"hasIndex5\":" + _has5.ToString().ToLower() + ",\"hasGate5\":" + _hasGate5.ToString().ToLower() + ",\"index5Pos\":\"" + (_has5 && _m5 != null ? _m5.transform.position.ToString("F2") : "n/a") + "\",\"loadedCount\":" + this.roomLoader.LoadedCount + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
         }
 
         private void LateUpdate()
@@ -348,23 +331,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (targetIndex >= this.chain.Count)
             {
                 this.wiredAdvanceTargetIndex = -1;
-                // #region agent log
-                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"B\",\"location\":\"RunController.cs:WireAdvanceListener\",\"message\":\"no next target (end of chain)\",\"data\":{\"currentIndex\":" + this.currentChainIndex + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-                // #endregion
                 return;
             }
 
             this.wiredAdvanceTargetIndex = targetIndex;
             var roomType = this.chain.GetRoomType(targetIndex);
-            var hasModule = this.roomLoader.TryGet(targetIndex, out var targetModule);
-            var hasGate = this.roomLoader.TryGetGate(targetIndex, out var gate);
-            var hasRoom = this.roomLoader.TryGetRoom(targetIndex, out var room);
 
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"B\",\"location\":\"RunController.cs:WireAdvanceListener\",\"message\":\"wiring advance\",\"data\":{\"currentIndex\":" + this.currentChainIndex + ",\"targetIndex\":" + targetIndex + ",\"roomType\":\"" + roomType + "\",\"scene\":\"" + this.chain.GetSceneName(targetIndex) + "\",\"hasModule\":" + hasModule.ToString().ToLower() + ",\"hasGate\":" + hasGate.ToString().ToLower() + ",\"hasRoom\":" + hasRoom.ToString().ToLower() + ",\"modulePos\":\"" + (hasModule && targetModule != null ? targetModule.transform.position.ToString("F2") : "n/a") + "\",\"runActive\":" + this.runActive.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
-
-            if (roomType == RoomType.Gate && hasGate)
+            if (roomType == RoomType.Gate && this.roomLoader.TryGetGate(targetIndex, out var gate))
             {
                 this.wiredGate = gate;
                 gate.SetThroatArmed(true);
@@ -379,7 +352,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (hasRoom)
+            if (this.roomLoader.TryGetRoom(targetIndex, out var room))
             {
                 this.wiredRoom = room;
                 room.PlayerEntered += this.OnRoomPlayerEntered;
@@ -390,13 +363,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 {
                     this.OnRoomPlayerEntered(room);
                 }
-
-                return;
             }
-
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"B\",\"location\":\"RunController.cs:WireAdvanceListener:FAIL\",\"message\":\"failed to wire gate or room\",\"data\":{\"targetIndex\":" + targetIndex + ",\"roomType\":\"" + roomType + "\",\"hasModule\":" + hasModule.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
         }
 
         private void TryCatchUpTrailingHubArrival()
@@ -504,10 +471,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void OnGatePlayerPassedThroat(Gate gate)
         {
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"K\",\"location\":\"RunController.cs:OnGatePlayerPassedThroat\",\"message\":\"throat passed\",\"data\":{\"wiredTarget\":" + this.wiredAdvanceTargetIndex + ",\"current\":" + this.currentChainIndex + ",\"runActive\":" + this.runActive.ToString().ToLower() + ",\"beginInProgress\":" + this.beginInProgress.ToString().ToLower() + ",\"reanchorInProgress\":" + this.reanchorInProgress.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
-
             if (this.wiredAdvanceTargetIndex < 0 || this.beginInProgress || this.reanchorInProgress)
             {
                 return;
@@ -527,10 +490,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void OnRoomPlayerEntered(RoomModule room)
         {
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"K\",\"location\":\"RunController.cs:OnRoomPlayerEntered\",\"message\":\"advance room enter\",\"data\":{\"wiredTarget\":" + this.wiredAdvanceTargetIndex + ",\"current\":" + this.currentChainIndex + ",\"roomId\":\"" + (room != null ? room.RoomId : "") + "\",\"roomScene\":\"" + (room != null ? room.gameObject.scene.name : "") + "\",\"runActive\":" + this.runActive.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
-
             if (this.wiredAdvanceTargetIndex < 0 || room == null || this.beginInProgress || this.reanchorInProgress)
             {
                 return;
@@ -614,23 +573,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async Task AdvanceToIndexAsync(int newIndex)
         {
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"B\",\"location\":\"RunController.cs:AdvanceToIndexAsync:entry\",\"message\":\"advance requested\",\"data\":{\"from\":" + this.currentChainIndex + ",\"to\":" + newIndex + ",\"runActive\":" + this.runActive.ToString().ToLower() + ",\"beginInProgress\":" + this.beginInProgress.ToString().ToLower() + ",\"reanchorInProgress\":" + this.reanchorInProgress.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
-
             if (newIndex <= this.currentChainIndex || newIndex >= this.chain.Count)
             {
-                // #region agent log
-                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"B\",\"location\":\"RunController.cs:AdvanceToIndexAsync:reject\",\"message\":\"index out of range or not forward\",\"data\":{\"from\":" + this.currentChainIndex + ",\"to\":" + newIndex + ",\"count\":" + this.chain.Count + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-                // #endregion
                 return;
             }
 
             if (!this.runActive && !this.CanAdvanceDuringWalkout(newIndex))
             {
-                // #region agent log
-                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"D\",\"location\":\"RunController.cs:AdvanceToIndexAsync:blocked\",\"message\":\"advance blocked (run inactive / walkout)\",\"data\":{\"from\":" + this.currentChainIndex + ",\"to\":" + newIndex + ",\"runActive\":" + this.runActive.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-                // #endregion
                 return;
             }
 
@@ -646,10 +595,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             await this.EnsurePreloadWindowAsync();
             await this.EnsureTrailingHubEastGateAsync();
             this.WireAdvanceListener();
-
-            // #region agent log
-            try { var _ok5 = this.roomLoader.TryGet(5, out var _gm5); var _ok6 = this.roomLoader.TryGet(6, out var _em6); System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"F\",\"location\":\"RunController.cs:AdvanceToIndexAsync:done\",\"message\":\"advance complete\",\"data\":{\"newIndex\":" + newIndex + ",\"roomType\":\"" + this.chain.GetRoomType(newIndex) + "\",\"wiredTarget\":" + this.wiredAdvanceTargetIndex + ",\"hasGate5\":" + _ok5.ToString().ToLower() + ",\"gate5Pos\":\"" + (_ok5 && _gm5 != null ? _gm5.transform.position.ToString("F2") : "n/a") + "\",\"hasElite6\":" + _ok6.ToString().ToLower() + ",\"elite6Pos\":\"" + (_ok6 && _em6 != null ? _em6.transform.position.ToString("F2") : "n/a") + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
 
             Debug.Log($"[RunController] Advanced to chain index {newIndex} ({this.chain.GetRoomType(newIndex)}).");
         }
@@ -791,9 +736,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void OnRunEnded(RunEndedSignal signal)
         {
             this.runActive = false;
-            // #region agent log
-            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"D\",\"location\":\"RunController.cs:OnRunEnded\",\"message\":\"run ended\",\"data\":{\"outcome\":\"" + signal.Outcome + "\",\"currentIndex\":" + this.currentChainIndex + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
-            // #endregion
             Debug.Log($"[RunController] Run ended ({signal.Outcome}) — walkout/re-chain remains available.");
 
             if (signal.Outcome != RunOutcome.Victory || this.chain == null)
