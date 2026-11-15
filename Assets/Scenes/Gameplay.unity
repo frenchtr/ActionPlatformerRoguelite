@@ -168,7 +168,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunController
   encounterChainDefinition: {fileID: 11400000, guid: 3e5f7a9b1c3d5e7f9a1b3c5d7e9f1a3b, type: 2}
   keepBehind: 1
-  preloadAhead: 2
+  preloadAhead: 3
   preloadHubWestGate: 1
   preloadTrailingHubEastGate: 1
   hubWestGateSceneName: Gate

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
@@ -72,6 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool beginInProgress;
         private bool reanchorInProgress;
         private bool advanceInProgress;
+        private int pendingAdvanceIndex = -1;
         private bool pendingPostVictoryReanchor;
         private Task prepareTask;
         private Gate wiredGate;
@@ -292,9 +294,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 ? currentModule
                 : null;
 
-            for (var index = this.currentChainIndex + 1;
-                 index <= this.currentChainIndex + this.preloadAhead && index < this.chain.Count;
-                 index++)
+            // Extend ahead so a prefetched Horde/Elite/Boss always brings its following Gate —
+            // otherwise the open east coupler dumps into void while currentChainIndex lags.
+            var keepAhead = this.ComputeKeepAhead();
+            var maxIndex = Mathf.Min(this.currentChainIndex + keepAhead, this.chain.Count - 1);
+
+            for (var index = this.currentChainIndex + 1; index <= maxIndex; index++)
             {
                 if (this.roomLoader.TryGet(index, out _))
                 {
@@ -315,7 +320,66 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
             }
 
-            await this.roomLoader.UnloadOutsideWindowAsync(this.currentChainIndex, this.keepBehind, this.preloadAhead);
+            var retainOccupied = this.CollectOccupiedChainIndices();
+            await this.roomLoader.UnloadOutsideWindowAsync(
+                this.currentChainIndex,
+                this.keepBehind,
+                keepAhead,
+                retainOccupied);
+        }
+
+        /// <summary>
+        /// Base <see cref="preloadAhead"/>, stretched so every combat room in the window also
+        /// keeps the Gate that plugs its open east coupler.
+        /// </summary>
+        private int ComputeKeepAhead()
+        {
+            var maxIndex = this.currentChainIndex + this.preloadAhead;
+            for (var index = this.currentChainIndex; index <= maxIndex && index < this.chain.Count; index++)
+            {
+                if (!IsCombatRoomType(this.chain.GetRoomType(index)))
+                {
+                    continue;
+                }
+
+                maxIndex = Mathf.Max(maxIndex, index + 1);
+            }
+
+            if (maxIndex >= this.chain.Count)
+            {
+                maxIndex = this.chain.Count - 1;
+            }
+
+            return Mathf.Max(this.preloadAhead, maxIndex - this.currentChainIndex);
+        }
+
+        private static bool IsCombatRoomType(RoomType roomType)
+        {
+            return roomType is RoomType.Horde or RoomType.Elite or RoomType.Boss;
+        }
+
+        private HashSet<int> CollectOccupiedChainIndices()
+        {
+            var occupied = new HashSet<int>();
+            if (this.chain == null || this.roomLoader == null)
+            {
+                return occupied;
+            }
+
+            for (var index = 0; index < this.chain.Count; index++)
+            {
+                if (!this.roomLoader.TryGet(index, out var module) || module == null)
+                {
+                    continue;
+                }
+
+                if (this.IsPlayerOccupyingChainIndex(index, module))
+                {
+                    occupied.Add(index);
+                }
+            }
+
+            return occupied;
         }
 
         private void LateUpdate()
@@ -380,17 +444,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     return true;
                 }
 
+                // Throat can be skipped; still treat standing in the Gate body as occupancy.
                 return this.IsPlayerBetweenCouplers(module);
             }
 
-            if (this.roomLoader.TryGetRoom(index, out var room)
+            // Rooms: enter trigger only — coupler bounds are wide enough to false-advance past
+            // the player's real room and unload it under their feet.
+            return this.roomLoader.TryGetRoom(index, out var room)
                 && room != null
-                && room.IsPlayerInside())
-            {
-                return true;
-            }
-
-            return this.IsPlayerBetweenCouplers(module);
+                && room.IsPlayerInside();
         }
 
         private bool IsPlayerBetweenCouplers(LevelModule module)
@@ -673,26 +735,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (this.advanceInProgress)
             {
+                if (newIndex > this.pendingAdvanceIndex)
+                {
+                    this.pendingAdvanceIndex = newIndex;
+                }
+
                 return;
             }
 
             this.advanceInProgress = true;
             try
             {
-                this.UnwireAdvanceListener();
-                this.currentChainIndex = newIndex;
-
-                if (this.chain.GetRoomType(newIndex) == RoomType.Boss)
+                var target = newIndex;
+                while (target > this.currentChainIndex && target < this.chain.Count)
                 {
-                    this.bossEncounterReached = true;
+                    this.UnwireAdvanceListener();
+                    this.currentChainIndex = target;
+
+                    if (this.chain.GetRoomType(target) == RoomType.Boss)
+                    {
+                        this.bossEncounterReached = true;
+                    }
+
+                    await this.EnsureTrailingHubAfterBossIfNeededAsync();
+                    await this.EnsurePreloadWindowAsync();
+                    await this.EnsureTrailingHubEastGateAsync();
+                    this.WireAdvanceListener();
+
+                    Debug.Log($"[RunController] Advanced to chain index {target} ({this.chain.GetRoomType(target)}).");
+
+                    if (this.pendingAdvanceIndex <= this.currentChainIndex)
+                    {
+                        break;
+                    }
+
+                    target = this.pendingAdvanceIndex;
+                    this.pendingAdvanceIndex = -1;
                 }
-
-                await this.EnsureTrailingHubAfterBossIfNeededAsync();
-                await this.EnsurePreloadWindowAsync();
-                await this.EnsureTrailingHubEastGateAsync();
-                this.WireAdvanceListener();
-
-                Debug.Log($"[RunController] Advanced to chain index {newIndex} ({this.chain.GetRoomType(newIndex)}).");
             }
             finally
             {

@@ -243,7 +243,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
-        public async Task UnloadOutsideWindowAsync(int currentIndex, int keepBehind, int keepAhead)
+        public async Task UnloadOutsideWindowAsync(
+            int currentIndex,
+            int keepBehind,
+            int keepAhead,
+            HashSet<int> retainIndices = null)
         {
             var minIndex = Mathf.Max(0, currentIndex - keepBehind);
             var maxIndex = currentIndex + keepAhead;
@@ -251,10 +255,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             foreach (var index in this.loadedByIndex.Keys)
             {
-                if (index < minIndex || index > maxIndex)
+                if (index >= minIndex && index <= maxIndex)
                 {
-                    toUnload.Add(index);
+                    continue;
                 }
+
+                // Never unload a module the player is still standing in (catch-up can jump
+                // the window past an open Horde before they leave).
+                if (retainIndices != null && retainIndices.Contains(index))
+                {
+                    continue;
+                }
+
+                toUnload.Add(index);
             }
 
             for (var i = 0; i < toUnload.Count; i++)
