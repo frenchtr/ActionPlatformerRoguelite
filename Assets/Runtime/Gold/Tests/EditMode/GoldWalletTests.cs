@@ -1,53 +1,41 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
-using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
 {
     public class GoldWalletTests
     {
         [Test]
-        public void Add_IncreasesBalance()
+        public void Add_IncreasesBalance_IgnoresNonPositive()
         {
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
-
-            wallet.Add(25);
-
-            Assert.AreEqual(25, wallet.Balance);
-            Object.DestroyImmediate(wallet);
-        }
-
-        [Test]
-        public void TrySpend_WhenAffordable_DecreasesBalance()
-        {
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
-            wallet.Add(40);
-
-            Assert.IsTrue(wallet.TrySpend(15));
-            Assert.AreEqual(25, wallet.Balance);
-            Object.DestroyImmediate(wallet);
-        }
-
-        [Test]
-        public void TrySpend_WhenUnaffordable_LeavesBalanceUnchanged()
-        {
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(10);
+            wallet.Add(0);
+            wallet.Add(-5);
 
-            Assert.IsFalse(wallet.TrySpend(15));
-            Assert.AreEqual(10, wallet.Balance);
-            Object.DestroyImmediate(wallet);
+            Assert.That(wallet.Balance, Is.EqualTo(10));
         }
 
         [Test]
-        public void ResetBalance_ZerosWallet()
+        public void TrySpend_SucceedsWhenAffordable_FailsOtherwise()
         {
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
-            wallet.Add(50);
-            wallet.ResetBalance();
+            var wallet = new GoldWallet();
+            wallet.Add(20);
 
-            Assert.AreEqual(0, wallet.Balance);
-            Object.DestroyImmediate(wallet);
+            Assert.That(wallet.TrySpend(15), Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(5));
+            Assert.That(wallet.TrySpend(6), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(5));
+            Assert.That(wallet.TrySpend(0), Is.False);
+        }
+
+        [Test]
+        public void Reset_ClearsBalance()
+        {
+            var wallet = new GoldWallet();
+            wallet.Add(12);
+            wallet.Reset();
+            Assert.That(wallet.Balance, Is.EqualTo(0));
         }
     }
 }

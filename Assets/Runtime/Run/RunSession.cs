@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
 
@@ -17,9 +16,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [SerializeField]
         private string abilityId = string.Empty;
-
-        [SerializeField]
-        private GoldWallet goldWallet;
 
         [SerializeField]
         private ShopStockLedger shopStockLedger;
@@ -56,7 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.isActive = false;
             this.weaponId = string.Empty;
             this.abilityId = string.Empty;
-            this.goldWallet?.ResetBalance();
+            // In-run gold is owned by RunMetaBootstrap (reset on ApplyForNewRun).
             this.shopStockLedger?.Clear();
         }
     }

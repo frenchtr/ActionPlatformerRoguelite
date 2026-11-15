@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
+{
+    public class UIServiceTests
+    {
+        private UIService service;
+
+        [SetUp]
+        public void SetUp()
+        {
+            this.service = ScriptableObject.CreateInstance<UIService>();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.timeScale = 1f;
+            if (this.service != null)
+            {
+                this.service.Dispose();
+                Object.DestroyImmediate(this.service);
+                this.service = null;
+            }
+        }
+
+        [Test]
+        public void Unbound_NavigationNoOps_AndPushBossOfferingReturnsFalse()
+        {
+            var screen = CreateScreen("unbound", pauses: false);
+
+            Assert.IsFalse(this.service.IsBound);
+            Assert.IsNull(this.service.ActiveScreen);
+            Assert.AreEqual(0, this.service.OverlayCount);
+
+            Assert.DoesNotThrow(() => this.service.Show(screen));
+            Assert.DoesNotThrow(() => this.service.Hide());
+            Assert.DoesNotThrow(() => this.service.PushOverlay(screen));
+            Assert.IsNull(this.service.PopOverlay());
+            Assert.IsFalse(this.service.PopOverlay(screen));
+            Assert.DoesNotThrow(() => this.service.NotifyOfferingClosed());
+            Assert.IsFalse(this.service.PushBossOffering());
+
+            Assert.IsFalse(screen.gameObject.activeSelf);
+            Object.DestroyImmediate(screen.gameObject);
+        }
+
+        [Test]
+        public void Bound_ShowAndHide_MatchController()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var first = CreateScreen("first", pauses: false);
+            var second = CreateScreen("second", pauses: false);
+
+            this.service.Show(first);
+            Assert.AreSame(first, this.service.ActiveScreen);
+            Assert.IsTrue(first.gameObject.activeSelf);
+
+            this.service.Show(second);
+            Assert.AreSame(second, this.service.ActiveScreen);
+            Assert.IsFalse(first.gameObject.activeSelf);
+            Assert.IsTrue(second.gameObject.activeSelf);
+
+            this.service.Hide();
+            Assert.IsNull(this.service.ActiveScreen);
+            Assert.IsFalse(second.gameObject.activeSelf);
+
+            Object.DestroyImmediate(first.gameObject);
+            Object.DestroyImmediate(second.gameObject);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void Bound_PushAndPopOverlay_MatchController()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var overlay = CreateScreen("overlay", pauses: true);
+            Time.timeScale = 1f;
+
+            this.service.PushOverlay(overlay);
+            Assert.AreEqual(1, this.service.OverlayCount);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(overlay.gameObject.activeSelf);
+
+            Assert.AreSame(overlay, this.service.PopOverlay());
+            Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsFalse(overlay.gameObject.activeSelf);
+
+            Object.DestroyImmediate(overlay.gameObject);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void Dispose_ClearsBind_SoLaterCallsNoOp()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var screen = CreateScreen("screen", pauses: false);
+
+            Assert.IsTrue(this.service.IsBound);
+            this.service.Show(screen);
+            Assert.AreSame(screen, this.service.ActiveScreen);
+
+            this.service.Dispose(root);
+            Assert.IsFalse(this.service.IsBound);
+            Assert.IsNull(this.service.ActiveScreen);
+
+            var other = CreateScreen("other", pauses: false);
+            this.service.Show(other);
+            Assert.IsFalse(other.gameObject.activeSelf);
+            Assert.IsFalse(this.service.PushBossOffering());
+
+            Object.DestroyImmediate(screen.gameObject);
+            Object.DestroyImmediate(other.gameObject);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void Dispose_OtherRoot_DoesNotClearBind()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var decoy = new GameObject("DecoyRoot", typeof(UIRoot)).GetComponent<UIRoot>();
+
+            Assert.IsTrue(this.service.IsBound);
+            this.service.Dispose(decoy);
+            Assert.IsTrue(this.service.IsBound);
+
+            Object.DestroyImmediate(decoy.gameObject);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
+        private UIRoot CreateBoundRoot(Dictionary<UILayerId, UILayer> layers)
+        {
+            var go = new GameObject("UIRoot", typeof(UIRoot));
+            var root = go.GetComponent<UIRoot>();
+            var controller = new UIController(layers);
+            typeof(UIRoot)
+                .GetField("controller", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(root, controller);
+            this.service.Initialize(root);
+            return root;
+        }
+
+        private static Dictionary<UILayerId, UILayer> CreateLayers()
+        {
+            var map = new Dictionary<UILayerId, UILayer>();
+            foreach (UILayerId id in System.Enum.GetValues(typeof(UILayerId)))
+            {
+                var go = new GameObject(id.ToString(), typeof(RectTransform), typeof(UILayer));
+                var layer = go.GetComponent<UILayer>();
+                layer.Configure(id, null);
+                map[id] = layer;
+            }
+
+            return map;
+        }
+
+        private static void DestroyLayers(Dictionary<UILayerId, UILayer> layers)
+        {
+            foreach (var layer in layers.Values)
+            {
+                if (layer != null)
+                {
+                    Object.DestroyImmediate(layer.gameObject);
+                }
+            }
+        }
+
+        private static TestScreen CreateScreen(string id, bool pauses)
+        {
+            var go = new GameObject(id, typeof(RectTransform), typeof(TestScreen));
+            go.SetActive(false);
+            var screen = go.GetComponent<TestScreen>();
+            screen.Configure(id, pauses);
+            return screen;
+        }
+
+        private sealed class TestScreen : UIScreen
+        {
+            public void Configure(string id, bool pauses)
+            {
+                var soType = typeof(UIScreen);
+                soType.GetField("id", BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?.SetValue(this, id);
+                soType.GetField("pausesGameplay", BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?.SetValue(this, pauses);
+            }
+        }
+    }
+}

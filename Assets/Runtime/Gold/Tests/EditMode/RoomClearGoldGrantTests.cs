@@ -12,20 +12,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
         public void RoomCleared_GrantsFlatAmount()
         {
             var bus = new SignalBus();
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             using var grant = new RoomClearGoldGrant(bus, wallet, 25);
 
             bus.Publish(new RoomClearedSignal { RoomId = "HordeStub" });
 
             Assert.AreEqual(25, wallet.Balance);
-            Object.DestroyImmediate(wallet);
         }
 
         [Test]
         public void RoomCleared_WhenSuppressGoldReward_DoesNotGrant()
         {
             var bus = new SignalBus();
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             using var grant = new RoomClearGoldGrant(bus, wallet, 25);
 
             bus.Publish(new RoomClearedSignal
@@ -35,7 +34,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
             });
 
             Assert.AreEqual(0, wallet.Balance);
-            Object.DestroyImmediate(wallet);
         }
     }
 }

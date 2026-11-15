@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -21,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private ShopStockLedger stockLedger;
 
         [SerializeField]
-        private GoldWallet wallet;
+        private RunMetaBootstrap runMetaBootstrap;
 
         [SerializeField]
         private UIRoot uiRoot;
@@ -62,13 +63,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private void EnsurePresenter()
         {
             var host = this.ResolveHost();
+            var wallet = this.ResolveWallet();
             if (this.presenter != null)
             {
                 this.presenter.Dispose();
                 this.presenter = null;
             }
 
-            if (this.stockPool == null || this.view == null || this.wallet == null || host == null)
+            if (this.stockPool == null || this.view == null || wallet == null || host == null)
             {
                 return;
             }
@@ -76,11 +78,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             this.presenter = new ShopMenuPresenter(
                 this.view,
                 this.stockPool,
-                this.wallet,
+                wallet,
                 host,
                 this.stockLedger,
                 onCloseRequested: this.RequestClose);
             this.presenter.Initialize();
+        }
+
+        private IGoldWallet ResolveWallet()
+        {
+            if (this.runMetaBootstrap == null)
+            {
+                this.runMetaBootstrap = UnityEngine.Object.FindAnyObjectByType<RunMetaBootstrap>();
+            }
+
+            return this.runMetaBootstrap != null ? this.runMetaBootstrap.GoldWallet : null;
         }
 
         private IOfferingHost ResolveHost()

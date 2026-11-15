@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private RunEndTrackerBehaviour runEndTracker;
 
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
 
         [SerializeField]
         private string roomId = EliteEncounterDirector.DefaultRoomId;
@@ -30,12 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             if (this.runEndTracker == null)
             {
-                this.runEndTracker = UnityEngine.Object.FindFirstObjectByType<RunEndTrackerBehaviour>();
-            }
-
-            if (this.uiRoot == null)
-            {
-                this.uiRoot = UnityEngine.Object.FindFirstObjectByType<UIRoot>();
+                this.runEndTracker = UnityEngine.Object.FindAnyObjectByType<RunEndTrackerBehaviour>();
             }
         }
 
@@ -61,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void PushEliteOfferingOrWarn()
         {
-            if (this.uiRoot != null && this.uiRoot.PushEliteOffering())
+            if (this.uiService != null && this.uiService.PushEliteOffering())
             {
                 return;
             }

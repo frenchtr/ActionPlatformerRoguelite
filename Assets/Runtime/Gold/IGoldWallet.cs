@@ -8,6 +8,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 
         bool TrySpend(int amount);
 
-        void ResetBalance();
+        void Reset();
     }
 }

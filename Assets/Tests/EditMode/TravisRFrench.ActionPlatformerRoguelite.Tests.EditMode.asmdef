@@ -4,6 +4,7 @@
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
         "TravisRFrench.Signals.Runtime",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

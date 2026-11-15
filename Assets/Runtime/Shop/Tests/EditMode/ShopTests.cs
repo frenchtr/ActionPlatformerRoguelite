@@ -15,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         [Test]
         public void TryBuy_WhenAffordable_SpendsGoldAndAppliesOffering()
         {
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(50);
 
             var signalBus = new SignalBus();
@@ -38,14 +38,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             Assert.Greater(health.Current.Value, before);
 
             health.Dispose();
-            Object.DestroyImmediate(wallet);
             Object.DestroyImmediate(offering);
         }
 
         [Test]
         public void TryBuy_WhenUnaffordable_DoesNotApply()
         {
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(5);
 
             var offering = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
@@ -57,15 +56,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             Assert.IsFalse(shop.TryBuy(0));
             Assert.AreEqual(5, wallet.Balance);
             Assert.IsFalse(shop.Stock[0].IsSold);
-
-            Object.DestroyImmediate(wallet);
             Object.DestroyImmediate(offering);
         }
 
         [Test]
         public void LeaveWithoutBuying_LeavesGoldUnchanged()
         {
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(40);
             var offering = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
             var shop = new ShopVisit(
@@ -75,8 +72,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
             Assert.AreEqual(40, shop.GoldBalance);
             Assert.IsFalse(shop.Stock[0].IsSold);
-
-            Object.DestroyImmediate(wallet);
             Object.DestroyImmediate(offering);
         }
 

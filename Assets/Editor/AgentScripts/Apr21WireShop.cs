@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -20,7 +21,6 @@ using UnityEngine.UI;
 /// </summary>
 public static class Apr21WireShop
 {
-    private const string GoldWalletPath = "Assets/Runtime/Gold/Gold Wallet.asset";
     private const string StockPoolPath = "Assets/Runtime/Shop/Shop Stock Pool.asset";
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
     private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
@@ -32,19 +32,18 @@ public static class Apr21WireShop
     public static string Run()
     {
         var log = new System.Text.StringBuilder();
-        var wallet = AssetDatabase.LoadAssetAtPath<GoldWallet>(GoldWalletPath);
         var stockPool = AssetDatabase.LoadAssetAtPath<ShopStockPool>(StockPoolPath);
         var signalBus = AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
         var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath);
 
-        if (wallet == null || stockPool == null || signalBus == null)
+        if (stockPool == null || signalBus == null)
         {
-            return "FAIL: missing Gold Wallet, Shop Stock Pool, or Signal Bus asset.";
+            return "FAIL: missing Shop Stock Pool or Signal Bus asset.";
         }
 
         var shopMenu = EnsureShopMenuPrefab(log);
-        WireUiRoot(shopMenu, wallet, stockPool, log);
-        WireGameplayGoldGrant(wallet, signalBus, log);
+        WireUiRoot(shopMenu, stockPool, log);
+        WireGameplayGoldGrant(signalBus, log);
         WireShopRoomCounter(actions, log);
 
         AssetDatabase.SaveAssets();
@@ -197,7 +196,6 @@ public static class Apr21WireShop
 
     private static void WireUiRoot(
         GameObject shopMenuPrefab,
-        GoldWallet wallet,
         ShopStockPool stockPool,
         System.Text.StringBuilder log)
     {
@@ -225,7 +223,6 @@ public static class Apr21WireShop
                 shopScreen = existing;
             }
 
-            SetField(shopScreen, "wallet", wallet);
             SetField(shopScreen, "stockPool", stockPool);
             SetField(shopScreen, "uiRoot", uiRoot);
             var host = Object.FindFirstObjectByType<OfferingHostBehaviour>();
@@ -237,7 +234,7 @@ public static class Apr21WireShop
             SetField(uiRoot, "shopScreen", shopScreen);
             shopScreen.gameObject.SetActive(false);
             PrefabUtility.SaveAsPrefabAsset(root, UiRootPrefabPath);
-            log.AppendLine("Wired ShopScreen onto UIRoot prefab.");
+            log.AppendLine("Wired ShopScreen onto UIRoot prefab (wallet from RunMetaBootstrap at runtime).");
         }
         finally
         {
@@ -246,7 +243,6 @@ public static class Apr21WireShop
     }
 
     private static void WireGameplayGoldGrant(
-        GoldWallet wallet,
         ScriptableSignalBus signalBus,
         System.Text.StringBuilder log)
     {
@@ -264,8 +260,9 @@ public static class Apr21WireShop
             grant = go.AddComponent<RoomClearGoldGrantBehaviour>();
         }
 
+        var bootstrap = Object.FindFirstObjectByType<RunMetaBootstrap>();
         SetField(grant, "signalBus", signalBus);
-        SetField(grant, "wallet", wallet);
+        SetField(grant, "runMetaBootstrap", bootstrap);
         SetField(grant, "amountPerClear", 25);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

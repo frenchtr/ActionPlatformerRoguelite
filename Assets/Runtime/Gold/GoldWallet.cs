@@ -1,16 +1,11 @@
-using UnityEngine;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 {
     /// <summary>
-    /// Run-scoped gold balance. Distinct from hub meta currency.
+    /// In-run gold balance. Owned by <c>RunMetaBootstrap</c>; seeded by meta starting-gold upgrades.
+    /// Shop spend and room-clear grants resolve the same instance at runtime.
     /// </summary>
-    [CreateAssetMenu(
-        fileName = "Gold Wallet",
-        menuName = "Action Platformer/Gold/Gold Wallet")]
-    public sealed class GoldWallet : ScriptableObject, IGoldWallet
+    public sealed class GoldWallet : IGoldWallet
     {
-        [SerializeField]
         private int balance;
 
         public int Balance => this.balance;
@@ -27,12 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 
         public bool TrySpend(int amount)
         {
-            if (amount <= 0)
-            {
-                return true;
-            }
-
-            if (this.balance < amount)
+            if (amount <= 0 || amount > this.balance)
             {
                 return false;
             }
@@ -41,7 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
             return true;
         }
 
-        public void ResetBalance()
+        public void Reset()
         {
             this.balance = 0;
         }

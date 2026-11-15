@@ -1,10 +1,12 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 {
     /// <summary>
     /// Scene wiring for flat gold-on-room-clear. Lives in the run shell / hub shell.
+    /// Resolves the in-run wallet from <see cref="RunMetaBootstrap"/>.
     /// </summary>
     public sealed class RoomClearGoldGrantBehaviour : MonoBehaviour
     {
@@ -12,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
         private ScriptableSignalBus signalBus;
 
         [SerializeField]
-        private GoldWallet wallet;
+        private RunMetaBootstrap runMetaBootstrap;
 
         [SerializeField]
         [Min(0)]
@@ -22,19 +24,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 
         private void OnEnable()
         {
-            if (this.signalBus == null || this.wallet == null)
+            var wallet = this.ResolveWallet();
+            if (this.signalBus == null || wallet == null)
             {
                 Debug.LogWarning("[RoomClearGoldGrantBehaviour] Missing signal bus or wallet.", this);
                 return;
             }
 
-            this.grant = new RoomClearGoldGrant(this.signalBus, this.wallet, this.amountPerClear);
+            this.grant = new RoomClearGoldGrant(this.signalBus, wallet, this.amountPerClear);
         }
 
         private void OnDisable()
         {
             this.grant?.Dispose();
             this.grant = null;
+        }
+
+        private IGoldWallet ResolveWallet()
+        {
+            if (this.runMetaBootstrap == null)
+            {
+                this.runMetaBootstrap = Object.FindAnyObjectByType<RunMetaBootstrap>();
+            }
+
+            return this.runMetaBootstrap != null ? this.runMetaBootstrap.GoldWallet : null;
         }
     }
 }

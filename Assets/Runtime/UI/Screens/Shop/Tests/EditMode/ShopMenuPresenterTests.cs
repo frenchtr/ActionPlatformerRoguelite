@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
         public void Open_ShowsStockAndGold()
         {
             var view = new FakeView();
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(60);
             var pool = CreateStockPool(
                 CreateOffering("A"),
@@ -39,14 +39,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.AreEqual(4, view.LastStock.Count);
             Assert.AreEqual(60, view.LastGold);
             presenter.Dispose();
-            UnityEngine.Object.DestroyImmediate(wallet);
         }
 
         [Test]
         public void Leave_ClosesWithoutSpending()
         {
             var view = new FakeView();
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(60);
             var closeCount = 0;
             var pool = CreateStockPool(
@@ -70,14 +69,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.AreEqual(60, wallet.Balance);
             Assert.AreEqual(1, closeCount);
             presenter.Dispose();
-            UnityEngine.Object.DestroyImmediate(wallet);
         }
 
         [Test]
         public void Buy_SpendsGoldAndMarksSold()
         {
             var view = new FakeView();
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(100);
             var pool = CreateStockPool(
                 CreateOffering("A"),
@@ -100,14 +98,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.AreEqual(100 - price, wallet.Balance);
             Assert.IsTrue(view.LastStock[0].IsSold);
             presenter.Dispose();
-            UnityEngine.Object.DestroyImmediate(wallet);
         }
 
         [Test]
         public void ReopenSameShop_KeepsSoldItems_DoesNotRedraw()
         {
             var view = new FakeView();
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(200);
             var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
             var pool = CreateStockPool(
@@ -143,7 +140,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.AreEqual(firstTitles[3], view.LastStock[3].Title);
 
             second.Dispose();
-            UnityEngine.Object.DestroyImmediate(wallet);
             UnityEngine.Object.DestroyImmediate(ledger);
         }
 
@@ -151,7 +147,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
         public void DifferentShopIds_KeepIndependentStock()
         {
             var view = new FakeView();
-            var wallet = ScriptableObject.CreateInstance<GoldWallet>();
+            var wallet = new GoldWallet();
             wallet.Add(500);
             var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
             var pool = CreateStockPool(
@@ -179,7 +175,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.IsTrue(view.LastStock[0].IsSold);
             shopAAgain.Dispose();
 
-            UnityEngine.Object.DestroyImmediate(wallet);
             UnityEngine.Object.DestroyImmediate(ledger);
         }
 

@@ -1,0 +1,107 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
+{
+    /// <summary>
+    /// Owns the in-run <see cref="GoldWallet"/> and applies owned meta upgrades (starting gold + Max HP).
+    /// On the Gameplay shell, <see cref="RunController"/> calls <see cref="ApplyForNewRun"/> when a run
+    /// begins via the Hub exit Gate so purchases made in the Hub MetaShop take effect.
+    /// Legacy <c>Run</c> scenes still apply once from <see cref="Start"/> when no <see cref="RunController"/> is present.
+    /// </summary>
+    [DefaultExecutionOrder(100)]
+    public sealed class RunMetaBootstrap : MonoBehaviour
+    {
+        [SerializeField]
+        private MetaProgressionService metaProgression;
+        [SerializeField]
+        private HealthBehaviour player;
+
+        private GoldWallet goldWallet;
+        private float baselineMaxHp = -1f;
+
+        public IGoldWallet GoldWallet => this.goldWallet;
+
+        private void Awake()
+        {
+            this.ResolveDependencies();
+            this.goldWallet = new GoldWallet();
+            this.CaptureBaselineMaxHp();
+        }
+
+        private void Start()
+        {
+            this.ResolveDependencies();
+            this.CaptureBaselineMaxHp();
+
+            // Gameplay + RunController owns apply timing at Hub exit / BeginRun.
+            if (FindAnyObjectByType<RunController>() != null)
+            {
+                return;
+            }
+
+            this.ApplyForNewRun();
+        }
+
+        /// <summary>
+        /// Resets in-run gold and Max HP to baseline, then reapplies owned meta upgrades.
+        /// Safe to call every time a new run starts (including after a Hub victory loop).
+        /// </summary>
+        public void ApplyForNewRun()
+        {
+            this.ResolveDependencies();
+            this.CaptureBaselineMaxHp();
+
+            if (this.metaProgression == null)
+            {
+                Debug.LogWarning("[RunMetaBootstrap] MetaProgressionService is not assigned.", this);
+                return;
+            }
+
+            if (this.player == null || this.player.Health == null)
+            {
+                Debug.LogWarning("[RunMetaBootstrap] Player HealthBehaviour is not assigned.", this);
+                return;
+            }
+
+            this.goldWallet ??= new GoldWallet();
+            this.goldWallet.Reset();
+
+            if (this.baselineMaxHp >= 0f)
+            {
+                this.player.Health.Maximum.Base = this.baselineMaxHp;
+            }
+
+            this.metaProgression.ApplyOwnedUpgrades(this.goldWallet, this.player.Health);
+            Debug.Log(
+                $"[RunMetaBootstrap] Applied meta upgrades. gold={this.goldWallet.Balance} maxHp={this.player.Health.Maximum.Value}",
+                this);
+        }
+
+        private void CaptureBaselineMaxHp()
+        {
+            if (this.baselineMaxHp >= 0f || this.player == null || this.player.Health == null)
+            {
+                return;
+            }
+
+            this.baselineMaxHp = this.player.Health.Maximum.Base;
+        }
+
+        private void ResolveDependencies()
+        {
+            if (this.metaProgression == null && ApplicationManager.Instance != null)
+            {
+                this.metaProgression = ApplicationManager.Instance.Service?.MetaProgression as MetaProgressionService;
+            }
+
+            if (this.player == null)
+            {
+                this.player = UnityEngine.Object.FindFirstObjectByType<HealthBehaviour>();
+            }
+        }
+    }
+}
