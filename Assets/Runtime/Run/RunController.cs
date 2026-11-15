@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.Signals;
@@ -61,6 +62,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private RunEndTrackerBehaviour runEndTracker;
 
         [SerializeField]
+        private RunMetaBootstrap runMetaBootstrap;
+
+        [SerializeField]
         private ScriptableSignalBus signalBus;
 
         private EncounterChain chain;
@@ -110,6 +114,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 _ = this.EnsureChainPreparedAsync();
             }
+
+            // Game start in Hub: meta-shop HUD chrome is available until the player begins a run.
+            this.PublishHubChromeAvailability(isAvailable: true);
         }
 
         public async Task BeginRunAsync(StarterKitDefinition starterKit)
@@ -137,6 +144,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 this.runEndTracker?.Tracker?.ResetForNewRun();
+                this.ApplyMetaUpgradesForNewRun();
 
                 RunSceneLoader.EnsureGameplayLoadedAdditive();
 
@@ -148,6 +156,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 this.bossEncounterReached = false;
                 this.runActive = true;
+                this.PublishHubChromeAvailability(isAvailable: false);
 
                 await this.EnsurePreloadWindowAsync();
                 await this.EnsureTrailingHubAfterBossIfNeededAsync();
@@ -558,8 +567,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 this.runEndTracker?.Tracker?.ResetForNewRun();
+                this.ApplyMetaUpgradesForNewRun();
                 this.bossEncounterReached = false;
                 this.runActive = true;
+                this.PublishHubChromeAvailability(isAvailable: false);
 
                 var gateIndex = this.wiredAdvanceTargetIndex;
                 await this.AdvanceToIndexAsync(gateIndex);
@@ -569,6 +580,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.beginInProgress = false;
             }
+        }
+
+        private void ApplyMetaUpgradesForNewRun()
+        {
+            if (this.runMetaBootstrap == null)
+            {
+                this.runMetaBootstrap = FindAnyObjectByType<RunMetaBootstrap>();
+            }
+
+            if (this.runMetaBootstrap == null)
+            {
+                Debug.LogWarning(
+                    "[RunController] RunMetaBootstrap missing — owned meta upgrades will not apply this run.",
+                    this);
+                return;
+            }
+
+            this.runMetaBootstrap.ApplyForNewRun();
         }
 
         private async Task AdvanceToIndexAsync(int newIndex)
@@ -660,11 +689,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Debug.Log(
                     $"[RunController] Re-anchored encounter chain on Hub as index 0 " +
                     $"(ahead={this.preloadAhead}, westGate={this.roomLoader.HasHubWestPlug}, loaded={this.roomLoader.LoadedCount}).");
+
+                // Post-victory Hub loop: chrome returns once the trailing Hub is the new start Hub.
+                this.PublishHubChromeAvailability(isAvailable: true);
             }
             finally
             {
                 this.reanchorInProgress = false;
             }
+        }
+
+        private void PublishHubChromeAvailability(bool isAvailable)
+        {
+            if (this.signalBus == null)
+            {
+                return;
+            }
+
+            ((ISignalBus)this.signalBus).Publish(new HubChromeAvailabilityChangedSignal
+            {
+                IsAvailable = isAvailable,
+            });
         }
 
         /// <summary>
@@ -786,6 +831,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (this.runEndTracker == null)
             {
                 this.runEndTracker = FindAnyObjectByType<RunEndTrackerBehaviour>();
+            }
+
+            if (this.runMetaBootstrap == null)
+            {
+                this.runMetaBootstrap = FindAnyObjectByType<RunMetaBootstrap>();
             }
 
             if (this.signalBus == null && this.runEndTracker != null)

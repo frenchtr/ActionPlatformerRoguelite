@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private RunEndTrackerBehaviour runEndTracker;
 
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
 
         private BossClearFlow flow;
 
@@ -28,11 +28,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             if (this.runEndTracker == null)
             {
                 this.runEndTracker = UnityEngine.Object.FindAnyObjectByType<RunEndTrackerBehaviour>();
-            }
-
-            if (this.uiRoot == null)
-            {
-                this.uiRoot = UnityEngine.Object.FindAnyObjectByType<UIRoot>();
             }
         }
 
@@ -57,7 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private void PushBossOfferingOrFallback()
         {
-            if (this.uiRoot != null && this.uiRoot.PushBossOffering())
+            if (this.uiService != null && this.uiService.PushBossOffering())
             {
                 return;
             }

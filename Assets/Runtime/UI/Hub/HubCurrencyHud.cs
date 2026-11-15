@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub
 {
     /// <summary>
     /// Hub-only HUD that shows the persistent meta-currency balance.
-    /// Start-run is handled by <c>BeginRunInteractable</c> in the hub level.
+    /// Start-run is owned by the Hub exit Gate via <c>RunController</c> when present.
     /// </summary>
     public sealed class HubCurrencyHud : MonoBehaviour
     {
@@ -16,7 +16,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub
 
         private void OnEnable()
         {
+            if (this.wallet != null)
+            {
+                this.wallet.BalanceChanged += this.Refresh;
+            }
+
             this.Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (this.wallet != null)
+            {
+                this.wallet.BalanceChanged -= this.Refresh;
+            }
         }
 
         public void Refresh()

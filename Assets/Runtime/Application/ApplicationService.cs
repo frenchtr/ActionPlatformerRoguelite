@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
@@ -13,15 +14,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
         [SerializeField]
         private RunSession runSession;
 
+        [SerializeField]
+        private MetaProgressionService metaProgression;
+
         public IRunSession RunSession => this.runSession;
+
+        public IMetaProgressionService MetaProgression => this.metaProgression;
 
         public void Initialize()
         {
             this.signalBus.Initialize();
+            this.metaProgression?.Initialize();
         }
 
         public void Dispose()
         {
+            this.metaProgression?.Dispose();
             this.signalBus.Dispose();
         }
     }

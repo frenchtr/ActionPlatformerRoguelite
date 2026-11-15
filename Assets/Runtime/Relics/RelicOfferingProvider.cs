@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using UnityEngine;
 
@@ -12,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
     {
         [SerializeField]
         private RelicDefinition[] relics = Array.Empty<RelicDefinition>();
+        [SerializeField]
+        private MetaProgressionService metaProgression;
 
         public OfferingKind Kind => OfferingKind.Relic;
 
@@ -28,6 +31,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             {
                 var relic = this.relics[i];
                 if (relic == null)
+                {
+                    continue;
+                }
+
+                if (relic.RequiresMetaUnlock
+                    && (this.metaProgression == null || !this.metaProgression.IsRelicUnlocked(relic)))
                 {
                     continue;
                 }

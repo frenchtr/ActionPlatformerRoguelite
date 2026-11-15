@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
 
         private RunSummaryPresenter presenter;
         private RunOutcome pendingOutcome;
@@ -50,12 +50,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 $"[RunSummaryScreen] ShowSummary outcome={summary.Outcome} kills={summary.Kills} currency={summary.CurrencyEarned}",
                 this);
 
-            var controller = this.ResolveController();
             this.presenter.Present(summary);
 
-            if (controller == null)
+            if (this.uiService == null || !this.uiService.IsBound)
             {
-                // Fallback when UIRoot is missing: still show in-place over the run scene.
+                // Fallback when UI service is unbound: still show in-place over the run scene.
                 this.gameObject.SetActive(true);
                 this.transform.SetAsLastSibling();
                 Time.timeScale = 0f;
@@ -63,22 +62,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             }
 
             // Clear leftover overlays (e.g. Offering) so Victory/Defeat is alone on top.
-            while (controller.OverlayCount > 0)
+            while (this.uiService.OverlayCount > 0)
             {
-                controller.PopOverlay();
+                this.uiService.PopOverlay();
             }
 
-            controller.PushOverlay(this);
+            this.uiService.PushOverlay(this);
             this.transform.SetAsLastSibling();
             Time.timeScale = 0f;
         }
 
         private void OnReturnClicked()
         {
-            var controller = this.ResolveController();
-            if (controller != null)
+            if (this.uiService != null && this.uiService.IsBound)
             {
-                controller.PopOverlay(this);
+                this.uiService.PopOverlay(this);
             }
             else
             {
@@ -92,17 +90,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             {
                 RunSceneLoader.LoadHub();
             }
-        }
-
-        private UIController ResolveController()
-        {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot.Controller;
-            }
-
-            var root = UnityEngine.Object.FindAnyObjectByType<UIRoot>();
-            return root != null ? root.Controller : null;
         }
     }
 }

@@ -1,0 +1,83 @@
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
+{
+    /// <summary>
+    /// ScriptableObject intermediary for UI push/pop. <see cref="UIRoot"/> binds itself on Awake
+    /// and clears the bind on destroy so domain reload / scene unload cannot leave a stale root.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Scriptables/Services/UI Service")]
+    public sealed class UIService : ScriptableObject, IUIService
+    {
+        private UIRoot boundRoot;
+
+        public bool IsBound => this.boundRoot != null && this.boundRoot.Controller != null;
+
+        public UIScreen ActiveScreen => this.Controller?.ActiveScreen;
+
+        public int OverlayCount => this.Controller?.OverlayCount ?? 0;
+
+        public void Initialize(UIRoot root)
+        {
+            this.boundRoot = root;
+        }
+
+        public void Dispose()
+        {
+            this.boundRoot = null;
+        }
+
+        /// <summary>
+        /// Clears the bind only when <paramref name="root"/> is the currently bound instance.
+        /// </summary>
+        public void Dispose(UIRoot root)
+        {
+            if (this.boundRoot == root)
+            {
+                this.boundRoot = null;
+            }
+        }
+
+        public void Show(UIScreen screen)
+        {
+            this.Controller?.Show(screen);
+        }
+
+        public void Hide()
+        {
+            this.Controller?.Hide();
+        }
+
+        public void PushOverlay(UIScreen screen)
+        {
+            this.Controller?.PushOverlay(screen);
+        }
+
+        public UIScreen PopOverlay()
+        {
+            return this.Controller?.PopOverlay();
+        }
+
+        public bool PopOverlay(UIScreen screen)
+        {
+            return this.Controller != null && this.Controller.PopOverlay(screen);
+        }
+
+        public void NotifyOfferingClosed()
+        {
+            this.boundRoot?.NotifyOfferingClosed();
+        }
+
+        public bool PushBossOffering()
+        {
+            return this.boundRoot != null && this.boundRoot.PushBossOffering();
+        }
+
+        public bool PushEliteOffering()
+        {
+            return this.boundRoot != null && this.boundRoot.PushEliteOffering();
+        }
+
+        private UIController Controller => this.boundRoot != null ? this.boundRoot.Controller : null;
+    }
+}
