@@ -8,7 +8,8 @@
         "KinematicCharacterController",
         "Unity.Cinemachine",
         "TravisRFrench.Signals.Runtime",
-        "PrimeTween.Runtime"
+        "PrimeTween.Runtime",
+        "UniTask"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
