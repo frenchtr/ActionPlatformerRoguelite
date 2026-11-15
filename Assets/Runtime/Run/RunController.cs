@@ -329,8 +329,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Base <see cref="preloadAhead"/>, stretched so every combat room in the window also
-        /// keeps the Gate that plugs its open east coupler.
+        /// Base <see cref="preloadAhead"/>, stretched so the loaded frontier is never a dead end:
+        /// combat rooms pull their plug Gate, and a frontier plug Gate pulls the next room
+        /// (so "Gate then void" cannot happen while the run continues).
         /// </summary>
         private int ComputeKeepAhead()
         {
@@ -343,6 +344,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 maxIndex = Mathf.Max(maxIndex, index + 1);
+            }
+
+            // Plug Gate as frontier → also load the room after it (Elite/Shop/Horde/…).
+            // Cap at +2 past base preload so we do not cascade the whole chain at Hub.
+            var cap = this.currentChainIndex + this.preloadAhead + 2;
+            if (maxIndex < this.chain.Count - 1
+                && maxIndex < cap
+                && this.chain.GetRoomType(maxIndex) == RoomType.Gate
+                && maxIndex - 1 >= this.currentChainIndex
+                && IsCombatRoomType(this.chain.GetRoomType(maxIndex - 1)))
+            {
+                maxIndex++;
             }
 
             if (maxIndex >= this.chain.Count)
@@ -405,7 +418,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (!this.runActive
                 || this.beginInProgress
                 || this.reanchorInProgress
-                || this.advanceInProgress
                 || this.chain == null
                 || this.roomLoader == null)
             {
@@ -428,6 +440,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (farthest > this.currentChainIndex)
             {
+                // Always call Advance — when advanceInProgress it queues via pendingAdvanceIndex.
                 _ = this.AdvanceToIndexAsync(farthest);
             }
         }
@@ -445,17 +458,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 // Throat can be skipped; still treat standing in the Gate body as occupancy.
-                return this.IsPlayerBetweenCouplers(module);
+                return this.IsPlayerBetweenCouplers(module, exclusiveMax: true);
             }
 
-            // Rooms: enter trigger only — coupler bounds are wide enough to false-advance past
-            // the player's real room and unload it under their feet.
-            return this.roomLoader.TryGetRoom(index, out var room)
+            if (this.roomLoader.TryGetRoom(index, out var room)
                 && room != null
-                && room.IsPlayerInside();
+                && room.IsPlayerInside())
+            {
+                return true;
+            }
+
+            // East-half of a Horde (outside EnterTrigger) still counts — exclusive max so the
+            // shared coupler with the next module does not false-advance into Elite/Shop.
+            return this.IsPlayerBetweenCouplers(module, exclusiveMax: true);
         }
 
-        private bool IsPlayerBetweenCouplers(LevelModule module)
+        private bool IsPlayerBetweenCouplers(LevelModule module, bool exclusiveMax = false)
         {
             if (module == null || !this.TryGetPlayerPosition(out var playerPos))
             {
@@ -471,6 +489,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             var minX = Mathf.Min(previous.Position.x, next.Position.x);
             var maxX = Mathf.Max(previous.Position.x, next.Position.x);
+            if (exclusiveMax)
+            {
+                return playerPos.x >= minX && playerPos.x < maxX;
+            }
+
             return playerPos.x >= minX && playerPos.x <= maxX;
         }
 

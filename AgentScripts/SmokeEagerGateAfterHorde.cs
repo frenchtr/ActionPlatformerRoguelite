@@ -67,12 +67,15 @@ public static class SmokeEagerGateAfterHorde
 
             var hasHorde2 = run.RoomLoader.TryGet(4, out var horde2) && horde2 != null;
             var hasGate5 = run.RoomLoader.TryGet(5, out var gate5) && gate5 != null;
+            var hasElite6 = run.RoomLoader.TryGet(6, out var elite6) && elite6 != null;
             log.AppendLine(
-                $"atHorde01 index={run.CurrentChainIndex} hasHorde2={hasHorde2} hasGate5={hasGate5} " +
+                $"atHorde01 index={run.CurrentChainIndex} hasHorde2={hasHorde2} hasGate5={hasGate5} hasElite6={hasElite6} " +
                 $"horde2={(hasHorde2 ? horde2.transform.position.ToString("F1") : "n/a")} " +
-                $"gate5={(hasGate5 ? gate5.transform.position.ToString("F1") : "n/a")}");
+                $"gate5={(hasGate5 ? gate5.transform.position.ToString("F1") : "n/a")} " +
+                $"elite6={(hasElite6 ? elite6.transform.position.ToString("F1") : "n/a")}");
 
-            // Enter Horde_02 without waiting for throat advance; Gate@5 must already exist.
+            // Enter Horde_02 without waiting for throat advance; Gate@5 + Elite@6 must already exist
+            // so the chain never ends at a Gate with void beyond.
             if (!hasHorde2)
             {
                 throw new System.InvalidOperationException("Horde_02 not prefetched at index 2");
@@ -89,7 +92,8 @@ public static class SmokeEagerGateAfterHorde
             await Task.Delay(300);
             run = Object.FindAnyObjectByType<RunController>();
             hasGate5 = run.RoomLoader.TryGet(5, out gate5) && gate5 != null;
-            log.AppendLine($"inHorde02Early index={run.CurrentChainIndex} hasGate5={hasGate5}");
+            hasElite6 = run.RoomLoader.TryGet(6, out elite6) && elite6 != null;
+            log.AppendLine($"inHorde02Early index={run.CurrentChainIndex} hasGate5={hasGate5} hasElite6={hasElite6}");
 
             var east = horde2.NextCoupler.Position + Vector3.up + Vector3.right * 6f;
             motor.transform.position = east;
@@ -99,20 +103,36 @@ public static class SmokeEagerGateAfterHorde
             }
 
             await Task.Delay(400);
-            var feet = "NONE";
-            if (Physics.Raycast(motor.transform.position + Vector3.up, Vector3.down, out var hit, 5f, ~0, QueryTriggerInteraction.Ignore))
+            var feetGate = RaycastFeet(motor.transform.position);
+            log.AppendLine($"pastHordeEastFeet={feetGate} player={motor.transform.position}");
+
+            // Walk past Gate@5 into Elite — must not be void (user Scene view regression).
+            LevelModule gateMod = null;
+            run.RoomLoader.TryGet(5, out gateMod);
+            var pastGate = (gateMod != null ? gateMod.NextCoupler.Position : east + Vector3.right * 20f)
+                + Vector3.up + Vector3.right * 4f;
+            motor.transform.position = pastGate;
+            if (motor.TryGetComponent<KinematicCharacterController.KinematicCharacterMotor>(out motorKcc))
             {
-                feet = $"{hit.collider.name}@{hit.collider.transform.root.name}";
+                motorKcc.SetPosition(pastGate);
             }
 
-            log.AppendLine($"pastEastFeet={feet} player={motor.transform.position}");
-            var pass = hasGate5 && feet.Contains("Gate");
+            await Task.Delay(500);
+            var feetElite = RaycastFeet(motor.transform.position);
+            run = Object.FindAnyObjectByType<RunController>();
+            hasElite6 = run.RoomLoader.TryGet(6, out elite6) && elite6 != null;
+            log.AppendLine(
+                $"pastGate5Feet={feetElite} hasElite6={hasElite6} index={run.CurrentChainIndex} " +
+                $"player={motor.transform.position}");
+
+            var pass = hasGate5 && hasElite6 && feetGate.Contains("Gate")
+                && (feetElite.Contains("Elite") || feetElite.Contains("Gate") || feetElite.Contains("Room"));
             log.AppendLine($"pass={pass}");
             File.WriteAllText(LogPath, log.ToString());
             Debug.Log($"[SmokeEagerGateAfterHorde]\n{log}");
             if (!pass)
             {
-                throw new System.InvalidOperationException("Eager Gate@5 missing.\n" + log);
+                throw new System.InvalidOperationException("Eager Gate@5/Elite@6 missing — chain ends at Gate.\n" + log);
             }
         }
         catch (System.Exception ex)
@@ -169,6 +189,16 @@ public static class SmokeEagerGateAfterHorde
         }
 
         log.AppendLine($"step {idx} -> {run.CurrentChainIndex}");
+    }
+
+    private static string RaycastFeet(Vector3 pos)
+    {
+        if (Physics.Raycast(pos + Vector3.up, Vector3.down, out var hit, 5f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            return $"{hit.collider.name}@{hit.collider.transform.root.name}";
+        }
+
+        return "NONE";
     }
 }
 #endif
