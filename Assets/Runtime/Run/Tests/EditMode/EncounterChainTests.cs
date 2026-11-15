@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
     public class EncounterChainTests
     {
         [Test]
-        public void Apr20Cadence_IncludesTeachingHordeAfterFirstGate()
+        public void Apr20Cadence_IncludesTeachingHordeAndElite()
         {
             var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
             definition.SetEntries(new[]
@@ -35,13 +35,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             var chain = new EncounterChain(definition);
 
             Assert.That(chain.Count, Is.EqualTo(17));
-            Assert.That(chain.GetRoomType(0), Is.EqualTo(RoomType.Hub));
-            Assert.That(chain.GetRoomType(1), Is.EqualTo(RoomType.Gate));
+            Assert.That(chain.StartHubIndex, Is.EqualTo(0));
+            Assert.That(chain.TrailingHubIndex, Is.EqualTo(16));
             Assert.That(chain.GetSceneName(2), Is.EqualTo("TeachingHorde"));
             Assert.That(chain.GetRoomType(2), Is.EqualTo(RoomType.Horde));
             Assert.That(chain.GetSceneName(4), Is.EqualTo("Horde_01"));
+            Assert.That(chain.FindFirstIndex(RoomType.Elite), Is.EqualTo(8));
+            Assert.That(chain.GetSceneName(8), Is.EqualTo("Elite"));
+            Assert.That(chain.GetRoomType(8), Is.EqualTo(RoomType.Elite));
             Assert.That(chain.FindFirstIndex(RoomType.Boss), Is.EqualTo(14));
-            Assert.That(chain.TrailingHubIndex, Is.EqualTo(16));
+            Assert.That(chain.FindLastIndex(RoomType.Hub), Is.EqualTo(16));
+        }
+
+        [Test]
+        public void FindFirstIndex_ReturnsMinusOne_WhenMissing()
+        {
+            var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
+            definition.SetEntries(new[]
+            {
+                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Boss", RoomType.Boss),
+            });
+
+            var chain = new EncounterChain(definition);
+            Assert.That(chain.FindFirstIndex(RoomType.Elite), Is.EqualTo(-1));
         }
 
         [Test]

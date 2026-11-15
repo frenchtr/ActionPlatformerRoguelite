@@ -18,12 +18,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private CompositeOfferingPool bossRewardPool;
         [SerializeField]
-        private UIRoot uiRoot;
+        private CompositeOfferingPool eliteRewardPool;
+        [SerializeField]
+        private UIService uiService;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
+        private bool useEliteRewardPool;
 
         public CompositeOfferingPool BossRewardPool => this.bossRewardPool;
+
+        public CompositeOfferingPool EliteRewardPool => this.eliteRewardPool;
 
         private void Awake()
         {
@@ -39,13 +44,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void PrepareBossReward()
         {
             this.useBossRewardPool = true;
+            this.useEliteRewardPool = false;
+        }
+
+        public void PrepareEliteReward()
+        {
+            this.useEliteRewardPool = true;
+            this.useBossRewardPool = false;
         }
 
         protected override void OnShown()
         {
             this.EnsurePresenter();
-            var overridePool = this.useBossRewardPool ? this.bossRewardPool : null;
+            CompositeOfferingPool overridePool = null;
+            if (this.useEliteRewardPool)
+            {
+                overridePool = this.eliteRewardPool;
+            }
+            else if (this.useBossRewardPool)
+            {
+                overridePool = this.bossRewardPool;
+            }
+
             this.useBossRewardPool = false;
+            this.useEliteRewardPool = false;
             this.presenter?.OpenChoices(overridePool);
         }
 
@@ -86,30 +108,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         protected override void OnHidden()
         {
             this.useBossRewardPool = false;
+            this.useEliteRewardPool = false;
             this.presenter?.CloseChoices();
         }
 
         private void RequestClose()
         {
-            var root = this.ResolveUiRoot();
-            var controller = root != null ? root.Controller : null;
-
-            if (controller != null)
+            if (this.uiService == null || !this.uiService.IsBound)
             {
-                controller.PopOverlay(this);
+                return;
             }
 
-            root?.NotifyOfferingClosed();
-        }
-
-        private UIRoot ResolveUiRoot()
-        {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot;
-            }
-
-            return UnityEngine.Object.FindAnyObjectByType<UIRoot>();
+            this.uiService.PopOverlay(this);
+            this.uiService.NotifyOfferingClosed();
         }
     }
 }
