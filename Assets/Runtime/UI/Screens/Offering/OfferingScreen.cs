@@ -18,12 +18,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private CompositeOfferingPool bossRewardPool;
         [SerializeField]
+        private CompositeOfferingPool eliteRewardPool;
+        [SerializeField]
         private UIRoot uiRoot;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
+        private bool useEliteRewardPool;
 
         public CompositeOfferingPool BossRewardPool => this.bossRewardPool;
+
+        public CompositeOfferingPool EliteRewardPool => this.eliteRewardPool;
 
         private void Awake()
         {
@@ -39,13 +44,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void PrepareBossReward()
         {
             this.useBossRewardPool = true;
+            this.useEliteRewardPool = false;
+        }
+
+        public void PrepareEliteReward()
+        {
+            this.useEliteRewardPool = true;
+            this.useBossRewardPool = false;
         }
 
         protected override void OnShown()
         {
             this.EnsurePresenter();
-            var overridePool = this.useBossRewardPool ? this.bossRewardPool : null;
+            CompositeOfferingPool overridePool = null;
+            if (this.useEliteRewardPool)
+            {
+                overridePool = this.eliteRewardPool;
+            }
+            else if (this.useBossRewardPool)
+            {
+                overridePool = this.bossRewardPool;
+            }
+
             this.useBossRewardPool = false;
+            this.useEliteRewardPool = false;
             this.presenter?.OpenChoices(overridePool);
         }
 
@@ -86,6 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         protected override void OnHidden()
         {
             this.useBossRewardPool = false;
+            this.useEliteRewardPool = false;
             this.presenter?.CloseChoices();
         }
 

@@ -154,6 +154,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return true;
         }
 
+        /// <summary>
+        /// Pushes the offering overlay using the elite reward pool when available.
+        /// Returns false when the offering UI cannot be shown.
+        /// </summary>
+        public bool PushEliteOffering()
+        {
+            if (this.controller == null || this.offeringScreen == null)
+            {
+                return false;
+            }
+
+            if (this.offeringScreen is OfferingScreen offering)
+            {
+                if (offering.EliteRewardPool == null)
+                {
+                    return false;
+                }
+
+                offering.PrepareEliteReward();
+            }
+
+            this.controller.PushOverlay(this.offeringScreen);
+            return true;
+        }
+
         private void OnLevelUp(LevelUpSignal signal)
         {
             this.ResolvePlayerExperience();
