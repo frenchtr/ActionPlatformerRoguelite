@@ -25,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         private RelicEffectType effectType;
         [SerializeField]
         private float amount = 10f;
+        [SerializeField]
+        private bool requiresMetaUnlock;
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -40,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         public RelicEffectType EffectType => this.effectType;
 
         public float Amount => this.amount;
+
+        public bool RequiresMetaUnlock => this.requiresMetaUnlock;
 
         public bool CanOffer(IOfferingHost host)
         {

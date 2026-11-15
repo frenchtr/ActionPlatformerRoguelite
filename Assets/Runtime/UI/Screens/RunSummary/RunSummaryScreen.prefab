@@ -543,7 +543,7 @@ MonoBehaviour:
   pausesGameplay: 1
   view: {fileID: 1536590736087841602}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
-  uiRoot: {fileID: 0}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
 --- !u!1 &7800261845403579771
 GameObject:
   m_ObjectHideFlags: 0
