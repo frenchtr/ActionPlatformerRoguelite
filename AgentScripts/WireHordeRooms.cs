@@ -25,12 +25,14 @@ public static class WireHordeRooms
         "Horde_03",
     };
 
+    // East half of the arena, facing west toward the entrance. WaveSpawnLayout
+    // spreads across this band — keep it clear of room-center player enter.
     private static readonly Vector3[] SpawnLocalPositions =
     {
-        new(-8f, 0f, 0f),
-        new(-2f, 0f, 0f),
-        new(4f, 0f, 0f),
-        new(10f, 0f, 0f),
+        new(2f, 0f, 0f),
+        new(5f, 0f, 0f),
+        new(8f, 0f, 0f),
+        new(11f, 0f, 0f),
     };
 
     [MenuItem("APR/Wire Horde Rooms")]

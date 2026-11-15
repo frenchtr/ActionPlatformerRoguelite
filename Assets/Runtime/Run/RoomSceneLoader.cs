@@ -98,9 +98,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(sceneName, $"index {chainIndex}");
             if (module == null)
             {
+                // #region agent log
+                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RoomSceneLoader.cs:EnsureLoadedAsync\",\"message\":\"LoadAndFindModuleAsync returned null\",\"data\":{\"chainIndex\":" + chainIndex + ",\"sceneName\":\"" + sceneName + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
                 return null;
             }
 
+            var posBefore = module.transform.position;
+            var prevNull = module.PreviousCoupler == null;
+            var alignNextNull = alignToPrevious == null || alignToPrevious.NextCoupler == null;
             if (alignToPrevious != null)
             {
                 LevelModuleAlign.SnapPreviousOntoNext(module, alignToPrevious);
@@ -111,6 +117,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Scene = module.gameObject.scene,
                 Module = module,
             };
+
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"C\",\"location\":\"RoomSceneLoader.cs:EnsureLoadedAsync\",\"message\":\"loaded and aligned\",\"data\":{\"chainIndex\":" + chainIndex + ",\"sceneName\":\"" + sceneName + "\",\"handle\":\"" + module.gameObject.scene.handle.ToString() + "\",\"posBefore\":\"" + posBefore.ToString("F2") + "\",\"posAfter\":\"" + module.transform.position.ToString("F2") + "\",\"prevCouplerNull\":" + prevNull.ToString().ToLower() + ",\"alignNextNull\":" + alignNextNull.ToString().ToLower() + ",\"alignToScene\":\"" + (alignToPrevious != null ? alignToPrevious.gameObject.scene.name : "") + "\",\"alignToPos\":\"" + (alignToPrevious != null ? alignToPrevious.transform.position.ToString("F2") : "n/a") + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             Debug.Log($"[RoomSceneLoader] Loaded index={chainIndex} scene='{module.gameObject.scene.name}' handle={module.gameObject.scene.handle}");
             return module;
@@ -256,6 +266,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     toUnload.Add(index);
                 }
             }
+
+            // #region agent log
+            try { var _keep = new System.Text.StringBuilder(); foreach (var _k in this.loadedByIndex.Keys) { if (_keep.Length > 0) _keep.Append(','); _keep.Append(_k); } var _unload = string.Join(",", toUnload); System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"E\",\"location\":\"RoomSceneLoader.cs:UnloadOutsideWindowAsync\",\"message\":\"unload window\",\"data\":{\"currentIndex\":" + currentIndex + ",\"minIndex\":" + minIndex + ",\"maxIndex\":" + maxIndex + ",\"loadedBefore\":\"" + _keep + "\",\"toUnload\":\"" + _unload + "\",\"unloadsIndex5\":" + toUnload.Contains(5).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             for (var i = 0; i < toUnload.Count; i++)
             {
@@ -414,20 +428,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (string.IsNullOrEmpty(sceneName))
             {
                 Debug.LogError($"[RoomSceneLoader] Missing scene name for {contextLabel}.");
+                // #region agent log
+                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RoomSceneLoader.cs:LoadAndFindModuleAsync\",\"message\":\"missing scene name\",\"data\":{\"context\":\"" + contextLabel + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
                 return null;
             }
 
             if (!UnityEngine.Application.CanStreamedLevelBeLoaded(sceneName))
             {
                 Debug.LogError($"[RoomSceneLoader] Scene '{sceneName}' is not in the build settings ({contextLabel}).");
+                // #region agent log
+                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RoomSceneLoader.cs:LoadAndFindModuleAsync\",\"message\":\"not in build settings\",\"data\":{\"sceneName\":\"" + sceneName + "\",\"context\":\"" + contextLabel + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
                 return null;
             }
 
             var sceneCountBefore = SceneManager.sceneCount;
+            var gateCountBefore = 0;
+            for (var gi = 0; gi < SceneManager.sceneCount; gi++)
+            {
+                var gs = SceneManager.GetSceneAt(gi);
+                if (gs.isLoaded && gs.name == sceneName)
+                {
+                    gateCountBefore++;
+                }
+            }
+
             var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
             if (loadOperation == null)
             {
                 Debug.LogError($"[RoomSceneLoader] Failed to start load for '{sceneName}' ({contextLabel}).");
+                // #region agent log
+                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RoomSceneLoader.cs:LoadAndFindModuleAsync\",\"message\":\"LoadSceneAsync null\",\"data\":{\"sceneName\":\"" + sceneName + "\",\"context\":\"" + contextLabel + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
                 return null;
             }
 
@@ -436,6 +469,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (!TryFindNewlyLoadedScene(sceneName, sceneCountBefore, out var scene))
             {
                 Debug.LogError($"[RoomSceneLoader] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
+                // #region agent log
+                try { var _names = new System.Text.StringBuilder(); for (var _si = 0; _si < SceneManager.sceneCount; _si++) { var _s = SceneManager.GetSceneAt(_si); if (_names.Length > 0) _names.Append(','); _names.Append(_s.name).Append('#').Append(_s.handle.ToString()); } System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RoomSceneLoader.cs:LoadAndFindModuleAsync\",\"message\":\"scene handle resolve failed\",\"data\":{\"sceneName\":\"" + sceneName + "\",\"context\":\"" + contextLabel + "\",\"sceneCountBefore\":" + sceneCountBefore + ",\"sceneCountAfter\":" + SceneManager.sceneCount + ",\"sameNameBefore\":" + gateCountBefore + ",\"scenes\":\"" + _names + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
                 return null;
             }
 
@@ -443,8 +479,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (module == null)
             {
                 Debug.LogError($"[RoomSceneLoader] No LevelModule in scene '{scene.name}' ({contextLabel}).");
+                // #region agent log
+                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"C\",\"location\":\"RoomSceneLoader.cs:LoadAndFindModuleAsync\",\"message\":\"LevelModule missing\",\"data\":{\"sceneName\":\"" + scene.name + "\",\"handle\":\"" + scene.handle.ToString() + "\",\"context\":\"" + contextLabel + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
                 return null;
             }
+
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"A\",\"location\":\"RoomSceneLoader.cs:LoadAndFindModuleAsync\",\"message\":\"scene resolved\",\"data\":{\"sceneName\":\"" + sceneName + "\",\"context\":\"" + contextLabel + "\",\"handle\":\"" + scene.handle.ToString() + "\",\"sameNameBefore\":" + gateCountBefore + ",\"sceneCountBefore\":" + sceneCountBefore + ",\"sceneCountAfter\":" + SceneManager.sceneCount + ",\"prevCouplerNull\":" + (module.PreviousCoupler == null).ToString().ToLower() + ",\"nextCouplerNull\":" + (module.NextCoupler == null).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             return module;
         }

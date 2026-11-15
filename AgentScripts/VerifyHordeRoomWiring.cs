@@ -43,6 +43,33 @@ public static class VerifyHordeRoomWiring
             var bus = so?.FindProperty("signalBus")?.objectReferenceValue;
             var roomRef = so?.FindProperty("room")?.objectReferenceValue;
 
+            // East-half band: every spawn local X must be > 0 so enter-at-center is clear.
+            var eastHalf = true;
+            var spawnXs = new System.Text.StringBuilder();
+            var spawnProp = so?.FindProperty("spawnPoints");
+            if (spawnProp != null)
+            {
+                for (var s = 0; s < spawnProp.arraySize; s++)
+                {
+                    var t = spawnProp.GetArrayElementAtIndex(s).objectReferenceValue as Transform;
+                    var x = t != null ? t.localPosition.x : float.NaN;
+                    if (spawnXs.Length > 0)
+                    {
+                        spawnXs.Append(',');
+                    }
+
+                    spawnXs.Append(x.ToString("0.#"));
+                    if (t == null || t.localPosition.x <= 0f)
+                    {
+                        eastHalf = false;
+                    }
+                }
+            }
+            else
+            {
+                eastHalf = false;
+            }
+
             var scenePass = roomOk
                 && directorOk
                 && roomId == System.IO.Path.GetFileNameWithoutExtension(path)
@@ -50,6 +77,7 @@ public static class VerifyHordeRoomWiring
                 && beginOnRoomEnter
                 && !endless
                 && spawnCount >= 3
+                && eastHalf
                 && enemy != null
                 && bus != null
                 && roomRef != null;
@@ -58,8 +86,8 @@ public static class VerifyHordeRoomWiring
             log.AppendLine(
                 $"{path} room={roomOk} director={directorOk} roomId={roomId} " +
                 $"startOnEnable={startOnEnable} beginOnRoomEnter={beginOnRoomEnter} " +
-                $"endless={endless} spawns={spawnCount} enemy={enemy != null} bus={bus != null} " +
-                $"roomRef={roomRef != null} pass={scenePass}");
+                $"endless={endless} spawns={spawnCount} spawnXs={spawnXs} eastHalf={eastHalf} " +
+                $"enemy={enemy != null} bus={bus != null} roomRef={roomRef != null} pass={scenePass}");
         }
 
         log.AppendLine($"overallPass={pass}");
