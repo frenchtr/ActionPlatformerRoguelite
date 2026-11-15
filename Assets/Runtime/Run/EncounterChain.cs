@@ -4,61 +4,55 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Plain C# cursor over a linear encounter chain. Advances only after a cleared room exit.
-    /// Boss clear completes the chain without an exit advance.
+    /// Runtime view over a serialized <see cref="EncounterChainDefinition"/>.
     /// </summary>
     public sealed class EncounterChain
     {
         private readonly EncounterChainDefinition definition;
-        private bool isComplete;
 
         public EncounterChain(EncounterChainDefinition definition)
         {
             this.definition = definition ?? throw new ArgumentNullException(nameof(definition));
-            if (this.definition.Count == 0)
+            if (this.definition.Count < 2)
             {
-                throw new ArgumentException("Encounter chain must contain at least one room.", nameof(definition));
+                throw new ArgumentException("Encounter chain must contain at least two entries.", nameof(definition));
             }
         }
 
-        public int Index { get; private set; }
+        public int Count => this.definition.Count;
 
-        public bool IsComplete => this.isComplete;
+        public int StartHubIndex => 0;
 
-        public EncounterChainEntry Current => this.definition.GetEntry(this.Index);
+        public int TrailingHubIndex => this.Count - 1;
 
-        public RoomType CurrentRoomType => this.Current.RoomType;
+        public string GetSceneName(int index) => this.definition.GetEntry(index).SceneName;
 
-        public bool TryAdvanceAfterExit()
+        public RoomType GetRoomType(int index) => this.definition.GetEntry(index).RoomType;
+
+        public int FindLastIndex(RoomType roomType)
         {
-            if (this.isComplete)
+            for (var i = this.Count - 1; i >= 0; i--)
             {
-                return false;
+                if (this.GetRoomType(i) == roomType)
+                {
+                    return i;
+                }
             }
 
-            if (this.Current.RoomType == RoomType.Boss)
-            {
-                return false;
-            }
-
-            if (this.Index >= this.definition.Count - 1)
-            {
-                this.isComplete = true;
-                return false;
-            }
-
-            this.Index++;
-            return true;
+            return -1;
         }
 
-        public void CompleteFromBossClear()
+        public int FindFirstIndex(RoomType roomType)
         {
-            if (this.Current.RoomType != RoomType.Boss)
+            for (var i = 0; i < this.Count; i++)
             {
-                throw new InvalidOperationException("Only a boss clear can complete the chain without an exit.");
+                if (this.GetRoomType(i) == roomType)
+                {
+                    return i;
+                }
             }
 
-            this.isComplete = true;
+            return -1;
         }
     }
 }

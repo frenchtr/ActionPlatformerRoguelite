@@ -1,16 +1,21 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
 {
     public class ContactDamageCooldownTests
     {
+        private static readonly EntityId TargetA = EntityId.FromULong(1);
+        private static readonly EntityId TargetB = EntityId.FromULong(2);
+        private static readonly EntityId TargetC = EntityId.FromULong(7);
+
         [Test]
         public void CanHit_Initially_ReturnsTrue()
         {
             var cooldown = new ContactDamageCooldown();
 
-            Assert.That(cooldown.CanHit(1), Is.True);
+            Assert.That(cooldown.CanHit(TargetA), Is.True);
         }
 
         [Test]
@@ -18,14 +23,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
         {
             var cooldown = new ContactDamageCooldown();
 
-            cooldown.MarkHit(7, 0.5f);
-            Assert.That(cooldown.CanHit(7), Is.False);
+            cooldown.MarkHit(TargetC, 0.5f);
+            Assert.That(cooldown.CanHit(TargetC), Is.False);
 
             cooldown.Tick(0.4f);
-            Assert.That(cooldown.CanHit(7), Is.False);
+            Assert.That(cooldown.CanHit(TargetC), Is.False);
 
             cooldown.Tick(0.2f);
-            Assert.That(cooldown.CanHit(7), Is.True);
+            Assert.That(cooldown.CanHit(TargetC), Is.True);
         }
 
         [Test]
@@ -33,9 +38,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
         {
             var cooldown = new ContactDamageCooldown();
 
-            cooldown.MarkHit(1, 1f);
+            cooldown.MarkHit(TargetA, 1f);
 
-            Assert.That(cooldown.CanHit(2), Is.True);
+            Assert.That(cooldown.CanHit(TargetB), Is.True);
         }
     }
 }

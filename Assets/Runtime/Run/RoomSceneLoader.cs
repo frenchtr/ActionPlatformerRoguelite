@@ -2,202 +2,516 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Loads room scenes additively, aligns entrance anchors to the prior exit, and unloads rooms behind the player.
+    /// Additively loads encounter chain scenes, aligns modules, and maintains a sliding unload window.
+    /// Duplicate scene names are disambiguated by the scene instance loaded from each additive load.
     /// </summary>
     public sealed class RoomSceneLoader
     {
-        private readonly List<LoadedRoom> loadedRooms = new();
+        private readonly Dictionary<int, LoadedChunk> loadedByIndex = new();
+        private LoadedChunk? hubWestPlug;
+        private LoadedChunk? hubEastPlug;
+        private int hubEastPlugHubIndex = -1;
 
-        public IReadOnlyList<LoadedRoom> LoadedRooms => this.loadedRooms;
-
-        public RoomController CurrentRoom { get; private set; }
-
-        public Task<RoomController> LoadNextAsync(string sceneName, RoomController previousRoom)
+        private struct LoadedChunk
         {
-            return this.LoadNextAsync(sceneName, previousRoom != null ? previousRoom.ExitAnchor : null);
+            public Scene Scene;
+            public LevelModule Module;
         }
 
-        public async Task<RoomController> LoadNextAsync(string sceneName, Transform alignEntranceToExit)
+        public int LoadedCount =>
+            this.loadedByIndex.Count
+            + (this.hubWestPlug.HasValue ? 1 : 0)
+            + (this.hubEastPlug.HasValue ? 1 : 0);
+
+        public bool HasHubWestPlug => this.hubWestPlug.HasValue;
+
+        public bool HasHubEastPlug => this.hubEastPlug.HasValue;
+
+        public void RegisterExisting(int chainIndex, Scene scene, LevelModule module)
         {
-            if (string.IsNullOrWhiteSpace(sceneName))
+            if (module == null)
             {
-                throw new ArgumentException("Scene name is required.", nameof(sceneName));
+                throw new ArgumentNullException(nameof(module));
             }
 
-            var knownHandles = new HashSet<int>();
-            for (var i = 0; i < SceneManager.sceneCount; i++)
+            this.loadedByIndex[chainIndex] = new LoadedChunk
             {
-                knownHandles.Add(SceneManager.GetSceneAt(i).handle);
-            }
-
-            var operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-            if (operation == null)
-            {
-                throw new InvalidOperationException($"Failed to start additive load for scene '{sceneName}'.");
-            }
-
-            while (!operation.isDone)
-            {
-                await Task.Yield();
-            }
-
-            // Prefer the newly loaded scene handle. GetSceneByName returns the first match, which
-            // breaks when the same stub (e.g. HordeStub) is loaded additively more than once.
-            var scene = this.FindNewlyLoadedScene(knownHandles, sceneName);
-            if (!scene.IsValid() || !scene.isLoaded)
-            {
-                throw new InvalidOperationException($"Scene '{sceneName}' did not finish loading.");
-            }
-
-            var room = this.FindRoomController(scene);
-            if (room == null)
-            {
-                throw new InvalidOperationException($"Scene '{sceneName}' is missing a RoomController.");
-            }
-
-            if (alignEntranceToExit != null)
-            {
-                AlignEntranceToExit(room, alignEntranceToExit);
-            }
-
-            var loaded = new LoadedRoom(scene, room);
-            this.loadedRooms.Add(loaded);
-            this.CurrentRoom = room;
-            return room;
+                Scene = scene,
+                Module = module,
+            };
         }
 
-        public async Task UnloadRoomsBehindAsync(int keepTrailing = 1)
+        public bool TryGet(int chainIndex, out LevelModule module)
         {
-            var removeCount = this.loadedRooms.Count - keepTrailing - 1;
-            if (removeCount <= 0)
+            if (this.loadedByIndex.TryGetValue(chainIndex, out var chunk))
+            {
+                module = chunk.Module;
+                return module != null;
+            }
+
+            module = null;
+            return false;
+        }
+
+        public bool TryGetRoom(int chainIndex, out RoomModule room)
+        {
+            room = null;
+            if (!this.TryGet(chainIndex, out var module) || module == null)
+            {
+                return false;
+            }
+
+            room = module.GetComponent<RoomModule>() ?? module.GetComponentInChildren<RoomModule>(true);
+            return room != null;
+        }
+
+        public bool TryGetGate(int chainIndex, out Gate gate)
+        {
+            gate = null;
+            if (!this.TryGet(chainIndex, out var module) || module == null)
+            {
+                return false;
+            }
+
+            gate = module.GetComponent<Gate>() ?? module.GetComponentInChildren<Gate>(true);
+            return gate != null;
+        }
+
+        public async Task<LevelModule> EnsureLoadedAsync(
+            int chainIndex,
+            string sceneName,
+            LevelModule alignToPrevious)
+        {
+            if (this.TryGet(chainIndex, out var existing) && existing != null)
+            {
+                return existing;
+            }
+
+            var module = await this.LoadAndFindModuleAsync(sceneName, $"index {chainIndex}");
+            if (module == null)
+            {
+                return null;
+            }
+
+            if (alignToPrevious != null)
+            {
+                LevelModuleAlign.SnapPreviousOntoNext(module, alignToPrevious);
+            }
+
+            this.loadedByIndex[chainIndex] = new LoadedChunk
+            {
+                Scene = module.gameObject.scene,
+                Module = module,
+            };
+
+            Debug.Log($"[RoomSceneLoader] Loaded index={chainIndex} scene='{module.gameObject.scene.name}' handle={module.gameObject.scene.handle}");
+            return module;
+        }
+
+        /// <summary>
+        /// Loads a Gate (or other module) west of the start Hub: moving.next onto hub.previous.
+        /// Not part of the encounter chain index map; unloaded when the start Hub leaves the window.
+        /// </summary>
+        public async Task<LevelModule> EnsureHubWestPlugAsync(string sceneName, LevelModule hub)
+        {
+            if (this.hubWestPlug.HasValue && this.hubWestPlug.Value.Module != null)
+            {
+                return this.hubWestPlug.Value.Module;
+            }
+
+            if (hub == null)
+            {
+                Debug.LogError("[RoomSceneLoader] Cannot snap hub west plug — hub LevelModule is null.");
+                return null;
+            }
+
+            var module = await this.LoadAndFindModuleAsync(sceneName, "hub west plug");
+            if (module == null)
+            {
+                return null;
+            }
+
+            LevelModuleAlign.SnapNextOntoPrevious(module, hub);
+
+            this.hubWestPlug = new LoadedChunk
+            {
+                Scene = module.gameObject.scene,
+                Module = module,
+            };
+
+            Debug.Log(
+                $"[RoomSceneLoader] Loaded hub west plug scene='{module.gameObject.scene.name}' " +
+                $"handle={module.gameObject.scene.handle} at {module.transform.position}");
+            return module;
+        }
+
+        /// <summary>
+        /// Loads a Gate (or other module) east of a Hub: moving.previous onto hub.next.
+        /// Used for the trailing Hub walkout so the right exit is not an open gap.
+        /// Not part of the encounter chain index map; unloaded when that Hub leaves the window.
+        /// </summary>
+        public async Task<LevelModule> EnsureHubEastPlugAsync(string sceneName, LevelModule hub, int hubChainIndex)
+        {
+            if (this.hubEastPlug.HasValue
+                && this.hubEastPlug.Value.Module != null
+                && this.hubEastPlugHubIndex == hubChainIndex)
+            {
+                return this.hubEastPlug.Value.Module;
+            }
+
+            if (hub == null)
+            {
+                Debug.LogError("[RoomSceneLoader] Cannot snap hub east plug — hub LevelModule is null.");
+                return null;
+            }
+
+            if (this.hubEastPlug.HasValue)
+            {
+                await this.UnloadHubEastPlugAsync();
+            }
+
+            var module = await this.LoadAndFindModuleAsync(sceneName, "hub east plug");
+            if (module == null)
+            {
+                return null;
+            }
+
+            LevelModuleAlign.SnapPreviousOntoNext(module, hub);
+
+            // Visual seal only — do not let the player walk through into empty space.
+            // The real next-run Gate is loaded when the trailing Hub re-anchors.
+            this.SealHubEastPlug(module);
+
+            this.hubEastPlugHubIndex = hubChainIndex;
+            this.hubEastPlug = new LoadedChunk
+            {
+                Scene = module.gameObject.scene,
+                Module = module,
+            };
+
+            Debug.Log(
+                $"[RoomSceneLoader] Loaded hub east plug scene='{module.gameObject.scene.name}' " +
+                $"handle={module.gameObject.scene.handle} at {module.transform.position} for hub index={hubChainIndex}");
+            return module;
+        }
+
+        private void SealHubEastPlug(LevelModule plug)
+        {
+            if (plug == null)
             {
                 return;
             }
 
-            for (var i = 0; i < removeCount; i++)
+            var gate = plug.GetComponent<Gate>() ?? plug.GetComponentInChildren<Gate>(true);
+            if (gate != null)
             {
-                var room = this.loadedRooms[0];
-                var operation = SceneManager.UnloadSceneAsync(room.Scene);
-                if (operation != null)
+                gate.SetThroatArmed(false);
+                if (gate.ThroatTrigger != null)
                 {
-                    while (!operation.isDone)
+                    var throatCollider = gate.ThroatTrigger.GetComponent<Collider>();
+                    if (throatCollider != null)
                     {
-                        await Task.Yield();
+                        throatCollider.enabled = false;
                     }
                 }
+            }
 
-                this.loadedRooms.RemoveAt(0);
+            // Block the far (east) coupler so the plug is a dead-end until re-anchor replaces it.
+            if (plug.NextCoupler != null)
+            {
+                var blocker = plug.NextCoupler.GetComponent<Collider>();
+                if (blocker == null)
+                {
+                    var box = plug.NextCoupler.gameObject.AddComponent<BoxCollider>();
+                    box.size = new Vector3(2f, 20f, 20f);
+                    box.center = Vector3.zero;
+                    box.isTrigger = false;
+                }
+                else
+                {
+                    blocker.enabled = true;
+                    blocker.isTrigger = false;
+                }
+            }
+        }
+
+        public async Task UnloadOutsideWindowAsync(int currentIndex, int keepBehind, int keepAhead)
+        {
+            var minIndex = Mathf.Max(0, currentIndex - keepBehind);
+            var maxIndex = currentIndex + keepAhead;
+            var toUnload = new List<int>();
+
+            foreach (var index in this.loadedByIndex.Keys)
+            {
+                if (index < minIndex || index > maxIndex)
+                {
+                    toUnload.Add(index);
+                }
+            }
+
+            for (var i = 0; i < toUnload.Count; i++)
+            {
+                await this.UnloadIndexAsync(toUnload[i]);
+            }
+
+            // West hub plug only makes sense while the start Hub is still in the window.
+            if (minIndex > 0)
+            {
+                await this.UnloadHubWestPlugAsync();
+            }
+
+            // East hub plug only makes sense while its Hub is still in the window.
+            if (this.hubEastPlugHubIndex >= 0
+                && (this.hubEastPlugHubIndex < minIndex || this.hubEastPlugHubIndex > maxIndex))
+            {
+                await this.UnloadHubEastPlugAsync();
             }
         }
 
         public async Task UnloadAllAsync()
         {
-            for (var i = this.loadedRooms.Count - 1; i >= 0; i--)
+            var indices = new List<int>(this.loadedByIndex.Keys);
+            for (var i = 0; i < indices.Count; i++)
             {
-                var room = this.loadedRooms[i];
-                if (!room.Scene.IsValid() || !room.Scene.isLoaded)
-                {
-                    continue;
-                }
+                await this.UnloadIndexAsync(indices[i]);
+            }
 
-                var operation = SceneManager.UnloadSceneAsync(room.Scene);
-                if (operation != null)
+            await this.UnloadHubWestPlugAsync();
+            await this.UnloadHubEastPlugAsync();
+        }
+
+        /// <summary>
+        /// Unloads every chain module and hub plug except <paramref name="keepModule"/>,
+        /// then registers that module at chain index 0 for the next loop.
+        /// </summary>
+        public async Task ReanchorKeepingModuleAsStartAsync(LevelModule keepModule)
+        {
+            if (keepModule == null)
+            {
+                throw new ArgumentNullException(nameof(keepModule));
+            }
+
+            await this.UnloadHubWestPlugAsync();
+            await this.UnloadHubEastPlugAsync();
+
+            var toUnload = new List<int>();
+            var keepIndex = -1;
+            foreach (var pair in this.loadedByIndex)
+            {
+                if (ReferenceEquals(pair.Value.Module, keepModule))
                 {
-                    while (!operation.isDone)
-                    {
-                        await Task.Yield();
-                    }
+                    keepIndex = pair.Key;
+                }
+                else
+                {
+                    toUnload.Add(pair.Key);
                 }
             }
 
-            this.loadedRooms.Clear();
-            this.CurrentRoom = null;
-        }
+            for (var i = 0; i < toUnload.Count; i++)
+            {
+                await this.UnloadIndexAsync(toUnload[i]);
+            }
 
-        private static void AlignEntranceToExit(RoomController next, Transform previousExit)
-        {
-            if (next.EntranceAnchor == null || previousExit == null)
+            if (keepIndex < 0)
+            {
+                this.RegisterExisting(0, keepModule.gameObject.scene, keepModule);
+                return;
+            }
+
+            if (keepIndex == 0)
             {
                 return;
             }
 
-            var root = next.transform.root;
-            var delta = previousExit.position - next.EntranceAnchor.position;
-            root.position += delta;
+            var chunk = this.loadedByIndex[keepIndex];
+            this.loadedByIndex.Remove(keepIndex);
+            this.loadedByIndex[0] = chunk;
         }
 
-        private RoomController FindRoomController(Scene scene)
+        private async Task UnloadHubWestPlugAsync()
         {
+            if (!this.hubWestPlug.HasValue)
+            {
+                return;
+            }
+
+            var chunk = this.hubWestPlug.Value;
+            this.hubWestPlug = null;
+
+            if (!chunk.Scene.isLoaded)
+            {
+                return;
+            }
+
+            var unload = SceneManager.UnloadSceneAsync(chunk.Scene);
+            if (unload != null)
+            {
+                await AwaitAsyncOperation(unload);
+            }
+
+            Debug.Log($"[RoomSceneLoader] Unloaded hub west plug scene='{chunk.Scene.name}'");
+        }
+
+        private async Task UnloadHubEastPlugAsync()
+        {
+            if (!this.hubEastPlug.HasValue)
+            {
+                return;
+            }
+
+            var chunk = this.hubEastPlug.Value;
+            this.hubEastPlug = null;
+            this.hubEastPlugHubIndex = -1;
+
+            if (!chunk.Scene.isLoaded)
+            {
+                return;
+            }
+
+            var unload = SceneManager.UnloadSceneAsync(chunk.Scene);
+            if (unload != null)
+            {
+                await AwaitAsyncOperation(unload);
+            }
+
+            Debug.Log($"[RoomSceneLoader] Unloaded hub east plug scene='{chunk.Scene.name}'");
+        }
+
+        private async Task UnloadIndexAsync(int chainIndex)
+        {
+            if (!this.loadedByIndex.TryGetValue(chainIndex, out var chunk))
+            {
+                return;
+            }
+
+            this.loadedByIndex.Remove(chainIndex);
+
+            if (!chunk.Scene.isLoaded)
+            {
+                return;
+            }
+
+            var unload = SceneManager.UnloadSceneAsync(chunk.Scene);
+            if (unload != null)
+            {
+                await AwaitAsyncOperation(unload);
+            }
+
+            Debug.Log($"[RoomSceneLoader] Unloaded index={chainIndex} scene='{chunk.Scene.name}'");
+        }
+
+        private async Task<LevelModule> LoadAndFindModuleAsync(string sceneName, string contextLabel)
+        {
+            if (string.IsNullOrEmpty(sceneName))
+            {
+                Debug.LogError($"[RoomSceneLoader] Missing scene name for {contextLabel}.");
+                return null;
+            }
+
+            if (!UnityEngine.Application.CanStreamedLevelBeLoaded(sceneName))
+            {
+                Debug.LogError($"[RoomSceneLoader] Scene '{sceneName}' is not in the build settings ({contextLabel}).");
+                return null;
+            }
+
+            var sceneCountBefore = SceneManager.sceneCount;
+            var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            if (loadOperation == null)
+            {
+                Debug.LogError($"[RoomSceneLoader] Failed to start load for '{sceneName}' ({contextLabel}).");
+                return null;
+            }
+
+            await AwaitAsyncOperation(loadOperation);
+
+            if (!TryFindNewlyLoadedScene(sceneName, sceneCountBefore, out var scene))
+            {
+                Debug.LogError($"[RoomSceneLoader] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
+                return null;
+            }
+
+            var module = FindLevelModuleInScene(scene);
+            if (module == null)
+            {
+                Debug.LogError($"[RoomSceneLoader] No LevelModule in scene '{scene.name}' ({contextLabel}).");
+                return null;
+            }
+
+            return module;
+        }
+
+        private static bool TryFindNewlyLoadedScene(string sceneName, int sceneCountBefore, out Scene scene)
+        {
+            for (var i = sceneCountBefore; i < SceneManager.sceneCount; i++)
+            {
+                var candidate = SceneManager.GetSceneAt(i);
+                if (candidate.isLoaded && candidate.name == sceneName)
+                {
+                    scene = candidate;
+                    return true;
+                }
+            }
+
+            scene = default;
+            return false;
+        }
+
+        private static LevelModule FindLevelModuleInScene(Scene scene)
+        {
+            if (!scene.IsValid() || !scene.isLoaded)
+            {
+                return null;
+            }
+
             var roots = scene.GetRootGameObjects();
             for (var i = 0; i < roots.Length; i++)
             {
-                var room = roots[i].GetComponentInChildren<RoomController>(true);
-                if (room != null)
+                var root = roots[i];
+                if (root == null)
                 {
-                    return room;
+                    continue;
+                }
+
+                var module = root.GetComponent<LevelModule>();
+                if (module != null)
+                {
+                    return module;
+                }
+
+                module = root.GetComponentInChildren<LevelModule>(true);
+                if (module != null)
+                {
+                    return module;
                 }
             }
 
             return null;
         }
 
-        private Scene FindNewlyLoadedScene(HashSet<int> knownHandles, string baseName)
+        private static Task AwaitAsyncOperation(AsyncOperation operation)
         {
-            Scene newest = default;
-            for (var i = 0; i < SceneManager.sceneCount; i++)
+            if (operation == null)
             {
-                var scene = SceneManager.GetSceneAt(i);
-                if (!scene.isLoaded || knownHandles.Contains(scene.handle))
-                {
-                    continue;
-                }
-
-                if (scene.name == baseName || scene.name.StartsWith(baseName + " ", StringComparison.Ordinal))
-                {
-                    newest = scene;
-                }
+                return Task.CompletedTask;
             }
 
-            if (newest.IsValid())
+            if (operation.isDone)
             {
-                return newest;
+                return Task.CompletedTask;
             }
 
-            // Fallback: last loaded scene matching the name.
-            for (var i = 0; i < SceneManager.sceneCount; i++)
-            {
-                var scene = SceneManager.GetSceneAt(i);
-                if (!scene.isLoaded)
-                {
-                    continue;
-                }
-
-                if (scene.name == baseName || scene.name.StartsWith(baseName + " ", StringComparison.Ordinal))
-                {
-                    newest = scene;
-                }
-            }
-
-            return newest;
-        }
-
-        public readonly struct LoadedRoom
-        {
-            public LoadedRoom(Scene scene, RoomController controller)
-            {
-                this.Scene = scene;
-                this.Controller = controller;
-            }
-
-            public Scene Scene { get; }
-
-            public RoomController Controller { get; }
+            var tcs = new TaskCompletionSource<bool>();
+            operation.completed += _ => tcs.TrySetResult(true);
+            return tcs.Task;
         }
     }
 }
