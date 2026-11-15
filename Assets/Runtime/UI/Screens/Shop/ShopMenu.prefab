@@ -2926,6 +2926,7 @@ MonoBehaviour:
   recipientHost: {fileID: 0}
   view: {fileID: 4851242882554716130}
   stockPool: {fileID: 0}
+  stockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}
   wallet: {fileID: 0}
   uiRoot: {fileID: 0}
 --- !u!114 &4851242882554716130

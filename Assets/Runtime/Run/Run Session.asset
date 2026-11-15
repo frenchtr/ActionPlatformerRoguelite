@@ -16,3 +16,4 @@ MonoBehaviour:
   weaponId: starter_weapon
   abilityId: starter_ability
   goldWallet: {fileID: 11400000, guid: 5f1d7c1fdb6e41da80c84046b640d599, type: 2}
+  shopStockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}

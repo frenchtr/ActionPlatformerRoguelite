@@ -18,12 +18,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private ShopStockPool stockPool;
 
         [SerializeField]
+        private ShopStockLedger stockLedger;
+
+        [SerializeField]
         private GoldWallet wallet;
 
         [SerializeField]
         private UIRoot uiRoot;
 
         private ShopMenuPresenter presenter;
+        private string pendingShopId = "Shop";
 
         private void Awake()
         {
@@ -36,10 +40,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             this.presenter?.Dispose();
         }
 
+        /// <summary>
+        /// Sets which shop room's ledger entry to open. Call before the overlay is shown.
+        /// </summary>
+        public void PrepareVisit(string shopId)
+        {
+            this.pendingShopId = string.IsNullOrEmpty(shopId) ? "Shop" : shopId;
+        }
+
         protected override void OnShown()
         {
             this.EnsurePresenter();
-            this.presenter?.Open();
+            this.presenter?.Open(this.pendingShopId);
         }
 
         protected override void OnHidden()
@@ -66,6 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 this.stockPool,
                 this.wallet,
                 host,
+                this.stockLedger,
                 onCloseRequested: this.RequestClose);
             this.presenter.Initialize();
         }
@@ -77,7 +90,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return this.recipientHost;
             }
 
-            this.recipientHost = UnityEngine.Object.FindFirstObjectByType<OfferingHostBehaviour>();
+            this.recipientHost = UnityEngine.Object.FindAnyObjectByType<OfferingHostBehaviour>();
             return this.recipientHost;
         }
 
@@ -99,7 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return this.uiRoot;
             }
 
-            return UnityEngine.Object.FindFirstObjectByType<UIRoot>();
+            return UnityEngine.Object.FindAnyObjectByType<UIRoot>();
         }
     }
 }

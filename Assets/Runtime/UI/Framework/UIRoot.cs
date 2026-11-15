@@ -139,16 +139,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         }
 
         /// <summary>
-        /// Opens the shop overlay. Returns false when the shop screen is not wired.
+        /// Opens the shop overlay for the given shop room id. Returns false when unwired.
         /// </summary>
-        public bool PushShop()
+        public bool PushShop(string shopId = null)
         {
             if (this.controller == null || this.shopScreen == null)
             {
                 return false;
             }
 
-            if (this.shopScreen is not ShopScreen)
+            if (this.shopScreen is ShopScreen shop)
+            {
+                shop.PrepareVisit(shopId);
+            }
+            else
             {
                 Debug.LogWarning("[UIRoot] shopScreen is assigned but is not a ShopScreen.", this);
             }

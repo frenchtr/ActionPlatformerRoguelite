@@ -1733,6 +1733,7 @@ MonoBehaviour:
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   uiRoot: {fileID: 0}
   playerTag: Player
+  shopId: 
   promptLabel: '[E] Shop'
 --- !u!65 &2063883664
 BoxCollider:

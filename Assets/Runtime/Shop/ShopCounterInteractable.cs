@@ -33,6 +33,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private string playerTag = "Player";
 
         [SerializeField]
+        [Tooltip("Ledger key for this shop. When empty, uses the parent Room.RoomId.")]
+        private string shopId;
+
+        [SerializeField]
         private string promptLabel = "[E] Shop";
 
         private Collider triggerCollider;
@@ -152,13 +156,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return;
             }
 
-            if (!root.PushShop())
+            if (!root.PushShop(this.ResolveShopId()))
             {
                 Debug.LogWarning("[ShopCounterInteractable] Shop screen is not wired on UIRoot.", this);
                 return;
             }
 
             this.PublishPrompt(false);
+        }
+
+        private string ResolveShopId()
+        {
+            if (!string.IsNullOrEmpty(this.shopId))
+            {
+                return this.shopId;
+            }
+
+            var room = this.GetComponentInParent<Rooms.Room>();
+            if (room != null && !string.IsNullOrEmpty(room.RoomId))
+            {
+                return room.RoomId;
+            }
+
+            return "Shop";
         }
 
         private void PublishPrompt(bool visible)

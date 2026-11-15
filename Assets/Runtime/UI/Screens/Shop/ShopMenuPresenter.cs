@@ -10,6 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
     {
         private readonly IShopMenuView view;
         private readonly ShopStockPool stockPool;
+        private readonly IShopStockLedger stockLedger;
         private readonly IGoldWallet wallet;
         private readonly IOfferingHost host;
         private readonly System.Random random;
@@ -23,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             ShopStockPool stockPool,
             IGoldWallet wallet,
             IOfferingHost host,
+            IShopStockLedger stockLedger = null,
             System.Random random = null,
             Action onCloseRequested = null)
         {
@@ -30,6 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             this.stockPool = stockPool ?? throw new ArgumentNullException(nameof(stockPool));
             this.wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             this.host = host ?? throw new ArgumentNullException(nameof(host));
+            this.stockLedger = stockLedger;
             this.random = random ?? new System.Random();
             this.onCloseRequested = onCloseRequested;
         }
@@ -53,14 +56,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             }
         }
 
-        public void Open()
+        public void Open(string shopId)
         {
             if (this.isOpen)
             {
                 return;
             }
 
-            var stock = this.stockPool.Draw(this.host, this.random);
+            if (string.IsNullOrEmpty(shopId))
+            {
+                shopId = "Shop";
+            }
+
+            var stock = this.ResolveStock(shopId);
             if (stock.Count == 0)
             {
                 UnityEngine.Debug.LogWarning("ShopMenuPresenter: stock pool drew no items.");
@@ -82,8 +90,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             }
 
             this.isOpen = false;
+            // Drop the visit wrapper only — ledger keeps sold state for this shop id.
             this.shop = null;
             this.view.Hide();
+        }
+
+        private IReadOnlyList<ShopStockItem> ResolveStock(string shopId)
+        {
+            if (this.stockLedger != null)
+            {
+                return this.stockLedger.GetOrCreate(
+                    shopId,
+                    () => this.stockPool.Draw(this.host, this.random));
+            }
+
+            return this.stockPool.Draw(this.host, this.random);
         }
 
         private void OnItemChosen(int index)
