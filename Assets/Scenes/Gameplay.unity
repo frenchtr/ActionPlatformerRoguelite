@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 202200869}
   - component: {fileID: 202200868}
   - component: {fileID: 202200867}
+  - component: {fileID: 202200870}
   m_Layer: 0
   m_Name: RunSystems
   m_TagString: Untagged
@@ -177,6 +178,7 @@ MonoBehaviour:
   defaultStarterKit: {fileID: 11400000, guid: 75a23d5c453d4e47a1d5ed03fa4241de, type: 2}
   playerRoot: {fileID: 271990496}
   runEndTracker: {fileID: 202200867}
+  runMetaBootstrap: {fileID: 202200870}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!4 &202200869
 Transform:
@@ -193,6 +195,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &202200870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 202200866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2fc8b46654a45708ea9ea938231bd1f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression.RunMetaBootstrap
+  metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
+  player: {fileID: 271990495}
 --- !u!1001 &271990491
 PrefabInstance:
   m_ObjectHideFlags: 0

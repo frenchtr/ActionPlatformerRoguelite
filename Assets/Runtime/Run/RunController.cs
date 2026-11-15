@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.Signals;
@@ -59,6 +60,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [Header("Dependencies")]
         [SerializeField]
         private RunEndTrackerBehaviour runEndTracker;
+
+        [SerializeField]
+        private RunMetaBootstrap runMetaBootstrap;
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -137,6 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 this.runEndTracker?.Tracker?.ResetForNewRun();
+                this.ApplyMetaUpgradesForNewRun();
 
                 RunSceneLoader.EnsureGameplayLoadedAdditive();
 
@@ -558,6 +563,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 this.runEndTracker?.Tracker?.ResetForNewRun();
+                this.ApplyMetaUpgradesForNewRun();
                 this.bossEncounterReached = false;
                 this.runActive = true;
 
@@ -569,6 +575,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.beginInProgress = false;
             }
+        }
+
+        private void ApplyMetaUpgradesForNewRun()
+        {
+            if (this.runMetaBootstrap == null)
+            {
+                this.runMetaBootstrap = FindAnyObjectByType<RunMetaBootstrap>();
+            }
+
+            if (this.runMetaBootstrap == null)
+            {
+                Debug.LogWarning(
+                    "[RunController] RunMetaBootstrap missing — owned meta upgrades will not apply this run.",
+                    this);
+                return;
+            }
+
+            this.runMetaBootstrap.ApplyForNewRun();
         }
 
         private async Task AdvanceToIndexAsync(int newIndex)
@@ -786,6 +810,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (this.runEndTracker == null)
             {
                 this.runEndTracker = FindAnyObjectByType<RunEndTrackerBehaviour>();
+            }
+
+            if (this.runMetaBootstrap == null)
+            {
+                this.runMetaBootstrap = FindAnyObjectByType<RunMetaBootstrap>();
             }
 
             if (this.signalBus == null && this.runEndTracker != null)
