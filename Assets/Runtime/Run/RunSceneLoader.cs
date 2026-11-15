@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -42,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             EnsureGameplayLoadedAdditive();
         }
 
-        public static void EnsureGameplayLoadedAdditive()
+        public static async UniTask EnsureGameplayLoadedAdditive()
         {
             var gameplayName = ResolveGameplaySceneName();
             if (string.IsNullOrEmpty(gameplayName) || IsSceneLoaded(gameplayName))
@@ -56,7 +57,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            SceneManager.LoadScene(gameplayName, LoadSceneMode.Additive);
+            await SceneManager.LoadSceneAsync(gameplayName, LoadSceneMode.Additive);
+            SceneManager.SetActiveScene(SceneManager.GetSceneByName(gameplayName));
         }
 
         public static string ResolveGameplaySceneName()
