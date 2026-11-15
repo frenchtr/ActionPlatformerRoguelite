@@ -98,6 +98,12 @@ public static class WireEliteIntoGameplayRooms
             encounterRoot = director.transform;
         }
 
+        // Scene-level prefab override under Room so spawn points move with LevelModuleAlign.
+        if (encounterRoot.parent != room.transform)
+        {
+            encounterRoot.SetParent(room.transform, worldPositionStays: false);
+        }
+
         var eliteSpawn = EnsureChild(encounterRoot, "EliteSpawn", new Vector3(0f, 0f, 0f));
         var escort0 = EnsureChild(encounterRoot, "EscortSpawn_0", new Vector3(-4f, 0f, 0f));
         var escort1 = EnsureChild(encounterRoot, "EscortSpawn_1", new Vector3(4f, 0f, 0f));

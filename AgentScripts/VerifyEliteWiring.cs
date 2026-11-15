@@ -23,6 +23,15 @@ public static class VerifyEliteWiring
         w.WriteLine($"Elite.director present={dir != null} roomId={(dir != null ? dir.RoomId : "null")} hasBegun={(dir != null && dir.HasBegun)}");
         w.WriteLine($"Elite.room present={room != null} roomId={(room != null ? room.RoomId : "null")} roomType={(room != null ? room.RoomType.ToString() : "null")}");
 
+        var parentedUnderRoom = dir != null && room != null && dir.transform.IsChildOf(room.transform);
+        w.WriteLine($"Elite.directorParentedUnderRoom={parentedUnderRoom}");
+        if (dir != null && room != null)
+        {
+            w.WriteLine($"Elite.directorParent={(dir.transform.parent != null ? dir.transform.parent.name : "null")}");
+            w.WriteLine($"Elite.roomPosition={room.transform.position}");
+            w.WriteLine($"Elite.directorPosition={dir.transform.position}");
+        }
+
         var so = new SerializedObject(dir);
         w.WriteLine($"beginOnRoomEnter={so.FindProperty("beginOnRoomEnter").boolValue}");
         w.WriteLine($"startOnEnable={so.FindProperty("startOnEnable").boolValue}");
@@ -30,6 +39,14 @@ public static class VerifyEliteWiring
         w.WriteLine($"escortPrefab={(so.FindProperty("escortPrefab").objectReferenceValue != null)}");
         w.WriteLine($"escortSpawnPoints={so.FindProperty("escortSpawnPoints").arraySize}");
         w.WriteLine($"roomRef={(so.FindProperty("room").objectReferenceValue != null)}");
+        if (!parentedUnderRoom)
+        {
+            w.WriteLine("FAIL: EliteEncounter must be a child of Room");
+            w.Flush();
+            throw new System.InvalidOperationException(
+                "EliteEncounter is not parented under Room in Elite.unity.");
+        }
+
         w.WriteLine("OK");
         w.Flush();
         Debug.Log("[VerifyEliteWiring] wrote " + log);
