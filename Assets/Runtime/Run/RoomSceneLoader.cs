@@ -101,6 +101,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return null;
             }
 
+            var posBefore = module.transform.position;
+            var prevNull = module.PreviousCoupler == null;
+            var alignNextNull = alignToPrevious == null || alignToPrevious.NextCoupler == null;
+            Vector3? anchorNext = alignToPrevious != null && alignToPrevious.NextCoupler != null
+                ? alignToPrevious.NextCoupler.Position
+                : null;
             if (alignToPrevious != null)
             {
                 LevelModuleAlign.SnapPreviousOntoNext(module, alignToPrevious);
@@ -111,6 +117,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Scene = module.gameObject.scene,
                 Module = module,
             };
+
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"H2\",\"location\":\"RoomSceneLoader.EnsureLoadedAsync\",\"message\":\"aligned\",\"data\":{\"chainIndex\":" + chainIndex + ",\"sceneName\":\"" + sceneName + "\",\"posBefore\":\"" + posBefore.ToString("F2") + "\",\"posAfter\":\"" + module.transform.position.ToString("F2") + "\",\"prevCouplerNull\":" + prevNull.ToString().ToLower() + ",\"alignNextNull\":" + alignNextNull.ToString().ToLower() + ",\"anchorNext\":\"" + (anchorNext.HasValue ? anchorNext.Value.ToString("F2") : "n/a") + "\",\"prevCouplerAfter\":\"" + (module.PreviousCoupler != null ? module.PreviousCoupler.Position.ToString("F2") : "null") + "\",\"nextCouplerAfter\":\"" + (module.NextCoupler != null ? module.NextCoupler.Position.ToString("F2") : "null") + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             Debug.Log($"[RoomSceneLoader] Loaded index={chainIndex} scene='{module.gameObject.scene.name}' handle={module.gameObject.scene.handle}");
             return module;
@@ -256,6 +266,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     toUnload.Add(index);
                 }
             }
+
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"H3\",\"location\":\"RoomSceneLoader.UnloadOutsideWindowAsync\",\"message\":\"unload plan\",\"data\":{\"currentIndex\":" + currentIndex + ",\"minIndex\":" + minIndex + ",\"maxIndex\":" + maxIndex + ",\"toUnload\":\"" + string.Join(",", toUnload) + "\",\"unloadsGate5\":" + toUnload.Contains(5).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             for (var i = 0; i < toUnload.Count; i++)
             {

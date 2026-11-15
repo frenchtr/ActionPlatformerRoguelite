@@ -150,6 +150,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.publishedCleared = false;
             this.state = new WaveEncounterState(this.waves, this.endlessMode);
             this.state.Start();
+            // #region agent log
+            try { var _run = Object.FindAnyObjectByType<TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunController>(); var _idx = _run != null ? _run.CurrentChainIndex : -999; var _has5 = _run != null && _run.RoomLoader != null && _run.RoomLoader.TryGet(5, out _); var _p = GameObject.FindGameObjectWithTag("Player"); System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"H1\",\"location\":\"RoomWaveDirector.BeginEncounter\",\"message\":\"waves began\",\"data\":{\"roomId\":\"" + this.roomId + "\",\"scene\":\"" + this.gameObject.scene.name + "\",\"chainIndex\":" + _idx + ",\"hasGate5\":" + _has5.ToString().ToLower() + ",\"indexBehindHorde02\":" + (_idx < 4).ToString().ToLower() + ",\"playerPos\":\"" + (_p != null ? _p.transform.position.ToString("F2") : "n/a") + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves, endless={this.endlessMode})",
                 this);
