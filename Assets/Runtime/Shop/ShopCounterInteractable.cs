@@ -7,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 {
     /// <summary>
     /// Shop counter: while the player stands in the trigger, press Interact (E) to open the shop overlay.
-    /// Drop onto the ShopStub counter after APR-20 merges.
+    /// Lives in the kitbash Shop room on the APR-20 encounter chain.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class ShopCounterInteractable : MonoBehaviour

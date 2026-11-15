@@ -15,7 +15,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// APR-21 editor wiring: shop menu prefab, UIRoot shop screen, gold grant on Run, optional ShopStub counter.
+/// APR-21 editor wiring: shop menu prefab, UIRoot shop screen, gold grant on Gameplay,
+/// and ShopCounter in the kitbash Shop room (APR-20 chain).
 /// </summary>
 public static class Apr21WireShop
 {
@@ -25,8 +26,8 @@ public static class Apr21WireShop
     private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
     private const string UiRootPrefabPath = "Assets/Runtime/UI/UIRoot.prefab";
     private const string ShopMenuPrefabPath = "Assets/Runtime/UI/Screens/Shop/ShopMenu.prefab";
-    private const string RunScenePath = "Assets/Scenes/Run.unity";
-    private const string ShopStubPath = "Assets/Scenes/Run/Rooms/ShopStub.unity";
+    private const string GameplayScenePath = "Assets/Scenes/Gameplay.unity";
+    private const string ShopScenePath = "Assets/Scenes/Gameplay/Rooms/Shop.unity";
 
     public static string Run()
     {
@@ -43,8 +44,8 @@ public static class Apr21WireShop
 
         var shopMenu = EnsureShopMenuPrefab(log);
         WireUiRoot(shopMenu, wallet, stockPool, log);
-        WireRunSceneGoldGrant(wallet, signalBus, log);
-        WireShopStubIfPresent(actions, log);
+        WireGameplayGoldGrant(wallet, signalBus, log);
+        WireShopRoomCounter(actions, log);
 
         AssetDatabase.SaveAssets();
         return log.ToString();
@@ -244,18 +245,18 @@ public static class Apr21WireShop
         }
     }
 
-    private static void WireRunSceneGoldGrant(
+    private static void WireGameplayGoldGrant(
         GoldWallet wallet,
         ScriptableSignalBus signalBus,
         System.Text.StringBuilder log)
     {
-        if (!File.Exists(RunScenePath))
+        if (!File.Exists(GameplayScenePath))
         {
-            log.AppendLine("WARN: Run.unity missing.");
+            log.AppendLine("WARN: Gameplay.unity missing.");
             return;
         }
 
-        var scene = EditorSceneManager.OpenScene(RunScenePath, OpenSceneMode.Single);
+        var scene = EditorSceneManager.OpenScene(GameplayScenePath, OpenSceneMode.Single);
         var grant = Object.FindFirstObjectByType<RoomClearGoldGrantBehaviour>();
         if (grant == null)
         {
@@ -268,25 +269,26 @@ public static class Apr21WireShop
         SetField(grant, "amountPerClear", 25);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        log.AppendLine("Wired RoomClearGoldGrantBehaviour in Run.unity (+25 gold / clear).");
+        log.AppendLine("Wired RoomClearGoldGrantBehaviour in Gameplay.unity (+25 gold / clear).");
     }
 
-    private static void WireShopStubIfPresent(
+    private static void WireShopRoomCounter(
         InputActionAsset actions,
         System.Text.StringBuilder log)
     {
-        if (!File.Exists(ShopStubPath))
+        if (!File.Exists(ShopScenePath))
         {
-            log.AppendLine("ShopStub not present yet (APR-20). Counter wiring deferred.");
+            log.AppendLine("FAIL: Shop.unity missing (expected Assets/Scenes/Gameplay/Rooms/Shop.unity).");
             return;
         }
 
-        var scene = EditorSceneManager.OpenScene(ShopStubPath, OpenSceneMode.Single);
+        var scene = EditorSceneManager.OpenScene(ShopScenePath, OpenSceneMode.Single);
         var existing = Object.FindFirstObjectByType<ShopCounterInteractable>();
         if (existing == null)
         {
             var counter = GameObject.CreatePrimitive(PrimitiveType.Cube);
             counter.name = "ShopCounter";
+            // Room_60x20x22 origin is floor center; sit the counter mid-room on the play plane.
             counter.transform.position = new Vector3(0f, 0.5f, 0f);
             counter.transform.localScale = new Vector3(2f, 1f, 1f);
             Object.DestroyImmediate(counter.GetComponent<Collider>());
@@ -306,10 +308,14 @@ public static class Apr21WireShop
             prompt.SetActive(false);
             SetField(interactable, "promptRoot", prompt);
         }
+        else if (actions != null)
+        {
+            SetField(existing, "actions", actions);
+        }
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        log.AppendLine("Wired ShopCounterInteractable in ShopStub.");
+        log.AppendLine("Wired ShopCounterInteractable in Shop.unity.");
     }
 
     private static GameObject CreateUiChild(Transform parent, string name)
