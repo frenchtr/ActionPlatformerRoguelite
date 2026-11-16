@@ -15,6 +15,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     /// </summary>
     public sealed class RoomSceneLoader
     {
+        /// <summary>
+        /// Serializes additive loads so duplicate scene names cannot race on resolve.
+        /// </summary>
+        private static Task loadTail = Task.CompletedTask;
+
         private readonly Dictionary<int, LoadedChunk> loadedByIndex = new();
         private LoadedChunk? hubWestPlug;
         private LoadedChunk? hubEastPlug;
@@ -291,8 +296,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>
         /// Unloads every chain module and hub plug except <paramref name="keepModule"/>,
         /// then registers that module at chain index 0 for the next loop.
+        /// When <paramref name="keepEastPlug"/> is true, the east seal stays attached to the
+        /// kept Hub (re-indexed to 0) until the caller loads the real next Gate.
         /// </summary>
-        public async Task ReanchorKeepingModuleAsStartAsync(LevelModule keepModule)
+        public async Task ReanchorKeepingModuleAsStartAsync(
+            LevelModule keepModule,
+            bool keepEastPlug = false)
         {
             if (keepModule == null)
             {
@@ -300,7 +309,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             await this.UnloadHubWestPlugAsync();
-            await this.UnloadHubEastPlugAsync();
+            if (!keepEastPlug)
+            {
+                await this.UnloadHubEastPlugAsync();
+            }
 
             var toUnload = new List<int>();
             var keepIndex = -1;
@@ -324,18 +336,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (keepIndex < 0)
             {
                 this.RegisterExisting(0, keepModule.gameObject.scene, keepModule);
-                return;
             }
-
-            if (keepIndex == 0)
+            else if (keepIndex != 0)
             {
-                return;
+                var chunk = this.loadedByIndex[keepIndex];
+                this.loadedByIndex.Remove(keepIndex);
+                this.loadedByIndex[0] = chunk;
             }
 
-            var chunk = this.loadedByIndex[keepIndex];
-            this.loadedByIndex.Remove(keepIndex);
-            this.loadedByIndex[0] = chunk;
+            if (keepEastPlug && this.hubEastPlug.HasValue)
+            {
+                // Hub is now index 0 — keep the seal associated with the start Hub window.
+                this.hubEastPlugHubIndex = 0;
+            }
         }
+
+        public Task UnloadEastPlugAsync() => this.UnloadHubEastPlugAsync();
 
         private async Task UnloadHubWestPlugAsync()
         {
@@ -423,46 +439,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return null;
             }
 
-            var sceneCountBefore = SceneManager.sceneCount;
-            var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-            if (loadOperation == null)
+            // Queue behind any in-flight additive load so duplicate names cannot race.
+            var previousLoad = loadTail;
+            var loadCompletion = new TaskCompletionSource<bool>();
+            loadTail = loadCompletion.Task;
+
+            try
             {
-                Debug.LogError($"[RoomSceneLoader] Failed to start load for '{sceneName}' ({contextLabel}).");
-                return null;
-            }
+                await previousLoad;
 
-            await AwaitAsyncOperation(loadOperation);
-
-            if (!TryFindNewlyLoadedScene(sceneName, sceneCountBefore, out var scene))
-            {
-                Debug.LogError($"[RoomSceneLoader] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
-                return null;
-            }
-
-            var module = FindLevelModuleInScene(scene);
-            if (module == null)
-            {
-                Debug.LogError($"[RoomSceneLoader] No LevelModule in scene '{scene.name}' ({contextLabel}).");
-                return null;
-            }
-
-            return module;
-        }
-
-        private static bool TryFindNewlyLoadedScene(string sceneName, int sceneCountBefore, out Scene scene)
-        {
-            for (var i = sceneCountBefore; i < SceneManager.sceneCount; i++)
-            {
-                var candidate = SceneManager.GetSceneAt(i);
-                if (candidate.isLoaded && candidate.name == sceneName)
+                var knownHandles = SceneLoadResolve.CaptureLoadedSceneHandles();
+                var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+                if (loadOperation == null)
                 {
-                    scene = candidate;
-                    return true;
+                    Debug.LogError($"[RoomSceneLoader] Failed to start load for '{sceneName}' ({contextLabel}).");
+                    return null;
                 }
-            }
 
-            scene = default;
-            return false;
+                await AwaitAsyncOperation(loadOperation);
+
+                if (!SceneLoadResolve.TryFindExclusiveNewScene(sceneName, knownHandles, out var scene))
+                {
+                    Debug.LogError(
+                        $"[RoomSceneLoader] Could not resolve exclusive scene handle for '{sceneName}' after load ({contextLabel}).");
+                    return null;
+                }
+
+                var module = FindLevelModuleInScene(scene);
+                if (module == null)
+                {
+                    Debug.LogError($"[RoomSceneLoader] No LevelModule in scene '{scene.name}' ({contextLabel}).");
+                    return null;
+                }
+
+                return module;
+            }
+            finally
+            {
+                loadCompletion.TrySetResult(true);
+            }
         }
 
         private static LevelModule FindLevelModuleInScene(Scene scene)
