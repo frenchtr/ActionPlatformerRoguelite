@@ -73,7 +73,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended.HasValue, Is.True);
             Assert.That(ended.Value.Outcome, Is.EqualTo(RunOutcome.Victory));
             Assert.That(ended.Value.Summary.Kills, Is.EqualTo(1));
-            Assert.That(ended.Value.Summary.Build, Is.EquivalentTo(new[] { "Iron Skin" }));
+            Assert.That(ended.Value.Summary.Build.Count, Is.EqualTo(1));
+            Assert.That(ended.Value.Summary.Build[0].Title, Is.EqualTo("Iron Skin"));
+            Assert.That(ended.Value.Summary.Build[0].Source, Is.EqualTo(RunChoiceSource.Offering));
             Assert.That(ended.Value.Summary.CurrencyEarned, Is.EqualTo(1 + 1 + 25));
         }
 
@@ -173,6 +175,94 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             tracker.EndRun(RunOutcome.Victory);
             Assert.That(ended, Is.EqualTo(2));
             Assert.That(tracker.HasEnded, Is.True);
+        }
+
+        [Test]
+        public void EndRun_PrependsStarterChoices_BeforeSessionClears()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var session = new FakeRunSession("starter_weapon", "starter_ability");
+            RunEndedSignal? ended = null;
+            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+
+            using var tracker = new RunEndTracker(
+                player,
+                new FakeHasExperience(1),
+                bus,
+                wallet,
+                session,
+                startTimeOverride: 0f);
+            bus.Publish(new OfferingTakenSignal
+            {
+                DisplayName = "Iron Skin",
+                Description = "Tough hide",
+                Source = RunChoiceSource.Offering,
+            });
+
+            tracker.EndRun(RunOutcome.Death);
+
+            Assert.That(ended.HasValue, Is.True);
+            Assert.That(ended.Value.Summary.Build.Count, Is.EqualTo(3));
+            Assert.That(ended.Value.Summary.Build[0].Title, Is.EqualTo("starter_weapon"));
+            Assert.That(ended.Value.Summary.Build[0].Source, Is.EqualTo(RunChoiceSource.Starter));
+            Assert.That(ended.Value.Summary.Build[1].Title, Is.EqualTo("starter_ability"));
+            Assert.That(ended.Value.Summary.Build[1].Source, Is.EqualTo(RunChoiceSource.Starter));
+            Assert.That(ended.Value.Summary.Build[2].Title, Is.EqualTo("Iron Skin"));
+            Assert.That(ended.Value.Summary.Build[2].Description, Is.EqualTo("Tough hide"));
+            Assert.That(session.EndRunCalls, Is.EqualTo(1));
+            Assert.That(session.WeaponId, Is.EqualTo(string.Empty));
+        }
+
+        [Test]
+        public void ShopSourcedOfferingTaken_IsTrackedAsShopChoice()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            RunEndedSignal? ended = null;
+            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            bus.Publish(new OfferingTakenSignal
+            {
+                DisplayName = "Shop Heal",
+                Description = "Bought",
+                Source = RunChoiceSource.Shop,
+            });
+            tracker.EndRun(RunOutcome.Death);
+
+            Assert.That(ended.Value.Summary.Build.Count, Is.EqualTo(1));
+            Assert.That(ended.Value.Summary.Build[0].Title, Is.EqualTo("Shop Heal"));
+            Assert.That(ended.Value.Summary.Build[0].Source, Is.EqualTo(RunChoiceSource.Shop));
+        }
+
+        private sealed class FakeRunSession : IRunSession
+        {
+            public FakeRunSession(string weaponId, string abilityId)
+            {
+                this.WeaponId = weaponId;
+                this.AbilityId = abilityId;
+                this.IsActive = true;
+            }
+
+            public bool IsActive { get; private set; }
+            public string WeaponId { get; private set; }
+            public string AbilityId { get; private set; }
+            public int EndRunCalls { get; private set; }
+
+            public void BeginRun(StarterKitDefinition kit)
+            {
+            }
+
+            public void EndRun()
+            {
+                this.EndRunCalls++;
+                this.IsActive = false;
+                this.WeaponId = string.Empty;
+                this.AbilityId = string.Empty;
+            }
         }
 
         private sealed class FakeHasHealth : IHasHealth

@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -23,6 +24,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         [SerializeField]
         private RunMetaBootstrap runMetaBootstrap;
+
+        [SerializeField]
+        private ScriptableSignalBus signalBus;
 
         [SerializeField]
         private UIRoot uiRoot;
@@ -81,6 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 wallet,
                 host,
                 this.stockLedger,
+                signalBus: this.signalBus,
                 onCloseRequested: this.RequestClose);
             this.presenter.Initialize();
         }

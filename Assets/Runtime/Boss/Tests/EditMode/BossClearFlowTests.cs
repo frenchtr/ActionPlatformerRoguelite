@@ -43,7 +43,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
-            Assert.That(ended[0].Summary.Build, Is.EquivalentTo(new[] { "Boss Gift" }));
+            Assert.That(ended[0].Summary.Build.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Summary.Build[0].Title, Is.EqualTo("Boss Gift"));
 
             Object.DestroyImmediate(bossGo);
         }

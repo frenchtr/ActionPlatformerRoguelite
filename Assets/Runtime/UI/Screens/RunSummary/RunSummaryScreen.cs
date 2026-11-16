@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -13,6 +14,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         private ScriptableSignalBus signalBus;
         [SerializeField]
         private UIService uiService;
+        [SerializeField]
+        private RunController runController;
 
         private RunSummaryPresenter presenter;
         private RunOutcome pendingOutcome;
@@ -67,7 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 this.uiService.PopOverlay();
             }
 
-            this.uiService.PushOverlay(this);
+            this.uiService.Show(this);
             this.transform.SetAsLastSibling();
             Time.timeScale = 0f;
         }
@@ -76,7 +79,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         {
             if (this.uiService != null && this.uiService.IsBound)
             {
-                this.uiService.PopOverlay(this);
+                this.uiService.Hide();
             }
             else
             {
@@ -85,11 +88,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             }
 
             // Victory: stay in the current world and walk Boss → Gate → Hub.
-            // Death: hard-reset back to Hub.
+            // Death: unload the encounter chain and return to Hub.
             if (this.pendingOutcome == RunOutcome.Death)
             {
-                RunSceneLoader.LoadHub();
+                _ = this.RecoverFromDeathAsync();
             }
+        }
+
+        private async Task RecoverFromDeathAsync()
+        {
+            var controller = this.ResolveRunController();
+            if (controller != null)
+            {
+                await controller.RecoverFromDeathAsync();
+                return;
+            }
+
+            RunSceneLoader.LoadHub();
+        }
+
+        private RunController ResolveRunController()
+        {
+            if (this.runController != null)
+            {
+                return this.runController;
+            }
+
+            this.runController = Object.FindAnyObjectByType<RunController>();
+            return this.runController;
         }
     }
 }
