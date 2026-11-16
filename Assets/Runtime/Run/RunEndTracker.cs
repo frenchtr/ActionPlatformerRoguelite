@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private readonly ISignalBus signalBus;
         private readonly MetaCurrencyWallet wallet;
         private readonly IRunSession runSession;
-        private readonly List<string> build = new();
+        private readonly List<RunChoiceSummary> build = new();
         private float startTime;
         private bool wasDisposed;
         private bool hasEnded;
@@ -30,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public bool HasEnded => this.hasEnded;
         public bool PendingBossVictory => this.pendingBossVictory;
         public int Kills => this.kills;
-        public IReadOnlyList<string> Build => this.build;
+        public IReadOnlyList<RunChoiceSummary> Build => this.build;
 
         public RunEndTracker(
             IHasHealth player,
@@ -67,6 +67,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var duration = Mathf.Max(0f, Time.time - this.startTime);
             var currency = CalculateCurrency(outcome, level, this.kills);
             this.wallet?.Add(currency);
+
+            // Capture starter kit before EndRun clears session state.
+            this.PrependStarterChoices();
             this.runSession?.EndRun();
 
             var summary = new RunSummaryData
@@ -187,7 +190,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.build.Add(signal.DisplayName);
+            this.build.Add(new RunChoiceSummary
+            {
+                Title = signal.DisplayName,
+                Description = signal.Description ?? string.Empty,
+                Icon = signal.Icon,
+                Source = signal.Source,
+            });
+        }
+
+        private void PrependStarterChoices()
+        {
+            if (this.runSession == null)
+            {
+                return;
+            }
+
+            var starters = new List<RunChoiceSummary>(2);
+            if (!string.IsNullOrEmpty(this.runSession.WeaponId))
+            {
+                starters.Add(new RunChoiceSummary
+                {
+                    Title = this.runSession.WeaponId,
+                    Description = string.Empty,
+                    Icon = null,
+                    Source = RunChoiceSource.Starter,
+                });
+            }
+
+            if (!string.IsNullOrEmpty(this.runSession.AbilityId))
+            {
+                starters.Add(new RunChoiceSummary
+                {
+                    Title = this.runSession.AbilityId,
+                    Description = string.Empty,
+                    Icon = null,
+                    Source = RunChoiceSource.Starter,
+                });
+            }
+
+            if (starters.Count == 0)
+            {
+                return;
+            }
+
+            this.build.InsertRange(0, starters);
         }
 
         private static int CalculateCurrency(RunOutcome outcome, int level, int killCount)

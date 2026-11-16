@@ -117,6 +117,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.signalBus.Publish(new OfferingTakenSignal
             {
                 DisplayName = offering.DisplayName,
+                Description = offering.Description,
+                Icon = offering.Icon,
+                Source = RunChoiceSource.Offering,
             });
             this.CloseChoices();
             this.onCloseRequested?.Invoke();

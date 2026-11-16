@@ -16,7 +16,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public static void LoadHub()
         {
-            SceneManager.LoadScene(HubSceneName);
+            LoadHubAsync().Forget();
+        }
+
+        /// <summary>
+        /// Returns to a clean Hub. When Hub is already in the multi-scene stack, Unity's
+        /// Single load of Hub is a no-op for additive rooms — bounce through Gameplay Single
+        /// first so the stack is wiped, then load Hub (HubBootstrap brings Gameplay back).
+        /// </summary>
+        public static async UniTask LoadHubAsync()
+        {
+            var bounceScene = ResolveGameplaySceneName();
+            if (!string.IsNullOrEmpty(bounceScene)
+                && UnityEngine.Application.CanStreamedLevelBeLoaded(bounceScene)
+                && IsSceneLoaded(HubSceneName))
+            {
+                await LoadSceneSingleAsync(bounceScene);
+            }
+
+            await LoadSceneSingleAsync(HubSceneName);
         }
 
         public static void LoadRun()
@@ -74,6 +92,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             return GameplaySceneName;
+        }
+
+        private static async UniTask LoadSceneSingleAsync(string sceneName)
+        {
+            var load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+            if (load == null)
+            {
+                SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+                return;
+            }
+
+            while (!load.isDone)
+            {
+                await UniTask.Yield();
+            }
         }
 
         private static bool CanStreamGameplay()
