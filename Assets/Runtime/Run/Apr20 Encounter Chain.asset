@@ -17,6 +17,10 @@ MonoBehaviour:
     roomType: 6
   - sceneName: Gate
     roomType: 7
+  - sceneName: TeachingHorde
+    roomType: 0
+  - sceneName: Gate
+    roomType: 7
   - sceneName: Horde_01
     roomType: 0
   - sceneName: Gate

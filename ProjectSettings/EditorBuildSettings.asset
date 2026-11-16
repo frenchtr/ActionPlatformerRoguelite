@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Gameplay/Rooms/Gate.unity
     guid: ef82c93c017cc280dbbd74db4d80d06c
   - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/TeachingHorde.unity
+    guid: 1a858d404927b1f049eaf9dee8fee397
+  - enabled: 1
     path: Assets/Scenes/Gameplay/Rooms/Horde_01.unity
     guid: d461548f60a874b70ad4f80193a4bc30
   - enabled: 1

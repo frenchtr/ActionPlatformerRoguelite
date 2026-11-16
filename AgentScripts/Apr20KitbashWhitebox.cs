@@ -60,6 +60,7 @@ public static class Apr20KitbashWhitebox
         BuildGameplayScene(log);
         RebuildHubScene(log);
         BuildGateScene(log);
+        BuildRoomScene(log, "TeachingHorde", RoomType.Horde, 20, false, false);
         BuildRoomScene(log, "Horde_01", RoomType.Horde, 24, true, false);
         BuildRoomScene(log, "Horde_02", RoomType.Horde, 20, false, false);
         BuildRoomScene(log, "Horde_03", RoomType.Horde, 20, false, false);
@@ -379,6 +380,8 @@ public static class Apr20KitbashWhitebox
         {
             new EncounterChainEntry("Hub", RoomType.Hub),
             new EncounterChainEntry("Gate", RoomType.Gate),
+            new EncounterChainEntry("TeachingHorde", RoomType.Horde),
+            new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Horde_01", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Horde_02", RoomType.Horde),
@@ -406,6 +409,7 @@ public static class Apr20KitbashWhitebox
             HubScenePath,
             GameplayScenePath,
             $"{RoomsDir}/Gate.unity",
+            $"{RoomsDir}/TeachingHorde.unity",
             $"{RoomsDir}/Horde_01.unity",
             $"{RoomsDir}/Horde_02.unity",
             $"{RoomsDir}/Elite.unity",
