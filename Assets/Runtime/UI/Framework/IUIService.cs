@@ -26,5 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         bool PushBossOffering();
 
         bool PushEliteOffering();
+
+        bool PushShop(string shopId = null);
     }
 }

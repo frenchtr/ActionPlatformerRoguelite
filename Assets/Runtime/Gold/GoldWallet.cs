@@ -1,7 +1,8 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 {
     /// <summary>
-    /// In-run gold balance. Seeded by meta starting-gold upgrades; APR-21 will drop/spend against it.
+    /// In-run gold balance. Owned by <c>RunMetaBootstrap</c>; seeded by meta starting-gold upgrades.
+    /// Shop spend and room-clear grants resolve the same instance at runtime.
     /// </summary>
     public sealed class GoldWallet : IGoldWallet
     {

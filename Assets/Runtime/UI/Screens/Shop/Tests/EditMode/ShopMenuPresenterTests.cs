@@ -1,0 +1,279 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
+{
+    public class ShopMenuPresenterTests
+    {
+        [Test]
+        public void Open_ShowsStockAndGold()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(60);
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(3));
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+
+            Assert.IsTrue(presenter.IsOpen);
+            Assert.IsTrue(view.IsVisible);
+            Assert.AreEqual(4, view.LastStock.Count);
+            Assert.AreEqual(60, view.LastGold);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Leave_ClosesWithoutSpending()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(60);
+            var closeCount = 0;
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(3),
+                onCloseRequested: () => closeCount++);
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+            view.RaiseLeave();
+
+            Assert.IsFalse(presenter.IsOpen);
+            Assert.AreEqual(60, wallet.Balance);
+            Assert.AreEqual(1, closeCount);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Buy_SpendsGoldAndMarksSold()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(100);
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(1));
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+            var price = view.LastStock[0].Price;
+            view.RaiseItem(0);
+
+            Assert.IsTrue(presenter.IsOpen);
+            Assert.AreEqual(100 - price, wallet.Balance);
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ReopenSameShop_KeepsSoldItems_DoesNotRedraw()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(200);
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            var host = new FakeHost(new FakeHasHealth());
+            var random = new System.Random(1);
+
+            var first = new ShopMenuPresenter(view, pool, wallet, host, ledger, random);
+            first.Initialize();
+            first.Open("Shop_A");
+            var firstTitles = new[]
+            {
+                view.LastStock[0].Title,
+                view.LastStock[1].Title,
+                view.LastStock[2].Title,
+                view.LastStock[3].Title,
+            };
+            view.RaiseItem(0);
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            first.Dispose();
+
+            var second = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(99));
+            second.Initialize();
+            second.Open("Shop_A");
+
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            Assert.AreEqual(firstTitles[0], view.LastStock[0].Title);
+            Assert.AreEqual(firstTitles[1], view.LastStock[1].Title);
+            Assert.AreEqual(firstTitles[2], view.LastStock[2].Title);
+            Assert.AreEqual(firstTitles[3], view.LastStock[3].Title);
+
+            second.Dispose();
+            UnityEngine.Object.DestroyImmediate(ledger);
+        }
+
+        [Test]
+        public void DifferentShopIds_KeepIndependentStock()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(500);
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            var host = new FakeHost(new FakeHasHealth());
+
+            var shopA = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(1));
+            shopA.Initialize();
+            shopA.Open("Shop_A");
+            view.RaiseItem(0);
+            shopA.Dispose();
+
+            var shopB = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(2));
+            shopB.Initialize();
+            shopB.Open("Shop_B");
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            shopB.Dispose();
+
+            var shopAAgain = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(3));
+            shopAAgain.Initialize();
+            shopAAgain.Open("Shop_A");
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            shopAAgain.Dispose();
+
+            UnityEngine.Object.DestroyImmediate(ledger);
+        }
+
+        private static ShopStockPool CreateStockPool(params OfferingDefinition[] offerings)
+        {
+            var provider = ScriptableObject.CreateInstance<OfferingPool>();
+            SetField(provider, "offerings", offerings);
+            var source = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+            SetField(source, "providers", new ScriptableObject[] { provider });
+            var prices = ScriptableObject.CreateInstance<ShopPriceTable>();
+            SetField(prices, "defaultPrice", 25);
+            var pool = ScriptableObject.CreateInstance<ShopStockPool>();
+            SetField(pool, "sourcePool", source);
+            SetField(pool, "priceTable", prices);
+            SetField(pool, "stockCount", 4);
+            return pool;
+        }
+
+        private static OfferingDefinition CreateOffering(string displayName)
+        {
+            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            offering.name = displayName;
+            SetField(offering, "displayName", displayName);
+            SetField(offering, "description", displayName);
+            SetField(offering, "effectType", OfferingEffectType.Heal);
+            SetField(offering, "amount", 10f);
+            return offering;
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, $"Missing field '{fieldName}'");
+            field.SetValue(target, value);
+        }
+
+        private sealed class FakeView : IShopMenuView
+        {
+            public event Action<int> ItemChosen;
+
+            public event Action LeaveChosen;
+
+            public bool IsVisible { get; private set; }
+
+            public IReadOnlyList<ShopPresentation> LastStock { get; private set; } =
+                Array.Empty<ShopPresentation>();
+
+            public int LastGold { get; private set; }
+
+            public void Show(IReadOnlyList<ShopPresentation> stock, int goldBalance)
+            {
+                this.LastStock = stock;
+                this.LastGold = goldBalance;
+                this.IsVisible = true;
+            }
+
+            public void Refresh(IReadOnlyList<ShopPresentation> stock, int goldBalance)
+            {
+                this.LastStock = stock;
+                this.LastGold = goldBalance;
+            }
+
+            public void Hide()
+            {
+                this.IsVisible = false;
+            }
+
+            public void RaiseItem(int index) => this.ItemChosen?.Invoke(index);
+
+            public void RaiseLeave() => this.LeaveChosen?.Invoke();
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public IHealth Health { get; set; }
+        }
+
+        private sealed class FakeHost : IOfferingHost
+        {
+            private readonly FakeHasHealth hasHealth;
+
+            public FakeHost(FakeHasHealth hasHealth)
+            {
+                this.hasHealth = hasHealth;
+            }
+
+            public bool TryGet<T>(out T service) where T : class
+            {
+                if (typeof(T).IsAssignableFrom(typeof(IHasHealth)))
+                {
+                    service = this.hasHealth as T;
+                    return service != null;
+                }
+
+                service = null;
+                return false;
+            }
+        }
+    }
+}

@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -23,11 +25,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private UIScreen offeringScreen;
         [SerializeField]
+        private UIScreen shopScreen;
+        [SerializeField]
         private MetaShopScreen metaShopScreen;
         [SerializeField]
         private UIService uiService;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+        [SerializeField]
+        private GameplayInputGate inputGate;
         [SerializeField]
         private ExperienceBehaviour playerExperience;
         [SerializeField]
@@ -54,13 +60,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 [UILayerId.System] = this.systemLayer,
             };
 
-            this.controller = new UIController(layers);
+            this.controller = new UIController(layers, this.inputGate);
             this.bus = this.signalBus;
             this.uiService?.Initialize(this);
 
             if (this.offeringScreen != null)
             {
                 this.offeringScreen.gameObject.SetActive(false);
+            }
+
+            if (this.shopScreen != null)
+            {
+                this.shopScreen.gameObject.SetActive(false);
             }
 
             if (this.metaShopScreen != null)
@@ -138,6 +149,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             this.controller.PushOverlay(this.offeringScreen);
+            return true;
+        }
+
+        /// <summary>
+        /// Opens the shop overlay for the given shop room id. Returns false when unwired.
+        /// </summary>
+        public bool PushShop(string shopId = null)
+        {
+            if (this.controller == null || this.shopScreen == null)
+            {
+                return false;
+            }
+
+            if (this.shopScreen is ShopScreen shop)
+            {
+                shop.PrepareVisit(shopId);
+            }
+            else
+            {
+                Debug.LogWarning("[UIRoot] shopScreen is assigned but is not a ShopScreen.", this);
+            }
+
+            this.controller.PushOverlay(this.shopScreen);
             return true;
         }
 

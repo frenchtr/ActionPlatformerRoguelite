@@ -5,7 +5,9 @@
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
         "TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes",
         "Unity.Behavior",
-        "Unity.TextMeshPro"
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"
