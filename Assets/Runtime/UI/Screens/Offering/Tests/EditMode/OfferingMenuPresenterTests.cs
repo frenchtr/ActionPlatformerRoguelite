@@ -4,6 +4,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -73,6 +74,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 "Choosing an offering should change health current and/or maximum.");
             presenter.Dispose();
             health.Dispose();
+        }
+
+
+        [Test]
+        public void ChoosingOffering_PublishesTakenSignalPayload()
+        {
+            var view = new FakeView();
+            var signalBus = new SignalBus();
+            OfferingTakenSignal? taken = null;
+            signalBus.Subscribe<OfferingTakenSignal>(signal => taken = signal);
+            var pool = CreatePool(
+                CreateOffering("Vital Surge", OfferingEffectType.Heal, 25f),
+                CreateOffering("Iron Skin", OfferingEffectType.IncreaseMaximumHealth, 20f),
+                CreateOffering("Second Wind", OfferingEffectType.Heal, 50f),
+                CreateOffering("Fortify", OfferingEffectType.IncreaseMaximumHealth, 40f));
+            var presenter = new OfferingMenuPresenter(
+                view,
+                signalBus,
+                pool,
+                new FakeHost(new FakeHasHealth()),
+                new System.Random(11));
+
+            presenter.Initialize();
+            presenter.OpenChoices();
+            view.RaiseChosen(0);
+
+            Assert.IsTrue(taken.HasValue);
+            Assert.AreEqual(view.LastShown[0].Title, taken.Value.DisplayName);
+            Assert.AreEqual(view.LastShown[0].Description, taken.Value.Description);
+            Assert.AreEqual(RunChoiceSource.Offering, taken.Value.Source);
+            presenter.Dispose();
         }
 
         private static OfferingDefinition CreateOffering(string displayName, OfferingEffectType type, float amount)

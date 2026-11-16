@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
                 DurationSeconds = 12f,
                 Level = 2,
                 Kills = 4,
-                Build = Array.Empty<string>(),
+                Build = Array.Empty<RunChoiceSummary>(),
                 CurrencyEarned = 5,
             };
 

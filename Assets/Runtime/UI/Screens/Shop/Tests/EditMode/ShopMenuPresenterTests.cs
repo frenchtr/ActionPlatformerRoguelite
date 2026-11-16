@@ -5,8 +5,10 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
@@ -176,6 +178,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             shopAAgain.Dispose();
 
             UnityEngine.Object.DestroyImmediate(ledger);
+        }
+
+
+        [Test]
+        public void Buy_PublishesShopSourcedOfferingTaken()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(100);
+            var bus = new SignalBus();
+            OfferingTakenSignal? taken = null;
+            bus.Subscribe<OfferingTakenSignal>(signal => taken = signal);
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(1),
+                signalBus: bus);
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+            var title = view.LastStock[0].Title;
+            view.RaiseItem(0);
+
+            Assert.IsTrue(taken.HasValue);
+            Assert.AreEqual(title, taken.Value.DisplayName);
+            Assert.AreEqual(RunChoiceSource.Shop, taken.Value.Source);
+            presenter.Dispose();
         }
 
         private static ShopStockPool CreateStockPool(params OfferingDefinition[] offerings)
