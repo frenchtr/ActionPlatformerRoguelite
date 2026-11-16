@@ -1,18 +1,26 @@
+using System.Collections;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.Signals;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
     /// Spawns finite waves of enemies in a room and publishes <see cref="RoomClearedSignal"/> when done.
+    /// Prefetch may load Horde scenes early; when <see cref="beginOnRoomEnter"/> is set,
+    /// waves only start after the player enters the room (same pattern as elite/boss arming).
     /// </summary>
     public class RoomWaveDirector : MonoBehaviour
     {
         [SerializeField]
         private string roomId = "FirstArena";
+
+        [SerializeField]
+        private RoomModule room;
 
         [SerializeField]
         private GameObject enemyPrefab;
@@ -35,24 +43,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool startOnEnable = true;
 
         [SerializeField]
+        private bool beginOnRoomEnter;
+
+        [SerializeField]
         [Tooltip("When enabled, waves loop forever and RoomCleared is never published (testing).")]
         private bool endlessMode;
 
         private WaveEncounterState state;
         private readonly HashSet<EntityId> aliveEntityIds = new();
         private bool publishedCleared;
+        private bool hasBegun;
 
         private ISignalBus Bus => this.signalBus;
 
+        public string RoomId => this.roomId;
+
         public bool IsCleared => this.state != null && this.state.IsCleared;
+
         public bool EndlessMode => this.endlessMode;
+
         public int AliveCount => this.state?.AliveCount ?? 0;
+
         public int WaveIndex => this.state?.WaveIndex ?? -1;
+
+        public bool HasBegun => this.hasBegun;
+
+        private void Awake()
+        {
+            if (this.room == null)
+            {
+                this.room = this.GetComponentInParent<RoomModule>(true) ?? this.FindRoomInSameScene();
+            }
+        }
 
         private void OnEnable()
         {
             this.Bus?.Subscribe<DiedSignal>(this.OnDied);
+
             if (this.startOnEnable)
+            {
+                this.BeginEncounter();
+                return;
+            }
+
+            if (this.room != null && this.beginOnRoomEnter)
+            {
+                this.room.PlayerEntered += this.OnRoomPlayerEntered;
+            }
+        }
+
+        private IEnumerator Start()
+        {
+            if (this.hasBegun || this.startOnEnable || !this.beginOnRoomEnter)
+            {
+                yield break;
+            }
+
+            // Additive loads place the module at the origin before RoomSceneLoader snaps
+            // it onto the chain. Checking IsPlayerInside that same frame false-triggers
+            // against the Hub player — wait for align to settle first.
+            yield return null;
+            yield return null;
+
+            if (!this.hasBegun && this.room != null && this.room.IsPlayerInside())
             {
                 this.BeginEncounter();
             }
@@ -61,6 +114,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private void OnDisable()
         {
             this.Bus?.Unsubscribe<DiedSignal>(this.OnDied);
+
+            if (this.room != null)
+            {
+                this.room.PlayerEntered -= this.OnRoomPlayerEntered;
+            }
         }
 
         private void Update()
@@ -82,6 +140,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void BeginEncounter()
         {
+            if (this.hasBegun)
+            {
+                return;
+            }
+
+            this.hasBegun = true;
             this.aliveEntityIds.Clear();
             this.publishedCleared = false;
             this.state = new WaveEncounterState(this.waves, this.endlessMode);
@@ -89,6 +153,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves, endless={this.endlessMode})",
                 this);
+        }
+
+        private void OnRoomPlayerEntered(RoomModule entered)
+        {
+            this.BeginEncounter();
         }
 
         private void SpawnWave(WaveDefinition wave)
@@ -113,6 +182,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 var rotation = this.spawnPoints[i % this.spawnPoints.Length].rotation;
                 var instance = Instantiate(this.enemyPrefab, positions[i], rotation);
                 instance.name = $"{this.enemyPrefab.name}_W{absoluteWave}_{i}";
+
+                // Additive chain unloads rooms by scene — keep spawns in the director scene
+                // so Horde enemies do not leak into Gameplay/active and survive unload.
+                if (instance.scene != this.gameObject.scene)
+                {
+                    SceneManager.MoveGameObjectToScene(instance, this.gameObject.scene);
+                }
 
                 if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
                 {
@@ -157,6 +233,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.publishedCleared = true;
             this.Bus?.Publish(new RoomClearedSignal { RoomId = this.roomId });
             Debug.Log($"[RoomWaveDirector] {this.roomId} CLEARED", this);
+        }
+
+        private RoomModule FindRoomInSameScene()
+        {
+            var scene = this.gameObject.scene;
+            if (!scene.IsValid())
+            {
+                return null;
+            }
+
+            var roots = scene.GetRootGameObjects();
+            for (var i = 0; i < roots.Length; i++)
+            {
+                var candidate = roots[i].GetComponent<RoomModule>()
+                    ?? roots[i].GetComponentInChildren<RoomModule>(true);
+                if (candidate != null)
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
         }
     }
 }
