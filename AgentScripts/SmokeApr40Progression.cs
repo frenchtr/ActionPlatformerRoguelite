@@ -76,9 +76,12 @@ public static class SmokeApr40Progression
                     break;
                 }
 
-                var target = nextModule.transform.position + Vector3.up;
+                // Prefer the west coupler / throat so Gate catch-up sees the live motor on-module.
+                var target = nextModule.PreviousCoupler != null
+                    ? nextModule.PreviousCoupler.Position + Vector3.up
+                    : nextModule.transform.position + Vector3.up;
                 await TeleportAsync(motor, target);
-                await TeleportAsync(motor, target + new Vector3(0.35f, 0f, 0f));
+                await TeleportAsync(motor, target + new Vector3(0.5f, 0f, 0f));
                 await Task.Delay(1500);
 
                 run = Object.FindAnyObjectByType<RunController>();
@@ -203,6 +206,7 @@ public static class SmokeApr40Progression
             motor.transform.position = worldPos;
         }
 
+        Physics.SyncTransforms();
         await Task.Delay(100);
     }
 }

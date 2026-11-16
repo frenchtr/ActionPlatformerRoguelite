@@ -39,5 +39,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(ChainProgressionRules.ShouldSealStartHubEast(nextGateLoaded: false), Is.True);
             Assert.That(ChainProgressionRules.ShouldSealStartHubEast(nextGateLoaded: true), Is.False);
         }
+
+        [Test]
+        public void ShouldCatchUpGateByModulePosition_True_WhenPastModuleEvenIfNotInThroat()
+        {
+            Assert.That(
+                ChainProgressionRules.ShouldCatchUpGateByModulePosition(
+                    playerInThroat: false,
+                    playerOnOrPastModule: true),
+                Is.True);
+            Assert.That(
+                ChainProgressionRules.ShouldCatchUpGateByModulePosition(
+                    playerInThroat: true,
+                    playerOnOrPastModule: false),
+                Is.True);
+            Assert.That(
+                ChainProgressionRules.ShouldCatchUpGateByModulePosition(
+                    playerInThroat: false,
+                    playerOnOrPastModule: false),
+                Is.False);
+        }
     }
 }
