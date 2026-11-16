@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.Signals;
@@ -359,6 +360,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             // (enter trigger missed because the listener was not wired yet).
             this.TryCatchUpTrailingHubArrival();
             this.TryCatchUpWiredGateThroat();
+            this.TryCatchUpWiredRoomEnter();
             this.TryCatchUpMissedAdvance();
         }
 
@@ -443,8 +445,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Retries a throat pass when the player was already inside during a lock
-        /// (advance/begin/re-anchor) so Entered never re-fires.
+        /// Retries a Gate advance when the throat Entered event was missed — either the player
+        /// was already inside the throat during a lock, or they walked/jumped past the thin
+        /// throat volume while still entering the Gate module (common void cause).
         /// </summary>
         private void TryCatchUpWiredGateThroat()
         {
@@ -457,15 +460,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (this.wiredGate.IsPlayerInThroat())
+            var module = this.wiredGate.LevelModule;
+            var inThroat = this.wiredGate.IsPlayerInThroat();
+            var onOrPast = module != null && this.IsPlayerOnOrPastModule(module);
+            if (ChainProgressionRules.ShouldCatchUpGateByModulePosition(inThroat, onOrPast))
             {
                 this.OnGatePlayerPassedThroat(this.wiredGate);
             }
         }
 
         /// <summary>
-        /// If WireAdvanceListener could not subscribe (or the throat/enter was skipped),
-        /// advance once the player is on/past the next module's west coupler.
+        /// Retries a Room advance when PlayerEntered was missed but the player is already
+        /// inside or past the wired room module.
+        /// </summary>
+        private void TryCatchUpWiredRoomEnter()
+        {
+            if (this.wiredRoom == null
+                || !ChainProgressionRules.CanStartProgression(
+                    this.advanceInProgress,
+                    this.beginInProgress,
+                    this.reanchorInProgress))
+            {
+                return;
+            }
+
+            var module = this.wiredRoom.LevelModule;
+            if (this.wiredRoom.IsPlayerInside()
+                || (module != null && this.IsPlayerOnOrPastModule(module)))
+            {
+                this.OnRoomPlayerEntered(this.wiredRoom);
+            }
+        }
+
+        /// <summary>
+        /// If WireAdvanceListener could not subscribe, advance once the player is on/past
+        /// the next module's west coupler.
         /// </summary>
         private void TryCatchUpMissedAdvance()
         {
@@ -480,7 +509,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            // Normal wired path owns the event; only catch up when nothing is subscribed.
+            // Wired Gate/Room catch-up owns those paths.
             if (this.wiredGate != null || this.wiredRoom != null)
             {
                 return;
@@ -544,15 +573,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             // Side-view: once the player crosses the module's west coupler they are on/past it.
+            // Ignore absurd vertical separations (fallen/stale root vs live module).
+            if (Mathf.Abs(playerPos.y - previous.Position.y) > 50f)
+            {
+                return false;
+            }
+
             return playerPos.x >= previous.Position.x;
         }
 
         private bool TryGetPlayerPosition(out Vector3 position)
         {
-            if (this.playerRoot == null)
-            {
-                this.playerRoot = this.FindPlayerRoot();
-            }
+            this.EnsurePlayerRoot();
 
             if (this.playerRoot != null)
             {
@@ -564,7 +596,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return false;
         }
 
-        private Transform FindPlayerRoot()
+        private void EnsurePlayerRoot()
+        {
+            // Prefer the live movement controller. Tag lookup can return a stale/fallen
+            // Player-tagged object (e.g. after a void fall), which breaks position catch-up
+            // and leaves the chain index stuck while the real body walks into empty space.
+            var motor = FindAnyObjectByType<CharacterMovementController>();
+            if (motor != null)
+            {
+                this.playerRoot = motor.transform;
+                return;
+            }
+
+            if (this.playerRoot != null && this.playerRoot)
+            {
+                return;
+            }
+
+            this.playerRoot = this.FindPlayerRootByTag();
+        }
+
+        private Transform FindPlayerRootByTag()
         {
             var tagged = GameObject.FindGameObjectWithTag("Player");
             return tagged != null ? tagged.transform : null;
@@ -1032,10 +1084,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.defaultStarterKit = Resources.Load<StarterKitDefinition>("DefaultStarterKit");
             }
 
-            if (this.playerRoot == null)
-            {
-                this.playerRoot = this.FindPlayerRoot();
-            }
+            this.EnsurePlayerRoot();
         }
     }
 }

@@ -40,5 +40,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             return !nextGateLoaded;
         }
+
+        /// <summary>
+        /// Gate throat Entered is easy to miss; once the player is on/past the Gate module
+        /// (west coupler crossed), progression should still advance.
+        /// </summary>
+        public static bool ShouldCatchUpGateByModulePosition(bool playerInThroat, bool playerOnOrPastModule)
+        {
+            return playerInThroat || playerOnOrPastModule;
+        }
     }
 }
