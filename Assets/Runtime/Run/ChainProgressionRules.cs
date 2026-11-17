@@ -49,5 +49,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             return playerInThroat || playerOnOrPastModule;
         }
+
+        /// <summary>
+        /// Never park <c>currentChainIndex</c> on the trailing Hub unless that Hub module is
+        /// loaded. Doing so clears the advance wire (<c>next &gt;= Count</c>) and reads as
+        /// "ran out of rooms."
+        /// </summary>
+        public static bool CanCommitTrailingHubIndex(bool trailingHubLoaded)
+        {
+            return trailingHubLoaded;
+        }
+
+        /// <summary>
+        /// When parked at the end of the finite chain with the Hub present, re-anchor once
+        /// victory is final. Do not use mere <c>pendingPostVictoryReanchor</c> — that flag is
+        /// also set when the player arrives before the run ends.
+        /// </summary>
+        public static bool ShouldRetryReanchorAtTrailingHub(
+            bool atTrailingHubIndex,
+            bool trailingHubLoaded,
+            bool reanchorInProgress,
+            bool runHasEnded)
+        {
+            return atTrailingHubIndex
+                   && trailingHubLoaded
+                   && !reanchorInProgress
+                   && runHasEnded;
+        }
     }
 }

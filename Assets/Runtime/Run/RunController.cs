@@ -78,6 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool advanceInProgress;
         private bool reanchorInProgress;
         private bool pendingPostVictoryReanchor;
+        private bool trailingHubLoadInFlight;
         private Task prepareTask;
         private Gate wiredGate;
         private RoomModule wiredRoom;
@@ -358,6 +359,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             // Catch Hub arrival if the player walked through during a preload await
             // (enter trigger missed because the listener was not wired yet).
+            this.TryRecoverStuckTrailingHub();
             this.TryCatchUpTrailingHubArrival();
             this.TryCatchUpWiredGateThroat();
             this.TryCatchUpWiredRoomEnter();
@@ -433,6 +435,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (!this.roomLoader.TryGet(trailingHub, out var hub) || hub == null)
             {
+                // Victory is done but Hub never loaded — keep trying the walkout path.
+                _ = this.EnsureTrailingHubForPendingReanchorAsync();
                 return;
             }
 
@@ -442,6 +446,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             _ = this.OnTrailingHubEnteredAsync();
+        }
+
+        /// <summary>
+        /// If the index was parked on the trailing Hub (or Hub is loaded there) but re-anchor
+        /// never completed, finish the loop so the player is not left with no next room.
+        /// </summary>
+        private void TryRecoverStuckTrailingHub()
+        {
+            if (this.chain == null
+                || this.roomLoader == null
+                || this.reanchorInProgress
+                || this.advanceInProgress
+                || this.beginInProgress)
+            {
+                return;
+            }
+
+            var trailing = this.chain.TrailingHubIndex;
+            var atTrailing = this.currentChainIndex == trailing;
+            var hubLoaded = this.roomLoader.TryGet(trailing, out var hub) && hub != null;
+            var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
+            var runHasEnded = tracker == null || tracker.HasEnded;
+
+            if (!ChainProgressionRules.ShouldRetryReanchorAtTrailingHub(
+                    atTrailing,
+                    hubLoaded,
+                    this.reanchorInProgress,
+                    runHasEnded))
+            {
+                // Index claims trailing Hub but the module was never loaded — recover walkout.
+                if (atTrailing && !hubLoaded && (this.pendingPostVictoryReanchor || runHasEnded))
+                {
+                    _ = this.EnsureTrailingHubForPendingReanchorAsync();
+                }
+
+                return;
+            }
+
+            _ = this.ReanchorChainOnCurrentHubAsync();
+        }
+
+        private async Task EnsureTrailingHubForPendingReanchorAsync()
+        {
+            if (this.trailingHubLoadInFlight
+                || this.advanceInProgress
+                || this.reanchorInProgress
+                || this.roomLoader == null
+                || this.chain == null)
+            {
+                return;
+            }
+
+            this.trailingHubLoadInFlight = true;
+            this.pendingPostVictoryReanchor = true;
+            try
+            {
+                await this.EnsureTrailingHubAfterBossIfNeededAsync();
+                await this.EnsureTrailingHubEastGateAsync();
+            }
+            finally
+            {
+                this.trailingHubLoadInFlight = false;
+            }
         }
 
         /// <summary>
@@ -821,8 +888,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async Task OnTrailingHubEnteredAsync()
         {
-            if (this.reanchorInProgress || this.advanceInProgress)
+            if (this.reanchorInProgress || this.advanceInProgress || this.beginInProgress)
             {
+                return;
+            }
+
+            if (this.chain == null || this.roomLoader == null)
+            {
+                return;
+            }
+
+            var trailing = this.chain.TrailingHubIndex;
+            if (!this.roomLoader.TryGet(trailing, out var hub) || hub == null)
+            {
+                await this.EnsureTrailingHubAfterBossIfNeededAsync();
+            }
+
+            var hubLoaded = this.roomLoader.TryGet(trailing, out hub) && hub != null;
+            if (!ChainProgressionRules.CanCommitTrailingHubIndex(hubLoaded))
+            {
+                // Never park the index at TrailingHub without a loaded Hub — that clears the
+                // advance wire (next >= Count) and the player literally runs out of rooms.
+                Debug.LogError(
+                    "[RunController] Trailing Hub not loaded — deferring enter/re-anchor.",
+                    this);
+                this.pendingPostVictoryReanchor = true;
                 return;
             }
 
@@ -830,7 +920,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             try
             {
                 this.UnwireAdvanceListener();
-                this.currentChainIndex = this.chain.TrailingHubIndex;
+                this.currentChainIndex = trailing;
                 this.runActive = false;
 
                 // Arrival skips AdvanceToIndexAsync — still seal east and keep the window warm.
@@ -867,9 +957,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (!this.roomLoader.TryGet(this.currentChainIndex, out var hub) || hub == null)
+            if (!this.TryResolveHubModuleForReanchor(out var hub))
             {
-                Debug.LogError("[RunController] Cannot re-anchor — current Hub module missing.", this);
+                Debug.LogError("[RunController] Cannot re-anchor — Hub module missing.", this);
+                this.pendingPostVictoryReanchor = true;
                 return;
             }
 
@@ -916,6 +1007,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.reanchorInProgress = false;
             }
+        }
+
+        private bool TryResolveHubModuleForReanchor(out LevelModule hub)
+        {
+            hub = null;
+            if (this.roomLoader == null || this.chain == null)
+            {
+                return false;
+            }
+
+            if (this.roomLoader.TryGet(this.currentChainIndex, out hub) && hub != null)
+            {
+                return true;
+            }
+
+            var trailing = this.chain.TrailingHubIndex;
+            if (this.roomLoader.TryGet(trailing, out hub) && hub != null)
+            {
+                this.currentChainIndex = trailing;
+                return true;
+            }
+
+            if (this.roomLoader.TryGet(this.chain.StartHubIndex, out hub) && hub != null)
+            {
+                this.currentChainIndex = this.chain.StartHubIndex;
+                return true;
+            }
+
+            return false;
         }
 
         private async Task EnsureStartHubEastSealAsync()
@@ -965,12 +1085,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (!this.roomLoader.TryGet(bossIndex, out var previous) || previous == null)
+            // Align from the furthest loaded module at/after the boss when the boss chunk
+            // itself has already left the keepBehind window. If the whole walkout window is
+            // gone, fall back to the eastmost loaded chain module so Hub can still load.
+            LevelModule previous = null;
+            var startIndex = bossIndex + 1;
+            for (var probe = trailingHub; probe >= bossIndex; probe--)
             {
+                if (this.roomLoader.TryGet(probe, out var existing) && existing != null)
+                {
+                    previous = existing;
+                    startIndex = probe + 1;
+                    break;
+                }
+            }
+
+            if (previous == null)
+            {
+                for (var probe = trailingHub; probe >= 0; probe--)
+                {
+                    if (this.roomLoader.TryGet(probe, out var existing) && existing != null)
+                    {
+                        previous = existing;
+                        startIndex = probe + 1;
+                        Debug.LogWarning(
+                            $"[RunController] Boss walkout recovering from eastmost loaded index {probe}.",
+                            this);
+                        break;
+                    }
+                }
+            }
+
+            if (previous == null)
+            {
+                Debug.LogError(
+                    "[RunController] Boss walkout cannot start — no loaded chain modules to align from.",
+                    this);
                 return;
             }
 
-            for (var index = bossIndex + 1; index <= trailingHub; index++)
+            for (var index = startIndex; index <= trailingHub; index++)
             {
                 if (this.roomLoader.TryGet(index, out var existing) && existing != null)
                 {
