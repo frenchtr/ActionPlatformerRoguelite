@@ -126,8 +126,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            // Enemies share CharacterMovementController — do not treat them as the player
+            // or Gate throat / catch-up can advance the chain while the real player is still in Hub.
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
     }
 }
