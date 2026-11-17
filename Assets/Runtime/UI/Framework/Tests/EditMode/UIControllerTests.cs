@@ -78,6 +78,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             DestroyLayers(layers);
         }
 
+        [Test]
+        public void SetSystemContentActive_SurvivesScreenRefresh()
+        {
+            var layers = CreateLayers();
+            var controller = new UIController(layers);
+            var screen = CreateScreen("pause", pauses: false);
+
+            Assert.IsFalse(controller.SystemContentActive);
+
+            controller.SetSystemContentActive(true);
+            Assert.IsTrue(controller.SystemContentActive);
+
+            controller.Show(screen);
+            Assert.IsTrue(controller.SystemContentActive);
+
+            controller.Hide();
+            Assert.IsTrue(controller.SystemContentActive);
+
+            controller.SetSystemContentActive(false);
+            Assert.IsFalse(controller.SystemContentActive);
+
+            Object.DestroyImmediate(screen.gameObject);
+            DestroyLayers(layers);
+        }
+
         private static Dictionary<UILayerId, UILayer> CreateLayers()
         {
             var map = new Dictionary<UILayerId, UILayer>();
