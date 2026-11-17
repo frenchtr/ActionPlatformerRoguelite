@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 {
@@ -13,6 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private readonly IShopStockLedger stockLedger;
         private readonly IGoldWallet wallet;
         private readonly IOfferingHost host;
+        private readonly ISignalBus signalBus;
         private readonly System.Random random;
         private readonly Action onCloseRequested;
 
@@ -26,6 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             IOfferingHost host,
             IShopStockLedger stockLedger = null,
             System.Random random = null,
+            ISignalBus signalBus = null,
             Action onCloseRequested = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
@@ -34,6 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             this.host = host ?? throw new ArgumentNullException(nameof(host));
             this.stockLedger = stockLedger;
             this.random = random ?? new System.Random();
+            this.signalBus = signalBus;
             this.onCloseRequested = onCloseRequested;
         }
 
@@ -114,10 +119,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return;
             }
 
+            var stockBefore = this.shop.Stock;
+            var offering = index >= 0 && index < stockBefore.Count
+                ? stockBefore[index]?.Offering
+                : null;
+
             if (!this.shop.TryBuy(index))
             {
                 this.view.Refresh(this.BuildPresentations(), this.shop.GoldBalance);
                 return;
+            }
+
+            if (offering != null)
+            {
+                this.signalBus?.Publish(new OfferingTakenSignal
+                {
+                    DisplayName = offering.DisplayName,
+                    Description = offering.Description,
+                    Icon = offering.Icon,
+                    Source = RunChoiceSource.Shop,
+                });
             }
 
             this.view.Refresh(this.BuildPresentations(), this.shop.GoldBalance);

@@ -39,7 +39,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(0));
-            Assert.That(tracker.Build, Is.EquivalentTo(new[] { "Blood Oak" }));
+            Assert.That(tracker.Build.Count, Is.EqualTo(1));
+            Assert.That(tracker.Build[0].Title, Is.EqualTo("Blood Oak"));
         }
 
         [Test]

@@ -2928,6 +2928,7 @@ MonoBehaviour:
   stockPool: {fileID: 0}
   stockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}
   runMetaBootstrap: {fileID: 0}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   uiRoot: {fileID: 0}
 --- !u!114 &4851242882554716130
 MonoBehaviour:

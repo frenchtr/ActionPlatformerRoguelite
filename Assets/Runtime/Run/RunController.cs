@@ -189,7 +189,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.chain = null;
             this.roomLoader = null;
             this.prepareTask = null;
-            RunSceneLoader.LoadHub();
+            await RunSceneLoader.LoadHubAsync();
         }
 
         /// <summary>
