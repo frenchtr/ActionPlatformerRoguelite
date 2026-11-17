@@ -1,3 +1,4 @@
+using System.Reflection;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using QFSW.QC;
@@ -12,7 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 {
     /// <summary>
     /// Spawns Quantum Console for Editor/dev builds, toggles it from the Input System Debug map (~),
-    /// parents it under <see cref="UIRoot"/> System when available, and locks gameplay input while open.
+    /// keeps it under the DDOL Application host (survives Gameplay/UIRoot unload), and locks gameplay
+    /// input while open.
     /// </summary>
     [DefaultExecutionOrder(-9000)]
     public sealed class DebugConsoleHost : MonoBehaviour
@@ -20,6 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         public const string InputLockReason = "debug-console";
         public const string ToggleActionMap = "Debug";
         public const string ToggleActionName = "ToggleConsole";
+
+        private static readonly FieldInfo ActivateOnStartupField =
+            typeof(QuantumConsole).GetField(
+                "_activateOnStartup",
+                BindingFlags.Instance | BindingFlags.NonPublic);
 
         [SerializeField]
         private GameObject quantumConsolePrefab;
@@ -54,6 +61,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                 return;
             }
 
+            if (!this.EnsureConsoleInstance())
+            {
+                Destroy(this);
+                return;
+            }
+
+            this.BindToggleAction();
+            this.TryResolveUiRoot();
+            this.EnsureSingleEventSystem();
+            SceneManager.sceneLoaded += this.OnSceneLoaded;
+        }
+
+        private void Start()
+        {
+            this.TryResolveUiRoot();
+            this.EnsureSingleEventSystem();
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= this.OnSceneLoaded;
+            this.UnbindToggleAction();
+            this.UnwireConsole();
+            this.ReleaseInputLock();
+            this.ClearSystemLayerOwnership();
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            this.EnsureConsoleInstance();
+            this.TryResolveUiRoot();
+            this.EnsureSingleEventSystem();
+        }
+
+        private bool EnsureConsoleInstance()
+        {
+            if (this.console != null && this.consoleRoot != null)
+            {
+                return true;
+            }
+
+            // Stale Unity fake-nulls after a prior instance was destroyed with UIRoot.
+            this.console = null;
+            this.consoleRoot = null;
+            this.ReleaseInputLock();
+            this.ClearSystemLayerOwnership();
+
+            if (this.quantumConsolePrefab == null)
+            {
+                return false;
+            }
+
             var instance = Instantiate(this.quantumConsolePrefab, this.transform);
             instance.name = this.quantumConsolePrefab.name;
             instance.transform.localScale = Vector3.one;
@@ -63,9 +122,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             {
                 Debug.LogError("[DebugConsoleHost] Instantiated prefab has no QuantumConsole component.", this);
                 Destroy(instance);
-                Destroy(this);
-                return;
+                this.consoleRoot = null;
+                return false;
             }
+
+            // Prefab defaults to activate-on-enable; keep the host as the only open/close owner.
+            ActivateOnStartupField?.SetValue(this.console, false);
 
             if (this.keyConfig != null)
             {
@@ -81,23 +143,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                 this.console.Deactivate();
             }
 
-            this.BindToggleAction();
-            this.TryBindUiRoot();
-            this.EnsureSingleEventSystem();
-            SceneManager.sceneLoaded += this.OnSceneLoaded;
+            return true;
         }
 
-        private void Start()
+        private void UnwireConsole()
         {
-            this.TryBindUiRoot();
-            this.EnsureSingleEventSystem();
-        }
-
-        private void OnDestroy()
-        {
-            SceneManager.sceneLoaded -= this.OnSceneLoaded;
-            this.UnbindToggleAction();
-
             if (this.console != null)
             {
                 this.console.OnActivate -= this.OnConsoleActivated;
@@ -107,12 +157,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                     this.OnConsoleDeactivated();
                 }
             }
-        }
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            this.TryBindUiRoot();
-            this.EnsureSingleEventSystem();
+            this.console = null;
+            this.consoleRoot = null;
         }
 
         private void BindToggleAction()
@@ -150,19 +197,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
         private void OnTogglePerformed(InputAction.CallbackContext context)
         {
-            if (this.console == null || !context.performed)
+            if (!context.performed)
             {
                 return;
             }
 
+            if (!this.EnsureConsoleInstance())
+            {
+                return;
+            }
+
+            this.TryResolveUiRoot();
             this.console.Toggle();
         }
 
-        private void TryBindUiRoot()
+        private void TryResolveUiRoot()
         {
-            if (this.consoleRoot == null)
+            if (this.boundUiRoot == null)
             {
-                return;
+                this.boundUiRoot = null;
+                this.systemLayerOwned = false;
             }
 
             var uiRoot = Object.FindAnyObjectByType<UIRoot>();
@@ -173,40 +227,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
             this.boundUiRoot = uiRoot;
 
-            UILayer systemLayer = null;
-            foreach (var layer in uiRoot.GetComponentsInChildren<UILayer>(true))
-            {
-                if (layer.LayerId == UILayerId.System)
-                {
-                    systemLayer = layer;
-                    break;
-                }
-            }
-
-            if (systemLayer == null)
-            {
-                Debug.LogWarning("[DebugConsoleHost] UIRoot System layer not found; console stays on Application.", this);
-                return;
-            }
-
-            this.consoleRoot.SetParent(systemLayer.RectTransform, false);
-            this.consoleRoot.SetAsLastSibling();
-            var rect = this.consoleRoot as RectTransform;
-            if (rect != null)
-            {
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = Vector2.zero;
-                rect.offsetMax = Vector2.zero;
-                // Do not force localScale — Quantum Console owns show/hide via container SetActive.
-                rect.localScale = Vector3.one;
-            }
-
-            this.ConfigureConsoleCanvas();
+            // Intentionally do NOT reparent under UIRoot/System — that ties console lifetime to
+            // the Gameplay scene and breaks ~ after death recovery unloads UIRoot.
 
             if (this.console != null && this.console.IsActive)
             {
-                uiRoot.Controller.SetSystemContentActive(true);
+                this.boundUiRoot.Controller.SetSystemContentActive(true);
                 this.systemLayerOwned = true;
             }
         }
@@ -236,6 +262,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         {
             this.inputGate?.PushLock(InputLockReason);
 
+            if (this.boundUiRoot == null)
+            {
+                this.boundUiRoot = null;
+                this.systemLayerOwned = false;
+                this.TryResolveUiRoot();
+            }
+
             if (this.boundUiRoot?.Controller != null)
             {
                 this.boundUiRoot.Controller.SetSystemContentActive(true);
@@ -246,17 +279,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         private void OnConsoleDeactivated()
         {
             this.ReleaseInputLock();
-
-            if (this.systemLayerOwned && this.boundUiRoot?.Controller != null)
-            {
-                this.boundUiRoot.Controller.SetSystemContentActive(false);
-                this.systemLayerOwned = false;
-            }
+            this.ClearSystemLayerOwnership();
         }
 
         private void ReleaseInputLock()
         {
             this.inputGate?.PopLock(InputLockReason);
+        }
+
+        private void ClearSystemLayerOwnership()
+        {
+            if (!this.systemLayerOwned)
+            {
+                return;
+            }
+
+            if (this.boundUiRoot?.Controller != null)
+            {
+                this.boundUiRoot.Controller.SetSystemContentActive(false);
+            }
+
+            this.systemLayerOwned = false;
         }
 
         private void EnsureSingleEventSystem()
