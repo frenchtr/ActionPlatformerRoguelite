@@ -598,18 +598,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void EnsurePlayerRoot()
         {
-            // Prefer the live movement controller. Tag lookup can return a stale/fallen
-            // Player-tagged object (e.g. after a void fall), which breaks position catch-up
-            // and leaves the chain index stuck while the real body walks into empty space.
-            var motor = FindAnyObjectByType<CharacterMovementController>();
-            if (motor != null)
+            // PlayerCharacterInput is player-only. Enemies also use CharacterMovementController;
+            // FindAnyObjectByType<CMC> can resolve an enemy in a preloaded room and false-trigger
+            // Gate catch-up, which unloads the Hub floor under the real player on Play.
+            if (this.playerRoot != null
+                && this.playerRoot
+                && this.playerRoot.GetComponent<PlayerCharacterInput>() != null)
             {
-                this.playerRoot = motor.transform;
                 return;
             }
 
-            if (this.playerRoot != null && this.playerRoot)
+            var input = FindAnyObjectByType<PlayerCharacterInput>();
+            if (input != null)
             {
+                this.playerRoot = input.transform;
                 return;
             }
 
