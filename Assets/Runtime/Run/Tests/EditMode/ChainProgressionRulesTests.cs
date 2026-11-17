@@ -59,5 +59,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                     playerOnOrPastModule: false),
                 Is.False);
         }
+
+        [Test]
+        public void CanCommitTrailingHubIndex_False_WhenHubMissing()
+        {
+            Assert.That(ChainProgressionRules.CanCommitTrailingHubIndex(trailingHubLoaded: false), Is.False);
+            Assert.That(ChainProgressionRules.CanCommitTrailingHubIndex(trailingHubLoaded: true), Is.True);
+        }
+
+        [Test]
+        public void ShouldRetryReanchorAtTrailingHub_True_OnlyWhenEndedWithHubLoaded()
+        {
+            Assert.That(
+                ChainProgressionRules.ShouldRetryReanchorAtTrailingHub(
+                    atTrailingHubIndex: true,
+                    trailingHubLoaded: true,
+                    reanchorInProgress: false,
+                    runHasEnded: true),
+                Is.True);
+            Assert.That(
+                ChainProgressionRules.ShouldRetryReanchorAtTrailingHub(
+                    atTrailingHubIndex: true,
+                    trailingHubLoaded: true,
+                    reanchorInProgress: false,
+                    runHasEnded: false),
+                Is.False);
+            Assert.That(
+                ChainProgressionRules.ShouldRetryReanchorAtTrailingHub(
+                    atTrailingHubIndex: true,
+                    trailingHubLoaded: false,
+                    reanchorInProgress: false,
+                    runHasEnded: true),
+                Is.False);
+            Assert.That(
+                ChainProgressionRules.ShouldRetryReanchorAtTrailingHub(
+                    atTrailingHubIndex: false,
+                    trailingHubLoaded: true,
+                    reanchorInProgress: false,
+                    runHasEnded: true),
+                Is.False);
+        }
     }
 }

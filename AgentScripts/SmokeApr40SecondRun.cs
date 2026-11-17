@@ -8,11 +8,10 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
-/// APR-40 second-run smoke: walk first lap via teleports, force victory+reanchor,
-/// begin second run, thrash early gates, dump coupler gaps / loaded indices.
+/// APR-40 second-run smoke: advance early chain via player teleports, force victory +
+/// trailing-Hub load/re-anchor, begin second run, thrash early gates, dump coupler gaps.
 /// </summary>
 public static class SmokeApr40SecondRun
 {
@@ -34,7 +33,6 @@ public static class SmokeApr40SecondRun
     private static async Task WaitAndProbeAsync()
     {
         var log = new StringBuilder();
-        var ok = false;
         try
         {
             for (var i = 0; i < 120 && !EditorApplication.isPlaying; i++)
@@ -45,10 +43,10 @@ public static class SmokeApr40SecondRun
             await Task.Delay(1500);
 
             var run = Object.FindAnyObjectByType<RunController>();
-            var motor = Object.FindAnyObjectByType<CharacterMovementController>();
-            log.AppendLine($"start run={(run != null)} player={(motor != null)}");
+            var player = Object.FindAnyObjectByType<PlayerCharacterInput>();
+            log.AppendLine($"start run={(run != null)} player={(player != null)}");
 
-            await TeleportAsync(motor, new Vector3(0f, 1f, 0f));
+            await TeleportAsync(player, new Vector3(0f, 1f, 0f));
             if (run != null && !run.RunActive)
             {
                 await run.BeginRunAsync(null);
@@ -56,14 +54,16 @@ public static class SmokeApr40SecondRun
 
             await Task.Delay(1500);
             run = Object.FindAnyObjectByType<RunController>();
+            player = Object.FindAnyObjectByType<PlayerCharacterInput>();
             log.AppendLine($"lap1 begin active={run.RunActive} index={run.CurrentChainIndex}");
             DumpLoader(log, run, "lap1-begin");
 
-            // Teleport through every chain step so trailing Hub loads.
-            for (var step = 0; step < 20; step++)
+            // Teleport through early chain; stop once we have mid-chain coverage.
+            for (var step = 0; step < 12; step++)
             {
                 run = Object.FindAnyObjectByType<RunController>();
-                if (run == null || run.RoomLoader == null)
+                player = Object.FindAnyObjectByType<PlayerCharacterInput>();
+                if (run == null || run.RoomLoader == null || player == null)
                 {
                     break;
                 }
@@ -72,8 +72,7 @@ public static class SmokeApr40SecondRun
                 var next = before + 1;
                 if (!run.RoomLoader.TryGet(next, out var module) || module == null)
                 {
-                    // Force-load ahead if preload lagged.
-                    await ForceAdvanceWindowAsync(run);
+                    await InvokePrivateAsync(run, "EnsurePreloadWindowAsync");
                     if (!run.RoomLoader.TryGet(next, out module) || module == null)
                     {
                         log.AppendLine($"lap1 stuck before={before} missing next={next}");
@@ -84,51 +83,78 @@ public static class SmokeApr40SecondRun
                 var target = module.PreviousCoupler != null
                     ? module.PreviousCoupler.Position + Vector3.up
                     : module.transform.position + Vector3.up;
-                await TeleportAsync(motor, target);
-                await TeleportAsync(motor, target + new Vector3(0.5f, 0f, 0f));
+                await TeleportAsync(player, target);
+                await TeleportAsync(player, target + new Vector3(0.5f, 0f, 0f));
                 await Task.Delay(900);
 
                 run = Object.FindAnyObjectByType<RunController>();
                 log.AppendLine($"lap1 step before={before} after={run.CurrentChainIndex} target={next}");
-                if (run.CurrentChainIndex >= 16 || run.CurrentChainIndex == before && before >= 14)
+                if (run.CurrentChainIndex >= 8)
                 {
                     break;
                 }
             }
 
             run = Object.FindAnyObjectByType<RunController>();
+            player = Object.FindAnyObjectByType<PlayerCharacterInput>();
             DumpLoader(log, run, "pre-reanchor");
 
-            // Force victory + trailing hub arrival / re-anchor.
             ForceBossVictory(run);
-            await Task.Delay(500);
+            await Task.Delay(300);
 
-            // Ensure trailing hub is current and re-anchor.
-            await ForceTrailingHubAndReanchorAsync(run, motor, log);
+            // Load Boss→Gate→Hub walkout (or recover from eastmost), then enter/re-anchor.
+            await InvokePrivateAsync(run, "EnsureTrailingHubAfterBossIfNeededAsync");
+            await InvokePrivateAsync(run, "EnsureTrailingHubEastGateAsync");
+            await Task.Delay(500);
+            DumpLoader(log, run, "after-walkout-load");
+
+            var trailing = 16;
+            if (run.RoomLoader.TryGet(trailing, out var hub) && hub != null)
+            {
+                await TeleportAsync(player, hub.transform.position + Vector3.up);
+                await TeleportAsync(player, hub.transform.position + new Vector3(0.5f, 1f, 0f));
+                await Task.Delay(500);
+            }
+            else
+            {
+                log.AppendLine("WARN trailing Hub still missing after walkout load");
+            }
+
+            await InvokePrivateAsync(run, "OnTrailingHubEnteredAsync");
+            log.AppendLine("invoked OnTrailingHubEnteredAsync");
             await Task.Delay(1500);
 
             run = Object.FindAnyObjectByType<RunController>();
-            log.AppendLine($"post-reanchor active={run.RunActive} index={run.CurrentChainIndex} eastPlug={run.RoomLoader.HasHubEastPlug}");
+            player = Object.FindAnyObjectByType<PlayerCharacterInput>();
+            log.AppendLine(
+                $"post-reanchor active={run.RunActive} index={run.CurrentChainIndex} " +
+                $"eastPlug={run.RoomLoader.HasHubEastPlug}");
             DumpLoader(log, run, "post-reanchor");
             LogChainGaps(log, run, "post-reanchor");
+
+            if (run.CurrentChainIndex != 0)
+            {
+                log.AppendLine($"FAIL expected re-anchor to index 0, got {run.CurrentChainIndex}");
+            }
 
             // Start second run through Hub exit Gate.
             if (run.RoomLoader.TryGet(1, out var gate1) && gate1 != null)
             {
-                await TeleportAsync(motor, gate1.transform.position + Vector3.up);
-                await TeleportAsync(motor, gate1.transform.position + new Vector3(0.5f, 1f, 0f));
+                await TeleportAsync(player, gate1.transform.position + Vector3.up);
+                await TeleportAsync(player, gate1.transform.position + new Vector3(0.5f, 1f, 0f));
                 await Task.Delay(1500);
             }
 
             run = Object.FindAnyObjectByType<RunController>();
+            player = Object.FindAnyObjectByType<PlayerCharacterInput>();
             log.AppendLine($"lap2 afterGate active={run.RunActive} index={run.CurrentChainIndex}");
             DumpLoader(log, run, "lap2-afterGate");
             LogChainGaps(log, run, "lap2-afterGate");
 
-            // Thrash several more advances on second lap.
             for (var step = 0; step < 6; step++)
             {
                 run = Object.FindAnyObjectByType<RunController>();
+                player = Object.FindAnyObjectByType<PlayerCharacterInput>();
                 var before = run.CurrentChainIndex;
                 var next = before + 1;
                 if (!run.RoomLoader.TryGet(next, out var module) || module == null)
@@ -141,8 +167,8 @@ public static class SmokeApr40SecondRun
                 var target = module.PreviousCoupler != null
                     ? module.PreviousCoupler.Position + Vector3.up
                     : module.transform.position + Vector3.up;
-                await TeleportAsync(motor, target);
-                await TeleportAsync(motor, target + new Vector3(0.5f, 0f, 0f));
+                await TeleportAsync(player, target);
+                await TeleportAsync(player, target + new Vector3(0.5f, 0f, 0f));
                 await Task.Delay(1000);
 
                 run = Object.FindAnyObjectByType<RunController>();
@@ -158,7 +184,11 @@ public static class SmokeApr40SecondRun
 
             run = Object.FindAnyObjectByType<RunController>();
             var finalGap = MaxChainGap(run);
-            ok = run != null && run.RunActive && run.CurrentChainIndex >= 2 && finalGap <= 2f;
+            var ok = run != null
+                     && run.RunActive
+                     && run.CurrentChainIndex >= 2
+                     && run.CurrentChainIndex < 16
+                     && finalGap <= 2f;
             log.AppendLine($"final index={run.CurrentChainIndex} gap={finalGap:F3} RESULT={(ok ? "PASS" : "FAIL")}");
         }
         catch (System.Exception ex)
@@ -173,21 +203,6 @@ public static class SmokeApr40SecondRun
         }
     }
 
-    private static async Task ForceAdvanceWindowAsync(RunController run)
-    {
-        var method = typeof(RunController).GetMethod(
-            "EnsurePreloadWindowAsync",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        if (method != null)
-        {
-            var task = method.Invoke(run, null) as Task;
-            if (task != null)
-            {
-                await task;
-            }
-        }
-    }
-
     private static void ForceBossVictory(RunController run)
     {
         var trackerBehaviour = Object.FindAnyObjectByType<RunEndTrackerBehaviour>();
@@ -197,11 +212,15 @@ public static class SmokeApr40SecondRun
             return;
         }
 
-        // Mark boss reached so walkout/reanchor paths allow continuation.
         var bossField = typeof(RunController).GetField(
             "bossEncounterReached",
             BindingFlags.Instance | BindingFlags.NonPublic);
         bossField?.SetValue(run, true);
+
+        var pending = typeof(RunController).GetField(
+            "pendingPostVictoryReanchor",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        pending?.SetValue(run, true);
 
         var complete = typeof(RunEndTracker).GetMethod(
             "CompleteBossVictory",
@@ -212,54 +231,26 @@ public static class SmokeApr40SecondRun
             return;
         }
 
-        // Fallback: publish victory via whatever public API exists.
         var endBoss = typeof(RunEndTracker).GetMethod(
             "NotifyBossCleared",
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         endBoss?.Invoke(tracker, null);
     }
 
-    private static async Task ForceTrailingHubAndReanchorAsync(
-        RunController run,
-        CharacterMovementController motor,
-        StringBuilder log)
+    private static async Task InvokePrivateAsync(RunController run, string methodName)
     {
-        var trailing = 16;
-        if (run.RoomLoader.TryGet(trailing, out var hub) && hub != null)
+        var method = typeof(RunController).GetMethod(
+            methodName,
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        if (method == null)
         {
-            await TeleportAsync(motor, hub.transform.position + Vector3.up);
-            await Task.Delay(500);
+            return;
         }
 
-        var onTrailing = typeof(RunController).GetMethod(
-            "OnTrailingHubEnteredAsync",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        if (onTrailing != null)
+        var result = method.Invoke(run, null);
+        if (result is Task task)
         {
-            var task = onTrailing.Invoke(run, null) as Task;
-            if (task != null)
-            {
-                await task;
-                log.AppendLine("forced OnTrailingHubEnteredAsync");
-                return;
-            }
-        }
-
-        var reanchor = typeof(RunController).GetMethod(
-            "ReanchorChainOnCurrentHubAsync",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        if (reanchor != null)
-        {
-            var indexField = typeof(RunController).GetField(
-                "currentChainIndex",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            indexField?.SetValue(run, trailing);
-            var task = reanchor.Invoke(run, null) as Task;
-            if (task != null)
-            {
-                await task;
-                log.AppendLine("forced ReanchorChainOnCurrentHubAsync");
-            }
+            await task;
         }
     }
 
@@ -341,25 +332,20 @@ public static class SmokeApr40SecondRun
         return max;
     }
 
-    private static async Task TeleportAsync(CharacterMovementController motor, Vector3 worldPos)
+    private static async Task TeleportAsync(PlayerCharacterInput player, Vector3 worldPos)
     {
-        if (motor == null)
+        if (player == null || !player)
         {
             return;
         }
 
-        if (!motor)
-        {
-            return;
-        }
-
-        if (motor.TryGetComponent<KinematicCharacterController.KinematicCharacterMotor>(out var kcc))
+        if (player.TryGetComponent<KinematicCharacterController.KinematicCharacterMotor>(out var kcc))
         {
             kcc.SetPosition(worldPos);
         }
         else
         {
-            motor.transform.position = worldPos;
+            player.transform.position = worldPos;
         }
 
         Physics.SyncTransforms();
