@@ -2,8 +2,10 @@
 #define QC_SUPPORTED
 #endif
 
-using Mono.CSharp;
 using System.CodeDom.Compiler;
+#if QC_SUPPORTED
+using Mono.CSharp;
+#endif
 
 #if QC_SUPPORTED
 namespace CSharpCompiler

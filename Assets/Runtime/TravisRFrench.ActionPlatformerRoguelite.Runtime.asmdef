@@ -9,7 +9,8 @@
         "Unity.Cinemachine",
         "TravisRFrench.Signals.Runtime",
         "PrimeTween.Runtime",
-        "UniTask"
+        "UniTask",
+        "QFSW.QC"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

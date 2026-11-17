@@ -18,6 +18,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         public Stat Maximum => this.maximum;
         public bool IsDead => this.isDead;
 
+        /// <summary>
+        /// When true, <see cref="TakeDamage"/> is a no-op. Used by the developer console god-mode cheat.
+        /// </summary>
+        public bool IsInvulnerable { get; set; }
+
         IStat IHealth.Current => this.current;
         IStat IHealth.Maximum => this.maximum;
         
@@ -48,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
 
         public void TakeDamage(IDamageSource source, float amount, IDamageType type)
         {
-            if (this.isDead)
+            if (this.isDead || this.IsInvulnerable)
             {
                 return;
             }
