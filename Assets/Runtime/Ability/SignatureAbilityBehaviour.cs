@@ -3,14 +3,14 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 {
     /// <summary>
-    /// Hotkeyed signature ability: Q / left shoulder casts a self-centered AoE pulse on cooldown.
+    /// Hotkeyed signature ability cast via <see cref="CharacterCommand.AbilityDown"/> in the
+    /// character simulation pipeline (same gate/input path as attack).
     /// </summary>
-    public class SignatureAbilityBehaviour : MonoBehaviour, IHasAbilityCooldown, IAbilityLoadout, IDamageSource
+    public class SignatureAbilityBehaviour : CharacterModule, IHasAbilityCooldown, IAbilityLoadout, IDamageSource
     {
         private static readonly Collider[] HitBuffer = new Collider[32];
 
@@ -45,16 +45,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         [SerializeField]
         private ScriptableSignalBus signalBus;
 
-        [SerializeField]
-        private InputActionAsset actions;
-
-        [SerializeField]
-        private GameplayInputGate inputGate;
-
         private SignatureAbility ability;
-        private InputAction abilityAction;
         private bool isEvolved;
         private IHasHealth selfHealth;
+
+        public override int Priority => 35;
 
         public SignatureAbility Ability => this.ability;
 
@@ -84,35 +79,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.SetCooldownDuration(next);
         }
 
-        private void OnEnable()
+        public override void BeforeUpdate(CharacterSimulationContext context)
         {
-            if (this.actions == null)
+            if (context.Command.AbilityDown)
             {
-                return;
+                this.TryCast();
             }
 
-            var map = this.actions.FindActionMap("Player", true);
-            this.abilityAction = map.FindAction("Ability", true);
-            this.abilityAction.Enable();
-        }
-
-        private void OnDisable()
-        {
-            this.abilityAction?.Disable();
-            this.abilityAction = null;
-        }
-
-        private void Update()
-        {
-            if (this.inputGate == null || !this.inputGate.IsLocked)
-            {
-                if (this.abilityAction != null && this.abilityAction.WasPressedThisFrame())
-                {
-                    this.TryCast();
-                }
-            }
-
-            this.ability?.Tick(Time.deltaTime);
+            this.ability?.Tick(context.DeltaTime);
         }
 
         public void SetCooldownDuration(float duration)

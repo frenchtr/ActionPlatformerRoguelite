@@ -66,6 +66,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             };
         }
 
+        public void AddDamageBonus(float amount)
+        {
+            if (this.damageStat == null || amount <= 0f)
+            {
+                return;
+            }
+
+            this.damageStat.Base += amount;
+        }
+
         public void Evolve(float damageBonus)
         {
             if (this.isEvolved)
@@ -74,10 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.isEvolved = true;
-            if (this.damageStat != null)
-            {
-                this.damageStat.Base += Mathf.Max(0f, damageBonus);
-            }
+            this.AddDamageBonus(Mathf.Max(0f, damageBonus));
         }
 
         /// <summary>
