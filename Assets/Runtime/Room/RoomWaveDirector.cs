@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.Signals;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,7 +11,11 @@ using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
-    /// Spawns finite waves of enemies in a room and publishes <see cref="RoomClearedSignal"/> when done.
+    /// Encounter (combat) director for a spatial room shell.
+    /// <para>
+    /// Folder note: <c>Assets/Runtime/Rooms</c> = place/shell; <c>Assets/Runtime/Room</c> = encounter/waves.
+    /// Prefer <see cref="IRoomIdentity"/> from the parent shell for <see cref="RoomId"/>.
+    /// </para>
     /// Prefetch may load Horde scenes early; when <see cref="beginOnRoomEnter"/> is set,
     /// waves only start after the player enters the room (same pattern as elite/boss arming).
     /// </summary>
@@ -73,6 +78,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             if (this.room == null)
             {
                 this.room = this.GetComponentInParent<RoomModule>(true) ?? this.FindRoomInSameScene();
+            }
+
+            this.SyncRoomIdFromIdentity();
+        }
+
+        /// <summary>
+        /// Prefers the spatial shell's <see cref="IRoomIdentity.RoomId"/> so clear/gold/elite filters share one source.
+        /// </summary>
+        public void SyncRoomIdFromIdentity()
+        {
+            IRoomIdentity identity = this.room;
+            if (identity == null)
+            {
+                identity = this.GetComponentInParent<IRoomIdentity>(true);
+            }
+
+            if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
+            {
+                this.roomId = identity.RoomId;
             }
         }
 

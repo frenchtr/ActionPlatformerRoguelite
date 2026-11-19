@@ -1,5 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
@@ -29,6 +30,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void Awake()
         {
+            if (string.IsNullOrEmpty(this.roomId) || this.roomId == EliteEncounterDirector.DefaultRoomId)
+            {
+                var identity = this.GetComponentInParent<IRoomIdentity>(true);
+                if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
+                {
+                    this.roomId = identity.RoomId;
+                }
+            }
+
             if (this.runEndTracker != null)
             {
                 return;

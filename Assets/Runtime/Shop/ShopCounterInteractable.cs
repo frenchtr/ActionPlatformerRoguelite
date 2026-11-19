@@ -207,10 +207,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return this.shopId;
             }
 
-            var room = this.GetComponentInParent<Rooms.Room>();
-            if (room != null && !string.IsNullOrEmpty(room.RoomId))
+            var identity = this.GetComponentInParent<Rooms.IRoomIdentity>();
+            if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
-                return room.RoomId;
+                return identity.RoomId;
             }
 
             return "Shop";
