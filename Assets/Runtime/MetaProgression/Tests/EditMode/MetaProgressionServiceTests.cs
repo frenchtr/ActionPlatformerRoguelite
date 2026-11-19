@@ -131,6 +131,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             reloaded.Dispose();
         }
 
+        [Test]
+        public void ClearOwnedUpgrades_RemovesOwnershipAndPersists()
+        {
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var upgrade = CreateUpgrade("starting-gold", MetaUpgradeEffectType.StartingGold, 15, 25);
+            var service = CreateService(wallet, upgrade);
+            service.Initialize(new MetaProgressFileStore(this.tempPath));
+            wallet.Add(50);
+            Assert.That(service.TryPurchase(upgrade), Is.True);
+            Assert.That(service.Owns("starting-gold"), Is.True);
+
+            service.ClearOwnedUpgrades();
+            Assert.That(service.Owns("starting-gold"), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(35));
+
+            service.Dispose();
+
+            var reloaded = CreateService(wallet, upgrade);
+            reloaded.Initialize(new MetaProgressFileStore(this.tempPath));
+            Assert.That(reloaded.Owns("starting-gold"), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(35));
+            reloaded.Dispose();
+        }
+
         private static MetaProgressionService CreateService(
             MetaCurrencyWallet wallet,
             params MetaUpgradeDefinition[] upgrades)

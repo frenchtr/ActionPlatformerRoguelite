@@ -44,6 +44,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
             return $"Gold set to {wallet.Balance}.";
         }
 
+        [Command("meta-add", "Add meta-progression currency (persists via MetaProgressionService).")]
+        private static string MetaAdd(int amount)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveMetaCurrencyWallet(out var wallet))
+            {
+                return "Meta currency wallet not found (is ApplicationManager initialized?).";
+            }
+
+            if (amount <= 0)
+            {
+                return $"Amount must be > 0. Balance={wallet.Balance}.";
+            }
+
+            wallet.Add(amount);
+            return $"Added {amount} meta currency. Balance={wallet.Balance}.";
+        }
+
+        [Command("meta-set", "Set meta-progression currency exactly (0 resets). Persists via MetaProgressionService.")]
+        private static string MetaSet(int amount)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveMetaCurrencyWallet(out var wallet))
+            {
+                return "Meta currency wallet not found (is ApplicationManager initialized?).";
+            }
+
+            if (amount < 0)
+            {
+                return $"Amount must be >= 0. Balance={wallet.Balance}.";
+            }
+
+            wallet.ResetBalance();
+            if (amount > 0)
+            {
+                wallet.Add(amount);
+            }
+
+            return $"Meta currency set to {wallet.Balance}.";
+        }
+
+        [Command("meta-upgrades-reset", "Clear all owned meta upgrades (persists; does not refund currency).")]
+        private static string MetaUpgradesReset()
+        {
+            if (!DebugConsolePlayerResolver.TryResolveMetaProgressionService(out var meta))
+            {
+                return "Meta progression service not found (is ApplicationManager initialized?).";
+            }
+
+            meta.ClearOwnedUpgrades();
+            return "Owned meta upgrades cleared.";
+        }
+
         [Command("xp-gain", "Grant experience to the player.")]
         private static string XpGain(float amount)
         {

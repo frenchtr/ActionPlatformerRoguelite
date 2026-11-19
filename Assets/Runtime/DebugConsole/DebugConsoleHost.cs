@@ -69,14 +69,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
             this.BindToggleAction();
             this.TryResolveUiRoot();
-            this.EnsureSingleEventSystem();
             SceneManager.sceneLoaded += this.OnSceneLoaded;
         }
 
         private void Start()
         {
             this.TryResolveUiRoot();
-            this.EnsureSingleEventSystem();
         }
 
         private void OnDestroy()
@@ -92,7 +90,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         {
             this.EnsureConsoleInstance();
             this.TryResolveUiRoot();
-            this.EnsureSingleEventSystem();
         }
 
         private bool EnsureConsoleInstance()
@@ -301,36 +298,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
             this.systemLayerOwned = false;
         }
-
-        private void EnsureSingleEventSystem()
-        {
-            var systems = Object.FindObjectsByType<EventSystem>();
-            if (systems.Length == 0)
-            {
-                var go = new GameObject("EventSystem");
-                go.AddComponent<EventSystem>();
-                go.AddComponent<InputSystemUIInputModule>();
-                return;
-            }
-
-            if (systems.Length == 1 || this.consoleRoot == null)
-            {
-                return;
-            }
-
-            foreach (var system in systems)
-            {
-                if (system == null)
-                {
-                    continue;
-                }
-
-                var systemTransform = system.transform;
-                if (systemTransform == this.consoleRoot || systemTransform.IsChildOf(this.consoleRoot))
-                {
-                    Destroy(system.gameObject);
-                }
-            }
-        }
+        
     }
 }

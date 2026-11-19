@@ -86,6 +86,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             return true;
         }
 
+        public static bool TryResolveMetaProgressionService(out MetaProgressionService service)
+        {
+            service = ApplicationManager.Instance?.Service?.MetaProgression as MetaProgressionService;
+            return service != null;
+        }
+
+        public static bool TryResolveMetaCurrencyWallet(out MetaCurrencyWallet wallet)
+        {
+            wallet = null;
+            if (!TryResolveMetaProgressionService(out var meta) || meta.Wallet == null)
+            {
+                return false;
+            }
+
+            wallet = meta.Wallet;
+            return true;
+        }
+
         public static bool TryResolveSignalBus(out ISignalBus bus)
         {
             bus = ApplicationManager.Instance?.Service?.SignalBus;
