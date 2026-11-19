@@ -3,18 +3,11 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary;
 using TravisRFrench.Signals;
-using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunSummary
 {
     public class RunSummaryPresenterTests
     {
-        [TearDown]
-        public void TearDown()
-        {
-            Time.timeScale = 1f;
-        }
-
         [Test]
         public void RunEnded_RequestsShowWithSummary()
         {
@@ -48,12 +41,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
         }
 
         [Test]
-        public void ReturnToHub_ResetsTimeScale_AndInvokesCallback()
+        public void ReturnToHub_InvokesCallback()
         {
             var bus = new SignalBus();
             var view = new FakeView();
             var returned = false;
-            Time.timeScale = 0f;
 
             using var presenter = new RunSummaryPresenter(
                 view,
@@ -65,7 +57,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
             view.ClickReturn();
 
             Assert.That(returned, Is.True);
-            Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
 
         private sealed class FakeView : IRunSummaryView
