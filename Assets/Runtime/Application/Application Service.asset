@@ -15,3 +15,4 @@ MonoBehaviour:
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   runSession: {fileID: 11400000, guid: 2f18af52b57f46dcae601737ddb690ff, type: 2}
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}

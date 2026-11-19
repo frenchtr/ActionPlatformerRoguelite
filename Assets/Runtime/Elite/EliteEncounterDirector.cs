@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -51,8 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private Transform player;
 
         private EliteEncounterState state;
-        private readonly HashSet<EntityId> aliveEntityIds = new();
-        private bool publishedCleared;
+        private readonly EncounterClearTracker clearTracker = new();
         private bool hasBegun;
 
         private ISignalBus Bus => this.signalBus;
@@ -71,8 +69,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             if (this.room == null)
             {
-                this.room = this.GetComponentInParent<RoomModule>(true) ?? this.FindRoomInSameScene();
+                this.room = EncounterRoomResolver.Resolve(this);
             }
+
+            this.clearTracker.Configure(this.Bus, this.roomId);
         }
 
         public void Wake()
@@ -135,8 +135,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             this.hasBegun = true;
-            this.aliveEntityIds.Clear();
-            this.publishedCleared = false;
+            this.clearTracker.Configure(this.Bus, this.roomId);
+            this.clearTracker.Reset();
             this.state = new EliteEncounterState();
 
             var spawned = 0;
@@ -234,7 +234,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
             {
-                this.aliveEntityIds.Add(healthBehaviour.GetEntityId());
+                this.clearTracker.Register(healthBehaviour.GetEntityId());
                 return 1;
             }
 
@@ -246,12 +246,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void OnDied(DiedSignal signal)
         {
-            if (this.state == null || signal.Target is not Component component)
-            {
-                return;
-            }
-
-            if (!this.aliveEntityIds.Remove(component.GetEntityId()))
+            if (this.state == null || !this.clearTracker.TryConsumeDeath(signal))
             {
                 return;
             }
@@ -265,36 +260,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void PublishClearedIfNeeded()
         {
-            if (this.publishedCleared || this.state == null || !this.state.IsCleared)
+            if (!this.clearTracker.TryPublishCleared(isCleared: this.state != null && this.state.IsCleared))
             {
                 return;
             }
 
-            this.publishedCleared = true;
-            this.Bus?.Publish(new RoomClearedSignal { RoomId = this.roomId });
             Debug.Log($"[EliteEncounterDirector] {this.roomId} CLEARED", this);
-        }
-
-        private RoomModule FindRoomInSameScene()
-        {
-            var scene = this.gameObject.scene;
-            if (!scene.IsValid())
-            {
-                return null;
-            }
-
-            var roots = scene.GetRootGameObjects();
-            for (var i = 0; i < roots.Length; i++)
-            {
-                var candidate = roots[i].GetComponent<RoomModule>()
-                    ?? roots[i].GetComponentInChildren<RoomModule>(true);
-                if (candidate != null)
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
         }
     }
 }

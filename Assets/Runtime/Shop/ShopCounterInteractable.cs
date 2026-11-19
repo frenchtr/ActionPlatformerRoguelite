@@ -28,9 +28,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private GameplayInputGate inputGate;
 
         [SerializeField]
-        private UIRoot uiRoot;
-
-        [SerializeField]
         private UIService uiService;
 
         [SerializeField]
@@ -160,14 +157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return;
             }
 
-            var root = this.ResolveUiRoot();
-            if (root != null && root.PushShop(this.ResolveShopId()))
-            {
-                this.PublishPrompt(false);
-                return;
-            }
-
-            Debug.LogWarning("[ShopCounterInteractable] UIService/UIRoot missing; cannot open shop.", this);
+            Debug.LogWarning("[ShopCounterInteractable] IUIService missing or unbound; cannot open shop.", this);
         }
 
         private IUIService ResolveUiService()
@@ -184,11 +174,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
             this.uiService = this.applicationService?.UIService as UIService;
             return this.uiService;
-        }
-
-        private UIRoot ResolveUiRoot()
-        {
-            return this.uiRoot;
         }
 
         private string ResolveShopId()

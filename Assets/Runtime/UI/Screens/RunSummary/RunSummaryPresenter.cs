@@ -1,6 +1,8 @@
 using System;
+using System.Text;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 {
@@ -38,7 +40,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         public void Present(RunSummaryData summary)
         {
-            this.view.Show(summary);
+            this.view.Show(Map(summary));
+        }
+
+        public static RunSummaryPresentation Map(RunSummaryData summary)
+        {
+            var builder = new StringBuilder();
+            builder.AppendLine($"Time: {FormatDuration(summary.DurationSeconds)}");
+            builder.AppendLine($"Level: {summary.Level}");
+            builder.AppendLine($"Kills: {summary.Kills}");
+            builder.AppendLine($"Currency: +{summary.CurrencyEarned}");
+
+            return new RunSummaryPresentation
+            {
+                Title = summary.Outcome == RunOutcome.Victory ? "Victory" : "Defeat",
+                DetailsText = builder.ToString().TrimEnd(),
+                Build = summary.Build ?? Array.Empty<RunChoiceSummary>(),
+            };
+        }
+
+        public static string FormatDuration(float seconds)
+        {
+            var total = Mathf.Max(0, Mathf.FloorToInt(seconds));
+            var minutes = total / 60;
+            var secs = total % 60;
+            return $"{minutes:00}:{secs:00}";
         }
 
         private void OnRunEnded(RunEndedSignal signal)

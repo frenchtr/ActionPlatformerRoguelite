@@ -1,0 +1,25 @@
+using System;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
+{
+    /// <summary>
+    /// View-ready run summary strings and choice rows. Built by <see cref="RunSummaryPresenter"/>.
+    /// </summary>
+    public readonly struct RunSummaryPresentation
+    {
+        public string Title { get; init; }
+
+        public string DetailsText { get; init; }
+
+        public IReadOnlyList<RunChoiceSummary> Build { get; init; }
+
+        public static RunSummaryPresentation Empty { get; } = new()
+        {
+            Title = string.Empty,
+            DetailsText = string.Empty,
+            Build = Array.Empty<RunChoiceSummary>(),
+        };
+    }
+}

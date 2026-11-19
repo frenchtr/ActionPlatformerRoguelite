@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -126,35 +127,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         {
             if (this.room == null)
             {
-                this.room = this.GetComponentInParent<RoomModule>(true) ?? this.FindRoomInSameScene();
+                this.room = EncounterRoomResolver.Resolve(this);
             }
 
             if (this.combatBehaviours == null || this.combatBehaviours.Length == 0)
             {
                 this.combatBehaviours = this.CollectCombatBehaviours();
             }
-        }
-
-        private RoomModule FindRoomInSameScene()
-        {
-            var scene = this.gameObject.scene;
-            if (!scene.IsValid())
-            {
-                return null;
-            }
-
-            var roots = scene.GetRootGameObjects();
-            for (var i = 0; i < roots.Length; i++)
-            {
-                var candidate = roots[i].GetComponent<RoomModule>()
-                    ?? roots[i].GetComponentInChildren<RoomModule>(true);
-                if (candidate != null)
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
         }
 
         private Behaviour[] CollectCombatBehaviours()
