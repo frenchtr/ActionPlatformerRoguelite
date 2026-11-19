@@ -37,6 +37,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private bool drawHitboxGizmo = true;
 
+        [SerializeField]
+        private AttackSwipeFeedback swipeFeedback;
+
         private Stat damageStat;
         private bool isEvolved;
 
@@ -77,6 +80,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
         }
 
+        /// <summary>
+        /// World-space center of the primary attack AABB for the given facing.
+        /// </summary>
+        public static Vector3 GetHitboxWorldCenter(
+            Vector3 rootPosition,
+            float facingSign,
+            float heightOffset,
+            float forwardOffset)
+        {
+            var facing = facingSign < 0f ? -1f : 1f;
+            return rootPosition
+                + (Vector3.up * heightOffset)
+                + (Vector3.right * facing * forwardOffset);
+        }
+
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
             if (this.recoveryRemaining > 0f)
@@ -99,6 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.LockFacing = true;
             context.FacingSign = this.swingFacingSign;
             this.ApplyHits();
+            this.ShowSwipeFeedback();
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)
@@ -117,6 +136,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.IsAttacking = false;
             this.hitThisSwing.Clear();
             this.recoveryRemaining = this.recoveryDuration;
+            this.swipeFeedback?.Hide();
         }
 
         private void BeginSwing(CharacterSimulationContext context)
@@ -125,14 +145,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.IsAttacking = true;
             this.activeRemaining = this.activeDuration;
             this.hitThisSwing.Clear();
+            this.ShowSwipeFeedback();
+        }
+
+        private void ShowSwipeFeedback()
+        {
+            if (this.swipeFeedback == null)
+            {
+                return;
+            }
+
+            var center = GetHitboxWorldCenter(
+                this.transform.position,
+                this.swingFacingSign,
+                this.hitboxHeightOffset,
+                this.hitboxForwardOffset);
+            this.swipeFeedback.Show(center, this.hitboxSize);
         }
 
         private void ApplyHits()
         {
-            var facing = this.swingFacingSign < 0 ? -1f : 1f;
-            var center = this.transform.position
-                + (Vector3.up * this.hitboxHeightOffset)
-                + (Vector3.right * facing * this.hitboxForwardOffset);
+            var center = GetHitboxWorldCenter(
+                this.transform.position,
+                this.swingFacingSign,
+                this.hitboxHeightOffset,
+                this.hitboxForwardOffset);
             var halfExtents = this.hitboxSize * 0.5f;
             var hitCount = Physics.OverlapBoxNonAlloc(
                 center,
@@ -181,9 +218,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 break;
             }
 
-            var center = this.transform.position
-                + (Vector3.up * this.hitboxHeightOffset)
-                + (Vector3.right * facing * this.hitboxForwardOffset);
+            var center = GetHitboxWorldCenter(
+                this.transform.position,
+                facing,
+                this.hitboxHeightOffset,
+                this.hitboxForwardOffset);
 
             Gizmos.color = new Color(1f, 0.35f, 0.15f, 0.35f);
             Gizmos.DrawCube(center, this.hitboxSize);
