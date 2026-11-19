@@ -121,6 +121,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         private void ResolveDependencies()
         {
+            if (this.runController == null)
+            {
+                this.runController = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            }
+
             var bound = this.playerService?.Player;
             if (this.player == null)
             {

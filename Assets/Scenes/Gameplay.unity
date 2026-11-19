@@ -164,15 +164,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.GameplayBootstrap
   applicationService: {fileID: 11400000, guid: 1d0d2993a4196b541badf4a3b4ec062f, type: 2}
-  runController: {fileID: 202200868}
-  runMetaBootstrap: {fileID: 202200870}
-  runEndTracker: {fileID: 202200867}
-  uiRoot: {fileID: 1512407033}
-  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
-  playerHealth: {fileID: 271990495}
-  offeringHost: {fileID: 1962892748}
-  playerRoot: {fileID: 271990496}
-  goldWallet: {fileID: 0}
 --- !u!1 &202200866
 GameObject:
   m_ObjectHideFlags: 0
@@ -265,7 +256,8 @@ MonoBehaviour:
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
   player: {fileID: 271990495}
   goldWallet: {fileID: 0}
-  applicationService: {fileID: 11400000, guid: 1d0d2993a4196b541badf4a3b4ec062f, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  runController: {fileID: 202200868}
   shopStockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}
 --- !u!1001 &271990491
 PrefabInstance:
@@ -1006,6 +998,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.RoomClearGoldGrantBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  goldWallet: {fileID: 0}
   runMetaBootstrap: {fileID: 202200870}
   amountPerClear: 25
 --- !u!4 &1888000003

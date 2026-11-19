@@ -31,6 +31,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 
         private void OnEnable()
         {
+            this.TryBindGrant();
+        }
+
+        private void Start()
+        {
+            // PlayerCharacter may bind ScriptablePlayerService after this OnEnable on first frame.
+            if (this.grant == null)
+            {
+                this.TryBindGrant();
+            }
+        }
+
+        private void OnDisable()
+        {
+            this.grant?.Dispose();
+            this.grant = null;
+        }
+
+        private void TryBindGrant()
+        {
+            if (this.grant != null)
+            {
+                return;
+            }
+
             var wallet = this.ResolveWallet();
             if (this.signalBus == null || wallet == null)
             {
@@ -39,12 +64,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
             }
 
             this.grant = new RoomClearGoldGrant(this.signalBus, wallet, this.amountPerClear);
-        }
-
-        private void OnDisable()
-        {
-            this.grant?.Dispose();
-            this.grant = null;
         }
 
         private IGoldWallet ResolveWallet()
