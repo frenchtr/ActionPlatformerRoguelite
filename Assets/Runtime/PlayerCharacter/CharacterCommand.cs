@@ -8,5 +8,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool DashDown;
         public bool AttackDown;
         public bool AbilityDown;
+        public bool AbilityHeld;
     }
 }

@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown
     public class AbilityCooldownIndicator : MonoBehaviour
     {
         [SerializeField]
-        private SignatureAbilityBehaviour entity;
+        private AbilityCasterModule entity;
         [SerializeField]
         private AbilityCooldownView view;
         [SerializeField]

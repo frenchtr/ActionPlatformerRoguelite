@@ -353,7 +353,7 @@ public static class Apr21ShopUxPass
                 SetField(input, "inputGate", gate);
             }
 
-            var ability = root.GetComponentInChildren<SignatureAbilityBehaviour>(true);
+            var ability = root.GetComponentInChildren<AbilityCasterModule>(true);
             if (ability != null)
             {
                 SetField(ability, "inputGate", gate);
