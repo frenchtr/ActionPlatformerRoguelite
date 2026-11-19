@@ -352,7 +352,8 @@ MonoBehaviour:
   - Count: 3
     DelayBeforeSpawn: 0.5
   signalBus: {fileID: 0}
-  startOnEnable: 1
+  startOnEnable: 0
+  beginOnRoomEnter: 1
   endlessMode: 0
 --- !u!43 &435735539
 Mesh:
