@@ -148,6 +148,7 @@ GameObject:
   - component: {fileID: 8813059402938475612}
   - component: {fileID: 991991991}
   - component: {fileID: 4731258436233608732}
+  - component: {fileID: 8140775602214217601}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -402,6 +403,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   drawHitboxGizmo: 1
+  swipeFeedback: {fileID: 8140775602214217601}
 --- !u!114 &6129048372918472014
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -463,6 +465,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 540c47d3c64a4c2391715c31effe167f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions.EvolutionStateBehaviour
+--- !u!114 &8140775602214217601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b6f9740014c4b83b22ddd11052d5884, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.AttackSwipeFeedback
+  activeVisual: {fileID: 0}
+  activeRenderer: {fileID: 0}
+  swipeColor: {r: 0.35, g: 0.85, b: 1, a: 0.75}
 --- !u!114 &4731258436233608732
 MonoBehaviour:
   m_ObjectHideFlags: 0
