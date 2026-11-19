@@ -34,10 +34,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.motor.CharacterController = this;
 
-            if (this.modules == null || this.modules.Length == 0)
-            {
-                this.modules = this.GetComponents<CharacterModule>();
-            }
+            // Always rediscover modules. A serialized modules[] baked before a component
+            // became a CharacterModule (e.g. SignatureAbilityBehaviour) would otherwise
+            // permanently omit it.
+            this.modules = this.GetComponents<CharacterModule>();
         }
 
         public static void Simulate(

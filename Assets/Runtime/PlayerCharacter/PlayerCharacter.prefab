@@ -260,6 +260,7 @@ MonoBehaviour:
   - {fileID: 8349923958030291135}
   - {fileID: 4789971507031764044}
   - {fileID: 2268831825511481586}
+  - {fileID: 6129048372918472014}
 --- !u!114 &185500560178769556
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -427,8 +428,6 @@ MonoBehaviour:
   pulseColor: {r: 0.35, g: 0.85, b: 1, a: 0.55}
   pulseFeedbackDuration: 0.35
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
-  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
 --- !u!114 &7712048391827364501
 MonoBehaviour:
   m_ObjectHideFlags: 0
