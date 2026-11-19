@@ -1,7 +1,6 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
-using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 {
@@ -49,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void OnReturnToHubClicked()
         {
-            Time.timeScale = 1f;
+            // Pause restore is owned by UIController via PausesGameplay.
             this.onReturnToHub?.Invoke();
         }
     }

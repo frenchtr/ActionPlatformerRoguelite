@@ -70,14 +70,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private void EnsurePresenter()
         {
-            var host = this.ResolveHost();
-            var wallet = this.ResolveWallet();
             if (this.presenter != null)
             {
-                this.presenter.Dispose();
-                this.presenter = null;
+                return;
             }
 
+            var host = this.ResolveHost();
+            var wallet = this.ResolveWallet();
             if (this.stockPool == null || this.view == null || wallet == null || host == null)
             {
                 return;

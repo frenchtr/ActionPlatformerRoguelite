@@ -74,13 +74,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void EnsurePresenter()
         {
-            var host = this.ResolveHost();
             if (this.presenter != null)
             {
-                this.presenter.Dispose();
-                this.presenter = null;
+                return;
             }
 
+            var host = this.ResolveHost();
             if (this.pool == null || this.view == null || this.signalBus == null)
             {
                 return;

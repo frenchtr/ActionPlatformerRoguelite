@@ -1,16 +1,16 @@
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
-using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
+    /// <summary>
+    /// Layer host and screen/overlay façade. Domain-driven navigation (level-up queue) lives on
+    /// <see cref="RunUiCoordinator"/>.
+    /// </summary>
     public sealed class UIRoot : MonoBehaviour
     {
         [SerializeField]
@@ -32,19 +32,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private UIService uiService;
         [SerializeField]
-        private ScriptableSignalBus signalBus;
-        [SerializeField]
         private GameplayInputGate inputGate;
         [SerializeField]
-        private ExperienceBehaviour playerExperience;
-        [SerializeField]
-        [Tooltip("Push the Offering overlay once on Start. Enable in Run; leave off in Hub.")]
-        private bool pushOfferingOnStart;
+        private RunUiCoordinator runUiCoordinator;
 
         private UIController controller;
-        private ISignalBus bus;
-        private int pendingOfferingCount;
-        private bool isOfferingOpen;
 
         public UIController Controller => this.controller;
 
@@ -62,7 +54,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             };
 
             this.controller = new UIController(layers, this.inputGate);
-            this.bus = this.signalBus;
             this.uiService?.Initialize(this);
 
             if (this.offeringScreen != null)
@@ -79,67 +70,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             {
                 this.metaShopScreen.gameObject.SetActive(false);
             }
-
-            this.bus?.Subscribe<LevelUpSignal>(this.OnLevelUp);
-        }
-
-        private void Start()
-        {
-            this.ResolvePlayerExperience();
-
-            if (this.pushOfferingOnStart && this.offeringScreen != null)
-            {
-                this.pendingOfferingCount++;
-                this.TryPushOffering();
-            }
-        }
-
-        private void ResolvePlayerExperience()
-        {
-            if (this.playerExperience != null)
-            {
-                return;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                var health = context.PlayerHealth;
-                if (health != null)
-                {
-                    this.playerExperience = health.GetComponent<ExperienceBehaviour>();
-                }
-            }
         }
 
         private void OnDestroy()
         {
-            this.bus?.Unsubscribe<LevelUpSignal>(this.OnLevelUp);
             this.uiService?.Dispose(this);
         }
 
         [ContextMenu("Push Offering Overlay")]
         public void PushOffering()
         {
-            this.pendingOfferingCount++;
-            this.TryPushOffering();
+            this.ResolveCoordinator()?.EnqueueOffering();
         }
 
         public void NotifyOfferingClosed()
         {
-            this.isOfferingOpen = false;
-            if (this.pendingOfferingCount > 0)
-            {
-                this.pendingOfferingCount--;
-            }
-
-            this.TryPushOffering();
+            this.ResolveCoordinator()?.NotifyOfferingClosed();
         }
 
         /// <summary>
-        /// Pushes the offering overlay using the boss reward pool when available.
-        /// Returns false when the offering UI cannot be shown.
+        /// Used by <see cref="RunUiCoordinator"/> to push the next queued offering overlay.
         /// </summary>
+        public bool TryPushQueuedOffering()
+        {
+            if (this.controller == null || this.offeringScreen == null)
+            {
+                return false;
+            }
+
+            this.controller.PushOverlay(this.offeringScreen);
+            return true;
+        }
+
         public bool PushBossOffering()
         {
             if (this.controller == null || this.offeringScreen == null)
@@ -161,9 +123,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return true;
         }
 
-        /// <summary>
-        /// Opens the shop overlay for the given shop room id. Returns false when unwired.
-        /// </summary>
         public bool PushShop(string shopId = null)
         {
             if (this.controller == null || this.shopScreen == null)
@@ -184,10 +143,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return true;
         }
 
-        /// <summary>
-        /// Pushes the offering overlay using the elite reward pool when available.
-        /// Returns false when the offering UI cannot be shown.
-        /// </summary>
         public bool PushEliteOffering()
         {
             if (this.controller == null || this.offeringScreen == null)
@@ -209,32 +164,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return true;
         }
 
-        private void OnLevelUp(LevelUpSignal signal)
+        private RunUiCoordinator ResolveCoordinator()
         {
-            this.ResolvePlayerExperience();
-
-            if (this.playerExperience != null
-                && !ReferenceEquals(signal.Target, this.playerExperience))
+            if (this.runUiCoordinator != null)
             {
-                return;
+                return this.runUiCoordinator;
             }
 
-            this.pendingOfferingCount++;
-            this.TryPushOffering();
-        }
-
-        private void TryPushOffering()
-        {
-            if (this.isOfferingOpen
-                || this.pendingOfferingCount <= 0
-                || this.controller == null
-                || this.offeringScreen == null)
-            {
-                return;
-            }
-
-            this.isOfferingOpen = true;
-            this.controller.PushOverlay(this.offeringScreen);
+            this.runUiCoordinator = this.GetComponent<RunUiCoordinator>()
+                ?? this.GetComponentInChildren<RunUiCoordinator>(true);
+            return this.runUiCoordinator;
         }
     }
 }

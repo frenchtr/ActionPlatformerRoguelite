@@ -1,3 +1,5 @@
+using System;
+
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     /// <summary>
@@ -7,6 +9,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     public interface IGameplayInputGate
     {
         bool IsLocked { get; }
+
+        event Action<bool> LockChanged;
 
         void PushLock(string reason);
 

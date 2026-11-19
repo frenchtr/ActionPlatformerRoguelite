@@ -58,10 +58,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         {
             if (this.presenter != null)
             {
-                this.presenter.Dispose();
-                this.presenter = null;
+                return;
             }
 
+            this.ResolveDependencies();
             if (this.view == null || this.metaProgression == null)
             {
                 return;
