@@ -16,6 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private float timeScaleBeforePause = 1f;
         private bool isPausedByUi;
         private bool isInputLockedByUi;
+        private bool systemContentActive;
 
         public UIController(
             IReadOnlyDictionary<UILayerId, UILayer> layers,
@@ -29,6 +30,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public UIScreen ActiveScreen => this.activeScreen;
 
         public int OverlayCount => this.overlayStack.Count;
+
+        public bool SystemContentActive => this.systemContentActive;
+
+        /// <summary>
+        /// Enables the System layer raycaster while always-on-top content (e.g. developer console) is interactive.
+        /// Does not pause gameplay or push the UI input lock — callers own those policies.
+        /// </summary>
+        public void SetSystemContentActive(bool active)
+        {
+            if (this.systemContentActive == active)
+            {
+                return;
+            }
+
+            this.systemContentActive = active;
+            this.RefreshLayerRaycasters();
+        }
 
         public void Show(UIScreen screen)
         {
@@ -137,7 +155,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             this.SetLayerRaycaster(UILayerId.Screens, this.activeScreen != null);
             this.SetLayerRaycaster(UILayerId.Overlays, this.overlayStack.Count > 0);
             this.SetLayerRaycaster(UILayerId.Background, false);
-            this.SetLayerRaycaster(UILayerId.System, false);
+            this.SetLayerRaycaster(UILayerId.System, this.systemContentActive);
         }
 
         private void SetLayerRaycaster(UILayerId id, bool enabled)

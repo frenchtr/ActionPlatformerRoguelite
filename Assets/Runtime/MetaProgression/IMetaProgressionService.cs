@@ -15,6 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         bool TryPurchase(MetaUpgradeDefinition upgrade);
 
+        void ClearOwnedUpgrades();
+
         void ApplyOwnedUpgrades(IGoldWallet gold, global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health health);
 
         void Save();

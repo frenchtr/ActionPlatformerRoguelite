@@ -126,6 +126,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             return true;
         }
 
+        public void ClearOwnedUpgrades()
+        {
+            if (this.ownedUpgradeIds.Count == 0)
+            {
+                return;
+            }
+
+            this.ownedUpgradeIds.Clear();
+            this.Save();
+        }
+
         public void ApplyOwnedUpgrades(
             IGoldWallet gold,
             global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health health)

@@ -1,5 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 {
@@ -8,5 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
         IRunSession RunSession { get; }
 
         IMetaProgressionService MetaProgression { get; }
+
+        ISignalBus SignalBus { get; }
     }
 }
