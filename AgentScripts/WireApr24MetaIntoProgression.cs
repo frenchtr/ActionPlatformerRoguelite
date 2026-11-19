@@ -50,7 +50,7 @@ public static class WireApr24MetaIntoProgression
             scaler.matchWidthOrHeight = 0.5f;
         }
 
-        // EventSystem lives on Gameplay UIRoot (loaded additively by HubBootstrap).
+        // EventSystem lives on Gameplay UIRoot (Gameplay is the process entry).
         var canvasTransform = canvas.transform;
         EditorSceneManager.MoveGameObjectToScene(canvas.gameObject, scene);
 

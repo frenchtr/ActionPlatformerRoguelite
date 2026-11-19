@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 180624132}
   - component: {fileID: 180624133}
+  - component: {fileID: 180624134}
   m_Layer: 0
   m_Name: GameplaySceneContext
   m_TagString: Untagged
@@ -172,6 +173,18 @@ MonoBehaviour:
   playerHealth: {fileID: 271990495}
   offeringHost: {fileID: 1962892748}
   playerRoot: {fileID: 271990496}
+--- !u!114 &180624134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180624131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e1eb328e88d43229aa98d15b9a49c02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.GameplayBootstrap
 --- !u!1 &202200866
 GameObject:
   m_ObjectHideFlags: 0

@@ -123,7 +123,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 yield break;
             }
 
-            // Additive loads place the module at the origin before RoomSceneLoader snaps
+            // Additive loads place the module at the origin before ModuleStreamer snaps
             // it onto the chain. Checking IsPlayerInside that same frame false-triggers
             // against the Hub player — wait for align to settle first.
             yield return null;

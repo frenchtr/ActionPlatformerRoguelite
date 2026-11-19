@@ -4,6 +4,10 @@ using UnityEngine.SceneManagement;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
+    /// <summary>
+    /// Scene boot helpers. <see cref="GameplaySceneName"/> is the process entry;
+    /// Hub and encounter modules load additively under that shell.
+    /// </summary>
     public static class RunSceneLoader
     {
         public const string HubSceneName = "Hub";
@@ -20,21 +24,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Returns to a clean Hub. When Hub is already in the multi-scene stack, Unity's
-        /// Single load of Hub is a no-op for additive rooms — bounce through Gameplay Single
-        /// first so the stack is wiped, then load Hub (HubBootstrap brings Gameplay back).
+        /// Returns to a clean Hub under the living Gameplay shell.
+        /// Unloads the Hub scene if present, then loads Hub additively.
+        /// Does not destroy Gameplay.
         /// </summary>
         public static async UniTask LoadHubAsync()
         {
-            var bounceScene = ResolveGameplaySceneName();
-            if (!string.IsNullOrEmpty(bounceScene)
-                && UnityEngine.Application.CanStreamedLevelBeLoaded(bounceScene)
-                && IsSceneLoaded(HubSceneName))
+            await EnsureGameplayPresentAsync();
+
+            if (IsSceneLoaded(HubSceneName))
             {
-                await LoadSceneSingleAsync(bounceScene);
+                var hub = SceneManager.GetSceneByName(HubSceneName);
+                if (hub.IsValid() && hub.isLoaded)
+                {
+                    var unload = SceneManager.UnloadSceneAsync(hub);
+                    if (unload != null)
+                    {
+                        while (!unload.isDone)
+                        {
+                            await UniTask.Yield();
+                        }
+                    }
+                }
             }
 
-            await LoadSceneSingleAsync(HubSceneName);
+            await EnsureHubLoadedAdditive();
         }
 
         public static void LoadRun()
@@ -49,19 +63,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Hub as the active scene with Gameplay/Run loaded additively for shared run services.
+        /// Ensures Gameplay is the resident shell and Hub is loaded additively under it.
+        /// Preferred entry: start on Gameplay, then call this (or only <see cref="EnsureHubLoadedAdditive"/>).
         /// </summary>
-        public static void EnsureGameplayAndHub()
+        public static async UniTask EnsureGameplayAndHubAsync()
         {
-            if (!IsSceneLoaded(HubSceneName))
-            {
-                SceneManager.LoadScene(HubSceneName);
-            }
-
-            EnsureGameplayLoadedAdditive();
+            await EnsureGameplayPresentAsync();
+            await EnsureHubLoadedAdditive();
         }
 
-        public static async UniTask EnsureGameplayLoadedAdditive()
+        /// <summary>
+        /// Loads Hub additively when missing. Keeps Gameplay as the active scene.
+        /// </summary>
+        public static async UniTask EnsureHubLoadedAdditive()
+        {
+            if (IsSceneLoaded(HubSceneName))
+            {
+                return;
+            }
+
+            if (!UnityEngine.Application.CanStreamedLevelBeLoaded(HubSceneName))
+            {
+                Debug.LogError($"[RunSceneLoader] Hub scene '{HubSceneName}' is not in the build settings.");
+                return;
+            }
+
+            var load = SceneManager.LoadSceneAsync(HubSceneName, LoadSceneMode.Additive);
+            if (load == null)
+            {
+                Debug.LogError("[RunSceneLoader] Failed to start additive Hub load.");
+                return;
+            }
+
+            while (!load.isDone)
+            {
+                await UniTask.Yield();
+            }
+
+            // Keep Gameplay as the active scene for shell services.
+            var gameplayName = ResolveGameplaySceneName();
+            if (!string.IsNullOrEmpty(gameplayName) && IsSceneLoaded(gameplayName))
+            {
+                var gameplay = SceneManager.GetSceneByName(gameplayName);
+                if (gameplay.IsValid() && gameplay.isLoaded)
+                {
+                    SceneManager.SetActiveScene(gameplay);
+                }
+            }
+
+            Debug.Log("[RunSceneLoader] Hub loaded additively under Gameplay.");
+        }
+
+        /// <summary>
+        /// Ensures the Gameplay (or legacy Run) shell is loaded. Prefer starting Play on Gameplay;
+        /// this only recovers if something else is the single scene.
+        /// </summary>
+        public static async UniTask EnsureGameplayPresentAsync()
         {
             var gameplayName = ResolveGameplaySceneName();
             if (string.IsNullOrEmpty(gameplayName) || IsSceneLoaded(gameplayName))
@@ -75,8 +132,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            await SceneManager.LoadSceneAsync(gameplayName, LoadSceneMode.Additive);
-            SceneManager.SetActiveScene(SceneManager.GetSceneByName(gameplayName));
+            // If only Hub (or something else) is loaded, bounce to Gameplay Single then Hub additive.
+            await LoadSceneSingleAsync(gameplayName);
+            await EnsureHubLoadedAdditive();
         }
 
         public static string ResolveGameplaySceneName()

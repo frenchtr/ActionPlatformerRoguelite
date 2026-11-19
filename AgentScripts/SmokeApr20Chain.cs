@@ -25,7 +25,7 @@ public static class SmokeApr20Chain
             EditorApplication.isPlaying = false;
         }
 
-        // HubBootstrap loads Gameplay additively — do not open it twice.
+        // Enter from Gameplay; GameplayBootstrap loads Hub additively — do not open Hub as Single.
         EditorSceneManager.OpenScene("Assets/Scenes/Hub.unity", OpenSceneMode.Single);
         EditorApplication.isPlaying = true;
         EditorApplication.delayCall += () => _ = WaitAndProbeAsync();

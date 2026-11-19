@@ -13,9 +13,9 @@ using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Process manager for a linear encounter chain with additive scene loads on <see cref="RoomSceneLoader"/>.
-    /// Lives on the persistent Gameplay scene. Leaving any Hub through the first Gate begins a run;
-    /// boss clear ends it; trailing Hub re-anchors the chain so loops can continue forever.
+    /// Process manager for a linear encounter chain with additive loads on <see cref="ModuleStreamer"/>.
+    /// Lives on the persistent Gameplay scene (process entry). Leaving any Hub through the first Gate
+    /// begins a run; boss clear ends it; trailing Hub re-anchors and recenters so loops continue forever.
     /// Implements <see cref="IRunLifecycle"/>; pure advance policy lives in <see cref="EncounterChainNavigator"/>.
     /// </summary>
     public sealed class RunController : MonoBehaviour, IRunLifecycle
@@ -33,15 +33,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private int preloadAhead = 2;
 
         [SerializeField]
-        [Tooltip("When the start Hub is present, also load a Gate snapped onto the Hub's west (previous) coupler so the left entrance is not an open gap.")]
+        [Tooltip("When the start Hub is present, also load a Cap snapped onto the Hub's west (previous) coupler.")]
         private bool preloadHubWestGate = true;
 
         [SerializeField]
-        [Tooltip("When the trailing Hub is loaded after the boss walkout, also load a Gate snapped onto the Hub's east (next) coupler so the right exit is not an open gap.")]
+        [Tooltip("When the trailing Hub is loaded after the boss walkout, also load a Cap snapped onto the Hub's east (next) coupler.")]
         private bool preloadTrailingHubEastGate = true;
 
         [SerializeField]
-        [Tooltip("Scene used for both start-Hub west and trailing-Hub east open-end plugs.")]
+        [Tooltip("Scene used for west/east Caps (typically Gate).")]
         private string hubWestGateSceneName = "Gate";
 
         [Header("Run")]
@@ -70,7 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private readonly EncounterChainNavigator navigator = new();
         private RunHubChromePublisher hubChrome;
-        private RoomSceneLoader roomLoader;
+        private ModuleStreamer streamer;
         private bool runActive;
         private bool beginInProgress;
         private bool reanchorInProgress;
@@ -87,13 +87,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private bool bossEncounterReached => this.navigator.BossEncounterReached;
 
-        private bool pendingPostVictoryReanchor => this.navigator.PendingPostVictoryReanchor;
-
         public bool RunActive => this.runActive;
 
         public int CurrentChainIndex => this.navigator.CurrentChainIndex;
 
-        public RoomSceneLoader RoomLoader => this.roomLoader;
+        public ModuleStreamer Streamer => this.streamer;
+
+        /// <summary>Alias for agent scripts / older call sites.</summary>
+        public ModuleStreamer RoomLoader => this.streamer;
 
         private void OnEnable()
         {
@@ -105,25 +106,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.UnsubscribeRunEnded();
         }
 
-        private void Start()
+        private async void Start()
         {
             this.ResolveDependencies();
             this.TrySubscribeRunEnded();
+
+            // Gameplay owns boot — ensure Hub is present before preparing the chain.
+            await RunSceneLoader.EnsureHubLoadedAdditive();
+
             if (this.beginOnStart)
             {
-                _ = this.BeginRunAsync(this.defaultStarterKit);
+                await this.BeginRunAsync(this.defaultStarterKit);
                 return;
             }
 
-            // Hub boots with Gameplay additive — preload neighbors / west plug before Begin Run
-            // so entrances are not open gaps into empty space.
-            if ((this.preloadAhead > 0 || this.preloadHubWestGate)
-                && TryFindStartHubLevelModule(out _, out _))
+            if (this.preloadAhead > 0 || this.preloadHubWestGate)
             {
-                _ = this.EnsureChainPreparedAsync();
+                await this.EnsureChainPreparedAsync();
             }
 
-            // Game start in Hub: meta-shop HUD chrome is available until the player begins a run.
             this.EnsureHubChrome().Publish(isAvailable: true);
         }
 
@@ -154,10 +155,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
 
-                RunSceneLoader.EnsureGameplayLoadedAdditive();
+                await RunSceneLoader.EnsureHubLoadedAdditive();
 
                 await this.EnsureChainPreparedAsync();
-                if (this.roomLoader == null || this.chain == null)
+                if (this.streamer == null || this.chain == null)
                 {
                     return;
                 }
@@ -168,8 +169,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 await this.EnsurePreloadWindowAsync();
                 await this.EnsureTrailingHubAfterBossIfNeededAsync();
-                await this.EnsureTrailingHubEastGateAsync();
-                this.WireAdvanceListener();
+                await this.EnsureTrailingHubEastCapAsync();
+                await this.WireAdvanceListenerAsync();
 
                 Debug.Log($"[RunController] Run began at chain index {this.currentChainIndex}.");
             }
@@ -182,23 +183,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public async Task RecoverFromDeathAsync()
         {
             this.UnwireAdvanceListener();
-            if (this.roomLoader != null)
+            if (this.streamer != null)
             {
-                await this.roomLoader.UnloadAllAsync();
+                await this.streamer.UnloadAllAsync();
             }
 
             this.runActive = false;
             this.navigator.ResetForDeathRecovery();
-            this.roomLoader = null;
+            this.streamer = null;
             this.prepareTask = null;
+
+            // Keep Gameplay alive; reload Hub additively under it.
             await RunSceneLoader.LoadHubAsync();
+            this.prepareTask = null;
+            await this.EnsureChainPreparedAsync();
             this.EnsureHubChrome().Publish(isAvailable: true);
         }
 
-        /// <summary>
-        /// Registers the start Hub (if already loaded) and loads <see cref="preloadAhead"/> neighbors.
-        /// Safe to call from Start and again from <see cref="BeginRunAsync"/> — reuses the same loader.
-        /// </summary>
         private Task EnsureChainPreparedAsync()
         {
             if (this.prepareTask != null)
@@ -219,49 +220,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (this.roomLoader == null || this.chain == null)
+            await RunSceneLoader.EnsureHubLoadedAdditive();
+
+            if (this.streamer == null || this.chain == null)
             {
                 this.navigator.Bind(new EncounterChain(this.encounterChainDefinition));
-                this.roomLoader = new RoomSceneLoader();
+                this.streamer = new ModuleStreamer();
                 await this.RegisterStartHubIfPresentAsync();
             }
 
-            await this.EnsureHubWestGateAsync();
+            await this.EnsureWestCapAsync();
             await this.EnsurePreloadWindowAsync();
-            await this.EnsureTrailingHubEastGateAsync();
-            this.WireAdvanceListener();
+            await this.EnsureTrailingHubEastCapAsync();
+            await this.WireAdvanceListenerAsync();
             Debug.Log(
                 $"[RunController] Preload ready at hub index {this.currentChainIndex} " +
-                $"(ahead={this.preloadAhead}, westGate={this.roomLoader.HasHubWestPlug}, " +
-                $"eastGate={this.roomLoader.HasHubEastPlug}, loaded={this.roomLoader.LoadedCount}).");
+                $"(ahead={this.preloadAhead}, westCap={this.streamer.HasWestCap}, " +
+                $"eastCap={this.streamer.HasEastCap}, loaded={this.streamer.LoadedCount}).");
         }
 
-        private async Task EnsureHubWestGateAsync()
+        private async Task EnsureWestCapAsync()
         {
-            if (!this.preloadHubWestGate || this.roomLoader == null)
+            if (!this.preloadHubWestGate || this.streamer == null)
             {
                 return;
             }
 
-            if (!this.roomLoader.TryGet(this.chain.StartHubIndex, out var hub) || hub == null)
+            if (!this.streamer.TryGet(this.chain.StartHubIndex, out var hub) || hub == null)
             {
                 return;
             }
 
             var sceneName = string.IsNullOrEmpty(this.hubWestGateSceneName) ? "Gate" : this.hubWestGateSceneName;
-            await this.roomLoader.EnsureHubWestPlugAsync(sceneName, hub);
+            await this.streamer.EnsureWestCapAsync(sceneName, hub);
         }
 
         private async Task RegisterStartHubIfPresentAsync()
         {
             if (TryFindStartHubLevelModule(out var hubModule, out var hubScene))
             {
-                this.roomLoader.RegisterExisting(this.chain.StartHubIndex, hubScene, hubModule);
+                this.streamer.RegisterExisting(this.chain.StartHubIndex, hubScene, hubModule);
                 return;
             }
 
             var entry = this.chain.GetSceneName(this.chain.StartHubIndex);
-            await this.roomLoader.EnsureLoadedAsync(this.chain.StartHubIndex, entry, null);
+            await this.streamer.EnsureLoadedAsync(this.chain.StartHubIndex, entry, null);
         }
 
         private static bool TryFindStartHubLevelModule(out LevelModule module, out Scene scene)
@@ -301,7 +304,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async Task EnsurePreloadWindowAsync()
         {
-            var previous = this.roomLoader.TryGet(this.currentChainIndex, out var currentModule)
+            var previous = this.streamer.TryGet(this.currentChainIndex, out var currentModule)
                 ? currentModule
                 : null;
 
@@ -309,9 +312,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                  index <= this.currentChainIndex + this.preloadAhead && index < this.chain.Count;
                  index++)
             {
-                if (this.roomLoader.TryGet(index, out _))
+                if (this.streamer.TryGet(index, out _))
                 {
-                    if (this.roomLoader.TryGet(index, out var loaded))
+                    if (this.streamer.TryGet(index, out var loaded))
                     {
                         previous = loaded;
                     }
@@ -320,25 +323,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 var sceneName = this.chain.GetSceneName(index);
-                var alignTo = index == this.currentChainIndex + 1 ? previous : this.roomLoader.TryGet(index - 1, out var prior) ? prior : previous;
-                var loadedModule = await this.roomLoader.EnsureLoadedAsync(index, sceneName, alignTo);
+                var alignTo = index == this.currentChainIndex + 1
+                    ? previous
+                    : this.streamer.TryGet(index - 1, out var prior)
+                        ? prior
+                        : previous;
+                var loadedModule = await this.streamer.EnsureLoadedAsync(index, sceneName, alignTo);
                 if (loadedModule != null)
                 {
                     previous = loadedModule;
                 }
             }
 
-            await this.roomLoader.UnloadOutsideWindowAsync(this.currentChainIndex, this.keepBehind, this.preloadAhead);
+            await this.streamer.UnloadOutsideWindowAsync(this.currentChainIndex, this.keepBehind, this.preloadAhead);
+
+            // Start Hub with a real east Gate no longer needs an east Cap.
+            if (this.currentChainIndex == this.chain.StartHubIndex
+                && this.streamer.TryGet(this.chain.StartHubIndex + 1, out _))
+            {
+                await this.streamer.UnloadEastCapAsync();
+            }
         }
 
-        private void LateUpdate()
-        {
-            // Catch Hub arrival if the player walked through during a preload await
-            // (enter trigger missed because the listener was not wired yet).
-            this.TryCatchUpTrailingHubArrival();
-        }
-
-        private void WireAdvanceListener()
+        private async Task WireAdvanceListenerAsync()
         {
             this.UnwireAdvanceListener();
             var targetIndex = this.navigator.ComputeWireTargetIndex();
@@ -347,16 +354,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            // Load-gate: do not arm the seam until the target (and preload window) is ready.
+            var ready = await this.EnsureSeamTargetReadyAsync(targetIndex);
+            if (!ready)
+            {
+                Debug.LogWarning(
+                    $"[RunController] Seam target index {targetIndex} not ready — throat remains disarmed.",
+                    this);
+                return;
+            }
+
             this.navigator.SetWireTarget(targetIndex);
             var roomType = this.chain.GetRoomType(targetIndex);
 
-            if (roomType == RoomType.Gate && this.roomLoader.TryGetGate(targetIndex, out var gate))
+            if (roomType == RoomType.Gate && this.streamer.TryGetGate(targetIndex, out var gate))
             {
                 this.wiredGate = gate;
                 gate.SetThroatArmed(true);
                 gate.PlayerPassedThroat += this.OnGatePlayerPassedThroat;
 
-                // Player may already be inside the throat after a preload await — don't wait for re-enter.
                 if (gate.IsPlayerInThroat())
                 {
                     this.OnGatePlayerPassedThroat(gate);
@@ -365,99 +381,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (this.roomLoader.TryGetRoom(targetIndex, out var room))
+            if (this.streamer.TryGetRoom(targetIndex, out var room))
             {
                 this.wiredRoom = room;
                 room.PlayerEntered += this.OnRoomPlayerEntered;
 
-                // Same race for Horde/etc.: player can walk in while EnsurePreloadWindowAsync awaits.
-                // Also treat "already past the Hub entrance" as arrival for trailing-Hub walkout.
-                if (room.IsPlayerInside() || this.IsPlayerOnOrPastRoom(room))
+                if (room.IsPlayerInside())
                 {
                     this.OnRoomPlayerEntered(room);
                 }
             }
         }
 
-        private void TryCatchUpTrailingHubArrival()
+        private async Task<bool> EnsureSeamTargetReadyAsync(int targetIndex)
         {
-            if (!this.navigator.IsTrailingHubCatchUpEligible()
-                || this.reanchorInProgress
-                || this.beginInProgress
-                || this.roomLoader == null)
-            {
-                return;
-            }
-
-            var trailingHub = this.chain.TrailingHubIndex;
-            if (!this.roomLoader.TryGet(trailingHub, out var hub) || hub == null)
-            {
-                return;
-            }
-
-            if (!this.IsPlayerOnOrPastHub(hub))
-            {
-                return;
-            }
-
-            _ = this.OnTrailingHubEnteredAsync();
-        }
-
-        private bool IsPlayerOnOrPastRoom(RoomModule room)
-        {
-            if (room == null || this.chain == null || !this.navigator.IsTrailingHubWireTarget())
+            if (this.streamer == null || this.chain == null)
             {
                 return false;
             }
 
-            var module = room.LevelModule;
-            return module != null && this.IsPlayerOnOrPastHub(module);
-        }
-
-        private bool IsPlayerOnOrPastHub(LevelModule hub)
-        {
-            if (hub == null || !this.TryGetPlayerPosition(out var playerPos))
+            if (this.streamer.TryGet(targetIndex, out var existing) && existing != null)
             {
-                return false;
-            }
-
-            var previous = hub.PreviousCoupler;
-            if (previous == null)
-            {
-                return false;
-            }
-
-            // Side-view: once the player crosses the Hub's west coupler they are on/past the Hub.
-            return playerPos.x >= previous.Position.x;
-        }
-
-        private bool TryGetPlayerPosition(out Vector3 position)
-        {
-            if (this.playerRoot == null)
-            {
-                this.playerRoot = this.FindPlayerRoot();
-            }
-
-            if (this.playerRoot != null)
-            {
-                position = this.playerRoot.position;
                 return true;
             }
 
-            position = default;
-            return false;
-        }
+            LevelModule previous = null;
+            if (targetIndex > 0)
+            {
+                this.streamer.TryGet(targetIndex - 1, out previous);
+            }
 
-        private Transform FindPlayerRoot()
-        {
-            var tagged = GameObject.FindGameObjectWithTag("Player");
-            return tagged != null ? tagged.transform : null;
+            if (previous == null && !this.streamer.TryGet(this.currentChainIndex, out previous))
+            {
+                return false;
+            }
+
+            var sceneName = this.chain.GetSceneName(targetIndex);
+            var loaded = await this.streamer.EnsureLoadedAsync(targetIndex, sceneName, previous);
+            return loaded != null;
         }
 
         private void UnwireAdvanceListener()
         {
             if (this.wiredGate != null)
             {
+                this.wiredGate.SetThroatArmed(false);
                 this.wiredGate.PlayerPassedThroat -= this.OnGatePlayerPassedThroat;
                 this.wiredGate = null;
             }
@@ -497,7 +465,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (this.roomLoader.TryGetRoom(this.wiredAdvanceTargetIndex, out var targetRoom)
+            if (this.streamer.TryGetRoom(this.wiredAdvanceTargetIndex, out var targetRoom)
                 && !ReferenceEquals(room, targetRoom))
             {
                 return;
@@ -585,8 +553,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             await this.EnsureTrailingHubAfterBossIfNeededAsync();
             await this.EnsurePreloadWindowAsync();
-            await this.EnsureTrailingHubEastGateAsync();
-            this.WireAdvanceListener();
+            await this.EnsureTrailingHubEastCapAsync();
+            await this.WireAdvanceListenerAsync();
 
             Debug.Log($"[RunController] Advanced to chain index {newIndex} ({this.chain.GetRoomType(newIndex)}).");
         }
@@ -605,7 +573,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
             if (tracker != null && !tracker.HasEnded)
             {
-                // Boss reward draft may still be open — re-anchor once victory ends.
                 Debug.Log("[RunController] Entered trailing Hub before run end — waiting to re-anchor.");
                 return;
             }
@@ -621,12 +588,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (this.encounterChainDefinition == null || this.roomLoader == null || this.chain == null)
+            if (this.encounterChainDefinition == null || this.streamer == null || this.chain == null)
             {
                 return;
             }
 
-            if (!this.roomLoader.TryGet(this.currentChainIndex, out var hub) || hub == null)
+            if (!this.streamer.TryGet(this.currentChainIndex, out var hub) || hub == null)
             {
                 Debug.LogError("[RunController] Cannot re-anchor — current Hub module missing.", this);
                 return;
@@ -636,21 +603,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             try
             {
                 this.UnwireAdvanceListener();
-                await this.roomLoader.ReanchorKeepingModuleAsStartAsync(hub);
+                await this.streamer.ReanchorKeepingModuleAsStartAsync(hub);
+
+                if (this.playerRoot == null)
+                {
+                    this.playerRoot = this.FindPlayerRoot();
+                }
+
+                this.streamer.RecenterHubToOrigin(hub, this.playerRoot);
 
                 this.navigator.Reanchor(this.encounterChainDefinition);
                 this.runActive = false;
                 this.prepareTask = Task.CompletedTask;
 
-                await this.EnsureHubWestGateAsync();
+                await this.EnsureWestCapAsync();
                 await this.EnsurePreloadWindowAsync();
-                this.WireAdvanceListener();
+                await this.WireAdvanceListenerAsync();
 
                 Debug.Log(
                     $"[RunController] Re-anchored encounter chain on Hub as index 0 " +
-                    $"(ahead={this.preloadAhead}, westGate={this.roomLoader.HasHubWestPlug}, loaded={this.roomLoader.LoadedCount}).");
+                    $"(ahead={this.preloadAhead}, westCap={this.streamer.HasWestCap}, loaded={this.streamer.LoadedCount}).");
 
-                // Post-victory Hub loop: chrome returns once the trailing Hub is the new start Hub.
                 this.EnsureHubChrome().Publish(isAvailable: true);
             }
             finally
@@ -670,10 +643,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return this.hubChrome;
         }
 
-        /// <summary>
-        /// Once the boss is reached, ensure the walkout path (e.g. Boss → Gate → Hub) is loaded
-        /// and coupler-aligned in order — never snap Hub directly onto Boss when intermediates exist.
-        /// </summary>
         private async Task EnsureTrailingHubAfterBossIfNeededAsync()
         {
             var bossIndex = this.chain.FindFirstIndex(RoomType.Boss);
@@ -688,21 +657,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (!this.roomLoader.TryGet(bossIndex, out var previous) || previous == null)
+            if (!this.streamer.TryGet(bossIndex, out var previous) || previous == null)
             {
                 return;
             }
 
             for (var index = bossIndex + 1; index <= trailingHub; index++)
             {
-                if (this.roomLoader.TryGet(index, out var existing) && existing != null)
+                if (this.streamer.TryGet(index, out var existing) && existing != null)
                 {
                     previous = existing;
                     continue;
                 }
 
                 var sceneName = this.chain.GetSceneName(index);
-                var loaded = await this.roomLoader.EnsureLoadedAsync(index, sceneName, previous);
+                var loaded = await this.streamer.EnsureLoadedAsync(index, sceneName, previous);
                 if (loaded == null)
                 {
                     return;
@@ -712,28 +681,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
-        private async Task EnsureTrailingHubEastGateAsync()
+        private async Task EnsureTrailingHubEastCapAsync()
         {
-            if (!this.preloadTrailingHubEastGate || this.roomLoader == null || this.chain == null)
+            if (!this.preloadTrailingHubEastGate || this.streamer == null || this.chain == null)
             {
                 return;
             }
 
             // Between-run start Hub seals east via the real chain Gate at index 1.
             if (this.currentChainIndex == this.chain.StartHubIndex
-                && this.roomLoader.TryGet(this.chain.StartHubIndex + 1, out _))
+                && this.streamer.TryGet(this.chain.StartHubIndex + 1, out _))
             {
+                await this.streamer.UnloadEastCapAsync();
                 return;
             }
 
             var trailingHubIndex = this.chain.TrailingHubIndex;
-            if (!this.roomLoader.TryGet(trailingHubIndex, out var hub) || hub == null)
+            if (!this.streamer.TryGet(trailingHubIndex, out var hub) || hub == null)
             {
                 return;
             }
 
             var sceneName = string.IsNullOrEmpty(this.hubWestGateSceneName) ? "Gate" : this.hubWestGateSceneName;
-            await this.roomLoader.EnsureHubEastPlugAsync(sceneName, hub, trailingHubIndex);
+            await this.streamer.EnsureEastCapAsync(sceneName, hub, trailingHubIndex);
         }
 
         private void OnRunEnded(RunEndedSignal signal)
@@ -741,14 +711,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.runActive = false;
             Debug.Log($"[RunController] Run ended ({signal.Outcome}) — walkout/re-chain remains available.");
 
-            if (signal.Outcome != RunOutcome.Victory || this.chain == null)
+            if (signal.Outcome != RunOutcome.Victory || this.chain == null || this.streamer == null)
             {
                 return;
             }
 
             this.navigator.OnRunEndedVictory();
-            // Hub entry may have been missed during preload; catch up now that victory is final.
-            this.TryCatchUpTrailingHubArrival();
+
+            // If the player is already inside the trailing Hub when victory finalizes, re-anchor now.
+            var trailingHub = this.chain.TrailingHubIndex;
+            if (this.navigator.IsTrailingHubWireTarget()
+                && this.streamer.TryGetRoom(trailingHub, out var room)
+                && room != null
+                && room.IsPlayerInside())
+            {
+                _ = this.OnTrailingHubEnteredAsync();
+            }
         }
 
         private void TrySubscribeRunEnded()
@@ -779,6 +757,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.subscribedToRunEnded = false;
         }
 
+        private Transform FindPlayerRoot()
+        {
+            var tagged = GameObject.FindGameObjectWithTag("Player");
+            return tagged != null ? tagged.transform : null;
+        }
+
         private void ResolveDependencies()
         {
             GameplaySceneContext.TryGet(out var context);
@@ -800,7 +784,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.runMetaBootstrap = context?.RunMetaBootstrap;
             }
 
-            // Canonical bus is ApplicationService — never fall back to the tracker's serialized copy.
             if (this.signalBus == null)
             {
                 this.signalBus = context?.SignalBus as ScriptableSignalBus

@@ -1,22 +1,29 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
-using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
+/// <summary>
+/// Legacy cleanup: Hub no longer boots Gameplay. Removes any leftover HubBootstrap objects.
+/// Prefer entering Play from the Gameplay scene (GameplayBootstrap loads Hub additively).
+/// </summary>
 public static class WireHubBootstrap
 {
     public static string Run()
     {
-        var scene = EditorSceneManager.OpenScene("Assets/Scenes/Hub.unity", OpenSceneMode.Single);
-        var existing = Object.FindAnyObjectByType<HubBootstrap>();
-        if (existing == null)
+        var removed = 0;
+        var transforms = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+        for (var i = 0; i < transforms.Length; i++)
         {
-            var go = new GameObject("HubBootstrap");
-            go.AddComponent<HubBootstrap>();
+            var t = transforms[i];
+            if (t == null || t.name != "HubBootstrap")
+            {
+                continue;
+            }
+
+            Object.DestroyImmediate(t.gameObject);
+            removed++;
         }
 
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene);
-        return "HubBootstrap present in Hub.unity";
+        return removed == 0
+            ? "No HubBootstrap objects found (Gameplay owns boot)."
+            : $"Removed {removed} HubBootstrap GameObject(s). Enter Play from Gameplay.";
     }
 }

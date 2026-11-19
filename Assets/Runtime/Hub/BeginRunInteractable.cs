@@ -143,7 +143,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
             if (this.runController == null)
             {
-                RunSceneLoader.EnsureGameplayLoadedAdditive();
+                Debug.LogWarning(
+                    "[BeginRunInteractable] RunController missing — enter Play from the Gameplay scene.",
+                    this);
                 this.ResolveDependencies();
             }
 

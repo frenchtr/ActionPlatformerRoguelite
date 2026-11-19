@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using UnityEngine;
@@ -10,15 +11,15 @@ using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Additively loads encounter chain scenes, aligns modules, and maintains a sliding unload window.
-    /// Duplicate scene names are disambiguated by the scene instance loaded from each additive load.
+    /// Additively loads encounter chain scenes, snaps + links modules, maintains Caps and a sliding window,
+    /// and recenters the Hub to world origin after re-anchor.
     /// </summary>
-    public sealed class RoomSceneLoader
+    public sealed class ModuleStreamer
     {
         private readonly Dictionary<int, LoadedChunk> loadedByIndex = new();
-        private LoadedChunk? hubWestPlug;
-        private LoadedChunk? hubEastPlug;
-        private int hubEastPlugHubIndex = -1;
+        private LoadedChunk? westCap;
+        private LoadedChunk? eastCap;
+        private int eastCapHubIndex = -1;
 
         private struct LoadedChunk
         {
@@ -28,12 +29,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public int LoadedCount =>
             this.loadedByIndex.Count
-            + (this.hubWestPlug.HasValue ? 1 : 0)
-            + (this.hubEastPlug.HasValue ? 1 : 0);
+            + (this.westCap.HasValue ? 1 : 0)
+            + (this.eastCap.HasValue ? 1 : 0);
 
-        public bool HasHubWestPlug => this.hubWestPlug.HasValue;
+        public bool HasWestCap => this.westCap.HasValue && this.westCap.Value.Module != null;
 
-        public bool HasHubEastPlug => this.hubEastPlug.HasValue;
+        public bool HasEastCap => this.eastCap.HasValue && this.eastCap.Value.Module != null;
 
         public void RegisterExisting(int chainIndex, Scene scene, LevelModule module)
         {
@@ -103,7 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (alignToPrevious != null)
             {
-                LevelModuleAlign.SnapPreviousOntoNext(module, alignToPrevious);
+                LevelModuleAlign.SnapAndLinkPreviousOntoNext(module, alignToPrevious);
             }
 
             this.loadedByIndex[chainIndex] = new LoadedChunk
@@ -112,135 +113,103 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Module = module,
             };
 
-            Debug.Log($"[RoomSceneLoader] Loaded index={chainIndex} scene='{module.gameObject.scene.name}' handle={module.gameObject.scene.handle}");
+            Debug.Log(
+                $"[ModuleStreamer] Loaded index={chainIndex} scene='{module.gameObject.scene.name}' " +
+                $"handle={module.gameObject.scene.handle}");
             return module;
         }
 
         /// <summary>
-        /// Loads a Gate (or other module) west of the start Hub: moving.next onto hub.previous.
-        /// Not part of the encounter chain index map; unloaded when the start Hub leaves the window.
+        /// Loads a Cap (Gate scene) west of the Hub: moving.next onto hub.previous. Throat never armed.
         /// </summary>
-        public async Task<LevelModule> EnsureHubWestPlugAsync(string sceneName, LevelModule hub)
+        public async Task<LevelModule> EnsureWestCapAsync(string sceneName, LevelModule hub)
         {
-            if (this.hubWestPlug.HasValue && this.hubWestPlug.Value.Module != null)
+            if (this.HasWestCap)
             {
-                return this.hubWestPlug.Value.Module;
+                return this.westCap.Value.Module;
             }
 
             if (hub == null)
             {
-                Debug.LogError("[RoomSceneLoader] Cannot snap hub west plug — hub LevelModule is null.");
+                Debug.LogError("[ModuleStreamer] Cannot snap west Cap — hub LevelModule is null.");
                 return null;
             }
 
-            var module = await this.LoadAndFindModuleAsync(sceneName, "hub west plug");
+            var module = await this.LoadAndFindModuleAsync(sceneName, "west Cap");
             if (module == null)
             {
                 return null;
             }
 
-            LevelModuleAlign.SnapNextOntoPrevious(module, hub);
+            LevelModuleAlign.SnapAndLinkNextOntoPrevious(module, hub);
+            this.ConfigureCap(module, blockFarEastCoupler: false);
 
-            this.hubWestPlug = new LoadedChunk
+            this.westCap = new LoadedChunk
             {
                 Scene = module.gameObject.scene,
                 Module = module,
             };
 
             Debug.Log(
-                $"[RoomSceneLoader] Loaded hub west plug scene='{module.gameObject.scene.name}' " +
-                $"handle={module.gameObject.scene.handle} at {module.transform.position}");
+                $"[ModuleStreamer] Loaded west Cap scene='{module.gameObject.scene.name}' " +
+                $"at {module.transform.position}");
             return module;
         }
 
         /// <summary>
-        /// Loads a Gate (or other module) east of a Hub: moving.previous onto hub.next.
-        /// Used for the trailing Hub walkout so the right exit is not an open gap.
-        /// Not part of the encounter chain index map; unloaded when that Hub leaves the window.
+        /// Loads a Cap east of a Hub as a dead-end seal until the real next-run Gate is linked.
         /// </summary>
-        public async Task<LevelModule> EnsureHubEastPlugAsync(string sceneName, LevelModule hub, int hubChainIndex)
+        public async Task<LevelModule> EnsureEastCapAsync(string sceneName, LevelModule hub, int hubChainIndex)
         {
-            if (this.hubEastPlug.HasValue
-                && this.hubEastPlug.Value.Module != null
-                && this.hubEastPlugHubIndex == hubChainIndex)
+            if (this.HasEastCap && this.eastCapHubIndex == hubChainIndex)
             {
-                return this.hubEastPlug.Value.Module;
+                return this.eastCap.Value.Module;
             }
 
             if (hub == null)
             {
-                Debug.LogError("[RoomSceneLoader] Cannot snap hub east plug — hub LevelModule is null.");
+                Debug.LogError("[ModuleStreamer] Cannot snap east Cap — hub LevelModule is null.");
                 return null;
             }
 
-            if (this.hubEastPlug.HasValue)
+            if (this.eastCap.HasValue)
             {
-                await this.UnloadHubEastPlugAsync();
+                await this.UnloadEastCapAsync();
             }
 
-            var module = await this.LoadAndFindModuleAsync(sceneName, "hub east plug");
+            var module = await this.LoadAndFindModuleAsync(sceneName, "east Cap");
             if (module == null)
             {
                 return null;
             }
 
-            LevelModuleAlign.SnapPreviousOntoNext(module, hub);
+            LevelModuleAlign.SnapAndLinkPreviousOntoNext(module, hub);
+            this.ConfigureCap(module, blockFarEastCoupler: true);
 
-            // Visual seal only — do not let the player walk through into empty space.
-            // The real next-run Gate is loaded when the trailing Hub re-anchors.
-            this.SealHubEastPlug(module);
-
-            this.hubEastPlugHubIndex = hubChainIndex;
-            this.hubEastPlug = new LoadedChunk
+            this.eastCapHubIndex = hubChainIndex;
+            this.eastCap = new LoadedChunk
             {
                 Scene = module.gameObject.scene,
                 Module = module,
             };
 
             Debug.Log(
-                $"[RoomSceneLoader] Loaded hub east plug scene='{module.gameObject.scene.name}' " +
-                $"handle={module.gameObject.scene.handle} at {module.transform.position} for hub index={hubChainIndex}");
+                $"[ModuleStreamer] Loaded east Cap scene='{module.gameObject.scene.name}' " +
+                $"at {module.transform.position} for hub index={hubChainIndex}");
             return module;
         }
 
-        private void SealHubEastPlug(LevelModule plug)
+        public async Task UnloadEastCapAsync()
         {
-            if (plug == null)
+            if (!this.eastCap.HasValue)
             {
                 return;
             }
 
-            var gate = plug.GetComponent<Gate>() ?? plug.GetComponentInChildren<Gate>(true);
-            if (gate != null)
-            {
-                gate.SetThroatArmed(false);
-                if (gate.ThroatTrigger != null)
-                {
-                    var throatCollider = gate.ThroatTrigger.GetComponent<Collider>();
-                    if (throatCollider != null)
-                    {
-                        throatCollider.enabled = false;
-                    }
-                }
-            }
-
-            // Block the far (east) coupler so the plug is a dead-end until re-anchor replaces it.
-            if (plug.NextCoupler != null)
-            {
-                var blocker = plug.NextCoupler.GetComponent<Collider>();
-                if (blocker == null)
-                {
-                    var box = plug.NextCoupler.gameObject.AddComponent<BoxCollider>();
-                    box.size = new Vector3(2f, 20f, 20f);
-                    box.center = Vector3.zero;
-                    box.isTrigger = false;
-                }
-                else
-                {
-                    blocker.enabled = true;
-                    blocker.isTrigger = false;
-                }
-            }
+            var chunk = this.eastCap.Value;
+            this.eastCap = null;
+            this.eastCapHubIndex = -1;
+            await this.UnloadChunkAsync(chunk, "east Cap");
         }
 
         public async Task UnloadOutsideWindowAsync(int currentIndex, int keepBehind, int keepAhead)
@@ -262,17 +231,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 await this.UnloadIndexAsync(toUnload[i]);
             }
 
-            // West hub plug only makes sense while the start Hub is still in the window.
             if (minIndex > 0)
             {
-                await this.UnloadHubWestPlugAsync();
+                await this.UnloadWestCapAsync();
             }
 
-            // East hub plug only makes sense while its Hub is still in the window.
-            if (this.hubEastPlugHubIndex >= 0
-                && (this.hubEastPlugHubIndex < minIndex || this.hubEastPlugHubIndex > maxIndex))
+            if (this.eastCapHubIndex >= 0
+                && (this.eastCapHubIndex < minIndex || this.eastCapHubIndex > maxIndex))
             {
-                await this.UnloadHubEastPlugAsync();
+                await this.UnloadEastCapAsync();
             }
         }
 
@@ -284,12 +251,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 await this.UnloadIndexAsync(indices[i]);
             }
 
-            await this.UnloadHubWestPlugAsync();
-            await this.UnloadHubEastPlugAsync();
+            await this.UnloadWestCapAsync();
+            await this.UnloadEastCapAsync();
         }
 
         /// <summary>
-        /// Unloads every chain module and hub plug except <paramref name="keepModule"/>,
+        /// Unloads every chain module and Cap except <paramref name="keepModule"/>,
         /// then registers that module at chain index 0 for the next loop.
         /// </summary>
         public async Task ReanchorKeepingModuleAsStartAsync(LevelModule keepModule)
@@ -299,8 +266,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 throw new ArgumentNullException(nameof(keepModule));
             }
 
-            await this.UnloadHubWestPlugAsync();
-            await this.UnloadHubEastPlugAsync();
+            await this.UnloadWestCapAsync();
+            await this.UnloadEastCapAsync();
 
             var toUnload = new List<int>();
             var keepIndex = -1;
@@ -321,6 +288,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 await this.UnloadIndexAsync(toUnload[i]);
             }
 
+            keepModule.ClearLinks();
+
             if (keepIndex < 0)
             {
                 this.RegisterExisting(0, keepModule.gameObject.scene, keepModule);
@@ -337,53 +306,147 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.loadedByIndex[0] = chunk;
         }
 
-        private async Task UnloadHubWestPlugAsync()
+        /// <summary>
+        /// Shifts every loaded module root and the player by the same delta so Hub sits near world origin.
+        /// Relative player–world pose is unchanged (floating-origin hygiene, not a gameplay warp).
+        /// </summary>
+        public void RecenterHubToOrigin(LevelModule hub, Transform playerRoot)
         {
-            if (!this.hubWestPlug.HasValue)
+            if (hub == null)
             {
                 return;
             }
 
-            var chunk = this.hubWestPlug.Value;
-            this.hubWestPlug = null;
-
-            if (!chunk.Scene.isLoaded)
+            var delta = -hub.transform.position;
+            if (delta.sqrMagnitude < 1e-8f)
             {
                 return;
             }
 
-            var unload = SceneManager.UnloadSceneAsync(chunk.Scene);
-            if (unload != null)
-            {
-                await AwaitAsyncOperation(unload);
-            }
-
-            Debug.Log($"[RoomSceneLoader] Unloaded hub west plug scene='{chunk.Scene.name}'");
+            this.ApplyWorldDelta(delta, playerRoot);
+            Debug.Log($"[ModuleStreamer] Recentered Hub to origin (delta={delta}).");
         }
 
-        private async Task UnloadHubEastPlugAsync()
+        /// <summary>Test / tooling: apply a world delta to all streamed modules and optional player.</summary>
+        public void ApplyWorldDelta(Vector3 delta, Transform playerRoot)
         {
-            if (!this.hubEastPlug.HasValue)
+            foreach (var pair in this.loadedByIndex)
+            {
+                var module = pair.Value.Module;
+                if (module != null)
+                {
+                    module.transform.position += delta;
+                }
+            }
+
+            if (this.westCap.HasValue && this.westCap.Value.Module != null)
+            {
+                this.westCap.Value.Module.transform.position += delta;
+            }
+
+            if (this.eastCap.HasValue && this.eastCap.Value.Module != null)
+            {
+                this.eastCap.Value.Module.transform.position += delta;
+            }
+
+            if (playerRoot == null)
             {
                 return;
             }
 
-            var chunk = this.hubEastPlug.Value;
-            this.hubEastPlug = null;
-            this.hubEastPlugHubIndex = -1;
+            var motor = playerRoot.GetComponent<KinematicCharacterMotor>()
+                        ?? playerRoot.GetComponentInChildren<KinematicCharacterMotor>(true);
+            if (motor != null)
+            {
+                motor.SetPosition(playerRoot.position + delta);
+            }
+            else
+            {
+                playerRoot.position += delta;
+            }
+        }
 
-            if (!chunk.Scene.isLoaded)
+        /// <summary>
+        /// Collects module roots currently tracked (chain + caps) for tests.
+        /// </summary>
+        public void CopyLoadedModules(List<LevelModule> into)
+        {
+            if (into == null)
             {
                 return;
             }
 
-            var unload = SceneManager.UnloadSceneAsync(chunk.Scene);
-            if (unload != null)
+            into.Clear();
+            foreach (var pair in this.loadedByIndex)
             {
-                await AwaitAsyncOperation(unload);
+                if (pair.Value.Module != null)
+                {
+                    into.Add(pair.Value.Module);
+                }
             }
 
-            Debug.Log($"[RoomSceneLoader] Unloaded hub east plug scene='{chunk.Scene.name}'");
+            if (this.HasWestCap)
+            {
+                into.Add(this.westCap.Value.Module);
+            }
+
+            if (this.HasEastCap)
+            {
+                into.Add(this.eastCap.Value.Module);
+            }
+        }
+
+        private void ConfigureCap(LevelModule cap, bool blockFarEastCoupler)
+        {
+            if (cap == null)
+            {
+                return;
+            }
+
+            var gate = cap.GetComponent<Gate>() ?? cap.GetComponentInChildren<Gate>(true);
+            if (gate != null)
+            {
+                gate.SetThroatArmed(false);
+                if (gate.ThroatTrigger != null)
+                {
+                    var throatCollider = gate.ThroatTrigger.GetComponent<Collider>();
+                    if (throatCollider != null)
+                    {
+                        throatCollider.enabled = false;
+                    }
+                }
+            }
+
+            if (!blockFarEastCoupler || cap.NextCoupler == null)
+            {
+                return;
+            }
+
+            var blocker = cap.NextCoupler.GetComponent<Collider>();
+            if (blocker == null)
+            {
+                var box = cap.NextCoupler.gameObject.AddComponent<BoxCollider>();
+                box.size = new Vector3(2f, 20f, 20f);
+                box.center = Vector3.zero;
+                box.isTrigger = false;
+            }
+            else
+            {
+                blocker.enabled = true;
+                blocker.isTrigger = false;
+            }
+        }
+
+        private async Task UnloadWestCapAsync()
+        {
+            if (!this.westCap.HasValue)
+            {
+                return;
+            }
+
+            var chunk = this.westCap.Value;
+            this.westCap = null;
+            await this.UnloadChunkAsync(chunk, "west Cap");
         }
 
         private async Task UnloadIndexAsync(int chainIndex)
@@ -394,6 +457,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             this.loadedByIndex.Remove(chainIndex);
+            await this.UnloadChunkAsync(chunk, $"index {chainIndex}");
+        }
+
+        private async Task UnloadChunkAsync(LoadedChunk chunk, string label)
+        {
+            chunk.Module?.ClearLinks();
 
             if (!chunk.Scene.isLoaded)
             {
@@ -406,20 +475,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 await AwaitAsyncOperation(unload);
             }
 
-            Debug.Log($"[RoomSceneLoader] Unloaded index={chainIndex} scene='{chunk.Scene.name}'");
+            Debug.Log($"[ModuleStreamer] Unloaded {label} scene='{chunk.Scene.name}'");
         }
 
         private async Task<LevelModule> LoadAndFindModuleAsync(string sceneName, string contextLabel)
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Debug.LogError($"[RoomSceneLoader] Missing scene name for {contextLabel}.");
+                Debug.LogError($"[ModuleStreamer] Missing scene name for {contextLabel}.");
                 return null;
             }
 
             if (!UnityEngine.Application.CanStreamedLevelBeLoaded(sceneName))
             {
-                Debug.LogError($"[RoomSceneLoader] Scene '{sceneName}' is not in the build settings ({contextLabel}).");
+                Debug.LogError(
+                    $"[ModuleStreamer] Scene '{sceneName}' is not in the build settings ({contextLabel}).");
                 return null;
             }
 
@@ -427,7 +497,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
             if (loadOperation == null)
             {
-                Debug.LogError($"[RoomSceneLoader] Failed to start load for '{sceneName}' ({contextLabel}).");
+                Debug.LogError($"[ModuleStreamer] Failed to start load for '{sceneName}' ({contextLabel}).");
                 return null;
             }
 
@@ -435,14 +505,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (!TryFindNewlyLoadedScene(sceneName, sceneCountBefore, out var scene))
             {
-                Debug.LogError($"[RoomSceneLoader] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
+                Debug.LogError(
+                    $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
                 return null;
             }
 
             var module = FindLevelModuleInScene(scene);
             if (module == null)
             {
-                Debug.LogError($"[RoomSceneLoader] No LevelModule in scene '{scene.name}' ({contextLabel}).");
+                Debug.LogError($"[ModuleStreamer] No LevelModule in scene '{scene.name}' ({contextLabel}).");
                 return null;
             }
 
@@ -499,12 +570,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private static Task AwaitAsyncOperation(AsyncOperation operation)
         {
-            if (operation == null)
-            {
-                return Task.CompletedTask;
-            }
-
-            if (operation.isDone)
+            if (operation == null || operation.isDone)
             {
                 return Task.CompletedTask;
             }
