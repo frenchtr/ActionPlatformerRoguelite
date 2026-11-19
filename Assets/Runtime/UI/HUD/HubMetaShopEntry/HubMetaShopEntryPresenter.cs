@@ -2,6 +2,7 @@ using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntry
 {

@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -17,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         void ClearOwnedUpgrades();
 
-        void ApplyOwnedUpgrades(IGoldWallet gold, global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health health);
+        IMetaEffectApplicator CreateEffectApplicator();
 
         void Save();
     }

@@ -77,19 +77,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntr
 
         private void ResolveDependencies()
         {
+            GameplaySceneContext.TryGet(out var context);
+            context?.ResolveMissingReferences();
+
             if (this.metaShopScreen == null)
             {
-                this.metaShopScreen = FindAnyObjectByType<MetaShopScreen>(FindObjectsInactive.Include);
+                this.metaShopScreen = context?.UIRoot != null
+                    ? context.UIRoot.MetaShopScreen
+                    : null;
             }
 
             if (this.runController == null)
             {
-                this.runController = FindAnyObjectByType<RunController>();
+                this.runController = context?.RunController;
+            }
+
+            if (this.uiService == null)
+            {
+                this.uiService = context?.UIService as UIService;
             }
 
             if (this.wallet == null)
             {
-                var meta = ApplicationManager.Instance?.Service?.MetaProgression as MetaProgressionService;
+                var meta = context?.MetaProgression as MetaProgressionService
+                    ?? ApplicationManager.Instance?.Service?.MetaProgression as MetaProgressionService;
                 this.wallet = meta != null ? meta.Wallet : null;
             }
         }

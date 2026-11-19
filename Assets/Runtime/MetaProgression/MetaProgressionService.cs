@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -137,40 +134,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             this.Save();
         }
 
-        public void ApplyOwnedUpgrades(
-            IGoldWallet gold,
-            global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health health)
+        public IMetaEffectApplicator CreateEffectApplicator()
         {
-            if (this.upgrades == null)
-            {
-                return;
-            }
-
-            for (var i = 0; i < this.upgrades.Length; i++)
-            {
-                var upgrade = this.upgrades[i];
-                if (upgrade == null || !this.Owns(upgrade.Id))
-                {
-                    continue;
-                }
-
-                switch (upgrade.EffectType)
-                {
-                    case MetaUpgradeEffectType.StartingGold:
-                        gold?.Add(upgrade.Amount);
-                        break;
-                    case MetaUpgradeEffectType.StartingMaxHp:
-                        if (health != null)
-                        {
-                            health.Maximum.Base += upgrade.Amount;
-                            health.Heal(upgrade, upgrade.Amount);
-                        }
-
-                        break;
-                    case MetaUpgradeEffectType.UnlockRelic:
-                        break;
-                }
-            }
+            return new MetaEffectApplicator(this.upgrades, this.Owns);
         }
 
         public void Save()

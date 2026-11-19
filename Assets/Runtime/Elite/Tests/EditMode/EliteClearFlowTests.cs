@@ -8,6 +8,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 {

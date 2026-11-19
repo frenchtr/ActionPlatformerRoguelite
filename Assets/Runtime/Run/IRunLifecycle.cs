@@ -1,0 +1,18 @@
+using System.Threading.Tasks;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
+{
+    /// <summary>
+    /// Application entry for starting a run and recovering after death.
+    /// Implemented by <see cref="RunController"/>; UI and other features should call this
+    /// instead of loading hub/run scenes directly.
+    /// </summary>
+    public interface IRunLifecycle
+    {
+        bool RunActive { get; }
+
+        Task BeginRunAsync(StarterKitDefinition starterKit);
+
+        Task RecoverFromDeathAsync();
+    }
+}

@@ -8,8 +8,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
     /// <summary>
     /// Thin room identity composed with <see cref="LevelModule"/> on the same GameObject.
     /// Exposes type, id, and enter detection only.
+    /// Spatial place identity — combat waves live under <c>Assets/Runtime/Room</c> (encounter).
     /// </summary>
-    public class Room : MonoBehaviour
+    public class Room : MonoBehaviour, IRoomIdentity
     {
         [Header("Identity")]
         [SerializeField]

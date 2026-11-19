@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using UnityEngine;
@@ -6,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 {
     /// <summary>
     /// Scene wiring for flat gold-on-room-clear. Lives in the run shell / hub shell.
-    /// Resolves the in-run wallet from <see cref="RunMetaBootstrap"/>.
+    /// Resolves the in-run wallet from <see cref="GameplaySceneContext"/> / <see cref="RunMetaBootstrap"/>.
     /// </summary>
     public sealed class RoomClearGoldGrantBehaviour : MonoBehaviour
     {
@@ -42,12 +43,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 
         private IGoldWallet ResolveWallet()
         {
-            if (this.runMetaBootstrap == null)
+            if (this.runMetaBootstrap != null)
             {
-                this.runMetaBootstrap = Object.FindAnyObjectByType<RunMetaBootstrap>();
+                return this.runMetaBootstrap.GoldWallet;
             }
 
-            return this.runMetaBootstrap != null ? this.runMetaBootstrap.GoldWallet : null;
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.runMetaBootstrap = context.RunMetaBootstrap;
+                return context.GoldWallet;
+            }
+
+            return null;
         }
     }
 }

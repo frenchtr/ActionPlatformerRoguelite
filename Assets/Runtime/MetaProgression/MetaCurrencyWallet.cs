@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 {
     [CreateAssetMenu(menuName = "Scriptables/Services/Meta Currency Wallet")]
     public sealed class MetaCurrencyWallet : ScriptableObject

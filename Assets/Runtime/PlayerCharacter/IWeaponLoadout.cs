@@ -8,6 +8,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         bool IsEvolved { get; }
 
+        void AddDamageBonus(float amount);
+
         void Evolve(float damageBonus);
     }
 }

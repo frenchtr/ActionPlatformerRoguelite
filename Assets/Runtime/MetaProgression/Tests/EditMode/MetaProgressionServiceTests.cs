@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 100f);
             owner.Health = health;
 
-            service.ApplyOwnedUpgrades(gold, health);
+            service.CreateEffectApplicator().ApplyOwnedUpgrades(gold, health);
 
             Assert.That(gold.Balance, Is.EqualTo(25));
             Assert.That(health.Maximum.Value, Is.EqualTo(120f).Within(0.001f));

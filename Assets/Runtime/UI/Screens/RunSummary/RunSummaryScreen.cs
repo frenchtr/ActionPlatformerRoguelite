@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -60,7 +61,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 // Fallback when UI service is unbound: still show in-place over the run scene.
                 this.gameObject.SetActive(true);
                 this.transform.SetAsLastSibling();
-                Time.timeScale = 0f;
                 return;
             }
 
@@ -72,7 +72,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
             this.uiService.Show(this);
             this.transform.SetAsLastSibling();
-            Time.timeScale = 0f;
         }
 
         private void OnReturnClicked()
@@ -88,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             }
 
             // Victory: stay in the current world and walk Boss → Gate → Hub.
-            // Death: unload the encounter chain and return to Hub.
+            // Death: unload the encounter chain and return to Hub via IRunLifecycle.
             if (this.pendingOutcome == RunOutcome.Death)
             {
                 _ = this.RecoverFromDeathAsync();
@@ -97,25 +96,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private async Task RecoverFromDeathAsync()
         {
-            var controller = this.ResolveRunController();
-            if (controller != null)
+            var lifecycle = this.ResolveRunLifecycle();
+            if (lifecycle != null)
             {
-                await controller.RecoverFromDeathAsync();
-                return;
+                await lifecycle.RecoverFromDeathAsync();
             }
-
-            RunSceneLoader.LoadHub();
         }
 
-        private RunController ResolveRunController()
+        private IRunLifecycle ResolveRunLifecycle()
         {
             if (this.runController != null)
             {
                 return this.runController;
             }
 
-            this.runController = Object.FindAnyObjectByType<RunController>();
-            return this.runController;
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.runController = context.RunController;
+                return context.RunLifecycle;
+            }
+
+            return null;
         }
     }
 }

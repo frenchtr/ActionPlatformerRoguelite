@@ -1,6 +1,6 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
@@ -47,8 +47,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
 
         private HealthBehaviour ResolvePlayerHealth()
         {
-            var player = FindAnyObjectByType<PlayerCharacterInput>();
-            return player != null ? player.GetComponent<HealthBehaviour>() : null;
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                return context.PlayerHealth;
+            }
+
+            return null;
         }
     }
 }

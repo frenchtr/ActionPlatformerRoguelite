@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
@@ -40,12 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return;
             }
 
-            if (loadout.Damage is not Stat damage)
-            {
-                return;
-            }
-
-            damage.Base += this.amount;
+            loadout.AddDamageBonus(this.amount);
         }
     }
 }

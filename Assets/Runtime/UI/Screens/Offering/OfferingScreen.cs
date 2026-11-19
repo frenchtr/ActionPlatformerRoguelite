@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -73,13 +74,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void EnsurePresenter()
         {
-            var host = this.ResolveHost();
             if (this.presenter != null)
             {
-                this.presenter.Dispose();
-                this.presenter = null;
+                return;
             }
 
+            var host = this.ResolveHost();
             if (this.pool == null || this.view == null || this.signalBus == null)
             {
                 return;
@@ -101,7 +101,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return this.recipientHost;
             }
 
-            this.recipientHost = UnityEngine.Object.FindAnyObjectByType<OfferingHostBehaviour>();
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.recipientHost = context.OfferingHost;
+            }
+
             return this.recipientHost;
         }
 
