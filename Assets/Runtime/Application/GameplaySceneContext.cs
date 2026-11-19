@@ -62,9 +62,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 
         public IMetaProgressionService MetaProgression => this.Application?.MetaProgression;
 
-        public IGoldWallet GoldWallet => this.RunMetaBootstrap != null
-            ? this.RunMetaBootstrap.GoldWallet
-            : null;
+        public IGoldWallet GoldWallet => this.RunEconomy?.GoldWallet;
+
+        public IRunEconomy RunEconomy => this.runMetaBootstrap;
 
         public RunController RunController => this.runController;
 
