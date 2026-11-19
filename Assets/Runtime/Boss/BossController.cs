@@ -145,17 +145,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.behaviorDriven = this.GetComponent("BehaviorGraphAgent") != null;
         }
 
+        /// <summary>
+        /// Injects the player transform. Prefer SerializeField wiring or encounter-activator injection over scene search.
+        /// </summary>
+        public void SetPlayer(Transform playerRoot)
+        {
+            if (playerRoot != null)
+            {
+                this.player = playerRoot;
+            }
+        }
+
         private void Start()
         {
-            if (this.player == null)
-            {
-                var playerGo = GameObject.Find("PlayerCharacter");
-                if (playerGo != null)
-                {
-                    this.player = playerGo.transform;
-                }
-            }
-
             // Re-check after all Awakes; BehaviorGraphAgent may be added in the same frame.
             this.behaviorDriven = this.GetComponent("BehaviorGraphAgent") != null;
         }

@@ -99,15 +99,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.gapRemaining = this.initialDelay;
         }
 
-        private void Start()
+        /// <summary>
+        /// Injects the player transform. Prefer SerializeField wiring or encounter-director injection over scene search.
+        /// </summary>
+        public void SetPlayer(Transform playerRoot)
         {
-            if (this.player == null)
+            if (playerRoot != null)
             {
-                var playerGo = GameObject.Find("PlayerCharacter");
-                if (playerGo != null)
-                {
-                    this.player = playerGo.transform;
-                }
+                this.player = playerRoot;
             }
         }
 

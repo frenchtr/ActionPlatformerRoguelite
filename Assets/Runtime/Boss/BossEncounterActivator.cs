@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -18,6 +19,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         [SerializeField]
         private Behaviour[] combatBehaviours;
+
+        [SerializeField]
+        [Tooltip("Optional. When unset, PlayerRoot is taken from ApplicationService at arm time.")]
+        private Transform player;
 
         private bool armed;
 
@@ -84,8 +89,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             this.armed = true;
+            this.InjectPlayerIntoController();
             this.SetCombatEnabled(true);
             Debug.Log("[BossEncounterActivator] Boss armed — inhabitants unlocked / player entered", this);
+        }
+
+        private void InjectPlayerIntoController()
+        {
+            var playerRoot = this.player;
+            if (playerRoot == null)
+            {
+                playerRoot = ApplicationManager.Instance?.Service?.PlayerRoot;
+            }
+
+            if (playerRoot == null)
+            {
+                return;
+            }
+
+            this.player = playerRoot;
+            var controller = this.GetComponent<BossController>();
+            controller?.SetPlayer(playerRoot);
         }
 
         private void OnRoomPlayerEntered(RoomModule entered)

@@ -35,6 +35,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         [SerializeField]
         private UIService uiService;
 
+        [SerializeField]
+        private ApplicationService applicationService;
+
         private ShopMenuPresenter presenter;
         private string pendingShopId = "Shop";
 
@@ -95,16 +98,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private IGoldWallet ResolveWallet()
         {
+            var app = this.ResolveApplication();
+            if (app?.GoldWallet != null)
+            {
+                return app.GoldWallet;
+            }
+
             if (this.runMetaBootstrap != null)
             {
                 return this.runMetaBootstrap.GoldWallet;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.runMetaBootstrap = context.RunMetaBootstrap;
-                return context.GoldWallet;
             }
 
             return null;
@@ -117,12 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return this.recipientHost;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.recipientHost = context.OfferingHost;
-            }
-
+            this.recipientHost = this.ResolveApplication()?.OfferingHost;
             return this.recipientHost;
         }
 
@@ -134,7 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return;
             }
 
-            var root = this.ResolveUiRoot();
+            var root = this.uiRoot;
             var controller = root != null ? root.Controller : null;
             controller?.PopOverlay(this);
         }
@@ -146,30 +143,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return this.uiService;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.uiService = context.UIService as UIService;
-                return context.UIService;
-            }
-
-            return null;
+            this.uiService = this.ResolveApplication()?.UIService as UIService;
+            return this.uiService;
         }
 
-        private UIRoot ResolveUiRoot()
+        private IApplicationService ResolveApplication()
         {
-            if (this.uiRoot != null)
+            if (this.applicationService == null)
             {
-                return this.uiRoot;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.uiRoot = context.UIRoot;
-            }
-
-            return this.uiRoot;
+            return this.applicationService;
         }
     }
 }

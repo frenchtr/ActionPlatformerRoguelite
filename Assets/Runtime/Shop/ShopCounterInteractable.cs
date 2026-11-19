@@ -34,6 +34,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private UIService uiService;
 
         [SerializeField]
+        private ApplicationService applicationService;
+
+        [SerializeField]
         private string playerTag = "Player";
 
         [SerializeField]
@@ -174,29 +177,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return this.uiService;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
+            if (this.applicationService == null)
             {
-                context.ResolveMissingReferences();
-                this.uiService = context.UIService as UIService;
-                return context.UIService;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
-            return null;
+            this.uiService = this.applicationService?.UIService as UIService;
+            return this.uiService;
         }
 
         private UIRoot ResolveUiRoot()
         {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.uiRoot = context.UIRoot;
-            }
-
             return this.uiRoot;
         }
 

@@ -23,6 +23,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private UIService uiService;
 
+        [SerializeField]
+        private ApplicationService applicationService;
+
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
         private bool useEliteRewardPool;
@@ -101,12 +104,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return this.recipientHost;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
+            if (this.applicationService == null)
             {
-                context.ResolveMissingReferences();
-                this.recipientHost = context.OfferingHost;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
+            this.recipientHost = this.applicationService?.OfferingHost;
             return this.recipientHost;
         }
 

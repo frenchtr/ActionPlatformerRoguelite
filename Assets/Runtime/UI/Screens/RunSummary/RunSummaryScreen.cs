@@ -18,6 +18,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         [SerializeField]
         private RunController runController;
 
+        [SerializeField]
+        private ApplicationService applicationService;
+
         private RunSummaryPresenter presenter;
         private RunOutcome pendingOutcome;
 
@@ -127,14 +130,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 return this.runController;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
+            if (this.applicationService == null)
             {
-                context.ResolveMissingReferences();
-                this.runController = context.RunController;
-                return context.RunLifecycle;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
-            return null;
+            var lifecycle = this.applicationService?.RunLifecycle;
+            this.runController = lifecycle as RunController;
+            return lifecycle;
         }
     }
 }

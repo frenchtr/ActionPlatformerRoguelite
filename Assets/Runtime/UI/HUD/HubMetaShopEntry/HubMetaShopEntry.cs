@@ -25,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntr
         private MetaShopScreen metaShopScreen;
         [SerializeField]
         private RunController runController;
+        [SerializeField]
+        private ApplicationService applicationService;
 
         private HubMetaShopEntryPresenter presenter;
 
@@ -77,31 +79,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntr
 
         private void ResolveDependencies()
         {
-            GameplaySceneContext.TryGet(out var context);
-            context?.ResolveMissingReferences();
-
-            if (this.metaShopScreen == null)
+            if (this.applicationService == null)
             {
-                this.metaShopScreen = context?.UIRoot != null
-                    ? context.UIRoot.MetaShopScreen
-                    : null;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
             if (this.runController == null)
             {
-                this.runController = context?.RunController;
+                this.runController = this.applicationService?.RunLifecycle as RunController;
             }
 
             if (this.uiService == null)
             {
-                this.uiService = context?.UIService as UIService;
+                this.uiService = this.applicationService?.UIService as UIService;
             }
 
             if (this.wallet == null)
             {
-                var meta = context?.MetaProgression as MetaProgressionService
-                    ?? ApplicationManager.Instance?.Service?.MetaProgression as MetaProgressionService;
+                var meta = this.applicationService?.MetaProgression as MetaProgressionService;
                 this.wallet = meta != null ? meta.Wallet : null;
+            }
+
+            if (this.signalBus == null)
+            {
+                this.signalBus = this.applicationService?.SignalBus as ScriptableSignalBus;
             }
         }
     }

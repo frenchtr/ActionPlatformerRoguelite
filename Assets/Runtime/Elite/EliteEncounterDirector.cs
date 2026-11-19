@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
@@ -44,6 +45,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         [SerializeField]
         private bool beginOnRoomEnter = true;
+
+        [SerializeField]
+        [Tooltip("Optional. When unset, PlayerRoot is taken from ApplicationService when the elite spawns.")]
+        private Transform player;
 
         private EliteEncounterState state;
         private readonly HashSet<EntityId> aliveEntityIds = new();
@@ -168,8 +173,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 this.eliteSpawnPoint.position,
                 this.eliteSpawnPoint.rotation);
             instance.name = $"{this.elitePrefab.name}_Elite";
+            this.InjectPlayerIntoElite(instance);
             instance.SetActive(true);
             return this.RegisterAlive(instance);
+        }
+
+        private void InjectPlayerIntoElite(GameObject eliteInstance)
+        {
+            var playerRoot = this.player;
+            if (playerRoot == null)
+            {
+                playerRoot = ApplicationManager.Instance?.Service?.PlayerRoot;
+            }
+
+            if (playerRoot == null)
+            {
+                return;
+            }
+
+            this.player = playerRoot;
+            if (eliteInstance.TryGetComponent<EliteController>(out var controller))
+            {
+                controller.SetPlayer(playerRoot);
+            }
         }
 
         private int SpawnEscorts()

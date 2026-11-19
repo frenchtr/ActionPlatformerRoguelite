@@ -22,6 +22,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private RunSession runSession;
 
+        [SerializeField]
+        private ApplicationService applicationService;
+
         private RunEndTracker tracker;
 
         public RunEndTracker Tracker => this.tracker;
@@ -30,10 +33,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void Awake()
         {
-            if (this.player == null && GameplaySceneContext.TryGet(out var context))
+            if (this.player == null)
             {
-                context.ResolveMissingReferences();
-                this.player = context.PlayerHealth;
+                if (this.applicationService == null)
+                {
+                    this.applicationService = ApplicationManager.Instance?.Service;
+                }
+
+                this.player = this.applicationService?.PlayerHealth;
             }
 
             if (this.playerExperience == null && this.player != null)

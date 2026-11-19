@@ -20,25 +20,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [SerializeField]
         private UIService uiService;
 
+        [SerializeField]
+        private ApplicationService applicationService;
+
         private BossClearFlow flow;
 
         public BossClearFlow Flow => this.flow;
 
         private void Awake()
         {
-            if (this.runEndTracker != null)
+            if (this.applicationService == null)
             {
-                return;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
+            if (this.uiService == null)
             {
-                context.ResolveMissingReferences();
-                this.runEndTracker = context.RunEndTracker;
-                if (this.uiService == null)
-                {
-                    this.uiService = context.UIService as UIService;
-                }
+                this.uiService = this.applicationService?.UIService as UIService;
             }
         }
 

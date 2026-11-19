@@ -24,6 +24,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         [SerializeField]
         private string roomId = EliteEncounterDirector.DefaultRoomId;
 
+        [SerializeField]
+        private ApplicationService applicationService;
+
         private EliteClearFlow flow;
 
         public EliteClearFlow Flow => this.flow;
@@ -39,19 +42,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 }
             }
 
-            if (this.runEndTracker != null)
+            if (this.applicationService == null)
             {
-                return;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
+            if (this.uiService == null)
             {
-                context.ResolveMissingReferences();
-                this.runEndTracker = context.RunEndTracker;
-                if (this.uiService == null)
-                {
-                    this.uiService = context.UIService as UIService;
-                }
+                this.uiService = this.applicationService?.UIService as UIService;
             }
         }
 

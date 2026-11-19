@@ -13,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
         private HealthBarView view;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+        [SerializeField]
+        private ApplicationService applicationService;
         private HealthBarPresenter presenter;
 
         private void Start()
@@ -47,13 +49,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
 
         private HealthBehaviour ResolvePlayerHealth()
         {
-            if (GameplaySceneContext.TryGet(out var context))
+            if (this.applicationService == null)
             {
-                context.ResolveMissingReferences();
-                return context.PlayerHealth;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
-            return null;
+            return this.applicationService?.PlayerHealth;
         }
     }
 }

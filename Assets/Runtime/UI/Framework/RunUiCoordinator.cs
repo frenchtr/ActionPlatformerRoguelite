@@ -22,6 +22,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private ExperienceBehaviour playerExperience;
 
         [SerializeField]
+        private ApplicationService applicationService;
+
+        [SerializeField]
         [Tooltip("Push the Offering overlay once on Start. Enable in Run; leave off in Hub.")]
         private bool pushOfferingOnStart;
 
@@ -97,15 +100,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private void ResolveDependencies()
         {
-            if (this.uiRoot == null && GameplaySceneContext.TryGet(out var context))
+            if (this.applicationService == null)
             {
-                context.ResolveMissingReferences();
-                this.uiRoot = context.UIRoot;
+                this.applicationService = ApplicationManager.Instance?.Service;
             }
 
-            if (this.signalBus == null && GameplaySceneContext.TryGet(out var ctx))
+            if (this.signalBus == null)
             {
-                this.signalBus = ctx.SignalBus as ScriptableSignalBus;
+                this.signalBus = this.applicationService?.SignalBus as ScriptableSignalBus;
                 this.bus = this.signalBus;
             }
 
@@ -119,14 +121,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
+            if (this.applicationService == null)
             {
-                context.ResolveMissingReferences();
-                var health = context.PlayerHealth;
-                if (health != null)
-                {
-                    this.playerExperience = health.GetComponent<ExperienceBehaviour>();
-                }
+                this.applicationService = ApplicationManager.Instance?.Service;
+            }
+
+            var health = this.applicationService?.PlayerHealth;
+            if (health != null)
+            {
+                this.playerExperience = health.GetComponent<ExperienceBehaviour>();
             }
         }
     }

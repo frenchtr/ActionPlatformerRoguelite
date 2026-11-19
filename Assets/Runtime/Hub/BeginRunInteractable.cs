@@ -100,18 +100,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
         private void ResolveDependencies()
         {
-            GameplaySceneContext.TryGet(out var context);
-            context?.ResolveMissingReferences();
+            var app = ApplicationManager.Instance?.Service;
 
             if (this.runSession == null)
             {
-                this.runSession = context?.RunSession as RunSession
-                    ?? ApplicationManager.Instance?.Service?.RunSession as RunSession;
+                this.runSession = app?.RunSession as RunSession;
             }
 
             if (this.runController == null)
             {
-                this.runController = context?.RunController;
+                this.runController = app?.RunLifecycle as RunController;
             }
 
             if (this.starterKit == null)
