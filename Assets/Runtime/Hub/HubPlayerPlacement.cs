@@ -1,5 +1,6 @@
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
@@ -40,7 +41,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
         }
 
         /// <summary>
-        /// Moves the player to <paramref name="spawn"/> via KCC when present; clears base velocity.
+        /// Moves the player to <paramref name="spawn"/> via KCC when present; clears base velocity
+        /// and snaps Cinemachine so damping does not lerp across the void.
         /// </summary>
         public static void PlacePlayer(Transform playerRoot, Transform spawn)
         {
@@ -49,6 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
                 return;
             }
 
+            var before = playerRoot.position;
             var motor = playerRoot.GetComponent<KinematicCharacterMotor>()
                         ?? playerRoot.GetComponentInChildren<KinematicCharacterMotor>(true);
             if (motor != null)
@@ -56,10 +59,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
                 motor.SetPosition(spawn.position);
                 motor.SetRotation(spawn.rotation);
                 motor.BaseVelocity = Vector3.zero;
-                return;
+            }
+            else
+            {
+                playerRoot.SetPositionAndRotation(spawn.position, spawn.rotation);
             }
 
-            playerRoot.SetPositionAndRotation(spawn.position, spawn.rotation);
+            var delta = playerRoot.position - before;
+            if (delta.sqrMagnitude > 1e-8f)
+            {
+                // Warp every tracked transform under the player (root + children like look targets).
+                CinemachineCore.OnTargetObjectWarped(playerRoot, delta);
+                var children = playerRoot.GetComponentsInChildren<Transform>(true);
+                for (var i = 0; i < children.Length; i++)
+                {
+                    if (children[i] != null && children[i] != playerRoot)
+                    {
+                        CinemachineCore.OnTargetObjectWarped(children[i], delta);
+                    }
+                }
+            }
+
+            // Hard-reset damping / brain blend so the next frame is already framed on Hub.
+            CinemachineCore.ResetCameraState();
         }
 
         public static bool TryPlacePlayerAtHub(LevelModule hub, Transform playerRoot)

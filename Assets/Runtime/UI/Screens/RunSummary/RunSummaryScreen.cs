@@ -76,6 +76,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void OnReturnClicked()
         {
+            // Victory: stay in the current world and walk Boss → Gate → Hub.
+            // Death: keep this screen up as a cover while Hub reloads, then dismiss.
+            if (this.pendingOutcome == RunOutcome.Death)
+            {
+                _ = this.RecoverFromDeathUnderCoverAsync();
+                return;
+            }
+
+            this.DismissSummary();
+        }
+
+        private async Task RecoverFromDeathUnderCoverAsync()
+        {
+            this.view?.SetReturnInteractable(false);
+            try
+            {
+                var lifecycle = this.ResolveRunLifecycle();
+                if (lifecycle != null)
+                {
+                    await lifecycle.RecoverFromDeathAsync();
+                }
+
+                // One frame so Cinemachine / KCC settle while the summary still covers the void.
+                await Task.Yield();
+            }
+            finally
+            {
+                this.DismissSummary();
+            }
+        }
+
+        private void DismissSummary()
+        {
             if (this.uiService != null && this.uiService.IsBound)
             {
                 this.uiService.Hide();
@@ -84,22 +117,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             {
                 this.view?.Hide();
                 this.gameObject.SetActive(false);
-            }
-
-            // Victory: stay in the current world and walk Boss → Gate → Hub.
-            // Death: unload the encounter chain and return to Hub via IRunLifecycle.
-            if (this.pendingOutcome == RunOutcome.Death)
-            {
-                _ = this.RecoverFromDeathAsync();
-            }
-        }
-
-        private async Task RecoverFromDeathAsync()
-        {
-            var lifecycle = this.ResolveRunLifecycle();
-            if (lifecycle != null)
-            {
-                await lifecycle.RecoverFromDeathAsync();
             }
         }
 

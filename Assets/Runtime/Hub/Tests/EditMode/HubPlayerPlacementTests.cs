@@ -23,6 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Hub
 
             Assert.That(HubPlayerPlacement.TryPlacePlayerAtHub(module, player.transform), Is.True);
             Assert.That(player.transform.position, Is.EqualTo(spawnGo.transform.position).Within(0.001f));
+            // CinemachineCore.ResetCameraState is safe with no brains / vcams registered.
 
             Object.DestroyImmediate(player);
             Object.DestroyImmediate(hubGo);

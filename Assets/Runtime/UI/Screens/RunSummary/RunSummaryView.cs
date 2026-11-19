@@ -81,6 +81,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             {
                 this.root.SetActive(false);
             }
+
+            this.SetReturnInteractable(true);
+        }
+
+        public void SetReturnInteractable(bool interactable)
+        {
+            if (this.returnToHubButton != null)
+            {
+                this.returnToHubButton.interactable = interactable;
+            }
         }
 
         private void RebuildChoiceRows(IReadOnlyList<RunChoiceSummary> build)
