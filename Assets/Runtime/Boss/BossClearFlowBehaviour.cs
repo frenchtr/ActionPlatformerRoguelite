@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -20,25 +19,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [SerializeField]
         private UIService uiService;
 
-        [SerializeField]
-        private ApplicationService applicationService;
-
         private BossClearFlow flow;
 
         public BossClearFlow Flow => this.flow;
-
-        private void Awake()
-        {
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            if (this.uiService == null)
-            {
-                this.uiService = this.applicationService?.UIService as UIService;
-            }
-        }
 
         private void Start()
         {

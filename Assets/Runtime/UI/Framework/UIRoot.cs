@@ -9,8 +9,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
     /// Layer host and concrete implementation behind <see cref="IUIService"/> / <see cref="UIService"/>.
-    /// Domain and gameplay callers must use <see cref="IUIService"/> (typically via
-    /// <see cref="Application.IApplicationService.UIService"/>), not these methods directly.
+    /// Domain and gameplay callers must use a SerializeField <see cref="UIService"/> /
+    /// <see cref="IUIService"/> reference, not these methods on <see cref="UIRoot"/> directly.
     /// <see cref="UIService"/> binds this root on Awake and forwards PushBossOffering /
     /// PushEliteOffering / PushShop / NotifyOfferingClosed here.
     /// </summary>

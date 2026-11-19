@@ -89,11 +89,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntr
                 this.runController = this.applicationService?.RunLifecycle as RunController;
             }
 
-            if (this.uiService == null)
-            {
-                this.uiService = this.applicationService?.UIService as UIService;
-            }
-
             if (this.wallet == null)
             {
                 var meta = this.applicationService?.MetaProgression as MetaProgressionService;

@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -24,9 +23,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         [SerializeField]
         private string roomId = EliteEncounterDirector.DefaultRoomId;
 
-        [SerializeField]
-        private ApplicationService applicationService;
-
         private EliteClearFlow flow;
 
         public EliteClearFlow Flow => this.flow;
@@ -40,16 +36,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 {
                     this.roomId = identity.RoomId;
                 }
-            }
-
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            if (this.uiService == null)
-            {
-                this.uiService = this.applicationService?.UIService as UIService;
             }
         }
 

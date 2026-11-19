@@ -4,7 +4,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -22,9 +21,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
         [SerializeField]
         private MetaProgressionService metaProgression;
 
-        [SerializeField]
-        private UIService uiService;
-
         private IGoldWallet boundGoldWallet;
         private IRunLifecycle boundRunLifecycle;
         private Transform boundPlayerRoot;
@@ -36,8 +32,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
         public IMetaProgressionService MetaProgression => this.metaProgression;
 
         public ISignalBus SignalBus => this.signalBus;
-
-        public IUIService UIService => this.uiService;
 
         public IGoldWallet GoldWallet => this.boundGoldWallet;
 

@@ -3,7 +3,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -16,8 +15,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
         IMetaProgressionService MetaProgression { get; }
 
         ISignalBus SignalBus { get; }
-
-        IUIService UIService { get; }
 
         /// <summary>
         /// In-run gold bound from the player wallet. Null until gameplay binds it.

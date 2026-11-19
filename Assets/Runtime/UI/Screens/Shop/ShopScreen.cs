@@ -138,12 +138,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private IUIService ResolveUiService()
         {
-            if (this.uiService != null)
-            {
-                return this.uiService;
-            }
-
-            this.uiService = this.ResolveApplication()?.UIService as UIService;
             return this.uiService;
         }
 

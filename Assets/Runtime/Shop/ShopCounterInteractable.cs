@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -29,9 +28,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
         [SerializeField]
         private UIService uiService;
-
-        [SerializeField]
-        private ApplicationService applicationService;
 
         [SerializeField]
         private string playerTag = "Player";
@@ -150,30 +146,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return;
             }
 
-            var service = this.ResolveUiService();
-            if (service != null && service.PushShop(this.ResolveShopId()))
+            if (this.uiService != null && this.uiService.PushShop(this.ResolveShopId()))
             {
                 this.PublishPrompt(false);
                 return;
             }
 
-            Debug.LogWarning("[ShopCounterInteractable] IUIService missing or unbound; cannot open shop.", this);
-        }
-
-        private IUIService ResolveUiService()
-        {
-            if (this.uiService != null)
-            {
-                return this.uiService;
-            }
-
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            this.uiService = this.applicationService?.UIService as UIService;
-            return this.uiService;
+            Debug.LogWarning("[ShopCounterInteractable] UIService missing or unbound; cannot open shop.", this);
         }
 
         private string ResolveShopId()
