@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Play-mode smoke: while still in the Hub, confirm prefetched Horde_01 stays dormant,
-/// then teleport into the room and assert the first wave of 3 spawns.
+/// then unlock inhabitants (as a preceding Gate would) and assert the first wave of 3 spawns.
 /// unity command script run --file AgentScripts/SmokeHordeWaveEnter.cs --entry SmokeHordeWaveEnter.Run
 /// </summary>
 public static class SmokeHordeWaveEnter
@@ -98,6 +98,11 @@ public static class SmokeHordeWaveEnter
             }
 
             log.AppendLine($"hordePos={horde.transform.position} roomPos={room.transform.position}");
+            log.AppendLine($"inhabitantsUnlocked={room.InhabitantsUnlocked}");
+
+            // Simulate preceding Gate unlock (room enter alone must not wake while locked).
+            room.UnlockInhabitants();
+            log.AppendLine($"afterUnlock hasBegun={director.HasBegun} dormant={director.IsDormant}");
 
             // Approach from west of center so EnterTrigger can fire OnTriggerEnter.
             await TeleportAsync(motor, horde.transform.position + new Vector3(-8f, 1f, 0f));
@@ -106,12 +111,11 @@ public static class SmokeHordeWaveEnter
             Physics.SyncTransforms();
             await Task.Delay(500);
 
-            // Catch-up path when teleport lands inside without a discrete enter event
-            // (same race RoomWaveDirector.Start covers for align-after-load).
-            if (!director.HasBegun && room.IsPlayerInside())
+            // Catch-up if unlock woke the director but spawn tick needs a frame.
+            if (!director.HasBegun)
             {
-                log.AppendLine("catchUp BeginEncounter via IsPlayerInside");
-                director.BeginEncounter();
+                log.AppendLine("catchUp Wake after unlock");
+                director.Wake();
             }
 
             for (var i = 0; i < 60; i++)

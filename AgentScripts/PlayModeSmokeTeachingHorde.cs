@@ -2,20 +2,21 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 /// <summary>
-/// PlayMode smoke: after Hub+Gameplay boot, TeachingHorde is in the preload window
-/// with a finite wave of 3 enemies.
+/// PlayMode smoke: after Gameplay boot, TeachingHorde is in the preload window
+/// and stays dormant until unlocked (preceding Gate / UnlockInhabitants).
 /// unity command script run --file AgentScripts/PlayModeSmokeTeachingHorde.cs --entry PlayModeSmokeTeachingHorde.Run
 /// </summary>
 public static class PlayModeSmokeTeachingHorde
 {
-    private const string HubPath = "Assets/Scenes/Hub.unity";
     private const string GameplayPath = "Assets/Scenes/Gameplay.unity";
 
     public static async Task<string> Run()
@@ -32,8 +33,7 @@ public static class PlayModeSmokeTeachingHorde
             throw new System.InvalidOperationException("RunController missing from Gameplay.");
         }
 
-        // Hub boot already kicks EnsureChainPreparedAsync when Hub is present.
-        // Give preload a moment, then begin the run so the sliding window is live.
+        // Gameplay boot already kicks EnsureChainPreparedAsync when Hub is present.
         await Task.Delay(750);
 
         var starter = AssetDatabase.LoadAssetAtPath<StarterKitDefinition>(
@@ -48,10 +48,9 @@ public static class PlayModeSmokeTeachingHorde
 
         if (!teaching.IsValid() || !teaching.isLoaded)
         {
-            // Force-load index 2 (TeachingHorde) for verification if preloadAhead is lower than expected.
-            var hubModule = Object.FindObjectsByType<TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule>(
-                    FindObjectsSortMode.None)
-                .FirstOrDefault(m => m != null && m.GetComponent<TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room>() is { RoomType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.RoomType.Hub });
+            var hubModule = Object.FindObjectsByType<LevelModule>(FindObjectsSortMode.None)
+                .FirstOrDefault(m => m != null
+                    && m.GetComponent<RoomModule>() is { RoomType: RoomType.Hub });
 
             var gate = runController.RoomLoader != null
                 && runController.RoomLoader.TryGet(1, out var gateModule)
@@ -76,6 +75,26 @@ public static class PlayModeSmokeTeachingHorde
             throw new System.InvalidOperationException("RoomWaveDirector missing in TeachingHorde.");
         }
 
+        var room = Object.FindObjectsByType<RoomModule>(FindObjectsSortMode.None)
+            .FirstOrDefault(r => r != null && r.gameObject.scene.name == TeachingWaveConfig.SceneName);
+
+        log.AppendLine(
+            $"prefetched dormant={director.IsDormant} hasBegun={director.HasBegun} " +
+            $"alive={director.AliveCount} unlocked={room != null && room.InhabitantsUnlocked}");
+
+        if (!director.IsDormant || director.HasBegun || director.AliveCount != 0)
+        {
+            throw new System.InvalidOperationException(
+                "TeachingHorde must stay dormant while prefetched (before Gate unlock).");
+        }
+
+        if (room == null)
+        {
+            throw new System.InvalidOperationException("Room missing in TeachingHorde.");
+        }
+
+        room.UnlockInhabitants();
+
         var deadline = Time.realtimeSinceStartup + 4f;
         while (Time.realtimeSinceStartup < deadline && director.AliveCount < TeachingWaveConfig.EnemyCount)
         {
@@ -83,28 +102,28 @@ public static class PlayModeSmokeTeachingHorde
         }
 
         log.AppendLine(
-            $"director cleared={director.IsCleared} endless={director.EndlessMode} " +
-            $"alive={director.AliveCount} wave={director.WaveIndex}");
+            $"afterUnlock cleared={director.IsCleared} endless={director.EndlessMode} " +
+            $"alive={director.AliveCount} wave={director.WaveIndex} dormant={director.IsDormant}");
 
         if (director.EndlessMode)
         {
             throw new System.InvalidOperationException("Teaching wave must not be endless.");
         }
 
-        if (director.AliveCount != TeachingWaveConfig.EnemyCount)
+        if (director.IsDormant || director.AliveCount != TeachingWaveConfig.EnemyCount)
         {
             throw new System.InvalidOperationException(
-                $"Expected {TeachingWaveConfig.EnemyCount} alive enemies, got {director.AliveCount}.");
+                $"Expected wake with {TeachingWaveConfig.EnemyCount} alive enemies, " +
+                $"got dormant={director.IsDormant} alive={director.AliveCount}.");
         }
 
         return log.ToString().TrimEnd();
     }
 
-    /// <summary>Editor helper: open Hub + Gameplay for the smoke.</summary>
+    /// <summary>Editor helper: open Gameplay (loads Hub additively) for the smoke.</summary>
     public static string OpenScenes()
     {
-        EditorSceneManager.OpenScene(HubPath, OpenSceneMode.Single);
-        EditorSceneManager.OpenScene(GameplayPath, OpenSceneMode.Additive);
-        return "Opened Hub + Gameplay.";
+        EditorSceneManager.OpenScene(GameplayPath, OpenSceneMode.Single);
+        return "Opened Gameplay.";
     }
 }

@@ -101,7 +101,9 @@ public static class BuildTeachingHorde
         directorSo.FindProperty("roomId").stringValue = TeachingWaveConfig.RoomId;
         directorSo.FindProperty("enemyPrefab").objectReferenceValue = enemy;
         directorSo.FindProperty("signalBus").objectReferenceValue = signalBus;
-        directorSo.FindProperty("startOnEnable").boolValue = true;
+        // Stay dormant on prefetch until the preceding Gate unlocks inhabitants.
+        directorSo.FindProperty("startOnEnable").boolValue = false;
+        directorSo.FindProperty("beginOnRoomEnter").boolValue = true;
         directorSo.FindProperty("endlessMode").boolValue = false;
 
         var spawnProp = directorSo.FindProperty("spawnPoints");
