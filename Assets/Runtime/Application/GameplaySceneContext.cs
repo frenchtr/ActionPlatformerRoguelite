@@ -68,6 +68,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 
         public RunController RunController => this.runController;
 
+        public IRunLifecycle RunLifecycle => this.runController;
+
         public RunMetaBootstrap RunMetaBootstrap => this.runMetaBootstrap;
 
         public RunEndTrackerBehaviour RunEndTracker => this.runEndTracker;

@@ -16,8 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     /// Process manager for a linear encounter chain with additive scene loads on <see cref="RoomSceneLoader"/>.
     /// Lives on the persistent Gameplay scene. Leaving any Hub through the first Gate begins a run;
     /// boss clear ends it; trailing Hub re-anchors the chain so loops can continue forever.
+    /// Implements <see cref="IRunLifecycle"/>; pure advance policy lives in <see cref="EncounterChainNavigator"/>.
     /// </summary>
-    public sealed class RunController : MonoBehaviour
+    public sealed class RunController : MonoBehaviour, IRunLifecycle
     {
         [Header("Chain")]
         [SerializeField]
@@ -67,23 +68,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private ScriptableSignalBus signalBus;
 
-        private EncounterChain chain;
+        private readonly EncounterChainNavigator navigator = new();
+        private RunHubChromePublisher hubChrome;
         private RoomSceneLoader roomLoader;
-        private int currentChainIndex;
-        private int wiredAdvanceTargetIndex = -1;
         private bool runActive;
-        private bool bossEncounterReached;
         private bool beginInProgress;
         private bool reanchorInProgress;
-        private bool pendingPostVictoryReanchor;
         private Task prepareTask;
         private Gate wiredGate;
         private RoomModule wiredRoom;
         private bool subscribedToRunEnded;
 
+        private EncounterChain chain => this.navigator.Chain;
+
+        private int currentChainIndex => this.navigator.CurrentChainIndex;
+
+        private int wiredAdvanceTargetIndex => this.navigator.WiredAdvanceTargetIndex;
+
+        private bool bossEncounterReached => this.navigator.BossEncounterReached;
+
+        private bool pendingPostVictoryReanchor => this.navigator.PendingPostVictoryReanchor;
+
         public bool RunActive => this.runActive;
 
-        public int CurrentChainIndex => this.currentChainIndex;
+        public int CurrentChainIndex => this.navigator.CurrentChainIndex;
 
         public RoomSceneLoader RoomLoader => this.roomLoader;
 
@@ -116,7 +124,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             // Game start in Hub: meta-shop HUD chrome is available until the player begins a run.
-            this.PublishHubChromeAvailability(isAvailable: true);
+            this.EnsureHubChrome().Publish(isAvailable: true);
         }
 
         public async Task BeginRunAsync(StarterKitDefinition starterKit)
@@ -154,9 +162,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     return;
                 }
 
-                this.bossEncounterReached = false;
+                this.navigator.ClearBossEncounterReached();
                 this.runActive = true;
-                this.PublishHubChromeAvailability(isAvailable: false);
+                this.EnsureHubChrome().Publish(isAvailable: false);
 
                 await this.EnsurePreloadWindowAsync();
                 await this.EnsureTrailingHubAfterBossIfNeededAsync();
@@ -180,13 +188,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             this.runActive = false;
-            this.currentChainIndex = 0;
-            this.bossEncounterReached = false;
-            this.pendingPostVictoryReanchor = false;
-            this.chain = null;
+            this.navigator.ResetForDeathRecovery();
             this.roomLoader = null;
             this.prepareTask = null;
             await RunSceneLoader.LoadHubAsync();
+            this.EnsureHubChrome().Publish(isAvailable: true);
         }
 
         /// <summary>
@@ -215,9 +221,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (this.roomLoader == null || this.chain == null)
             {
-                this.chain = new EncounterChain(this.encounterChainDefinition);
+                this.navigator.Bind(new EncounterChain(this.encounterChainDefinition));
                 this.roomLoader = new RoomSceneLoader();
-                this.currentChainIndex = this.chain.StartHubIndex;
                 await this.RegisterStartHubIfPresentAsync();
             }
 
@@ -336,14 +341,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void WireAdvanceListener()
         {
             this.UnwireAdvanceListener();
-            var targetIndex = this.currentChainIndex + 1;
-            if (targetIndex >= this.chain.Count)
+            var targetIndex = this.navigator.ComputeWireTargetIndex();
+            if (targetIndex < 0)
             {
-                this.wiredAdvanceTargetIndex = -1;
                 return;
             }
 
-            this.wiredAdvanceTargetIndex = targetIndex;
+            this.navigator.SetWireTarget(targetIndex);
             var roomType = this.chain.GetRoomType(targetIndex);
 
             if (roomType == RoomType.Gate && this.roomLoader.TryGetGate(targetIndex, out var gate))
@@ -377,21 +381,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void TryCatchUpTrailingHubArrival()
         {
-            if (!this.pendingPostVictoryReanchor
+            if (!this.navigator.IsTrailingHubCatchUpEligible()
                 || this.reanchorInProgress
                 || this.beginInProgress
-                || this.chain == null
                 || this.roomLoader == null)
             {
                 return;
             }
 
             var trailingHub = this.chain.TrailingHubIndex;
-            if (this.currentChainIndex < trailingHub - 1)
-            {
-                return;
-            }
-
             if (!this.roomLoader.TryGet(trailingHub, out var hub) || hub == null)
             {
                 return;
@@ -407,12 +405,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private bool IsPlayerOnOrPastRoom(RoomModule room)
         {
-            if (room == null || this.chain == null)
-            {
-                return false;
-            }
-
-            if (this.wiredAdvanceTargetIndex != this.chain.TrailingHubIndex)
+            if (room == null || this.chain == null || !this.navigator.IsTrailingHubWireTarget())
             {
                 return false;
             }
@@ -475,7 +468,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.wiredRoom = null;
             }
 
-            this.wiredAdvanceTargetIndex = -1;
+            this.navigator.ClearWireTarget();
         }
 
         private void OnGatePlayerPassedThroat(Gate gate)
@@ -485,7 +478,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (this.IsHubExitGateTarget() && !this.runActive)
+            if (this.navigator.IsHubExitGateTarget() && !this.runActive)
             {
                 _ = this.BeginNextRunFromHubGateAsync();
                 return;
@@ -510,7 +503,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (this.wiredAdvanceTargetIndex == this.chain.TrailingHubIndex)
+            if (this.navigator.IsTrailingHubWireTarget())
             {
                 _ = this.OnTrailingHubEnteredAsync();
                 return;
@@ -522,30 +515,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
-        private bool IsHubExitGateTarget()
-        {
-            if (this.chain == null || this.wiredAdvanceTargetIndex < 0)
-            {
-                return false;
-            }
-
-            if (this.chain.GetRoomType(this.currentChainIndex) != RoomType.Hub)
-            {
-                return false;
-            }
-
-            return this.chain.GetRoomType(this.wiredAdvanceTargetIndex) == RoomType.Gate;
-        }
-
         private bool CanAdvanceDuringWalkout(int newIndex)
         {
             var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
-            if (tracker == null || !tracker.HasEnded || !this.bossEncounterReached)
-            {
-                return false;
-            }
-
-            return newIndex > this.currentChainIndex && newIndex <= this.chain.TrailingHubIndex;
+            var trackerHasEnded = tracker != null && tracker.HasEnded;
+            return this.navigator.CanAdvanceDuringWalkout(newIndex, trackerHasEnded);
         }
 
         private async Task BeginNextRunFromHubGateAsync()
@@ -568,9 +542,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
-                this.bossEncounterReached = false;
+                this.navigator.ClearBossEncounterReached();
                 this.runActive = true;
-                this.PublishHubChromeAvailability(isAvailable: false);
+                this.EnsureHubChrome().Publish(isAvailable: false);
 
                 var gateIndex = this.wiredAdvanceTargetIndex;
                 await this.AdvanceToIndexAsync(gateIndex);
@@ -599,23 +573,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async Task AdvanceToIndexAsync(int newIndex)
         {
-            if (newIndex <= this.currentChainIndex || newIndex >= this.chain.Count)
-            {
-                return;
-            }
-
-            if (!this.runActive && !this.CanAdvanceDuringWalkout(newIndex))
+            var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
+            var trackerHasEnded = tracker != null && tracker.HasEnded;
+            if (!this.navigator.TryValidateAdvance(newIndex, this.runActive, trackerHasEnded))
             {
                 return;
             }
 
             this.UnwireAdvanceListener();
-            this.currentChainIndex = newIndex;
-
-            if (this.chain.GetRoomType(newIndex) == RoomType.Boss)
-            {
-                this.bossEncounterReached = true;
-            }
+            this.navigator.CommitAdvance(newIndex);
 
             await this.EnsureTrailingHubAfterBossIfNeededAsync();
             await this.EnsurePreloadWindowAsync();
@@ -633,7 +599,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             this.UnwireAdvanceListener();
-            this.currentChainIndex = this.chain.TrailingHubIndex;
+            this.navigator.CommitAdvance(this.chain.TrailingHubIndex);
             this.runActive = false;
 
             var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
@@ -672,12 +638,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.UnwireAdvanceListener();
                 await this.roomLoader.ReanchorKeepingModuleAsStartAsync(hub);
 
-                this.chain = new EncounterChain(this.encounterChainDefinition);
-                this.currentChainIndex = this.chain.StartHubIndex;
-                this.bossEncounterReached = false;
+                this.navigator.Reanchor(this.encounterChainDefinition);
                 this.runActive = false;
                 this.prepareTask = Task.CompletedTask;
-                this.pendingPostVictoryReanchor = false;
 
                 await this.EnsureHubWestGateAsync();
                 await this.EnsurePreloadWindowAsync();
@@ -688,7 +651,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     $"(ahead={this.preloadAhead}, westGate={this.roomLoader.HasHubWestPlug}, loaded={this.roomLoader.LoadedCount}).");
 
                 // Post-victory Hub loop: chrome returns once the trailing Hub is the new start Hub.
-                this.PublishHubChromeAvailability(isAvailable: true);
+                this.EnsureHubChrome().Publish(isAvailable: true);
             }
             finally
             {
@@ -696,17 +659,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
-        private void PublishHubChromeAvailability(bool isAvailable)
+        private RunHubChromePublisher EnsureHubChrome()
         {
-            if (this.signalBus == null)
+            if (this.hubChrome == null)
             {
-                return;
+                this.ResolveDependencies();
+                this.hubChrome = new RunHubChromePublisher(this.signalBus);
             }
 
-            ((ISignalBus)this.signalBus).Publish(new HubChromeAvailabilityChangedSignal
-            {
-                IsAvailable = isAvailable,
-            });
+            return this.hubChrome;
         }
 
         /// <summary>
@@ -785,7 +746,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.pendingPostVictoryReanchor = true;
+            this.navigator.OnRunEndedVictory();
             // Hub entry may have been missed during preload; catch up now that victory is final.
             this.TryCatchUpTrailingHubArrival();
         }
