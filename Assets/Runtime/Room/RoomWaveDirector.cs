@@ -16,10 +16,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// Folder note: <c>Assets/Runtime/Rooms</c> = place/shell; <c>Assets/Runtime/Room</c> = encounter/waves.
     /// Prefer <see cref="IRoomIdentity"/> from the parent shell for <see cref="RoomId"/>.
     /// </para>
-    /// Prefetch may load Horde scenes early; when <see cref="beginOnRoomEnter"/> is set,
-    /// waves only start after the player enters the room (same pattern as elite/boss arming).
-    /// </summary>
-    public class RoomWaveDirector : MonoBehaviour
+        /// Prefetch may load Horde scenes early. Encounters stay <see cref="IDormantEncounter">dormant</see>
+        /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
+        /// </summary>
+    public class RoomWaveDirector : MonoBehaviour, IDormantEncounter
     {
         [SerializeField]
         private string roomId = "FirstArena";
@@ -73,6 +73,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public bool HasBegun => this.hasBegun;
 
+        public bool IsDormant => !this.hasBegun;
+
         private void Awake()
         {
             if (this.room == null)
@@ -81,6 +83,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             this.SyncRoomIdFromIdentity();
+        }
+
+        public void Wake()
+        {
+            this.BeginEncounter();
         }
 
         /// <summary>
@@ -106,6 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             if (this.startOnEnable)
             {
+                this.room?.UnlockInhabitants();
                 this.BeginEncounter();
                 return;
             }
@@ -123,13 +131,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 yield break;
             }
 
-            // Additive loads place the module at the origin before RoomSceneLoader snaps
+            // Additive loads place the module at the origin before ModuleStreamer snaps
             // it onto the chain. Checking IsPlayerInside that same frame false-triggers
             // against the Hub player — wait for align to settle first.
             yield return null;
             yield return null;
 
-            if (!this.hasBegun && this.room != null && this.room.IsPlayerInside())
+            if (!this.hasBegun
+                && this.room != null
+                && this.room.InhabitantsUnlocked
+                && this.room.IsPlayerInside())
             {
                 this.BeginEncounter();
             }
@@ -181,6 +192,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void OnRoomPlayerEntered(RoomModule entered)
         {
+            // Room enter alone must not wake prefetch-loaded rooms before the preceding Gate.
+            if (this.room != null && !this.room.InhabitantsUnlocked)
+            {
+                return;
+            }
+
             this.BeginEncounter();
         }
 

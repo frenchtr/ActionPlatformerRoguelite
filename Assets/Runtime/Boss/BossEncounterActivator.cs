@@ -1,15 +1,17 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
-    /// Keeps boss combat dormant until the player enters the boss room.
-    /// Prefetch can load the Boss scene early; without this the Behavior graph would fight off-screen.
+    /// Keeps boss combat dormant until the run unlocks the boss room (preceding Gate)
+    /// or the player enters an already-unlocked room. Prefetch can load Boss early;
+    /// without this the Behavior graph would fight off-screen.
     /// </summary>
     [DefaultExecutionOrder(-100)]
-    public sealed class BossEncounterActivator : MonoBehaviour
+    public sealed class BossEncounterActivator : MonoBehaviour, IDormantEncounter
     {
         [SerializeField]
         private RoomModule room;
@@ -20,6 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private bool armed;
 
         public bool IsArmed => this.armed;
+
+        public bool IsDormant => !this.armed;
 
         private void Awake()
         {
@@ -37,6 +41,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.SetCombatEnabled(false);
         }
 
+        public void Wake()
+        {
+            this.Arm();
+        }
+
         private void OnEnable()
         {
             if (this.room != null)
@@ -47,7 +56,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private void Start()
         {
-            if (!this.armed && this.room != null && this.room.IsPlayerInside())
+            if (!this.armed
+                && this.room != null
+                && this.room.InhabitantsUnlocked
+                && this.room.IsPlayerInside())
             {
                 this.Arm();
             }
@@ -73,11 +85,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
             this.armed = true;
             this.SetCombatEnabled(true);
-            Debug.Log("[BossEncounterActivator] Boss armed — player entered room", this);
+            Debug.Log("[BossEncounterActivator] Boss armed — inhabitants unlocked / player entered", this);
         }
 
         private void OnRoomPlayerEntered(RoomModule entered)
         {
+            if (this.room != null && !this.room.InhabitantsUnlocked)
+            {
+                return;
+            }
+
             this.Arm();
         }
 

@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
     /// <summary>
     /// Places level modules by stacking couplers:
     /// moving module's <c>previous</c> coupler sits on the anchor module's <c>next</c> coupler.
-    /// After that, <see cref="Coupler.GetNearestOtherCoupler"/> resolves cross-scene neighbours.
+    /// Snap helpers that also link set explicit <see cref="LevelModule"/> adjacency.
     /// </summary>
     public static class LevelModuleAlign
     {
@@ -35,6 +35,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             }
 
             SnapCouplerOnto(moving.NextCoupler, anchor.PreviousCoupler);
+        }
+
+        /// <summary>
+        /// Snaps <paramref name="moving"/> east of <paramref name="anchor"/> and sets explicit links.
+        /// </summary>
+        public static void SnapAndLinkPreviousOntoNext(LevelModule moving, LevelModule anchor)
+        {
+            SnapPreviousOntoNext(moving, anchor);
+            LevelModule.LinkAdjacent(anchor, moving);
+        }
+
+        /// <summary>
+        /// Snaps <paramref name="moving"/> west of <paramref name="anchor"/> and sets explicit links.
+        /// </summary>
+        public static void SnapAndLinkNextOntoPrevious(LevelModule moving, LevelModule anchor)
+        {
+            SnapNextOntoPrevious(moving, anchor);
+            LevelModule.LinkAdjacent(moving, anchor);
         }
 
         /// <summary>

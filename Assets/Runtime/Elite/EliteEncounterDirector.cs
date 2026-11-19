@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.Signals;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -10,10 +11,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 {
     /// <summary>
     /// Spawns one elite and escorts, then publishes <see cref="RoomClearedSignal"/> when all die.
-    /// Prefetch may load the Elite scene early; when <see cref="beginOnRoomEnter"/> is set,
-    /// combat only starts after the player enters the room (same pattern as boss arming).
+    /// Prefetch may load the Elite scene early. Stays <see cref="IDormantEncounter">dormant</see>
+    /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
     /// </summary>
-    public sealed class EliteEncounterDirector : MonoBehaviour
+    public sealed class EliteEncounterDirector : MonoBehaviour, IDormantEncounter
     {
         public const string DefaultRoomId = "Elite";
 
@@ -59,6 +60,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public bool HasBegun => this.hasBegun;
 
+        public bool IsDormant => !this.hasBegun;
+
         private void Awake()
         {
             if (this.room == null)
@@ -67,12 +70,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
         }
 
+        public void Wake()
+        {
+            this.BeginEncounter();
+        }
+
         private void OnEnable()
         {
             this.Bus?.Subscribe<DiedSignal>(this.OnDied);
 
             if (this.startOnEnable)
             {
+                this.room?.UnlockInhabitants();
                 this.BeginEncounter();
                 return;
             }
@@ -90,7 +99,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 return;
             }
 
-            if (this.room != null && this.room.IsPlayerInside())
+            if (this.room != null
+                && this.room.InhabitantsUnlocked
+                && this.room.IsPlayerInside())
             {
                 this.BeginEncounter();
             }
@@ -136,6 +147,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void OnRoomPlayerEntered(RoomModule entered)
         {
+            if (this.room != null && !this.room.InhabitantsUnlocked)
+            {
+                return;
+            }
+
             this.BeginEncounter();
         }
 

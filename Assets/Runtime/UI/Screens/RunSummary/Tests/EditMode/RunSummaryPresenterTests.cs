@@ -71,6 +71,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
             {
             }
 
+            public void SetReturnInteractable(bool interactable)
+            {
+            }
+
             public void ClickReturn()
             {
                 this.ReturnToHubClicked?.Invoke();
