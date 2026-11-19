@@ -4,14 +4,15 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Gameplay-scene adapter: binds run/player ports into <see cref="ApplicationService"/>
-    /// and loads Hub additively when missing. Prefer SerializeField wiring; no static Instance.
+    /// Gameplay-scene adapter: holds SerializeField wiring and loads Hub additively when missing.
+    /// Player binding is owned by <see cref="PlayerCharacter"/> → <see cref="ScriptablePlayerService"/>.
     /// </summary>
     [DefaultExecutionOrder(-5000)]
     public sealed class GameplayBootstrap : MonoBehaviour
@@ -39,6 +40,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [Header("Player")]
         [SerializeField]
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
         private HealthBehaviour playerHealth;
 
         [SerializeField]
@@ -62,26 +66,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public UIService UIService => this.uiService;
 
-        public HealthBehaviour PlayerHealth => this.playerHealth;
+        public ScriptablePlayerService PlayerService => this.playerService;
 
-        public OfferingHostBehaviour OfferingHost => this.offeringHost;
+        public HealthBehaviour PlayerHealth =>
+            this.playerHealth != null ? this.playerHealth : this.playerService?.Player?.Health;
 
-        public Transform PlayerRoot => this.playerRoot;
+        public OfferingHostBehaviour OfferingHost =>
+            this.offeringHost != null ? this.offeringHost : this.playerService?.Player?.OfferingHost;
+
+        public Transform PlayerRoot =>
+            this.playerRoot != null ? this.playerRoot : this.playerService?.Player?.Root;
 
         private void Awake()
         {
             this.ResolvePlayerReferences();
-            this.BindToApplication();
             RunSceneLoader.EnsureHubLoadedAdditive().Forget();
-        }
-
-        private void OnDestroy()
-        {
-            this.applicationService?.BindPlayer(null, null, null);
         }
 
         private void ResolvePlayerReferences()
         {
+            var player = this.playerService?.Player;
+            if (player != null)
+            {
+                if (this.playerRoot == null)
+                {
+                    this.playerRoot = player.Root;
+                }
+
+                if (this.playerHealth == null)
+                {
+                    this.playerHealth = player.Health;
+                }
+
+                if (this.offeringHost == null)
+                {
+                    this.offeringHost = player.OfferingHost;
+                }
+
+                if (this.goldWallet == null)
+                {
+                    this.goldWallet = player.GoldWallet;
+                }
+            }
+
             if (this.playerHealth == null && this.playerRoot != null)
             {
                 this.playerHealth = this.playerRoot.GetComponent<HealthBehaviour>()
@@ -103,32 +130,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.goldWallet = this.playerRoot.GetComponent<GoldWalletBehaviour>()
                     ?? this.playerRoot.GetComponentInChildren<GoldWalletBehaviour>(true);
-            }
-        }
-
-        private void BindToApplication()
-        {
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            if (this.applicationService == null)
-            {
-                Debug.LogWarning("[GameplayBootstrap] ApplicationService is not assigned.", this);
-                return;
-            }
-
-            this.applicationService.BindPlayer(this.playerRoot, this.playerHealth, this.offeringHost);
-
-            if (this.goldWallet != null)
-            {
-                this.goldWallet.BindToApplication();
-            }
-
-            if (this.runController != null)
-            {
-                this.applicationService.BindRunLifecycle(this.runController);
             }
         }
     }

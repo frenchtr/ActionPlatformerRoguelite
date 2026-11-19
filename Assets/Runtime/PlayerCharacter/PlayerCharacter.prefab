@@ -149,6 +149,7 @@ GameObject:
   - component: {fileID: 991991991}
   - component: {fileID: 4731258436233608732}
   - component: {fileID: 8140775602214217601}
+  - component: {fileID: 5528103847561029401}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -351,7 +352,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1b2c3d4e5f6789012345678abcdef01, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.GoldWalletBehaviour
-  applicationService: {fileID: 11400000, guid: 1d0d2993a4196b541badf4a3b4ec062f, type: 2}
+--- !u!114 &5528103847561029401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16a57e180c8b449898f1da6e45a5549e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  health: {fileID: 4262198056626182989}
+  offeringHost: {fileID: 7712048391827364501}
+  goldWallet: {fileID: 2187456390123456789}
 --- !u!114 &3947216286424238219
 MonoBehaviour:
   m_ObjectHideFlags: 0

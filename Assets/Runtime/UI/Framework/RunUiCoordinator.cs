@@ -1,6 +1,6 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -22,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private ExperienceBehaviour playerExperience;
 
         [SerializeField]
-        private ApplicationService applicationService;
+        private ScriptablePlayerService playerService;
 
         [SerializeField]
         [Tooltip("Push the Offering overlay once on Start. Enable in Run; leave off in Hub.")]
@@ -34,14 +34,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private void Awake()
         {
-            this.ResolveDependencies();
+            this.ResolvePlayerExperience();
             this.bus = this.signalBus;
             this.bus?.Subscribe<LevelUpSignal>(this.OnLevelUp);
         }
 
         private void Start()
         {
-            this.ResolveDependencies();
+            this.ResolvePlayerExperience();
             if (this.pushOfferingOnStart)
             {
                 this.EnqueueOffering();
@@ -98,22 +98,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             this.isOfferingOpen = true;
         }
 
-        private void ResolveDependencies()
-        {
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            if (this.signalBus == null)
-            {
-                this.signalBus = this.applicationService?.SignalBus as ScriptableSignalBus;
-                this.bus = this.signalBus;
-            }
-
-            this.ResolvePlayerExperience();
-        }
-
         private void ResolvePlayerExperience()
         {
             if (this.playerExperience != null)
@@ -121,12 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return;
             }
 
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            var health = this.applicationService?.PlayerHealth;
+            var health = this.playerService?.Player?.Health;
             if (health != null)
             {
                 this.playerExperience = health.GetComponent<ExperienceBehaviour>();

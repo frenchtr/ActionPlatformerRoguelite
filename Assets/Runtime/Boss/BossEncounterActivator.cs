@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
@@ -22,7 +22,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private Behaviour[] combatBehaviours;
 
         [SerializeField]
-        [Tooltip("Optional. When unset, PlayerRoot is taken from ApplicationService at arm time.")]
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
+        [Tooltip("Optional. When unset, taken from ScriptablePlayerService at arm time.")]
         private Transform player;
 
         private bool armed;
@@ -100,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             var playerRoot = this.player;
             if (playerRoot == null)
             {
-                playerRoot = ApplicationManager.Instance?.Service?.PlayerRoot;
+                playerRoot = this.playerService?.Player?.Root;
             }
 
             if (playerRoot == null)

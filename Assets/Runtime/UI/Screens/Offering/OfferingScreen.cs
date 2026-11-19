@@ -1,6 +1,6 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
 
@@ -24,7 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private UIService uiService;
 
         [SerializeField]
-        private ApplicationService applicationService;
+        private ScriptablePlayerService playerService;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
@@ -104,12 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return this.recipientHost;
             }
 
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            this.recipientHost = this.applicationService?.OfferingHost;
+            this.recipientHost = this.playerService?.Player?.OfferingHost;
             return this.recipientHost;
         }
 

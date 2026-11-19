@@ -1,6 +1,6 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
     /// Gold lifetime lives on the player (<see cref="GoldWalletBehaviour"/>); this bootstrap only resets/applies.
     /// On the Gameplay shell, <see cref="RunController"/> calls <see cref="ApplyForNewRun"/> when a run
     /// begins via the Hub exit Gate so purchases made in the Hub MetaShop take effect.
-    /// Legacy <c>Run</c> scenes still apply once from <see cref="Start"/> when no run lifecycle is bound.
+    /// Legacy <c>Run</c> scenes still apply once from <see cref="Start"/> when no run controller is wired.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class RunMetaBootstrap : MonoBehaviour, IRunEconomy
@@ -27,7 +27,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         private GoldWalletBehaviour goldWallet;
 
         [SerializeField]
-        private ApplicationService applicationService;
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
+        private RunController runController;
 
         [SerializeField]
         private ShopStockLedger shopStockLedger;
@@ -36,7 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         public IGoldWallet GoldWallet =>
             (IGoldWallet)this.goldWallet
-            ?? this.applicationService?.GoldWallet;
+            ?? this.playerService?.Player?.GoldWallet;
 
         private void Awake()
         {
@@ -50,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             this.CaptureBaselineMaxHp();
 
             // Gameplay + RunController owns apply timing at Hub exit / BeginRun.
-            if (this.applicationService?.RunLifecycle != null)
+            if (this.runController != null)
             {
                 return;
             }
@@ -118,37 +121,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         private void ResolveDependencies()
         {
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            if (this.metaProgression == null)
-            {
-                this.metaProgression = this.applicationService?.MetaProgression as MetaProgressionService;
-            }
-
+            var bound = this.playerService?.Player;
             if (this.player == null)
             {
-                this.player = this.applicationService?.PlayerHealth;
+                this.player = bound?.Health;
             }
 
             if (this.goldWallet == null)
             {
-                if (this.player != null)
-                {
-                    this.goldWallet = this.player.GetComponent<GoldWalletBehaviour>();
-                }
-
-                if (this.goldWallet == null && this.applicationService?.PlayerRoot != null)
-                {
-                    var root = this.applicationService.PlayerRoot;
-                    this.goldWallet = root.GetComponent<GoldWalletBehaviour>()
-                        ?? root.GetComponentInChildren<GoldWalletBehaviour>(true);
-                }
+                this.goldWallet = bound?.GoldWallet;
             }
 
-            this.goldWallet?.BindToApplication();
+            if (this.goldWallet == null && this.player != null)
+            {
+                this.goldWallet = this.player.GetComponent<GoldWalletBehaviour>();
+            }
         }
     }
 }

@@ -1,13 +1,13 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
-using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 {
+    /// <summary>
+    /// Owns Initialize/Dispose for nested application ScriptableObjects only.
+    /// Player, UI, gold, and run-lifecycle ports live on their own SerializeField services.
+    /// </summary>
     public interface IApplicationService
     {
         IRunSession RunSession { get; }
@@ -15,30 +15,5 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
         IMetaProgressionService MetaProgression { get; }
 
         ISignalBus SignalBus { get; }
-
-        /// <summary>
-        /// In-run gold bound from the player wallet. Null until gameplay binds it.
-        /// </summary>
-        IGoldWallet GoldWallet { get; }
-
-        /// <summary>
-        /// Run lifecycle bound from the Gameplay run adapter. Null until gameplay binds it.
-        /// </summary>
-        IRunLifecycle RunLifecycle { get; }
-
-        /// <summary>
-        /// Player root transform bound from the Gameplay scene. Null until gameplay binds it.
-        /// </summary>
-        Transform PlayerRoot { get; }
-
-        /// <summary>
-        /// Player health bound from the Gameplay scene. Null until gameplay binds it.
-        /// </summary>
-        HealthBehaviour PlayerHealth { get; }
-
-        /// <summary>
-        /// Player offering host bound from the Gameplay scene. Null until gameplay binds it.
-        /// </summary>
-        OfferingHostBehaviour OfferingHost { get; }
     }
 }

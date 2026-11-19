@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
 using UnityEngine;
@@ -97,15 +96,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Debug.LogError("[RestoreHubOnDeathFlow] Death recovery could not resolve Hub for player placement.");
             }
 
-            var playerHealth = ApplicationManager.Instance?.Service?.PlayerHealth;
-            if (playerHealth == null)
+            var root = this.getPlayerRoot() ?? FindPlayerRoot();
+            HealthBehaviour playerHealth = null;
+            if (root != null)
             {
-                var root = this.getPlayerRoot();
-                if (root != null)
-                {
-                    playerHealth = root.GetComponent<HealthBehaviour>()
-                        ?? root.GetComponentInChildren<HealthBehaviour>(true);
-                }
+                playerHealth = root.GetComponent<HealthBehaviour>()
+                    ?? root.GetComponentInChildren<HealthBehaviour>(true);
             }
 
             playerHealth?.Health?.Reset();
@@ -114,7 +110,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private static Transform FindPlayerRoot()
         {
-            return ApplicationManager.Instance?.Service?.PlayerRoot;
+            var tagged = GameObject.FindGameObjectWithTag("Player");
+            return tagged != null ? tagged.transform : null;
         }
     }
 }

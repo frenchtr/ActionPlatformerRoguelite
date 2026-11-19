@@ -1,9 +1,9 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private RunSession runSession;
 
         [SerializeField]
-        private ApplicationService applicationService;
+        private ScriptablePlayerService playerService;
 
         private RunEndTracker tracker;
 
@@ -35,12 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             if (this.player == null)
             {
-                if (this.applicationService == null)
-                {
-                    this.applicationService = ApplicationManager.Instance?.Service;
-                }
-
-                this.player = this.applicationService?.PlayerHealth;
+                this.player = this.playerService?.Player?.Health;
             }
 
             if (this.playerExperience == null && this.player != null)

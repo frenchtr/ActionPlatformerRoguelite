@@ -1,6 +1,6 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.Signals;
@@ -46,7 +46,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private bool beginOnRoomEnter = true;
 
         [SerializeField]
-        [Tooltip("Optional. When unset, PlayerRoot is taken from ApplicationService when the elite spawns.")]
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
+        [Tooltip("Optional. When unset, taken from ScriptablePlayerService when the elite spawns.")]
         private Transform player;
 
         private EliteEncounterState state;
@@ -183,7 +186,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             var playerRoot = this.player;
             if (playerRoot == null)
             {
-                playerRoot = ApplicationManager.Instance?.Service?.PlayerRoot;
+                playerRoot = this.playerService?.Player?.Root;
             }
 
             if (playerRoot == null)

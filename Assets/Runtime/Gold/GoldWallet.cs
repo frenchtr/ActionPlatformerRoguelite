@@ -2,7 +2,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 {
     /// <summary>
     /// In-run gold balance. Owned by the player (<c>GoldWalletBehaviour</c>); seeded by meta starting-gold upgrades.
-    /// Shop spend and room-clear grants resolve the same instance at runtime via ApplicationService bind.
+    /// Shop spend and room-clear grants resolve the same instance via <c>ScriptablePlayerService</c>.
     /// </summary>
     public sealed class GoldWallet : IGoldWallet
     {

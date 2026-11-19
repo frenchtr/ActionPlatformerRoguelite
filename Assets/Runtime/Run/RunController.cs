@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -48,6 +48,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [Header("Participants")]
         [SerializeField]
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
         private Transform playerRoot;
 
         [Header("Dependencies")]
@@ -59,9 +62,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
-
-        [SerializeField]
-        private ApplicationService applicationService;
 
         private RunDriver driver;
 
@@ -77,23 +77,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void Awake()
         {
             this.EnsureDriver();
-            this.BindLifecycleToApplication();
         }
 
         private void OnEnable()
         {
             this.EnsureDriver().OnEnable();
-            this.BindLifecycleToApplication();
         }
 
         private void OnDisable()
         {
             this.driver?.OnDisable();
-        }
-
-        private void OnDestroy()
-        {
-            this.UnbindLifecycleFromApplication();
         }
 
         private async void Start()
@@ -126,6 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void PushConfigToDriver()
         {
+            this.ResolvePlayerRoot();
             this.driver.Configure(
                 this.encounterChainDefinition,
                 this.keepBehind,
@@ -142,54 +136,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.signalBus);
         }
 
-        private void BindLifecycleToApplication()
-        {
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            if (this.applicationService != null && this.driver != null)
-            {
-                this.applicationService.BindRunLifecycle(this.driver);
-            }
-        }
-
-        private void UnbindLifecycleFromApplication()
-        {
-            if (this.applicationService != null
-                && ReferenceEquals(this.applicationService.RunLifecycle, this.driver))
-            {
-                this.applicationService.BindRunLifecycle(null);
-            }
-        }
-
         private void ResolveDependencies()
         {
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            if (this.runSession == null)
-            {
-                this.runSession = this.applicationService?.RunSession as RunSession;
-            }
-
-            if (this.signalBus == null)
-            {
-                this.signalBus = this.applicationService?.SignalBus as ScriptableSignalBus;
-            }
-
             if (this.defaultStarterKit == null)
             {
                 this.defaultStarterKit = Resources.Load<StarterKitDefinition>("DefaultStarterKit");
             }
 
-            if (this.playerRoot == null)
-            {
-                this.playerRoot = this.applicationService?.PlayerRoot;
-            }
+            this.ResolvePlayerRoot();
 
             this.driver?.UpdateResolvedDependencies(
                 this.runSession,
@@ -198,6 +152,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.runEndTracker,
                 this.runMetaBootstrap,
                 this.signalBus);
+        }
+
+        private void ResolvePlayerRoot()
+        {
+            if (this.playerRoot == null)
+            {
+                this.playerRoot = this.playerService?.Player?.Root;
+            }
         }
     }
 }

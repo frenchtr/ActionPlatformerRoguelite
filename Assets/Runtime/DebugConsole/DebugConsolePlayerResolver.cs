@@ -77,13 +77,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         {
             wallet = null;
 
-            var bound = ApplicationManager.Instance?.Service?.GoldWallet;
-            if (bound != null)
-            {
-                wallet = bound;
-                return true;
-            }
-
             var behaviour = Object.FindAnyObjectByType<GoldWalletBehaviour>();
             if (behaviour != null)
             {

@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
@@ -100,18 +99,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
         private void ResolveDependencies()
         {
-            var app = ApplicationManager.Instance?.Service;
-
-            if (this.runSession == null)
-            {
-                this.runSession = app?.RunSession as RunSession;
-            }
-
-            if (this.runController == null)
-            {
-                this.runController = app?.RunLifecycle as RunController;
-            }
-
             if (this.starterKit == null)
             {
                 this.starterKit = Resources.Load<StarterKitDefinition>("DefaultStarterKit");

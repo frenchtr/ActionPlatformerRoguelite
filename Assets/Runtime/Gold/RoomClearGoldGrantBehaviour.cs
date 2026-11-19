@@ -1,13 +1,13 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 {
     /// <summary>
     /// Scene wiring for flat gold-on-room-clear. Lives in the run shell / hub shell.
-    /// Resolves the in-run wallet from the bound ApplicationService / player wallet.
+    /// Resolves the in-run wallet from SerializeField / <see cref="ScriptablePlayerService"/>.
     /// </summary>
     public sealed class RoomClearGoldGrantBehaviour : MonoBehaviour
     {
@@ -15,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
         private ScriptableSignalBus signalBus;
 
         [SerializeField]
-        private ApplicationService applicationService;
+        private ScriptablePlayerService playerService;
 
         [SerializeField]
         private GoldWalletBehaviour goldWallet;
@@ -54,14 +54,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
                 return this.goldWallet;
             }
 
-            if (this.applicationService == null)
+            var fromPlayer = this.playerService?.Player?.GoldWallet;
+            if (fromPlayer != null)
             {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            if (this.applicationService != null && this.applicationService.GoldWallet != null)
-            {
-                return this.applicationService.GoldWallet;
+                return fromPlayer;
             }
 
             if (this.runMetaBootstrap != null)

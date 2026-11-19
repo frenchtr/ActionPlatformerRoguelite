@@ -1,8 +1,8 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private UIService uiService;
 
         [SerializeField]
-        private ApplicationService applicationService;
+        private ScriptablePlayerService playerService;
 
         private ShopMenuPresenter presenter;
         private string pendingShopId = "Shop";
@@ -98,10 +98,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private IGoldWallet ResolveWallet()
         {
-            var app = this.ResolveApplication();
-            if (app?.GoldWallet != null)
+            var fromPlayer = this.playerService?.Player?.GoldWallet;
+            if (fromPlayer != null)
             {
-                return app.GoldWallet;
+                return fromPlayer;
             }
 
             if (this.runMetaBootstrap != null)
@@ -119,14 +119,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return this.recipientHost;
             }
 
-            this.recipientHost = this.ResolveApplication()?.OfferingHost;
+            this.recipientHost = this.playerService?.Player?.OfferingHost;
             return this.recipientHost;
         }
 
         private void RequestClose()
         {
-            var service = this.ResolveUiService();
-            if (service != null && service.IsBound && service.PopOverlay(this))
+            if (this.uiService != null && this.uiService.IsBound && this.uiService.PopOverlay(this))
             {
                 return;
             }
@@ -134,21 +133,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             var root = this.uiRoot;
             var controller = root != null ? root.Controller : null;
             controller?.PopOverlay(this);
-        }
-
-        private IUIService ResolveUiService()
-        {
-            return this.uiService;
-        }
-
-        private IApplicationService ResolveApplication()
-        {
-            if (this.applicationService == null)
-            {
-                this.applicationService = ApplicationManager.Instance?.Service;
-            }
-
-            return this.applicationService;
         }
     }
 }
