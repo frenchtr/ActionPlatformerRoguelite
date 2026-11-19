@@ -584,10 +584,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void ApplyMetaUpgradesForNewRun()
         {
-            if (this.runMetaBootstrap == null)
-            {
-                this.runMetaBootstrap = FindAnyObjectByType<RunMetaBootstrap>();
-            }
+            this.ResolveDependencies();
 
             if (this.runMetaBootstrap == null)
             {
@@ -823,24 +820,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void ResolveDependencies()
         {
-            if (this.runSession == null && ApplicationManager.Instance != null)
+            GameplaySceneContext.TryGet(out var context);
+            context?.ResolveMissingReferences();
+
+            if (this.runSession == null)
             {
-                this.runSession = ApplicationManager.Instance.Service?.RunSession as RunSession;
+                this.runSession = context?.RunSession as RunSession
+                    ?? ApplicationManager.Instance?.Service?.RunSession as RunSession;
             }
 
             if (this.runEndTracker == null)
             {
-                this.runEndTracker = FindAnyObjectByType<RunEndTrackerBehaviour>();
+                this.runEndTracker = context?.RunEndTracker;
             }
 
             if (this.runMetaBootstrap == null)
             {
-                this.runMetaBootstrap = FindAnyObjectByType<RunMetaBootstrap>();
+                this.runMetaBootstrap = context?.RunMetaBootstrap;
             }
 
-            if (this.signalBus == null && this.runEndTracker != null)
+            // Canonical bus is ApplicationService — never fall back to the tracker's serialized copy.
+            if (this.signalBus == null)
             {
-                this.signalBus = this.runEndTracker.SignalBus;
+                this.signalBus = context?.SignalBus as ScriptableSignalBus
+                    ?? ApplicationManager.Instance?.Service?.SignalBus as ScriptableSignalBus;
             }
 
             if (this.defaultStarterKit == null)
@@ -850,7 +853,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (this.playerRoot == null)
             {
-                this.playerRoot = this.FindPlayerRoot();
+                this.playerRoot = context?.PlayerRoot ?? this.FindPlayerRoot();
             }
         }
     }

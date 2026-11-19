@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -28,6 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
         [SerializeField]
         private UIRoot uiRoot;
+
+        [SerializeField]
+        private UIService uiService;
 
         [SerializeField]
         private string playerTag = "Player";
@@ -146,23 +150,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return;
             }
 
-            var root = this.uiRoot != null
-                ? this.uiRoot
-                : Object.FindFirstObjectByType<UIRoot>();
-
-            if (root == null)
+            var service = this.ResolveUiService();
+            if (service != null && service.PushShop(this.ResolveShopId()))
             {
-                Debug.LogWarning("[ShopCounterInteractable] UIRoot missing; cannot open shop.", this);
+                this.PublishPrompt(false);
                 return;
             }
 
-            if (!root.PushShop(this.ResolveShopId()))
+            var root = this.ResolveUiRoot();
+            if (root != null && root.PushShop(this.ResolveShopId()))
             {
-                Debug.LogWarning("[ShopCounterInteractable] Shop screen is not wired on UIRoot.", this);
+                this.PublishPrompt(false);
                 return;
             }
 
-            this.PublishPrompt(false);
+            Debug.LogWarning("[ShopCounterInteractable] UIService/UIRoot missing; cannot open shop.", this);
+        }
+
+        private IUIService ResolveUiService()
+        {
+            if (this.uiService != null)
+            {
+                return this.uiService;
+            }
+
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.uiService = context.UIService as UIService;
+                return context.UIService;
+            }
+
+            return null;
+        }
+
+        private UIRoot ResolveUiRoot()
+        {
+            if (this.uiRoot != null)
+            {
+                return this.uiRoot;
+            }
+
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.uiRoot = context.UIRoot;
+            }
+
+            return this.uiRoot;
         }
 
         private string ResolveShopId()

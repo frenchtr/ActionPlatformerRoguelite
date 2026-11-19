@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
@@ -30,6 +31,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         [SerializeField]
         private UIRoot uiRoot;
+
+        [SerializeField]
+        private UIService uiService;
 
         private ShopMenuPresenter presenter;
         private string pendingShopId = "Shop";
@@ -92,12 +96,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private IGoldWallet ResolveWallet()
         {
-            if (this.runMetaBootstrap == null)
+            if (this.runMetaBootstrap != null)
             {
-                this.runMetaBootstrap = UnityEngine.Object.FindAnyObjectByType<RunMetaBootstrap>();
+                return this.runMetaBootstrap.GoldWallet;
             }
 
-            return this.runMetaBootstrap != null ? this.runMetaBootstrap.GoldWallet : null;
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.runMetaBootstrap = context.RunMetaBootstrap;
+                return context.GoldWallet;
+            }
+
+            return null;
         }
 
         private IOfferingHost ResolveHost()
@@ -107,19 +118,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return this.recipientHost;
             }
 
-            this.recipientHost = UnityEngine.Object.FindAnyObjectByType<OfferingHostBehaviour>();
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.recipientHost = context.OfferingHost;
+            }
+
             return this.recipientHost;
         }
 
         private void RequestClose()
         {
+            var service = this.ResolveUiService();
+            if (service != null && service.IsBound && service.PopOverlay(this))
+            {
+                return;
+            }
+
             var root = this.ResolveUiRoot();
             var controller = root != null ? root.Controller : null;
+            controller?.PopOverlay(this);
+        }
 
-            if (controller != null)
+        private IUIService ResolveUiService()
+        {
+            if (this.uiService != null)
             {
-                controller.PopOverlay(this);
+                return this.uiService;
             }
+
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.uiService = context.UIService as UIService;
+                return context.UIService;
+            }
+
+            return null;
         }
 
         private UIRoot ResolveUiRoot()
@@ -129,7 +164,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return this.uiRoot;
             }
 
-            return UnityEngine.Object.FindAnyObjectByType<UIRoot>();
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.uiRoot = context.UIRoot;
+            }
+
+            return this.uiRoot;
         }
     }
 }

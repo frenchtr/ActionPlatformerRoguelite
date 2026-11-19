@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -28,9 +29,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void Awake()
         {
-            if (this.player == null)
+            if (this.player == null && GameplaySceneContext.TryGet(out var context))
             {
-                this.player = UnityEngine.Object.FindAnyObjectByType<HealthBehaviour>();
+                context.ResolveMissingReferences();
+                this.player = context.PlayerHealth;
             }
 
             if (this.playerExperience == null && this.player != null)

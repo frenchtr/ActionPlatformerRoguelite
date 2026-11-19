@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -100,7 +101,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return;
             }
 
-            this.playerExperience = UnityEngine.Object.FindAnyObjectByType<ExperienceBehaviour>();
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                var health = context.PlayerHealth;
+                if (health != null)
+                {
+                    this.playerExperience = health.GetComponent<ExperienceBehaviour>();
+                }
+            }
         }
 
         private void OnDestroy()

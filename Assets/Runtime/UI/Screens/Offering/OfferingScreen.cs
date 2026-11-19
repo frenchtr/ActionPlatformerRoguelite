@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -101,7 +102,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return this.recipientHost;
             }
 
-            this.recipientHost = UnityEngine.Object.FindAnyObjectByType<OfferingHostBehaviour>();
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.recipientHost = context.OfferingHost;
+            }
+
             return this.recipientHost;
         }
 

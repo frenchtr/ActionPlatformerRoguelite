@@ -100,9 +100,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
         private void ResolveDependencies()
         {
-            if (this.runSession == null && ApplicationManager.Instance != null)
+            GameplaySceneContext.TryGet(out var context);
+            context?.ResolveMissingReferences();
+
+            if (this.runSession == null)
             {
-                this.runSession = ApplicationManager.Instance.Service?.RunSession as RunSession;
+                this.runSession = context?.RunSession as RunSession
+                    ?? ApplicationManager.Instance?.Service?.RunSession as RunSession;
+            }
+
+            if (this.runController == null)
+            {
+                this.runController = context?.RunController;
             }
 
             if (this.starterKit == null)
@@ -135,7 +144,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
             if (this.runController == null)
             {
                 RunSceneLoader.EnsureGameplayLoadedAdditive();
-                this.runController = UnityEngine.Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+                this.ResolveDependencies();
             }
 
             // Run start is owned by the first Gate throat after Hub — avoid a double BeginRun.

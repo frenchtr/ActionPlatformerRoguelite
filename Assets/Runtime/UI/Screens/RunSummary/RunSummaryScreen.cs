@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -114,7 +115,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 return this.runController;
             }
 
-            this.runController = Object.FindAnyObjectByType<RunController>();
+            if (GameplaySceneContext.TryGet(out var context))
+            {
+                context.ResolveMissingReferences();
+                this.runController = context.RunController;
+            }
+
             return this.runController;
         }
     }

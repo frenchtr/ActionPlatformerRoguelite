@@ -38,9 +38,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             this.CaptureBaselineMaxHp();
 
             // Gameplay + RunController owns apply timing at Hub exit / BeginRun.
-            if (FindAnyObjectByType<RunController>() != null)
+            if (GameplaySceneContext.TryGet(out var context))
             {
-                return;
+                context.ResolveMissingReferences();
+                if (context.RunController != null)
+                {
+                    return;
+                }
             }
 
             this.ApplyForNewRun();
@@ -93,14 +97,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         private void ResolveDependencies()
         {
-            if (this.metaProgression == null && ApplicationManager.Instance != null)
+            GameplaySceneContext.TryGet(out var context);
+            context?.ResolveMissingReferences();
+
+            if (this.metaProgression == null)
             {
-                this.metaProgression = ApplicationManager.Instance.Service?.MetaProgression as MetaProgressionService;
+                this.metaProgression = context?.MetaProgression as MetaProgressionService
+                    ?? ApplicationManager.Instance?.Service?.MetaProgression as MetaProgressionService;
             }
 
             if (this.player == null)
             {
-                this.player = UnityEngine.Object.FindFirstObjectByType<HealthBehaviour>();
+                this.player = context?.PlayerHealth;
             }
         }
     }
