@@ -476,6 +476,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            // Passing a Gate wakes the next module's inhabitants (still dormant from prefetch).
+            this.UnlockInhabitantsPastGate(gate, this.wiredAdvanceTargetIndex);
+
             if (this.navigator.IsHubExitGateTarget() && !this.runActive)
             {
                 _ = this.BeginNextRunFromHubGateAsync();
@@ -501,6 +504,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            // Rooms wired directly (no Gate seam) still unlock on enter.
+            room.UnlockInhabitants();
+
             if (this.navigator.IsTrailingHubWireTarget())
             {
                 _ = this.OnTrailingHubEnteredAsync();
@@ -511,6 +517,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 _ = this.AdvanceToIndexAsync(this.wiredAdvanceTargetIndex);
             }
+        }
+
+        /// <summary>
+        /// Unlocks dormant encounters in the module east of the Gate the player just passed.
+        /// </summary>
+        private void UnlockInhabitantsPastGate(Gate gate, int gateIndex)
+        {
+            LevelModule nextModule = null;
+            if (gate != null && gate.LevelModule != null)
+            {
+                nextModule = gate.LevelModule.LinkedNext;
+            }
+
+            if (nextModule == null && this.streamer != null)
+            {
+                this.streamer.TryGet(gateIndex + 1, out nextModule);
+            }
+
+            if (nextModule == null)
+            {
+                return;
+            }
+
+            var room = nextModule.GetComponent<RoomModule>()
+                       ?? nextModule.GetComponentInChildren<RoomModule>(true);
+            if (room != null)
+            {
+                room.UnlockInhabitants();
+                return;
+            }
+
+            // Boss / content without a Room shell — wake any IDormantEncounter under the module.
+            RoomDormancy.WakeEncounters(nextModule);
         }
 
         private bool CanAdvanceDuringWalkout(int newIndex)

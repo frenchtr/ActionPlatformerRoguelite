@@ -34,6 +34,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         public event Action<Room> PlayerEntered;
 
+        /// <summary>
+        /// False until the run unlocks this room (player passed the preceding Gate).
+        /// Encounter directors stay dormant while locked.
+        /// </summary>
+        public bool InhabitantsUnlocked { get; private set; }
+
         public void Configure(RoomType type, string id = null)
         {
             this.roomType = type;
@@ -41,6 +47,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             {
                 this.roomId = id;
             }
+        }
+
+        /// <summary>
+        /// Ends inhabitant dormancy for this room. Safe to call more than once.
+        /// </summary>
+        public void UnlockInhabitants()
+        {
+            if (this.InhabitantsUnlocked)
+            {
+                return;
+            }
+
+            this.InhabitantsUnlocked = true;
+            RoomDormancy.WakeEncounters(this);
+            Debug.Log($"[Room] Unlocked inhabitants for '{this.roomId}' ({this.roomType}).", this);
         }
 
         /// <summary>

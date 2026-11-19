@@ -46,9 +46,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 InvokeUnityMessage(director, "OnEnable");
 
                 Assert.That(director.HasBegun, Is.False);
+                Assert.That(director.IsDormant, Is.True);
 
-                director.BeginEncounter();
+                director.Wake();
                 Assert.That(director.HasBegun, Is.True);
+                Assert.That(director.IsDormant, Is.False);
 
                 // Second call is a no-op (idempotent arming).
                 director.BeginEncounter();
