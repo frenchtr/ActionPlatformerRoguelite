@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
@@ -197,7 +198,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             await RunSceneLoader.LoadHubAsync();
             this.prepareTask = null;
             await this.EnsureChainPreparedAsync();
+
+            // Player stayed at the death pose under Gameplay — snap to Hub spawn and revive.
+            this.PlacePlayerInHubAndRevive();
             this.EnsureHubChrome().Publish(isAvailable: true);
+        }
+
+        private void PlacePlayerInHubAndRevive()
+        {
+            this.ResolveDependencies();
+
+            if (this.playerRoot == null)
+            {
+                this.playerRoot = this.FindPlayerRoot();
+            }
+
+            if (this.streamer != null
+                && this.chain != null
+                && this.streamer.TryGet(this.chain.StartHubIndex, out var hub)
+                && hub != null)
+            {
+                HubPlayerPlacement.TryPlacePlayerAtHub(hub, this.playerRoot);
+            }
+            else
+            {
+                Debug.LogError("[RunController] Death recovery could not resolve Hub for player placement.", this);
+            }
+
+            GameplaySceneContext.TryGet(out var context);
+            context?.PlayerHealth?.Health?.Reset();
+            this.runEndTracker?.Tracker?.ResetForNewRun();
         }
 
         private Task EnsureChainPreparedAsync()
