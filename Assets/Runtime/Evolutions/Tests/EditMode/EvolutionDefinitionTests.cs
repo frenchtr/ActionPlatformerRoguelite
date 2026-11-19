@@ -129,10 +129,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             public IStat Damage { get; }
             public bool IsEvolved { get; private set; }
 
+            public void AddDamageBonus(float amount)
+            {
+                if (amount > 0f)
+                {
+                    ((Stat)this.Damage).Base += amount;
+                }
+            }
+
             public void Evolve(float damageBonus)
             {
                 this.IsEvolved = true;
-                ((Stat)this.Damage).Base += damageBonus;
+                this.AddDamageBonus(damageBonus);
             }
         }
 
