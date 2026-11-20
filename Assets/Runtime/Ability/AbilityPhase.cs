@@ -4,7 +4,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
     {
         Idle = 0,
         CheckingConditions = 1,
-        Warmup = 2,
+        Windup = 2,
         CommittingCosts = 3,
         Aiming = 4,
         Resolving = 5,

@@ -56,7 +56,7 @@ MonoBehaviour:
   - {fileID: 4237739493535392871}
   costComponents:
   - {fileID: 4237739493535392871}
-  warmupComponents: []
+  windupComponents: []
   aimComponents:
   - {fileID: 6090819192452326680}
   resolverComponents:

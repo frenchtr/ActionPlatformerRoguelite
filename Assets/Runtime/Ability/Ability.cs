@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         private MonoBehaviour[] costComponents;
 
         [SerializeField]
-        private MonoBehaviour[] warmupComponents;
+        private MonoBehaviour[] windupComponents;
 
         [SerializeField]
         private MonoBehaviour[] aimComponents;
@@ -47,7 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         private readonly AbilityContext context = new();
         private readonly List<IAbilityCondition> conditions = new();
         private readonly List<IAbilityCost> costs = new();
-        private readonly List<IAbilityWarmup> warmups = new();
+        private readonly List<IAbilityWindup> windups = new();
         private readonly List<IAbilityAim> aims = new();
         private readonly List<IAbilityTargetResolver> resolvers = new();
         private readonly List<IAbilityEffect> effects = new();
@@ -109,7 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 this.tickables[i].Tick(deltaTime);
             }
 
-            if (this.state == AbilityState.Warmup || this.state == AbilityState.Channeling)
+            if (this.state == AbilityState.Windup || this.state == AbilityState.Channeling)
             {
                 for (var i = 0; i < this.aims.Count; i++)
                 {
@@ -119,11 +119,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
             switch (this.state)
             {
-                case AbilityState.Warmup:
+                case AbilityState.Windup:
                     this.stateTimeRemaining -= deltaTime;
                     if (this.stateTimeRemaining <= 0f)
                     {
-                        this.ExitWarmup();
+                        this.ExitWindup();
                         this.Fire();
                     }
 
@@ -183,15 +183,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 this.context.ChargeLevel = chargeHold.ChargeLevel;
             }
 
-            var warmupDuration = this.GetWarmupDuration();
-            if (warmupDuration > 0f)
+            var windupDuration = this.GetWindupDuration();
+            if (windupDuration > 0f)
             {
-                this.context.Phase = AbilityPhase.Warmup;
-                this.state = AbilityState.Warmup;
-                this.stateTimeRemaining = warmupDuration;
-                for (var i = 0; i < this.warmups.Count; i++)
+                this.context.Phase = AbilityPhase.Windup;
+                this.state = AbilityState.Windup;
+                this.stateTimeRemaining = windupDuration;
+                for (var i = 0; i < this.windups.Count; i++)
                 {
-                    this.warmups[i].OnEnter(this.context);
+                    this.windups[i].OnEnter(this.context);
                 }
 
                 return true;
@@ -203,9 +203,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public void RequestStop()
         {
-            if (this.state == AbilityState.Warmup)
+            if (this.state == AbilityState.Windup)
             {
-                this.CancelWarmup("stopped");
+                this.CancelWindup("stopped");
                 return;
             }
 
@@ -236,7 +236,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
             this.conditionComponents = FillIfEmpty(this.conditionComponents, this.GetComponents<MonoBehaviour>(), typeof(IAbilityCondition));
             this.costComponents = FillIfEmpty(this.costComponents, this.GetComponents<MonoBehaviour>(), typeof(IAbilityCost));
-            this.warmupComponents = FillIfEmpty(this.warmupComponents, this.GetComponents<MonoBehaviour>(), typeof(IAbilityWarmup));
+            this.windupComponents = FillIfEmpty(this.windupComponents, this.GetComponents<MonoBehaviour>(), typeof(IAbilityWindup));
             this.aimComponents = FillIfEmpty(this.aimComponents, this.GetComponents<MonoBehaviour>(), typeof(IAbilityAim));
             this.resolverComponents = FillIfEmpty(this.resolverComponents, this.GetComponents<MonoBehaviour>(), typeof(IAbilityTargetResolver));
             this.effectComponents = FillIfEmpty(this.effectComponents, this.GetComponents<MonoBehaviour>(), typeof(IAbilityEffect));
@@ -348,23 +348,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.EndCast(this.context.WasCancelled);
         }
 
-        private void CancelWarmup(string reason)
+        private void CancelWindup(string reason)
         {
             this.context.WasCancelled = true;
             this.context.CancelReason = reason;
-            for (var i = 0; i < this.warmups.Count; i++)
+            for (var i = 0; i < this.windups.Count; i++)
             {
-                this.warmups[i].OnExit(this.context);
+                this.windups[i].OnExit(this.context);
             }
 
             this.EndCast(cancelled: true);
         }
 
-        private void ExitWarmup()
+        private void ExitWindup()
         {
-            for (var i = 0; i < this.warmups.Count; i++)
+            for (var i = 0; i < this.windups.Count; i++)
             {
-                this.warmups[i].OnExit(this.context);
+                this.windups[i].OnExit(this.context);
             }
         }
 
@@ -389,12 +389,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.context.Phase = AbilityPhase.Idle;
         }
 
-        private float GetWarmupDuration()
+        private float GetWindupDuration()
         {
             var max = 0f;
-            for (var i = 0; i < this.warmups.Count; i++)
+            for (var i = 0; i < this.windups.Count; i++)
             {
-                max = Mathf.Max(max, this.warmups[i].Duration);
+                max = Mathf.Max(max, this.windups[i].Duration);
             }
 
             return max;
@@ -461,7 +461,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
             this.conditions.Clear();
             this.costs.Clear();
-            this.warmups.Clear();
+            this.windups.Clear();
             this.aims.Clear();
             this.resolvers.Clear();
             this.effects.Clear();
@@ -476,7 +476,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
             Collect(this.conditionComponents, this.conditions);
             Collect(this.costComponents, this.costs);
-            Collect(this.warmupComponents, this.warmups);
+            Collect(this.windupComponents, this.windups);
             Collect(this.aimComponents, this.aims);
             Collect(this.resolverComponents, this.resolvers);
             Collect(this.effectComponents, this.effects);
@@ -511,7 +511,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             CollectTickables(this.trigger);
             CollectTickables(this.conditionComponents);
             CollectTickables(this.costComponents);
-            CollectTickables(this.warmupComponents);
+            CollectTickables(this.windupComponents);
             CollectTickables(this.aimComponents);
             CollectTickables(this.resolverComponents);
             CollectTickables(this.deliveryComponent);

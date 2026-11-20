@@ -1,6 +1,6 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 {
-    public interface IAbilityWarmup
+    public interface IAbilityWindup
     {
         float Duration { get; }
 
