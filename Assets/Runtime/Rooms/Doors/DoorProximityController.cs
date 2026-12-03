@@ -85,7 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
         {
             return this.signalBus != null
                 ? this.signalBus
-                : (GameplaySceneContext.TryGet(out var ctx) ? ctx.SignalBus : null);
+                : ApplicationManager.Instance?.Service?.SignalBus;
         }
 
         private void EnsureSubscribed()

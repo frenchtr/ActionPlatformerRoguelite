@@ -14,7 +14,7 @@ public static class PlayModeSmokeAbilityPulse
         await Task.Yield();
         await Task.Delay(500);
 
-        var ability = Object.FindFirstObjectByType<SignatureAbilityBehaviour>();
+        var ability = Object.FindFirstObjectByType<AbilityCasterModule>();
         var cooldownHud = Object.FindFirstObjectByType<AbilityCooldownIndicator>();
         sb.AppendLine($"scene={UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}");
         sb.AppendLine($"ability={(ability != null)} cooldownHud={(cooldownHud != null)}");

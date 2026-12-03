@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -23,24 +22,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private BossClearFlow flow;
 
         public BossClearFlow Flow => this.flow;
-
-        private void Awake()
-        {
-            if (this.runEndTracker != null)
-            {
-                return;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.runEndTracker = context.RunEndTracker;
-                if (this.uiService == null)
-                {
-                    this.uiService = context.UIService as UIService;
-                }
-            }
-        }
 
         private void Start()
         {

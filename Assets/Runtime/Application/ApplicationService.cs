@@ -6,6 +6,10 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 {
+    /// <summary>
+    /// Application-level ScriptableObject host. Initializes/disposes nested SignalBus,
+    /// RunSession, and MetaProgression only — not player, UI, gold, or run lifecycle ports.
+    /// </summary>
     [CreateAssetMenu(menuName = "Scriptables/Services/Application Service")]
     public class ApplicationService : ScriptableObject, IApplicationService
     {
@@ -26,14 +30,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 
         public void Initialize()
         {
-            this.signalBus.Initialize();
+            this.signalBus?.Initialize();
             this.metaProgression?.Initialize();
         }
 
         public void Dispose()
         {
             this.metaProgression?.Dispose();
-            this.signalBus.Dispose();
+            this.signalBus?.Dispose();
         }
     }
 }

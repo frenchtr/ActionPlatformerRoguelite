@@ -109,6 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 DashDown = this.dashDown,
                 AttackDown = this.attackDown,
                 AbilityDown = this.abilityDown,
+                AbilityHeld = this.ability != null && this.ability.IsPressed(),
             };
 
             this.jumpDown = false;
