@@ -8,6 +8,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using ExperienceModel = TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.Experience;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 {
@@ -239,6 +240,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended.Value.Summary.Build[0].Source, Is.EqualTo(RunChoiceSource.Shop));
         }
 
+        [TestCase(RunOutcome.Death)]
+        [TestCase(RunOutcome.Victory)]
+        public void EndRun_ResetsPlayerExperience_AndKeepsPreResetLevelInSummary(RunOutcome outcome)
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var experience = new FakeHasExperience(4);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            RunEndedSignal? ended = null;
+            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+
+            using var tracker = new RunEndTracker(player, experience, bus, wallet, startTimeOverride: 0f);
+            tracker.EndRun(outcome);
+
+            var fake = (FakeExperience)experience.Experience;
+            Assert.That(fake.ResetCalls, Is.EqualTo(1));
+            Assert.That(ended.HasValue, Is.True);
+            Assert.That(ended.Value.Summary.Level, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void EndRun_CalledTwice_ResetsExperienceOnce()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var experience = new FakeHasExperience(2);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+
+            using var tracker = new RunEndTracker(player, experience, bus, wallet, startTimeOverride: 0f);
+            tracker.EndRun(RunOutcome.Death);
+            tracker.EndRun(RunOutcome.Victory);
+
+            Assert.That(((FakeExperience)experience.Experience).ResetCalls, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void EndRun_WithRealExperience_ResetsLevelAndCurrentButSummaryKeepsLevel()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var entity = new RealExperienceHolder();
+            using var experience = new ExperienceModel(entity, bus, baseRequired: 100f);
+            entity.Experience = experience;
+            experience.Gain(null, 250f);
+            RunEndedSignal? ended = null;
+            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+
+            Assert.That(experience.Level, Is.EqualTo(2));
+
+            using var tracker = new RunEndTracker(player, entity, bus, wallet, startTimeOverride: 0f);
+            tracker.EndRun(RunOutcome.Death);
+
+            Assert.That(ended.Value.Summary.Level, Is.EqualTo(2));
+            Assert.That(experience.Level, Is.EqualTo(1));
+            Assert.That(experience.Current.Value, Is.EqualTo(0f));
+        }
+
+        private sealed class RealExperienceHolder : IHasExperience
+        {
+            public IExperience Experience { get; set; }
+        }
+
         private sealed class FakeRunSession : IRunSession
         {
             public FakeRunSession(string weaponId, string abilityId)
@@ -295,6 +359,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             }
 
             public int Level { get; }
+            public int ResetCalls { get; private set; }
             public IStat Current { get; } = new FakeStat(0f);
             public IStat Required { get; } = new FakeStat(100f);
 
@@ -304,6 +369,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             public void Reset()
             {
+                this.ResetCalls++;
             }
         }
 
