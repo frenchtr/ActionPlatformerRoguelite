@@ -244,8 +244,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            // Do not match CharacterMovementController: enemies share it and would false-trigger room entry.
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
     }
 }

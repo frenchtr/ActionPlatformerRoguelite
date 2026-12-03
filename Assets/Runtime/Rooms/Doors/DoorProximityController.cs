@@ -129,8 +129,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            // Do not match CharacterMovementController: enemies share it and must not open doors.
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
 
         private void OnEntered(Collider other)

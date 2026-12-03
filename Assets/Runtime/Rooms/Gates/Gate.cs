@@ -279,8 +279,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            // Do not match CharacterMovementController: enemies share it and would false-trigger the throat.
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
     }
 }
