@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.Signals;

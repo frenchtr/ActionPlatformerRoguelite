@@ -67,7 +67,7 @@ MonoBehaviour:
   - rid: 5542421678854242452
   - rid: 5542421678854242453
   - rid: 5542421678854242454
-  m_VersionTimestamp: 639318624025913350
+  m_VersionTimestamp: 639318382681545241
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -6773226085782078614}
   m_RuntimeGraph: {fileID: 5987752952441036709}
@@ -654,7 +654,7 @@ MonoBehaviour:
         BlackboardGroupReferences: []
         Root:
           rid: 5542421678854242504
-        m_VersionTimestamp: 639318624025913350
+        m_VersionTimestamp: 639318382681545241
     - rid: 5542421678854242444
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
