@@ -12,9 +12,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
     {
         private static readonly string[] EntityGraphPaths =
         {
-            "Assets/Runtime/Elite/EliteCombatGraph.asset",
-            "Assets/Runtime/Boss/BossCombat.asset",
-            "Assets/Runtime/Enemy/PatrolSlashEnemyGraph.asset",
+            "Assets/Runtime/Elite/EliteBrain.asset",
+            "Assets/Runtime/Boss/BossBrain.asset",
+            "Assets/Runtime/AI/Graphs/Archetypes/AggressiveArchetype.asset",
+            "Assets/Runtime/AI/Graphs/Archetypes/DefensiveArchetype.asset",
+            "Assets/Runtime/AI/Graphs/Archetypes/SupportiveArchetype.asset",
+            "Assets/Runtime/AI/Graphs/Archetypes/BalancedArchetype.asset",
         };
 
         private static readonly string[] SharedSensorVariables =
@@ -29,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
             AIBlackboardVariableNames.PlayerCornerednessRatio,
             AIBlackboardVariableNames.CurrentHealthRatio,
             AIBlackboardVariableNames.CurrentCombatPhase,
-            AIBlackboardVariableNames.LastExecutedMove,
+            AIBlackboardVariableNames.LastExecutedVerb,
             AIBlackboardVariableNames.MeleeAttackRange,
             AIBlackboardVariableNames.LongAttackRange,
             AIBlackboardVariableNames.RecoveryRestDuration,

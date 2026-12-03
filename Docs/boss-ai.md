@@ -1,33 +1,83 @@
 # Modular AI & Combat Architecture
 
-All enemy archetypes (**Boss**, **Elite**, and **Horde** enemies such as `PatrolSlashEnemy`) share a unified modular AI architecture built on **Unity Behavior** (`com.unity.behavior`), **Kinematic Character Controller (KCC)**, **Reactive Sensors**, and **Composable AI Behaviour Components**.
+All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **Boss**, and future archetypes) share an 8-layer modular AI architecture built on **Unity Behavior** (`com.unity.behavior`), **Kinematic Character Controller (KCC)**, **Reactive Sensors**, **Squad Coordination**, and a polymorphic **Verb Capability Seam**.
 
-## Layers
+## 8-Layer AI Taxonomy
 
 | Layer | Responsibility | Key Components / Assets |
 | --- | --- | --- |
-| **KCC Locomotion** | Physics-safe movement, gravity, wall clamping, charge velocity, leap arcs, and teleports | `CharacterMovementController`, `MoveModule`, `AICommandBridge`, `AIMotionModule` |
-| **Sensors** | Resolve player target, probe arena bounds, evaluate phase thresholds, and update blackboard variables | `PlayerTargetSensor`, `ArenaBoundsSensor`, `CombatPhaseSensor`, `CombatPhaseProfile` |
-| **Shared Blackboard** | Cross-graph reactive state (`PlayerTarget`, `DistanceToPlayer`, `IsPlayerElevated`, `DistanceToFacingWall`, `CurrentCombatPhase`, `CombatPhaseChanged`, `PendingPhaseTransition`, `LastExecutedMove`, tuning ranges) | `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
-| **Behavior Graphs & Subgraphs** | Reactive decision trees, capability checks, de-aggro aborts, and phase transition interrupts | `EngageMeleeSubgraph`, `CloseQuartersPunishSubgraph`, `GapCloseTacticsSubgraph`, `RangedPressureSubgraph`, `PatrolSlashEnemyGraph`, `EliteCombatGraph`, `BossCombat` |
-| **Behaviour Components** | Modular `IAIBehaviour` verbs and shared feedback/contact damage | `PatrolBehaviour`, `ChaseBehaviour`, `MeleeSlashBehaviour`, `ChargeAttackBehaviour`, `GroundSlamBehaviour`, `LeapSlamBehaviour`, `SlamBarrageBehaviour`, `BeamAttackBehaviour`, `WarpBehaviour`, `ContactDamageBehaviour`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
+| **1. Universal Entity Shell** | Single root graph for every AI entity: phase-transition interrupts, aggro gate, dynamic `BrainGraph` dispatch (`RunSubgraphDynamic`), recovery rest, and `IdleVerb` fallback | `Assets/Runtime/AI/Graphs/EntityShellGraph.asset` |
+| **2. Co-located Entity Brains** | Optional enemy-specific overrides (phase gates, low-health pressure, signature tactics) delegating to reusable Archetypes | `Assets/Runtime/Elite/EliteBrain.asset`, `Assets/Runtime/Boss/BossBrain.asset` |
+| **3. Archetype Playbooks** | Reusable `Situation -> Tactic` playbooks defining combat personality (`Aggressive`, `Defensive`, `Supportive`, `Balanced`) | `Assets/Runtime/AI/Graphs/Archetypes/*.asset` |
+| **4. Situation Predicates** | Pure Blackboard conditions gating which Tactic runs (`DistanceInRangeCondition`, `FloatAtMostCondition`, `VariableComparisonCondition`) | `Assets/Runtime/AI/Behavior/DistanceInRangeCondition.cs`, `FloatAtMostCondition.cs` |
+| **5. Goal-Oriented Tactics** | Reusable "Do X" subgraphs with **no macro entry range guard**; compose movement and explicit verb Action fallbacks | `Assets/Runtime/AI/Graphs/Tactics/*.asset` |
+| **6. Polymorphic Verb Seam** | `IAIVerb` + abstract `AIVerbBase` (`MonoBehaviour`) inherited by `AICombatBehaviourBase`, `PatrolBehaviour`, and `AbilityVerbAdapter`, driven by explicit direct-`GetComponent` Action nodes (`ExecuteVerbActionBase<TVerb>`) and Blackboard-slot `ExecuteVerbAction` | `IAIVerb`, `AIVerbBase`, `AbilityVerbAdapter`, `ExecuteVerbActionBase<TVerb>`, `ExecuteMeleeSlashAction`, `ExecuteChargeAttackAction`, `ExecuteGroundSlamAction`, `ExecuteLeapSlamAction`, `ExecuteSlamBarrageAction`, `ExecuteBeamAttackAction`, `ExecuteWarpAction`, `ExecuteVerbAction` |
+| **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
+| **8. KCC Locomotion & Combat Feedback** | Physics-safe movement, gravity, wall clamping, leap arcs, teleports, telegraphs, contact damage, and hit flashes | `CharacterMovementController`, `MoveModule`, `AICommandBridge`, `AIMotionModule`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
 
-## Reusable Subgraphs
+## Subgraph Representation Rules
 
-- **`EngageMeleeSubgraph`**: Chases the player into `MeleeAttackRange` (aborting if `DistanceToPlayer` exceeds `AggroDetectionRange`), faces the player, and executes `MeleeSlashAction`.
-- **`CloseQuartersPunishSubgraph`**: Active inside `MeleeAttackRange`. Chooses between `GroundSlam`, corner-escape `Warp`, and `MeleeSlash` based on `HasBehaviourCapabilityCondition` and `NotLastExecutedMoveCondition`.
-- **`GapCloseTacticsSubgraph`**: Active between `MeleeAttackRange` and `LongAttackRange`. Prefers `LeapSlam` if `IsPlayerElevated`, `ChargeAttack` if `DistanceToFacingWall >= 3.0`, or `LeapSlam`/`Warp` fallbacks.
-- **`RangedPressureSubgraph`**: Active beyond `LongAttackRange`. Chooses among `BeamAttack`, `SlamBarrage`, `Warp`, and `LeapSlam`.
+Every authored subgraph (`Tactic`, `Archetype`, and `Entity Brain`) follows the Unity Behavior **Subgraph Representation** contract so parent graphs stay readable and self-documenting in the Behavior Graph editor:
 
-## Archetype Composition
+1. **Subgraph `StoryInfo`**: Each subgraph authoring asset populates `BehaviorAuthoringGraph.Story` with a human-readable sentence starting with `[Self]` and declares `StoryVariableNames = ["Self"]` + `Variables = [Self : GameObject]` backed by its exposed `Self` Blackboard variable:
+   - Tactics: `"[Self] executes <Name> tactic"`
+   - Archetypes: `"[Self] adopts <Name> archetype"`
+   - Entity Brains: `"[Self] runs <Name> brain"`
+2. **Parent `SubgraphNodeModel` rendering**: Every static `SubgraphNodeModel` in a parent graph sets `ShowStaticSubgraphRepresentation = true`, refreshes `EnsureFieldValuesAreUpToDate()` so `m_StoryFields` populate cleanly, and links `Self` plus all exposed `AICombatBlackboard` variables.
+3. **Dynamic root dispatch**: `EntityShellGraph` uses a dynamic `SubgraphNodeModel` (`IsDynamic = true`, `SubgraphField` bound to `BrainGraph`, `BlackboardAssetField = AICombatBlackboard`) with all shared Blackboard variables overridden for bidirectional sync. Horde enemies point `BrainGraph` directly at an Archetype (skipping the Entity Brain layer); Elites and Bosses point `BrainGraph` at their co-located Brain asset.
 
-- **`PatrolSlashEnemy.prefab`** (`PatrolSlashEnemyGraph.asset`): `PatrolBehaviour`, `ChaseBehaviour`, `MeleeSlashBehaviour` (1 swipe), `ContactDamageBehaviour`, flat 1-phase `CombatPhaseProfile`.
-- **`Elite.prefab`** (`EliteCombatGraph.asset`): `ChaseBehaviour`, `MeleeSlashBehaviour`, `ChargeAttackBehaviour`, `GroundSlamBehaviour`, `LeapSlamBehaviour`, `ContactDamageBehaviour`, 2-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 50% HP) with a `LeapSlam` phase-transition interrupt.
-- **`Boss.prefab`** (`BossCombat.asset`): All `Elite` verbs plus `SlamBarrageBehaviour`, `BeamAttackBehaviour`, and `WarpBehaviour`; 3-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 66% -> `PhaseThree` at 33%) with a `SlamBarrage` phase-transition interrupt; gated by `BossEncounterActivator` until the encounter room is unlocked.
+## Polymorphic Verb Seam & Direct `GetComponent` Actions
+
+Possessing a verb is simply possessing an enabled `AIVerbBase` component on the entity (or child GameObject) — no tag ScriptableObjects or central registry component are required:
+
+- **`IAIVerb` & `AIVerbBase`**: Uniform contract (`FacingPolicy`, `IsRunning`, `CanActivate`, `TryBegin()`, `Cancel()`). `AIVerbBase` is an abstract `MonoBehaviour` so Unity Behavior Blackboard variables and prefab Inspector fields can reference any verb polymorphically (`AICombatBehaviourBase`, `PatrolBehaviour`, or `AbilityVerbAdapter`).
+- **`AbilityVerbAdapter`**: `AIVerbBase` subclass wrapping a `Runtime.Ability.Ability` component so enemies can execute player-style abilities (`CanActivate` checks `AbilityState.Idle && ability.CanActivate()`, `TryBegin()` calls `ability.TryActivate()`, `Cancel()` calls `ability.RequestStop()`, and ticks `ability.Tick(Time.deltaTime)` locally when not driven by an `AbilityCasterModule`).
+- **Explicit Direct-`GetComponent` Actions (`ExecuteVerbActionBase<TVerb>`)**: Every standard combat verb has a thin, explicit Behavior Action node (`ExecuteMeleeSlashAction`, `ExecuteChargeAttackAction`, `ExecuteGroundSlamAction`, `ExecuteLeapSlamAction`, `ExecuteSlamBarrageAction`, `ExecuteBeamAttackAction`, `ExecuteWarpAction`) so every combat choice and fallback stays visually inspectable in the Behavior Graph debugger. `ExecuteVerbActionBase<TVerb>.OnStart()` resolves `self.GetComponentInChildren<TVerb>()`, verifies `CanActivate`, checks optional `AvoidRepeat` against `LastExecutedVerb`, applies `FacingPolicy` (`FacePlayerTarget` or `FaceSupportTarget`), calls `TryBegin()`, writes `LastExecutedVerb` when `RecordAsLastVerb` is enabled, and cancels cleanly in `OnEnd()`. If the entity lacks the component, `CanActivate` is false, or `AvoidRepeat` rejects a repeat, it returns `Status.Failure` on frame 0 so `Selector` branches fall through seamlessly.
+- **Blackboard-Slot `ExecuteVerbAction`**: Polymorphic action (`"[Self] executes [Verb]"`) taking `BlackboardVariable<AIVerbBase> Verb` for prefab-assigned slots (`IdleVerb`, `PhaseTransitionVerb`, `SupportVerb`, `DetonateVerb`).
+
+## Tactics, Archetypes & Entity Brains
+
+### Tactics (`Assets/Runtime/AI/Graphs/Tactics/`)
+
+Tactics contain **no macro entry range guard**; Situations in Archetypes/Brains decide when to invoke them:
+
+- **`CloseToMeleeTactic`**: Chases the player using `AssignedSlotOffset` to `MeleeAttackRange`, then runs `ExecuteMeleeSlashAction` when inside melee reach.
+- **`PunishPocketTactic`**: `ExecuteGroundSlamAction` (`AvoidRepeat`) -> corner-escape `ExecuteWarpAction` (`AvoidRepeat`, `DistanceToFacingWall <= 3.5`) -> `ExecuteMeleeSlashAction` (`AvoidRepeat`) -> `ExecuteMeleeSlashAction` fallback.
+- **`CloseGapTactic`**: `ExecuteLeapSlamAction` (`IsPlayerElevated`, `AvoidRepeat`) -> `ExecuteChargeAttackAction` (`DistanceToFacingWall >= 3.0`, `AvoidRepeat`) -> `ExecuteLeapSlamAction` (`AvoidRepeat`) -> `ExecuteWarpAction` (`AvoidRepeat`).
+- **`RangedPressureTactic`**: `ExecuteBeamAttackAction` (`AvoidRepeat`) -> `ExecuteSlamBarrageAction` (`AvoidRepeat`) -> `ExecuteWarpAction` (`AvoidRepeat`) -> `ExecuteLeapSlamAction` (`AvoidRepeat`).
+- **`MaintainDistanceTactic`**: `ExecuteWarpAction` (`AvoidRepeat`) -> `ExecuteBeamAttackAction` (`AvoidRepeat`).
+- **`HoldPerimeterTactic`**: Holds horizontal standoff offset (`AssignedSlotOffset` + standoff distance outside melee pocket) via `ChasePlayerAction`, then faces the player.
+- **`SupportAlliesTactic`**: Runs `ExecuteVerbAction` on the prefab's polymorphic `SupportVerb` slot (e.g. a heal, summon, or buff `AIVerbBase` / `AbilityVerbAdapter`).
+- **`KamikazeTactic`**: Closes to tight range via `ChasePlayerAction`, then runs `ExecuteVerbAction` on `DetonateVerb` -> `ExecuteGroundSlamAction` -> `ExecuteLeapSlamAction`.
+
+### Archetypes (`Assets/Runtime/AI/Graphs/Archetypes/`)
+
+- **`AggressiveArchetype`**: `PlayerInPocket & HasAttackToken -> PunishPocketTactic`, `PlayerInMidRange & HasAttackToken -> CloseGapTactic`, `HasAttackToken -> CloseToMeleeTactic`, fallback `HoldPerimeterTactic`.
+- **`DefensiveArchetype`**: `PlayerInPocket -> MaintainDistanceTactic`, `PlayerInFarRange -> RangedPressureTactic`, fallback `MaintainDistanceTactic` -> `CloseToMeleeTactic`.
+- **`SupportiveArchetype`**: `PlayerInPocket -> MaintainDistanceTactic`, `LowestAllyHealthRatio <= 0.6 -> SupportAlliesTactic`, fallback `RangedPressureTactic` -> `MaintainDistanceTactic`.
+- **`BalancedArchetype`**: `SelfLowHealth -> MaintainDistanceTactic`, `PlayerInFarRange -> RangedPressureTactic`, `PlayerInPocket & HasAttackToken -> PunishPocketTactic`, `PlayerInMidRange & HasAttackToken -> CloseGapTactic`, `HasAttackToken -> CloseToMeleeTactic`, fallback `HoldPerimeterTactic`.
+
+### Entity Brains & Prefab Composition
+
+All three prefabs run `EntityShellGraph.asset` and carry `AIEntityInstanceConfig` and `SquadMemberSensor`:
+
+- **`PatrolSlashEnemy.prefab`**: `BrainGraph = AggressiveArchetype` (skips Entity Brain), `IdleVerb = PatrolBehaviour`, `PhaseTransitionVerb = null`; verbs: `PatrolBehaviour`, `MeleeSlashBehaviour`, `ChaseBehaviour`, `ContactDamageBehaviour`, flat 1-phase `CombatPhaseProfile`.
+- **`Elite.prefab`**: `BrainGraph = Assets/Runtime/Elite/EliteBrain.asset` (low-health pressure overrides falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = LeapSlamBehaviour`; verbs: `MeleeSlashBehaviour`, `ChargeAttackBehaviour`, `GroundSlamBehaviour`, `LeapSlamBehaviour`; 2-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 50% HP).
+- **`Boss.prefab`**: `BrainGraph = Assets/Runtime/Boss/BossBrain.asset` (`PhaseThree` mid-range `RangedPressureTactic` + far-range `RangedPressureTactic` falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = SlamBarrageBehaviour`; verbs: all Elite verbs plus `SlamBarrageBehaviour`, `BeamAttackBehaviour`, and `WarpBehaviour`; 3-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 66% -> `PhaseThree` at 33%); gated by `BossEncounterActivator`.
+
+## Instance Config & Squad Coordination
+
+- **`AIEntityInstanceConfig`** (`[DefaultExecutionOrder(-60)]`): Holds per-prefab / per-instance overrides (`BrainGraph`, `PhaseTransitionVerb`, `IdleVerb`, `SupportVerb`, `DetonateVerb`, `AggroDetectionRange`, `MeleeAttackRange`, `LongAttackRange`, `LowHealthThreshold`, `RecoveryRestDuration`) and pushes them into `BehaviorGraphAgent` on `Awake`/`OnEnable`/`Start` or dynamically via `ApplyOverrides(...)`.
+- **`SquadCoordinator`** (`[DefaultExecutionOrder(-55)]`) & **`SquadMemberSensor`** (`[DefaultExecutionOrder(-50)]`):
+  - Grants up to `maxSimultaneousAttackers` melee attack tokens (`HasAttackToken`) sorted by proximity to the player.
+  - Assigns alternating left/right horizontal slot offsets (`AssignedSlotOffset = ±ring * slotSpacing`) so swarm enemies flank and hold perimeter instead of stacking KCC capsules.
+  - Computes `LivingAllyCount`, `LowestAllyHealthRatio`, and `SupportTarget` for supportive archetypes.
+  - When solo (no coordinator attached), `SquadMemberSensor` writes safe solo defaults (`HasAttackToken = true`, `AssignedSlotOffset = 0f`, `LivingAllyCount = 0`, `LowestAllyHealthRatio = 1f`, `SupportTarget = null`).
+  - `RoomWaveDirector.SpawnWave(...)` automatically ensures a `SquadCoordinator` for multi-enemy waves and registers each spawned enemy's `SquadMemberSensor`.
 
 ## Rebuilding Graphs and Wiring Prefabs
 
 In the Unity Editor or batch mode:
 
-- **Rebuild Blackboard, Subgraphs, and Entity Graphs**: `Tools/AI/Rebuild All AI Graphs` (`AIGraphBuilder.BuildAllFromBatch`).
-- **Rewire Enemy, Elite, and Boss Prefabs**: `Tools/AI/Wire All AI Prefabs` (`AIPrefabWirer.WireAllFromBatch`).
+- **Rebuild Blackboard, Tactics, Archetypes, Entity Brains, and EntityShellGraph**: `Tools/AI/Rebuild All AI Graphs` (`AIGraphBuilder.BuildAllFromBatch`).
+- **Rewire PatrolSlashEnemy, Elite, and Boss Prefabs**: `Tools/AI/Wire All AI Prefabs` (`AIPrefabWirer.WireAllFromBatch`).

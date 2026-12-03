@@ -24,6 +24,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
         [SerializeReference]
         public BlackboardVariable<float> MaxChaseDistance;
 
+        [SerializeReference]
+        public BlackboardVariable<float> TargetOffsetX;
+
+        [SerializeReference]
+        public BlackboardVariable<float> StandoffDistance;
+
         private ChaseBehaviour chase;
         private PlayerTargetSensor targetSensor;
         private bool started;
@@ -49,7 +55,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
             }
 
             var stop = this.StopDistance != null && this.StopDistance.Value > 0f ? this.StopDistance.Value : 1.5f;
-            if (!this.chase.Begin(stop))
+            var offsetX = this.TargetOffsetX != null ? this.TargetOffsetX.Value : 0f;
+            var standoff = this.StandoffDistance != null ? this.StandoffDistance.Value : 0f;
+            if (!this.chase.Begin(stop, offsetX, standoff))
             {
                 return Status.Failure;
             }
@@ -60,6 +68,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
 
         protected override Status OnUpdate()
         {
+            if (this.chase != null && this.TargetOffsetX != null)
+            {
+                this.chase.SetTargetOffsetX(this.TargetOffsetX.Value);
+            }
+
             return this.EvaluateProgress();
         }
 

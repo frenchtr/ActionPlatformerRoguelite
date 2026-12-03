@@ -39,6 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossHitFlash",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossContactDamage",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackFeedback",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AIVerbRegistry",
         };
 
         [MenuItem("Tools/AI/Wire All AI Prefabs")]
@@ -107,8 +108,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
                 var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
                 var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+                var squadSensor = GetOrAdd<SquadMemberSensor>(root);
+                var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
 
-                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, phaseProfile,
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
                     movement, health, playerService, arenaFallbackHalfWidth: 10f, arenaEdgeMargin: 1.0f);
                 phaseProfile.Configure(0.8f, CombatPhaseProfile.CreateFlatDefaults());
                 EditorUtility.SetDirty(phaseProfile);
@@ -127,6 +130,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     new Vector3(1.2f, 1.4f, 1f), new Vector3(0f, 0.7f, 0f));
 
                 var patrol = GetOrAdd<PatrolBehaviour>(root);
+                SetSerializedEnum(patrol, "facingPolicy", (int)VerbFacingPolicy.None);
                 SetSerializedObjectRef(patrol, "commandBridge", bridge);
                 SetSerializedObjectRef(patrol, "motionModule", motionModule);
                 SetSerializedFloat(patrol, "patrolHalfWidth", 2f);
@@ -151,8 +155,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedInt(slash, "baseSwipeCount", 1);
                 SetSerializedBool(slash, "usePhaseSwipeCount", false);
 
-                var graph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.PatrolEnemyGraphPath);
-                ConfigureAgent(agent, root, graph, aggroRange: 10f, meleeRange: 1.6f, longRange: 6f, restDuration: 0.8f);
+                var shellGraph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
+                var aggressiveBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.AggressiveArchetypePath);
+                ConfigureInstanceAndAgent(
+                    instanceConfig,
+                    agent,
+                    root,
+                    shellGraph,
+                    brainGraph: aggressiveBrain,
+                    phaseTransitionVerb: null,
+                    idleVerb: patrol,
+                    aggroRange: 10f,
+                    meleeRange: 1.6f,
+                    longRange: 6f,
+                    lowHealthThreshold: 0.25f,
+                    restDuration: 0.8f);
 
                 PrefabUtility.SaveAsPrefabAsset(root, PatrolEnemyPrefabPath);
             }
@@ -215,8 +232,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
                 var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
                 var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+                var squadSensor = GetOrAdd<SquadMemberSensor>(root);
+                var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
 
-                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, phaseProfile,
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
                     movement, health, playerService, arenaFallbackHalfWidth: 14f, arenaEdgeMargin: 1.5f);
                 phaseProfile.Configure(1.1f, CombatPhaseProfile.CreateEliteDefaults());
                 EditorUtility.SetDirty(phaseProfile);
@@ -283,8 +302,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedFloat(leap, "slamHeight", 0.6f);
                 SetSerializedBool(leap, "usePhaseJumpCount", true);
 
-                var graph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EliteGraphPath);
-                ConfigureAgent(agent, root, graph, aggroRange: 40f, meleeRange: 3.2f, longRange: 9f, restDuration: 1.1f);
+                var shellGraph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
+                var eliteBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EliteBrainPath);
+                ConfigureInstanceAndAgent(
+                    instanceConfig,
+                    agent,
+                    root,
+                    shellGraph,
+                    brainGraph: eliteBrain,
+                    phaseTransitionVerb: leap,
+                    idleVerb: null,
+                    aggroRange: 40f,
+                    meleeRange: 3.2f,
+                    longRange: 9f,
+                    lowHealthThreshold: 0.25f,
+                    restDuration: 1.1f);
 
                 PrefabUtility.SaveAsPrefabAsset(root, ElitePrefabPath);
             }
@@ -338,8 +370,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
                 var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
                 var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+                var squadSensor = GetOrAdd<SquadMemberSensor>(root);
+                var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
 
-                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, phaseProfile,
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
                     movement, health, playerService, arenaFallbackHalfWidth: 14f, arenaEdgeMargin: 1.5f);
                 phaseProfile.Configure(1.2f, CombatPhaseProfile.CreateBossDefaults());
                 EditorUtility.SetDirty(phaseProfile);
@@ -436,8 +470,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedFloat(warp, "warpBehindOffset", 2.2f);
                 SetSerializedVector3(warp, "markerSize", new Vector3(1.4f, 2.2f, 1.2f));
 
-                var graph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.BossGraphPath);
-                ConfigureAgent(agent, root, graph, aggroRange: 50f, meleeRange: 3.5f, longRange: 9.5f, restDuration: 1.2f);
+                var shellGraph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
+                var bossBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.BossBrainPath);
+                ConfigureInstanceAndAgent(
+                    instanceConfig,
+                    agent,
+                    root,
+                    shellGraph,
+                    brainGraph: bossBrain,
+                    phaseTransitionVerb: barrage,
+                    idleVerb: null,
+                    aggroRange: 50f,
+                    meleeRange: 3.5f,
+                    longRange: 9.5f,
+                    lowHealthThreshold: 0.25f,
+                    restDuration: 1.2f);
 
                 var activator = GetOrAdd<BossEncounterActivator>(root);
                 SetSerializedObjectRef(activator, "playerService", playerService);
@@ -448,6 +495,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     targetSensor,
                     arenaSensor,
                     phaseSensor,
+                    squadSensor,
                     contact,
                 });
 
@@ -461,13 +509,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
         private static void RemoveLegacyComponents(GameObject root)
         {
+            var transforms = root.GetComponentsInChildren<Transform>(true);
+            for (var i = 0; i < transforms.Length; i++)
+            {
+                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(transforms[i].gameObject);
+            }
+
             var behaviours = root.GetComponents<MonoBehaviour>();
             for (var i = 0; i < behaviours.Length; i++)
             {
                 var mb = behaviours[i];
                 if (mb == null)
                 {
-                    UnityEngine.Object.DestroyImmediate(mb, allowDestroyingAssets: true);
                     continue;
                 }
 
@@ -589,6 +642,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             PlayerTargetSensor targetSensor,
             ArenaBoundsSensor arenaSensor,
             CombatPhaseSensor phaseSensor,
+            SquadMemberSensor squadSensor,
             CombatPhaseProfile phaseProfile,
             CharacterMovementController movement,
             HealthBehaviour health,
@@ -608,6 +662,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             SetSerializedObjectRef(phaseSensor, "behaviorAgent", agent);
             SetSerializedObjectRef(phaseSensor, "healthBehaviour", health);
             SetSerializedObjectRef(phaseSensor, "phaseProfile", phaseProfile);
+
+            SetSerializedObjectRef(squadSensor, "behaviorAgent", agent);
+            SetSerializedObjectRef(squadSensor, "targetSensor", targetSensor);
+            SetSerializedObjectRef(squadSensor, "healthBehaviour", health);
         }
 
         private static void ConfigureTelegraphVisual(
@@ -672,6 +730,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AttackActiveFeedback feedback,
             HealthBehaviour selfHealth)
         {
+            SetSerializedEnum(behaviour, "facingPolicy", (int)VerbFacingPolicy.FacePlayerTarget);
             SetSerializedObjectRef(behaviour, "commandBridge", bridge);
             SetSerializedObjectRef(behaviour, "motionModule", motionModule);
             SetSerializedObjectRef(behaviour, "targetSensor", targetSensor);
@@ -682,22 +741,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             SetSerializedObjectRef(behaviour, "selfHealth", selfHealth);
         }
 
-        private static void ConfigureAgent(
+        private static void ConfigureInstanceAndAgent(
+            AIEntityInstanceConfig instanceConfig,
             BehaviorGraphAgent agent,
             GameObject root,
-            BehaviorGraph graph,
+            BehaviorGraph shellGraph,
+            BehaviorGraph brainGraph,
+            AIVerbBase phaseTransitionVerb,
+            AIVerbBase idleVerb,
             float aggroRange,
             float meleeRange,
             float longRange,
-            float restDuration)
+            float lowHealthThreshold,
+            float restDuration,
+            AIVerbBase supportVerb = null,
+            AIVerbBase detonateVerb = null)
         {
-            agent.Graph = graph;
+            SetSerializedObjectRef(instanceConfig, "behaviorAgent", agent);
+            SetSerializedObjectRef(instanceConfig, "brainGraph", brainGraph);
+            SetSerializedObjectRef(instanceConfig, "phaseTransitionVerb", phaseTransitionVerb);
+            SetSerializedObjectRef(instanceConfig, "idleVerb", idleVerb);
+            SetSerializedObjectRef(instanceConfig, "supportVerb", supportVerb);
+            SetSerializedObjectRef(instanceConfig, "detonateVerb", detonateVerb);
+            SetSerializedFloat(instanceConfig, "aggroDetectionRange", aggroRange);
+            SetSerializedFloat(instanceConfig, "meleeAttackRange", meleeRange);
+            SetSerializedFloat(instanceConfig, "longAttackRange", longRange);
+            SetSerializedFloat(instanceConfig, "lowHealthThreshold", lowHealthThreshold);
+            SetSerializedFloat(instanceConfig, "recoveryRestDuration", restDuration);
+
+            // Purge stale serialized Blackboard overrides (e.g. removed variable types) before re-binding.
+            var agentSo = new SerializedObject(agent);
+            var overridesProp = agentSo.FindProperty("m_BlackboardVariableOverridesList");
+            if (overridesProp != null && overridesProp.isArray)
+            {
+                overridesProp.arraySize = 0;
+                agentSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            agent.Graph = shellGraph;
             agent.SetVariableValue(AIBlackboardVariableNames.Self, root);
+            agent.SetVariableValue(AIBlackboardVariableNames.BrainGraph, brainGraph);
+            agent.SetVariableValue(AIBlackboardVariableNames.PhaseTransitionVerb, phaseTransitionVerb);
+            agent.SetVariableValue(AIBlackboardVariableNames.IdleVerb, idleVerb);
+            agent.SetVariableValue(AIBlackboardVariableNames.SupportVerb, supportVerb);
+            agent.SetVariableValue(AIBlackboardVariableNames.DetonateVerb, detonateVerb);
             agent.SetVariableValue(AIBlackboardVariableNames.AggroDetectionRange, aggroRange);
             agent.SetVariableValue(AIBlackboardVariableNames.MeleeAttackRange, meleeRange);
             agent.SetVariableValue(AIBlackboardVariableNames.LongAttackRange, longRange);
+            agent.SetVariableValue(AIBlackboardVariableNames.LowHealthThreshold, lowHealthThreshold);
             agent.SetVariableValue(AIBlackboardVariableNames.RecoveryRestDuration, restDuration);
             EditorUtility.SetDirty(agent);
+            EditorUtility.SetDirty(instanceConfig);
         }
 
         private static T GetOrAdd<T>(GameObject go) where T : Component
@@ -757,6 +851,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             if (prop != null)
             {
                 prop.intValue = value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetSerializedEnum(UnityEngine.Object target, string propName, int enumValue)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(propName);
+            if (prop != null)
+            {
+                prop.enumValueIndex = enumValue;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
         }

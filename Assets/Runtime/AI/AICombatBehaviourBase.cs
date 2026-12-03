@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// Shared lifecycle, phase scaling, telegraph/feedback coordination, and cleanup
     /// for all telegraphed modular combat verb components.
     /// </summary>
-    public abstract class AICombatBehaviourBase : MonoBehaviour, IAIBehaviour, IDamageSource
+    public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource
     {
         [Header("Shared Combat Dependencies")]
         [SerializeField]
@@ -48,9 +48,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
 
-        public bool IsRunning => this.scheduler.IsBusy;
+        protected AICombatBehaviourBase()
+        {
+            this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
+        }
+
+        protected virtual void Reset()
+        {
+            this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
+        }
+
+        public override bool IsRunning => this.scheduler.IsBusy;
 
         public virtual bool CanRun => this.isActiveAndEnabled && !this.IsRunning && !this.IsDead();
+
+        public override bool CanActivate => this.CanRun;
+
+        public override bool TryBegin() => this.Begin();
 
         protected float TempoScale => this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
 
@@ -153,7 +167,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public abstract bool Begin();
 
-        public virtual void Cancel()
+        public override void Cancel()
         {
             this.scheduler.Cancel();
             this.hitTargetsThisSwing.Clear();

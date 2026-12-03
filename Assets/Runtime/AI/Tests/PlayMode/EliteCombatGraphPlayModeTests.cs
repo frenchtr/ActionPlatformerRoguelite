@@ -43,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.AI
 
                 targetSensor.SetPlayerTarget(player.transform);
 
-                var executedMove = CombatMoveId.None;
+                AIVerbBase executedVerb = null;
                 var observedDistance = 999f;
                 var deadline = Time.realtimeSinceStartup + 4f;
                 while (Time.realtimeSinceStartup < deadline)
@@ -53,10 +53,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.AI
                         observedDistance = distVar.Value;
                     }
 
-                    if (agent.GetVariable<CombatMoveId>(AIBlackboardVariableNames.LastExecutedMove, out var moveVar)
-                        && moveVar.Value != CombatMoveId.None)
+                    if (agent.GetVariable<AIVerbBase>(AIBlackboardVariableNames.LastExecutedVerb, out var verbVar)
+                        && verbVar.Value != null)
                     {
-                        executedMove = moveVar.Value;
+                        executedVerb = verbVar.Value;
                         break;
                     }
 
@@ -68,9 +68,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.AI
                     Is.LessThan(5f),
                     $"Expected DistanceToPlayer to reflect nearby player, got {observedDistance}");
                 Assert.That(
-                    executedMove,
-                    Is.Not.EqualTo(CombatMoveId.None),
-                    "Elite walked up to the player without executing any subgraph combat move.");
+                    executedVerb,
+                    Is.Not.Null,
+                    "Elite walked up to the player without executing any subgraph combat verb.");
             }
             finally
             {
