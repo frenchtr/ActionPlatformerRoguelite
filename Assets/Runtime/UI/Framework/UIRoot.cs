@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
     /// Domain and gameplay callers must use a SerializeField <see cref="UIService"/> /
     /// <see cref="IUIService"/> reference, not these methods on <see cref="UIRoot"/> directly.
     /// <see cref="UIService"/> binds this root on Awake and forwards PushBossOffering /
-    /// PushEliteOffering / PushShop / NotifyOfferingClosed here.
+    /// PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop / NotifyOfferingClosed here.
     /// </summary>
     public sealed class UIRoot : MonoBehaviour
     {
@@ -176,6 +176,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             this.controller.PushOverlay(this.offeringScreen);
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.ShowMetaShop"/>. Prefer the service facade.
+        /// </summary>
+        public bool ShowMetaShop()
+        {
+            if (this.controller == null || this.metaShopScreen == null)
+            {
+                return false;
+            }
+
+            this.controller.Show(this.metaShopScreen);
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.HideMetaShop"/>. Prefer the service facade.
+        /// </summary>
+        public bool HideMetaShop()
+        {
+            if (this.controller == null
+                || this.metaShopScreen == null
+                || this.controller.ActiveScreen != this.metaShopScreen)
+            {
+                return false;
+            }
+
+            this.controller.Hide();
             return true;
         }
 

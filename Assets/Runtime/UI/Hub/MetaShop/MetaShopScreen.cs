@@ -32,8 +32,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             }
 
             this.EnsurePresenter();
-            this.view?.Hide();
-            this.gameObject.SetActive(false);
         }
 
         private void OnDestroy()

@@ -191,7 +191,6 @@ MonoBehaviour:
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   wallet: {fileID: 11400000, guid: b699258370180b04d9c39ad1ba95e9d2, type: 2}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
-  metaShopScreen: {fileID: 0}
   runController: {fileID: 0}
 --- !u!1 &5009459502172883024
 GameObject:
