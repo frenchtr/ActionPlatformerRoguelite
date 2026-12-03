@@ -18,6 +18,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private float defaultStoppingDistance = 1.5f;
 
         private float activeStoppingDistance;
+        private float activeTargetOffsetX;
+        private float activeStandoffDistance;
         private bool isRunning;
 
         public bool IsRunning => this.isRunning;
@@ -56,10 +58,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public bool Begin()
         {
-            return this.Begin(this.defaultStoppingDistance);
+            return this.Begin(this.defaultStoppingDistance, 0f, 0f);
         }
 
-        public bool Begin(float stoppingDistance)
+        public bool Begin(float stoppingDistance, float targetOffsetX = 0f, float standoffDistance = 0f)
         {
             if (!this.CanRun)
             {
@@ -67,10 +69,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             this.activeStoppingDistance = Mathf.Max(0.1f, stoppingDistance > 0f ? stoppingDistance : this.defaultStoppingDistance);
+            this.activeTargetOffsetX = targetOffsetX;
+            this.activeStandoffDistance = Mathf.Max(0f, standoffDistance);
             this.HasReachedTarget = false;
             this.isRunning = true;
             this.StepChase();
             return true;
+        }
+
+        public void SetTargetOffsetX(float targetOffsetX)
+        {
+            this.activeTargetOffsetX = targetOffsetX;
         }
 
         public void Cancel()
@@ -94,7 +103,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return;
             }
 
-            var deltaX = target.position.x - this.transform.position.x;
+            float desiredX;
+            if (this.activeStandoffDistance > 0f)
+            {
+                float side;
+                if (Mathf.Abs(this.activeTargetOffsetX) > 0.01f)
+                {
+                    side = Mathf.Sign(this.activeTargetOffsetX);
+                }
+                else
+                {
+                    side = this.transform.position.x >= target.position.x ? 1f : -1f;
+                }
+
+                var offsetMagnitude = Mathf.Max(Mathf.Abs(this.activeTargetOffsetX), this.activeStandoffDistance);
+                desiredX = target.position.x + (side * offsetMagnitude);
+            }
+            else
+            {
+                desiredX = target.position.x + this.activeTargetOffsetX;
+            }
+
+            var deltaX = desiredX - this.transform.position.x;
             var absDelta = Mathf.Abs(deltaX);
             if (absDelta <= this.activeStoppingDistance)
             {

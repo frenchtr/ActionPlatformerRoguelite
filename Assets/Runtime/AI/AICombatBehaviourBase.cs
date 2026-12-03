@@ -8,8 +8,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// Shared lifecycle, phase scaling, telegraph/feedback coordination, and cleanup
     /// for all telegraphed modular combat verb components.
     /// </summary>
-    public abstract class AICombatBehaviourBase : MonoBehaviour, IAIBehaviour, IDamageSource
+    public abstract class AICombatBehaviourBase : MonoBehaviour, IAIBehaviour, IAIVerb, IDamageSource
     {
+        [Header("Verb Identity")]
+        [SerializeField]
+        private AIVerbTag verbTag;
+
+        [SerializeField]
+        private VerbFacingPolicy facingPolicy = VerbFacingPolicy.FacePlayerTarget;
+
         [Header("Shared Combat Dependencies")]
         [SerializeField]
         protected AICommandBridge commandBridge;
@@ -48,9 +55,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
 
+        public AIVerbTag VerbTag => this.verbTag;
+
+        public VerbFacingPolicy FacingPolicy => this.facingPolicy;
+
         public bool IsRunning => this.scheduler.IsBusy;
 
         public virtual bool CanRun => this.isActiveAndEnabled && !this.IsRunning && !this.IsDead();
+
+        public virtual bool CanActivate => this.CanRun;
+
+        public bool TryBegin() => this.Begin();
 
         protected float TempoScale => this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
 
