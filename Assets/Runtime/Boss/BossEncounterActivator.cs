@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.Signals;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
@@ -11,6 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
     /// Keeps boss combat dormant until the run unlocks the boss room (preceding Gate)
     /// or the player enters an already-unlocked room. Prefetch can load Boss early;
     /// without this the Behavior graph would fight off-screen.
+    /// Publishes <see cref="BossEncounterStartedSignal"/> once the boss is armed and the player is in the room.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class BossEncounterActivator : MonoBehaviour, IDormantEncounter
@@ -25,10 +29,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private ScriptablePlayerService playerService;
 
         [SerializeField]
+        private ScriptableSignalBus signalBus;
+
+        [SerializeField]
         [Tooltip("Optional. When unset, taken from ScriptablePlayerService at arm time.")]
         private Transform player;
 
+        private readonly BossEncounterState encounterState = new();
         private bool armed;
+
+        private ISignalBus Bus => this.signalBus;
 
         public bool IsArmed => this.armed;
 
@@ -96,6 +106,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.InjectPlayerIntoController();
             this.SetCombatEnabled(true);
             Debug.Log("[BossEncounterActivator] Boss armed — inhabitants unlocked / player entered", this);
+
+            this.PublishIfStarted(this.encounterState.NotifyArmed());
+            if (this.room == null || this.room.IsPlayerInside())
+            {
+                this.PublishIfStarted(this.encounterState.NotifyPlayerEntered());
+            }
+        }
+
+        private void PublishIfStarted(bool started)
+        {
+            if (!started)
+            {
+                return;
+            }
+
+            var boss = this.GetComponent<HealthBehaviour>();
+            if (this.Bus == null || boss == null)
+            {
+                Debug.LogWarning("[BossEncounterActivator] Encounter started but no signal bus or HealthBehaviour; HUD will not show.", this);
+                return;
+            }
+
+            this.Bus.Publish(new BossEncounterStartedSignal
+            {
+                RoomId = this.room != null ? this.room.RoomId : this.gameObject.scene.name,
+                Boss = boss,
+                BossName = this.gameObject.name,
+            });
         }
 
         private void InjectPlayerIntoController()
@@ -124,6 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             this.Arm();
+            this.PublishIfStarted(this.encounterState.NotifyPlayerEntered());
         }
 
         private void ResolveReferences()

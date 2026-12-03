@@ -1,5 +1,7 @@
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BossHealthBar;
 using TravisRFrench.Signals;
 
@@ -18,41 +20,94 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public float LastSet { get; private set; } = -1f;
             public string LastName { get; private set; }
             public bool LastVisible { get; private set; }
+            public int ShowCalls { get; private set; }
 
             public void AnimateTo(float percentage) => this.LastAnimated = percentage;
             public void SetTo(float percentage) => this.LastSet = percentage;
             public void SetName(string bossName) => this.LastName = bossName;
-            public void Show(bool visible) => this.LastVisible = visible;
+
+            public void Show(bool visible)
+            {
+                this.LastVisible = visible;
+                this.ShowCalls++;
+            }
+        }
+
+        private static FakeEntity CreateEntity(out Health health, float max = 100f)
+        {
+            var entity = new FakeEntity();
+            health = new Health(entity, null, max);
+            entity.Health = health;
+            return entity;
+        }
+
+        private static BossHealthBarPresenter CreatePresenter(SignalBus bus, FakeView view)
+        {
+            var presenter = new BossHealthBarPresenter(view, bus);
+            presenter.Initialize();
+            return presenter;
+        }
+
+        private static void StartEncounter(SignalBus bus, IHasHealth boss, string name = "Boss")
+        {
+            bus.Publish(new BossEncounterStartedSignal { RoomId = "Boss", Boss = boss, BossName = name });
         }
 
         [Test]
-        public void Initialize_SetsNameAndShowsBar()
+        public void Initialize_KeepsBarHiddenUntilEncounterStarts()
         {
-            var entity = new FakeEntity();
-            using var health = new Health(entity, null, 100f);
-            entity.Health = health;
+            var view = new FakeView();
+            var presenter = CreatePresenter(new SignalBus(), view);
+
+            Assert.That(view.ShowCalls, Is.EqualTo(0));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void EncounterStarted_SetsNameFillAndShowsBar()
+        {
+            var entity = CreateEntity(out var health);
+            using var _ = health;
+            health.TakeDamage(null, 25f, null);
 
             var bus = new SignalBus();
             var view = new FakeView();
-            var presenter = new BossHealthBarPresenter(view, bus, entity, "Boss");
-            presenter.Initialize();
+            var presenter = CreatePresenter(bus, view);
 
-            Assert.That(view.LastName, Is.EqualTo("Boss"));
+            StartEncounter(bus, entity, "Crimson Warden");
+
+            Assert.That(view.LastName, Is.EqualTo("Crimson Warden"));
+            Assert.That(view.LastSet, Is.EqualTo(0.75f).Within(0.0001f));
             Assert.That(view.LastVisible, Is.True);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void DamagedSignal_BeforeEncounterStarts_IsIgnored()
+        {
+            var entity = CreateEntity(out var health);
+            using var _ = health;
+
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = CreatePresenter(bus, view);
+
+            bus.Publish(new DamagedSignal { Target = entity, Amount = 10f });
+
+            Assert.That(view.LastAnimated, Is.EqualTo(-1f));
             presenter.Dispose();
         }
 
         [Test]
         public void DamagedSignal_AnimatesViewToHealthPercentage()
         {
-            var entity = new FakeEntity();
-            using var health = new Health(entity, null, 100f);
-            entity.Health = health;
+            var entity = CreateEntity(out var health);
+            using var _ = health;
 
             var bus = new SignalBus();
             var view = new FakeView();
-            var presenter = new BossHealthBarPresenter(view, bus, entity, "Boss");
-            presenter.Initialize();
+            var presenter = CreatePresenter(bus, view);
+            StartEncounter(bus, entity);
 
             health.TakeDamage(null, 38f, null);
             bus.Publish(new DamagedSignal { Target = entity, Amount = 38f });
@@ -64,18 +119,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         [Test]
         public void DamagedSignal_ForOtherEntity_IsIgnored()
         {
-            var entity = new FakeEntity();
-            using var health = new Health(entity, null, 100f);
-            entity.Health = health;
-
-            var other = new FakeEntity();
-            using var otherHealth = new Health(other, null, 100f);
-            other.Health = otherHealth;
+            var entity = CreateEntity(out var health);
+            using var _ = health;
+            var other = CreateEntity(out var otherHealth);
+            using var __ = otherHealth;
 
             var bus = new SignalBus();
             var view = new FakeView();
-            var presenter = new BossHealthBarPresenter(view, bus, entity, "Boss");
-            presenter.Initialize();
+            var presenter = CreatePresenter(bus, view);
+            StartEncounter(bus, entity);
 
             bus.Publish(new DamagedSignal { Target = other, Amount = 10f });
 
@@ -86,11 +138,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         [Test]
         public void HealthResetSignal_SetsViewToFull()
         {
-            var entity = new FakeEntity();
+            var entity = CreateEntity(out var health);
+            using var _ = health;
+
             var bus = new SignalBus();
             var view = new FakeView();
-            var presenter = new BossHealthBarPresenter(view, bus, entity, "Boss");
-            presenter.Initialize();
+            var presenter = CreatePresenter(bus, view);
+            StartEncounter(bus, entity);
 
             bus.Publish(new HealthResetSignal { Target = entity });
 
@@ -101,11 +155,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         [Test]
         public void DiedSignal_HidesBar()
         {
-            var entity = new FakeEntity();
+            var entity = CreateEntity(out var health);
+            using var _ = health;
+
             var bus = new SignalBus();
             var view = new FakeView();
-            var presenter = new BossHealthBarPresenter(view, bus, entity, "Boss");
-            presenter.Initialize();
+            var presenter = CreatePresenter(bus, view);
+            StartEncounter(bus, entity);
 
             bus.Publish(new DiedSignal { Target = entity });
 
@@ -114,21 +170,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void Dispose_UnsubscribesFromSignals()
+        public void RunEndedSignal_HidesBar()
         {
-            var entity = new FakeEntity();
-            using var health = new Health(entity, null, 100f);
-            entity.Health = health;
+            var entity = CreateEntity(out var health);
+            using var _ = health;
 
             var bus = new SignalBus();
             var view = new FakeView();
-            var presenter = new BossHealthBarPresenter(view, bus, entity, "Boss");
-            presenter.Initialize();
+            var presenter = CreatePresenter(bus, view);
+            StartEncounter(bus, entity);
+
+            bus.Publish(new RunEndedSignal());
+
+            Assert.That(view.LastVisible, Is.False);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void RunEndedSignal_WithoutActiveEncounter_DoesNothing()
+        {
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = CreatePresenter(bus, view);
+
+            bus.Publish(new RunEndedSignal());
+
+            Assert.That(view.ShowCalls, Is.EqualTo(0));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Dispose_UnsubscribesFromSignals()
+        {
+            var entity = CreateEntity(out var health);
+            using var _ = health;
+
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = CreatePresenter(bus, view);
             presenter.Dispose();
 
-            bus.Publish(new DamagedSignal { Target = entity, Amount = 10f });
+            StartEncounter(bus, entity);
 
-            Assert.That(view.LastAnimated, Is.EqualTo(-1f));
+            Assert.That(view.ShowCalls, Is.EqualTo(0));
         }
     }
 }
