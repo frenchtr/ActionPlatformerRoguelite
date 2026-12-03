@@ -43,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.AI
 
                 targetSensor.SetPlayerTarget(player.transform);
 
-                AIVerbTag executedVerb = null;
+                AIVerbBase executedVerb = null;
                 var observedDistance = 999f;
                 var deadline = Time.realtimeSinceStartup + 4f;
                 while (Time.realtimeSinceStartup < deadline)
@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.AI
                         observedDistance = distVar.Value;
                     }
 
-                    if (agent.GetVariable<AIVerbTag>(AIBlackboardVariableNames.LastExecutedVerb, out var verbVar)
+                    if (agent.GetVariable<AIVerbBase>(AIBlackboardVariableNames.LastExecutedVerb, out var verbVar)
                         && verbVar.Value != null)
                     {
                         executedVerb = verbVar.Value;

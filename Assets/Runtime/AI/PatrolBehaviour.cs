@@ -6,15 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// <summary>
     /// Continuous patrol locomotion verb driven by <see cref="PatrolMovement"/> and KCC wall feedback.
     /// </summary>
-    public sealed class PatrolBehaviour : MonoBehaviour, IAIBehaviour, IAIVerb
+    public sealed class PatrolBehaviour : AIVerbBase, IAIBehaviour
     {
-        [Header("Verb Identity")]
-        [SerializeField]
-        private AIVerbTag verbTag;
-
-        [SerializeField]
-        private VerbFacingPolicy facingPolicy = VerbFacingPolicy.None;
-
         [Header("Patrol Settings")]
         [SerializeField]
         private AICommandBridge commandBridge;
@@ -35,17 +28,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private float originX;
         private bool isRunning;
 
-        public AIVerbTag VerbTag => this.verbTag;
-
-        public VerbFacingPolicy FacingPolicy => this.facingPolicy;
-
-        public bool IsRunning => this.isRunning;
+        public override bool IsRunning => this.isRunning;
 
         public bool CanRun => this.isActiveAndEnabled;
 
-        public bool CanActivate => this.CanRun;
+        public override bool CanActivate => this.CanRun;
 
-        public bool TryBegin() => this.Begin();
+        public override bool TryBegin() => this.Begin();
 
         public int FacingSign => this.patrol != null ? this.patrol.FacingSign : this.initialFacingSign;
 
@@ -110,7 +99,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return true;
         }
 
-        public void Cancel()
+        public override void Cancel()
         {
             if (!this.isRunning)
             {

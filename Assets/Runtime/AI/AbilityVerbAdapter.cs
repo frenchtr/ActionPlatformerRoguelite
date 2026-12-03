@@ -4,17 +4,11 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
-    /// Bridges a composed <see cref="Ability.Ability"/> pipeline into the AI <see cref="IAIVerb"/> seam,
-    /// allowing AI graphs to execute player-style abilities without graph changes.
+    /// Bridges a composed <see cref="Ability.Ability"/> pipeline into <see cref="AIVerbBase"/>,
+    /// allowing AI graphs and Blackboard verb slots to execute player-style abilities.
     /// </summary>
-    public sealed class AbilityVerbAdapter : MonoBehaviour, IAIVerb
+    public sealed class AbilityVerbAdapter : AIVerbBase
     {
-        [SerializeField]
-        private AIVerbTag verbTag;
-
-        [SerializeField]
-        private VerbFacingPolicy facingPolicy = VerbFacingPolicy.FacePlayerTarget;
-
         [SerializeField]
         private Ability.Ability ability;
 
@@ -23,19 +17,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private AbilityCasterModule casterModule;
 
-        public AIVerbTag VerbTag => this.verbTag;
-
-        public VerbFacingPolicy FacingPolicy => this.facingPolicy;
-
         public Ability.Ability Ability => this.ability;
 
-        public bool IsRunning => this.ability != null && this.ability.State != AbilityState.Idle;
+        public override bool IsRunning => this.ability != null && this.ability.State != AbilityState.Idle;
 
-        public bool CanActivate =>
+        public override bool CanActivate =>
             this.isActiveAndEnabled
             && this.ability != null
             && this.ability.State == AbilityState.Idle
             && this.ability.CanActivate();
+
+        private void Reset()
+        {
+            this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
+        }
 
         private void Awake()
         {
@@ -67,7 +62,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.ability.Tick(Time.deltaTime);
         }
 
-        public bool TryBegin()
+        public override bool TryBegin()
         {
             if (!this.CanActivate)
             {
@@ -77,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return this.ability.TryActivate();
         }
 
-        public void Cancel()
+        public override void Cancel()
         {
             if (this.ability != null && this.ability.State != AbilityState.Idle)
             {

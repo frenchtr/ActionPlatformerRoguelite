@@ -6,10 +6,15 @@ using Action = Unity.Behavior.Action;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
 {
+    /// <summary>
+    /// Executes a polymorphic <see cref="AIVerbBase"/> component provided directly via a
+    /// Blackboard variable (e.g. <c>IdleVerb</c>, <c>PhaseTransitionVerb</c>, <c>SupportVerb</c>,
+    /// <c>DetonateVerb</c>).
+    /// </summary>
     [Serializable, GeneratePropertyBag]
     [NodeDescription(
         name: "AI Execute Verb",
-        description: "Resolves an IAIVerb via AIVerbRegistry, verifies capability and affordance, applies its facing policy, and runs it.",
+        description: "Runs an AIVerbBase component referenced via Blackboard, checking CanActivate, applying facing policy, and recording LastExecutedVerb.",
         story: "[Self] executes [Verb]",
         category: "Action/AI",
         id: "c10a4100a1f04c9a8b1e2d3f4a5b0020")]
@@ -19,15 +24,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
         public BlackboardVariable<GameObject> Self;
 
         [SerializeReference]
-        public BlackboardVariable<AIVerbTag> Verb;
+        public BlackboardVariable<AIVerbBase> Verb;
 
         [SerializeReference]
-        public BlackboardVariable<AIVerbTag> LastExecutedVerb;
+        public BlackboardVariable<AIVerbBase> LastExecutedVerb;
+
+        [SerializeReference]
+        public BlackboardVariable<bool> AvoidRepeat;
 
         [SerializeReference]
         public BlackboardVariable<bool> RecordAsLastVerb;
 
-        private IAIVerb activeVerb;
+        private AIVerbBase activeVerb;
         private bool started;
 
         protected override Status OnStart()
@@ -38,19 +46,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
                 self = this.GameObject;
             }
 
-            var verbTag = this.Verb != null ? this.Verb.Value : null;
-            if (self == null || verbTag == null)
+            var verb = this.Verb != null ? this.Verb.Value : null;
+            if (self == null || verb == null || !verb.CanActivate)
             {
                 return Status.Failure;
             }
 
-            var registry = self.GetComponent<AIVerbRegistry>();
-            if (registry == null || !registry.TryGetVerb(verbTag, out var verb) || verb == null || !verb.CanActivate)
+            var avoidRepeat = this.AvoidRepeat != null && this.AvoidRepeat.Value;
+            if (avoidRepeat && this.LastExecutedVerb != null && ReferenceEquals(this.LastExecutedVerb.Value, verb))
             {
                 return Status.Failure;
             }
 
-            ApplyFacingPolicy(self, verb.FacingPolicy);
+            ExecuteVerbActionBase<AIVerbBase>.ApplyFacingPolicy(self, verb.FacingPolicy);
 
             if (!verb.TryBegin())
             {
@@ -60,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
             var shouldRecord = this.RecordAsLastVerb == null || this.RecordAsLastVerb.Value;
             if (shouldRecord && this.LastExecutedVerb != null)
             {
-                this.LastExecutedVerb.Value = verbTag;
+                this.LastExecutedVerb.Value = verb;
             }
 
             this.activeVerb = verb;
@@ -87,40 +95,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
 
             this.activeVerb = null;
             this.started = false;
-        }
-
-        private static void ApplyFacingPolicy(GameObject self, VerbFacingPolicy policy)
-        {
-            if (policy == VerbFacingPolicy.None)
-            {
-                return;
-            }
-
-            var bridge = self.GetComponent<AICommandBridge>();
-            if (bridge == null)
-            {
-                return;
-            }
-
-            if (policy == VerbFacingPolicy.FacePlayerTarget)
-            {
-                var targetSensor = self.GetComponent<PlayerTargetSensor>();
-                if (targetSensor != null && targetSensor.PlayerTarget != null)
-                {
-                    bridge.FaceTarget(targetSensor.PlayerTarget);
-                }
-
-                return;
-            }
-
-            if (policy == VerbFacingPolicy.FaceSupportTarget)
-            {
-                var squadSensor = self.GetComponent<SquadMemberSensor>();
-                if (squadSensor != null && squadSensor.SupportTarget != null)
-                {
-                    bridge.FaceTarget(squadSensor.SupportTarget.transform);
-                }
-            }
         }
     }
 }

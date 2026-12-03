@@ -39,6 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossHitFlash",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossContactDamage",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackFeedback",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AIVerbRegistry",
         };
 
         [MenuItem("Tools/AI/Wire All AI Prefabs")]
@@ -108,14 +109,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
                 var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
                 var squadSensor = GetOrAdd<SquadMemberSensor>(root);
-                var verbRegistry = GetOrAdd<AIVerbRegistry>(root);
                 var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
 
                 ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
                     movement, health, playerService, arenaFallbackHalfWidth: 10f, arenaEdgeMargin: 1.0f);
                 phaseProfile.Configure(0.8f, CombatPhaseProfile.CreateFlatDefaults());
                 EditorUtility.SetDirty(phaseProfile);
-                SetSerializedObjectRef(verbRegistry, "phaseSensor", phaseSensor);
 
                 var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
                 ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
@@ -130,11 +129,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureContactDamage(contact, damage: 3f, cooldown: 0.75f,
                     new Vector3(1.2f, 1.4f, 1f), new Vector3(0f, 0.7f, 0f));
 
-                var patrolVerb = LoadVerbTag(AIGraphBuilder.PatrolVerbPath);
-                var meleeSlashVerb = LoadVerbTag(AIGraphBuilder.MeleeSlashVerbPath);
-
                 var patrol = GetOrAdd<PatrolBehaviour>(root);
-                SetSerializedObjectRef(patrol, "verbTag", patrolVerb);
+                SetSerializedEnum(patrol, "facingPolicy", (int)VerbFacingPolicy.None);
                 SetSerializedObjectRef(patrol, "commandBridge", bridge);
                 SetSerializedObjectRef(patrol, "motionModule", motionModule);
                 SetSerializedFloat(patrol, "patrolHalfWidth", 2f);
@@ -147,7 +143,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedFloat(chase, "defaultStoppingDistance", 1.5f);
 
                 var slash = GetOrAdd<MeleeSlashBehaviour>(root);
-                ConfigureCombatBase(slash, meleeSlashVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(slash, "telegraphDuration", 0.25f);
                 SetSerializedFloat(slash, "activeDuration", 0.25f);
                 SetSerializedFloat(slash, "recoveryDuration", 0.35f);
@@ -168,7 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     shellGraph,
                     brainGraph: aggressiveBrain,
                     phaseTransitionVerb: null,
-                    idleVerb: patrolVerb,
+                    idleVerb: patrol,
                     aggroRange: 10f,
                     meleeRange: 1.6f,
                     longRange: 6f,
@@ -237,14 +233,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
                 var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
                 var squadSensor = GetOrAdd<SquadMemberSensor>(root);
-                var verbRegistry = GetOrAdd<AIVerbRegistry>(root);
                 var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
 
                 ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
                     movement, health, playerService, arenaFallbackHalfWidth: 14f, arenaEdgeMargin: 1.5f);
                 phaseProfile.Configure(1.1f, CombatPhaseProfile.CreateEliteDefaults());
                 EditorUtility.SetDirty(phaseProfile);
-                SetSerializedObjectRef(verbRegistry, "phaseSensor", phaseSensor);
 
                 var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
                 ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
@@ -264,13 +258,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedObjectRef(chase, "targetSensor", targetSensor);
                 SetSerializedFloat(chase, "defaultStoppingDistance", 2.8f);
 
-                var meleeSlashVerb = LoadVerbTag(AIGraphBuilder.MeleeSlashVerbPath);
-                var chargeVerb = LoadVerbTag(AIGraphBuilder.ChargeAttackVerbPath);
-                var groundSlamVerb = LoadVerbTag(AIGraphBuilder.GroundSlamVerbPath);
-                var leapSlamVerb = LoadVerbTag(AIGraphBuilder.LeapSlamVerbPath);
-
                 var slash = GetOrAdd<MeleeSlashBehaviour>(root);
-                ConfigureCombatBase(slash, meleeSlashVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(slash, "telegraphDuration", 0.65f);
                 SetSerializedFloat(slash, "activeDuration", 0.2f);
                 SetSerializedFloat(slash, "recoveryDuration", 0.45f);
@@ -283,7 +272,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedBool(slash, "usePhaseSwipeCount", true);
 
                 var charge = GetOrAdd<ChargeAttackBehaviour>(root);
-                ConfigureCombatBase(charge, chargeVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(charge, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(charge, "telegraphDuration", 1.1f);
                 SetSerializedFloat(charge, "chargeSpeed", 24f);
                 SetSerializedFloat(charge, "chargeDistance", 9f);
@@ -294,7 +283,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedBool(charge, "usePhaseDistanceScale", true);
 
                 var slam = GetOrAdd<GroundSlamBehaviour>(root);
-                ConfigureCombatBase(slam, groundSlamVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(slam, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(slam, "telegraphDuration", 1f);
                 SetSerializedFloat(slam, "activeDuration", 0.25f);
                 SetSerializedFloat(slam, "recoveryDuration", 0.7f);
@@ -303,7 +292,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedFloat(slam, "slamHeight", 0.6f);
 
                 var leap = GetOrAdd<LeapSlamBehaviour>(root);
-                ConfigureCombatBase(leap, leapSlamVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(leap, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(leap, "telegraphDuration", 1f);
                 SetSerializedFloat(leap, "airDuration", 0.55f);
                 SetSerializedFloat(leap, "recoveryDuration", 0.9f);
@@ -321,7 +310,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     root,
                     shellGraph,
                     brainGraph: eliteBrain,
-                    phaseTransitionVerb: leapSlamVerb,
+                    phaseTransitionVerb: leap,
                     idleVerb: null,
                     aggroRange: 40f,
                     meleeRange: 3.2f,
@@ -382,14 +371,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
                 var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
                 var squadSensor = GetOrAdd<SquadMemberSensor>(root);
-                var verbRegistry = GetOrAdd<AIVerbRegistry>(root);
                 var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
 
                 ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
                     movement, health, playerService, arenaFallbackHalfWidth: 14f, arenaEdgeMargin: 1.5f);
                 phaseProfile.Configure(1.2f, CombatPhaseProfile.CreateBossDefaults());
                 EditorUtility.SetDirty(phaseProfile);
-                SetSerializedObjectRef(verbRegistry, "phaseSensor", phaseSensor);
 
                 var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
                 ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
@@ -409,16 +396,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedObjectRef(chase, "targetSensor", targetSensor);
                 SetSerializedFloat(chase, "defaultStoppingDistance", 3f);
 
-                var meleeSlashVerb = LoadVerbTag(AIGraphBuilder.MeleeSlashVerbPath);
-                var chargeVerb = LoadVerbTag(AIGraphBuilder.ChargeAttackVerbPath);
-                var groundSlamVerb = LoadVerbTag(AIGraphBuilder.GroundSlamVerbPath);
-                var leapSlamVerb = LoadVerbTag(AIGraphBuilder.LeapSlamVerbPath);
-                var slamBarrageVerb = LoadVerbTag(AIGraphBuilder.SlamBarrageVerbPath);
-                var beamVerb = LoadVerbTag(AIGraphBuilder.BeamAttackVerbPath);
-                var warpVerb = LoadVerbTag(AIGraphBuilder.WarpVerbPath);
-
                 var slash = GetOrAdd<MeleeSlashBehaviour>(root);
-                ConfigureCombatBase(slash, meleeSlashVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(slash, "telegraphDuration", 0.55f);
                 SetSerializedFloat(slash, "activeDuration", 0.2f);
                 SetSerializedFloat(slash, "recoveryDuration", 0.35f);
@@ -431,7 +410,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedBool(slash, "usePhaseSwipeCount", true);
 
                 var charge = GetOrAdd<ChargeAttackBehaviour>(root);
-                ConfigureCombatBase(charge, chargeVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(charge, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(charge, "telegraphDuration", 1f);
                 SetSerializedFloat(charge, "chargeSpeed", 24f);
                 SetSerializedFloat(charge, "chargeDistance", 14f);
@@ -442,7 +421,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedBool(charge, "usePhaseDistanceScale", true);
 
                 var slam = GetOrAdd<GroundSlamBehaviour>(root);
-                ConfigureCombatBase(slam, groundSlamVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(slam, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(slam, "telegraphDuration", 0.9f);
                 SetSerializedFloat(slam, "activeDuration", 0.25f);
                 SetSerializedFloat(slam, "recoveryDuration", 0.6f);
@@ -451,7 +430,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedFloat(slam, "slamHeight", 0.6f);
 
                 var leap = GetOrAdd<LeapSlamBehaviour>(root);
-                ConfigureCombatBase(leap, leapSlamVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(leap, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(leap, "telegraphDuration", 0.9f);
                 SetSerializedFloat(leap, "airDuration", 0.55f);
                 SetSerializedFloat(leap, "recoveryDuration", 0.9f);
@@ -462,7 +441,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedBool(leap, "usePhaseJumpCount", true);
 
                 var barrage = GetOrAdd<SlamBarrageBehaviour>(root);
-                ConfigureCombatBase(barrage, slamBarrageVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(barrage, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(barrage, "telegraphDuration", 1.3f);
                 SetSerializedFloat(barrage, "activeDuration", 0.35f);
                 SetSerializedFloat(barrage, "recoveryDuration", 0.9f);
@@ -473,7 +452,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedBool(barrage, "usePhaseZoneCount", true);
 
                 var beam = GetOrAdd<BeamAttackBehaviour>(root);
-                ConfigureCombatBase(beam, beamVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(beam, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(beam, "telegraphDuration", 1.1f);
                 SetSerializedFloat(beam, "activeDuration", 0.35f);
                 SetSerializedFloat(beam, "recoveryDuration", 0.7f);
@@ -484,7 +463,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedBool(beam, "usePhaseSweepCount", true);
 
                 var warp = GetOrAdd<WarpBehaviour>(root);
-                ConfigureCombatBase(warp, warpVerb, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                ConfigureCombatBase(warp, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
                 SetSerializedFloat(warp, "telegraphDuration", 0.6f);
                 SetSerializedFloat(warp, "activeDuration", 0.1f);
                 SetSerializedFloat(warp, "recoveryDuration", 0.15f);
@@ -499,7 +478,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     root,
                     shellGraph,
                     brainGraph: bossBrain,
-                    phaseTransitionVerb: slamBarrageVerb,
+                    phaseTransitionVerb: barrage,
                     idleVerb: null,
                     aggroRange: 50f,
                     meleeRange: 3.5f,
@@ -530,13 +509,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
         private static void RemoveLegacyComponents(GameObject root)
         {
+            var transforms = root.GetComponentsInChildren<Transform>(true);
+            for (var i = 0; i < transforms.Length; i++)
+            {
+                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(transforms[i].gameObject);
+            }
+
             var behaviours = root.GetComponents<MonoBehaviour>();
             for (var i = 0; i < behaviours.Length; i++)
             {
                 var mb = behaviours[i];
                 if (mb == null)
                 {
-                    UnityEngine.Object.DestroyImmediate(mb, allowDestroyingAssets: true);
                     continue;
                 }
 
@@ -737,7 +721,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
         private static void ConfigureCombatBase(
             AICombatBehaviourBase behaviour,
-            AIVerbTag verbTag,
             AICommandBridge bridge,
             AIMotionModule motionModule,
             PlayerTargetSensor targetSensor,
@@ -747,7 +730,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AttackActiveFeedback feedback,
             HealthBehaviour selfHealth)
         {
-            SetSerializedObjectRef(behaviour, "verbTag", verbTag);
+            SetSerializedEnum(behaviour, "facingPolicy", (int)VerbFacingPolicy.FacePlayerTarget);
             SetSerializedObjectRef(behaviour, "commandBridge", bridge);
             SetSerializedObjectRef(behaviour, "motionModule", motionModule);
             SetSerializedObjectRef(behaviour, "targetSensor", targetSensor);
@@ -758,46 +741,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             SetSerializedObjectRef(behaviour, "selfHealth", selfHealth);
         }
 
-        private static AIVerbTag LoadVerbTag(string assetPath)
-        {
-            var tag = AssetDatabase.LoadAssetAtPath<AIVerbTag>(assetPath);
-            if (tag == null)
-            {
-                throw new InvalidOperationException($"[AIPrefabWirer] VerbTag asset missing at '{assetPath}'. Run AIGraphBuilder.BuildAll first.");
-            }
-
-            return tag;
-        }
-
         private static void ConfigureInstanceAndAgent(
             AIEntityInstanceConfig instanceConfig,
             BehaviorGraphAgent agent,
             GameObject root,
             BehaviorGraph shellGraph,
             BehaviorGraph brainGraph,
-            AIVerbTag phaseTransitionVerb,
-            AIVerbTag idleVerb,
+            AIVerbBase phaseTransitionVerb,
+            AIVerbBase idleVerb,
             float aggroRange,
             float meleeRange,
             float longRange,
             float lowHealthThreshold,
-            float restDuration)
+            float restDuration,
+            AIVerbBase supportVerb = null,
+            AIVerbBase detonateVerb = null)
         {
             SetSerializedObjectRef(instanceConfig, "behaviorAgent", agent);
             SetSerializedObjectRef(instanceConfig, "brainGraph", brainGraph);
             SetSerializedObjectRef(instanceConfig, "phaseTransitionVerb", phaseTransitionVerb);
             SetSerializedObjectRef(instanceConfig, "idleVerb", idleVerb);
+            SetSerializedObjectRef(instanceConfig, "supportVerb", supportVerb);
+            SetSerializedObjectRef(instanceConfig, "detonateVerb", detonateVerb);
             SetSerializedFloat(instanceConfig, "aggroDetectionRange", aggroRange);
             SetSerializedFloat(instanceConfig, "meleeAttackRange", meleeRange);
             SetSerializedFloat(instanceConfig, "longAttackRange", longRange);
             SetSerializedFloat(instanceConfig, "lowHealthThreshold", lowHealthThreshold);
             SetSerializedFloat(instanceConfig, "recoveryRestDuration", restDuration);
 
+            // Purge stale serialized Blackboard overrides (e.g. removed variable types) before re-binding.
+            var agentSo = new SerializedObject(agent);
+            var overridesProp = agentSo.FindProperty("m_BlackboardVariableOverridesList");
+            if (overridesProp != null && overridesProp.isArray)
+            {
+                overridesProp.arraySize = 0;
+                agentSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
             agent.Graph = shellGraph;
             agent.SetVariableValue(AIBlackboardVariableNames.Self, root);
             agent.SetVariableValue(AIBlackboardVariableNames.BrainGraph, brainGraph);
             agent.SetVariableValue(AIBlackboardVariableNames.PhaseTransitionVerb, phaseTransitionVerb);
             agent.SetVariableValue(AIBlackboardVariableNames.IdleVerb, idleVerb);
+            agent.SetVariableValue(AIBlackboardVariableNames.SupportVerb, supportVerb);
+            agent.SetVariableValue(AIBlackboardVariableNames.DetonateVerb, detonateVerb);
             agent.SetVariableValue(AIBlackboardVariableNames.AggroDetectionRange, aggroRange);
             agent.SetVariableValue(AIBlackboardVariableNames.MeleeAttackRange, meleeRange);
             agent.SetVariableValue(AIBlackboardVariableNames.LongAttackRange, longRange);
@@ -864,6 +851,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             if (prop != null)
             {
                 prop.intValue = value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetSerializedEnum(UnityEngine.Object target, string propName, int enumValue)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(propName);
+            if (prop != null)
+            {
+                prop.enumValueIndex = enumValue;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
         }

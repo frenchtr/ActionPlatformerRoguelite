@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
     /// Per-prefab and per-instance AI configuration injected into the entity's Blackboard
-    /// so every entity shares <c>EntityShellGraph</c> while varying its Brain, verbs, and tuning.
+    /// so every entity shares <c>EntityShellGraph</c> while varying its Brain, verb slots, and tuning.
     /// </summary>
     [DefaultExecutionOrder(-60)]
     public sealed class AIEntityInstanceConfig : MonoBehaviour
@@ -14,15 +14,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private BehaviorGraphAgent behaviorAgent;
 
-        [Header("Brain & Shell Verbs")]
+        [Header("Brain & Polymorphic Verb Slots")]
         [SerializeField]
         private BehaviorGraph brainGraph;
 
         [SerializeField]
-        private AIVerbTag phaseTransitionVerb;
+        private AIVerbBase phaseTransitionVerb;
 
         [SerializeField]
-        private AIVerbTag idleVerb;
+        private AIVerbBase idleVerb;
+
+        [SerializeField]
+        private AIVerbBase supportVerb;
+
+        [SerializeField]
+        private AIVerbBase detonateVerb;
 
         [Header("Combat Thresholds")]
         [SerializeField]
@@ -43,9 +49,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public BehaviorGraph BrainGraph => this.brainGraph;
 
-        public AIVerbTag PhaseTransitionVerb => this.phaseTransitionVerb;
+        public AIVerbBase PhaseTransitionVerb => this.phaseTransitionVerb;
 
-        public AIVerbTag IdleVerb => this.idleVerb;
+        public AIVerbBase IdleVerb => this.idleVerb;
+
+        public AIVerbBase SupportVerb => this.supportVerb;
+
+        public AIVerbBase DetonateVerb => this.detonateVerb;
 
         public float AggroDetectionRange => this.aggroDetectionRange;
 
@@ -79,8 +89,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public void ApplyOverrides(
             BehaviorGraph brain = null,
-            AIVerbTag phaseVerb = null,
-            AIVerbTag idle = null,
+            AIVerbBase phaseVerb = null,
+            AIVerbBase idle = null,
+            AIVerbBase support = null,
+            AIVerbBase detonate = null,
             float? aggroRange = null,
             float? meleeRange = null,
             float? longRange = null,
@@ -88,7 +100,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             float? recoveryRest = null,
             bool overrideBrain = false,
             bool overridePhaseVerb = false,
-            bool overrideIdleVerb = false)
+            bool overrideIdleVerb = false,
+            bool overrideSupportVerb = false,
+            bool overrideDetonateVerb = false)
         {
             if (overrideBrain || brain != null)
             {
@@ -103,6 +117,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (overrideIdleVerb || idle != null)
             {
                 this.idleVerb = idle;
+            }
+
+            if (overrideSupportVerb || support != null)
+            {
+                this.supportVerb = support;
+            }
+
+            if (overrideDetonateVerb || detonate != null)
+            {
+                this.detonateVerb = detonate;
             }
 
             if (aggroRange.HasValue)
@@ -152,7 +176,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 brainVar.Value = this.brainGraph;
             }
 
-            if (PlayerTargetSensor.TryBindVariable<AIVerbTag>(
+            if (PlayerTargetSensor.TryBindVariable<AIVerbBase>(
                     this.behaviorAgent,
                     AIBlackboardVariableNames.PhaseTransitionVerb,
                     out var phaseVerbVar))
@@ -160,12 +184,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 phaseVerbVar.Value = this.phaseTransitionVerb;
             }
 
-            if (PlayerTargetSensor.TryBindVariable<AIVerbTag>(
+            if (PlayerTargetSensor.TryBindVariable<AIVerbBase>(
                     this.behaviorAgent,
                     AIBlackboardVariableNames.IdleVerb,
                     out var idleVerbVar))
             {
                 idleVerbVar.Value = this.idleVerb;
+            }
+
+            if (PlayerTargetSensor.TryBindVariable<AIVerbBase>(
+                    this.behaviorAgent,
+                    AIBlackboardVariableNames.SupportVerb,
+                    out var supportVerbVar))
+            {
+                supportVerbVar.Value = this.supportVerb;
+            }
+
+            if (PlayerTargetSensor.TryBindVariable<AIVerbBase>(
+                    this.behaviorAgent,
+                    AIBlackboardVariableNames.DetonateVerb,
+                    out var detonateVerbVar))
+            {
+                detonateVerbVar.Value = this.detonateVerb;
             }
 
             if (PlayerTargetSensor.TryBindVariable<float>(

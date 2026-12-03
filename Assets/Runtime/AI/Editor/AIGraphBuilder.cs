@@ -15,12 +15,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 {
     /// <summary>
     /// Programmatically authors and compiles the 8-layer modular AI Behavior Graph taxonomy:
-    /// VerbTag assets, shared Blackboard, Tactic subgraphs, Archetype subgraphs, co-located
-    /// Entity Brains, and the universal <c>EntityShellGraph</c> root.
+    /// shared Blackboard, Tactic subgraphs, Archetype subgraphs, co-located Entity Brains,
+    /// and the universal <c>EntityShellGraph</c> root.
     /// </summary>
     public static class AIGraphBuilder
     {
-        public const string VerbsDirectory = "Assets/Runtime/AI/Verbs";
         public const string GraphsDirectory = "Assets/Runtime/AI/Graphs";
         public const string TacticsDirectory = "Assets/Runtime/AI/Graphs/Tactics";
         public const string ArchetypesDirectory = "Assets/Runtime/AI/Graphs/Archetypes";
@@ -28,20 +27,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         public const string EventChannelAssetPath = "Assets/Runtime/AI/Graphs/CombatPhaseChangedEventChannel.asset";
         public const string SharedBlackboardAssetPath = "Assets/Runtime/AI/Graphs/AICombatBlackboard.asset";
         public const string EntityShellGraphPath = "Assets/Runtime/AI/Graphs/EntityShellGraph.asset";
-
-        // Canonical VerbTag asset paths
-        public const string PatrolVerbPath = "Assets/Runtime/AI/Verbs/PatrolVerb.asset";
-        public const string MeleeSlashVerbPath = "Assets/Runtime/AI/Verbs/MeleeSlashVerb.asset";
-        public const string ChargeAttackVerbPath = "Assets/Runtime/AI/Verbs/ChargeAttackVerb.asset";
-        public const string GroundSlamVerbPath = "Assets/Runtime/AI/Verbs/GroundSlamVerb.asset";
-        public const string LeapSlamVerbPath = "Assets/Runtime/AI/Verbs/LeapSlamVerb.asset";
-        public const string SlamBarrageVerbPath = "Assets/Runtime/AI/Verbs/SlamBarrageVerb.asset";
-        public const string BeamAttackVerbPath = "Assets/Runtime/AI/Verbs/BeamAttackVerb.asset";
-        public const string WarpVerbPath = "Assets/Runtime/AI/Verbs/WarpVerb.asset";
-        public const string HealAllyVerbPath = "Assets/Runtime/AI/Verbs/HealAllyVerb.asset";
-        public const string SummonAllyVerbPath = "Assets/Runtime/AI/Verbs/SummonAllyVerb.asset";
-        public const string BuffSelfVerbPath = "Assets/Runtime/AI/Verbs/BuffSelfVerb.asset";
-        public const string DetonateVerbPath = "Assets/Runtime/AI/Verbs/DetonateVerb.asset";
 
         // Tactic subgraph asset paths
         public const string CloseToMeleeTacticPath = "Assets/Runtime/AI/Graphs/Tactics/CloseToMeleeTactic.asset";
@@ -89,7 +74,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
         public static string BuildAll()
         {
-            EnsureDirectory(VerbsDirectory);
             EnsureDirectory(GraphsDirectory);
             EnsureDirectory(TacticsDirectory);
             EnsureDirectory(ArchetypesDirectory);
@@ -99,19 +83,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
             DeleteObsoleteGraphs();
 
-            var verbs = EnsureCanonicalVerbTags();
             var eventChannel = EnsureEventChannelAsset();
             var sharedBlackboard = BuildSharedBlackboard(eventChannel);
 
-            // Layer 6: Tactic subgraphs (no macro entry range guard)
-            var closeToMelee = BuildCloseToMeleeTactic(sharedBlackboard, verbs);
-            var punishPocket = BuildPunishPocketTactic(sharedBlackboard, verbs);
-            var closeGap = BuildCloseGapTactic(sharedBlackboard, verbs);
-            var rangedPressure = BuildRangedPressureTactic(sharedBlackboard, verbs);
-            var maintainDistance = BuildMaintainDistanceTactic(sharedBlackboard, verbs);
+            // Layer 6: Tactic subgraphs (explicit direct-GetComponent verb actions & Blackboard verb slots)
+            var closeToMelee = BuildCloseToMeleeTactic(sharedBlackboard);
+            var punishPocket = BuildPunishPocketTactic(sharedBlackboard);
+            var closeGap = BuildCloseGapTactic(sharedBlackboard);
+            var rangedPressure = BuildRangedPressureTactic(sharedBlackboard);
+            var maintainDistance = BuildMaintainDistanceTactic(sharedBlackboard);
             var holdPerimeter = BuildHoldPerimeterTactic(sharedBlackboard);
-            var supportAllies = BuildSupportAlliesTactic(sharedBlackboard, verbs);
-            var kamikaze = BuildKamikazeTactic(sharedBlackboard, verbs);
+            var supportAllies = BuildSupportAlliesTactic(sharedBlackboard);
+            var kamikaze = BuildKamikazeTactic(sharedBlackboard);
 
             // Layer 4: Archetype subgraphs (Situation -> Tactic)
             var aggressive = BuildAggressiveArchetype(sharedBlackboard, punishPocket, closeGap, closeToMelee, holdPerimeter);
@@ -130,7 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AssetDatabase.Refresh();
 
             return
-                $"Built 12 VerbTags + AICombatBlackboard + 8 Tactics + 4 Archetypes + 2 Entity Brains + EntityShellGraph: " +
+                $"Built AICombatBlackboard + 8 Tactics + 4 Archetypes + 2 Entity Brains + EntityShellGraph: " +
                 $"Shell={shell.Runtime.name}, " +
                 $"Brains=[{eliteBrain.Runtime.name}, {bossBrain.Runtime.name}], " +
                 $"Archetypes=[{aggressive.Runtime.name}, {defensive.Runtime.name}, {supportive.Runtime.name}, {balanced.Runtime.name}]";
@@ -145,63 +128,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     AssetDatabase.DeleteAsset(ObsoleteGraphPaths[i]);
                 }
             }
-        }
-
-        private sealed class VerbCatalog
-        {
-            public AIVerbTag Patrol;
-            public AIVerbTag MeleeSlash;
-            public AIVerbTag ChargeAttack;
-            public AIVerbTag GroundSlam;
-            public AIVerbTag LeapSlam;
-            public AIVerbTag SlamBarrage;
-            public AIVerbTag BeamAttack;
-            public AIVerbTag Warp;
-            public AIVerbTag HealAlly;
-            public AIVerbTag SummonAlly;
-            public AIVerbTag BuffSelf;
-            public AIVerbTag Detonate;
-        }
-
-        private static VerbCatalog EnsureCanonicalVerbTags()
-        {
-            var catalog = new VerbCatalog
-            {
-                Patrol = EnsureVerbTagAsset(PatrolVerbPath, "Patrol", "Patrol", new Color(0.55f, 0.78f, 0.95f, 1f)),
-                MeleeSlash = EnsureVerbTagAsset(MeleeSlashVerbPath, "MeleeSlash", "Melee Slash", new Color(1f, 0.42f, 0.25f, 1f)),
-                ChargeAttack = EnsureVerbTagAsset(ChargeAttackVerbPath, "ChargeAttack", "Charge Attack", new Color(1f, 0.68f, 0.18f, 1f)),
-                GroundSlam = EnsureVerbTagAsset(GroundSlamVerbPath, "GroundSlam", "Ground Slam", new Color(0.95f, 0.22f, 0.28f, 1f)),
-                LeapSlam = EnsureVerbTagAsset(LeapSlamVerbPath, "LeapSlam", "Leap Slam", new Color(1f, 0.35f, 0.12f, 1f)),
-                SlamBarrage = EnsureVerbTagAsset(SlamBarrageVerbPath, "SlamBarrage", "Slam Barrage", new Color(0.92f, 0.18f, 0.52f, 1f)),
-                BeamAttack = EnsureVerbTagAsset(BeamAttackVerbPath, "BeamAttack", "Beam Attack", new Color(0.68f, 0.28f, 1f, 1f)),
-                Warp = EnsureVerbTagAsset(WarpVerbPath, "Warp", "Warp", new Color(0.32f, 0.85f, 1f, 1f)),
-                HealAlly = EnsureVerbTagAsset(HealAllyVerbPath, "HealAlly", "Heal Ally", new Color(0.28f, 0.92f, 0.48f, 1f)),
-                SummonAlly = EnsureVerbTagAsset(SummonAllyVerbPath, "SummonAlly", "Summon Ally", new Color(0.22f, 0.85f, 0.78f, 1f)),
-                BuffSelf = EnsureVerbTagAsset(BuffSelfVerbPath, "BuffSelf", "Buff Self", new Color(1f, 0.86f, 0.25f, 1f)),
-                Detonate = EnsureVerbTagAsset(DetonateVerbPath, "Detonate", "Detonate", new Color(1f, 0.15f, 0.15f, 1f)),
-            };
-
-            AssetDatabase.SaveAssets();
-            return catalog;
-        }
-
-        private static AIVerbTag EnsureVerbTagAsset(string assetPath, string id, string displayName, Color telegraphColor)
-        {
-            var tag = AssetDatabase.LoadAssetAtPath<AIVerbTag>(assetPath);
-            if (tag == null)
-            {
-                tag = ScriptableObject.CreateInstance<AIVerbTag>();
-                tag.name = Path.GetFileNameWithoutExtension(assetPath);
-                tag.Configure(id, displayName, telegraphColor);
-                AssetDatabase.CreateAsset(tag, assetPath);
-            }
-            else
-            {
-                tag.Configure(id, displayName, telegraphColor);
-            }
-
-            EditorUtility.SetDirty(tag);
-            return tag;
         }
 
         private static CombatPhaseChangedEventChannel EnsureEventChannelAsset()
@@ -245,12 +171,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AddSharedVariable(blackboard, AIBlackboardVariableNames.PendingPhaseTransition, false);
 
             // Execution memory
-            AddSharedVariable<AIVerbTag>(blackboard, AIBlackboardVariableNames.LastExecutedVerb, null);
+            AddSharedVariable<AIVerbBase>(blackboard, AIBlackboardVariableNames.LastExecutedVerb, null);
 
-            // Instance configuration
+            // Instance configuration & polymorphic verb slots
             AddSharedVariable<BehaviorGraph>(blackboard, AIBlackboardVariableNames.BrainGraph, null);
-            AddSharedVariable<AIVerbTag>(blackboard, AIBlackboardVariableNames.PhaseTransitionVerb, null);
-            AddSharedVariable<AIVerbTag>(blackboard, AIBlackboardVariableNames.IdleVerb, null);
+            AddSharedVariable<AIVerbBase>(blackboard, AIBlackboardVariableNames.PhaseTransitionVerb, null);
+            AddSharedVariable<AIVerbBase>(blackboard, AIBlackboardVariableNames.IdleVerb, null);
+            AddSharedVariable<AIVerbBase>(blackboard, AIBlackboardVariableNames.SupportVerb, null);
+            AddSharedVariable<AIVerbBase>(blackboard, AIBlackboardVariableNames.DetonateVerb, null);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.AggroDetectionRange, 12f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.MeleeAttackRange, 3f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.LongAttackRange, 9f);
@@ -275,7 +203,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         // Layer 6: Tactic Subgraphs (Goal-oriented "Do X", no macro range guard)
         // =====================================================================
 
-        private static BuiltGraph BuildCloseToMeleeTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        private static BuiltGraph BuildCloseToMeleeTactic(ScriptableObject sharedBlackboard)
         {
             var g = BeginGraph(
                 CloseToMeleeTacticPath,
@@ -298,12 +226,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var meleeGuard = g.CreateConditionalGuard(new Vector2(520f, 200f), seqOut, "None", requiresAll: true);
             AddDistanceRangeCondition(g, meleeGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.MeleeAttackRange);
 
-            g.CreateExecuteVerbAction(new Vector2(520f, 380f), GetDefaultOutputPort(meleeGuard), verbs.MeleeSlash, recordAsLastVerb: true);
+            g.CreateTypedVerbAction(
+                typeof(ExecuteMeleeSlashAction),
+                new Vector2(520f, 380f),
+                GetDefaultOutputPort(meleeGuard),
+                avoidRepeat: false,
+                recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildPunishPocketTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        private static BuiltGraph BuildPunishPocketTactic(ScriptableObject sharedBlackboard)
         {
             var g = BeginGraph(
                 PunishPocketTacticPath,
@@ -316,34 +249,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
             var selOut = GetDefaultOutputPort(selector);
 
-            // [0] GroundSlam (not last)
-            AddGuardedVerbBranch(g, selOut, x: 0f, y: 200f, verbTag: verbs.GroundSlam, checkNotLastVerb: true, extraConditions: null);
+            // [0] GroundSlam (avoid repeat)
+            g.CreateTypedVerbAction(typeof(ExecuteGroundSlamAction), new Vector2(0f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
 
-            // [1] Warp escape (not last, DistanceToFacingWall <= 3.5)
-            AddGuardedVerbBranch(
-                g, selOut, x: 340f, y: 200f,
-                verbTag: verbs.Warp,
-                checkNotLastVerb: true,
-                extraConditions: guard =>
-                {
-                    g.AddCondition(guard, typeof(DistanceInRangeCondition), c =>
-                    {
-                        g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToFacingWall);
-                        g.SetConditionLocalFloat(c, "MinDistance", 0f);
-                        g.SetConditionLocalFloat(c, "MaxDistance", 3.5f);
-                    });
-                });
+            // [1] Warp escape (DistanceToFacingWall <= 3.5, avoid repeat)
+            var warpGuard = g.CreateConditionalGuard(new Vector2(340f, 200f), selOut, "None", requiresAll: true);
+            g.AddCondition(warpGuard, typeof(DistanceInRangeCondition), c =>
+            {
+                g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToFacingWall);
+                g.SetConditionLocalFloat(c, "MinDistance", 0f);
+                g.SetConditionLocalFloat(c, "MaxDistance", 3.5f);
+            });
+            g.CreateTypedVerbAction(typeof(ExecuteWarpAction), new Vector2(340f, 380f), GetDefaultOutputPort(warpGuard), avoidRepeat: true, recordAsLastVerb: true);
 
-            // [2] MeleeSlash (not last)
-            AddGuardedVerbBranch(g, selOut, x: 680f, y: 200f, verbTag: verbs.MeleeSlash, checkNotLastVerb: true, extraConditions: null);
+            // [2] MeleeSlash (avoid repeat)
+            g.CreateTypedVerbAction(typeof(ExecuteMeleeSlashAction), new Vector2(680f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
 
             // [3] MeleeSlash repeat fallback
-            g.CreateExecuteVerbAction(new Vector2(1020f, 200f), selOut, verbs.MeleeSlash, recordAsLastVerb: true);
+            g.CreateTypedVerbAction(typeof(ExecuteMeleeSlashAction), new Vector2(1020f, 200f), selOut, avoidRepeat: false, recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildCloseGapTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        private static BuiltGraph BuildCloseGapTactic(ScriptableObject sharedBlackboard)
         {
             var g = BeginGraph(
                 CloseGapTacticPath,
@@ -357,43 +285,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var selOut = GetDefaultOutputPort(selector);
 
             // [0] Elevated player -> LeapSlam
-            AddGuardedVerbBranch(
-                g, selOut, x: 0f, y: 200f,
-                verbTag: verbs.LeapSlam,
-                checkNotLastVerb: true,
-                extraConditions: guard =>
-                {
-                    g.AddCondition(guard, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
-                    {
-                        g.LinkConditionVariableComparisonBool(c, AIBlackboardVariableNames.IsPlayerElevated, ConditionOperator.Equal, true);
-                    });
-                });
+            var elevatedGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), selOut, "None", requiresAll: true);
+            AddBoolCondition(g, elevatedGuard, AIBlackboardVariableNames.IsPlayerElevated, true);
+            g.CreateTypedVerbAction(typeof(ExecuteLeapSlamAction), new Vector2(0f, 380f), GetDefaultOutputPort(elevatedGuard), avoidRepeat: true, recordAsLastVerb: true);
 
             // [1] Open runway -> ChargeAttack
-            AddGuardedVerbBranch(
-                g, selOut, x: 340f, y: 200f,
-                verbTag: verbs.ChargeAttack,
-                checkNotLastVerb: true,
-                extraConditions: guard =>
-                {
-                    g.AddCondition(guard, typeof(DistanceInRangeCondition), c =>
-                    {
-                        g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToFacingWall);
-                        g.SetConditionLocalFloat(c, "MinDistance", 3.0f);
-                        g.SetConditionLocalFloat(c, "MaxDistance", 999f);
-                    });
-                });
+            var runwayGuard = g.CreateConditionalGuard(new Vector2(340f, 200f), selOut, "None", requiresAll: true);
+            g.AddCondition(runwayGuard, typeof(DistanceInRangeCondition), c =>
+            {
+                g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToFacingWall);
+                g.SetConditionLocalFloat(c, "MinDistance", 3.0f);
+                g.SetConditionLocalFloat(c, "MaxDistance", 999f);
+            });
+            g.CreateTypedVerbAction(typeof(ExecuteChargeAttackAction), new Vector2(340f, 380f), GetDefaultOutputPort(runwayGuard), avoidRepeat: true, recordAsLastVerb: true);
 
-            // [2] LeapSlam (not last)
-            AddGuardedVerbBranch(g, selOut, x: 680f, y: 200f, verbTag: verbs.LeapSlam, checkNotLastVerb: true, extraConditions: null);
+            // [2] LeapSlam (avoid repeat)
+            g.CreateTypedVerbAction(typeof(ExecuteLeapSlamAction), new Vector2(680f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
 
-            // [3] Warp (not last)
-            AddGuardedVerbBranch(g, selOut, x: 1020f, y: 200f, verbTag: verbs.Warp, checkNotLastVerb: true, extraConditions: null);
+            // [3] Warp (avoid repeat)
+            g.CreateTypedVerbAction(typeof(ExecuteWarpAction), new Vector2(1020f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildRangedPressureTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        private static BuiltGraph BuildRangedPressureTactic(ScriptableObject sharedBlackboard)
         {
             var g = BeginGraph(
                 RangedPressureTacticPath,
@@ -406,15 +321,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
             var selOut = GetDefaultOutputPort(selector);
 
-            AddGuardedVerbBranch(g, selOut, x: 0f, y: 200f, verbTag: verbs.BeamAttack, checkNotLastVerb: true, extraConditions: null);
-            AddGuardedVerbBranch(g, selOut, x: 340f, y: 200f, verbTag: verbs.SlamBarrage, checkNotLastVerb: true, extraConditions: null);
-            AddGuardedVerbBranch(g, selOut, x: 680f, y: 200f, verbTag: verbs.Warp, checkNotLastVerb: true, extraConditions: null);
-            AddGuardedVerbBranch(g, selOut, x: 1020f, y: 200f, verbTag: verbs.LeapSlam, checkNotLastVerb: true, extraConditions: null);
+            g.CreateTypedVerbAction(typeof(ExecuteBeamAttackAction), new Vector2(0f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
+            g.CreateTypedVerbAction(typeof(ExecuteSlamBarrageAction), new Vector2(340f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
+            g.CreateTypedVerbAction(typeof(ExecuteWarpAction), new Vector2(680f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
+            g.CreateTypedVerbAction(typeof(ExecuteLeapSlamAction), new Vector2(1020f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildMaintainDistanceTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        private static BuiltGraph BuildMaintainDistanceTactic(ScriptableObject sharedBlackboard)
         {
             var g = BeginGraph(
                 MaintainDistanceTacticPath,
@@ -427,8 +342,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
             var selOut = GetDefaultOutputPort(selector);
 
-            AddGuardedVerbBranch(g, selOut, x: 120f, y: 200f, verbTag: verbs.Warp, checkNotLastVerb: true, extraConditions: null);
-            AddGuardedVerbBranch(g, selOut, x: 480f, y: 200f, verbTag: verbs.BeamAttack, checkNotLastVerb: true, extraConditions: null);
+            g.CreateTypedVerbAction(typeof(ExecuteWarpAction), new Vector2(120f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
+            g.CreateTypedVerbAction(typeof(ExecuteBeamAttackAction), new Vector2(480f, 200f), selOut, avoidRepeat: true, recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
@@ -459,7 +374,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildSupportAlliesTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        private static BuiltGraph BuildSupportAlliesTactic(ScriptableObject sharedBlackboard)
         {
             var g = BeginGraph(
                 SupportAlliesTacticPath,
@@ -469,17 +384,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 exposeSelf: true,
                 storyRepresentation: "[Self] executes SupportAllies tactic");
 
-            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
-            var selOut = GetDefaultOutputPort(selector);
-
-            AddGuardedVerbBranch(g, selOut, x: 0f, y: 200f, verbTag: verbs.HealAlly, checkNotLastVerb: true, extraConditions: null);
-            AddGuardedVerbBranch(g, selOut, x: 340f, y: 200f, verbTag: verbs.SummonAlly, checkNotLastVerb: true, extraConditions: null);
-            AddGuardedVerbBranch(g, selOut, x: 680f, y: 200f, verbTag: verbs.BuffSelf, checkNotLastVerb: true, extraConditions: null);
+            g.CreateExecuteVerbFromVariableAction(
+                new Vector2(280f, 200f),
+                g.StartOutputPort,
+                AIBlackboardVariableNames.SupportVerb,
+                avoidRepeat: false,
+                recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildKamikazeTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        private static BuiltGraph BuildKamikazeTactic(ScriptableObject sharedBlackboard)
         {
             var g = BeginGraph(
                 KamikazeTacticPath,
@@ -501,9 +416,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
             var burstSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(520f, 200f), seqOut);
             var burstOut = GetDefaultOutputPort(burstSelector);
-            g.CreateExecuteVerbAction(new Vector2(260f, 400f), burstOut, verbs.Detonate, recordAsLastVerb: true);
-            g.CreateExecuteVerbAction(new Vector2(560f, 400f), burstOut, verbs.GroundSlam, recordAsLastVerb: true);
-            g.CreateExecuteVerbAction(new Vector2(860f, 400f), burstOut, verbs.LeapSlam, recordAsLastVerb: true);
+            g.CreateExecuteVerbFromVariableAction(new Vector2(260f, 400f), burstOut, AIBlackboardVariableNames.DetonateVerb, avoidRepeat: false, recordAsLastVerb: true);
+            g.CreateTypedVerbAction(typeof(ExecuteGroundSlamAction), new Vector2(560f, 400f), burstOut, avoidRepeat: false, recordAsLastVerb: true);
+            g.CreateTypedVerbAction(typeof(ExecuteLeapSlamAction), new Vector2(860f, 400f), burstOut, avoidRepeat: false, recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
@@ -782,7 +697,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
             var optionalVerbSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(40f, 560f), phaseSeqOut);
             var optionalVerbOut = GetDefaultOutputPort(optionalVerbSelector);
-            g.CreateExecuteVerbFromVariableAction(new Vector2(-80f, 740f), optionalVerbOut, AIBlackboardVariableNames.PhaseTransitionVerb, recordAsLastVerb: false);
+            g.CreateExecuteVerbFromVariableAction(
+                new Vector2(-80f, 740f),
+                optionalVerbOut,
+                AIBlackboardVariableNames.PhaseTransitionVerb,
+                avoidRepeat: false,
+                recordAsLastVerb: false);
             var noopWait = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(200f, 740f), optionalVerbOut);
             g.SetNodeLocalFloat(noopWait, "Duration", 0.01f);
 
@@ -804,7 +724,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             // Branch 2 (Idle Fallback): Selector -> ExecuteVerb(IdleVerb) -> Wait(0.1f)
             var idleSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(1260f, 200f), rootSelOut);
             var idleSelOut = GetDefaultOutputPort(idleSelector);
-            g.CreateExecuteVerbFromVariableAction(new Vector2(1120f, 380f), idleSelOut, AIBlackboardVariableNames.IdleVerb, recordAsLastVerb: false);
+            g.CreateExecuteVerbFromVariableAction(
+                new Vector2(1120f, 380f),
+                idleSelOut,
+                AIBlackboardVariableNames.IdleVerb,
+                avoidRepeat: false,
+                recordAsLastVerb: false);
             var idleWait = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(1420f, 380f), idleSelOut);
             g.SetNodeLocalFloat(idleWait, "Duration", 0.1f);
 
@@ -812,33 +737,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         }
 
         // =====================================================================
-        // Shared Condition / Branch Composition Helpers
+        // Shared Condition Composition Helpers
         // =====================================================================
-
-        private static void AddGuardedVerbBranch(
-            GraphContext g,
-            object parentPort,
-            float x,
-            float y,
-            AIVerbTag verbTag,
-            bool checkNotLastVerb,
-            Action<object> extraConditions)
-        {
-            var guard = g.CreateConditionalGuard(new Vector2(x, y), parentPort, "None", requiresAll: true);
-
-            if (checkNotLastVerb)
-            {
-                g.AddCondition(guard, typeof(NotLastExecutedVerbCondition), c =>
-                {
-                    g.LinkConditionField(c, "LastExecutedVerb", AIBlackboardVariableNames.LastExecutedVerb);
-                    g.SetConditionLocalAsset(c, "DisallowedVerb", verbTag);
-                });
-            }
-
-            extraConditions?.Invoke(guard);
-
-            g.CreateExecuteVerbAction(new Vector2(x, y + 180f), GetDefaultOutputPort(guard), verbTag, recordAsLastVerb: true);
-        }
 
         private static void AddBoolCondition(GraphContext g, object guardNode, string variableName, bool expected)
         {
@@ -1072,30 +972,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 return this.createNodeMethod.Invoke(this.graph, new[] { modelType, (object)position, parentOutputPort, new[] { info } });
             }
 
-            public object CreateExecuteVerbAction(Vector2 position, object parentOutputPort, AIVerbTag verbTag, bool recordAsLastVerb)
+            public object CreateTypedVerbAction(
+                Type executeActionType,
+                Vector2 position,
+                object parentOutputPort,
+                bool avoidRepeat,
+                bool recordAsLastVerb)
             {
-                var node = this.CreateAction(typeof(ExecuteVerbAction), position, parentOutputPort);
+                var node = this.CreateAction(executeActionType, position, parentOutputPort);
                 this.LinkField(node, "Self", AIBlackboardVariableNames.Self);
-                this.SetNodeLocalAsset(node, "Verb", verbTag);
-                if (recordAsLastVerb)
+                if (avoidRepeat || recordAsLastVerb)
                 {
                     this.LinkField(node, "LastExecutedVerb", AIBlackboardVariableNames.LastExecutedVerb);
                 }
 
+                this.SetNodeLocalBool(node, "AvoidRepeat", avoidRepeat);
                 this.SetNodeLocalBool(node, "RecordAsLastVerb", recordAsLastVerb);
                 return node;
             }
 
-            public object CreateExecuteVerbFromVariableAction(Vector2 position, object parentOutputPort, string verbVariableName, bool recordAsLastVerb)
+            public object CreateExecuteVerbFromVariableAction(
+                Vector2 position,
+                object parentOutputPort,
+                string verbVariableName,
+                bool avoidRepeat,
+                bool recordAsLastVerb)
             {
                 var node = this.CreateAction(typeof(ExecuteVerbAction), position, parentOutputPort);
                 this.LinkField(node, "Self", AIBlackboardVariableNames.Self);
                 this.LinkField(node, "Verb", verbVariableName);
-                if (recordAsLastVerb)
+                if (avoidRepeat || recordAsLastVerb)
                 {
                     this.LinkField(node, "LastExecutedVerb", AIBlackboardVariableNames.LastExecutedVerb);
                 }
 
+                this.SetNodeLocalBool(node, "AvoidRepeat", avoidRepeat);
                 this.SetNodeLocalBool(node, "RecordAsLastVerb", recordAsLastVerb);
                 return node;
             }
@@ -1337,20 +1248,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 }
             }
 
-            public void SetNodeLocalAsset<T>(object node, string fieldName, T value) where T : UnityEngine.Object
-            {
-                var field = GetOrCreateNodeField(node, fieldName, typeof(T));
-                var localVal = GetPropertyOrField(field, "LocalValue") as BlackboardVariable;
-                if (localVal != null)
-                {
-                    localVal.ObjectValue = value;
-                }
-                else
-                {
-                    SetPropertyOrField(field, "LocalValue", new BlackboardVariable<T> { Value = value });
-                }
-            }
-
             public void LinkConditionField(object condModel, string fieldName, string variableName)
             {
                 var variable = this.RequireVariable(variableName);
@@ -1371,20 +1268,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 else
                 {
                     SetPropertyOrField(field, "LocalValue", new BlackboardVariable<float> { Value = value });
-                }
-            }
-
-            public void SetConditionLocalAsset<T>(object condModel, string fieldName, T value) where T : UnityEngine.Object
-            {
-                var field = GetOrCreateConditionField(condModel, fieldName, typeof(T));
-                var localVal = GetPropertyOrField(field, "LocalValue") as BlackboardVariable;
-                if (localVal != null)
-                {
-                    localVal.ObjectValue = value;
-                }
-                else
-                {
-                    SetPropertyOrField(field, "LocalValue", new BlackboardVariable<T> { Value = value });
                 }
             }
 

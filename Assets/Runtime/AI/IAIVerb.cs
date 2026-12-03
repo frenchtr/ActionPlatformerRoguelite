@@ -8,13 +8,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     }
 
     /// <summary>
-    /// Capability seam for AI verb execution. Implemented by both AI behaviour components
-    /// and <see cref="AbilityVerbAdapter"/> bridges to player-style ability pipelines.
+    /// Capability seam for AI verb execution. Implemented by <see cref="AIVerbBase"/>
+    /// subclasses (both AI behaviour components and <see cref="AbilityVerbAdapter"/>).
     /// </summary>
     public interface IAIVerb
     {
-        AIVerbTag VerbTag { get; }
-
         VerbFacingPolicy FacingPolicy { get; }
 
         bool IsRunning { get; }

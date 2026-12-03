@@ -29,6 +29,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
         public const string BrainGraph = "BrainGraph";
         public const string PhaseTransitionVerb = "PhaseTransitionVerb";
         public const string IdleVerb = "IdleVerb";
+        public const string SupportVerb = "SupportVerb";
+        public const string DetonateVerb = "DetonateVerb";
         public const string AggroDetectionRange = "AggroDetectionRange";
         public const string MeleeAttackRange = "MeleeAttackRange";
         public const string LongAttackRange = "LongAttackRange";
