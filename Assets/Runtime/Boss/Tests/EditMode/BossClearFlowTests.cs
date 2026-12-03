@@ -24,7 +24,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
             var offered = 0;
-            using var flow = new BossClearFlow(bus, tracker, () => offered++);
+            using var flow = new BossClearFlow(bus, tracker, () =>
+            {
+                offered++;
+                return true;
+            });
 
             var bossGo = new GameObject("Boss");
             bossGo.AddComponent<BossMarker>();
@@ -41,6 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift" });
 
+            Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
@@ -68,10 +73,151 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             bus.Publish(new KilledSignal { Target = bossHealth });
 
+            Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
 
             Object.DestroyImmediate(bossGo);
+        }
+
+        [Test]
+        public void BossKill_WhenOfferingPushFails_EndsVictoryImmediatelyAndClearsWaiting()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(bus, tracker, () => false);
+
+            var bossGo = new GameObject("Boss");
+            bossGo.AddComponent<BossMarker>();
+            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
+
+            bus.Publish(new KilledSignal { Target = bossHealth });
+
+            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+
+            tracker.ResetForNewRun(startTimeOverride: 10f);
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Shop Relic", Source = RunChoiceSource.Shop });
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Level Offering", Source = RunChoiceSource.Offering });
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(1));
+
+            Object.DestroyImmediate(bossGo);
+        }
+
+        [Test]
+        public void RunEnded_ResetsWaitingState_SoNextRunDoesNotTriggerSpuriousVictory()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(bus, tracker, () => true);
+
+            var bossGo = new GameObject("Boss");
+            bossGo.AddComponent<BossMarker>();
+            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
+
+            bus.Publish(new KilledSignal { Target = bossHealth });
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+
+            tracker.CompleteBossVictory();
+            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(1));
+
+            tracker.ResetForNewRun(startTimeOverride: 10f);
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Next Run Offering", Source = RunChoiceSource.Offering });
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(1));
+
+            Object.DestroyImmediate(bossGo);
+        }
+
+        [Test]
+        public void BossKill_WhileWaitingForOffering_IgnoresShopPurchaseSignal()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(bus, tracker, () => true);
+
+            var bossGo = new GameObject("Boss");
+            bossGo.AddComponent<BossMarker>();
+            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
+
+            bus.Publish(new KilledSignal { Target = bossHealth });
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Shop Item", Source = RunChoiceSource.Shop });
+
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(0));
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
+
+            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+
+            Object.DestroyImmediate(bossGo);
+        }
+
+        [Test]
+        public void SecondRun_ShopPurchaseDoesNotEndRun_AndBossKillTriggersVictoryAgain()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(bus, tracker, () => false);
+
+            var firstBossGo = new GameObject("BossRun1");
+            firstBossGo.AddComponent<BossMarker>();
+            var firstBossHealth = FakeHasHealthComponent.Create(bus, 1f, firstBossGo);
+
+            bus.Publish(new KilledSignal { Target = firstBossHealth });
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+
+            tracker.ResetForNewRun(startTimeOverride: 20f);
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Shop Relic", Source = RunChoiceSource.Shop });
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(1));
+
+            var secondBossGo = new GameObject("BossRun2");
+            secondBossGo.AddComponent<BossMarker>();
+            var secondBossHealth = FakeHasHealthComponent.Create(bus, 1f, secondBossGo);
+
+            bus.Publish(new KilledSignal { Target = secondBossHealth });
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(2));
+            Assert.That(ended[1].Outcome, Is.EqualTo(RunOutcome.Victory));
+
+            Object.DestroyImmediate(firstBossGo);
+            Object.DestroyImmediate(secondBossGo);
         }
 
         [Test]
