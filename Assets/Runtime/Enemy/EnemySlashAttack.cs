@@ -43,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
 
         private void Awake()
         {
-            this.scheduler = new SlashAttackScheduler(this.interval * 0.5f);
+            this.scheduler = new SlashAttackScheduler(this.interval * Random.Range(0.4f, 1f));
 
             if (this.movement == null)
             {

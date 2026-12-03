@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
@@ -53,24 +52,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             }
         }
 
-        public void Show(RunSummaryData summary)
+        public void Show(RunSummaryPresentation presentation)
         {
             if (this.titleText != null)
             {
-                this.titleText.text = summary.Outcome == RunOutcome.Victory ? "Victory" : "Defeat";
+                this.titleText.text = presentation.Title ?? string.Empty;
             }
 
             if (this.detailsText != null)
             {
-                var builder = new StringBuilder();
-                builder.AppendLine($"Time: {FormatDuration(summary.DurationSeconds)}");
-                builder.AppendLine($"Level: {summary.Level}");
-                builder.AppendLine($"Kills: {summary.Kills}");
-                builder.AppendLine($"Currency: +{summary.CurrencyEarned}");
-                this.detailsText.text = builder.ToString().TrimEnd();
+                this.detailsText.text = presentation.DetailsText ?? string.Empty;
             }
 
-            this.RebuildChoiceRows(summary.Build);
+            this.RebuildChoiceRows(presentation.Build);
             this.root.SetActive(true);
         }
 
@@ -166,14 +160,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         private void OnReturnClicked()
         {
             this.ReturnToHubClicked?.Invoke();
-        }
-
-        private static string FormatDuration(float seconds)
-        {
-            var total = Mathf.Max(0, Mathf.FloorToInt(seconds));
-            var minutes = total / 60;
-            var secs = total % 60;
-            return $"{minutes:00}:{secs:00}";
         }
     }
 }

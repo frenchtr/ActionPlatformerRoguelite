@@ -27,6 +27,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         public bool IsBusy => this.Phase != BossAttackPhase.Idle;
 
+        /// <summary>
+        /// Seconds left in the current phase.
+        /// </summary>
+        public float Remaining => this.remaining;
+
         private float remaining;
 
         public void Begin(float telegraphDuration, float activeDuration, float recoveryDuration)

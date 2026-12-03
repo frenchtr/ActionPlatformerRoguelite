@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
@@ -57,13 +56,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool endlessMode;
 
         private WaveEncounterState state;
-        private readonly HashSet<EntityId> aliveEntityIds = new();
-        private bool publishedCleared;
+        private readonly EncounterClearTracker clearTracker = new();
         private bool hasBegun;
 
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
-            : (GameplaySceneContext.TryGet(out var ctx) ? ctx.SignalBus : null);
+            : ApplicationManager.Instance?.Service?.SignalBus;
 
         public string RoomId => this.roomId;
 
@@ -83,10 +81,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             if (this.room == null)
             {
-                this.room = this.GetComponentInParent<RoomModule>(true) ?? this.FindRoomInSameScene();
+                this.room = EncounterRoomResolver.Resolve(this);
             }
 
             this.SyncRoomIdFromIdentity();
+            this.clearTracker.Configure(this.Bus, this.roomId);
         }
 
         public void Wake()
@@ -108,6 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
                 this.roomId = identity.RoomId;
+                this.clearTracker.SetRoomId(this.roomId);
             }
         }
 
@@ -185,8 +185,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             this.hasBegun = true;
-            this.aliveEntityIds.Clear();
-            this.publishedCleared = false;
+            this.clearTracker.Configure(this.Bus, this.roomId);
+            this.clearTracker.Reset();
             this.state = new WaveEncounterState(this.waves, this.endlessMode);
             this.state.Start();
             Debug.Log(
@@ -239,7 +239,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
                 if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
                 {
-                    this.aliveEntityIds.Add(healthBehaviour.GetEntityId());
+                    this.clearTracker.Register(healthBehaviour.GetEntityId());
                 }
                 else
                 {
@@ -252,13 +252,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void OnDied(DiedSignal signal)
         {
-            if (this.state == null || signal.Target is not Component component)
-            {
-                return;
-            }
-
-            // Entity IDs survive Unity fake-nulls better than hashing IHasHealth references.
-            if (!this.aliveEntityIds.Remove(component.GetEntityId()))
+            if (this.state == null || !this.clearTracker.TryConsumeDeath(signal))
             {
                 return;
             }
@@ -272,36 +266,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void PublishClearedIfNeeded()
         {
-            if (this.endlessMode || this.publishedCleared || this.state == null || !this.state.IsCleared)
+            if (!this.clearTracker.TryPublishCleared(
+                    isCleared: this.state != null && this.state.IsCleared,
+                    suppressPublish: this.endlessMode))
             {
                 return;
             }
 
-            this.publishedCleared = true;
-            this.Bus?.Publish(new RoomClearedSignal { RoomId = this.roomId });
             Debug.Log($"[RoomWaveDirector] {this.roomId} CLEARED", this);
-        }
-
-        private RoomModule FindRoomInSameScene()
-        {
-            var scene = this.gameObject.scene;
-            if (!scene.IsValid())
-            {
-                return null;
-            }
-
-            var roots = scene.GetRootGameObjects();
-            for (var i = 0; i < roots.Length; i++)
-            {
-                var candidate = roots[i].GetComponent<RoomModule>()
-                    ?? roots[i].GetComponentInChildren<RoomModule>(true);
-                if (candidate != null)
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
         }
 
         private static void SyncSpawnedMotor(GameObject instance, Vector3 position, Quaternion rotation)

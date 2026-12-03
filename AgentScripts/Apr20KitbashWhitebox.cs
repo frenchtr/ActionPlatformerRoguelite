@@ -633,7 +633,7 @@ public static class Apr20KitbashWhitebox
         var health = player.GetComponent<HealthBehaviour>();
         var mana = player.GetComponent<ManaBehaviour>();
         var experience = player.GetComponent<ExperienceBehaviour>();
-        var ability = player.GetComponent<SignatureAbilityBehaviour>();
+        var ability = player.GetComponent<AbilityCasterModule>();
 
         foreach (var bar in Object.FindObjectsByType<HealthBar>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {

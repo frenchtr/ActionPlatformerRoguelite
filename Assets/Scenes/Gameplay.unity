@@ -128,10 +128,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 180624132}
-  - component: {fileID: 180624133}
   - component: {fileID: 180624134}
   m_Layer: 0
-  m_Name: GameplaySceneContext
+  m_Name: GameplayBootstrap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -152,27 +151,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &180624133
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 180624131}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 14d66e81f67f485898c4f3690e1cbbe6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Application.GameplaySceneContext
-  applicationService: {fileID: 11400000, guid: 1d0d2993a4196b541badf4a3b4ec062f, type: 2}
-  runController: {fileID: 202200868}
-  runMetaBootstrap: {fileID: 202200870}
-  runEndTracker: {fileID: 202200867}
-  uiRoot: {fileID: 1512407033}
-  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
-  playerHealth: {fileID: 271990495}
-  offeringHost: {fileID: 1962892748}
-  playerRoot: {fileID: 271990496}
 --- !u!114 &180624134
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -185,6 +163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e1eb328e88d43229aa98d15b9a49c02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.GameplayBootstrap
+  applicationService: {fileID: 11400000, guid: 1d0d2993a4196b541badf4a3b4ec062f, type: 2}
 --- !u!1 &202200866
 GameObject:
   m_ObjectHideFlags: 0
@@ -246,6 +225,7 @@ MonoBehaviour:
   runEndTracker: {fileID: 202200867}
   runMetaBootstrap: {fileID: 202200870}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  applicationService: {fileID: 11400000, guid: 1d0d2993a4196b541badf4a3b4ec062f, type: 2}
 --- !u!4 &202200869
 Transform:
   m_ObjectHideFlags: 0
@@ -275,6 +255,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression.RunMetaBootstrap
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
   player: {fileID: 271990495}
+  goldWallet: {fileID: 0}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  runController: {fileID: 202200868}
   shopStockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}
 --- !u!1001 &271990491
 PrefabInstance:
@@ -349,9 +332,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0579748aa5f4363bf00f6204ccfe0a7, type: 3}
+  m_Script: {fileID: 11500000, guid: 230cda58e0084ee3802c31892a09c7ed, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.SignatureAbilityBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.AbilityCasterModule
 --- !u!114 &271990493 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8946501894385580827, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -1015,6 +998,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.RoomClearGoldGrantBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  goldWallet: {fileID: 0}
   runMetaBootstrap: {fileID: 202200870}
   amountPerClear: 25
 --- !u!4 &1888000003

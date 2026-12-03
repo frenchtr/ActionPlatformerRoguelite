@@ -24,7 +24,7 @@ public static class PlayModeSmokeRun
         var level = GameObject.Find("FirstArenaLevel");
         var health = Object.FindFirstObjectByType<HealthBehaviour>();
         var experience = Object.FindFirstObjectByType<ExperienceBehaviour>();
-        var ability = Object.FindFirstObjectByType<SignatureAbilityBehaviour>();
+        var ability = Object.FindFirstObjectByType<AbilityCasterModule>();
         var healthBar = Object.FindFirstObjectByType<HealthBar>();
         var xpBar = Object.FindFirstObjectByType<ExperienceBar>();
         var cooldown = Object.FindFirstObjectByType<AbilityCooldownIndicator>();

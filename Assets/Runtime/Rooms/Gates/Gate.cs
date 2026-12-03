@@ -1,7 +1,7 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
@@ -260,7 +260,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
             // Standalone scenes (e.g. Prototype) have no RunController to arm the throat;
             // still engage the airlock there, while RunController-managed gates wait until armed.
-            if (!GameplaySceneContext.TryGet(out var context) || context.RunController == null)
+            if (FindAnyObjectByType<RunController>(FindObjectsInactive.Include) == null)
             {
                 this.EngageAirlock();
             }

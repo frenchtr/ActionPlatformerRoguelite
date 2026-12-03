@@ -2,6 +2,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
     /// Facade for exclusive-screen and overlay navigation. Bound at runtime by <see cref="UIRoot"/>.
+    /// Domain and gameplay code should depend on this interface (or <see cref="UIService"/>),
+    /// not call <see cref="UIRoot"/> push/notify APIs directly.
     /// </summary>
     public interface IUIService
     {

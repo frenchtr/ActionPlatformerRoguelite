@@ -5,7 +5,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Pure encounter-chain progression state: index, wire target, walkout/re-anchor flags.
-    /// Scene I/O and Unity event wiring stay on <see cref="RunController"/>.
+    /// Scene I/O lives on <see cref="EncounterWindowCoordinator"/>; seam wiring on
+    /// <see cref="ChainSeamCoordinator"/>; orchestration on <see cref="RunDriver"/>.
     /// </summary>
     public sealed class EncounterChainNavigator
     {

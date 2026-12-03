@@ -39,7 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.motor.InitialTickRotation = this.transform.rotation;
 
             // Always rediscover modules. A serialized modules[] baked before a component
-            // became a CharacterModule (e.g. SignatureAbilityBehaviour) would otherwise
+            // became a CharacterModule (e.g. AbilityCasterModule) would otherwise
             // permanently omit it.
             this.modules = this.GetComponents<CharacterModule>();
         }

@@ -1,6 +1,6 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -22,6 +22,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private ExperienceBehaviour playerExperience;
 
         [SerializeField]
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
         [Tooltip("Push the Offering overlay once on Start. Enable in Run; leave off in Hub.")]
         private bool pushOfferingOnStart;
 
@@ -31,14 +34,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private void Awake()
         {
-            this.ResolveDependencies();
+            this.ResolvePlayerExperience();
             this.bus = this.signalBus;
             this.bus?.Subscribe<LevelUpSignal>(this.OnLevelUp);
         }
 
         private void Start()
         {
-            this.ResolveDependencies();
+            this.ResolvePlayerExperience();
             if (this.pushOfferingOnStart)
             {
                 this.EnqueueOffering();
@@ -95,23 +98,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             this.isOfferingOpen = true;
         }
 
-        private void ResolveDependencies()
-        {
-            if (this.uiRoot == null && GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.uiRoot = context.UIRoot;
-            }
-
-            if (this.signalBus == null && GameplaySceneContext.TryGet(out var ctx))
-            {
-                this.signalBus = ctx.SignalBus as ScriptableSignalBus;
-                this.bus = this.signalBus;
-            }
-
-            this.ResolvePlayerExperience();
-        }
-
         private void ResolvePlayerExperience()
         {
             if (this.playerExperience != null)
@@ -119,14 +105,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
+            var health = this.playerService?.Player?.Health;
+            if (health != null)
             {
-                context.ResolveMissingReferences();
-                var health = context.PlayerHealth;
-                if (health != null)
-                {
-                    this.playerExperience = health.GetComponent<ExperienceBehaviour>();
-                }
+                this.playerExperience = health.GetComponent<ExperienceBehaviour>();
             }
         }
     }

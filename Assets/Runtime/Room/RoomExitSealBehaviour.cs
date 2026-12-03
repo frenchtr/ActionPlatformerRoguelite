@@ -21,7 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             ISignalBus bus = this.signalBus != null
                 ? this.signalBus
-                : (GameplaySceneContext.TryGet(out var ctx) ? ctx.SignalBus : null);
+                : ApplicationManager.Instance?.Service?.SignalBus;
 
             if (bus == null)
             {

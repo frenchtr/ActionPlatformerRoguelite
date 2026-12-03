@@ -1,10 +1,14 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 {
+    /// <summary>
+    /// Legacy Hub interactable. Under the Gameplay shell, run start is owned by the Hub exit Gate;
+    /// this component must not reload Gameplay via <see cref="RunSceneLoader.LoadRun"/>.
+    /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class BeginRunInteractable : MonoBehaviour
     {
@@ -100,23 +104,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
         private void ResolveDependencies()
         {
-            GameplaySceneContext.TryGet(out var context);
-            context?.ResolveMissingReferences();
-
-            if (this.runSession == null)
+            if (this.starterKit == null)
             {
-                this.runSession = context?.RunSession as RunSession
-                    ?? ApplicationManager.Instance?.Service?.RunSession as RunSession;
+                this.starterKit = Resources.Load<StarterKitDefinition>("DefaultStarterKit");
             }
 
             if (this.runController == null)
             {
-                this.runController = context?.RunController;
-            }
-
-            if (this.starterKit == null)
-            {
-                this.starterKit = Resources.Load<StarterKitDefinition>("DefaultStarterKit");
+                // Additive Hub cannot SerializeField Gameplay's RunController — resolve once across loaded scenes.
+                this.runController = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
             }
         }
 
@@ -141,16 +137,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
                 return;
             }
 
-            if (this.runController == null)
-            {
-                Debug.LogWarning(
-                    "[BeginRunInteractable] RunController missing — enter Play from the Gameplay scene.",
-                    this);
-                this.ResolveDependencies();
-            }
-
-            // Run start is owned by the first Gate throat after Hub — avoid a double BeginRun.
-            if (this.runController != null)
+            // Gameplay shell owns begin-run via Hub exit Gate. Never LoadRun() while Gameplay is resident —
+            // that Single-loads Gameplay and reloads Hub, causing an infinite overlap loop.
+            if (this.runController != null || this.IsGameplayShellLoaded())
             {
                 this.hasTriggered = true;
                 Debug.Log(
@@ -161,10 +150,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
             this.hasTriggered = true;
             Debug.LogWarning(
-                "[BeginRunInteractable] RunController not found — falling back to legacy run scene load.",
+                "[BeginRunInteractable] Gameplay shell not loaded — falling back to legacy run scene load.",
                 this);
             this.runSession.BeginRun(this.starterKit);
             RunSceneLoader.LoadRun();
+        }
+
+        private bool IsGameplayShellLoaded()
+        {
+            var gameplayName = RunSceneLoader.ResolveGameplaySceneName();
+            if (string.IsNullOrEmpty(gameplayName))
+            {
+                return false;
+            }
+
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.isLoaded && scene.name == gameplayName)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool IsPlayer(Collider other)

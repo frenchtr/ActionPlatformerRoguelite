@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8483720575288983934}
   - component: {fileID: 3197419502956660983}
+  - component: {fileID: 5729103847561029384}
   m_Layer: 0
   m_Name: HubCurrencyHud
   m_TagString: Untagged
@@ -50,6 +51,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.HubCurrencyHud
   wallet: {fileID: 11400000, guid: b699258370180b04d9c39ad1ba95e9d2, type: 2}
+  view: {fileID: 5729103847561029384}
+--- !u!114 &5729103847561029384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2347052094370033306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15e77313bd79497494b7919ae6790fbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.HubCurrencyView
   currencyLabel: {fileID: 6334997070976591752}
 --- !u!1 &8312613034466190503
 GameObject:
