@@ -33,6 +33,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.motor.CharacterController = this;
+            // KCC Awake leaves InitialTickPosition at (0,0,0), which causes LateUpdate interpolation
+            // to sweep newly spawned characters from world origin on their spawn frame.
+            this.motor.InitialTickPosition = this.transform.position;
+            this.motor.InitialTickRotation = this.transform.rotation;
 
             // Always rediscover modules. A serialized modules[] baked before a component
             // became a CharacterModule (e.g. AbilityCasterModule) would otherwise

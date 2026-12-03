@@ -351,7 +351,7 @@ MonoBehaviour:
   waves:
   - Count: 3
     DelayBeforeSpawn: 0.5
-  signalBus: {fileID: 0}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 0
   beginOnRoomEnter: 1
   endlessMode: 0

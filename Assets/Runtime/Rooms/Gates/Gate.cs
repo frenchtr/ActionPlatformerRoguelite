@@ -1,13 +1,14 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 {
     /// <summary>
-    /// Gate throat for chain progression. Door open/close is owned solely by
-    /// <see cref="Doors.DoorProximityController"/> on each door.
+    /// Gate throat for chain progression and one-way airlock door sealing.
+    /// Proximity open/close is owned by <see cref="Doors.DoorProximityController"/> on each door.
     /// </summary>
     public class Gate : MonoBehaviour
     {
@@ -21,17 +22,88 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         [SerializeField]
         private string playerTag = "Player";
 
+        [SerializeField]
+        private Doors.Door westDoor;
+
+        [SerializeField]
+        private Doors.Door eastDoor;
+
+        [Header("Airlock")]
+        [SerializeField]
+        private bool sealExitUntilPassed = true;
+
         private bool throatArmed;
+        private bool airlockEngaged;
+        private bool isCap;
 
         public LevelModule LevelModule => this.levelModule;
 
         public Trigger ThroatTrigger => this.throatTrigger;
+
+        public Doors.Door WestDoor => this.westDoor;
+
+        public Doors.Door EastDoor => this.eastDoor;
+
+        public Doors.ILockable WestLockable => this.westDoor;
+
+        public Doors.ILockable EastLockable => this.eastDoor;
+
+        public bool AirlockEngaged => this.airlockEngaged;
 
         public event Action<Gate> PlayerPassedThroat;
 
         public void SetThroatArmed(bool armed)
         {
             this.throatArmed = armed;
+        }
+
+        /// <summary>
+        /// Marks this gate instance as a dead-end Cap so airlock behavior never runs on it.
+        /// </summary>
+        public void MarkAsCap()
+        {
+            this.isCap = true;
+            this.throatArmed = false;
+        }
+
+        /// <summary>
+        /// Seals the east exit door until the player enters the gate throat, turning
+        /// the gate into a one-way airlock. Ignored for Caps and already-passed gates.
+        /// </summary>
+        public void PrepareAirlock()
+        {
+            if (!this.sealExitUntilPassed || this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            this.ResolveDoors();
+            if (this.eastDoor != null && !this.eastDoor.IsLocked)
+            {
+                this.eastDoor.Lock(animate: false);
+            }
+        }
+
+        /// <summary>
+        /// Closes and seals the west entrance door and unseals the east exit door once
+        /// the player enters the gate. Safe to call repeatedly.
+        /// </summary>
+        public void EngageAirlock()
+        {
+            if (this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            this.airlockEngaged = true;
+            this.ResolveDoors();
+
+            if (this.westDoor != null && !this.westDoor.IsLocked)
+            {
+                this.westDoor.Lock(animate: true);
+            }
+
+            this.eastDoor?.Unlock();
         }
 
         /// <summary>
@@ -51,12 +123,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 return false;
             }
 
-            var hits = Physics.OverlapBox(
-                col.bounds.center,
-                col.bounds.extents,
-                this.throatTrigger.transform.rotation,
-                ~0,
-                QueryTriggerInteraction.Collide);
+            Collider[] hits;
+            if (col is BoxCollider box)
+            {
+                var triggerTransform = this.throatTrigger.transform;
+                var lossyScale = triggerTransform.lossyScale;
+                var absScale = new Vector3(
+                    Mathf.Abs(lossyScale.x),
+                    Mathf.Abs(lossyScale.y),
+                    Mathf.Abs(lossyScale.z));
+                hits = Physics.OverlapBox(
+                    triggerTransform.TransformPoint(box.center),
+                    Vector3.Scale(box.size * 0.5f, absScale),
+                    triggerTransform.rotation,
+                    ~0,
+                    QueryTriggerInteraction.Collide);
+            }
+            else
+            {
+                hits = Physics.OverlapBox(
+                    col.bounds.center,
+                    col.bounds.extents,
+                    this.throatTrigger.transform.rotation,
+                    ~0,
+                    QueryTriggerInteraction.Collide);
+            }
 
             for (var i = 0; i < hits.Length; i++)
             {
@@ -71,6 +162,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         private void Awake()
         {
+            this.ResolveDoors();
+
             if (this.levelModule == null)
             {
                 this.levelModule = this.GetComponent<LevelModule>();
@@ -85,6 +178,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                     this.throatTrigger = throat.GetComponent<Trigger>();
                 }
             }
+        }
+
+        /// <summary>Resolves west/east doors when not serialized. Safe to call repeatedly.</summary>
+        public void ResolveDoors()
+        {
+            if (this.westDoor == null)
+            {
+                this.westDoor = this.FindDoor("DoorWest");
+            }
+
+            if (this.eastDoor == null)
+            {
+                this.eastDoor = this.FindDoor("DoorEast");
+            }
+        }
+
+        private Doors.Door FindDoor(string doorName)
+        {
+            var child = this.transform.Find($"Geometry/{doorName}") ?? this.transform.Find(doorName);
+            if (child != null)
+            {
+                var door = child.GetComponent<Doors.Door>();
+                if (door != null)
+                {
+                    return door;
+                }
+            }
+
+            var doors = this.GetComponentsInChildren<Doors.Door>(true);
+            for (var i = 0; i < doors.Length; i++)
+            {
+                if (doors[i].name == doorName)
+                {
+                    return doors[i];
+                }
+            }
+
+            return null;
+        }
+
+        private void Start()
+        {
+            this.PrepareAirlock();
         }
 
         private void OnEnable()
@@ -105,12 +241,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         private void OnThroatEntered(Collider other)
         {
-            if (!this.throatArmed || !this.IsPlayer(other))
+            if (this.isCap || !this.IsPlayer(other))
             {
                 return;
             }
 
-            this.PlayerPassedThroat?.Invoke(this);
+            if (this.westDoor != null && this.westDoor.IsLocked)
+            {
+                return;
+            }
+
+            if (this.throatArmed)
+            {
+                this.PlayerPassedThroat?.Invoke(this);
+                this.EngageAirlock();
+                return;
+            }
+
+            // Standalone scenes (e.g. Prototype) have no RunController to arm the throat;
+            // still engage the airlock there, while RunController-managed gates wait until armed.
+            if (FindAnyObjectByType<RunController>(FindObjectsInactive.Include) == null)
+            {
+                this.EngageAirlock();
+            }
         }
 
         private bool IsPlayer(Collider other)
@@ -126,8 +279,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            // Do not match CharacterMovementController: enemies share it and would false-trigger the throat.
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
     }
 }
