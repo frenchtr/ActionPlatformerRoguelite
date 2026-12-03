@@ -8,6 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// <summary>
     /// Resolves the player target and writes spatial target context directly to the entity Blackboard.
     /// </summary>
+    [DefaultExecutionOrder(-50)]
     public sealed class PlayerTargetSensor : MonoBehaviour, IPlayerTargetContext
     {
         private const float NoTargetDistance = 999f;

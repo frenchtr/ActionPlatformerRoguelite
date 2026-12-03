@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-2416021036739949862
+--- !u!114 &-2410111857571043579
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -9,10 +9,693 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b27bb6d9a2c8d540a10dff10acc543e, type: 3}
-  m_Name: GapCloseTacticsSubgraph Debug Info
-  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphDebugInfo
-  m_CodeBreakPointsList: []
+  m_Script: {fileID: 11500000, guid: db920e62f70f420bb33c771449926fa4, type: 3}
+  m_Name: GapCloseTacticsSubgraph
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraph
+  Graphs:
+  - rid: 7632098409126035946
+  m_DebugInfo: {fileID: 7927421201205942710}
+  m_WasCompileWithPlaceholderNode: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 7632098409126035946
+      type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        AuthoringAssetID:
+          m_Value0: 5030549386402098215
+          m_Value1: 4477739930711378889
+        m_DebugInfo: {fileID: 7927421201205942710}
+        BlackboardReference:
+          rid: 7632098409126035947
+        BlackboardGroupReferences:
+        - rid: 7632098409126036162
+        Root:
+          rid: 7632098409126036163
+        m_VersionTimestamp: 639318725634737000
+    - rid: 7632098409126035947
+      type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Blackboard:
+          rid: 7632098409126035949
+        m_Source: {fileID: 4544159804611055954}
+    - rid: 7632098409126035949
+      type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Variables:
+        - rid: 7632098409126035950
+    - rid: 7632098409126035950
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 7632098409126035998
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 4
+    - rid: 7632098409126035999
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 4
+    - rid: 7632098409126036000
+      type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 7632098409126036001
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 7632098409126036004
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 7632098409126036005
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2
+    - rid: 7632098409126036006
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 3
+    - rid: 7632098409126036007
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 999
+    - rid: 7632098409126036010
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 4
+    - rid: 7632098409126036011
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 4
+    - rid: 7632098409126036014
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 7
+    - rid: 7632098409126036015
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 7
+    - rid: 7632098409126036162
+      type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Blackboard:
+          rid: 7632098409126036164
+        m_Source: {fileID: -1218635444784023528, guid: e66121ed7a6fd3b41ab8e772ece478e5, type: 2}
+    - rid: 7632098409126036163
+      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 8063380679571129500
+          m_Value1: 5771564796430467174
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: -2
+        m_Child:
+          rid: 7632098409126036165
+        Repeat: 0
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 7632098409126036164
+      type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Variables:
+        - rid: 7632098409126036166
+        - rid: 7632098409126036167
+        - rid: 7632098409126036168
+        - rid: 7632098409126036169
+        - rid: 7632098409126036170
+        - rid: 7632098409126036171
+        - rid: 7632098409126036172
+        - rid: 7632098409126036173
+        - rid: 7632098409126036174
+        - rid: 7632098409126036175
+        - rid: 7632098409126036176
+        - rid: 7632098409126036177
+        - rid: 7632098409126036178
+        - rid: 7632098409126036179
+        - rid: 7632098409126036180
+        - rid: 7632098409126036181
+    - rid: 7632098409126036165
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 16016034752935480479
+          m_Value1: 13900344609449748664
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036163
+        m_Children:
+        - rid: 7632098409126036182
+        - rid: 7632098409126036183
+        m_RegisteredObservers: []
+    - rid: 7632098409126036166
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 8279946752466856766
+          m_Value1: 7310344358395449830
+        Name: PlayerTarget
+        m_Value: {fileID: 0}
+    - rid: 7632098409126036167
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 10639341668893417121
+          m_Value1: 9527548062329582362
+        Name: HasPlayerTarget
+        m_Value: 0
+    - rid: 7632098409126036168
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 13100798348548700304
+          m_Value1: 14856226075236680808
+        Name: DistanceToPlayer
+        m_Value: 999
+    - rid: 7632098409126036169
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1671278702199101523
+          m_Value1: 7771029776248716437
+        Name: VerticalOffsetToPlayer
+        m_Value: 0
+    - rid: 7632098409126036170
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 9120008270664988118
+          m_Value1: 5989630054781421915
+        Name: IsPlayerElevated
+        m_Value: 0
+    - rid: 7632098409126036171
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 3495565560830655749
+          m_Value1: 10520243300564592800
+        Name: DistanceToFacingWall
+        m_Value: 999
+    - rid: 7632098409126036172
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 10574278173365943258
+          m_Value1: 11618989815960766650
+        Name: PlayerCornerednessRatio
+        m_Value: 0
+    - rid: 7632098409126036173
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 15703801322470331854
+          m_Value1: 4812043054150040259
+        Name: CurrentHealthRatio
+        m_Value: 1
+    - rid: 7632098409126036174
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatPhase, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 2004363656625021524
+          m_Value1: 3863757363537695124
+        Name: CurrentCombatPhase
+        m_Value: 0
+    - rid: 7632098409126036175
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatPhaseChangedEventChannel, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 14892669073471765523
+          m_Value1: 857429124086243917
+        Name: CombatPhaseChanged
+        m_Value: {fileID: 11400000, guid: 1e40d42b0fb0823b8a7c0f4ffd0148b3, type: 2}
+    - rid: 7632098409126036176
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 14951395424296988760
+          m_Value1: 99657262211986384
+        Name: PendingPhaseTransition
+        m_Value: 0
+    - rid: 7632098409126036177
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 2269351532691346245
+          m_Value1: 454498011678183622
+        Name: LastExecutedMove
+        m_Value: 0
+    - rid: 7632098409126036178
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 16244692386267715264
+          m_Value1: 16996891414896027717
+        Name: AggroDetectionRange
+        m_Value: 12
+    - rid: 7632098409126036179
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 2291568684755481541
+          m_Value1: 8822126677984978250
+        Name: MeleeAttackRange
+        m_Value: 3
+    - rid: 7632098409126036180
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 10223522614100827824
+          m_Value1: 6452856732532648850
+        Name: LongAttackRange
+        m_Value: 9
+    - rid: 7632098409126036181
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 91492378494384118
+          m_Value1: 6654544215196954938
+        Name: RecoveryRestDuration
+        m_Value: 1
+    - rid: 7632098409126036182
+      type: {class: ConditionalGuardAction, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 16016034752935480479
+          m_Value1: 13900344609449748664
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036165
+        m_Conditions:
+        - rid: 7632098409126036184
+        m_RequiresAllConditions: 1
+    - rid: 7632098409126036183
+      type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 9673454673002173571
+          m_Value1: 11137181224599137877
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036165
+        m_Children:
+        - rid: 7632098409126036185
+        - rid: 7632098409126036186
+        - rid: 7632098409126036187
+        - rid: 7632098409126036188
+        m_RegisteredObservers: []
+    - rid: 7632098409126036184
+      type: {class: DistanceInRangeCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        Distance:
+          rid: 7632098409126036168
+        MinDistance:
+          rid: 7632098409126036179
+        MaxDistance:
+          rid: 7632098409126036180
+    - rid: 7632098409126036185
+      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 9871068114015258193
+          m_Value1: 14747561078125419573
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036183
+        m_Child:
+          rid: 7632098409126036189
+        m_Conditions:
+        - rid: 7632098409126036190
+        - rid: 7632098409126036191
+        - rid: 7632098409126036192
+        m_RequiresAllConditions: 1
+        m_ObserverType: 0
+    - rid: 7632098409126036186
+      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 8577851577457579708
+          m_Value1: 1598094680809604230
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036183
+        m_Child:
+          rid: 7632098409126036193
+        m_Conditions:
+        - rid: 7632098409126036194
+        - rid: 7632098409126036195
+        - rid: 7632098409126036196
+        m_RequiresAllConditions: 1
+        m_ObserverType: 0
+    - rid: 7632098409126036187
+      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 16099311097240671848
+          m_Value1: 16382550651001067442
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036183
+        m_Child:
+          rid: 7632098409126036197
+        m_Conditions:
+        - rid: 7632098409126036198
+        - rid: 7632098409126036199
+        m_RequiresAllConditions: 1
+        m_ObserverType: 0
+    - rid: 7632098409126036188
+      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 14029443101562769709
+          m_Value1: 13498295599441628399
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036183
+        m_Child:
+          rid: 7632098409126036200
+        m_Conditions:
+        - rid: 7632098409126036201
+        - rid: 7632098409126036202
+        m_RequiresAllConditions: 1
+        m_ObserverType: 0
+    - rid: 7632098409126036189
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 11329850415807594287
+          m_Value1: 11802048047015937174
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036185
+        m_Children:
+        - rid: 7632098409126036203
+        - rid: 7632098409126036204
+        m_RegisteredObservers: []
+    - rid: 7632098409126036190
+      type: {class: HasBehaviourCapabilityCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        Self:
+          rid: 7632098409126035950
+        Move:
+          rid: 7632098409126035998
+    - rid: 7632098409126036191
+      type: {class: NotLastExecutedMoveCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        LastExecutedMove:
+          rid: 7632098409126036177
+        DisallowedMove:
+          rid: 7632098409126035999
+    - rid: 7632098409126036192
+      type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        Variable:
+          rid: 7632098409126036170
+        Operator:
+          rid: 7632098409126036000
+        ComparisonValue:
+          rid: 7632098409126036001
+    - rid: 7632098409126036193
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 6719757216225525250
+          m_Value1: 2300603147767321580
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036186
+        m_Children:
+        - rid: 7632098409126036205
+        - rid: 7632098409126036206
+        m_RegisteredObservers: []
+    - rid: 7632098409126036194
+      type: {class: HasBehaviourCapabilityCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        Self:
+          rid: 7632098409126035950
+        Move:
+          rid: 7632098409126036004
+    - rid: 7632098409126036195
+      type: {class: NotLastExecutedMoveCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        LastExecutedMove:
+          rid: 7632098409126036177
+        DisallowedMove:
+          rid: 7632098409126036005
+    - rid: 7632098409126036196
+      type: {class: DistanceInRangeCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        Distance:
+          rid: 7632098409126036171
+        MinDistance:
+          rid: 7632098409126036006
+        MaxDistance:
+          rid: 7632098409126036007
+    - rid: 7632098409126036197
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 7415443299277089328
+          m_Value1: 8626865679044823314
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036187
+        m_Children:
+        - rid: 7632098409126036207
+        - rid: 7632098409126036208
+        m_RegisteredObservers: []
+    - rid: 7632098409126036198
+      type: {class: HasBehaviourCapabilityCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        Self:
+          rid: 7632098409126035950
+        Move:
+          rid: 7632098409126036010
+    - rid: 7632098409126036199
+      type: {class: NotLastExecutedMoveCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        LastExecutedMove:
+          rid: 7632098409126036177
+        DisallowedMove:
+          rid: 7632098409126036011
+    - rid: 7632098409126036200
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 14746649696455274002
+          m_Value1: 16538952961812564336
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036188
+        m_Children:
+        - rid: 7632098409126036209
+        - rid: 7632098409126036210
+        m_RegisteredObservers: []
+    - rid: 7632098409126036201
+      type: {class: HasBehaviourCapabilityCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        Self:
+          rid: 7632098409126035950
+        Move:
+          rid: 7632098409126036014
+    - rid: 7632098409126036202
+      type: {class: NotLastExecutedMoveCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        Graph:
+          rid: 7632098409126035946
+        LastExecutedMove:
+          rid: 7632098409126036177
+        DisallowedMove:
+          rid: 7632098409126036015
+    - rid: 7632098409126036203
+      type: {class: FacePlayerAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 9733995473744443812
+          m_Value1: 15216777101902548192
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036189
+        Self:
+          rid: 7632098409126035950
+    - rid: 7632098409126036204
+      type: {class: LeapSlamAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 5652827176857830752
+          m_Value1: 4257712393561340903
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036189
+        Self:
+          rid: 7632098409126035950
+        LastExecutedMove:
+          rid: 7632098409126036177
+    - rid: 7632098409126036205
+      type: {class: FacePlayerAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 7132324736101197899
+          m_Value1: 7953936289011577855
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036193
+        Self:
+          rid: 7632098409126035950
+    - rid: 7632098409126036206
+      type: {class: ChargeAttackAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 13906320882182971116
+          m_Value1: 1126975893252081075
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036193
+        Self:
+          rid: 7632098409126035950
+        LastExecutedMove:
+          rid: 7632098409126036177
+    - rid: 7632098409126036207
+      type: {class: FacePlayerAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 6977811759402521038
+          m_Value1: 2445214243967543646
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036197
+        Self:
+          rid: 7632098409126035950
+    - rid: 7632098409126036208
+      type: {class: LeapSlamAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 1587901807211688628
+          m_Value1: 3031662837236802791
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036197
+        Self:
+          rid: 7632098409126035950
+        LastExecutedMove:
+          rid: 7632098409126036177
+    - rid: 7632098409126036209
+      type: {class: FacePlayerAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 2264823051308402984
+          m_Value1: 2234118836707181333
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036200
+        Self:
+          rid: 7632098409126035950
+    - rid: 7632098409126036210
+      type: {class: WarpAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 1536438550548391577
+          m_Value1: 10592119780820988010
+        Graph:
+          rid: 7632098409126035946
+        m_Parent:
+          rid: 7632098409126036200
+        Self:
+          rid: 7632098409126035950
+        LastExecutedMove:
+          rid: 7632098409126036177
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25,32 +708,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bad8f2220607dac4db5082ff333fafb8, type: 3}
   m_Name: GapCloseTacticsSubgraph
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorAuthoringGraph
-  Blackboard: {fileID: 8379463841581141099}
+  Blackboard: {fileID: 6518953041857177854}
   m_Description: 
   m_Nodes:
-  - rid: 7632098408233697770
-  - rid: 7632098408233697779
-  - rid: 7632098408233697780
-  - rid: 7632098408233697781
-  - rid: 7632098408233697782
-  - rid: 7632098408233697783
-  - rid: 7632098408233697784
-  - rid: 7632098408233697785
-  - rid: 7632098408233697786
-  - rid: 7632098408233697787
-  - rid: 7632098408233697788
-  - rid: 7632098408233697789
-  - rid: 7632098408233697790
-  - rid: 7632098408233697791
-  - rid: 7632098408233697792
-  - rid: 7632098408233697793
-  - rid: 7632098408233697794
-  - rid: 7632098408233697795
-  - rid: 7632098408233697796
-  m_VersionTimestamp: 639318691592891910
+  - rid: 7632098409126035951
+  - rid: 7632098409126036016
+  - rid: 7632098409126036017
+  - rid: 7632098409126036018
+  - rid: 7632098409126036019
+  - rid: 7632098409126036020
+  - rid: 7632098409126036021
+  - rid: 7632098409126036022
+  - rid: 7632098409126036023
+  - rid: 7632098409126036024
+  - rid: 7632098409126036025
+  - rid: 7632098409126036026
+  - rid: 7632098409126036027
+  - rid: 7632098409126036028
+  - rid: 7632098409126036029
+  - rid: 7632098409126036030
+  - rid: 7632098409126036031
+  - rid: 7632098409126036032
+  - rid: 7632098409126036033
+  m_VersionTimestamp: 639318725634737000
   m_SerializedVersion: 3
-  m_DebugInfo: {fileID: -2416021036739949862}
-  m_RuntimeGraph: {fileID: 1199742848720307342}
+  m_DebugInfo: {fileID: 7927421201205942710}
+  m_RuntimeGraph: {fileID: -2410111857571043579}
   AssetID:
     m_Value0: 5030549386402098215
     m_Value1: 4477739930711378889
@@ -170,7 +853,7 @@ MonoBehaviour:
     IsPlaceholder: 0
   m_Blackboards:
   - {fileID: 11400000, guid: e66121ed7a6fd3b41ab8e772ece478e5, type: 2}
-  m_MainBlackboardAuthoringAsset: {fileID: 8379463841581141099}
+  m_MainBlackboardAuthoringAsset: {fileID: 6518953041857177854}
   m_CommandBuffer:
     m_Commands: []
   m_SubgraphsInfo: []
@@ -186,16 +869,16 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 7632098408233697770
+    - rid: 7632098409126035951
       type: {class: StartNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 0, y: 0}
         ID:
-          m_Value0: 11588438412567375872
-          m_Value1: 2239142653830969780
+          m_Value0: 8063380679571129500
+          m_Value1: 5771564796430467174
         Parents: []
         PortModels:
-        - rid: 7632098408233697771
+        - rid: 7632098409126035952
         NodeType:
           m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
@@ -204,27 +887,27 @@ MonoBehaviour:
         m_FieldValues: []
         Repeat: 0
         AllowMultipleRepeatsPerTick: 0
-    - rid: 7632098408233697771
+    - rid: 7632098409126035952
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697770
+          rid: 7632098409126035951
         m_Connections:
-        - rid: 7632098408233697797
-    - rid: 7632098408233697779
+        - rid: 7632098409126036034
+    - rid: 7632098409126036016
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 280, y: 0}
         ID:
-          m_Value0: 8146607407768779982
-          m_Value1: 15923015968993417654
+          m_Value0: 16016034752935480479
+          m_Value1: 13900344609449748664
         Parents: []
         PortModels:
-        - rid: 7632098408233697797
-        - rid: 7632098408233697798
+        - rid: 7632098409126036034
+        - rid: 7632098409126036035
         NodeType:
           m_SerializableType: Unity.Behavior.ConditionalGuardAction, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
@@ -233,38 +916,38 @@ MonoBehaviour:
         m_FieldValues: []
         m_Mode: 0
         <ConditionModels>k__BackingField:
-        - rid: 7632098408233697799
+        - rid: 7632098409126036036
         <RequiresAllConditionsTrue>k__BackingField: 1
         <ShouldTruncateNodeUI>k__BackingField: 0
         <ObserverType>k__BackingField: 0
-    - rid: 7632098408233697780
+    - rid: 7632098409126036017
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 560, y: 0}
         ID:
-          m_Value0: 116329805181104317
-          m_Value1: 1458391494075119631
+          m_Value0: 9673454673002173571
+          m_Value1: 11137181224599137877
         Parents: []
         PortModels:
-        - rid: 7632098408233697800
-        - rid: 7632098408233697801
+        - rid: 7632098409126036037
+        - rid: 7632098409126036038
         NodeType:
           m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11477120919463386923
           m_Value1: 7730102824742023565
         m_FieldValues: []
-    - rid: 7632098408233697781
+    - rid: 7632098409126036018
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 200, y: 200}
         ID:
-          m_Value0: 10739097067414354932
-          m_Value1: 1138070717983173848
+          m_Value0: 9871068114015258193
+          m_Value1: 14747561078125419573
         Parents: []
         PortModels:
-        - rid: 7632098408233697802
-        - rid: 7632098408233697803
+        - rid: 7632098409126036039
+        - rid: 7632098409126036040
         NodeType:
           m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
@@ -273,77 +956,77 @@ MonoBehaviour:
         m_FieldValues: []
         m_Mode: 1
         <ConditionModels>k__BackingField:
-        - rid: 7632098408233697804
-        - rid: 7632098408233697805
-        - rid: 7632098408233697806
+        - rid: 7632098409126036041
+        - rid: 7632098409126036042
+        - rid: 7632098409126036043
         <RequiresAllConditionsTrue>k__BackingField: 1
         <ShouldTruncateNodeUI>k__BackingField: 0
         <ObserverType>k__BackingField: 0
-    - rid: 7632098408233697782
+    - rid: 7632098409126036019
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 200, y: 380}
         ID:
-          m_Value0: 18231126328190091758
-          m_Value1: 13239346532501107532
+          m_Value0: 11329850415807594287
+          m_Value1: 11802048047015937174
         Parents: []
         PortModels:
-        - rid: 7632098408233697807
-        - rid: 7632098408233697808
+        - rid: 7632098409126036044
+        - rid: 7632098409126036045
         NodeType:
           m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 10181448252506100447
           m_Value1: 8737116843063128493
         m_FieldValues: []
-    - rid: 7632098408233697783
+    - rid: 7632098409126036020
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 100, y: 560}
         ID:
-          m_Value0: 4005531107185780514
-          m_Value1: 12174220894661258940
+          m_Value0: 9733995473744443812
+          m_Value1: 15216777101902548192
         Parents: []
         PortModels:
-        - rid: 7632098408233697809
-        - rid: 7632098408233697810
+        - rid: 7632098409126036046
+        - rid: 7632098409126036047
         NodeType:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.FacePlayerAction, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11118526154355575489
           m_Value1: 216273156559412875
         m_FieldValues:
-        - rid: 7632098408233697811
-    - rid: 7632098408233697784
+        - rid: 7632098409126036048
+    - rid: 7632098409126036021
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 320, y: 560}
         ID:
-          m_Value0: 11533351482537925863
-          m_Value1: 9873105773289521846
+          m_Value0: 5652827176857830752
+          m_Value1: 4257712393561340903
         Parents: []
         PortModels:
-        - rid: 7632098408233697812
-        - rid: 7632098408233697813
+        - rid: 7632098409126036049
+        - rid: 7632098409126036050
         NodeType:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.LeapSlamAction, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11118526154355575489
           m_Value1: 576561126749052555
         m_FieldValues:
-        - rid: 7632098408233697814
-        - rid: 7632098408233697815
-    - rid: 7632098408233697785
+        - rid: 7632098409126036051
+        - rid: 7632098409126036052
+    - rid: 7632098409126036022
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 540, y: 200}
         ID:
-          m_Value0: 16337331211331816397
-          m_Value1: 14375066600263599135
+          m_Value0: 8577851577457579708
+          m_Value1: 1598094680809604230
         Parents: []
         PortModels:
-        - rid: 7632098408233697816
-        - rid: 7632098408233697817
+        - rid: 7632098409126036053
+        - rid: 7632098409126036054
         NodeType:
           m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
@@ -352,77 +1035,77 @@ MonoBehaviour:
         m_FieldValues: []
         m_Mode: 1
         <ConditionModels>k__BackingField:
-        - rid: 7632098408233697818
-        - rid: 7632098408233697819
-        - rid: 7632098408233697820
+        - rid: 7632098409126036055
+        - rid: 7632098409126036056
+        - rid: 7632098409126036057
         <RequiresAllConditionsTrue>k__BackingField: 1
         <ShouldTruncateNodeUI>k__BackingField: 0
         <ObserverType>k__BackingField: 0
-    - rid: 7632098408233697786
+    - rid: 7632098409126036023
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 540, y: 380}
         ID:
-          m_Value0: 469530536495533694
-          m_Value1: 4729459451462645609
+          m_Value0: 6719757216225525250
+          m_Value1: 2300603147767321580
         Parents: []
         PortModels:
-        - rid: 7632098408233697821
-        - rid: 7632098408233697822
+        - rid: 7632098409126036058
+        - rid: 7632098409126036059
         NodeType:
           m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 10181448252506100447
           m_Value1: 8737116843063128493
         m_FieldValues: []
-    - rid: 7632098408233697787
+    - rid: 7632098409126036024
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 440, y: 560}
         ID:
-          m_Value0: 17553557738183663260
-          m_Value1: 11277638267304624534
+          m_Value0: 7132324736101197899
+          m_Value1: 7953936289011577855
         Parents: []
         PortModels:
-        - rid: 7632098408233697823
-        - rid: 7632098408233697824
+        - rid: 7632098409126036060
+        - rid: 7632098409126036061
         NodeType:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.FacePlayerAction, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11118526154355575489
           m_Value1: 216273156559412875
         m_FieldValues:
-        - rid: 7632098408233697825
-    - rid: 7632098408233697788
+        - rid: 7632098409126036062
+    - rid: 7632098409126036025
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 660, y: 560}
         ID:
-          m_Value0: 12317335164740500618
-          m_Value1: 7693632168221410284
+          m_Value0: 13906320882182971116
+          m_Value1: 1126975893252081075
         Parents: []
         PortModels:
-        - rid: 7632098408233697826
-        - rid: 7632098408233697827
+        - rid: 7632098409126036063
+        - rid: 7632098409126036064
         NodeType:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.ChargeAttackAction, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11118526154355575489
           m_Value1: 432445938673196683
         m_FieldValues:
-        - rid: 7632098408233697828
-        - rid: 7632098408233697829
-    - rid: 7632098408233697789
+        - rid: 7632098409126036065
+        - rid: 7632098409126036066
+    - rid: 7632098409126036026
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 880, y: 200}
         ID:
-          m_Value0: 10681887029074922010
-          m_Value1: 13888881768960080346
+          m_Value0: 16099311097240671848
+          m_Value1: 16382550651001067442
         Parents: []
         PortModels:
-        - rid: 7632098408233697830
-        - rid: 7632098408233697831
+        - rid: 7632098409126036067
+        - rid: 7632098409126036068
         NodeType:
           m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
@@ -431,76 +1114,76 @@ MonoBehaviour:
         m_FieldValues: []
         m_Mode: 1
         <ConditionModels>k__BackingField:
-        - rid: 7632098408233697832
-        - rid: 7632098408233697833
+        - rid: 7632098409126036069
+        - rid: 7632098409126036070
         <RequiresAllConditionsTrue>k__BackingField: 1
         <ShouldTruncateNodeUI>k__BackingField: 0
         <ObserverType>k__BackingField: 0
-    - rid: 7632098408233697790
+    - rid: 7632098409126036027
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 880, y: 380}
         ID:
-          m_Value0: 13701586584730813442
-          m_Value1: 14127949526711601491
+          m_Value0: 7415443299277089328
+          m_Value1: 8626865679044823314
         Parents: []
         PortModels:
-        - rid: 7632098408233697834
-        - rid: 7632098408233697835
+        - rid: 7632098409126036071
+        - rid: 7632098409126036072
         NodeType:
           m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 10181448252506100447
           m_Value1: 8737116843063128493
         m_FieldValues: []
-    - rid: 7632098408233697791
+    - rid: 7632098409126036028
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 780, y: 560}
         ID:
-          m_Value0: 8454456852723287972
-          m_Value1: 3029697835550499642
+          m_Value0: 6977811759402521038
+          m_Value1: 2445214243967543646
         Parents: []
         PortModels:
-        - rid: 7632098408233697836
-        - rid: 7632098408233697837
+        - rid: 7632098409126036073
+        - rid: 7632098409126036074
         NodeType:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.FacePlayerAction, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11118526154355575489
           m_Value1: 216273156559412875
         m_FieldValues:
-        - rid: 7632098408233697838
-    - rid: 7632098408233697792
+        - rid: 7632098409126036075
+    - rid: 7632098409126036029
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 1000, y: 560}
         ID:
-          m_Value0: 7607434121046191510
-          m_Value1: 12586747202564525756
+          m_Value0: 1587901807211688628
+          m_Value1: 3031662837236802791
         Parents: []
         PortModels:
-        - rid: 7632098408233697839
-        - rid: 7632098408233697840
+        - rid: 7632098409126036076
+        - rid: 7632098409126036077
         NodeType:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.LeapSlamAction, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11118526154355575489
           m_Value1: 576561126749052555
         m_FieldValues:
-        - rid: 7632098408233697841
-        - rid: 7632098408233697842
-    - rid: 7632098408233697793
+        - rid: 7632098409126036078
+        - rid: 7632098409126036079
+    - rid: 7632098409126036030
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 1220, y: 200}
         ID:
-          m_Value0: 3784773257652018144
-          m_Value1: 9614771876922610637
+          m_Value0: 14029443101562769709
+          m_Value1: 13498295599441628399
         Parents: []
         PortModels:
-        - rid: 7632098408233697843
-        - rid: 7632098408233697844
+        - rid: 7632098409126036080
+        - rid: 7632098409126036081
         NodeType:
           m_SerializableType: Unity.Behavior.ConditionalGuardModifier, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
@@ -509,86 +1192,86 @@ MonoBehaviour:
         m_FieldValues: []
         m_Mode: 1
         <ConditionModels>k__BackingField:
-        - rid: 7632098408233697845
-        - rid: 7632098408233697846
+        - rid: 7632098409126036082
+        - rid: 7632098409126036083
         <RequiresAllConditionsTrue>k__BackingField: 1
         <ShouldTruncateNodeUI>k__BackingField: 0
         <ObserverType>k__BackingField: 0
-    - rid: 7632098408233697794
+    - rid: 7632098409126036031
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 1220, y: 380}
         ID:
-          m_Value0: 17800686509296277219
-          m_Value1: 2988782964901195782
+          m_Value0: 14746649696455274002
+          m_Value1: 16538952961812564336
         Parents: []
         PortModels:
-        - rid: 7632098408233697847
-        - rid: 7632098408233697848
+        - rid: 7632098409126036084
+        - rid: 7632098409126036085
         NodeType:
           m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 10181448252506100447
           m_Value1: 8737116843063128493
         m_FieldValues: []
-    - rid: 7632098408233697795
+    - rid: 7632098409126036032
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 1120, y: 560}
         ID:
-          m_Value0: 12100483183948363839
-          m_Value1: 3060169944634737468
+          m_Value0: 2264823051308402984
+          m_Value1: 2234118836707181333
         Parents: []
         PortModels:
-        - rid: 7632098408233697849
-        - rid: 7632098408233697850
+        - rid: 7632098409126036086
+        - rid: 7632098409126036087
         NodeType:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.FacePlayerAction, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11118526154355575489
           m_Value1: 216273156559412875
         m_FieldValues:
-        - rid: 7632098408233697851
-    - rid: 7632098408233697796
+        - rid: 7632098409126036088
+    - rid: 7632098409126036033
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         Position: {x: 1340, y: 560}
         ID:
-          m_Value0: 11380637541562230853
-          m_Value1: 14233631380314720311
+          m_Value0: 1536438550548391577
+          m_Value1: 10592119780820988010
         Parents: []
         PortModels:
-        - rid: 7632098408233697852
-        - rid: 7632098408233697853
+        - rid: 7632098409126036089
+        - rid: 7632098409126036090
         NodeType:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.WarpAction, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 11118526154355575489
           m_Value1: 1225079473090403979
         m_FieldValues:
-        - rid: 7632098408233697854
-        - rid: 7632098408233697855
-    - rid: 7632098408233697797
+        - rid: 7632098409126036091
+        - rid: 7632098409126036092
+    - rid: 7632098409126036034
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697779
+          rid: 7632098409126036016
         m_Connections:
-        - rid: 7632098408233697771
-    - rid: 7632098408233697798
+        - rid: 7632098409126035952
+    - rid: 7632098409126036035
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697779
+          rid: 7632098409126036016
         m_Connections:
-        - rid: 7632098408233697800
-    - rid: 7632098408233697799
+        - rid: 7632098409126036037
+    - rid: 7632098409126036036
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -597,57 +1280,57 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1297137067128331915
         NodeModel:
-          rid: 7632098408233697779
+          rid: 7632098409126036016
         m_FieldValues:
-        - rid: 7632098408233697856
-        - rid: 7632098408233697857
-        - rid: 7632098408233697858
+        - rid: 7632098409126036093
+        - rid: 7632098409126036094
+        - rid: 7632098409126036095
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697800
+    - rid: 7632098409126036037
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697780
+          rid: 7632098409126036017
         m_Connections:
-        - rid: 7632098408233697798
-    - rid: 7632098408233697801
+        - rid: 7632098409126036035
+    - rid: 7632098409126036038
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697780
+          rid: 7632098409126036017
         m_Connections:
-        - rid: 7632098408233697802
-        - rid: 7632098408233697816
-        - rid: 7632098408233697830
-        - rid: 7632098408233697843
-    - rid: 7632098408233697802
+        - rid: 7632098409126036039
+        - rid: 7632098409126036053
+        - rid: 7632098409126036067
+        - rid: 7632098409126036080
+    - rid: 7632098409126036039
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697781
+          rid: 7632098409126036018
         m_Connections:
-        - rid: 7632098408233697801
-    - rid: 7632098408233697803
+        - rid: 7632098409126036038
+    - rid: 7632098409126036040
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697781
+          rid: 7632098409126036018
         m_Connections:
-        - rid: 7632098408233697807
-    - rid: 7632098408233697804
+        - rid: 7632098409126036044
+    - rid: 7632098409126036041
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -656,13 +1339,13 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1441252255204187787
         NodeModel:
-          rid: 7632098408233697781
+          rid: 7632098409126036018
         m_FieldValues:
-        - rid: 7632098408233697859
-        - rid: 7632098408233697860
+        - rid: 7632098409126036096
+        - rid: 7632098409126036097
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697805
+    - rid: 7632098409126036042
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -671,13 +1354,13 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1369194661166259851
         NodeModel:
-          rid: 7632098408233697781
+          rid: 7632098409126036018
         m_FieldValues:
-        - rid: 7632098408233697861
-        - rid: 7632098408233697862
+        - rid: 7632098409126036098
+        - rid: 7632098409126036099
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697806
+    - rid: 7632098409126036043
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -686,123 +1369,123 @@ MonoBehaviour:
           m_Value0: 4706153636540939941
           m_Value1: 1154942553909992356
         NodeModel:
-          rid: 7632098408233697781
+          rid: 7632098409126036018
         m_FieldValues:
-        - rid: 7632098408233697863
-        - rid: 7632098408233697864
-        - rid: 7632098408233697865
+        - rid: 7632098409126036100
+        - rid: 7632098409126036101
+        - rid: 7632098409126036102
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697807
+    - rid: 7632098409126036044
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697782
+          rid: 7632098409126036019
         m_Connections:
-        - rid: 7632098408233697803
-    - rid: 7632098408233697808
+        - rid: 7632098409126036040
+    - rid: 7632098409126036045
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697782
+          rid: 7632098409126036019
         m_Connections:
-        - rid: 7632098408233697809
-        - rid: 7632098408233697812
-    - rid: 7632098408233697809
+        - rid: 7632098409126036046
+        - rid: 7632098409126036049
+    - rid: 7632098409126036046
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697783
+          rid: 7632098409126036020
         m_Connections:
-        - rid: 7632098408233697808
-    - rid: 7632098408233697810
+        - rid: 7632098409126036045
+    - rid: 7632098409126036047
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697783
+          rid: 7632098409126036020
         m_Connections: []
-    - rid: 7632098408233697811
+    - rid: 7632098409126036048
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697866
+          rid: 7632098409126036103
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697812
+          rid: 7632098409126036104
+    - rid: 7632098409126036049
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697784
+          rid: 7632098409126036021
         m_Connections:
-        - rid: 7632098408233697808
-    - rid: 7632098408233697813
+        - rid: 7632098409126036045
+    - rid: 7632098409126036050
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697784
+          rid: 7632098409126036021
         m_Connections: []
-    - rid: 7632098408233697814
+    - rid: 7632098409126036051
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697868
+          rid: 7632098409126036105
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697815
+          rid: 7632098409126036104
+    - rid: 7632098409126036052
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: LastExecutedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697869
+          rid: 7632098409126036106
         LinkedVariable:
-          rid: 7632098408233697870
-    - rid: 7632098408233697816
+          rid: 7632098409126036107
+    - rid: 7632098409126036053
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697785
+          rid: 7632098409126036022
         m_Connections:
-        - rid: 7632098408233697801
-    - rid: 7632098408233697817
+        - rid: 7632098409126036038
+    - rid: 7632098409126036054
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697785
+          rid: 7632098409126036022
         m_Connections:
-        - rid: 7632098408233697821
-    - rid: 7632098408233697818
+        - rid: 7632098409126036058
+    - rid: 7632098409126036055
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -811,13 +1494,13 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1441252255204187787
         NodeModel:
-          rid: 7632098408233697785
+          rid: 7632098409126036022
         m_FieldValues:
-        - rid: 7632098408233697871
-        - rid: 7632098408233697872
+        - rid: 7632098409126036108
+        - rid: 7632098409126036109
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697819
+    - rid: 7632098409126036056
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -826,13 +1509,13 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1369194661166259851
         NodeModel:
-          rid: 7632098408233697785
+          rid: 7632098409126036022
         m_FieldValues:
-        - rid: 7632098408233697873
-        - rid: 7632098408233697874
+        - rid: 7632098409126036110
+        - rid: 7632098409126036111
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697820
+    - rid: 7632098409126036057
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -841,123 +1524,123 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1297137067128331915
         NodeModel:
-          rid: 7632098408233697785
+          rid: 7632098409126036022
         m_FieldValues:
-        - rid: 7632098408233697875
-        - rid: 7632098408233697876
-        - rid: 7632098408233697877
+        - rid: 7632098409126036112
+        - rid: 7632098409126036113
+        - rid: 7632098409126036114
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697821
+    - rid: 7632098409126036058
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697786
+          rid: 7632098409126036023
         m_Connections:
-        - rid: 7632098408233697817
-    - rid: 7632098408233697822
+        - rid: 7632098409126036054
+    - rid: 7632098409126036059
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697786
+          rid: 7632098409126036023
         m_Connections:
-        - rid: 7632098408233697823
-        - rid: 7632098408233697826
-    - rid: 7632098408233697823
+        - rid: 7632098409126036060
+        - rid: 7632098409126036063
+    - rid: 7632098409126036060
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697787
+          rid: 7632098409126036024
         m_Connections:
-        - rid: 7632098408233697822
-    - rid: 7632098408233697824
+        - rid: 7632098409126036059
+    - rid: 7632098409126036061
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697787
+          rid: 7632098409126036024
         m_Connections: []
-    - rid: 7632098408233697825
+    - rid: 7632098409126036062
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697878
+          rid: 7632098409126036115
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697826
+          rid: 7632098409126036104
+    - rid: 7632098409126036063
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697788
+          rid: 7632098409126036025
         m_Connections:
-        - rid: 7632098408233697822
-    - rid: 7632098408233697827
+        - rid: 7632098409126036059
+    - rid: 7632098409126036064
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697788
+          rid: 7632098409126036025
         m_Connections: []
-    - rid: 7632098408233697828
+    - rid: 7632098409126036065
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697879
+          rid: 7632098409126036116
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697829
+          rid: 7632098409126036104
+    - rid: 7632098409126036066
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: LastExecutedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697880
+          rid: 7632098409126036117
         LinkedVariable:
-          rid: 7632098408233697870
-    - rid: 7632098408233697830
+          rid: 7632098409126036107
+    - rid: 7632098409126036067
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697789
+          rid: 7632098409126036026
         m_Connections:
-        - rid: 7632098408233697801
-    - rid: 7632098408233697831
+        - rid: 7632098409126036038
+    - rid: 7632098409126036068
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697789
+          rid: 7632098409126036026
         m_Connections:
-        - rid: 7632098408233697834
-    - rid: 7632098408233697832
+        - rid: 7632098409126036071
+    - rid: 7632098409126036069
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -966,13 +1649,13 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1441252255204187787
         NodeModel:
-          rid: 7632098408233697789
+          rid: 7632098409126036026
         m_FieldValues:
-        - rid: 7632098408233697881
-        - rid: 7632098408233697882
+        - rid: 7632098409126036118
+        - rid: 7632098409126036119
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697833
+    - rid: 7632098409126036070
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -981,122 +1664,122 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1369194661166259851
         NodeModel:
-          rid: 7632098408233697789
+          rid: 7632098409126036026
         m_FieldValues:
-        - rid: 7632098408233697883
-        - rid: 7632098408233697884
+        - rid: 7632098409126036120
+        - rid: 7632098409126036121
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697834
+    - rid: 7632098409126036071
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697790
+          rid: 7632098409126036027
         m_Connections:
-        - rid: 7632098408233697831
-    - rid: 7632098408233697835
+        - rid: 7632098409126036068
+    - rid: 7632098409126036072
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697790
+          rid: 7632098409126036027
         m_Connections:
-        - rid: 7632098408233697836
-        - rid: 7632098408233697839
-    - rid: 7632098408233697836
+        - rid: 7632098409126036073
+        - rid: 7632098409126036076
+    - rid: 7632098409126036073
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697791
+          rid: 7632098409126036028
         m_Connections:
-        - rid: 7632098408233697835
-    - rid: 7632098408233697837
+        - rid: 7632098409126036072
+    - rid: 7632098409126036074
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697791
+          rid: 7632098409126036028
         m_Connections: []
-    - rid: 7632098408233697838
+    - rid: 7632098409126036075
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697885
+          rid: 7632098409126036122
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697839
+          rid: 7632098409126036104
+    - rid: 7632098409126036076
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697792
+          rid: 7632098409126036029
         m_Connections:
-        - rid: 7632098408233697835
-    - rid: 7632098408233697840
+        - rid: 7632098409126036072
+    - rid: 7632098409126036077
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697792
+          rid: 7632098409126036029
         m_Connections: []
-    - rid: 7632098408233697841
+    - rid: 7632098409126036078
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697886
+          rid: 7632098409126036123
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697842
+          rid: 7632098409126036104
+    - rid: 7632098409126036079
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: LastExecutedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697887
+          rid: 7632098409126036124
         LinkedVariable:
-          rid: 7632098408233697870
-    - rid: 7632098408233697843
+          rid: 7632098409126036107
+    - rid: 7632098409126036080
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697793
+          rid: 7632098409126036030
         m_Connections:
-        - rid: 7632098408233697801
-    - rid: 7632098408233697844
+        - rid: 7632098409126036038
+    - rid: 7632098409126036081
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697793
+          rid: 7632098409126036030
         m_Connections:
-        - rid: 7632098408233697847
-    - rid: 7632098408233697845
+        - rid: 7632098409126036084
+    - rid: 7632098409126036082
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -1105,13 +1788,13 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1441252255204187787
         NodeModel:
-          rid: 7632098408233697793
+          rid: 7632098409126036030
         m_FieldValues:
-        - rid: 7632098408233697888
-        - rid: 7632098408233697889
+        - rid: 7632098409126036125
+        - rid: 7632098409126036126
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697846
+    - rid: 7632098409126036083
       type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         ConditionType:
@@ -1120,202 +1803,202 @@ MonoBehaviour:
           m_Value0: 11118526154355575489
           m_Value1: 1369194661166259851
         NodeModel:
-          rid: 7632098408233697793
+          rid: 7632098409126036030
         m_FieldValues:
-        - rid: 7632098408233697890
-        - rid: 7632098408233697891
+        - rid: 7632098409126036127
+        - rid: 7632098409126036128
         OperatorFieldModel:
           rid: -2
-    - rid: 7632098408233697847
+    - rid: 7632098409126036084
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697794
+          rid: 7632098409126036031
         m_Connections:
-        - rid: 7632098408233697844
-    - rid: 7632098408233697848
+        - rid: 7632098409126036081
+    - rid: 7632098409126036085
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697794
+          rid: 7632098409126036031
         m_Connections:
-        - rid: 7632098408233697849
-        - rid: 7632098408233697852
-    - rid: 7632098408233697849
+        - rid: 7632098409126036086
+        - rid: 7632098409126036089
+    - rid: 7632098409126036086
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697795
+          rid: 7632098409126036032
         m_Connections:
-        - rid: 7632098408233697848
-    - rid: 7632098408233697850
+        - rid: 7632098409126036085
+    - rid: 7632098409126036087
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697795
+          rid: 7632098409126036032
         m_Connections: []
-    - rid: 7632098408233697851
+    - rid: 7632098409126036088
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697892
+          rid: 7632098409126036129
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697852
+          rid: 7632098409126036104
+    - rid: 7632098409126036089
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: InputPort
         m_PortDataFlowType: 0
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697796
+          rid: 7632098409126036033
         m_Connections:
-        - rid: 7632098408233697848
-    - rid: 7632098408233697853
+        - rid: 7632098409126036085
+    - rid: 7632098409126036090
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         m_Name: OutputPort
         m_PortDataFlowType: 1
         m_IsFloating: 0
         m_NodeModel:
-          rid: 7632098408233697796
+          rid: 7632098409126036033
         m_Connections: []
-    - rid: 7632098408233697854
+    - rid: 7632098409126036091
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697893
+          rid: 7632098409126036130
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697855
+          rid: 7632098409126036104
+    - rid: 7632098409126036092
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: LastExecutedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697894
+          rid: 7632098409126036131
         LinkedVariable:
-          rid: 7632098408233697870
-    - rid: 7632098408233697856
+          rid: 7632098409126036107
+    - rid: 7632098409126036093
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Distance
         Type:
           m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 7632098408233697895
+          rid: 7632098409126036132
         LinkedVariable:
-          rid: 7632098408233697896
-    - rid: 7632098408233697857
+          rid: 7632098409126036133
+    - rid: 7632098409126036094
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: MinDistance
         Type:
           m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 7632098408233697897
+          rid: 7632098409126036134
         LinkedVariable:
-          rid: 7632098408233697898
-    - rid: 7632098408233697858
+          rid: 7632098409126036135
+    - rid: 7632098409126036095
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: MaxDistance
         Type:
           m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 7632098408233697899
+          rid: 7632098409126036136
         LinkedVariable:
-          rid: 7632098408233697900
-    - rid: 7632098408233697859
+          rid: 7632098409126036137
+    - rid: 7632098409126036096
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697901
+          rid: 7632098409126036138
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697860
+          rid: 7632098409126036104
+    - rid: 7632098409126036097
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Move
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697902
+          rid: 7632098409126036139
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697861
+    - rid: 7632098409126036098
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: LastExecutedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697903
+          rid: 7632098409126036140
         LinkedVariable:
-          rid: 7632098408233697870
-    - rid: 7632098408233697862
+          rid: 7632098409126036107
+    - rid: 7632098409126036099
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: DisallowedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697904
+          rid: 7632098409126036141
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697863
+    - rid: 7632098409126036100
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Variable
         Type:
           m_SerializableType: Unity.Behavior.BlackboardVariable, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697905
+          rid: 7632098409126036142
         LinkedVariable:
-          rid: 7632098408233697906
-    - rid: 7632098408233697864
+          rid: 7632098409126036143
+    - rid: 7632098409126036101
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Operator
         Type:
           m_SerializableType: Unity.Behavior.ConditionOperator, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697907
+          rid: 7632098409126036144
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697865
+    - rid: 7632098409126036102
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: ComparisonValue
         Type:
           m_SerializableType: Unity.Behavior.BlackboardVariable, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697908
+          rid: 7632098409126036145
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697866
+    - rid: 7632098409126036103
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1323,7 +2006,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697867
+    - rid: 7632098409126036104
       type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         ID:
@@ -1333,7 +2016,7 @@ MonoBehaviour:
         IsExposed: 1
         m_IsShared: 0
         m_Value: {fileID: 0}
-    - rid: 7632098408233697868
+    - rid: 7632098409126036105
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1341,7 +2024,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697869
+    - rid: 7632098409126036106
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1349,87 +2032,87 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697870
+    - rid: 7632098409126036107
       type: {class: 'TypedVariableModel`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         ID:
-          m_Value0: 7689211013464088724
-          m_Value1: 12506668256704359406
+          m_Value0: 2269351532691346245
+          m_Value1: 454498011678183622
         Name: LastExecutedMove
         IsExposed: 1
         m_IsShared: 0
         m_Value: 0
-    - rid: 7632098408233697871
+    - rid: 7632098409126036108
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697909
+          rid: 7632098409126036146
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697872
+          rid: 7632098409126036104
+    - rid: 7632098409126036109
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Move
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697910
+          rid: 7632098409126036147
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697873
+    - rid: 7632098409126036110
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: LastExecutedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697911
+          rid: 7632098409126036148
         LinkedVariable:
-          rid: 7632098408233697870
-    - rid: 7632098408233697874
+          rid: 7632098409126036107
+    - rid: 7632098409126036111
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: DisallowedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697912
+          rid: 7632098409126036149
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697875
+    - rid: 7632098409126036112
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Distance
         Type:
           m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 7632098408233697913
+          rid: 7632098409126036150
         LinkedVariable:
-          rid: 7632098408233697914
-    - rid: 7632098408233697876
+          rid: 7632098409126036151
+    - rid: 7632098409126036113
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: MinDistance
         Type:
           m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 7632098408233697915
+          rid: 7632098409126036152
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697877
+    - rid: 7632098409126036114
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: MaxDistance
         Type:
           m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
-          rid: 7632098408233697916
+          rid: 7632098409126036153
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697878
+    - rid: 7632098409126036115
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1437,7 +2120,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697879
+    - rid: 7632098409126036116
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1445,7 +2128,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697880
+    - rid: 7632098409126036117
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1453,47 +2136,47 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697881
+    - rid: 7632098409126036118
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697917
+          rid: 7632098409126036154
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697882
+          rid: 7632098409126036104
+    - rid: 7632098409126036119
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Move
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697918
+          rid: 7632098409126036155
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697883
+    - rid: 7632098409126036120
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: LastExecutedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697919
+          rid: 7632098409126036156
         LinkedVariable:
-          rid: 7632098408233697870
-    - rid: 7632098408233697884
+          rid: 7632098409126036107
+    - rid: 7632098409126036121
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: DisallowedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697920
+          rid: 7632098409126036157
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697885
+    - rid: 7632098409126036122
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1501,7 +2184,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697886
+    - rid: 7632098409126036123
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1509,7 +2192,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697887
+    - rid: 7632098409126036124
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1517,47 +2200,47 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697888
+    - rid: 7632098409126036125
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Self
         Type:
           m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697921
+          rid: 7632098409126036158
         LinkedVariable:
-          rid: 7632098408233697867
-    - rid: 7632098408233697889
+          rid: 7632098409126036104
+    - rid: 7632098409126036126
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: Move
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697922
+          rid: 7632098409126036159
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697890
+    - rid: 7632098409126036127
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: LastExecutedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697923
+          rid: 7632098409126036160
         LinkedVariable:
-          rid: 7632098408233697870
-    - rid: 7632098408233697891
+          rid: 7632098409126036107
+    - rid: 7632098409126036128
       type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
         FieldName: DisallowedMove
         Type:
           m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
-          rid: 7632098408233697924
+          rid: 7632098409126036161
         LinkedVariable:
           rid: -2
-    - rid: 7632098408233697892
+    - rid: 7632098409126036129
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1565,7 +2248,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697893
+    - rid: 7632098409126036130
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1573,7 +2256,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697894
+    - rid: 7632098409126036131
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1581,7 +2264,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697895
+    - rid: 7632098409126036132
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1589,17 +2272,17 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697896
+    - rid: 7632098409126036133
       type: {class: 'TypedVariableModel`1[[System.Single, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         ID:
-          m_Value0: 9366165384795059129
-          m_Value1: 15470460920701298864
+          m_Value0: 13100798348548700304
+          m_Value1: 14856226075236680808
         Name: DistanceToPlayer
         IsExposed: 1
         m_IsShared: 0
         m_Value: 999
-    - rid: 7632098408233697897
+    - rid: 7632098409126036134
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1607,17 +2290,17 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697898
+    - rid: 7632098409126036135
       type: {class: 'TypedVariableModel`1[[System.Single, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         ID:
-          m_Value0: 255741753228337203
-          m_Value1: 3275745644229948049
+          m_Value0: 2291568684755481541
+          m_Value1: 8822126677984978250
         Name: MeleeAttackRange
         IsExposed: 1
         m_IsShared: 0
         m_Value: 3
-    - rid: 7632098408233697899
+    - rid: 7632098409126036136
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1625,17 +2308,17 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697900
+    - rid: 7632098409126036137
       type: {class: 'TypedVariableModel`1[[System.Single, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         ID:
-          m_Value0: 4476944219611275897
-          m_Value1: 10367076074288343223
+          m_Value0: 10223522614100827824
+          m_Value1: 6452856732532648850
         Name: LongAttackRange
         IsExposed: 1
         m_IsShared: 0
         m_Value: 9
-    - rid: 7632098408233697901
+    - rid: 7632098409126036138
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1643,7 +2326,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697902
+    - rid: 7632098409126036139
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1651,7 +2334,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 4
-    - rid: 7632098408233697903
+    - rid: 7632098409126036140
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1659,7 +2342,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697904
+    - rid: 7632098409126036141
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1667,24 +2350,24 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 4
-    - rid: 7632098408233697905
+    - rid: 7632098409126036142
       type: {class: 'BlackboardVariable`1[[Unity.Behavior.BlackboardVariable, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
           m_Value0: 0
           m_Value1: 0
         Name: 
-    - rid: 7632098408233697906
+    - rid: 7632098409126036143
       type: {class: 'TypedVariableModel`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         ID:
-          m_Value0: 12763258947423655648
-          m_Value1: 17034801405156686377
+          m_Value0: 9120008270664988118
+          m_Value1: 5989630054781421915
         Name: IsPlayerElevated
         IsExposed: 1
         m_IsShared: 0
         m_Value: 0
-    - rid: 7632098408233697907
+    - rid: 7632098409126036144
       type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1692,7 +2375,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697908
+    - rid: 7632098409126036145
       type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1700,7 +2383,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 1
-    - rid: 7632098408233697909
+    - rid: 7632098409126036146
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1708,7 +2391,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697910
+    - rid: 7632098409126036147
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1716,7 +2399,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 2
-    - rid: 7632098408233697911
+    - rid: 7632098409126036148
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1724,7 +2407,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697912
+    - rid: 7632098409126036149
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1732,7 +2415,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 2
-    - rid: 7632098408233697913
+    - rid: 7632098409126036150
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1740,17 +2423,17 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697914
+    - rid: 7632098409126036151
       type: {class: 'TypedVariableModel`1[[System.Single, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         ID:
-          m_Value0: 16496399624181928676
-          m_Value1: 7372021607926059106
+          m_Value0: 3495565560830655749
+          m_Value1: 10520243300564592800
         Name: DistanceToFacingWall
         IsExposed: 1
         m_IsShared: 0
         m_Value: 999
-    - rid: 7632098408233697915
+    - rid: 7632098409126036152
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1758,7 +2441,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 3
-    - rid: 7632098408233697916
+    - rid: 7632098409126036153
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1766,7 +2449,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 999
-    - rid: 7632098408233697917
+    - rid: 7632098409126036154
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1774,7 +2457,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697918
+    - rid: 7632098409126036155
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1782,7 +2465,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 4
-    - rid: 7632098408233697919
+    - rid: 7632098409126036156
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1790,7 +2473,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697920
+    - rid: 7632098409126036157
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1798,7 +2481,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 4
-    - rid: 7632098408233697921
+    - rid: 7632098409126036158
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1806,7 +2489,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 7632098408233697922
+    - rid: 7632098409126036159
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1814,7 +2497,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 7
-    - rid: 7632098408233697923
+    - rid: 7632098409126036160
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1822,7 +2505,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 0
-    - rid: 7632098408233697924
+    - rid: 7632098409126036161
       type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1830,7 +2513,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 7
---- !u!114 &538283601162174914
+--- !u!114 &4544159804611055954
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1842,18 +2525,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c02bb70996b49eba31d0c206e28da24, type: 3}
   m_Name: GapCloseTacticsSubgraph Blackboard
   m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.RuntimeBlackboardAsset
-  VersionTimestamp: 639318691590464170
+  VersionTimestamp: 639318725632446360
   AssetID:
     m_Value0: 0
     m_Value1: 0
   m_Blackboard:
     m_Variables:
-    - rid: 7632098408233697772
+    - rid: 7632098409126035953
   m_SharedBlackboardVariableGuids: []
   references:
     version: 2
     RefIds:
-    - rid: 7632098408233697772
+    - rid: 7632098409126035953
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -1861,703 +2544,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 0}
---- !u!114 &1199742848720307342
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: db920e62f70f420bb33c771449926fa4, type: 3}
-  m_Name: GapCloseTacticsSubgraph
-  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraph
-  Graphs:
-  - rid: 7632098408233697773
-  m_DebugInfo: {fileID: -2416021036739949862}
-  m_WasCompileWithPlaceholderNode: 0
-  references:
-    version: 2
-    RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
-    - rid: 7632098408233697773
-      type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        AuthoringAssetID:
-          m_Value0: 5030549386402098215
-          m_Value1: 4477739930711378889
-        m_DebugInfo: {fileID: -2416021036739949862}
-        BlackboardReference:
-          rid: 7632098408233697774
-        BlackboardGroupReferences:
-        - rid: 7632098408233697986
-        Root:
-          rid: 7632098408233697987
-        m_VersionTimestamp: 639318691592891910
-    - rid: 7632098408233697774
-      type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        m_Blackboard:
-          rid: 7632098408233697776
-        m_Source: {fileID: 538283601162174914}
-    - rid: 7632098408233697776
-      type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        m_Variables:
-        - rid: 7632098408233697777
-    - rid: 7632098408233697777
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        m_Value: {fileID: 0}
-    - rid: 7632098408233697968
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 4
-    - rid: 7632098408233697969
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 4
-    - rid: 7632098408233697970
-      type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 7632098408233697971
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
-    - rid: 7632098408233697974
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 7632098408233697975
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 2
-    - rid: 7632098408233697976
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 3
-    - rid: 7632098408233697977
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 999
-    - rid: 7632098408233697980
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 4
-    - rid: 7632098408233697981
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 4
-    - rid: 7632098408233697984
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 7
-    - rid: 7632098408233697985
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 7
-    - rid: 7632098408233697986
-      type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        m_Blackboard:
-          rid: 7632098408233697988
-        m_Source: {fileID: -1051901762956371462, guid: e66121ed7a6fd3b41ab8e772ece478e5, type: 2}
-    - rid: 7632098408233697987
-      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 11588438412567375872
-          m_Value1: 2239142653830969780
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: -2
-        m_Child:
-          rid: 7632098408233697989
-        Repeat: 0
-        AllowMultipleRepeatsPerTick: 0
-    - rid: 7632098408233697988
-      type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        m_Variables:
-        - rid: 7632098408233697990
-        - rid: 7632098408233697991
-        - rid: 7632098408233697992
-        - rid: 7632098408233697993
-        - rid: 7632098408233697994
-        - rid: 7632098408233697995
-        - rid: 7632098408233697996
-        - rid: 7632098408233697997
-        - rid: 7632098408233697998
-        - rid: 7632098408233697999
-        - rid: 7632098408233698000
-        - rid: 7632098408233698001
-        - rid: 7632098408233698002
-        - rid: 7632098408233698003
-        - rid: 7632098408233698004
-        - rid: 7632098408233698005
-    - rid: 7632098408233697989
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 8146607407768779982
-          m_Value1: 15923015968993417654
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233697987
-        m_Children:
-        - rid: 7632098408233698006
-        - rid: 7632098408233698007
-        m_RegisteredObservers: []
-    - rid: 7632098408233697990
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 5716268254775249905
-          m_Value1: 2420810495575643936
-        Name: PlayerTarget
-        m_Value: {fileID: 0}
-    - rid: 7632098408233697991
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 5633726464852045060
-          m_Value1: 16619537113292461959
-        Name: HasPlayerTarget
-        m_Value: 0
-    - rid: 7632098408233697992
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 9366165384795059129
-          m_Value1: 15470460920701298864
-        Name: DistanceToPlayer
-        m_Value: 999
-    - rid: 7632098408233697993
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 6481585461988493193
-          m_Value1: 7997083751604657305
-        Name: VerticalOffsetToPlayer
-        m_Value: 0
-    - rid: 7632098408233697994
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 12763258947423655648
-          m_Value1: 17034801405156686377
-        Name: IsPlayerElevated
-        m_Value: 0
-    - rid: 7632098408233697995
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 16496399624181928676
-          m_Value1: 7372021607926059106
-        Name: DistanceToFacingWall
-        m_Value: 999
-    - rid: 7632098408233697996
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 16440058472298530472
-          m_Value1: 6018514046616764820
-        Name: PlayerCornerednessRatio
-        m_Value: 0
-    - rid: 7632098408233697997
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 12829976848150767635
-          m_Value1: 15586013210465164370
-        Name: CurrentHealthRatio
-        m_Value: 1
-    - rid: 7632098408233697998
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatPhase, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 17667530787052588567
-          m_Value1: 17434541091241880145
-        Name: CurrentCombatPhase
-        m_Value: 0
-    - rid: 7632098408233697999
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatPhaseChangedEventChannel, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 8682925511373050946
-          m_Value1: 11565219015306632978
-        Name: CombatPhaseChanged
-        m_Value: {fileID: 11400000, guid: 1e40d42b0fb0823b8a7c0f4ffd0148b3, type: 2}
-    - rid: 7632098408233698000
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 13621626950757546799
-          m_Value1: 5710329710637944710
-        Name: PendingPhaseTransition
-        m_Value: 0
-    - rid: 7632098408233698001
-      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.CombatMoveId, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 7689211013464088724
-          m_Value1: 12506668256704359406
-        Name: LastExecutedMove
-        m_Value: 0
-    - rid: 7632098408233698002
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 3225171221357985304
-          m_Value1: 16989379597764407964
-        Name: AggroDetectionRange
-        m_Value: 12
-    - rid: 7632098408233698003
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 255741753228337203
-          m_Value1: 3275745644229948049
-        Name: MeleeAttackRange
-        m_Value: 3
-    - rid: 7632098408233698004
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 4476944219611275897
-          m_Value1: 10367076074288343223
-        Name: LongAttackRange
-        m_Value: 9
-    - rid: 7632098408233698005
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 4289660593327684753
-          m_Value1: 10925127306504533114
-        Name: RecoveryRestDuration
-        m_Value: 1
-    - rid: 7632098408233698006
-      type: {class: ConditionalGuardAction, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 8146607407768779982
-          m_Value1: 15923015968993417654
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233697989
-        m_Conditions:
-        - rid: 7632098408233698008
-        m_RequiresAllConditions: 1
-    - rid: 7632098408233698007
-      type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 116329805181104317
-          m_Value1: 1458391494075119631
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233697989
-        m_Children:
-        - rid: 7632098408233698009
-        - rid: 7632098408233698010
-        - rid: 7632098408233698011
-        - rid: 7632098408233698012
-        m_RegisteredObservers: []
-    - rid: 7632098408233698008
-      type: {class: DistanceInRangeCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        Distance:
-          rid: 7632098408233697992
-        MinDistance:
-          rid: 7632098408233698003
-        MaxDistance:
-          rid: 7632098408233698004
-    - rid: 7632098408233698009
-      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 10739097067414354932
-          m_Value1: 1138070717983173848
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698007
-        m_Child:
-          rid: 7632098408233698013
-        m_Conditions:
-        - rid: 7632098408233698014
-        - rid: 7632098408233698015
-        - rid: 7632098408233698016
-        m_RequiresAllConditions: 1
-        m_ObserverType: 0
-    - rid: 7632098408233698010
-      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 16337331211331816397
-          m_Value1: 14375066600263599135
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698007
-        m_Child:
-          rid: 7632098408233698017
-        m_Conditions:
-        - rid: 7632098408233698018
-        - rid: 7632098408233698019
-        - rid: 7632098408233698020
-        m_RequiresAllConditions: 1
-        m_ObserverType: 0
-    - rid: 7632098408233698011
-      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 10681887029074922010
-          m_Value1: 13888881768960080346
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698007
-        m_Child:
-          rid: 7632098408233698021
-        m_Conditions:
-        - rid: 7632098408233698022
-        - rid: 7632098408233698023
-        m_RequiresAllConditions: 1
-        m_ObserverType: 0
-    - rid: 7632098408233698012
-      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 3784773257652018144
-          m_Value1: 9614771876922610637
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698007
-        m_Child:
-          rid: 7632098408233698024
-        m_Conditions:
-        - rid: 7632098408233698025
-        - rid: 7632098408233698026
-        m_RequiresAllConditions: 1
-        m_ObserverType: 0
-    - rid: 7632098408233698013
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 18231126328190091758
-          m_Value1: 13239346532501107532
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698009
-        m_Children:
-        - rid: 7632098408233698027
-        - rid: 7632098408233698028
-        m_RegisteredObservers: []
-    - rid: 7632098408233698014
-      type: {class: HasBehaviourCapabilityCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        Self:
-          rid: 7632098408233697777
-        Move:
-          rid: 7632098408233697968
-    - rid: 7632098408233698015
-      type: {class: NotLastExecutedMoveCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        LastExecutedMove:
-          rid: 7632098408233698001
-        DisallowedMove:
-          rid: 7632098408233697969
-    - rid: 7632098408233698016
-      type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        Variable:
-          rid: 7632098408233697994
-        Operator:
-          rid: 7632098408233697970
-        ComparisonValue:
-          rid: 7632098408233697971
-    - rid: 7632098408233698017
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 469530536495533694
-          m_Value1: 4729459451462645609
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698010
-        m_Children:
-        - rid: 7632098408233698029
-        - rid: 7632098408233698030
-        m_RegisteredObservers: []
-    - rid: 7632098408233698018
-      type: {class: HasBehaviourCapabilityCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        Self:
-          rid: 7632098408233697777
-        Move:
-          rid: 7632098408233697974
-    - rid: 7632098408233698019
-      type: {class: NotLastExecutedMoveCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        LastExecutedMove:
-          rid: 7632098408233698001
-        DisallowedMove:
-          rid: 7632098408233697975
-    - rid: 7632098408233698020
-      type: {class: DistanceInRangeCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        Distance:
-          rid: 7632098408233697995
-        MinDistance:
-          rid: 7632098408233697976
-        MaxDistance:
-          rid: 7632098408233697977
-    - rid: 7632098408233698021
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 13701586584730813442
-          m_Value1: 14127949526711601491
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698011
-        m_Children:
-        - rid: 7632098408233698031
-        - rid: 7632098408233698032
-        m_RegisteredObservers: []
-    - rid: 7632098408233698022
-      type: {class: HasBehaviourCapabilityCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        Self:
-          rid: 7632098408233697777
-        Move:
-          rid: 7632098408233697980
-    - rid: 7632098408233698023
-      type: {class: NotLastExecutedMoveCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        LastExecutedMove:
-          rid: 7632098408233698001
-        DisallowedMove:
-          rid: 7632098408233697981
-    - rid: 7632098408233698024
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 17800686509296277219
-          m_Value1: 2988782964901195782
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698012
-        m_Children:
-        - rid: 7632098408233698033
-        - rid: 7632098408233698034
-        m_RegisteredObservers: []
-    - rid: 7632098408233698025
-      type: {class: HasBehaviourCapabilityCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        Self:
-          rid: 7632098408233697777
-        Move:
-          rid: 7632098408233697984
-    - rid: 7632098408233698026
-      type: {class: NotLastExecutedMoveCondition, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        Graph:
-          rid: 7632098408233697773
-        LastExecutedMove:
-          rid: 7632098408233698001
-        DisallowedMove:
-          rid: 7632098408233697985
-    - rid: 7632098408233698027
-      type: {class: FacePlayerAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        ID:
-          m_Value0: 4005531107185780514
-          m_Value1: 12174220894661258940
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698013
-        Self:
-          rid: 7632098408233697777
-    - rid: 7632098408233698028
-      type: {class: LeapSlamAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        ID:
-          m_Value0: 11533351482537925863
-          m_Value1: 9873105773289521846
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698013
-        Self:
-          rid: 7632098408233697777
-        LastExecutedMove:
-          rid: 7632098408233698001
-    - rid: 7632098408233698029
-      type: {class: FacePlayerAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        ID:
-          m_Value0: 17553557738183663260
-          m_Value1: 11277638267304624534
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698017
-        Self:
-          rid: 7632098408233697777
-    - rid: 7632098408233698030
-      type: {class: ChargeAttackAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        ID:
-          m_Value0: 12317335164740500618
-          m_Value1: 7693632168221410284
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698017
-        Self:
-          rid: 7632098408233697777
-        LastExecutedMove:
-          rid: 7632098408233698001
-    - rid: 7632098408233698031
-      type: {class: FacePlayerAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        ID:
-          m_Value0: 8454456852723287972
-          m_Value1: 3029697835550499642
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698021
-        Self:
-          rid: 7632098408233697777
-    - rid: 7632098408233698032
-      type: {class: LeapSlamAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        ID:
-          m_Value0: 7607434121046191510
-          m_Value1: 12586747202564525756
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698021
-        Self:
-          rid: 7632098408233697777
-        LastExecutedMove:
-          rid: 7632098408233698001
-    - rid: 7632098408233698033
-      type: {class: FacePlayerAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        ID:
-          m_Value0: 12100483183948363839
-          m_Value1: 3060169944634737468
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698024
-        Self:
-          rid: 7632098408233697777
-    - rid: 7632098408233698034
-      type: {class: WarpAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
-      data:
-        ID:
-          m_Value0: 11380637541562230853
-          m_Value1: 14233631380314720311
-        Graph:
-          rid: 7632098408233697773
-        m_Parent:
-          rid: 7632098408233698024
-        Self:
-          rid: 7632098408233697777
-        LastExecutedMove:
-          rid: 7632098408233698001
---- !u!114 &8379463841581141099
+--- !u!114 &6518953041857177854
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2573,15 +2560,15 @@ MonoBehaviour:
     m_Value0: 0
     m_Value1: 0
   m_Variables:
-  - rid: 7632098408233697778
-  m_VersionTimestamp: 639318691590464170
+  - rid: 7632098409126035954
+  m_VersionTimestamp: 639318725632446360
   m_CommandBuffer:
     m_Commands: []
-  m_RuntimeBlackboardAsset: {fileID: 538283601162174914}
+  m_RuntimeBlackboardAsset: {fileID: 4544159804611055954}
   references:
     version: 2
     RefIds:
-    - rid: 7632098408233697778
+    - rid: 7632098409126035954
       type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
         ID:
@@ -2591,3 +2578,16 @@ MonoBehaviour:
         IsExposed: 1
         m_IsShared: 0
         m_Value: {fileID: 0}
+--- !u!114 &7927421201205942710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b27bb6d9a2c8d540a10dff10acc543e, type: 3}
+  m_Name: GapCloseTacticsSubgraph Debug Info
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphDebugInfo
+  m_CodeBreakPointsList: []

@@ -10,6 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// directly to the entity Blackboard, and pulses <see cref="CombatPhaseChangedEventChannel"/>
     /// when advancing into a new phase.
     /// </summary>
+    [DefaultExecutionOrder(-50)]
     public sealed class CombatPhaseSensor : MonoBehaviour
     {
         [SerializeField]

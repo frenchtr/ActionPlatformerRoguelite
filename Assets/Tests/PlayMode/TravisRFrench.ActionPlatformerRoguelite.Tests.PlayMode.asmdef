@@ -4,6 +4,9 @@
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
         "TravisRFrench.Signals.Runtime",
+        "KinematicCharacterController",
+        "Unity.Behavior",
+        "Unity.Behavior.SerializableGUID",
         "UnityEngine.TestRunner"
     ],
     "includePlatforms": [],

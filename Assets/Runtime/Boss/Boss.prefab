@@ -136,20 +136,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphAgent
-  m_Graph: {fileID: 5832045423372898849, guid: e23c1c138c529c9fe864414ed38ae4c0, type: 2}
+  m_Graph: {fileID: -2002569034525626899, guid: e23c1c138c529c9fe864414ed38ae4c0, type: 2}
   m_BlackboardVariableOverridesList:
-  - rid: 7632098408234484005
-  - rid: 7632098408234484006
-  - rid: 7632098408234484007
-  - rid: 7632098408234484008
-  - rid: 7632098408234484009
-  m_OriginalGraph: {fileID: 5832045423372898849, guid: e23c1c138c529c9fe864414ed38ae4c0, type: 2}
+  - rid: 7632098409126822215
+  - rid: 7632098409126822216
+  - rid: 7632098409126822217
+  - rid: 7632098409126822218
+  - rid: 7632098409126822219
+  m_OriginalGraph: {fileID: -2002569034525626899, guid: e23c1c138c529c9fe864414ed38ae4c0, type: 2}
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
-    - rid: 7632098408234484005
+    - rid: 7632098409126822215
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -157,36 +157,36 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 2234114887408636796}
-    - rid: 7632098408234484006
+    - rid: 7632098409126822216
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 3225171221357985304
-          m_Value1: 16989379597764407964
+          m_Value0: 16244692386267715264
+          m_Value1: 16996891414896027717
         Name: AggroDetectionRange
         m_Value: 50
-    - rid: 7632098408234484007
+    - rid: 7632098409126822217
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 255741753228337203
-          m_Value1: 3275745644229948049
+          m_Value0: 2291568684755481541
+          m_Value1: 8822126677984978250
         Name: MeleeAttackRange
         m_Value: 3.5
-    - rid: 7632098408234484008
+    - rid: 7632098409126822218
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 4476944219611275897
-          m_Value1: 10367076074288343223
+          m_Value0: 10223522614100827824
+          m_Value1: 6452856732532648850
         Name: LongAttackRange
         m_Value: 9.5
-    - rid: 7632098408234484009
+    - rid: 7632098409126822219
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 4289660593327684753
-          m_Value1: 10925127306504533114
+          m_Value0: 91492378494384118
+          m_Value1: 6654544215196954938
         Name: RecoveryRestDuration
         m_Value: 1.2
 --- !u!114 &8473352058699276419

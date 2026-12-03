@@ -10,6 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// Probes left/right arena walls and writes facing wall distance and player corneredness
     /// directly to the entity Blackboard.
     /// </summary>
+    [DefaultExecutionOrder(-50)]
     public sealed class ArenaBoundsSensor : MonoBehaviour
     {
         [SerializeField]

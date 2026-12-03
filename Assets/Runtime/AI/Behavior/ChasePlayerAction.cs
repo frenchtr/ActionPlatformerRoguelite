@@ -98,6 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
             if (this.chase.HasReachedTarget)
             {
                 this.chase.Cancel();
+                this.targetSensor.Refresh();
                 return Status.Success;
             }
 

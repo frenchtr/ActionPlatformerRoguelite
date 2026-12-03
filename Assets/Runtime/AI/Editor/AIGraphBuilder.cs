@@ -772,24 +772,81 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
                 InvokeMethod(node, "EnsureFieldValuesAreUpToDate");
 
-                if (GetPropertyOrField(node, "Fields") is IEnumerable fields)
-                {
-                    foreach (var field in fields)
-                    {
-                        var fieldName = GetPropertyOrField(field, "FieldName") as string;
-                        if (fieldName == "Subgraph" || fieldName == "Blackboard")
-                        {
-                            continue;
-                        }
-
-                        if (!string.IsNullOrEmpty(fieldName) && this.varsByName.TryGetValue(fieldName, out var parentVar))
-                        {
-                            SetPropertyOrField(field, "LinkedVariable", parentVar);
-                        }
-                    }
-                }
+                // Explicitly bind every exposed variable on the subgraph (both embedded Blackboard
+                // and linked shared blackboards such as AICombatBlackboard) to the parent graph's
+                // matching variable so SubgraphNodeTransformer shares the exact same runtime
+                // BlackboardVariable instances across the root graph and all subgraphs.
+                this.LinkSubgraphExposedVariables(node, subgraph.Authoring);
 
                 return node;
+            }
+
+            private void LinkSubgraphExposedVariables(object subgraphNode, ScriptableObject subgraphAuthoring)
+            {
+                if (subgraphAuthoring == null)
+                {
+                    return;
+                }
+
+                var subgraphBlackboard = GetProperty(subgraphAuthoring, "Blackboard");
+                this.LinkSubgraphVariablesFromBlackboard(subgraphNode, subgraphBlackboard);
+
+                var sharedBlackboardsField = this.authoringType.GetField(
+                    "m_Blackboards",
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                if (sharedBlackboardsField?.GetValue(subgraphAuthoring) is IEnumerable sharedBlackboards)
+                {
+                    foreach (var sharedBlackboard in sharedBlackboards)
+                    {
+                        this.LinkSubgraphVariablesFromBlackboard(subgraphNode, sharedBlackboard);
+                    }
+                }
+            }
+
+            private void LinkSubgraphVariablesFromBlackboard(object subgraphNode, object blackboard)
+            {
+                if (blackboard == null)
+                {
+                    return;
+                }
+
+                foreach (var subVar in GetVariables(blackboard))
+                {
+                    if (subVar == null)
+                    {
+                        continue;
+                    }
+
+                    var isExposed = GetPropertyOrField(subVar, "IsExposed") as bool? ?? false;
+                    if (!isExposed)
+                    {
+                        continue;
+                    }
+
+                    var varName = GetPropertyOrField(subVar, "Name") as string;
+                    if (string.IsNullOrEmpty(varName)
+                        || varName == "Subgraph"
+                        || varName == "Blackboard"
+                        || !this.varsByName.TryGetValue(varName, out var parentVar))
+                    {
+                        continue;
+                    }
+
+                    var varType = GetPropertyOrField(subVar, "Type") as Type;
+                    if (varType == null)
+                    {
+                        continue;
+                    }
+
+                    var field = GetOrCreateNodeField(subgraphNode, varName, varType);
+                    SetPropertyOrField(field, "LinkedVariable", parentVar);
+
+                    var varId = GetPropertyOrField(subVar, "ID");
+                    if (varId != null)
+                    {
+                        InvokeMethod(subgraphNode, "SetVariableOverride", varId, true);
+                    }
+                }
             }
 
             public void LinkField(object node, string fieldName, string variableName)
