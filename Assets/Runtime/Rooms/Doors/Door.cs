@@ -40,6 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
         private UniTask activeMotion = UniTask.CompletedTask;
         private BoxCollider lockBlocker;
+        private int motionVersion;
 
         public DoorState CurrentState => this.currentState;
 
@@ -118,6 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             }
 
             this.StopActiveMotion();
+            var version = this.motionVersion;
 
             if (animate)
             {
@@ -132,6 +134,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                     tweenSettings);
                 this.activeMotion = tween.ToUniTask();
                 await this.activeMotion;
+
+                if (this.isLocked || version != this.motionVersion)
+                {
+                    return;
+                }
             }
             else
             {
@@ -165,6 +172,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             }
 
             this.StopActiveMotion();
+            var version = this.motionVersion;
 
             if (animate)
             {
@@ -178,6 +186,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                     tweenSettings);
                 this.activeMotion = tween.ToUniTask();
                 await this.activeMotion;
+
+                if (version != this.motionVersion)
+                {
+                    return;
+                }
             }
             else
             {
@@ -251,6 +264,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
         private void StopActiveMotion()
         {
+            this.motionVersion++;
             if (this.leafTransform != null)
             {
                 Tween.StopAll(this.leafTransform);
