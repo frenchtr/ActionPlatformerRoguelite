@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
@@ -141,6 +142,70 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             DestroyLayers(layers);
         }
 
+        [Test]
+        public void Unbound_ShowAndHideMetaShop_ReturnFalse()
+        {
+            Assert.IsFalse(this.service.ShowMetaShop());
+            Assert.IsFalse(this.service.HideMetaShop());
+        }
+
+        [Test]
+        public void Bound_ShowAndHideMetaShop_ReturnFalseWhenScreenUnassigned()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+
+            Assert.IsFalse(this.service.ShowMetaShop());
+            Assert.IsFalse(this.service.HideMetaShop());
+            Assert.IsNull(this.service.ActiveScreen);
+
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void Bound_ShowAndHideMetaShop_ShowsAndHidesWiredScreen()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var metaShop = CreateMetaShopScreen();
+            SetPrivateField(root, "metaShopScreen", metaShop);
+
+            Assert.IsTrue(this.service.ShowMetaShop());
+            Assert.AreSame(metaShop, this.service.ActiveScreen);
+            Assert.IsTrue(metaShop.IsVisible);
+            Assert.IsTrue(metaShop.gameObject.activeSelf);
+
+            Assert.IsTrue(this.service.HideMetaShop());
+            Assert.IsNull(this.service.ActiveScreen);
+            Assert.IsFalse(metaShop.IsVisible);
+            Assert.IsFalse(metaShop.gameObject.activeSelf);
+
+            Object.DestroyImmediate(metaShop.gameObject);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void Bound_HideMetaShop_WhenOtherScreenActive_ReturnsFalseAndLeavesOtherActive()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var metaShop = CreateMetaShopScreen();
+            var other = CreateScreen("other", pauses: false);
+            SetPrivateField(root, "metaShopScreen", metaShop);
+
+            this.service.Show(other);
+            Assert.IsFalse(this.service.HideMetaShop());
+            Assert.AreSame(other, this.service.ActiveScreen);
+            Assert.IsTrue(other.gameObject.activeSelf);
+
+            Object.DestroyImmediate(other.gameObject);
+            Object.DestroyImmediate(metaShop.gameObject);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
         private UIRoot CreateBoundRoot(Dictionary<UILayerId, UILayer> layers)
         {
             var go = new GameObject("UIRoot", typeof(UIRoot));
@@ -185,6 +250,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             var screen = go.GetComponent<TestScreen>();
             screen.Configure(id, pauses);
             return screen;
+        }
+
+        private static MetaShopScreen CreateMetaShopScreen()
+        {
+            var go = new GameObject("MetaShop", typeof(RectTransform));
+            go.SetActive(false);
+            var view = go.AddComponent<MetaShopView>();
+            SetPrivateField(view, "root", go);
+            var screen = go.AddComponent<MetaShopScreen>();
+            SetPrivateField(screen, "view", view);
+            SetPrivateField(typeof(UIScreen), screen, "id", "MetaShop");
+            SetPrivateField(typeof(UIScreen), screen, "pausesGameplay", false);
+            return screen;
+        }
+
+        private static void SetPrivateField(object target, string fieldName, object value)
+        {
+            SetPrivateField(target.GetType(), target, fieldName, value);
+        }
+
+        private static void SetPrivateField(System.Type type, object target, string fieldName, object value)
+        {
+            type.GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(target, value);
         }
 
         private sealed class TestScreen : UIScreen
