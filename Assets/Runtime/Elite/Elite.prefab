@@ -79,7 +79,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 100
+  baseMaximum: 200
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &88666063648110449
 MonoBehaviour:
@@ -195,26 +195,46 @@ MonoBehaviour:
   m_GameObject: {fileID: 1908715471982574841}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d513e9b01e777f6a1847615d3837d9db, type: 3}
+  m_Script: {fileID: 11500000, guid: 2958fa77c51fd53afb32e446fa031beb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.EliteController
-  gapBetweenAttacks: 1.75
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossController
+  gapBetweenAttacks: 1.6
   initialDelay: 1.25
-  telegraphDuration: 0.7
+  slashTelegraphDuration: 0.65
+  slamTelegraphDuration: 1
+  chargeTelegraphDuration: 1.1
   slashActiveDuration: 0.2
-  recoveryDuration: 0.35
+  slamActiveDuration: 0.25
+  slashRecoveryDuration: 0.45
+  slamRecoveryDuration: 0.7
+  chargeRecoveryDuration: 0.9
+  slamTrackingLockWindow: 0.25
   slashDamage: 12
+  slamDamage: 14
+  chargeDamage: 12
   slashHitboxSize: {x: 2, y: 1.6, z: 1.2}
   slashHitboxOffset: {x: 1.2, y: 1, z: 0}
+  slamHitboxSize: {x: 3, y: 1.2, z: 1.5}
+  slamHeight: 0.6
+  chargeHitboxSize: {x: 2.2, y: 1.8, z: 1.2}
+  chargeHitboxOffset: {x: 0, y: 1, z: 0}
+  chargeSpeed: 24
+  chargeDistance: 9
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  varyAttacks: 0
+  phaseTwoHealthRatio: 0
+  phaseTwoTempoScale: 0.8
+  phaseTwoDamageScale: 1.1
+  phaseTwoChargeDistanceScale: 1.2
   facingVisual: {fileID: 1947096248830400936}
   telegraph: {fileID: 5190862656365157210}
   attackFeedback: {fileID: 4327629099480251106}
   player: {fileID: 0}
   selfHealth: {fileID: 2987402596279124616}
   killable: {fileID: 2990683731068523768}
+  useLegacyBrainFallback: 1
 --- !u!114 &7345945661297725982
 MonoBehaviour:
   m_ObjectHideFlags: 0
