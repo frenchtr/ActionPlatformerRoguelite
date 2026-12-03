@@ -60,6 +60,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         [Tooltip("When enabled, waves loop forever and RoomCleared is never published (testing).")]
         private bool endlessMode;
 
+        [SerializeField]
+        private SquadCoordinator squadCoordinator;
+
         private WaveEncounterState state;
         private readonly EncounterClearTracker clearTracker = new();
         private bool hasBegun;
@@ -87,6 +90,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             if (this.room == null)
             {
                 this.room = EncounterRoomResolver.Resolve(this);
+            }
+
+            if (this.squadCoordinator == null)
+            {
+                this.squadCoordinator = this.GetComponent<SquadCoordinator>()
+                    ?? this.GetComponentInParent<SquadCoordinator>();
             }
 
             this.SyncRoomIdFromIdentity();
@@ -227,6 +236,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 $" count={wave.Count}",
                 this);
 
+            var activeCoordinator = this.squadCoordinator;
+            if (activeCoordinator == null && positions.Length > 1)
+            {
+                activeCoordinator = this.GetComponent<SquadCoordinator>()
+                    ?? this.gameObject.AddComponent<SquadCoordinator>();
+                this.squadCoordinator = activeCoordinator;
+            }
+
             for (var i = 0; i < positions.Length; i++)
             {
                 var rotation = this.spawnPoints[i % this.spawnPoints.Length].rotation;
@@ -257,6 +274,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 if (playerRoot != null && instance.TryGetComponent<IPlayerTargetContext>(out var targetContext))
                 {
                     targetContext.SetPlayerTarget(playerRoot);
+                }
+
+                if (activeCoordinator != null && instance.TryGetComponent<SquadMemberSensor>(out var squadMember))
+                {
+                    activeCoordinator.Register(squadMember);
                 }
             }
         }
