@@ -1,5 +1,8 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
@@ -19,7 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
         [SerializeField]
         private string playerTag = "Player";
 
+        [SerializeField]
+        private ScriptableSignalBus signalBus;
+
         private int numberOfOccupants;
+        private ISignalBus subscribedBus;
 
         public Door Door => this.door;
 
@@ -53,14 +60,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 this.trigger.Entered += this.OnEntered;
                 this.trigger.Exited += this.OnExited;
             }
+
+            this.EnsureSubscribed();
+        }
+
+        private void Start()
+        {
+            this.EnsureSubscribed();
         }
 
         private void OnDisable()
         {
+            this.subscribedBus?.Unsubscribe<DoorUnlockedSignal>(this.OnDoorUnlocked);
+            this.subscribedBus = null;
+
             if (this.trigger != null)
             {
                 this.trigger.Entered -= this.OnEntered;
                 this.trigger.Exited -= this.OnExited;
+            }
+        }
+
+        private ISignalBus ResolveBus()
+        {
+            return this.signalBus != null
+                ? this.signalBus
+                : ApplicationManager.Instance?.Service?.SignalBus;
+        }
+
+        private void EnsureSubscribed()
+        {
+            if (this.subscribedBus != null)
+            {
+                return;
+            }
+
+            var bus = this.ResolveBus();
+            if (bus == null)
+            {
+                return;
+            }
+
+            bus.Subscribe<DoorUnlockedSignal>(this.OnDoorUnlocked);
+            this.subscribedBus = bus;
+        }
+
+        private void OnDoorUnlocked(DoorUnlockedSignal signal)
+        {
+            if (this.door != null
+                && ReferenceEquals(signal.Target, this.door)
+                && this.HasOccupants)
+            {
+                _ = this.door.Open();
             }
         }
 
@@ -78,8 +129,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            // Do not match CharacterMovementController: enemies share it and must not open doors.
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
 
         private void OnEntered(Collider other)
@@ -90,12 +141,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             }
 
             this.numberOfOccupants++;
-            if (this.door == null)
+            if (this.door != null && !this.door.IsLocked)
             {
-                return;
+                _ = this.door.Open();
             }
-
-            _ = this.door.Open();
         }
 
         private void OnExited(Collider other)

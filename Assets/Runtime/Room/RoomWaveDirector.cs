@@ -1,5 +1,7 @@
 using System.Collections;
+using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -62,7 +64,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private readonly EncounterClearTracker clearTracker = new();
         private bool hasBegun;
 
-        private ISignalBus Bus => this.signalBus;
+        private ISignalBus Bus => this.signalBus != null
+            ? this.signalBus
+            : ApplicationManager.Instance?.Service?.SignalBus;
 
         public string RoomId => this.roomId;
 
@@ -236,6 +240,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     SceneManager.MoveGameObjectToScene(instance, this.gameObject.scene);
                 }
 
+                SyncSpawnedMotor(instance, positions[i], rotation);
+
                 if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
                 {
                     this.clearTracker.Register(healthBehaviour.GetEntityId());
@@ -279,6 +285,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             Debug.Log($"[RoomWaveDirector] {this.roomId} CLEARED", this);
+        }
+
+        private static void SyncSpawnedMotor(GameObject instance, Vector3 position, Quaternion rotation)
+        {
+            var motor = instance.GetComponent<KinematicCharacterMotor>()
+                        ?? instance.GetComponentInChildren<KinematicCharacterMotor>(true);
+            if (motor == null)
+            {
+                return;
+            }
+
+            if (motor.Transform != null)
+            {
+                motor.SetPositionAndRotation(position, rotation, bypassInterpolation: true);
+            }
+            else
+            {
+                motor.InitialTickPosition = position;
+                motor.InitialTickRotation = rotation;
+            }
         }
     }
 }

@@ -63,7 +63,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         protected override void OnShown()
         {
             this.EnsurePresenter();
-            this.presenter?.Open(this.pendingShopId);
+            if (this.presenter == null)
+            {
+                Debug.LogError(
+                    $"[ShopScreen] Cannot open shop: {this.DescribeMissingDependencies()}. Closing overlay.",
+                    this);
+                this.RequestClose();
+                return;
+            }
+
+            this.presenter.Open(this.pendingShopId);
+        }
+
+        private string DescribeMissingDependencies()
+        {
+            var missing = new System.Collections.Generic.List<string>();
+            if (this.view == null)
+            {
+                missing.Add("view");
+            }
+
+            if (this.stockPool == null)
+            {
+                missing.Add("stockPool");
+            }
+
+            if (this.ResolveWallet() == null)
+            {
+                missing.Add("gold wallet (playerService / runMetaBootstrap)");
+            }
+
+            if (this.ResolveHost() == null)
+            {
+                missing.Add("offering host (recipientHost / playerService)");
+            }
+
+            return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";
         }
 
         protected override void OnHidden()

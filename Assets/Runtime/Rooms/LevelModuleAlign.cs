@@ -109,6 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
             if (delta.sqrMagnitude < 1e-10f)
             {
+                Physics.SyncTransforms();
                 return;
             }
 

@@ -86,6 +86,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Debug.Log(
                 $"[RunEndTracker] EndRun outcome={outcome} kills={this.kills} level={level} currency={currency}");
 
+            // Level is already captured in the summary; XP must not carry into the Hub or next run.
+            this.playerExperience?.Experience?.Reset();
+
             this.signalBus?.Publish(new RunEndedSignal
             {
                 Outcome = outcome,

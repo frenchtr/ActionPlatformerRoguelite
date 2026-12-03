@@ -441,6 +441,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
                 var activator = GetOrAdd<BossEncounterActivator>(root);
                 SetSerializedObjectRef(activator, "playerService", playerService);
+                SetSerializedObjectRef(activator, "signalBus", signalBus);
                 SetSerializedObjectRefArray(activator, "combatBehaviours", new UnityEngine.Object[]
                 {
                     agent,

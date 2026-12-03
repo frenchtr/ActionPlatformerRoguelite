@@ -200,13 +200,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
         private bool IsPlayer(Collider other)
         {
-            if (!string.IsNullOrEmpty(this.playerTag) && other.CompareTag(this.playerTag))
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(this.playerTag)
+                && (other.CompareTag(this.playerTag) || other.transform.root.CompareTag(this.playerTag)))
             {
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
     }
 }

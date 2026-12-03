@@ -1,3 +1,4 @@
+using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -6,6 +7,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.Signals;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
@@ -179,6 +181,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             instance.name = $"{this.elitePrefab.name}_Elite";
             this.InjectPlayerIntoElite(instance);
             instance.SetActive(true);
+            this.MoveSpawnToDirectorScene(instance);
+            SyncSpawnedMotor(instance, this.eliteSpawnPoint.position, this.eliteSpawnPoint.rotation);
             return this.RegisterAlive(instance);
         }
 
@@ -226,10 +230,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 var instance = Instantiate(this.escortPrefab, point.position, point.rotation);
                 instance.name = $"{this.escortPrefab.name}_Escort_{i}";
                 instance.SetActive(true);
+                this.MoveSpawnToDirectorScene(instance);
+                SyncSpawnedMotor(instance, point.position, point.rotation);
                 spawned += this.RegisterAlive(instance);
             }
 
             return spawned;
+        }
+
+        private void MoveSpawnToDirectorScene(GameObject instance)
+        {
+            if (this.gameObject.scene.IsValid() && instance.scene != this.gameObject.scene)
+            {
+                SceneManager.MoveGameObjectToScene(instance, this.gameObject.scene);
+            }
+        }
+
+        private static void SyncSpawnedMotor(GameObject instance, Vector3 position, Quaternion rotation)
+        {
+            var motor = instance.GetComponent<KinematicCharacterMotor>()
+                        ?? instance.GetComponentInChildren<KinematicCharacterMotor>(true);
+            if (motor == null)
+            {
+                return;
+            }
+
+            if (motor.Transform != null)
+            {
+                motor.SetPositionAndRotation(position, rotation, bypassInterpolation: true);
+            }
+            else
+            {
+                motor.InitialTickPosition = position;
+                motor.InitialTickRotation = rotation;
+            }
         }
 
         private int RegisterAlive(GameObject instance)

@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 {
@@ -70,6 +73,108 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(streamer.TryGet(0, out var found), Is.True);
             Assert.That(found, Is.SameAs(hub));
             Assert.That(streamer.LoadedCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void RecenterHubToOrigin_ShiftsUnpackedCinemachineBrain_PreservesRelativeCameraOffset()
+        {
+            var brainType = FindType("Unity.Cinemachine.CinemachineBrain");
+            Assume.That(brainType, Is.Not.Null, "Unity.Cinemachine.CinemachineBrain should be loaded.");
+
+            var streamer = new ModuleStreamer();
+            var hub = this.CreateModule("Hub", new Vector3(640f, 0f, 0f));
+            var player = new GameObject("Player");
+            this.spawned.Add(player);
+            player.transform.position = new Vector3(611f, 0f, 0f);
+
+            var cameraGo = new GameObject("Main Camera");
+            this.spawned.Add(cameraGo);
+            cameraGo.AddComponent<Camera>();
+            cameraGo.AddComponent(brainType);
+            cameraGo.transform.position = new Vector3(611f, 4.4f, -13.9f);
+
+            var expectedOffset = cameraGo.transform.position - player.transform.position;
+            streamer.RegisterExisting(0, default, hub);
+
+            streamer.RecenterHubToOrigin(hub, player.transform);
+
+            Assert.That(cameraGo.transform.position.x, Is.EqualTo(-29f).Within(0.001f));
+            Assert.That(
+                cameraGo.transform.position - player.transform.position,
+                Is.EqualTo(expectedOffset).Within(0.001f));
+        }
+
+        [Test]
+        public void RecenterHubToOrigin_DoesNotDoubleShift_CinemachineBrainChildOfPlayer()
+        {
+            var brainType = FindType("Unity.Cinemachine.CinemachineBrain");
+            Assume.That(brainType, Is.Not.Null, "Unity.Cinemachine.CinemachineBrain should be loaded.");
+
+            var streamer = new ModuleStreamer();
+            var hub = this.CreateModule("Hub", new Vector3(640f, 0f, 0f));
+            var player = new GameObject("Player");
+            this.spawned.Add(player);
+            player.transform.position = new Vector3(611f, 0f, 0f);
+
+            var cameraGo = new GameObject("Main Camera");
+            cameraGo.transform.SetParent(player.transform, false);
+            cameraGo.transform.localPosition = new Vector3(0f, 4.4f, -13.9f);
+            cameraGo.AddComponent<Camera>();
+            cameraGo.AddComponent(brainType);
+
+            var expectedOffset = cameraGo.transform.position - player.transform.position;
+            streamer.RegisterExisting(0, default, hub);
+
+            streamer.RecenterHubToOrigin(hub, player.transform);
+
+            Assert.That(cameraGo.transform.position.x, Is.EqualTo(-29f).Within(0.001f));
+            Assert.That(
+                cameraGo.transform.position - player.transform.position,
+                Is.EqualTo(expectedOffset).Within(0.001f));
+        }
+
+        [Test]
+        public void RecenterHubToOrigin_ShiftsTrackedCinemachineCamera_PreservesRelativeOffset()
+        {
+            var vcamType = FindType("Unity.Cinemachine.CinemachineCamera");
+            Assume.That(vcamType, Is.Not.Null, "Unity.Cinemachine.CinemachineCamera should be loaded.");
+
+            var streamer = new ModuleStreamer();
+            var hub = this.CreateModule("Hub", new Vector3(640f, 0f, 0f));
+            var player = new GameObject("Player");
+            this.spawned.Add(player);
+            player.transform.position = new Vector3(611f, 0f, 0f);
+
+            var vcamGo = new GameObject("DefaultVirtualCamera");
+            this.spawned.Add(vcamGo);
+            vcamGo.transform.position = new Vector3(611f, 4.4f, -13.9f);
+            var vcam = vcamGo.AddComponent(vcamType);
+            vcamType.GetProperty("Follow", BindingFlags.Instance | BindingFlags.Public)?.SetValue(vcam, player.transform);
+
+            var expectedOffset = vcamGo.transform.position - player.transform.position;
+            streamer.RegisterExisting(0, default, hub);
+
+            streamer.RecenterHubToOrigin(hub, player.transform);
+
+            Assert.That(vcamGo.transform.position.x, Is.EqualTo(-29f).Within(0.001f));
+            Assert.That(
+                vcamGo.transform.position - player.transform.position,
+                Is.EqualTo(expectedOffset).Within(0.001f));
+        }
+
+        private static Type FindType(string fullName)
+        {
+            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            for (var i = 0; i < assemblies.Length; i++)
+            {
+                var type = assemblies[i].GetType(fullName);
+                if (type != null)
+                {
+                    return type;
+                }
+            }
+
+            return null;
         }
 
         private LevelModule CreateModule(string name, Vector3 position)
