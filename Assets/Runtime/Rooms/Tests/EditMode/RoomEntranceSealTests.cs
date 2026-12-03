@@ -127,6 +127,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
         }
 
         [Test]
+        public void OnRoomEntered_DoesNotSealWestGateOnceLinked_WhenRoomWasUnlinkedAtOrigin()
+        {
+            this.playerGo.transform.position = Vector3.zero;
+            Physics.SyncTransforms();
+
+            var gateGo = CreateGate("Gate (1)", new Vector3(40f, 0f, 0f), this.bus, out var gate);
+            var roomGo = CreateRoom("TeachingHorde", Vector3.zero, this.bus, out var room);
+
+            try
+            {
+                using var seal = new RoomEntranceSeal(this.bus);
+
+                // Unlinked room at origin overlaps player and fires RoomEnteredSignal before snapping.
+                ((ISignalBus)this.bus).Publish(new RoomEnteredSignal { Room = room });
+
+                // Once snapped east of the gate and linked, the pre-link overlap must not lock DoorEast.
+                LevelModuleAlign.SnapAndLinkPreviousOntoNext(room.LevelModule, gate.LevelModule);
+                Physics.SyncTransforms();
+
+                Assert.That(gate.EastLockable.IsLocked, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        [Test]
         public void IsPlayerInside_And_IsPlayerInThroat_WorkAfterSnapWithoutAutoSyncTransforms()
         {
             Physics.autoSyncTransforms = false;
