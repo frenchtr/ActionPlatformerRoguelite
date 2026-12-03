@@ -21,7 +21,7 @@ MonoBehaviour:
   - rid: 7632098413136052848
   - rid: 7632098413136052849
   - rid: 7632098413136052850
-  m_VersionTimestamp: 639318878608081260
+  m_VersionTimestamp: 639318607414870289
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 118782753633990356}
   m_RuntimeGraph: {fileID: 3235856829974951099}
@@ -30,13 +30,8 @@ MonoBehaviour:
     m_Value1: 8940465329193235545
   Story:
     Story: '[Self] executes RangedPressure tactic'
-    StoryVariableNames:
-    - Self
-    Variables:
-    - Name: Self
-      Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
+    StoryVariableNames: []
+    Variables: []
   m_NodeModelsInfo:
   - Name: On Start
     Story: 
@@ -203,7 +198,7 @@ MonoBehaviour:
     - rid: 7632098413136052846
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 280, y: 0}
+        Position: {x: 0, y: 105.333336}
         ID:
           m_Value0: 12547796015681038738
           m_Value1: 4224356446758046185
@@ -220,7 +215,7 @@ MonoBehaviour:
     - rid: 7632098413136052847
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 0, y: 200}
+        Position: {x: -283.33334, y: 194}
         ID:
           m_Value0: 18323976094840030764
           m_Value1: 13734493954442640961
@@ -241,7 +236,7 @@ MonoBehaviour:
     - rid: 7632098413136052848
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 340, y: 200}
+        Position: {x: -75.33334, y: 194}
         ID:
           m_Value0: 13816341724176925616
           m_Value1: 6193039291819744208
@@ -262,7 +257,7 @@ MonoBehaviour:
     - rid: 7632098413136052849
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 680, y: 200}
+        Position: {x: 111.33332, y: 194}
         ID:
           m_Value0: 1899643376846525963
           m_Value1: 15149668652981453616
@@ -283,7 +278,7 @@ MonoBehaviour:
     - rid: 7632098413136052850
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 1020, y: 200}
+        Position: {x: 289.66666, y: 194}
         ID:
           m_Value0: 13549574480827067124
           m_Value1: 16672201503103189987
@@ -755,7 +750,7 @@ MonoBehaviour:
         - rid: 7632098413136052938
         Root:
           rid: 7632098413136052939
-        m_VersionTimestamp: 639318878608081260
+        m_VersionTimestamp: 639318607414870289
     - rid: 7632098413136052840
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -1207,8 +1202,8 @@ MonoBehaviour:
   m_Name: RangedPressureTactic Blackboard
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 15316161548543574005
+    m_Value1: 8940465329193235545
   m_Variables:
   - rid: 7632098413136052844
   m_VersionTimestamp: 639318878606324600

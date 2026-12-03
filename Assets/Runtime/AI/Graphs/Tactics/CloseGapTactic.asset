@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: CloseGapTactic Blackboard
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 9453424065125846023
+    m_Value1: 12395363709609033979
   m_Variables:
   - rid: 7632098413136052506
   m_VersionTimestamp: 639318878600867600
@@ -57,7 +57,7 @@ MonoBehaviour:
   - rid: 7632098413136052519
   - rid: 7632098413136052520
   - rid: 7632098413136052521
-  m_VersionTimestamp: 639318878602653590
+  m_VersionTimestamp: 639318608234247842
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 3919678914389755233}
   m_RuntimeGraph: {fileID: 4459514364902076962}
@@ -66,13 +66,8 @@ MonoBehaviour:
     m_Value1: 12395363709609033979
   Story:
     Story: '[Self] executes CloseGap tactic'
-    StoryVariableNames:
-    - Self
-    Variables:
-    - Name: Self
-      Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
+    StoryVariableNames: []
+    Variables: []
   m_NodeModelsInfo:
   - Name: On Start
     Story: 
@@ -223,7 +218,7 @@ MonoBehaviour:
     - rid: 7632098413136052515
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 280, y: 0}
+        Position: {x: 0, y: 105.333336}
         ID:
           m_Value0: 15650506132420705852
           m_Value1: 1998021891333748083
@@ -240,7 +235,7 @@ MonoBehaviour:
     - rid: 7632098413136052516
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 0, y: 200}
+        Position: {x: -449.66663, y: 194}
         ID:
           m_Value0: 11721236559570511946
           m_Value1: 2564889002118773201
@@ -263,7 +258,7 @@ MonoBehaviour:
     - rid: 7632098413136052517
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 0, y: 380}
+        Position: {x: -449.66663, y: 302.66666}
         ID:
           m_Value0: 15259083595630418358
           m_Value1: 17712056582468338023
@@ -284,7 +279,7 @@ MonoBehaviour:
     - rid: 7632098413136052518
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 340, y: 200}
+        Position: {x: 42.666687, y: 194}
         ID:
           m_Value0: 18013150537459405056
           m_Value1: 7545909886518654175
@@ -307,7 +302,7 @@ MonoBehaviour:
     - rid: 7632098413136052519
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 340, y: 380}
+        Position: {x: 42.666687, y: 302.66666}
         ID:
           m_Value0: 6574587900444101444
           m_Value1: 14828165721763769768
@@ -328,7 +323,7 @@ MonoBehaviour:
     - rid: 7632098413136052520
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 680, y: 200}
+        Position: {x: 410.6667, y: 194}
         ID:
           m_Value0: 2457911573242214385
           m_Value1: 8729016284577268306
@@ -349,7 +344,7 @@ MonoBehaviour:
     - rid: 7632098413136052521
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 1020, y: 200}
+        Position: {x: 589.00006, y: 194}
         ID:
           m_Value0: 11429756577483467707
           m_Value1: 2879748977875018046
@@ -425,7 +420,7 @@ MonoBehaviour:
         - rid: 7632098413136052555
         - rid: 7632098413136052556
         OperatorFieldModel:
-          rid: -2
+          rid: 7632098413136052555
     - rid: 7632098413136052527
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -1020,7 +1015,7 @@ MonoBehaviour:
         - rid: 7632098413136052637
         Root:
           rid: 7632098413136052638
-        m_VersionTimestamp: 639318878602653590
+        m_VersionTimestamp: 639318608234247842
     - rid: 7632098413136052510
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:

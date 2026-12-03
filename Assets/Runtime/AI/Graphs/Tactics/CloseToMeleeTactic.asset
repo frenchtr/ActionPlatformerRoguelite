@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: CloseToMeleeTactic Blackboard
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 10877678125964241540
+    m_Value1: 17483693510189718393
   m_Variables:
   - rid: 7632098413135790805
   m_VersionTimestamp: 639318878589973930
@@ -54,7 +54,7 @@ MonoBehaviour:
   - rid: 7632098413135790815
   - rid: 7632098413135790816
   - rid: 7632098413135790817
-  m_VersionTimestamp: 639318878591786360
+  m_VersionTimestamp: 639318608341847473
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 2472829780593844547}
   m_RuntimeGraph: {fileID: 5718020207473981806}
@@ -63,13 +63,8 @@ MonoBehaviour:
     m_Value1: 17483693510189718393
   Story:
     Story: '[Self] executes CloseToMelee tactic'
-    StoryVariableNames:
-    - Self
-    Variables:
-    - Name: Self
-      Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
+    StoryVariableNames: []
+    Variables: []
   m_NodeModelsInfo:
   - Name: On Start
     Story: 
@@ -199,7 +194,7 @@ MonoBehaviour:
     - rid: 7632098413135790814
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 280, y: 0}
+        Position: {x: 0, y: 105.333336}
         ID:
           m_Value0: 7134118305278415677
           m_Value1: 15465906288990527312
@@ -216,7 +211,7 @@ MonoBehaviour:
     - rid: 7632098413135790815
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 120, y: 200}
+        Position: {x: -351.3333, y: 194}
         ID:
           m_Value0: 14623056954554135261
           m_Value1: 680200025194478360
@@ -238,7 +233,7 @@ MonoBehaviour:
     - rid: 7632098413135790816
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 520, y: 200}
+        Position: {x: 409, y: 194}
         ID:
           m_Value0: 10403488838384272407
           m_Value1: 13489028503932832892
@@ -261,7 +256,7 @@ MonoBehaviour:
     - rid: 7632098413135790817
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 520, y: 380}
+        Position: {x: 409, y: 302.66666}
         ID:
           m_Value0: 1764640819596155447
           m_Value1: 15993564406972044289
@@ -728,7 +723,7 @@ MonoBehaviour:
         - rid: 7632098413135790896
         Root:
           rid: 7632098413135790897
-        m_VersionTimestamp: 639318878591786360
+        m_VersionTimestamp: 639318608341847473
     - rid: 7632098413135790810
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:

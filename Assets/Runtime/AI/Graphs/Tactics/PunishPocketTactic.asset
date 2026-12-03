@@ -53,7 +53,7 @@ MonoBehaviour:
   - rid: 7632098413136052234
   - rid: 7632098413136052235
   - rid: 7632098413136052236
-  m_VersionTimestamp: 639318878597234590
+  m_VersionTimestamp: 639318608119941464
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 8770812979169163180}
   m_RuntimeGraph: {fileID: 5717606609750021375}
@@ -62,13 +62,8 @@ MonoBehaviour:
     m_Value1: 16414382676898877530
   Story:
     Story: '[Self] executes PunishPocket tactic'
-    StoryVariableNames:
-    - Self
-    Variables:
-    - Name: Self
-      Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
+    StoryVariableNames: []
+    Variables: []
   m_NodeModelsInfo:
   - Name: On Start
     Story: 
@@ -219,7 +214,7 @@ MonoBehaviour:
     - rid: 7632098413136052231
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 280, y: 0}
+        Position: {x: 0, y: 105.333336}
         ID:
           m_Value0: 14952117563549283794
           m_Value1: 6661178000069583715
@@ -236,7 +231,7 @@ MonoBehaviour:
     - rid: 7632098413136052232
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 0, y: 200}
+        Position: {x: -471.66666, y: 194}
         ID:
           m_Value0: 6076913991681501698
           m_Value1: 18148632584474086902
@@ -257,7 +252,7 @@ MonoBehaviour:
     - rid: 7632098413136052233
       type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 340, y: 200}
+        Position: {x: -99, y: 194}
         ID:
           m_Value0: 4447880714793561770
           m_Value1: 4574567795031182963
@@ -280,7 +275,7 @@ MonoBehaviour:
     - rid: 7632098413136052234
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 340, y: 380}
+        Position: {x: -98.99999, y: 302.66666}
         ID:
           m_Value0: 605399136443029916
           m_Value1: 6622122159295655197
@@ -301,7 +296,7 @@ MonoBehaviour:
     - rid: 7632098413136052235
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 680, y: 200}
+        Position: {x: 271.3333, y: 194}
         ID:
           m_Value0: 278209230894413653
           m_Value1: 12838516206312019562
@@ -322,7 +317,7 @@ MonoBehaviour:
     - rid: 7632098413136052236
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 1020, y: 200}
+        Position: {x: 474, y: 194}
         ID:
           m_Value0: 13789699413637423067
           m_Value1: 17514356720551061849
@@ -860,8 +855,8 @@ MonoBehaviour:
   m_Name: PunishPocketTactic Blackboard
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 7211704440159113702
+    m_Value1: 16414382676898877530
   m_Variables:
   - rid: 7632098413136052225
   m_VersionTimestamp: 639318878595447310
@@ -915,7 +910,7 @@ MonoBehaviour:
         - rid: 7632098413136052338
         Root:
           rid: 7632098413136052339
-        m_VersionTimestamp: 639318878597234590
+        m_VersionTimestamp: 639318608119941464
     - rid: 7632098413136052227
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:

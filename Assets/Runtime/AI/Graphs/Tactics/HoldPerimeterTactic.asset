@@ -34,7 +34,7 @@ MonoBehaviour:
         - rid: 7632098413136576590
         Root:
           rid: 7632098413136576591
-        m_VersionTimestamp: 639318878618439270
+        m_VersionTimestamp: 639318608440470023
     - rid: 7632098413136576523
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -396,8 +396,8 @@ MonoBehaviour:
   m_Name: HoldPerimeterTactic Blackboard
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 13968282715821970110
+    m_Value1: 16265879169325969400
   m_Variables:
   - rid: 7632098413136576527
   m_VersionTimestamp: 639318878616740390
@@ -436,7 +436,7 @@ MonoBehaviour:
   - rid: 7632098413136576566
   - rid: 7632098413136576567
   - rid: 7632098413136576568
-  m_VersionTimestamp: 639318878618439270
+  m_VersionTimestamp: 639318608440470023
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: 2010186836887790367}
   m_RuntimeGraph: {fileID: -1318518371609370566}
@@ -445,13 +445,8 @@ MonoBehaviour:
     m_Value1: 16265879169325969400
   Story:
     Story: '[Self] executes HoldPerimeter tactic'
-    StoryVariableNames:
-    - Self
-    Variables:
-    - Name: Self
-      Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
+    StoryVariableNames: []
+    Variables: []
   m_NodeModelsInfo:
   - Name: On Start
     Story: 
@@ -560,7 +555,7 @@ MonoBehaviour:
     - rid: 7632098413136576566
       type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 280, y: 0}
+        Position: {x: 0, y: 105.333336}
         ID:
           m_Value0: 15286095444964672689
           m_Value1: 14900229854774121219
@@ -577,7 +572,7 @@ MonoBehaviour:
     - rid: 7632098413136576567
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 120, y: 200}
+        Position: {x: -74.33331, y: 194}
         ID:
           m_Value0: 1847269171460108122
           m_Value1: 11135617579471121805
@@ -599,7 +594,7 @@ MonoBehaviour:
     - rid: 7632098413136576568
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 480, y: 200}
+        Position: {x: 313.00003, y: 194}
         ID:
           m_Value0: 14298885277209924689
           m_Value1: 3298447608481433791
