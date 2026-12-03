@@ -94,7 +94,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             var color = this.ColorFor(kind);
             this.activeVisual.gameObject.SetActive(true);
             this.activeVisual.position = worldCenter;
-            this.activeVisual.localScale = size;
+            var parentScale = this.activeVisual.parent != null ? this.activeVisual.parent.lossyScale : Vector3.one;
+            this.activeVisual.localScale = new Vector3(
+                size.x / Mathf.Max(0.0001f, Mathf.Abs(parentScale.x)),
+                size.y / Mathf.Max(0.0001f, Mathf.Abs(parentScale.y)),
+                size.z / Mathf.Max(0.0001f, Mathf.Abs(parentScale.z)));
             this.ApplyRendererColor(this.activeRenderer, color);
             this.TintBody(color);
             this.activeShown = true;

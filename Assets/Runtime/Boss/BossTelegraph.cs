@@ -58,10 +58,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             this.StopPulse();
-            this.shownSize = size;
+            this.shownSize = ParentCompensated(this.visual, size);
             this.visual.gameObject.SetActive(true);
             this.visual.position = worldCenter;
-            this.visual.localScale = size;
+            this.visual.localScale = this.shownSize;
             this.ApplyColor(this.ColorFor(kind));
             this.StartPulse();
         }
@@ -72,6 +72,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         public void Show(Vector3 worldCenter, Vector3 size)
         {
             this.Show(worldCenter, size, BossAttackKind.Slash);
+        }
+
+        /// <summary>
+        /// Repositions an already-shown telegraph without restarting its pulse.
+        /// </summary>
+        public void MoveTo(Vector3 worldCenter)
+        {
+            if (this.visual == null || !this.visual.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            this.visual.position = worldCenter;
         }
 
         public void Hide()
@@ -90,6 +103,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             BossAttackKind.Charge => this.chargeColor,
             _ => this.slashColor,
         };
+
+        private static Vector3 ParentCompensated(Transform target, Vector3 worldSize)
+        {
+            var parent = target.parent;
+            if (parent == null)
+            {
+                return worldSize;
+            }
+
+            var parentScale = parent.lossyScale;
+            return new Vector3(
+                worldSize.x / Mathf.Max(0.0001f, Mathf.Abs(parentScale.x)),
+                worldSize.y / Mathf.Max(0.0001f, Mathf.Abs(parentScale.y)),
+                worldSize.z / Mathf.Max(0.0001f, Mathf.Abs(parentScale.z)));
+        }
 
         private void StartPulse()
         {

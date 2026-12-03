@@ -79,7 +79,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 180
+  baseMaximum: 400
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &2930436803020605589
 MonoBehaviour:
@@ -178,11 +178,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossController
   gapBetweenAttacks: 1.25
   initialDelay: 1.5
-  telegraphDuration: 0.75
+  slashTelegraphDuration: 0.55
+  slamTelegraphDuration: 0.9
+  chargeTelegraphDuration: 1
   slashActiveDuration: 0.2
   slamActiveDuration: 0.25
-  chargeActiveDuration: 0.45
-  recoveryDuration: 0.35
+  slashRecoveryDuration: 0.35
+  slamRecoveryDuration: 0.6
+  chargeRecoveryDuration: 0.8
+  slamTrackingLockWindow: 0.25
   slashDamage: 15
   slamDamage: 20
   chargeDamage: 18
@@ -192,8 +196,13 @@ MonoBehaviour:
   slamHeight: 0.6
   chargeHitboxSize: {x: 2.2, y: 1.8, z: 1.2}
   chargeHitboxOffset: {x: 0, y: 1, z: 0}
-  chargeSpeed: 16
+  chargeSpeed: 24
   chargeDistance: 14
+  varyAttacks: 1
+  phaseTwoHealthRatio: 0.5
+  phaseTwoTempoScale: 0.8
+  phaseTwoDamageScale: 1.1
+  phaseTwoChargeDistanceScale: 1.2
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
