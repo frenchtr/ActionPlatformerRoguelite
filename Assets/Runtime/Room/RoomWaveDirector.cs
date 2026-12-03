@@ -1,6 +1,8 @@
 using System.Collections;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -42,6 +44,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
 
         [SerializeField]
         private bool startOnEnable = true;
@@ -240,6 +245,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     Debug.LogError(
                         $"[RoomWaveDirector] {instance.name} spawned without HealthBehaviour — wave clear will stall",
                         instance);
+                }
+
+                var playerRoot = this.playerService?.Player?.Root;
+                if (playerRoot != null && instance.TryGetComponent<IPlayerTargetContext>(out var targetContext))
+                {
+                    targetContext.SetPlayerTarget(playerRoot);
                 }
             }
         }

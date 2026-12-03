@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using Unity.Behavior;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
@@ -93,12 +95,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             this.armed = true;
-            this.InjectPlayerIntoController();
+            this.InjectPlayerIntoTargetContext();
             this.SetCombatEnabled(true);
             Debug.Log("[BossEncounterActivator] Boss armed — inhabitants unlocked / player entered", this);
         }
 
-        private void InjectPlayerIntoController()
+        private void InjectPlayerIntoTargetContext()
         {
             var playerRoot = this.player;
             if (playerRoot == null)
@@ -112,8 +114,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             this.player = playerRoot;
-            var controller = this.GetComponent<BossController>();
-            controller?.SetPlayer(playerRoot);
+            var targetContext = this.GetComponent<IPlayerTargetContext>();
+            targetContext?.SetPlayerTarget(playerRoot);
         }
 
         private void OnRoomPlayerEntered(RoomModule entered)
@@ -141,24 +143,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private Behaviour[] CollectCombatBehaviours()
         {
-            var list = new List<Behaviour>(3);
+            var list = new List<Behaviour>(5);
 
-            var controller = this.GetComponent<BossController>();
-            if (controller != null)
-            {
-                list.Add(controller);
-            }
-
-            var contact = this.GetComponent<BossContactDamage>();
-            if (contact != null)
-            {
-                list.Add(contact);
-            }
-
-            var agent = this.GetComponent("BehaviorGraphAgent") as Behaviour;
+            var agent = this.GetComponent<BehaviorGraphAgent>();
             if (agent != null)
             {
                 list.Add(agent);
+            }
+
+            var targetSensor = this.GetComponent<PlayerTargetSensor>();
+            if (targetSensor != null)
+            {
+                list.Add(targetSensor);
+            }
+
+            var arenaSensor = this.GetComponent<ArenaBoundsSensor>();
+            if (arenaSensor != null)
+            {
+                list.Add(arenaSensor);
+            }
+
+            var phaseSensor = this.GetComponent<CombatPhaseSensor>();
+            if (phaseSensor != null)
+            {
+                list.Add(phaseSensor);
+            }
+
+            var contact = this.GetComponent<ContactDamageBehaviour>();
+            if (contact != null)
+            {
+                list.Add(contact);
             }
 
             return list.ToArray();

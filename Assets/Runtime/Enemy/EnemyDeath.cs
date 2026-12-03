@@ -1,8 +1,9 @@
 using System.Collections;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.Signals;
+using Unity.Behavior;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
@@ -58,34 +59,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         {
             // Leave KinematicCharacterMotor enabled until despawn — disabling it here would
             // unregister mid-KinematicCharacterSystem.Simulate and blow the motor list.
-            var contact = this.GetComponent<EnemyContactDamage>();
+            var agent = this.GetComponent<BehaviorGraphAgent>();
+            if (agent != null)
+            {
+                agent.End();
+                agent.enabled = false;
+            }
+
+            var aiBehaviours = this.GetComponents<IAIBehaviour>();
+            for (var i = 0; i < aiBehaviours.Length; i++)
+            {
+                aiBehaviours[i]?.Cancel();
+            }
+
+            var motionModule = this.GetComponent<AIMotionModule>();
+            if (motionModule != null)
+            {
+                motionModule.CancelMotion();
+            }
+
+            var bridge = this.GetComponent<AICommandBridge>();
+            if (bridge != null)
+            {
+                bridge.Stop();
+                bridge.enabled = false;
+            }
+
+            var contact = this.GetComponent<ContactDamageBehaviour>();
             if (contact != null)
             {
                 contact.enabled = false;
             }
 
-            var slash = this.GetComponent<EnemySlashAttack>();
-            if (slash != null)
+            var targetSensor = this.GetComponent<PlayerTargetSensor>();
+            if (targetSensor != null)
             {
-                slash.enabled = false;
+                targetSensor.enabled = false;
             }
 
-            var patrol = this.GetComponent<EnemyPatrolBrain>();
-            if (patrol != null)
+            var phaseSensor = this.GetComponent<CombatPhaseSensor>();
+            if (phaseSensor != null)
             {
-                patrol.enabled = false;
-            }
-
-            var bossController = this.GetComponent<BossController>();
-            if (bossController != null)
-            {
-                bossController.enabled = false;
-            }
-
-            var bossContact = this.GetComponent<BossContactDamage>();
-            if (bossContact != null)
-            {
-                bossContact.enabled = false;
+                phaseSensor.enabled = false;
             }
         }
 

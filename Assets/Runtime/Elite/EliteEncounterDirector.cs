@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -196,10 +196,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             this.player = playerRoot;
-            if (eliteInstance.TryGetComponent<BossController>(out var controller))
-            {
-                controller.SetPlayer(playerRoot);
-            }
+            var targetContext = eliteInstance.GetComponent<IPlayerTargetContext>();
+            targetContext?.SetPlayerTarget(playerRoot);
         }
 
         private int SpawnEscorts()
