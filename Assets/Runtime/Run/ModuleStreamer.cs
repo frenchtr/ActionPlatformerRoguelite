@@ -96,22 +96,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return existing;
             }
 
-            var module = await this.LoadAndFindModuleAsync(sceneName, $"index {chainIndex}");
+            var module = await this.LoadAndFindModuleAsync(
+                sceneName,
+                $"index {chainIndex}",
+                loaded =>
+                {
+                    if (alignToPrevious != null)
+                    {
+                        LevelModuleAlign.SnapAndLinkPreviousOntoNext(loaded, alignToPrevious);
+                    }
+
+                    this.loadedByIndex[chainIndex] = new LoadedChunk
+                    {
+                        Scene = loaded.gameObject.scene,
+                        Module = loaded,
+                    };
+                });
             if (module == null)
             {
                 return null;
             }
-
-            if (alignToPrevious != null)
-            {
-                LevelModuleAlign.SnapAndLinkPreviousOntoNext(module, alignToPrevious);
-            }
-
-            this.loadedByIndex[chainIndex] = new LoadedChunk
-            {
-                Scene = module.gameObject.scene,
-                Module = module,
-            };
 
             Debug.Log(
                 $"[ModuleStreamer] Loaded index={chainIndex} scene='{module.gameObject.scene.name}' " +
@@ -135,20 +139,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return null;
             }
 
-            var module = await this.LoadAndFindModuleAsync(sceneName, "west Cap");
+            var module = await this.LoadAndFindModuleAsync(
+                sceneName,
+                "west Cap",
+                loaded =>
+                {
+                    LevelModuleAlign.SnapAndLinkNextOntoPrevious(loaded, hub);
+                    this.ConfigureCap(loaded, blockFarEastCoupler: false);
+
+                    this.westCap = new LoadedChunk
+                    {
+                        Scene = loaded.gameObject.scene,
+                        Module = loaded,
+                    };
+                });
             if (module == null)
             {
                 return null;
             }
-
-            LevelModuleAlign.SnapAndLinkNextOntoPrevious(module, hub);
-            this.ConfigureCap(module, blockFarEastCoupler: false);
-
-            this.westCap = new LoadedChunk
-            {
-                Scene = module.gameObject.scene,
-                Module = module,
-            };
 
             Debug.Log(
                 $"[ModuleStreamer] Loaded west Cap scene='{module.gameObject.scene.name}' " +
@@ -177,21 +185,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 await this.UnloadEastCapAsync();
             }
 
-            var module = await this.LoadAndFindModuleAsync(sceneName, "east Cap");
+            var module = await this.LoadAndFindModuleAsync(
+                sceneName,
+                "east Cap",
+                loaded =>
+                {
+                    LevelModuleAlign.SnapAndLinkPreviousOntoNext(loaded, hub);
+                    this.ConfigureCap(loaded, blockFarEastCoupler: true);
+
+                    this.eastCapHubIndex = hubChainIndex;
+                    this.eastCap = new LoadedChunk
+                    {
+                        Scene = loaded.gameObject.scene,
+                        Module = loaded,
+                    };
+                });
             if (module == null)
             {
                 return null;
             }
-
-            LevelModuleAlign.SnapAndLinkPreviousOntoNext(module, hub);
-            this.ConfigureCap(module, blockFarEastCoupler: true);
-
-            this.eastCapHubIndex = hubChainIndex;
-            this.eastCap = new LoadedChunk
-            {
-                Scene = module.gameObject.scene,
-                Module = module,
-            };
 
             Debug.Log(
                 $"[ModuleStreamer] Loaded east Cap scene='{module.gameObject.scene.name}' " +
@@ -349,21 +361,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.eastCap.Value.Module.transform.position += delta;
             }
 
-            if (playerRoot == null)
+            if (playerRoot != null)
             {
-                return;
+                var motor = playerRoot.GetComponent<KinematicCharacterMotor>()
+                            ?? playerRoot.GetComponentInChildren<KinematicCharacterMotor>(true);
+                if (motor != null)
+                {
+                    motor.SetPosition(playerRoot.position + delta);
+                }
+                else
+                {
+                    playerRoot.position += delta;
+                }
             }
 
-            var motor = playerRoot.GetComponent<KinematicCharacterMotor>()
-                        ?? playerRoot.GetComponentInChildren<KinematicCharacterMotor>(true);
-            if (motor != null)
-            {
-                motor.SetPosition(playerRoot.position + delta);
-            }
-            else
-            {
-                playerRoot.position += delta;
-            }
+            Physics.SyncTransforms();
         }
 
         /// <summary>
@@ -488,19 +500,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Debug.Log($"[ModuleStreamer] Unloaded {label} scene='{chunk.Scene.name}'");
         }
 
-        private async Task<LevelModule> LoadAndFindModuleAsync(string sceneName, string contextLabel)
+        private Task<LevelModule> LoadAndFindModuleAsync(
+            string sceneName,
+            string contextLabel,
+            Action<LevelModule> onLoaded = null)
         {
             if (string.IsNullOrEmpty(sceneName))
             {
                 Debug.LogError($"[ModuleStreamer] Missing scene name for {contextLabel}.");
-                return null;
+                return Task.FromResult<LevelModule>(null);
             }
 
             if (!UnityEngine.Application.CanStreamedLevelBeLoaded(sceneName))
             {
                 Debug.LogError(
                     $"[ModuleStreamer] Scene '{sceneName}' is not in the build settings ({contextLabel}).");
-                return null;
+                return Task.FromResult<LevelModule>(null);
             }
 
             var sceneCountBefore = SceneManager.sceneCount;
@@ -508,26 +523,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (loadOperation == null)
             {
                 Debug.LogError($"[ModuleStreamer] Failed to start load for '{sceneName}' ({contextLabel}).");
-                return null;
+                return Task.FromResult<LevelModule>(null);
             }
 
-            await AwaitAsyncOperation(loadOperation);
+            var tcs = new TaskCompletionSource<LevelModule>();
 
-            if (!TryFindNewlyLoadedScene(sceneName, sceneCountBefore, out var scene))
+            void CompleteLoad()
             {
-                Debug.LogError(
-                    $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
-                return null;
+                try
+                {
+                    if (!TryFindNewlyLoadedScene(sceneName, sceneCountBefore, out var scene))
+                    {
+                        Debug.LogError(
+                            $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
+                        tcs.TrySetResult(null);
+                        return;
+                    }
+
+                    var module = FindLevelModuleInScene(scene);
+                    if (module == null)
+                    {
+                        Debug.LogError($"[ModuleStreamer] No LevelModule in scene '{scene.name}' ({contextLabel}).");
+                        tcs.TrySetResult(null);
+                        return;
+                    }
+
+                    onLoaded?.Invoke(module);
+                    tcs.TrySetResult(module);
+                }
+                catch (Exception ex)
+                {
+                    tcs.TrySetException(ex);
+                }
             }
 
-            var module = FindLevelModuleInScene(scene);
-            if (module == null)
+            if (loadOperation.isDone)
             {
-                Debug.LogError($"[ModuleStreamer] No LevelModule in scene '{scene.name}' ({contextLabel}).");
-                return null;
+                CompleteLoad();
+            }
+            else
+            {
+                loadOperation.completed += _ => CompleteLoad();
             }
 
-            return module;
+            return tcs.Task;
         }
 
         private static bool TryFindNewlyLoadedScene(string sceneName, int sceneCountBefore, out Scene scene)

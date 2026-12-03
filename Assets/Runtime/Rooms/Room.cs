@@ -93,12 +93,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
                 return false;
             }
 
-            var hits = Physics.OverlapBox(
-                col.bounds.center,
-                col.bounds.extents,
-                this.enterTrigger.transform.rotation,
-                ~0,
-                QueryTriggerInteraction.Collide);
+            Collider[] hits;
+            if (col is BoxCollider box)
+            {
+                var triggerTransform = this.enterTrigger.transform;
+                var lossyScale = triggerTransform.lossyScale;
+                var absScale = new Vector3(
+                    Mathf.Abs(lossyScale.x),
+                    Mathf.Abs(lossyScale.y),
+                    Mathf.Abs(lossyScale.z));
+                hits = Physics.OverlapBox(
+                    triggerTransform.TransformPoint(box.center),
+                    Vector3.Scale(box.size * 0.5f, absScale),
+                    triggerTransform.rotation,
+                    ~0,
+                    QueryTriggerInteraction.Collide);
+            }
+            else
+            {
+                hits = Physics.OverlapBox(
+                    col.bounds.center,
+                    col.bounds.extents,
+                    this.enterTrigger.transform.rotation,
+                    ~0,
+                    QueryTriggerInteraction.Collide);
+            }
 
             for (var i = 0; i < hits.Length; i++)
             {

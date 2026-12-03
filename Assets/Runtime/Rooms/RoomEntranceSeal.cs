@@ -63,9 +63,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         private void OnRoomLinksChanged(RoomLinksChangedSignal signal)
         {
-            if (signal.Room != null && this.enteredRooms.Contains(signal.Room))
+            if (signal.Room == null)
             {
-                this.SealEntranceIfLinked(signal.Room, animate: false);
+                return;
+            }
+
+            if (this.enteredRooms.Contains(signal.Room)
+                || (signal.Room.GetWestGate() != null && signal.Room.IsPlayerInside()))
+            {
+                this.HandleRoomEntered(signal.Room, animate: false);
             }
         }
 
@@ -78,7 +84,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
             this.activeRooms.Add(room);
 
-            if (room.IsPlayerInside())
+            // Unlinked rooms may still sit at world origin while being streamed and snapped;
+            // wait until RoomLinksChangedSignal fires in their final placed pose.
+            if (room.GetWestGate() != null && room.IsPlayerInside())
             {
                 this.HandleRoomEntered(room, animate: false);
             }

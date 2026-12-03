@@ -72,6 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
             var delta = targetCoupler.Position - movingCoupler.Position;
             moduleTransform.position += delta;
+            Physics.SyncTransforms();
         }
 
         /// <summary>
@@ -89,11 +90,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             if (previous == null)
             {
                 moving.transform.position = worldPoint;
+                Physics.SyncTransforms();
                 return;
             }
 
             var delta = worldPoint - previous.Position;
             moving.transform.position += delta;
+            Physics.SyncTransforms();
         }
 
         // Back-compat names used by Run loader.
