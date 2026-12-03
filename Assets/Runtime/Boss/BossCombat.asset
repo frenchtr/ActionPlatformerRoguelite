@@ -67,7 +67,7 @@ MonoBehaviour:
   - rid: 5542421678854242452
   - rid: 5542421678854242453
   - rid: 5542421678854242454
-  m_VersionTimestamp: 639296933717036520
+  m_VersionTimestamp: 639318624025913350
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -6773226085782078614}
   m_RuntimeGraph: {fileID: 5987752952441036709}
@@ -81,8 +81,7 @@ MonoBehaviour:
   m_NodeModelsInfo:
   - Name: On Start
     Story: 
-    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 3335272451348827663
       m_Value1: 11549843281177505721
@@ -91,38 +90,31 @@ MonoBehaviour:
     IsPlaceholder: 0
   - Name: Wait (Seconds)
     Story: Wait for [SecondsToWait] seconds
-    RuntimeTypeString: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeString: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 7729581452106168333
       m_Value1: 8820302366443624372
     Variables:
     - Name: SecondsToWait
       Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
   - Name: Boss Run Attack
     Story: Boss runs [AttackKind] attack
-    RuntimeTypeString: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction,
-      TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
+    RuntimeTypeString: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction, TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     RuntimeTypeID:
       m_Value0: 1031254060296218032
       m_Value1: 81838962585420455
     Variables:
     - Name: Self
       Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-          Culture=neutral, PublicKeyToken=null
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     - Name: AttackKind
       Type:
-        m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
-          TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral,
-          PublicKeyToken=null
+        m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
     IsPlaceholder: 0
@@ -136,9 +128,8 @@ MonoBehaviour:
   m_HasMissingTypeInManagedRef: 0
   m_EnumDependencyCache:
     Entries:
-    - EnumTypeId: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
-        TravisRFrench.ActionPlatformerRoguelite.Runtime
-      SignatureHash: c9f4ef42d287b68bec0123d68f4973f6
+    - EnumTypeId: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime
+      SignatureHash: 8ffe14bc109c32bd58521043bb969315
   references:
     version: 2
     RefIds:
@@ -155,8 +146,7 @@ MonoBehaviour:
         PortModels:
         - rid: 5542421678854242441
         NodeType:
-          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 3335272451348827663
           m_Value1: 11549843281177505721
@@ -204,8 +194,7 @@ MonoBehaviour:
         - rid: 5542421678854242457
         - rid: 5542421678854242458
         NodeType:
-          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 7729581452106168333
           m_Value1: 8820302366443624372
@@ -224,9 +213,7 @@ MonoBehaviour:
         - rid: 5542421678854242460
         - rid: 5542421678854242461
         NodeType:
-          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction,
-            TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction, TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 1031254060296218032
           m_Value1: 81838962585420455
@@ -246,8 +233,7 @@ MonoBehaviour:
         - rid: 5542421678854242464
         - rid: 5542421678854242465
         NodeType:
-          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 7729581452106168333
           m_Value1: 8820302366443624372
@@ -266,9 +252,7 @@ MonoBehaviour:
         - rid: 5542421678854242467
         - rid: 5542421678854242468
         NodeType:
-          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction,
-            TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction, TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 1031254060296218032
           m_Value1: 81838962585420455
@@ -288,8 +272,7 @@ MonoBehaviour:
         - rid: 5542421678854242471
         - rid: 5542421678854242472
         NodeType:
-          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: Unity.Behavior.WaitAction, Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 7729581452106168333
           m_Value1: 8820302366443624372
@@ -308,9 +291,7 @@ MonoBehaviour:
         - rid: 5542421678854242474
         - rid: 5542421678854242475
         NodeType:
-          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction,
-            TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Behavior.BossRunAttackAction, TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         NodeTypeID:
           m_Value0: 1031254060296218032
           m_Value1: 81838962585420455
@@ -359,8 +340,7 @@ MonoBehaviour:
       data:
         FieldName: SecondsToWait
         Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5542421678854242478
         LinkedVariable:
@@ -388,8 +368,7 @@ MonoBehaviour:
       data:
         FieldName: Self
         Type:
-          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5542421678854242479
         LinkedVariable:
@@ -399,9 +378,7 @@ MonoBehaviour:
       data:
         FieldName: AttackKind
         Type:
-          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
-            TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral,
-            PublicKeyToken=null
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5542421678854242480
         LinkedVariable:
@@ -429,8 +406,7 @@ MonoBehaviour:
       data:
         FieldName: SecondsToWait
         Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5542421678854242481
         LinkedVariable:
@@ -458,8 +434,7 @@ MonoBehaviour:
       data:
         FieldName: Self
         Type:
-          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5542421678854242482
         LinkedVariable:
@@ -469,9 +444,7 @@ MonoBehaviour:
       data:
         FieldName: AttackKind
         Type:
-          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
-            TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral,
-            PublicKeyToken=null
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5542421678854242483
         LinkedVariable:
@@ -499,8 +472,7 @@ MonoBehaviour:
       data:
         FieldName: SecondsToWait
         Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
         LocalValue:
           rid: 5542421678854242484
         LinkedVariable:
@@ -528,8 +500,7 @@ MonoBehaviour:
       data:
         FieldName: Self
         Type:
-          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5542421678854242485
         LinkedVariable:
@@ -539,9 +510,7 @@ MonoBehaviour:
       data:
         FieldName: AttackKind
         Type:
-          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind,
-            TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral,
-            PublicKeyToken=null
+          m_SerializableType: TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackKind, TravisRFrench.ActionPlatformerRoguelite.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
         LocalValue:
           rid: 5542421678854242486
         LinkedVariable:
@@ -631,8 +600,8 @@ MonoBehaviour:
   m_Name: BossCombat Blackboard
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 11501158309966920930
+    m_Value1: 13899386990127834344
   m_Variables:
   - rid: 5542421678854242442
   m_VersionTimestamp: 639296933711321130
@@ -685,7 +654,7 @@ MonoBehaviour:
         BlackboardGroupReferences: []
         Root:
           rid: 5542421678854242504
-        m_VersionTimestamp: 639296933717036520
+        m_VersionTimestamp: 639318624025913350
     - rid: 5542421678854242444
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
