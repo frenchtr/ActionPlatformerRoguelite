@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -40,6 +41,90 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(rediscovered, Has.Some.TypeOf<SignatureAbilityBehaviour>());
 
             Object.DestroyImmediate(go);
+        }
+
+        [Test]
+        public void Awake_InitializesMotorInitialTickPose_ToSpawnPosition_RegardlessOfAwakeOrder()
+        {
+            var spawnPos = new Vector3(145f, 0.05f, 0f);
+            var spawnRot = Quaternion.Euler(0f, 180f, 0f);
+
+            // Order 1: CharacterMovementController.Awake runs before KinematicCharacterMotor.Awake.
+            var firstGo = new GameObject("Enemy_ControllerFirst");
+            firstGo.SetActive(false);
+            try
+            {
+                firstGo.transform.SetPositionAndRotation(spawnPos, spawnRot);
+                var controller = firstGo.AddComponent<CharacterMovementController>();
+                var motor = FindMotorComponent(firstGo);
+                Assert.That(motor, Is.Not.Null);
+
+                InvokeMessage(controller, "Awake");
+                InvokeMessage(motor, "Awake");
+
+                AssertMotorInitialTickPose(motor, spawnPos, spawnRot);
+            }
+            finally
+            {
+                Object.DestroyImmediate(firstGo);
+            }
+
+            // Order 2: KinematicCharacterMotor.Awake runs before CharacterMovementController.Awake.
+            var secondGo = new GameObject("Enemy_MotorFirst");
+            secondGo.SetActive(false);
+            try
+            {
+                secondGo.transform.SetPositionAndRotation(spawnPos, spawnRot);
+                var controller = secondGo.AddComponent<CharacterMovementController>();
+                var motor = FindMotorComponent(secondGo);
+                Assert.That(motor, Is.Not.Null);
+
+                InvokeMessage(motor, "Awake");
+                InvokeMessage(controller, "Awake");
+
+                AssertMotorInitialTickPose(motor, spawnPos, spawnRot);
+            }
+            finally
+            {
+                Object.DestroyImmediate(secondGo);
+            }
+        }
+
+        private static Component FindMotorComponent(GameObject go)
+        {
+            var behaviours = go.GetComponents<MonoBehaviour>();
+            for (var i = 0; i < behaviours.Length; i++)
+            {
+                if (behaviours[i] != null && behaviours[i].GetType().Name == "KinematicCharacterMotor")
+                {
+                    return behaviours[i];
+                }
+            }
+
+            return null;
+        }
+
+        private static void InvokeMessage(object target, string methodName)
+        {
+            var method = target.GetType().GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.That(method, Is.Not.Null, $"Missing method '{methodName}' on {target.GetType().Name}");
+            method.Invoke(target, null);
+        }
+
+        private static void AssertMotorInitialTickPose(Component motor, Vector3 expectedPos, Quaternion expectedRot)
+        {
+            var posField = motor.GetType().GetField("InitialTickPosition", BindingFlags.Instance | BindingFlags.Public);
+            var rotField = motor.GetType().GetField("InitialTickRotation", BindingFlags.Instance | BindingFlags.Public);
+            Assert.That(posField, Is.Not.Null);
+            Assert.That(rotField, Is.Not.Null);
+
+            var actualPos = (Vector3)posField.GetValue(motor);
+            var actualRot = (Quaternion)rotField.GetValue(motor);
+
+            Assert.That(actualPos, Is.EqualTo(expectedPos).Within(0.001f));
+            Assert.That(Quaternion.Angle(actualRot, expectedRot), Is.LessThan(0.1f));
         }
     }
 }
