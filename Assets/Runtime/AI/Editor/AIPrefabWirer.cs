@@ -1,0 +1,786 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using Unity.Behavior;
+using UnityEditor;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
+{
+    /// <summary>
+    /// Rewires the PatrolSlashEnemy, Elite, and Boss prefabs onto the modular
+    /// KCC + Sensor + AI Behaviour + Unity.Behavior Graph architecture.
+    /// </summary>
+    public static class AIPrefabWirer
+    {
+        private const string PatrolEnemyPrefabPath = "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab";
+        private const string ElitePrefabPath = "Assets/Runtime/Elite/Elite.prefab";
+        private const string BossPrefabPath = "Assets/Runtime/Boss/Boss.prefab";
+
+        private const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
+        private const string PlayerServiceGuid = "e7cb5cf3ed594ba493f313afe823280d";
+        private const string TelegraphMatGuid = "8056c96a3cf250f45ab5a49ffc9d1389";
+
+        private static readonly HashSet<string> LegacyComponentTypeNames = new(StringComparer.Ordinal)
+        {
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyPatrolBrain",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemySlashAttack",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyContactDamage",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossController",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossSensor",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossTelegraph",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossHitFlash",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossContactDamage",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossAttackFeedback",
+        };
+
+        [MenuItem("Tools/AI/Wire All AI Prefabs")]
+        public static void WireAllMenu()
+        {
+            WireAll();
+        }
+
+        public static void WireAllFromBatch()
+        {
+            AIGraphBuilder.BuildAllFromBatch();
+            WireAll();
+        }
+
+        public static void WireAll()
+        {
+            var signalBus = LoadAssetByGuid<ScriptableSignalBus>(SignalBusGuid);
+            var playerService = LoadAssetByGuid<ScriptablePlayerService>(PlayerServiceGuid);
+            var telegraphMat = LoadAssetByGuid<Material>(TelegraphMatGuid);
+
+            WirePatrolEnemy(signalBus, playerService, telegraphMat);
+            WireElite(signalBus, playerService, telegraphMat);
+            WireBoss(signalBus, playerService, telegraphMat);
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[AIPrefabWirer] Successfully rewired PatrolSlashEnemy, Elite, and Boss prefabs.");
+        }
+
+        private static void WirePatrolEnemy(
+            ScriptableSignalBus signalBus,
+            ScriptablePlayerService playerService,
+            Material telegraphMat)
+        {
+            var root = PrefabUtility.LoadPrefabContents(PatrolEnemyPrefabPath);
+            try
+            {
+                RemoveLegacyComponents(root);
+
+                var gfx = root.transform.Find("GFX");
+                var bodyRenderer = gfx != null ? gfx.GetComponentInChildren<Renderer>(true) : null;
+                var slashVisual = root.transform.Find("SlashVisual");
+                var slashRenderer = slashVisual != null ? slashVisual.GetComponent<Renderer>() : null;
+                var telegraphVisual = EnsureTelegraphVisualChild(root.transform, telegraphMat);
+                var telegraphRenderer = telegraphVisual.GetComponent<Renderer>();
+
+                var movement = GetOrAdd<CharacterMovementController>(root);
+                var motor = root.GetComponent("KinematicCharacterMotor");
+                var moveModule = GetOrAdd<MoveModule>(root);
+                var bridge = GetOrAdd<AICommandBridge>(root);
+                var motionModule = GetOrAdd<AIMotionModule>(root);
+
+                ConfigureMoveModule(moveModule, maxSpeed: 3.5f, sharpness: 15f, airAccel: 40f);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: false, moveModule, motionModule);
+                ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
+
+                var health = GetOrAdd<HealthBehaviour>(root);
+                var killable = GetOrAdd<KillableBehaviour>(root);
+                SetSerializedBool(killable, "destroyOnKill", false);
+
+                var enemyDeath = GetOrAdd<EnemyDeath>(root);
+                ConfigureEnemyDeath(enemyDeath, health, signalBus);
+
+                var agent = GetOrAdd<BehaviorGraphAgent>(root);
+                var targetSensor = GetOrAdd<PlayerTargetSensor>(root);
+                var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
+                var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
+                var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, phaseProfile,
+                    movement, health, playerService, arenaFallbackHalfWidth: 10f, arenaEdgeMargin: 1.0f);
+                phaseProfile.Configure(0.8f, CombatPhaseProfile.CreateFlatDefaults());
+                EditorUtility.SetDirty(phaseProfile);
+
+                var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
+                ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
+
+                var feedback = GetOrAdd<AttackActiveFeedback>(root);
+                ConfigureActiveFeedback(feedback, slashVisual, slashRenderer, bodyRenderer);
+
+                var hitFlash = GetOrAdd<DamageHitFlash>(root);
+                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
+
+                var contact = GetOrAdd<ContactDamageBehaviour>(root);
+                ConfigureContactDamage(contact, damage: 3f, cooldown: 0.75f,
+                    new Vector3(1.2f, 1.4f, 1f), new Vector3(0f, 0.7f, 0f));
+
+                var patrol = GetOrAdd<PatrolBehaviour>(root);
+                SetSerializedObjectRef(patrol, "commandBridge", bridge);
+                SetSerializedObjectRef(patrol, "motionModule", motionModule);
+                SetSerializedFloat(patrol, "patrolHalfWidth", 2f);
+                SetSerializedInt(patrol, "initialFacingSign", 1);
+                SetSerializedBool(patrol, "reverseOnWallHit", true);
+
+                var chase = GetOrAdd<ChaseBehaviour>(root);
+                SetSerializedObjectRef(chase, "commandBridge", bridge);
+                SetSerializedObjectRef(chase, "targetSensor", targetSensor);
+                SetSerializedFloat(chase, "defaultStoppingDistance", 1.5f);
+
+                var slash = GetOrAdd<MeleeSlashBehaviour>(root);
+                ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(slash, "telegraphDuration", 0.25f);
+                SetSerializedFloat(slash, "activeDuration", 0.25f);
+                SetSerializedFloat(slash, "recoveryDuration", 0.35f);
+                SetSerializedFloat(slash, "damage", 8f);
+                SetSerializedVector3(slash, "hitboxSize", new Vector3(1.1f, 1.1f, 1f));
+                SetSerializedVector3(slash, "hitboxOffset", new Vector3(0.75f, 0.7f, 0f));
+                SetSerializedFloat(slash, "lungeDistance", 0f);
+                SetSerializedBool(slash, "lungeOnFirstSwipe", false);
+                SetSerializedInt(slash, "baseSwipeCount", 1);
+                SetSerializedBool(slash, "usePhaseSwipeCount", false);
+
+                var graph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.PatrolEnemyGraphPath);
+                ConfigureAgent(agent, root, graph, aggroRange: 10f, meleeRange: 1.6f, longRange: 6f, restDuration: 0.8f);
+
+                PrefabUtility.SaveAsPrefabAsset(root, PatrolEnemyPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void WireElite(
+            ScriptableSignalBus signalBus,
+            ScriptablePlayerService playerService,
+            Material telegraphMat)
+        {
+            var root = PrefabUtility.LoadPrefabContents(ElitePrefabPath);
+            try
+            {
+                RemoveLegacyComponents(root);
+
+                // Normalize root scale to (1, 1, 1) so KCC motor geometry stays unscaled,
+                // moving the 1.35 scale onto GFX and matching collider dimensions.
+                root.transform.localScale = Vector3.one;
+                var gfx = root.transform.Find("GFX");
+                if (gfx != null)
+                {
+                    gfx.localPosition = new Vector3(0f, 1.35f, 0f);
+                    gfx.localScale = new Vector3(1.35f, 1.35f, 1.35f);
+                }
+
+                var bodyRenderer = gfx != null ? gfx.GetComponentInChildren<Renderer>(true) : null;
+                var telegraphVisual = EnsureTelegraphVisualChild(root.transform, telegraphMat);
+                var telegraphRenderer = telegraphVisual.GetComponent<Renderer>();
+
+                var capsule = GetOrAdd<CapsuleCollider>(root);
+                capsule.radius = 0.7425f;
+                capsule.height = 2.97f;
+                capsule.center = new Vector3(0f, 1.485f, 0f);
+
+                var movement = GetOrAdd<CharacterMovementController>(root);
+                var motor = root.GetComponent("KinematicCharacterMotor");
+                ConfigureMotor(motor, capsule, radius: 0.7425f, height: 2.97f, yOffset: 1.485f);
+
+                var moveModule = GetOrAdd<MoveModule>(root);
+                var bridge = GetOrAdd<AICommandBridge>(root);
+                var motionModule = GetOrAdd<AIMotionModule>(root);
+
+                ConfigureMoveModule(moveModule, maxSpeed: 5.5f, sharpness: 15f, airAccel: 40f);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule);
+                ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
+
+                var health = GetOrAdd<HealthBehaviour>(root);
+                var killable = GetOrAdd<KillableBehaviour>(root);
+                SetSerializedBool(killable, "destroyOnKill", false);
+
+                var enemyDeath = GetOrAdd<EnemyDeath>(root);
+                ConfigureEnemyDeath(enemyDeath, health, signalBus);
+
+                var agent = GetOrAdd<BehaviorGraphAgent>(root);
+                var targetSensor = GetOrAdd<PlayerTargetSensor>(root);
+                var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
+                var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
+                var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, phaseProfile,
+                    movement, health, playerService, arenaFallbackHalfWidth: 14f, arenaEdgeMargin: 1.5f);
+                phaseProfile.Configure(1.1f, CombatPhaseProfile.CreateEliteDefaults());
+                EditorUtility.SetDirty(phaseProfile);
+
+                var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
+                ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
+
+                var feedback = GetOrAdd<AttackActiveFeedback>(root);
+                ConfigureActiveFeedback(feedback, activeVisual: null, activeRenderer: null, bodyRenderer);
+
+                var hitFlash = GetOrAdd<DamageHitFlash>(root);
+                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
+
+                var contact = GetOrAdd<ContactDamageBehaviour>(root);
+                ConfigureContactDamage(contact, damage: 6f, cooldown: 0.7f,
+                    new Vector3(1.4f, 2.7f, 1f), new Vector3(0f, 1.35f, 0f));
+
+                var chase = GetOrAdd<ChaseBehaviour>(root);
+                SetSerializedObjectRef(chase, "commandBridge", bridge);
+                SetSerializedObjectRef(chase, "targetSensor", targetSensor);
+                SetSerializedFloat(chase, "defaultStoppingDistance", 2.8f);
+
+                var slash = GetOrAdd<MeleeSlashBehaviour>(root);
+                ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(slash, "telegraphDuration", 0.65f);
+                SetSerializedFloat(slash, "activeDuration", 0.2f);
+                SetSerializedFloat(slash, "recoveryDuration", 0.45f);
+                SetSerializedFloat(slash, "damage", 12f);
+                SetSerializedVector3(slash, "hitboxSize", new Vector3(2.2f, 1.8f, 1.2f));
+                SetSerializedVector3(slash, "hitboxOffset", new Vector3(1.3f, 1.2f, 0f));
+                SetSerializedFloat(slash, "lungeDistance", 1.8f);
+                SetSerializedBool(slash, "lungeOnFirstSwipe", false);
+                SetSerializedInt(slash, "baseSwipeCount", 2);
+                SetSerializedBool(slash, "usePhaseSwipeCount", true);
+
+                var charge = GetOrAdd<ChargeAttackBehaviour>(root);
+                ConfigureCombatBase(charge, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(charge, "telegraphDuration", 1.1f);
+                SetSerializedFloat(charge, "chargeSpeed", 24f);
+                SetSerializedFloat(charge, "chargeDistance", 9f);
+                SetSerializedFloat(charge, "recoveryDuration", 0.9f);
+                SetSerializedFloat(charge, "damage", 12f);
+                SetSerializedVector3(charge, "hitboxSize", new Vector3(2.4f, 2.2f, 1.2f));
+                SetSerializedVector3(charge, "hitboxOffset", new Vector3(0f, 1.2f, 0f));
+                SetSerializedBool(charge, "usePhaseDistanceScale", true);
+
+                var slam = GetOrAdd<GroundSlamBehaviour>(root);
+                ConfigureCombatBase(slam, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(slam, "telegraphDuration", 1f);
+                SetSerializedFloat(slam, "activeDuration", 0.25f);
+                SetSerializedFloat(slam, "recoveryDuration", 0.7f);
+                SetSerializedFloat(slam, "damage", 14f);
+                SetSerializedVector3(slam, "hitboxSize", new Vector3(3.2f, 1.2f, 1.5f));
+                SetSerializedFloat(slam, "slamHeight", 0.6f);
+
+                var leap = GetOrAdd<LeapSlamBehaviour>(root);
+                ConfigureCombatBase(leap, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(leap, "telegraphDuration", 1f);
+                SetSerializedFloat(leap, "airDuration", 0.55f);
+                SetSerializedFloat(leap, "recoveryDuration", 0.9f);
+                SetSerializedFloat(leap, "jumpHeight", 3.5f);
+                SetSerializedFloat(leap, "damage", 16f);
+                SetSerializedVector3(leap, "landingHitboxSize", new Vector3(4.2f, 1.4f, 1.5f));
+                SetSerializedFloat(leap, "slamHeight", 0.6f);
+                SetSerializedBool(leap, "usePhaseJumpCount", true);
+
+                var graph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EliteGraphPath);
+                ConfigureAgent(agent, root, graph, aggroRange: 40f, meleeRange: 3.2f, longRange: 9f, restDuration: 1.1f);
+
+                PrefabUtility.SaveAsPrefabAsset(root, ElitePrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void WireBoss(
+            ScriptableSignalBus signalBus,
+            ScriptablePlayerService playerService,
+            Material telegraphMat)
+        {
+            var root = PrefabUtility.LoadPrefabContents(BossPrefabPath);
+            try
+            {
+                RemoveLegacyComponents(root);
+
+                var gfx = root.transform.Find("GFX");
+                var bodyRenderer = gfx != null ? gfx.GetComponentInChildren<Renderer>(true) : null;
+                var telegraphVisual = EnsureTelegraphVisualChild(root.transform, telegraphMat);
+                var telegraphRenderer = telegraphVisual.GetComponent<Renderer>();
+
+                var capsule = GetOrAdd<CapsuleCollider>(root);
+                capsule.radius = 0.7f;
+                capsule.height = 2.4f;
+                capsule.center = new Vector3(0f, 1.2f, 0f);
+
+                var movement = GetOrAdd<CharacterMovementController>(root);
+                var motor = root.GetComponent("KinematicCharacterMotor");
+                ConfigureMotor(motor, capsule, radius: 0.7f, height: 2.4f, yOffset: 1.2f);
+
+                var moveModule = GetOrAdd<MoveModule>(root);
+                var bridge = GetOrAdd<AICommandBridge>(root);
+                var motionModule = GetOrAdd<AIMotionModule>(root);
+
+                ConfigureMoveModule(moveModule, maxSpeed: 6f, sharpness: 15f, airAccel: 40f);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule);
+                ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
+
+                var health = GetOrAdd<HealthBehaviour>(root);
+                var killable = GetOrAdd<KillableBehaviour>(root);
+                SetSerializedBool(killable, "destroyOnKill", false);
+
+                var enemyDeath = GetOrAdd<EnemyDeath>(root);
+                ConfigureEnemyDeath(enemyDeath, health, signalBus);
+
+                var agent = GetOrAdd<BehaviorGraphAgent>(root);
+                var targetSensor = GetOrAdd<PlayerTargetSensor>(root);
+                var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
+                var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
+                var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, phaseProfile,
+                    movement, health, playerService, arenaFallbackHalfWidth: 14f, arenaEdgeMargin: 1.5f);
+                phaseProfile.Configure(1.2f, CombatPhaseProfile.CreateBossDefaults());
+                EditorUtility.SetDirty(phaseProfile);
+
+                var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
+                ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
+
+                var feedback = GetOrAdd<AttackActiveFeedback>(root);
+                ConfigureActiveFeedback(feedback, activeVisual: null, activeRenderer: null, bodyRenderer);
+
+                var hitFlash = GetOrAdd<DamageHitFlash>(root);
+                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
+
+                var contact = GetOrAdd<ContactDamageBehaviour>(root);
+                ConfigureContactDamage(contact, damage: 5f, cooldown: 0.75f,
+                    new Vector3(1.2f, 2f, 1f), new Vector3(0f, 1f, 0f));
+
+                var chase = GetOrAdd<ChaseBehaviour>(root);
+                SetSerializedObjectRef(chase, "commandBridge", bridge);
+                SetSerializedObjectRef(chase, "targetSensor", targetSensor);
+                SetSerializedFloat(chase, "defaultStoppingDistance", 3f);
+
+                var slash = GetOrAdd<MeleeSlashBehaviour>(root);
+                ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(slash, "telegraphDuration", 0.55f);
+                SetSerializedFloat(slash, "activeDuration", 0.2f);
+                SetSerializedFloat(slash, "recoveryDuration", 0.35f);
+                SetSerializedFloat(slash, "damage", 15f);
+                SetSerializedVector3(slash, "hitboxSize", new Vector3(2f, 1.6f, 1.2f));
+                SetSerializedVector3(slash, "hitboxOffset", new Vector3(1.2f, 1f, 0f));
+                SetSerializedFloat(slash, "lungeDistance", 2.2f);
+                SetSerializedBool(slash, "lungeOnFirstSwipe", false);
+                SetSerializedInt(slash, "baseSwipeCount", 2);
+                SetSerializedBool(slash, "usePhaseSwipeCount", true);
+
+                var charge = GetOrAdd<ChargeAttackBehaviour>(root);
+                ConfigureCombatBase(charge, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(charge, "telegraphDuration", 1f);
+                SetSerializedFloat(charge, "chargeSpeed", 24f);
+                SetSerializedFloat(charge, "chargeDistance", 14f);
+                SetSerializedFloat(charge, "recoveryDuration", 0.8f);
+                SetSerializedFloat(charge, "damage", 18f);
+                SetSerializedVector3(charge, "hitboxSize", new Vector3(2.2f, 1.8f, 1.2f));
+                SetSerializedVector3(charge, "hitboxOffset", new Vector3(0f, 1f, 0f));
+                SetSerializedBool(charge, "usePhaseDistanceScale", true);
+
+                var slam = GetOrAdd<GroundSlamBehaviour>(root);
+                ConfigureCombatBase(slam, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(slam, "telegraphDuration", 0.9f);
+                SetSerializedFloat(slam, "activeDuration", 0.25f);
+                SetSerializedFloat(slam, "recoveryDuration", 0.6f);
+                SetSerializedFloat(slam, "damage", 20f);
+                SetSerializedVector3(slam, "hitboxSize", new Vector3(3.5f, 1.2f, 1.5f));
+                SetSerializedFloat(slam, "slamHeight", 0.6f);
+
+                var leap = GetOrAdd<LeapSlamBehaviour>(root);
+                ConfigureCombatBase(leap, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(leap, "telegraphDuration", 0.9f);
+                SetSerializedFloat(leap, "airDuration", 0.55f);
+                SetSerializedFloat(leap, "recoveryDuration", 0.9f);
+                SetSerializedFloat(leap, "jumpHeight", 3.5f);
+                SetSerializedFloat(leap, "damage", 22f);
+                SetSerializedVector3(leap, "landingHitboxSize", new Vector3(5f, 1.4f, 1.5f));
+                SetSerializedFloat(leap, "slamHeight", 0.6f);
+                SetSerializedBool(leap, "usePhaseJumpCount", true);
+
+                var barrage = GetOrAdd<SlamBarrageBehaviour>(root);
+                ConfigureCombatBase(barrage, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(barrage, "telegraphDuration", 1.3f);
+                SetSerializedFloat(barrage, "activeDuration", 0.35f);
+                SetSerializedFloat(barrage, "recoveryDuration", 0.9f);
+                SetSerializedFloat(barrage, "damage", 18f);
+                SetSerializedVector3(barrage, "zoneSize", new Vector3(2.6f, 1.2f, 1.5f));
+                SetSerializedFloat(barrage, "slamHeight", 0.6f);
+                SetSerializedInt(barrage, "defaultZoneCount", 4);
+                SetSerializedBool(barrage, "usePhaseZoneCount", true);
+
+                var beam = GetOrAdd<BeamAttackBehaviour>(root);
+                ConfigureCombatBase(beam, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(beam, "telegraphDuration", 1.1f);
+                SetSerializedFloat(beam, "activeDuration", 0.35f);
+                SetSerializedFloat(beam, "recoveryDuration", 0.7f);
+                SetSerializedFloat(beam, "damage", 16f);
+                SetSerializedFloat(beam, "beamHeight", 0.9f);
+                SetSerializedFloat(beam, "beamThickness", 1f);
+                SetSerializedFloat(beam, "beamDepth", 1.2f);
+                SetSerializedBool(beam, "usePhaseSweepCount", true);
+
+                var warp = GetOrAdd<WarpBehaviour>(root);
+                ConfigureCombatBase(warp, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedFloat(warp, "telegraphDuration", 0.6f);
+                SetSerializedFloat(warp, "activeDuration", 0.1f);
+                SetSerializedFloat(warp, "recoveryDuration", 0.15f);
+                SetSerializedFloat(warp, "warpBehindOffset", 2.2f);
+                SetSerializedVector3(warp, "markerSize", new Vector3(1.4f, 2.2f, 1.2f));
+
+                var graph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.BossGraphPath);
+                ConfigureAgent(agent, root, graph, aggroRange: 50f, meleeRange: 3.5f, longRange: 9.5f, restDuration: 1.2f);
+
+                var activator = GetOrAdd<BossEncounterActivator>(root);
+                SetSerializedObjectRef(activator, "playerService", playerService);
+                SetSerializedObjectRefArray(activator, "combatBehaviours", new UnityEngine.Object[]
+                {
+                    agent,
+                    targetSensor,
+                    arenaSensor,
+                    phaseSensor,
+                    contact,
+                });
+
+                PrefabUtility.SaveAsPrefabAsset(root, BossPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void RemoveLegacyComponents(GameObject root)
+        {
+            var behaviours = root.GetComponents<MonoBehaviour>();
+            for (var i = 0; i < behaviours.Length; i++)
+            {
+                var mb = behaviours[i];
+                if (mb == null)
+                {
+                    UnityEngine.Object.DestroyImmediate(mb, allowDestroyingAssets: true);
+                    continue;
+                }
+
+                var fullName = mb.GetType().FullName;
+                if (!string.IsNullOrEmpty(fullName) && LegacyComponentTypeNames.Contains(fullName))
+                {
+                    UnityEngine.Object.DestroyImmediate(mb, allowDestroyingAssets: true);
+                }
+            }
+        }
+
+        private static Transform EnsureTelegraphVisualChild(Transform parent, Material telegraphMat)
+        {
+            var existing = parent.Find("TelegraphVisual");
+            if (existing != null)
+            {
+                existing.gameObject.SetActive(false);
+                return existing;
+            }
+
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cube.name = "TelegraphVisual";
+            var col = cube.GetComponent<Collider>();
+            if (col != null)
+            {
+                UnityEngine.Object.DestroyImmediate(col, allowDestroyingAssets: true);
+            }
+
+            cube.transform.SetParent(parent, false);
+            cube.transform.localPosition = Vector3.zero;
+            cube.transform.localScale = Vector3.one;
+            var renderer = cube.GetComponent<MeshRenderer>();
+            if (renderer != null && telegraphMat != null)
+            {
+                renderer.sharedMaterial = telegraphMat;
+            }
+
+            cube.SetActive(false);
+            return cube.transform;
+        }
+
+        private static void ConfigureMotor(
+            Component motor,
+            CapsuleCollider capsule,
+            float radius,
+            float height,
+            float yOffset)
+        {
+            var so = new SerializedObject(motor);
+            so.FindProperty("Capsule").objectReferenceValue = capsule;
+            so.FindProperty("CapsuleRadius").floatValue = radius;
+            so.FindProperty("CapsuleHeight").floatValue = height;
+            so.FindProperty("CapsuleYOffset").floatValue = yOffset;
+            so.FindProperty("MaxStableSlopeAngle").floatValue = 60f;
+            so.FindProperty("StepHandling").enumValueIndex = 1; // Standard
+            so.FindProperty("MaxStepHeight").floatValue = 0.5f;
+            so.FindProperty("HasPlanarConstraint").boolValue = true;
+            so.FindProperty("PlanarConstraintAxis").vector3Value = new Vector3(0f, 0f, 1f);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void ConfigureMoveModule(MoveModule moveModule, float maxSpeed, float sharpness, float airAccel)
+        {
+            var so = new SerializedObject(moveModule);
+            so.FindProperty("MaxStableSpeed").floatValue = maxSpeed;
+            so.FindProperty("StableMovementSharpness").floatValue = sharpness;
+            so.FindProperty("AirAcceleration").floatValue = airAccel;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void ConfigureMovementController(
+            CharacterMovementController movement,
+            Component motor,
+            AICommandBridge bridge,
+            Transform meshRoot,
+            bool ignoreOtherMotors,
+            MoveModule moveModule,
+            AIMotionModule motionModule)
+        {
+            var so = new SerializedObject(movement);
+            so.FindProperty("gravity").vector3Value = new Vector3(0f, -30f, 0f);
+            so.FindProperty("motor").objectReferenceValue = motor;
+            so.FindProperty("input").objectReferenceValue = bridge;
+            so.FindProperty("meshRoot").objectReferenceValue = meshRoot;
+            so.FindProperty("ignoreOtherCharacterMotors").boolValue = ignoreOtherMotors;
+
+            var modulesProp = so.FindProperty("modules");
+            modulesProp.arraySize = 2;
+            modulesProp.GetArrayElementAtIndex(0).objectReferenceValue = moveModule;
+            modulesProp.GetArrayElementAtIndex(1).objectReferenceValue = motionModule;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void ConfigureBridgeAndMotion(
+            AICommandBridge bridge,
+            AIMotionModule motionModule,
+            CharacterMovementController movement,
+            MoveModule moveModule,
+            Component motor)
+        {
+            SetSerializedObjectRef(bridge, "movementController", movement);
+            SetSerializedObjectRef(bridge, "moveModule", moveModule);
+
+            SetSerializedObjectRef(motionModule, "movementController", movement);
+            SetSerializedObjectRef(motionModule, "motor", motor);
+        }
+
+        private static void ConfigureEnemyDeath(
+            EnemyDeath enemyDeath,
+            HealthBehaviour health,
+            ScriptableSignalBus signalBus)
+        {
+            SetSerializedObjectRef(enemyDeath, "healthBehaviour", health);
+            SetSerializedObjectRef(enemyDeath, "signalBus", signalBus);
+        }
+
+        private static void ConfigureSensors(
+            BehaviorGraphAgent agent,
+            PlayerTargetSensor targetSensor,
+            ArenaBoundsSensor arenaSensor,
+            CombatPhaseSensor phaseSensor,
+            CombatPhaseProfile phaseProfile,
+            CharacterMovementController movement,
+            HealthBehaviour health,
+            ScriptablePlayerService playerService,
+            float arenaFallbackHalfWidth,
+            float arenaEdgeMargin)
+        {
+            SetSerializedObjectRef(targetSensor, "behaviorAgent", agent);
+            SetSerializedObjectRef(targetSensor, "playerService", playerService);
+
+            SetSerializedObjectRef(arenaSensor, "behaviorAgent", agent);
+            SetSerializedObjectRef(arenaSensor, "playerTargetSensor", targetSensor);
+            SetSerializedObjectRef(arenaSensor, "movementController", movement);
+            SetSerializedFloat(arenaSensor, "arenaFallbackHalfWidth", arenaFallbackHalfWidth);
+            SetSerializedFloat(arenaSensor, "arenaEdgeMargin", arenaEdgeMargin);
+
+            SetSerializedObjectRef(phaseSensor, "behaviorAgent", agent);
+            SetSerializedObjectRef(phaseSensor, "healthBehaviour", health);
+            SetSerializedObjectRef(phaseSensor, "phaseProfile", phaseProfile);
+        }
+
+        private static void ConfigureTelegraphVisual(
+            AttackTelegraphVisual telegraph,
+            Transform visual,
+            Renderer visualRenderer)
+        {
+            SetSerializedObjectRef(telegraph, "visual", visual);
+            SetSerializedObjectRef(telegraph, "visualRenderer", visualRenderer);
+        }
+
+        private static void ConfigureActiveFeedback(
+            AttackActiveFeedback feedback,
+            Transform activeVisual,
+            Renderer activeRenderer,
+            Renderer bodyRenderer)
+        {
+            SetSerializedObjectRef(feedback, "activeVisual", activeVisual);
+            SetSerializedObjectRef(feedback, "activeRenderer", activeRenderer);
+            SetSerializedObjectRefArray(
+                feedback,
+                "bodyRenderers",
+                bodyRenderer != null ? new UnityEngine.Object[] { bodyRenderer } : Array.Empty<UnityEngine.Object>());
+        }
+
+        private static void ConfigureHitFlash(
+            DamageHitFlash hitFlash,
+            HealthBehaviour health,
+            ScriptableSignalBus signalBus,
+            Renderer bodyRenderer)
+        {
+            SetSerializedObjectRef(hitFlash, "healthBehaviour", health);
+            SetSerializedObjectRef(hitFlash, "signalBus", signalBus);
+            SetSerializedObjectRefArray(
+                hitFlash,
+                "renderers",
+                bodyRenderer != null ? new UnityEngine.Object[] { bodyRenderer } : Array.Empty<UnityEngine.Object>());
+        }
+
+        private static void ConfigureContactDamage(
+            ContactDamageBehaviour contact,
+            float damage,
+            float cooldown,
+            Vector3 hitboxSize,
+            Vector3 hitboxOffset)
+        {
+            SetSerializedFloat(contact, "damage", damage);
+            SetSerializedFloat(contact, "cooldown", cooldown);
+            SetSerializedVector3(contact, "hitboxSize", hitboxSize);
+            SetSerializedVector3(contact, "hitboxOffset", hitboxOffset);
+            SetSerializedBool(contact, "ignoreAllies", true);
+        }
+
+        private static void ConfigureCombatBase(
+            AICombatBehaviourBase behaviour,
+            AICommandBridge bridge,
+            AIMotionModule motionModule,
+            PlayerTargetSensor targetSensor,
+            ArenaBoundsSensor arenaSensor,
+            CombatPhaseProfile phaseProfile,
+            AttackTelegraphVisual telegraph,
+            AttackActiveFeedback feedback,
+            HealthBehaviour selfHealth)
+        {
+            SetSerializedObjectRef(behaviour, "commandBridge", bridge);
+            SetSerializedObjectRef(behaviour, "motionModule", motionModule);
+            SetSerializedObjectRef(behaviour, "targetSensor", targetSensor);
+            SetSerializedObjectRef(behaviour, "arenaBoundsSensor", arenaSensor);
+            SetSerializedObjectRef(behaviour, "phaseProfile", phaseProfile);
+            SetSerializedObjectRef(behaviour, "telegraphVisual", telegraph);
+            SetSerializedObjectRef(behaviour, "attackFeedback", feedback);
+            SetSerializedObjectRef(behaviour, "selfHealth", selfHealth);
+        }
+
+        private static void ConfigureAgent(
+            BehaviorGraphAgent agent,
+            GameObject root,
+            BehaviorGraph graph,
+            float aggroRange,
+            float meleeRange,
+            float longRange,
+            float restDuration)
+        {
+            agent.Graph = graph;
+            agent.SetVariableValue(AIBlackboardVariableNames.Self, root);
+            agent.SetVariableValue(AIBlackboardVariableNames.AggroDetectionRange, aggroRange);
+            agent.SetVariableValue(AIBlackboardVariableNames.MeleeAttackRange, meleeRange);
+            agent.SetVariableValue(AIBlackboardVariableNames.LongAttackRange, longRange);
+            agent.SetVariableValue(AIBlackboardVariableNames.RecoveryRestDuration, restDuration);
+            EditorUtility.SetDirty(agent);
+        }
+
+        private static T GetOrAdd<T>(GameObject go) where T : Component
+        {
+            var existing = go.GetComponent<T>();
+            return existing != null ? existing : go.AddComponent<T>();
+        }
+
+        private static T LoadAssetByGuid<T>(string guid) where T : UnityEngine.Object
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            return string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<T>(path);
+        }
+
+        private static void SetSerializedObjectRef(UnityEngine.Object target, string propName, UnityEngine.Object value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(propName);
+            if (prop != null)
+            {
+                prop.objectReferenceValue = value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetSerializedObjectRefArray(UnityEngine.Object target, string propName, UnityEngine.Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(propName);
+            if (prop != null && prop.isArray)
+            {
+                prop.arraySize = values.Length;
+                for (var i = 0; i < values.Length; i++)
+                {
+                    prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+                }
+
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetSerializedFloat(UnityEngine.Object target, string propName, float value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(propName);
+            if (prop != null)
+            {
+                prop.floatValue = value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetSerializedInt(UnityEngine.Object target, string propName, int value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(propName);
+            if (prop != null)
+            {
+                prop.intValue = value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetSerializedBool(UnityEngine.Object target, string propName, bool value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(propName);
+            if (prop != null)
+            {
+                prop.boolValue = value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetSerializedVector3(UnityEngine.Object target, string propName, Vector3 value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(propName);
+            if (prop != null)
+            {
+                prop.vector3Value = value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+    }
+}
+#endif

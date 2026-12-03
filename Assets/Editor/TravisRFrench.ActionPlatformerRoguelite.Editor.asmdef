@@ -3,8 +3,8 @@
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Editor",
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
-        "TravisRFrench.ActionPlatformerRoguelite.BehaviorNodes",
         "Unity.Behavior",
+        "Unity.Behavior.SerializableGUID",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.UI"

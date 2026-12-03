@@ -1,0 +1,105 @@
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
+{
+    public enum AttackExecutionPhase
+    {
+        Idle = 0,
+        Telegraph = 1,
+        Active = 2,
+        Recovery = 3,
+    }
+
+    /// <summary>
+    /// Pure timer for one telegraphed attack: idle -> telegraph -> active -> recovery -> idle.
+    /// </summary>
+    public sealed class TelegraphAttackScheduler
+    {
+        private float remaining;
+        private float activeDuration = 0.2f;
+        private float recoveryDuration = 0.3f;
+
+        public AttackExecutionPhase Phase { get; private set; } = AttackExecutionPhase.Idle;
+
+        public bool JustEnteredTelegraph { get; private set; }
+
+        public bool JustEnteredActive { get; private set; }
+
+        public bool JustEnteredRecovery { get; private set; }
+
+        public bool JustCompleted { get; private set; }
+
+        public bool IsBusy => this.Phase != AttackExecutionPhase.Idle;
+
+        public float Remaining => this.remaining;
+
+        public void Begin(float telegraphDuration, float activeDuration, float recoveryDuration)
+        {
+            this.JustEnteredTelegraph = false;
+            this.JustEnteredActive = false;
+            this.JustEnteredRecovery = false;
+            this.JustCompleted = false;
+
+            this.Phase = AttackExecutionPhase.Telegraph;
+            this.remaining = Mathf.Max(0.01f, telegraphDuration);
+            this.JustEnteredTelegraph = true;
+            this.activeDuration = Mathf.Max(0.01f, activeDuration);
+            this.recoveryDuration = Mathf.Max(0f, recoveryDuration);
+        }
+
+        public void Tick(float deltaTime)
+        {
+            this.JustEnteredTelegraph = false;
+            this.JustEnteredActive = false;
+            this.JustEnteredRecovery = false;
+            this.JustCompleted = false;
+
+            if (this.Phase == AttackExecutionPhase.Idle)
+            {
+                return;
+            }
+
+            this.remaining -= deltaTime;
+            if (this.remaining > 0f)
+            {
+                return;
+            }
+
+            switch (this.Phase)
+            {
+                case AttackExecutionPhase.Telegraph:
+                    this.Phase = AttackExecutionPhase.Active;
+                    this.remaining = this.activeDuration;
+                    this.JustEnteredActive = true;
+                    break;
+                case AttackExecutionPhase.Active:
+                    this.Phase = AttackExecutionPhase.Recovery;
+                    this.remaining = this.recoveryDuration;
+                    this.JustEnteredRecovery = true;
+                    if (this.recoveryDuration <= 0f)
+                    {
+                        this.Phase = AttackExecutionPhase.Idle;
+                        this.remaining = 0f;
+                        this.JustCompleted = true;
+                    }
+
+                    break;
+                case AttackExecutionPhase.Recovery:
+                    this.Phase = AttackExecutionPhase.Idle;
+                    this.remaining = 0f;
+                    this.JustCompleted = true;
+                    break;
+            }
+        }
+
+        public void Cancel()
+        {
+            this.Phase = AttackExecutionPhase.Idle;
+            this.remaining = 0f;
+            this.JustEnteredTelegraph = false;
+            this.JustEnteredActive = false;
+            this.JustEnteredRecovery = false;
+            this.JustCompleted = false;
+        }
+    }
+}
