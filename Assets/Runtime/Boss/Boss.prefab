@@ -291,6 +291,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossEncounterActivator
   room: {fileID: 0}
   combatBehaviours: []
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!1 &6564488119277757282
 GameObject:
   m_ObjectHideFlags: 0
