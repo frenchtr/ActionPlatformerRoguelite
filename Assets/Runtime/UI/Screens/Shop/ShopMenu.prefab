@@ -2930,6 +2930,8 @@ MonoBehaviour:
   runMetaBootstrap: {fileID: 0}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   uiRoot: {fileID: 0}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
 --- !u!114 &4851242882554716130
 MonoBehaviour:
   m_ObjectHideFlags: 0
