@@ -1,6 +1,11 @@
 using System;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
@@ -25,6 +30,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         [SerializeField]
         private Trigger enterTrigger;
+
+        [SerializeField]
+        private ScriptableSignalBus signalBus;
+
+        private static readonly List<Room> ActiveRoomList = new();
+
+        public static IReadOnlyList<Room> ActiveRooms => ActiveRoomList;
 
         public RoomType RoomType => this.roomType;
 
@@ -106,10 +118,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         private void OnEnable()
         {
+            this.ResolveDependencies();
+
+            if (!ActiveRoomList.Contains(this))
+            {
+                ActiveRoomList.Add(this);
+            }
+
             if (this.enterTrigger != null)
             {
                 this.enterTrigger.Entered += this.OnEnterTriggerEntered;
             }
+
+            this.ResolveBus()?.Publish(new RoomLoadedSignal { Room = this });
         }
 
         private void OnDisable()
@@ -118,6 +139,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             {
                 this.enterTrigger.Entered -= this.OnEnterTriggerEntered;
             }
+
+            ActiveRoomList.Remove(this);
+            this.ResolveBus()?.Publish(new RoomUnloadedSignal { Room = this });
+        }
+
+        /// <summary>Gate on the module linked west of this room.</summary>
+        public Gate GetWestGate()
+        {
+            var west = this.levelModule != null ? this.levelModule.LinkedPrevious : null;
+            return ResolveGate(west);
+        }
+
+        /// <summary>Gate on the module linked east of this room.</summary>
+        public Gate GetEastGate()
+        {
+            var east = this.levelModule != null ? this.levelModule.LinkedNext : null;
+            return ResolveGate(east);
+        }
+
+        internal void NotifyLinksChanged()
+        {
+            this.ResolveBus()?.Publish(new RoomLinksChangedSignal { Room = this });
+        }
+
+        private static Gate ResolveGate(LevelModule module)
+        {
+            if (module == null)
+            {
+                return null;
+            }
+
+            return module.GetComponent<Gate>() ?? module.GetComponentInChildren<Gate>(true);
+        }
+
+        private ISignalBus ResolveBus()
+        {
+            return this.signalBus != null
+                ? this.signalBus
+                : (GameplaySceneContext.TryGet(out var ctx) ? ctx.SignalBus : null);
         }
 
         private void ResolveDependencies()
@@ -150,6 +210,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             }
 
             this.PlayerEntered?.Invoke(this);
+            this.ResolveBus()?.Publish(new RoomEnteredSignal { Room = this });
         }
 
         private bool IsPlayer(Collider other)

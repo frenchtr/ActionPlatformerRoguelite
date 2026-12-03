@@ -406,6 +406,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var gate = cap.GetComponent<Gate>() ?? cap.GetComponentInChildren<Gate>(true);
             if (gate != null)
             {
+                gate.ResolveDoors();
                 gate.SetThroatArmed(false);
                 if (gate.ThroatTrigger != null)
                 {
@@ -414,6 +415,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     {
                         throatCollider.enabled = false;
                     }
+                }
+
+                if (!blockFarEastCoupler)
+                {
+                    gate.EastLockable?.Lock(animate: false);
+                }
+                else
+                {
+                    gate.WestLockable?.Lock(animate: false);
                 }
             }
 

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
@@ -59,7 +60,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool publishedCleared;
         private bool hasBegun;
 
-        private ISignalBus Bus => this.signalBus;
+        private ISignalBus Bus => this.signalBus != null
+            ? this.signalBus
+            : (GameplaySceneContext.TryGet(out var ctx) ? ctx.SignalBus : null);
 
         public string RoomId => this.roomId;
 

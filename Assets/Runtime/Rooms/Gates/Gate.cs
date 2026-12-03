@@ -21,11 +21,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         [SerializeField]
         private string playerTag = "Player";
 
+        [SerializeField]
+        private Doors.Door westDoor;
+
+        [SerializeField]
+        private Doors.Door eastDoor;
+
         private bool throatArmed;
 
         public LevelModule LevelModule => this.levelModule;
 
         public Trigger ThroatTrigger => this.throatTrigger;
+
+        public Doors.Door WestDoor => this.westDoor;
+
+        public Doors.Door EastDoor => this.eastDoor;
+
+        public Doors.ILockable WestLockable => this.westDoor;
+
+        public Doors.ILockable EastLockable => this.eastDoor;
 
         public event Action<Gate> PlayerPassedThroat;
 
@@ -71,6 +85,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         private void Awake()
         {
+            this.ResolveDoors();
+
             if (this.levelModule == null)
             {
                 this.levelModule = this.GetComponent<LevelModule>();
@@ -85,6 +101,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                     this.throatTrigger = throat.GetComponent<Trigger>();
                 }
             }
+        }
+
+        /// <summary>Resolves west/east doors when not serialized. Safe to call repeatedly.</summary>
+        public void ResolveDoors()
+        {
+            if (this.westDoor == null)
+            {
+                this.westDoor = this.FindDoor("DoorWest");
+            }
+
+            if (this.eastDoor == null)
+            {
+                this.eastDoor = this.FindDoor("DoorEast");
+            }
+        }
+
+        private Doors.Door FindDoor(string doorName)
+        {
+            var child = this.transform.Find($"Geometry/{doorName}") ?? this.transform.Find(doorName);
+            if (child != null)
+            {
+                var door = child.GetComponent<Doors.Door>();
+                if (door != null)
+                {
+                    return door;
+                }
+            }
+
+            var doors = this.GetComponentsInChildren<Doors.Door>(true);
+            for (var i = 0; i < doors.Length; i++)
+            {
+                if (doors[i].name == doorName)
+                {
+                    return doors[i];
+                }
+            }
+
+            return null;
         }
 
         private void OnEnable()
@@ -106,6 +160,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         private void OnThroatEntered(Collider other)
         {
             if (!this.throatArmed || !this.IsPlayer(other))
+            {
+                return;
+            }
+
+            if (this.westDoor != null && this.westDoor.IsLocked)
             {
                 return;
             }
