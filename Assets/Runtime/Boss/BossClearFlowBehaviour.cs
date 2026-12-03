@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow = new BossClearFlow(
                 this.signalBus,
                 this.runEndTracker.Tracker,
-                this.PushBossOfferingOrFallback);
+                this.TryPushBossOffering);
         }
 
         private void OnDestroy()
@@ -42,19 +42,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow?.Dispose();
         }
 
-        private void PushBossOfferingOrFallback()
+        private bool TryPushBossOffering()
         {
             if (this.uiService != null && this.uiService.PushBossOffering())
             {
-                return;
+                return true;
             }
 
             Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; ending as Victory.", this);
-            // Keep Flow waiting flag consistent by completing through the tracker only once.
-            if (this.runEndTracker.Tracker is { HasEnded: false })
-            {
-                this.runEndTracker.Tracker.CompleteBossVictory();
-            }
+            return false;
         }
     }
 }
