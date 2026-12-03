@@ -195,6 +195,87 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             }
         }
 
+        [Test]
+        public void EnemyWithCharacterMovementController_DoesNotTriggerGateThroatOrDoorProximity()
+        {
+            var gateGo = CreateGate("Gate (1)", new Vector3(40f, 0f, 0f), this.bus, out var gate, out var throatTrigger);
+            var enemyGo = CreateEnemyWithMovementController("PatrolSlashEnemy", new Vector3(31f, 0f, 0f));
+            var passedCount = 0;
+            gate.PlayerPassedThroat += _ => passedCount++;
+
+            var proximityTriggerGo = new GameObject("ProximityTrigger");
+            proximityTriggerGo.SetActive(false);
+            proximityTriggerGo.transform.SetParent(gate.WestDoor.transform, false);
+            var proximityBox = proximityTriggerGo.AddComponent<BoxCollider>();
+            proximityBox.isTrigger = true;
+            proximityBox.center = new Vector3(0f, 4f, 0f);
+            proximityBox.size = new Vector3(10f, 8f, 8f);
+            var proximityTrigger = proximityTriggerGo.AddComponent<Trigger>();
+            var proximityController = proximityTriggerGo.AddComponent<DoorProximityController>();
+            SetPrivate(proximityController, "door", gate.WestDoor);
+            SetPrivate(proximityController, "trigger", proximityTrigger);
+            SetPrivate(proximityController, "signalBus", this.bus);
+            proximityTriggerGo.SetActive(true);
+
+            try
+            {
+                gate.PrepareAirlock();
+                gate.SetThroatArmed(true);
+
+                // Enemy overlapping DoorWest proximity trigger must not register as an occupant or open the door.
+                Physics.SyncTransforms();
+                InvokePrivate(proximityTrigger, "FixedUpdate");
+
+                Assert.That(proximityController.HasOccupants, Is.False);
+                Assert.That(gate.WestDoor.CurrentState, Is.EqualTo(DoorState.Closed));
+
+                // Enemy overlapping ThroatTrigger must not pass the throat or engage the airlock.
+                enemyGo.transform.position = new Vector3(40f, 0f, 0f);
+                Physics.SyncTransforms();
+                InvokePrivate(throatTrigger, "FixedUpdate");
+
+                Assert.That(gate.IsPlayerInThroat(), Is.False);
+                Assert.That(passedCount, Is.EqualTo(0));
+                Assert.That(gate.AirlockEngaged, Is.False);
+                Assert.That(gate.WestLockable.IsLocked, Is.False);
+                Assert.That(gate.EastLockable.IsLocked, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemyGo);
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        private static GameObject CreateEnemyWithMovementController(string name, Vector3 position)
+        {
+            var root = new GameObject(name);
+            root.SetActive(false);
+            root.transform.position = position;
+
+            var movementType = typeof(Gate).Assembly.GetType(
+                "TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.CharacterMovementController");
+            Assert.That(movementType, Is.Not.Null, "CharacterMovementController type not found.");
+            root.AddComponent(movementType);
+
+            // Disable KCC motor in EditMode so OnEnable does not invoke DontDestroyOnLoad.
+            foreach (var behaviour in root.GetComponents<Behaviour>())
+            {
+                if (behaviour.GetType().Name == "KinematicCharacterMotor")
+                {
+                    behaviour.enabled = false;
+                }
+            }
+
+            var capsule = root.GetComponent<CapsuleCollider>() ?? root.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.5f;
+            capsule.height = 2f;
+            capsule.center = new Vector3(0f, 1f, 0f);
+
+            root.SetActive(true);
+            return root;
+        }
+
         private static GameObject CreateGate(
             string name,
             Vector3 position,

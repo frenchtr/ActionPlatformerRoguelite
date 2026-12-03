@@ -183,6 +183,92 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             }
         }
 
+        [Test]
+        public void EnemyWithCharacterMovementController_DoesNotTriggerRoomEntryOrSealWestGate()
+        {
+            // Player is inside Gate (1) walking toward DoorEast (x = 49); enemy spawns inside TeachingHorde (x = 82).
+            this.playerGo.transform.position = new Vector3(45f, 0f, 0f);
+            Physics.SyncTransforms();
+
+            var gateGo = CreateGate("Gate (1)", new Vector3(40f, 0f, 0f), this.bus, out var gate);
+            var roomGo = CreateRoom("TeachingHorde", new Vector3(80f, 0f, 0f), this.bus, out var room);
+            var enemyGo = CreateEnemyWithMovementController("PatrolSlashEnemy", new Vector3(82f, 0f, 0f));
+            var enterTrigger = roomGo.transform.Find("EnterTrigger").GetComponent<Trigger>();
+
+            var playerEnteredCount = 0;
+            var roomEnteredSignalCount = 0;
+            room.PlayerEntered += _ => playerEnteredCount++;
+            ((ISignalBus)this.bus).Subscribe<RoomEnteredSignal>(_ => roomEnteredSignalCount++);
+
+            try
+            {
+                LevelModuleAlign.SnapAndLinkPreviousOntoNext(room.LevelModule, gate.LevelModule);
+                using var seal = new RoomEntranceSeal(this.bus);
+
+                Physics.SyncTransforms();
+                InvokePrivate(enterTrigger, "FixedUpdate");
+
+                Assert.That(room.IsPlayerInside(), Is.False);
+                Assert.That(playerEnteredCount, Is.EqualTo(0));
+                Assert.That(roomEnteredSignalCount, Is.EqualTo(0));
+                Assert.That(gate.EastLockable.IsLocked, Is.False);
+
+                // Once the actual player walks through DoorEast into TeachingHorde, DoorEast seals behind them.
+                this.playerGo.transform.position = new Vector3(52f, 0f, 0f);
+                Physics.SyncTransforms();
+                InvokePrivate(enterTrigger, "FixedUpdate");
+
+                Assert.That(room.IsPlayerInside(), Is.True);
+                Assert.That(playerEnteredCount, Is.EqualTo(1));
+                Assert.That(roomEnteredSignalCount, Is.EqualTo(1));
+                Assert.That(gate.EastLockable.IsLocked, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemyGo);
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        private static GameObject CreateEnemyWithMovementController(string name, Vector3 position)
+        {
+            var root = new GameObject(name);
+            root.SetActive(false);
+            root.transform.position = position;
+
+            var movementType = typeof(RoomComponent).Assembly.GetType(
+                "TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.CharacterMovementController");
+            Assert.That(movementType, Is.Not.Null, "CharacterMovementController type not found.");
+            root.AddComponent(movementType);
+
+            // Disable KCC motor in EditMode so OnEnable does not invoke DontDestroyOnLoad.
+            foreach (var behaviour in root.GetComponents<Behaviour>())
+            {
+                if (behaviour.GetType().Name == "KinematicCharacterMotor")
+                {
+                    behaviour.enabled = false;
+                }
+            }
+
+            var capsule = root.GetComponent<CapsuleCollider>() ?? root.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.5f;
+            capsule.height = 2f;
+            capsule.center = new Vector3(0f, 1f, 0f);
+
+            root.SetActive(true);
+            return root;
+        }
+
+        private static void InvokePrivate(object target, string methodName)
+        {
+            var method = target.GetType().GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.That(method, Is.Not.Null, $"Missing method '{methodName}' on {target.GetType().Name}");
+            method.Invoke(target, null);
+        }
+
         private static GameObject CreateRoom(
             string name,
             Vector3 position,
