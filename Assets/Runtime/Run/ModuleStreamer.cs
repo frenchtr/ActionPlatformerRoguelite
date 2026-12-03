@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -364,21 +365,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.eastCap.Value.Module.transform.position += delta;
             }
 
+            var playerDelta = Vector3.zero;
             if (playerRoot != null)
             {
+                var before = playerRoot.position;
                 var motor = playerRoot.GetComponent<KinematicCharacterMotor>()
                             ?? playerRoot.GetComponentInChildren<KinematicCharacterMotor>(true);
-                if (motor != null)
+                if (motor != null && motor.Transform != null)
                 {
                     motor.SetPosition(playerRoot.position + delta);
                 }
                 else
                 {
                     playerRoot.position += delta;
+                    if (motor != null)
+                    {
+                        motor.InitialTickPosition = playerRoot.position;
+                    }
                 }
+
+                playerDelta = playerRoot.position - before;
             }
 
             Physics.SyncTransforms();
+
+            if (playerRoot != null && playerDelta.sqrMagnitude > 1e-8f)
+            {
+                WarpCinemachine(playerRoot, playerDelta);
+            }
+        }
+
+        private static void WarpCinemachine(Transform playerRoot, Vector3 delta)
+        {
+            // Shift tracked virtual cameras' internal damping/composer state by the same
+            // floating-origin delta so framing stays seamless instead of catching up across the void.
+            CinemachineCore.OnTargetObjectWarped(playerRoot, delta);
+            var children = playerRoot.GetComponentsInChildren<Transform>(true);
+            for (var i = 0; i < children.Length; i++)
+            {
+                if (children[i] != null && children[i] != playerRoot)
+                {
+                    CinemachineCore.OnTargetObjectWarped(children[i], delta);
+                }
+            }
+
+            // Shift unpacked output cameras immediately so the current frame never renders
+            // at pre-shift coordinates before CinemachineBrain runs its next update.
+            var brains = UnityEngine.Object.FindObjectsByType<CinemachineBrain>(FindObjectsSortMode.None);
+            for (var i = 0; i < brains.Length; i++)
+            {
+                var brain = brains[i];
+                if (brain != null && !brain.transform.IsChildOf(playerRoot))
+                {
+                    brain.transform.position += delta;
+                }
+            }
         }
 
         /// <summary>
