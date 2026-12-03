@@ -2,6 +2,9 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
+    /// <summary>
+    /// Auto is not an attack. Requesting it asks the boss to choose for itself.
+    /// </summary>
     public enum BossAttackKind
     {
         Slash = 0,
@@ -12,6 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         Warp = 5,
         JumpSlam = 6,
         Beam = 7,
+        Auto = 8,
     }
 
     /// <summary>

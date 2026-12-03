@@ -36,55 +36,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
     /// </summary>
     public static class BossAttackPlan
     {
-        public static BossAttackStep[] Build(BossAttackKind kind, bool isPhaseTwo)
+        public static BossAttackStep[] Build(BossAttackKind kind, BossPhase phase)
         {
             switch (kind)
             {
                 case BossAttackKind.MultiSlash:
-                    return isPhaseTwo
-                        ? new[]
-                        {
-                            new BossAttackStep(BossAttackKind.Slash, 1f, 0.3f, true),
-                            new BossAttackStep(BossAttackKind.Slash, 0.55f, 0.3f, true),
-                            new BossAttackStep(BossAttackKind.Slash, 0.55f, 1f, true),
-                        }
-                        : new[]
-                        {
-                            new BossAttackStep(BossAttackKind.Slash, 1f, 0.3f, true),
-                            new BossAttackStep(BossAttackKind.Slash, 0.6f, 1f, true),
-                        };
+                {
+                    var count = phase.ComboSwipes;
+                    var steps = new BossAttackStep[count];
+                    for (var i = 0; i < count; i++)
+                    {
+                        steps[i] = new BossAttackStep(
+                            BossAttackKind.Slash,
+                            i == 0 ? 1f : 0.6f,
+                            i == count - 1 ? 1f : 0.3f,
+                            true);
+                    }
+
+                    return steps;
+                }
                 case BossAttackKind.Warp:
-                    return isPhaseTwo
-                        ? new[]
-                        {
-                            new BossAttackStep(BossAttackKind.Warp),
-                            new BossAttackStep(BossAttackKind.Slash, 0.55f, 0.3f),
-                            new BossAttackStep(BossAttackKind.Slash, 0.55f, 1f),
-                        }
-                        : new[]
-                        {
-                            new BossAttackStep(BossAttackKind.Warp),
-                            new BossAttackStep(BossAttackKind.Slash, 0.7f, 1f),
-                        };
+                {
+                    var count = phase.WarpFollowUps;
+                    var steps = new BossAttackStep[count + 1];
+                    steps[0] = new BossAttackStep(BossAttackKind.Warp);
+                    for (var i = 0; i < count; i++)
+                    {
+                        steps[i + 1] = new BossAttackStep(
+                            BossAttackKind.Slash,
+                            i == 0 ? 0.7f : 0.55f,
+                            i == count - 1 ? 1f : 0.3f);
+                    }
+
+                    return steps;
+                }
                 case BossAttackKind.Beam:
-                    return isPhaseTwo
-                        ? new[]
-                        {
-                            new BossAttackStep(BossAttackKind.Beam, 1f, 0.4f),
-                            new BossAttackStep(BossAttackKind.Beam, 0.55f, 1f),
-                        }
-                        : new[] { new BossAttackStep(BossAttackKind.Beam) };
+                    return Repeat(BossAttackKind.Beam, phase.BeamSweeps, 0.4f);
                 case BossAttackKind.JumpSlam:
-                    return isPhaseTwo
-                        ? new[]
-                        {
-                            new BossAttackStep(BossAttackKind.JumpSlam, 1f, 0.5f),
-                            new BossAttackStep(BossAttackKind.JumpSlam, 0.55f, 1f),
-                        }
-                        : new[] { new BossAttackStep(BossAttackKind.JumpSlam) };
+                    return Repeat(BossAttackKind.JumpSlam, phase.JumpSlams, 0.5f);
                 default:
                     return new[] { new BossAttackStep(kind) };
             }
+        }
+
+        private static BossAttackStep[] Repeat(BossAttackKind kind, int count, float chainRecoveryScale)
+        {
+            var steps = new BossAttackStep[count];
+            for (var i = 0; i < count; i++)
+            {
+                steps[i] = new BossAttackStep(
+                    kind,
+                    i == 0 ? 1f : 0.55f,
+                    i == count - 1 ? 1f : chainRecoveryScale);
+            }
+
+            return steps;
         }
     }
 
