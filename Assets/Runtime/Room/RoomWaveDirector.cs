@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -234,6 +235,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     SceneManager.MoveGameObjectToScene(instance, this.gameObject.scene);
                 }
 
+                SyncSpawnedMotor(instance, positions[i], rotation);
+
                 if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
                 {
                     this.aliveEntityIds.Add(healthBehaviour.GetEntityId());
@@ -299,6 +302,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             return null;
+        }
+
+        private static void SyncSpawnedMotor(GameObject instance, Vector3 position, Quaternion rotation)
+        {
+            var motor = instance.GetComponent<KinematicCharacterMotor>()
+                        ?? instance.GetComponentInChildren<KinematicCharacterMotor>(true);
+            if (motor == null)
+            {
+                return;
+            }
+
+            if (motor.Transform != null)
+            {
+                motor.SetPositionAndRotation(position, rotation, bypassInterpolation: true);
+            }
+            else
+            {
+                motor.InitialTickPosition = position;
+                motor.InitialTickRotation = rotation;
+            }
         }
     }
 }
