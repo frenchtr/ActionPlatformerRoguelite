@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using Unity.Behavior;
 using UnityEditor;
@@ -13,23 +14,65 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 {
     /// <summary>
-    /// Programmatically authors and compiles the modular Behavior Graph assets, shared
-    /// blackboard schema, reusable subgraphs, and enemy/elite/boss root graphs.
+    /// Programmatically authors and compiles the 8-layer modular AI Behavior Graph taxonomy:
+    /// VerbTag assets, shared Blackboard, Tactic subgraphs, Archetype subgraphs, co-located
+    /// Entity Brains, and the universal <c>EntityShellGraph</c> root.
     /// </summary>
     public static class AIGraphBuilder
     {
+        public const string VerbsDirectory = "Assets/Runtime/AI/Verbs";
         public const string GraphsDirectory = "Assets/Runtime/AI/Graphs";
+        public const string TacticsDirectory = "Assets/Runtime/AI/Graphs/Tactics";
+        public const string ArchetypesDirectory = "Assets/Runtime/AI/Graphs/Archetypes";
+
         public const string EventChannelAssetPath = "Assets/Runtime/AI/Graphs/CombatPhaseChangedEventChannel.asset";
         public const string SharedBlackboardAssetPath = "Assets/Runtime/AI/Graphs/AICombatBlackboard.asset";
+        public const string EntityShellGraphPath = "Assets/Runtime/AI/Graphs/EntityShellGraph.asset";
 
-        public const string EngageMeleeSubgraphPath = "Assets/Runtime/AI/Graphs/EngageMeleeSubgraph.asset";
-        public const string CloseQuartersPunishSubgraphPath = "Assets/Runtime/AI/Graphs/CloseQuartersPunishSubgraph.asset";
-        public const string GapCloseTacticsSubgraphPath = "Assets/Runtime/AI/Graphs/GapCloseTacticsSubgraph.asset";
-        public const string RangedPressureSubgraphPath = "Assets/Runtime/AI/Graphs/RangedPressureSubgraph.asset";
+        // Canonical VerbTag asset paths
+        public const string PatrolVerbPath = "Assets/Runtime/AI/Verbs/PatrolVerb.asset";
+        public const string MeleeSlashVerbPath = "Assets/Runtime/AI/Verbs/MeleeSlashVerb.asset";
+        public const string ChargeAttackVerbPath = "Assets/Runtime/AI/Verbs/ChargeAttackVerb.asset";
+        public const string GroundSlamVerbPath = "Assets/Runtime/AI/Verbs/GroundSlamVerb.asset";
+        public const string LeapSlamVerbPath = "Assets/Runtime/AI/Verbs/LeapSlamVerb.asset";
+        public const string SlamBarrageVerbPath = "Assets/Runtime/AI/Verbs/SlamBarrageVerb.asset";
+        public const string BeamAttackVerbPath = "Assets/Runtime/AI/Verbs/BeamAttackVerb.asset";
+        public const string WarpVerbPath = "Assets/Runtime/AI/Verbs/WarpVerb.asset";
+        public const string HealAllyVerbPath = "Assets/Runtime/AI/Verbs/HealAllyVerb.asset";
+        public const string SummonAllyVerbPath = "Assets/Runtime/AI/Verbs/SummonAllyVerb.asset";
+        public const string BuffSelfVerbPath = "Assets/Runtime/AI/Verbs/BuffSelfVerb.asset";
+        public const string DetonateVerbPath = "Assets/Runtime/AI/Verbs/DetonateVerb.asset";
 
-        public const string PatrolEnemyGraphPath = "Assets/Runtime/Enemy/PatrolSlashEnemyGraph.asset";
-        public const string EliteGraphPath = "Assets/Runtime/Elite/EliteCombatGraph.asset";
-        public const string BossGraphPath = "Assets/Runtime/Boss/BossCombat.asset";
+        // Tactic subgraph asset paths
+        public const string CloseToMeleeTacticPath = "Assets/Runtime/AI/Graphs/Tactics/CloseToMeleeTactic.asset";
+        public const string PunishPocketTacticPath = "Assets/Runtime/AI/Graphs/Tactics/PunishPocketTactic.asset";
+        public const string CloseGapTacticPath = "Assets/Runtime/AI/Graphs/Tactics/CloseGapTactic.asset";
+        public const string RangedPressureTacticPath = "Assets/Runtime/AI/Graphs/Tactics/RangedPressureTactic.asset";
+        public const string MaintainDistanceTacticPath = "Assets/Runtime/AI/Graphs/Tactics/MaintainDistanceTactic.asset";
+        public const string HoldPerimeterTacticPath = "Assets/Runtime/AI/Graphs/Tactics/HoldPerimeterTactic.asset";
+        public const string SupportAlliesTacticPath = "Assets/Runtime/AI/Graphs/Tactics/SupportAlliesTactic.asset";
+        public const string KamikazeTacticPath = "Assets/Runtime/AI/Graphs/Tactics/KamikazeTactic.asset";
+
+        // Archetype subgraph asset paths
+        public const string AggressiveArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/AggressiveArchetype.asset";
+        public const string DefensiveArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/DefensiveArchetype.asset";
+        public const string SupportiveArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/SupportiveArchetype.asset";
+        public const string BalancedArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/BalancedArchetype.asset";
+
+        // Co-located Entity Brain asset paths
+        public const string EliteBrainPath = "Assets/Runtime/Elite/EliteBrain.asset";
+        public const string BossBrainPath = "Assets/Runtime/Boss/BossBrain.asset";
+
+        private static readonly string[] ObsoleteGraphPaths =
+        {
+            "Assets/Runtime/AI/Graphs/EngageMeleeSubgraph.asset",
+            "Assets/Runtime/AI/Graphs/CloseQuartersPunishSubgraph.asset",
+            "Assets/Runtime/AI/Graphs/GapCloseTacticsSubgraph.asset",
+            "Assets/Runtime/AI/Graphs/RangedPressureSubgraph.asset",
+            "Assets/Runtime/Enemy/PatrolSlashEnemyGraph.asset",
+            "Assets/Runtime/Elite/EliteCombatGraph.asset",
+            "Assets/Runtime/Boss/BossCombat.asset",
+        };
 
         [MenuItem("Tools/AI/Rebuild All AI Graphs")]
         public static void BuildAllMenu()
@@ -46,35 +89,119 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
         public static string BuildAll()
         {
+            EnsureDirectory(VerbsDirectory);
             EnsureDirectory(GraphsDirectory);
+            EnsureDirectory(TacticsDirectory);
+            EnsureDirectory(ArchetypesDirectory);
             EnsureDirectory("Assets/Runtime/Enemy");
             EnsureDirectory("Assets/Runtime/Elite");
             EnsureDirectory("Assets/Runtime/Boss");
 
+            DeleteObsoleteGraphs();
+
+            var verbs = EnsureCanonicalVerbTags();
             var eventChannel = EnsureEventChannelAsset();
             var sharedBlackboard = BuildSharedBlackboard(eventChannel);
 
-            var engageMelee = BuildEngageMeleeSubgraph(sharedBlackboard);
-            var closeQuarters = BuildCloseQuartersPunishSubgraph(sharedBlackboard);
-            var gapClose = BuildGapCloseTacticsSubgraph(sharedBlackboard);
-            var rangedPressure = BuildRangedPressureSubgraph(sharedBlackboard);
+            // Layer 6: Tactic subgraphs (no macro entry range guard)
+            var closeToMelee = BuildCloseToMeleeTactic(sharedBlackboard, verbs);
+            var punishPocket = BuildPunishPocketTactic(sharedBlackboard, verbs);
+            var closeGap = BuildCloseGapTactic(sharedBlackboard, verbs);
+            var rangedPressure = BuildRangedPressureTactic(sharedBlackboard, verbs);
+            var maintainDistance = BuildMaintainDistanceTactic(sharedBlackboard, verbs);
+            var holdPerimeter = BuildHoldPerimeterTactic(sharedBlackboard);
+            var supportAllies = BuildSupportAlliesTactic(sharedBlackboard, verbs);
+            var kamikaze = BuildKamikazeTactic(sharedBlackboard, verbs);
 
-            var patrolGraph = BuildPatrolEnemyGraph(sharedBlackboard, engageMelee);
-            var eliteGraph = BuildEliteCombatGraph(sharedBlackboard, closeQuarters, gapClose, engageMelee);
-            var bossGraph = BuildBossCombatGraph(sharedBlackboard, rangedPressure, closeQuarters, gapClose, engageMelee);
+            // Layer 4: Archetype subgraphs (Situation -> Tactic)
+            var aggressive = BuildAggressiveArchetype(sharedBlackboard, punishPocket, closeGap, closeToMelee, holdPerimeter);
+            var defensive = BuildDefensiveArchetype(sharedBlackboard, maintainDistance, rangedPressure, closeToMelee);
+            var supportive = BuildSupportiveArchetype(sharedBlackboard, maintainDistance, supportAllies, rangedPressure);
+            var balanced = BuildBalancedArchetype(sharedBlackboard, maintainDistance, rangedPressure, punishPocket, closeGap, closeToMelee, holdPerimeter);
+
+            // Layer 2: Co-located Entity Brains
+            var eliteBrain = BuildEliteBrain(sharedBlackboard, closeGap, punishPocket, aggressive);
+            var bossBrain = BuildBossBrain(sharedBlackboard, rangedPressure, aggressive);
+
+            // Layer 1: Universal Root Shell
+            var shell = BuildEntityShellGraph(sharedBlackboard);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             return
-                $"Built Blackboard + 4 Subgraphs + 3 Entity Graphs: " +
-                $"EngageMelee={engageMelee.Runtime.name}, " +
-                $"CloseQuarters={closeQuarters.Runtime.name}, " +
-                $"GapClose={gapClose.Runtime.name}, " +
-                $"RangedPressure={rangedPressure.Runtime.name}, " +
-                $"Patrol={patrolGraph.Runtime.name}, " +
-                $"Elite={eliteGraph.Runtime.name}, " +
-                $"Boss={bossGraph.Runtime.name}";
+                $"Built 12 VerbTags + AICombatBlackboard + 8 Tactics + 4 Archetypes + 2 Entity Brains + EntityShellGraph: " +
+                $"Shell={shell.Runtime.name}, " +
+                $"Brains=[{eliteBrain.Runtime.name}, {bossBrain.Runtime.name}], " +
+                $"Archetypes=[{aggressive.Runtime.name}, {defensive.Runtime.name}, {supportive.Runtime.name}, {balanced.Runtime.name}]";
+        }
+
+        private static void DeleteObsoleteGraphs()
+        {
+            for (var i = 0; i < ObsoleteGraphPaths.Length; i++)
+            {
+                if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(ObsoleteGraphPaths[i]) != null)
+                {
+                    AssetDatabase.DeleteAsset(ObsoleteGraphPaths[i]);
+                }
+            }
+        }
+
+        private sealed class VerbCatalog
+        {
+            public AIVerbTag Patrol;
+            public AIVerbTag MeleeSlash;
+            public AIVerbTag ChargeAttack;
+            public AIVerbTag GroundSlam;
+            public AIVerbTag LeapSlam;
+            public AIVerbTag SlamBarrage;
+            public AIVerbTag BeamAttack;
+            public AIVerbTag Warp;
+            public AIVerbTag HealAlly;
+            public AIVerbTag SummonAlly;
+            public AIVerbTag BuffSelf;
+            public AIVerbTag Detonate;
+        }
+
+        private static VerbCatalog EnsureCanonicalVerbTags()
+        {
+            var catalog = new VerbCatalog
+            {
+                Patrol = EnsureVerbTagAsset(PatrolVerbPath, "Patrol", "Patrol", new Color(0.55f, 0.78f, 0.95f, 1f)),
+                MeleeSlash = EnsureVerbTagAsset(MeleeSlashVerbPath, "MeleeSlash", "Melee Slash", new Color(1f, 0.42f, 0.25f, 1f)),
+                ChargeAttack = EnsureVerbTagAsset(ChargeAttackVerbPath, "ChargeAttack", "Charge Attack", new Color(1f, 0.68f, 0.18f, 1f)),
+                GroundSlam = EnsureVerbTagAsset(GroundSlamVerbPath, "GroundSlam", "Ground Slam", new Color(0.95f, 0.22f, 0.28f, 1f)),
+                LeapSlam = EnsureVerbTagAsset(LeapSlamVerbPath, "LeapSlam", "Leap Slam", new Color(1f, 0.35f, 0.12f, 1f)),
+                SlamBarrage = EnsureVerbTagAsset(SlamBarrageVerbPath, "SlamBarrage", "Slam Barrage", new Color(0.92f, 0.18f, 0.52f, 1f)),
+                BeamAttack = EnsureVerbTagAsset(BeamAttackVerbPath, "BeamAttack", "Beam Attack", new Color(0.68f, 0.28f, 1f, 1f)),
+                Warp = EnsureVerbTagAsset(WarpVerbPath, "Warp", "Warp", new Color(0.32f, 0.85f, 1f, 1f)),
+                HealAlly = EnsureVerbTagAsset(HealAllyVerbPath, "HealAlly", "Heal Ally", new Color(0.28f, 0.92f, 0.48f, 1f)),
+                SummonAlly = EnsureVerbTagAsset(SummonAllyVerbPath, "SummonAlly", "Summon Ally", new Color(0.22f, 0.85f, 0.78f, 1f)),
+                BuffSelf = EnsureVerbTagAsset(BuffSelfVerbPath, "BuffSelf", "Buff Self", new Color(1f, 0.86f, 0.25f, 1f)),
+                Detonate = EnsureVerbTagAsset(DetonateVerbPath, "Detonate", "Detonate", new Color(1f, 0.15f, 0.15f, 1f)),
+            };
+
+            AssetDatabase.SaveAssets();
+            return catalog;
+        }
+
+        private static AIVerbTag EnsureVerbTagAsset(string assetPath, string id, string displayName, Color telegraphColor)
+        {
+            var tag = AssetDatabase.LoadAssetAtPath<AIVerbTag>(assetPath);
+            if (tag == null)
+            {
+                tag = ScriptableObject.CreateInstance<AIVerbTag>();
+                tag.name = Path.GetFileNameWithoutExtension(assetPath);
+                tag.Configure(id, displayName, telegraphColor);
+                AssetDatabase.CreateAsset(tag, assetPath);
+            }
+            else
+            {
+                tag.Configure(id, displayName, telegraphColor);
+            }
+
+            EditorUtility.SetDirty(tag);
+            return tag;
         }
 
         private static CombatPhaseChangedEventChannel EnsureEventChannelAsset()
@@ -102,6 +229,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             blackboard.name = "AICombatBlackboard";
             AssetDatabase.CreateAsset(blackboard, SharedBlackboardAssetPath);
 
+            // Target & spatial sensors
             AddSharedVariable<GameObject>(blackboard, AIBlackboardVariableNames.PlayerTarget, null);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.HasPlayerTarget, false);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.DistanceToPlayer, 999f);
@@ -109,15 +237,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AddSharedVariable(blackboard, AIBlackboardVariableNames.IsPlayerElevated, false);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.DistanceToFacingWall, 999f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.PlayerCornerednessRatio, 0f);
+
+            // Health & phase sensors
             AddSharedVariable(blackboard, AIBlackboardVariableNames.CurrentHealthRatio, 1f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.CurrentCombatPhase, CombatPhase.PhaseOne);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.CombatPhaseChanged, defaultEventChannel);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.PendingPhaseTransition, false);
-            AddSharedVariable(blackboard, AIBlackboardVariableNames.LastExecutedMove, CombatMoveId.None);
+
+            // Execution memory
+            AddSharedVariable<AIVerbTag>(blackboard, AIBlackboardVariableNames.LastExecutedVerb, null);
+
+            // Instance configuration
+            AddSharedVariable<BehaviorGraph>(blackboard, AIBlackboardVariableNames.BrainGraph, null);
+            AddSharedVariable<AIVerbTag>(blackboard, AIBlackboardVariableNames.PhaseTransitionVerb, null);
+            AddSharedVariable<AIVerbTag>(blackboard, AIBlackboardVariableNames.IdleVerb, null);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.AggroDetectionRange, 12f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.MeleeAttackRange, 3f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.LongAttackRange, 9f);
-            AddSharedVariable(blackboard, AIBlackboardVariableNames.RecoveryRestDuration, 1f);
+            AddSharedVariable(blackboard, AIBlackboardVariableNames.LowHealthThreshold, 0.25f);
+            AddSharedVariable(blackboard, AIBlackboardVariableNames.RecoveryRestDuration, 0.2f);
+
+            // Squad state
+            AddSharedVariable(blackboard, AIBlackboardVariableNames.HasAttackToken, true);
+            AddSharedVariable(blackboard, AIBlackboardVariableNames.AssignedSlotOffset, 0f);
+            AddSharedVariable(blackboard, AIBlackboardVariableNames.LivingAllyCount, 0);
+            AddSharedVariable(blackboard, AIBlackboardVariableNames.LowestAllyHealthRatio, 1f);
+            AddSharedVariable<GameObject>(blackboard, AIBlackboardVariableNames.SupportTarget, null);
 
             InvokeMethod(blackboard, "SetAssetDirty", true);
             InvokeMethod(blackboard, "RebuildAndSave");
@@ -126,75 +271,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             return blackboard;
         }
 
-        private static BuiltGraph BuildEngageMeleeSubgraph(ScriptableObject sharedBlackboard)
+        // =====================================================================
+        // Layer 6: Tactic Subgraphs (Goal-oriented "Do X", no macro range guard)
+        // =====================================================================
+
+        private static BuiltGraph BuildCloseToMeleeTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
         {
-            var g = BeginGraph(EngageMeleeSubgraphPath, "EngageMeleeSubgraph", sharedBlackboard, repeatStart: false, exposeSelf: true);
+            var g = BeginGraph(
+                CloseToMeleeTacticPath,
+                "CloseToMeleeTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes CloseToMelee tactic");
 
             var seq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(280f, 0f), g.StartOutputPort);
             var seqOut = GetDefaultOutputPort(seq);
 
-            // [0] Chase player into MeleeAttackRange (aborts if player leaves AggroDetectionRange).
-            var chase = g.CreateAction(typeof(ChasePlayerAction), new Vector2(560f, -80f), seqOut);
+            var chase = g.CreateAction(typeof(ChasePlayerAction), new Vector2(120f, 200f), seqOut);
             g.LinkField(chase, "Self", AIBlackboardVariableNames.Self);
             g.LinkField(chase, "StopDistance", AIBlackboardVariableNames.MeleeAttackRange);
             g.LinkField(chase, "MaxChaseDistance", AIBlackboardVariableNames.AggroDetectionRange);
+            g.LinkField(chase, "TargetOffsetX", AIBlackboardVariableNames.AssignedSlotOffset);
+            g.SetNodeLocalFloat(chase, "StandoffDistance", 0f);
 
-            // [1] Guarded melee slash if in range and entity has MeleeSlashBehaviour.
-            var guard = g.CreateConditionalGuard(new Vector2(880f, -80f), seqOut, "None", requiresAll: true);
-            g.AddCondition(guard, typeof(DistanceInRangeCondition), c =>
-            {
-                g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToPlayer);
-                g.SetConditionLocalFloat(c, "MinDistance", 0f);
-                g.LinkConditionField(c, "MaxDistance", AIBlackboardVariableNames.MeleeAttackRange);
-            });
-            g.AddCondition(guard, typeof(HasBehaviourCapabilityCondition), c =>
-            {
-                g.LinkConditionField(c, "Self", AIBlackboardVariableNames.Self);
-                g.SetConditionLocalEnum(c, "Move", CombatMoveId.MeleeSlash);
-            });
+            var meleeGuard = g.CreateConditionalGuard(new Vector2(520f, 200f), seqOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, meleeGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.MeleeAttackRange);
 
-            var attackSeq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(880f, 120f), GetDefaultOutputPort(guard));
-            var attackSeqOut = GetDefaultOutputPort(attackSeq);
-
-            var face = g.CreateAction(typeof(FacePlayerAction), new Vector2(880f, 300f), attackSeqOut);
-            g.LinkField(face, "Self", AIBlackboardVariableNames.Self);
-
-            var slash = g.CreateAction(typeof(MeleeSlashAction), new Vector2(1200f, 300f), attackSeqOut);
-            g.LinkField(slash, "Self", AIBlackboardVariableNames.Self);
-            g.LinkField(slash, "LastExecutedMove", AIBlackboardVariableNames.LastExecutedMove);
+            g.CreateExecuteVerbAction(new Vector2(520f, 380f), GetDefaultOutputPort(meleeGuard), verbs.MeleeSlash, recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildCloseQuartersPunishSubgraph(ScriptableObject sharedBlackboard)
+        private static BuiltGraph BuildPunishPocketTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
         {
-            var g = BeginGraph(CloseQuartersPunishSubgraphPath, "CloseQuartersPunishSubgraph", sharedBlackboard, repeatStart: false, exposeSelf: true);
+            var g = BeginGraph(
+                PunishPocketTacticPath,
+                "PunishPocketTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes PunishPocket tactic");
 
-            var rangeGuard = g.CreateConditionalGuard(new Vector2(280f, 0f), g.StartOutputPort, "None", requiresAll: true);
-            g.AddCondition(rangeGuard, typeof(DistanceInRangeCondition), c =>
-            {
-                g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToPlayer);
-                g.SetConditionLocalFloat(c, "MinDistance", 0f);
-                g.LinkConditionField(c, "MaxDistance", AIBlackboardVariableNames.MeleeAttackRange);
-            });
-
-            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(560f, 0f), GetDefaultOutputPort(rangeGuard));
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
             var selOut = GetDefaultOutputPort(selector);
 
-            // [0] GroundSlam (if capable and not last move)
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 200f, y: 200f,
-                moveId: CombatMoveId.GroundSlam,
-                actionType: typeof(GroundSlamAction),
-                checkNotLastMove: true,
-                extraConditions: null);
+            // [0] GroundSlam (not last)
+            AddGuardedVerbBranch(g, selOut, x: 0f, y: 200f, verbTag: verbs.GroundSlam, checkNotLastVerb: true, extraConditions: null);
 
-            // [1] Warp escape (if capable, not last move, and facing wall <= 3.5)
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 540f, y: 200f,
-                moveId: CombatMoveId.Warp,
-                actionType: typeof(WarpAction),
-                checkNotLastMove: true,
+            // [1] Warp escape (not last, DistanceToFacingWall <= 3.5)
+            AddGuardedVerbBranch(
+                g, selOut, x: 340f, y: 200f,
+                verbTag: verbs.Warp,
+                checkNotLastVerb: true,
                 extraConditions: guard =>
                 {
                     g.AddCondition(guard, typeof(DistanceInRangeCondition), c =>
@@ -205,46 +334,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     });
                 });
 
-            // [2] MeleeSlash (if capable and not last move)
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 880f, y: 200f,
-                moveId: CombatMoveId.MeleeSlash,
-                actionType: typeof(MeleeSlashAction),
-                checkNotLastMove: true,
-                extraConditions: null);
+            // [2] MeleeSlash (not last)
+            AddGuardedVerbBranch(g, selOut, x: 680f, y: 200f, verbTag: verbs.MeleeSlash, checkNotLastVerb: true, extraConditions: null);
 
-            // [3] MeleeSlash fallback (if capable, even if repeated)
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 1220f, y: 200f,
-                moveId: CombatMoveId.MeleeSlash,
-                actionType: typeof(MeleeSlashAction),
-                checkNotLastMove: false,
-                extraConditions: null);
+            // [3] MeleeSlash repeat fallback
+            g.CreateExecuteVerbAction(new Vector2(1020f, 200f), selOut, verbs.MeleeSlash, recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildGapCloseTacticsSubgraph(ScriptableObject sharedBlackboard)
+        private static BuiltGraph BuildCloseGapTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
         {
-            var g = BeginGraph(GapCloseTacticsSubgraphPath, "GapCloseTacticsSubgraph", sharedBlackboard, repeatStart: false, exposeSelf: true);
+            var g = BeginGraph(
+                CloseGapTacticPath,
+                "CloseGapTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes CloseGap tactic");
 
-            var rangeGuard = g.CreateConditionalGuard(new Vector2(280f, 0f), g.StartOutputPort, "None", requiresAll: true);
-            g.AddCondition(rangeGuard, typeof(DistanceInRangeCondition), c =>
-            {
-                g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToPlayer);
-                g.LinkConditionField(c, "MinDistance", AIBlackboardVariableNames.MeleeAttackRange);
-                g.LinkConditionField(c, "MaxDistance", AIBlackboardVariableNames.LongAttackRange);
-            });
-
-            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(560f, 0f), GetDefaultOutputPort(rangeGuard));
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
             var selOut = GetDefaultOutputPort(selector);
 
             // [0] Elevated player -> LeapSlam
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 200f, y: 200f,
-                moveId: CombatMoveId.LeapSlam,
-                actionType: typeof(LeapSlamAction),
-                checkNotLastMove: true,
+            AddGuardedVerbBranch(
+                g, selOut, x: 0f, y: 200f,
+                verbTag: verbs.LeapSlam,
+                checkNotLastVerb: true,
                 extraConditions: guard =>
                 {
                     g.AddCondition(guard, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
@@ -254,11 +370,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 });
 
             // [1] Open runway -> ChargeAttack
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 540f, y: 200f,
-                moveId: CombatMoveId.ChargeAttack,
-                actionType: typeof(ChargeAttackAction),
-                checkNotLastMove: true,
+            AddGuardedVerbBranch(
+                g, selOut, x: 340f, y: 200f,
+                verbTag: verbs.ChargeAttack,
+                checkNotLastVerb: true,
                 extraConditions: guard =>
                 {
                     g.AddCondition(guard, typeof(DistanceInRangeCondition), c =>
@@ -269,178 +384,385 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     });
                 });
 
-            // [2] LeapSlam fallback
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 880f, y: 200f,
-                moveId: CombatMoveId.LeapSlam,
-                actionType: typeof(LeapSlamAction),
-                checkNotLastMove: true,
-                extraConditions: null);
+            // [2] LeapSlam (not last)
+            AddGuardedVerbBranch(g, selOut, x: 680f, y: 200f, verbTag: verbs.LeapSlam, checkNotLastVerb: true, extraConditions: null);
 
-            // [3] Warp fallback
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 1220f, y: 200f,
-                moveId: CombatMoveId.Warp,
-                actionType: typeof(WarpAction),
-                checkNotLastMove: true,
-                extraConditions: null);
+            // [3] Warp (not last)
+            AddGuardedVerbBranch(g, selOut, x: 1020f, y: 200f, verbTag: verbs.Warp, checkNotLastVerb: true, extraConditions: null);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildRangedPressureSubgraph(ScriptableObject sharedBlackboard)
+        private static BuiltGraph BuildRangedPressureTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
         {
-            var g = BeginGraph(RangedPressureSubgraphPath, "RangedPressureSubgraph", sharedBlackboard, repeatStart: false, exposeSelf: true);
-
-            var rangeGuard = g.CreateConditionalGuard(new Vector2(280f, 0f), g.StartOutputPort, "None", requiresAll: true);
-            g.AddCondition(rangeGuard, typeof(DistanceInRangeCondition), c =>
-            {
-                g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToPlayer);
-                g.LinkConditionField(c, "MinDistance", AIBlackboardVariableNames.LongAttackRange);
-                g.SetConditionLocalFloat(c, "MaxDistance", 999f);
-            });
-
-            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(560f, 0f), GetDefaultOutputPort(rangeGuard));
-            var selOut = GetDefaultOutputPort(selector);
-
-            // [0] BeamAttack
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 200f, y: 200f,
-                moveId: CombatMoveId.BeamAttack,
-                actionType: typeof(BeamAttackAction),
-                checkNotLastMove: true,
-                extraConditions: null);
-
-            // [1] SlamBarrage
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 540f, y: 200f,
-                moveId: CombatMoveId.SlamBarrage,
-                actionType: typeof(SlamBarrageAction),
-                checkNotLastMove: true,
-                extraConditions: null);
-
-            // [2] Warp
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 880f, y: 200f,
-                moveId: CombatMoveId.Warp,
-                actionType: typeof(WarpAction),
-                checkNotLastMove: true,
-                extraConditions: null);
-
-            // [3] LeapSlam
-            AddFaceAndCombatMoveBranch(
-                g, selOut, x: 1220f, y: 200f,
-                moveId: CombatMoveId.LeapSlam,
-                actionType: typeof(LeapSlamAction),
-                checkNotLastMove: true,
-                extraConditions: null);
-
-            return g.FinalizeGraph();
-        }
-
-        private static BuiltGraph BuildPatrolEnemyGraph(ScriptableObject sharedBlackboard, BuiltGraph engageMelee)
-        {
-            var g = BeginGraph(PatrolEnemyGraphPath, "PatrolSlashEnemyGraph", sharedBlackboard, repeatStart: true, exposeSelf: false);
+            var g = BeginGraph(
+                RangedPressureTacticPath,
+                "RangedPressureTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes RangedPressure tactic");
 
             var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
             var selOut = GetDefaultOutputPort(selector);
 
-            // [0] Combat branch (aborts Patrol the instant player enters aggro range).
-            var aggroGuard = g.CreateConditionalGuard(new Vector2(200f, 200f), selOut, "LowerPriority", requiresAll: true);
-            g.AddCondition(aggroGuard, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
-            {
-                g.LinkConditionVariableComparisonBool(c, AIBlackboardVariableNames.HasPlayerTarget, ConditionOperator.Equal, true);
-            });
-            g.AddCondition(aggroGuard, typeof(DistanceInRangeCondition), c =>
-            {
-                g.LinkConditionField(c, "Distance", AIBlackboardVariableNames.DistanceToPlayer);
-                g.SetConditionLocalFloat(c, "MinDistance", 0f);
-                g.LinkConditionField(c, "MaxDistance", AIBlackboardVariableNames.AggroDetectionRange);
-            });
-
-            var combatSeq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(200f, 380f), GetDefaultOutputPort(aggroGuard));
-            var combatSeqOut = GetDefaultOutputPort(combatSeq);
-
-            g.CreateSubgraphNode(new Vector2(120f, 560f), combatSeqOut, engageMelee);
-
-            var rest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(440f, 560f), combatSeqOut);
-            g.LinkField(rest, "Duration", AIBlackboardVariableNames.RecoveryRestDuration);
-
-            // [1] Idle patrol
-            var patrol = g.CreateAction(typeof(PatrolAction), new Vector2(680f, 200f), selOut);
-            g.LinkField(patrol, "Self", AIBlackboardVariableNames.Self);
+            AddGuardedVerbBranch(g, selOut, x: 0f, y: 200f, verbTag: verbs.BeamAttack, checkNotLastVerb: true, extraConditions: null);
+            AddGuardedVerbBranch(g, selOut, x: 340f, y: 200f, verbTag: verbs.SlamBarrage, checkNotLastVerb: true, extraConditions: null);
+            AddGuardedVerbBranch(g, selOut, x: 680f, y: 200f, verbTag: verbs.Warp, checkNotLastVerb: true, extraConditions: null);
+            AddGuardedVerbBranch(g, selOut, x: 1020f, y: 200f, verbTag: verbs.LeapSlam, checkNotLastVerb: true, extraConditions: null);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildEliteCombatGraph(
-            ScriptableObject sharedBlackboard,
-            BuiltGraph closeQuarters,
-            BuiltGraph gapClose,
-            BuiltGraph engageMelee)
+        private static BuiltGraph BuildMaintainDistanceTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
         {
-            var g = BeginGraph(EliteGraphPath, "EliteCombatGraph", sharedBlackboard, repeatStart: true, exposeSelf: false);
+            var g = BeginGraph(
+                MaintainDistanceTacticPath,
+                "MaintainDistanceTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes MaintainDistance tactic");
 
-            // Root 1: StartOnEvent(CombatPhaseChanged) -> Set PendingPhaseTransition = true
-            var eventRoot = g.CreateStartOnEvent(new Vector2(-360f, 0f), AIBlackboardVariableNames.CombatPhaseChanged);
-            g.CreateSetVariableBoolAction(new Vector2(-360f, 180f), GetDefaultOutputPort(eventRoot), AIBlackboardVariableNames.PendingPhaseTransition, true);
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
 
-            // Root 2: OnStart(Repeat=true) -> Selector
-            var rootSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
-            var rootSelOut = GetDefaultOutputPort(rootSelector);
-
-            // [0] Phase transition interrupt (LowerPriority) -> Clear flag -> Face -> LeapSlam -> Rest
-            var phaseGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), rootSelOut, "LowerPriority", requiresAll: true);
-            g.AddCondition(phaseGuard, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
-            {
-                g.LinkConditionVariableComparisonBool(c, AIBlackboardVariableNames.PendingPhaseTransition, ConditionOperator.Equal, true);
-            });
-
-            var phaseSeq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(0f, 380f), GetDefaultOutputPort(phaseGuard));
-            var phaseSeqOut = GetDefaultOutputPort(phaseSeq);
-            g.CreateSetVariableBoolAction(new Vector2(-240f, 560f), phaseSeqOut, AIBlackboardVariableNames.PendingPhaseTransition, false);
-            var phaseFace = g.CreateAction(typeof(FacePlayerAction), new Vector2(60f, 560f), phaseSeqOut);
-            g.LinkField(phaseFace, "Self", AIBlackboardVariableNames.Self);
-            var phaseLeap = g.CreateAction(typeof(LeapSlamAction), new Vector2(360f, 560f), phaseSeqOut);
-            g.LinkField(phaseLeap, "Self", AIBlackboardVariableNames.Self);
-            g.LinkField(phaseLeap, "LastExecutedMove", AIBlackboardVariableNames.LastExecutedMove);
-            var phaseRest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(660f, 560f), phaseSeqOut);
-            g.LinkField(phaseRest, "Duration", AIBlackboardVariableNames.RecoveryRestDuration);
-
-            // [1] Active combat loop (LowerPriority)
-            var activeGuard = g.CreateConditionalGuard(new Vector2(680f, 200f), rootSelOut, "LowerPriority", requiresAll: true);
-            g.AddCondition(activeGuard, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
-            {
-                g.LinkConditionVariableComparisonBool(c, AIBlackboardVariableNames.HasPlayerTarget, ConditionOperator.Equal, true);
-            });
-
-            var combatSeq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(680f, 380f), GetDefaultOutputPort(activeGuard));
-            var combatSeqOut = GetDefaultOutputPort(combatSeq);
-
-            var tacticSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(560f, 560f), combatSeqOut);
-            var tacticSelOut = GetDefaultOutputPort(tacticSelector);
-            g.CreateSubgraphNode(new Vector2(320f, 740f), tacticSelOut, closeQuarters);
-            g.CreateSubgraphNode(new Vector2(640f, 740f), tacticSelOut, gapClose);
-            g.CreateSubgraphNode(new Vector2(960f, 740f), tacticSelOut, engageMelee);
-
-            var combatRest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(1100f, 560f), combatSeqOut);
-            g.LinkField(combatRest, "Duration", AIBlackboardVariableNames.RecoveryRestDuration);
-
-            // [2] Idle wait while waiting for encounter activation
-            var idleWait = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(1280f, 200f), rootSelOut);
-            g.SetNodeLocalFloat(idleWait, "Duration", 0.1f);
+            AddGuardedVerbBranch(g, selOut, x: 120f, y: 200f, verbTag: verbs.Warp, checkNotLastVerb: true, extraConditions: null);
+            AddGuardedVerbBranch(g, selOut, x: 480f, y: 200f, verbTag: verbs.BeamAttack, checkNotLastVerb: true, extraConditions: null);
 
             return g.FinalizeGraph();
         }
 
-        private static BuiltGraph BuildBossCombatGraph(
+        private static BuiltGraph BuildHoldPerimeterTactic(ScriptableObject sharedBlackboard)
+        {
+            var g = BeginGraph(
+                HoldPerimeterTacticPath,
+                "HoldPerimeterTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes HoldPerimeter tactic");
+
+            var seq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var seqOut = GetDefaultOutputPort(seq);
+
+            var chase = g.CreateAction(typeof(ChasePlayerAction), new Vector2(120f, 200f), seqOut);
+            g.LinkField(chase, "Self", AIBlackboardVariableNames.Self);
+            g.SetNodeLocalFloat(chase, "StopDistance", 0.6f);
+            g.LinkField(chase, "MaxChaseDistance", AIBlackboardVariableNames.AggroDetectionRange);
+            g.LinkField(chase, "TargetOffsetX", AIBlackboardVariableNames.AssignedSlotOffset);
+            g.SetNodeLocalFloat(chase, "StandoffDistance", 4.0f);
+
+            var face = g.CreateAction(typeof(FacePlayerAction), new Vector2(480f, 200f), seqOut);
+            g.LinkField(face, "Self", AIBlackboardVariableNames.Self);
+
+            return g.FinalizeGraph();
+        }
+
+        private static BuiltGraph BuildSupportAlliesTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        {
+            var g = BeginGraph(
+                SupportAlliesTacticPath,
+                "SupportAlliesTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes SupportAllies tactic");
+
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
+
+            AddGuardedVerbBranch(g, selOut, x: 0f, y: 200f, verbTag: verbs.HealAlly, checkNotLastVerb: true, extraConditions: null);
+            AddGuardedVerbBranch(g, selOut, x: 340f, y: 200f, verbTag: verbs.SummonAlly, checkNotLastVerb: true, extraConditions: null);
+            AddGuardedVerbBranch(g, selOut, x: 680f, y: 200f, verbTag: verbs.BuffSelf, checkNotLastVerb: true, extraConditions: null);
+
+            return g.FinalizeGraph();
+        }
+
+        private static BuiltGraph BuildKamikazeTactic(ScriptableObject sharedBlackboard, VerbCatalog verbs)
+        {
+            var g = BeginGraph(
+                KamikazeTacticPath,
+                "KamikazeTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes Kamikaze tactic");
+
+            var seq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var seqOut = GetDefaultOutputPort(seq);
+
+            var chase = g.CreateAction(typeof(ChasePlayerAction), new Vector2(100f, 200f), seqOut);
+            g.LinkField(chase, "Self", AIBlackboardVariableNames.Self);
+            g.SetNodeLocalFloat(chase, "StopDistance", 1.0f);
+            g.LinkField(chase, "MaxChaseDistance", AIBlackboardVariableNames.AggroDetectionRange);
+            g.SetNodeLocalFloat(chase, "TargetOffsetX", 0f);
+            g.SetNodeLocalFloat(chase, "StandoffDistance", 0f);
+
+            var burstSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(520f, 200f), seqOut);
+            var burstOut = GetDefaultOutputPort(burstSelector);
+            g.CreateExecuteVerbAction(new Vector2(260f, 400f), burstOut, verbs.Detonate, recordAsLastVerb: true);
+            g.CreateExecuteVerbAction(new Vector2(560f, 400f), burstOut, verbs.GroundSlam, recordAsLastVerb: true);
+            g.CreateExecuteVerbAction(new Vector2(860f, 400f), burstOut, verbs.LeapSlam, recordAsLastVerb: true);
+
+            return g.FinalizeGraph();
+        }
+
+        // =====================================================================
+        // Layer 4: Archetype Subgraphs (Situation -> Tactic Directives)
+        // =====================================================================
+
+        private static BuiltGraph BuildAggressiveArchetype(
+            ScriptableObject sharedBlackboard,
+            BuiltGraph punishPocket,
+            BuiltGraph closeGap,
+            BuiltGraph closeToMelee,
+            BuiltGraph holdPerimeter)
+        {
+            var g = BeginGraph(
+                AggressiveArchetypePath,
+                "AggressiveArchetype",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] adopts Aggressive archetype");
+
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
+
+            // [0] PlayerInPocket & HasAttackToken -> PunishPocketTactic
+            var pocketGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, pocketGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.MeleeAttackRange);
+            AddBoolCondition(g, pocketGuard, AIBlackboardVariableNames.HasAttackToken, true);
+            g.CreateStaticSubgraphNode(new Vector2(0f, 400f), GetDefaultOutputPort(pocketGuard), punishPocket);
+
+            // [1] PlayerInMidRange & HasAttackToken -> CloseGapTactic
+            var midGuard = g.CreateConditionalGuard(new Vector2(360f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, midGuard, AIBlackboardVariableNames.DistanceToPlayer, AIBlackboardVariableNames.MeleeAttackRange, AIBlackboardVariableNames.LongAttackRange);
+            AddBoolCondition(g, midGuard, AIBlackboardVariableNames.HasAttackToken, true);
+            g.CreateStaticSubgraphNode(new Vector2(360f, 400f), GetDefaultOutputPort(midGuard), closeGap);
+
+            // [2] HasAttackToken -> CloseToMeleeTactic
+            var tokenGuard = g.CreateConditionalGuard(new Vector2(720f, 200f), selOut, "None", requiresAll: true);
+            AddBoolCondition(g, tokenGuard, AIBlackboardVariableNames.HasAttackToken, true);
+            g.CreateStaticSubgraphNode(new Vector2(720f, 400f), GetDefaultOutputPort(tokenGuard), closeToMelee);
+
+            // [3] Fallback -> HoldPerimeterTactic
+            g.CreateStaticSubgraphNode(new Vector2(1080f, 200f), selOut, holdPerimeter);
+
+            return g.FinalizeGraph();
+        }
+
+        private static BuiltGraph BuildDefensiveArchetype(
+            ScriptableObject sharedBlackboard,
+            BuiltGraph maintainDistance,
+            BuiltGraph rangedPressure,
+            BuiltGraph closeToMelee)
+        {
+            var g = BeginGraph(
+                DefensiveArchetypePath,
+                "DefensiveArchetype",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] adopts Defensive archetype");
+
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
+
+            // [0] PlayerInPocket -> MaintainDistanceTactic
+            var pocketGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, pocketGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.MeleeAttackRange);
+            g.CreateStaticSubgraphNode(new Vector2(0f, 400f), GetDefaultOutputPort(pocketGuard), maintainDistance);
+
+            // [1] PlayerInFarRange -> RangedPressureTactic
+            var farGuard = g.CreateConditionalGuard(new Vector2(360f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, farGuard, AIBlackboardVariableNames.DistanceToPlayer, AIBlackboardVariableNames.LongAttackRange, 999f);
+            g.CreateStaticSubgraphNode(new Vector2(360f, 400f), GetDefaultOutputPort(farGuard), rangedPressure);
+
+            // [2] Fallback -> MaintainDistanceTactic -> CloseToMeleeTactic
+            g.CreateStaticSubgraphNode(new Vector2(720f, 200f), selOut, maintainDistance);
+            g.CreateStaticSubgraphNode(new Vector2(1080f, 200f), selOut, closeToMelee);
+
+            return g.FinalizeGraph();
+        }
+
+        private static BuiltGraph BuildSupportiveArchetype(
+            ScriptableObject sharedBlackboard,
+            BuiltGraph maintainDistance,
+            BuiltGraph supportAllies,
+            BuiltGraph rangedPressure)
+        {
+            var g = BeginGraph(
+                SupportiveArchetypePath,
+                "SupportiveArchetype",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] adopts Supportive archetype");
+
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
+
+            // [0] PlayerInPocket -> MaintainDistanceTactic
+            var pocketGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, pocketGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.MeleeAttackRange);
+            g.CreateStaticSubgraphNode(new Vector2(0f, 400f), GetDefaultOutputPort(pocketGuard), maintainDistance);
+
+            // [1] LowestAllyHealthRatio <= 0.6 -> SupportAlliesTactic
+            var allyGuard = g.CreateConditionalGuard(new Vector2(360f, 200f), selOut, "None", requiresAll: true);
+            g.AddCondition(allyGuard, typeof(FloatAtMostCondition), c =>
+            {
+                g.LinkConditionField(c, "Value", AIBlackboardVariableNames.LowestAllyHealthRatio);
+                g.SetConditionLocalFloat(c, "Threshold", 0.6f);
+            });
+            g.CreateStaticSubgraphNode(new Vector2(360f, 400f), GetDefaultOutputPort(allyGuard), supportAllies);
+
+            // [2] Fallback -> RangedPressureTactic -> MaintainDistanceTactic
+            g.CreateStaticSubgraphNode(new Vector2(720f, 200f), selOut, rangedPressure);
+            g.CreateStaticSubgraphNode(new Vector2(1080f, 200f), selOut, maintainDistance);
+
+            return g.FinalizeGraph();
+        }
+
+        private static BuiltGraph BuildBalancedArchetype(
+            ScriptableObject sharedBlackboard,
+            BuiltGraph maintainDistance,
+            BuiltGraph rangedPressure,
+            BuiltGraph punishPocket,
+            BuiltGraph closeGap,
+            BuiltGraph closeToMelee,
+            BuiltGraph holdPerimeter)
+        {
+            var g = BeginGraph(
+                BalancedArchetypePath,
+                "BalancedArchetype",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] adopts Balanced archetype");
+
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
+
+            // [0] SelfLowHealth -> MaintainDistanceTactic
+            var lowHpGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), selOut, "None", requiresAll: true);
+            AddSelfLowHealthCondition(g, lowHpGuard);
+            g.CreateStaticSubgraphNode(new Vector2(0f, 400f), GetDefaultOutputPort(lowHpGuard), maintainDistance);
+
+            // [1] PlayerInFarRange -> RangedPressureTactic
+            var farGuard = g.CreateConditionalGuard(new Vector2(320f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, farGuard, AIBlackboardVariableNames.DistanceToPlayer, AIBlackboardVariableNames.LongAttackRange, 999f);
+            g.CreateStaticSubgraphNode(new Vector2(320f, 400f), GetDefaultOutputPort(farGuard), rangedPressure);
+
+            // [2] PlayerInPocket & HasAttackToken -> PunishPocketTactic
+            var pocketGuard = g.CreateConditionalGuard(new Vector2(640f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, pocketGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.MeleeAttackRange);
+            AddBoolCondition(g, pocketGuard, AIBlackboardVariableNames.HasAttackToken, true);
+            g.CreateStaticSubgraphNode(new Vector2(640f, 400f), GetDefaultOutputPort(pocketGuard), punishPocket);
+
+            // [3] PlayerInMidRange & HasAttackToken -> CloseGapTactic
+            var midGuard = g.CreateConditionalGuard(new Vector2(960f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, midGuard, AIBlackboardVariableNames.DistanceToPlayer, AIBlackboardVariableNames.MeleeAttackRange, AIBlackboardVariableNames.LongAttackRange);
+            AddBoolCondition(g, midGuard, AIBlackboardVariableNames.HasAttackToken, true);
+            g.CreateStaticSubgraphNode(new Vector2(960f, 400f), GetDefaultOutputPort(midGuard), closeGap);
+
+            // [4] HasAttackToken -> CloseToMeleeTactic
+            var tokenGuard = g.CreateConditionalGuard(new Vector2(1280f, 200f), selOut, "None", requiresAll: true);
+            AddBoolCondition(g, tokenGuard, AIBlackboardVariableNames.HasAttackToken, true);
+            g.CreateStaticSubgraphNode(new Vector2(1280f, 400f), GetDefaultOutputPort(tokenGuard), closeToMelee);
+
+            // [5] Fallback -> HoldPerimeterTactic
+            g.CreateStaticSubgraphNode(new Vector2(1600f, 200f), selOut, holdPerimeter);
+
+            return g.FinalizeGraph();
+        }
+
+        // =====================================================================
+        // Layer 2: Co-located Entity Brains
+        // =====================================================================
+
+        private static BuiltGraph BuildEliteBrain(
+            ScriptableObject sharedBlackboard,
+            BuiltGraph closeGap,
+            BuiltGraph punishPocket,
+            BuiltGraph aggressiveArchetype)
+        {
+            var g = BeginGraph(
+                EliteBrainPath,
+                "EliteBrain",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] runs Elite brain");
+
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
+
+            // [0] Reactive low-health pressure branch: SelfLowHealth -> CloseGap / PunishPocket
+            var lowHpGuard = g.CreateConditionalGuard(new Vector2(80f, 200f), selOut, "None", requiresAll: true);
+            AddSelfLowHealthCondition(g, lowHpGuard);
+
+            var pressureSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(80f, 380f), GetDefaultOutputPort(lowHpGuard));
+            var pressureOut = GetDefaultOutputPort(pressureSelector);
+            g.CreateStaticSubgraphNode(new Vector2(-80f, 560f), pressureOut, closeGap);
+            g.CreateStaticSubgraphNode(new Vector2(240f, 560f), pressureOut, punishPocket);
+
+            // [1] Fall through to AggressiveArchetype
+            g.CreateStaticSubgraphNode(new Vector2(560f, 200f), selOut, aggressiveArchetype);
+
+            return g.FinalizeGraph();
+        }
+
+        private static BuiltGraph BuildBossBrain(
             ScriptableObject sharedBlackboard,
             BuiltGraph rangedPressure,
-            BuiltGraph closeQuarters,
-            BuiltGraph gapClose,
-            BuiltGraph engageMelee)
+            BuiltGraph aggressiveArchetype)
         {
-            var g = BeginGraph(BossGraphPath, "BossCombat", sharedBlackboard, repeatStart: true, exposeSelf: false);
+            var g = BeginGraph(
+                BossBrainPath,
+                "BossBrain",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] runs Boss brain");
+
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
+
+            // [0] PhaseThree & PlayerInMidRange -> RangedPressureTactic
+            var phaseThreeMidGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), selOut, "None", requiresAll: true);
+            g.AddCondition(phaseThreeMidGuard, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
+            {
+                g.LinkConditionVariableComparisonEnum(c, AIBlackboardVariableNames.CurrentCombatPhase, ConditionOperator.Equal, CombatPhase.PhaseThree);
+            });
+            AddDistanceRangeCondition(g, phaseThreeMidGuard, AIBlackboardVariableNames.DistanceToPlayer, AIBlackboardVariableNames.MeleeAttackRange, AIBlackboardVariableNames.LongAttackRange);
+            g.CreateStaticSubgraphNode(new Vector2(0f, 400f), GetDefaultOutputPort(phaseThreeMidGuard), rangedPressure);
+
+            // [1] PlayerInFarRange -> RangedPressureTactic
+            var farGuard = g.CreateConditionalGuard(new Vector2(400f, 200f), selOut, "None", requiresAll: true);
+            AddDistanceRangeCondition(g, farGuard, AIBlackboardVariableNames.DistanceToPlayer, AIBlackboardVariableNames.LongAttackRange, 999f);
+            g.CreateStaticSubgraphNode(new Vector2(400f, 400f), GetDefaultOutputPort(farGuard), rangedPressure);
+
+            // [2] Fall through to AggressiveArchetype
+            g.CreateStaticSubgraphNode(new Vector2(800f, 200f), selOut, aggressiveArchetype);
+
+            return g.FinalizeGraph();
+        }
+
+        // =====================================================================
+        // Layer 1: Universal Root Shell (EntityShellGraph)
+        // =====================================================================
+
+        private static BuiltGraph BuildEntityShellGraph(ScriptableObject sharedBlackboard)
+        {
+            var g = BeginGraph(
+                EntityShellGraphPath,
+                "EntityShellGraph",
+                sharedBlackboard,
+                repeatStart: true,
+                exposeSelf: false,
+                storyRepresentation: null);
 
             // Root 1: StartOnEvent(CombatPhaseChanged) -> Set PendingPhaseTransition = true
             var eventRoot = g.CreateStartOnEvent(new Vector2(-360f, 0f), AIBlackboardVariableNames.CombatPhaseChanged);
@@ -450,96 +772,132 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var rootSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
             var rootSelOut = GetDefaultOutputPort(rootSelector);
 
-            // [0] Phase transition interrupt (LowerPriority) -> Clear flag -> Face -> SlamBarrage -> Rest
+            // Branch 0 (LowerPriority, PendingPhaseTransition == true): clear flag, run optional PhaseTransitionVerb, rest
             var phaseGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), rootSelOut, "LowerPriority", requiresAll: true);
-            g.AddCondition(phaseGuard, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
-            {
-                g.LinkConditionVariableComparisonBool(c, AIBlackboardVariableNames.PendingPhaseTransition, ConditionOperator.Equal, true);
-            });
+            AddBoolCondition(g, phaseGuard, AIBlackboardVariableNames.PendingPhaseTransition, true);
 
             var phaseSeq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(0f, 380f), GetDefaultOutputPort(phaseGuard));
             var phaseSeqOut = GetDefaultOutputPort(phaseSeq);
-            g.CreateSetVariableBoolAction(new Vector2(-240f, 560f), phaseSeqOut, AIBlackboardVariableNames.PendingPhaseTransition, false);
-            var phaseFace = g.CreateAction(typeof(FacePlayerAction), new Vector2(60f, 560f), phaseSeqOut);
-            g.LinkField(phaseFace, "Self", AIBlackboardVariableNames.Self);
-            var phaseBarrage = g.CreateAction(typeof(SlamBarrageAction), new Vector2(360f, 560f), phaseSeqOut);
-            g.LinkField(phaseBarrage, "Self", AIBlackboardVariableNames.Self);
-            g.LinkField(phaseBarrage, "LastExecutedMove", AIBlackboardVariableNames.LastExecutedMove);
-            var phaseRest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(660f, 560f), phaseSeqOut);
+            g.CreateSetVariableBoolAction(new Vector2(-260f, 560f), phaseSeqOut, AIBlackboardVariableNames.PendingPhaseTransition, false);
+
+            var optionalVerbSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(40f, 560f), phaseSeqOut);
+            var optionalVerbOut = GetDefaultOutputPort(optionalVerbSelector);
+            g.CreateExecuteVerbFromVariableAction(new Vector2(-80f, 740f), optionalVerbOut, AIBlackboardVariableNames.PhaseTransitionVerb, recordAsLastVerb: false);
+            var noopWait = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(200f, 740f), optionalVerbOut);
+            g.SetNodeLocalFloat(noopWait, "Duration", 0.01f);
+
+            var phaseRest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(360f, 560f), phaseSeqOut);
             g.LinkField(phaseRest, "Duration", AIBlackboardVariableNames.RecoveryRestDuration);
 
-            // [1] Active combat loop (LowerPriority)
-            var activeGuard = g.CreateConditionalGuard(new Vector2(680f, 200f), rootSelOut, "LowerPriority", requiresAll: true);
-            g.AddCondition(activeGuard, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
-            {
-                g.LinkConditionVariableComparisonBool(c, AIBlackboardVariableNames.HasPlayerTarget, ConditionOperator.Equal, true);
-            });
+            // Branch 1 (LowerPriority, HasPlayerTarget == true && DistanceToPlayer <= AggroDetectionRange): Dynamic BrainGraph -> RecoveryRest
+            var combatGuard = g.CreateConditionalGuard(new Vector2(680f, 200f), rootSelOut, "LowerPriority", requiresAll: true);
+            AddBoolCondition(g, combatGuard, AIBlackboardVariableNames.HasPlayerTarget, true);
+            AddDistanceRangeCondition(g, combatGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.AggroDetectionRange);
 
-            var combatSeq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(680f, 380f), GetDefaultOutputPort(activeGuard));
+            var combatSeq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(680f, 380f), GetDefaultOutputPort(combatGuard));
             var combatSeqOut = GetDefaultOutputPort(combatSeq);
+            g.CreateDynamicSubgraphNode(new Vector2(540f, 560f), combatSeqOut, AIBlackboardVariableNames.BrainGraph, sharedBlackboard);
 
-            var tacticSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(560f, 560f), combatSeqOut);
-            var tacticSelOut = GetDefaultOutputPort(tacticSelector);
-            g.CreateSubgraphNode(new Vector2(120f, 740f), tacticSelOut, rangedPressure);
-            g.CreateSubgraphNode(new Vector2(440f, 740f), tacticSelOut, closeQuarters);
-            g.CreateSubgraphNode(new Vector2(760f, 740f), tacticSelOut, gapClose);
-            g.CreateSubgraphNode(new Vector2(1080f, 740f), tacticSelOut, engageMelee);
-
-            var combatRest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(1240f, 560f), combatSeqOut);
+            var combatRest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(860f, 560f), combatSeqOut);
             g.LinkField(combatRest, "Duration", AIBlackboardVariableNames.RecoveryRestDuration);
 
-            // [2] Idle wait while waiting for encounter activation
-            var idleWait = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(1280f, 200f), rootSelOut);
+            // Branch 2 (Idle Fallback): Selector -> ExecuteVerb(IdleVerb) -> Wait(0.1f)
+            var idleSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(1260f, 200f), rootSelOut);
+            var idleSelOut = GetDefaultOutputPort(idleSelector);
+            g.CreateExecuteVerbFromVariableAction(new Vector2(1120f, 380f), idleSelOut, AIBlackboardVariableNames.IdleVerb, recordAsLastVerb: false);
+            var idleWait = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(1420f, 380f), idleSelOut);
             g.SetNodeLocalFloat(idleWait, "Duration", 0.1f);
 
             return g.FinalizeGraph();
         }
 
-        private static void AddFaceAndCombatMoveBranch(
+        // =====================================================================
+        // Shared Condition / Branch Composition Helpers
+        // =====================================================================
+
+        private static void AddGuardedVerbBranch(
             GraphContext g,
             object parentPort,
             float x,
             float y,
-            CombatMoveId moveId,
-            Type actionType,
-            bool checkNotLastMove,
+            AIVerbTag verbTag,
+            bool checkNotLastVerb,
             Action<object> extraConditions)
         {
             var guard = g.CreateConditionalGuard(new Vector2(x, y), parentPort, "None", requiresAll: true);
-            g.AddCondition(guard, typeof(HasBehaviourCapabilityCondition), c =>
-            {
-                g.LinkConditionField(c, "Self", AIBlackboardVariableNames.Self);
-                g.SetConditionLocalEnum(c, "Move", moveId);
-            });
 
-            if (checkNotLastMove)
+            if (checkNotLastVerb)
             {
-                g.AddCondition(guard, typeof(NotLastExecutedMoveCondition), c =>
+                g.AddCondition(guard, typeof(NotLastExecutedVerbCondition), c =>
                 {
-                    g.LinkConditionField(c, "LastExecutedMove", AIBlackboardVariableNames.LastExecutedMove);
-                    g.SetConditionLocalEnum(c, "DisallowedMove", moveId);
+                    g.LinkConditionField(c, "LastExecutedVerb", AIBlackboardVariableNames.LastExecutedVerb);
+                    g.SetConditionLocalAsset(c, "DisallowedVerb", verbTag);
                 });
             }
 
             extraConditions?.Invoke(guard);
 
-            var seq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(x, y + 180f), GetDefaultOutputPort(guard));
-            var seqOut = GetDefaultOutputPort(seq);
-
-            var face = g.CreateAction(typeof(FacePlayerAction), new Vector2(x - 100f, y + 360f), seqOut);
-            g.LinkField(face, "Self", AIBlackboardVariableNames.Self);
-
-            var move = g.CreateAction(actionType, new Vector2(x + 120f, y + 360f), seqOut);
-            g.LinkField(move, "Self", AIBlackboardVariableNames.Self);
-            g.LinkField(move, "LastExecutedMove", AIBlackboardVariableNames.LastExecutedMove);
+            g.CreateExecuteVerbAction(new Vector2(x, y + 180f), GetDefaultOutputPort(guard), verbTag, recordAsLastVerb: true);
         }
+
+        private static void AddBoolCondition(GraphContext g, object guardNode, string variableName, bool expected)
+        {
+            g.AddCondition(guardNode, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
+            {
+                g.LinkConditionVariableComparisonBool(c, variableName, ConditionOperator.Equal, expected);
+            });
+        }
+
+        private static void AddSelfLowHealthCondition(GraphContext g, object guardNode)
+        {
+            g.AddCondition(guardNode, typeof(FloatAtMostCondition), c =>
+            {
+                g.LinkConditionField(c, "Value", AIBlackboardVariableNames.CurrentHealthRatio);
+                g.LinkConditionField(c, "Threshold", AIBlackboardVariableNames.LowHealthThreshold);
+            });
+        }
+
+        private static void AddDistanceRangeCondition(GraphContext g, object guardNode, string distanceVar, float minLiteral, string maxVar)
+        {
+            g.AddCondition(guardNode, typeof(DistanceInRangeCondition), c =>
+            {
+                g.LinkConditionField(c, "Distance", distanceVar);
+                g.SetConditionLocalFloat(c, "MinDistance", minLiteral);
+                g.LinkConditionField(c, "MaxDistance", maxVar);
+            });
+        }
+
+        private static void AddDistanceRangeCondition(GraphContext g, object guardNode, string distanceVar, string minVar, string maxVar)
+        {
+            g.AddCondition(guardNode, typeof(DistanceInRangeCondition), c =>
+            {
+                g.LinkConditionField(c, "Distance", distanceVar);
+                g.LinkConditionField(c, "MinDistance", minVar);
+                g.LinkConditionField(c, "MaxDistance", maxVar);
+            });
+        }
+
+        private static void AddDistanceRangeCondition(GraphContext g, object guardNode, string distanceVar, string minVar, float maxLiteral)
+        {
+            g.AddCondition(guardNode, typeof(DistanceInRangeCondition), c =>
+            {
+                g.LinkConditionField(c, "Distance", distanceVar);
+                g.LinkConditionField(c, "MinDistance", minVar);
+                g.SetConditionLocalFloat(c, "MaxDistance", maxLiteral);
+            });
+        }
+
+        // =====================================================================
+        // Graph Authoring & Reflection Plumbing
+        // =====================================================================
 
         private static GraphContext BeginGraph(
             string assetPath,
             string assetName,
             ScriptableObject sharedBlackboard,
             bool repeatStart,
-            bool exposeSelf)
+            bool exposeSelf,
+            string storyRepresentation)
         {
             AssetDatabase.DeleteAsset(assetPath);
 
@@ -594,7 +952,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 }
             }
 
+            if (!string.IsNullOrEmpty(storyRepresentation))
+            {
+                ConfigureSubgraphStory(graph, storyRepresentation);
+            }
+
             return new GraphContext(assetPath, authoringType, graph, startNode, varsByName);
+        }
+
+        private static void ConfigureSubgraphStory(ScriptableObject authoringGraph, string story)
+        {
+            var storyInfoType = FindRequiredType("Unity.Behavior.StoryInfo");
+            var variableInfoType = FindRequiredType("Unity.Behavior.VariableInfo");
+            var serializableType = FindRequiredType("Unity.Behavior.GraphFramework.SerializableType");
+
+            var storyInfo = Activator.CreateInstance(storyInfoType);
+            SetPropertyOrField(storyInfo, "Story", story);
+
+            var storyVarNames = new List<string> { AIBlackboardVariableNames.Self };
+            SetPropertyOrField(storyInfo, "StoryVariableNames", storyVarNames);
+
+            var selfVarInfo = Activator.CreateInstance(variableInfoType);
+            SetPropertyOrField(selfVarInfo, "Name", AIBlackboardVariableNames.Self);
+            var gameObjectSerializableType = Activator.CreateInstance(serializableType, new object[] { typeof(GameObject) });
+            SetPropertyOrField(selfVarInfo, "Type", gameObjectSerializableType);
+
+            var varListType = typeof(List<>).MakeGenericType(variableInfoType);
+            var varList = Activator.CreateInstance(varListType) as IList;
+            varList?.Add(selfVarInfo);
+            SetPropertyOrField(storyInfo, "Variables", varList);
+
+            SetPropertyOrField(authoringGraph, "Story", storyInfo);
         }
 
         private static void AddSharedVariable<T>(ScriptableObject blackboard, string name, T defaultValue)
@@ -684,6 +1072,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 return this.createNodeMethod.Invoke(this.graph, new[] { modelType, (object)position, parentOutputPort, new[] { info } });
             }
 
+            public object CreateExecuteVerbAction(Vector2 position, object parentOutputPort, AIVerbTag verbTag, bool recordAsLastVerb)
+            {
+                var node = this.CreateAction(typeof(ExecuteVerbAction), position, parentOutputPort);
+                this.LinkField(node, "Self", AIBlackboardVariableNames.Self);
+                this.SetNodeLocalAsset(node, "Verb", verbTag);
+                if (recordAsLastVerb)
+                {
+                    this.LinkField(node, "LastExecutedVerb", AIBlackboardVariableNames.LastExecutedVerb);
+                }
+
+                this.SetNodeLocalBool(node, "RecordAsLastVerb", recordAsLastVerb);
+                return node;
+            }
+
+            public object CreateExecuteVerbFromVariableAction(Vector2 position, object parentOutputPort, string verbVariableName, bool recordAsLastVerb)
+            {
+                var node = this.CreateAction(typeof(ExecuteVerbAction), position, parentOutputPort);
+                this.LinkField(node, "Self", AIBlackboardVariableNames.Self);
+                this.LinkField(node, "Verb", verbVariableName);
+                if (recordAsLastVerb)
+                {
+                    this.LinkField(node, "LastExecutedVerb", AIBlackboardVariableNames.LastExecutedVerb);
+                }
+
+                this.SetNodeLocalBool(node, "RecordAsLastVerb", recordAsLastVerb);
+                return node;
+            }
+
             public object CreateSetVariableBoolAction(Vector2 position, object parentOutputPort, string variableName, bool value)
             {
                 var setVarType = FindRequiredType("Unity.Behavior.SetVariableValueAction");
@@ -750,7 +1166,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 }
             }
 
-            public object CreateSubgraphNode(Vector2 position, object parentOutputPort, BuiltGraph subgraph)
+            public object CreateStaticSubgraphNode(Vector2 position, object parentOutputPort, BuiltGraph subgraph)
             {
                 var runSubgraphType = FindRequiredType("Unity.Behavior.RunSubgraph");
                 var info = this.getNodeInfoMethod.Invoke(null, new object[] { runSubgraphType });
@@ -767,16 +1183,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetPropertyOrField(inlineVar, "m_Value", subgraph.Runtime);
                 SetPropertyOrField(subgraphField, "LinkedVariable", inlineVar);
 
-                var authoringField = node.GetType().GetField("m_SubgraphAuthoringAsset", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-                authoringField?.SetValue(node, subgraph.Authoring);
+                SetPropertyOrField(node, "m_SubgraphAuthoringAsset", subgraph.Authoring);
+                SetPropertyOrField(node, "ShowStaticSubgraphRepresentation", true);
 
                 InvokeMethod(node, "EnsureFieldValuesAreUpToDate");
-
-                // Explicitly bind every exposed variable on the subgraph (both embedded Blackboard
-                // and linked shared blackboards such as AICombatBlackboard) to the parent graph's
-                // matching variable so SubgraphNodeTransformer shares the exact same runtime
-                // BlackboardVariable instances across the root graph and all subgraphs.
                 this.LinkSubgraphExposedVariables(node, subgraph.Authoring);
+
+                return node;
+            }
+
+            public object CreateDynamicSubgraphNode(
+                Vector2 position,
+                object parentOutputPort,
+                string subgraphVariableName,
+                ScriptableObject requiredBlackboard)
+            {
+                var runSubgraphType = FindRequiredType("Unity.Behavior.RunSubgraph");
+                var info = this.getNodeInfoMethod.Invoke(null, new object[] { runSubgraphType });
+                var modelType = ResolveModelType(info) ?? FindRequiredType("Unity.Behavior.SubgraphNodeModel");
+                var node = this.createNodeMethod.Invoke(this.graph, new[] { modelType, (object)position, parentOutputPort, new[] { info } });
+
+                var brainVar = this.RequireVariable(subgraphVariableName);
+                var subgraphField = GetOrCreateNodeField(node, "Subgraph", typeof(BehaviorGraph));
+                SetPropertyOrField(subgraphField, "LinkedVariable", brainVar);
+
+                var bbAuthoringType = FindRequiredType("Unity.Behavior.BehaviorBlackboardAuthoringAsset");
+                var bbField = GetOrCreateNodeField(node, "Blackboard", bbAuthoringType);
+                var typedVarOpen = FindRequiredType("Unity.Behavior.GraphFramework.TypedVariableModel`1");
+                var typedBbVarType = typedVarOpen.MakeGenericType(bbAuthoringType);
+                var inlineBbVar = Activator.CreateInstance(typedBbVarType);
+                SetPropertyOrField(inlineBbVar, "ID", GenerateGuid());
+                SetPropertyOrField(inlineBbVar, "Name", "Blackboard");
+                SetPropertyOrField(inlineBbVar, "m_Value", requiredBlackboard);
+                SetPropertyOrField(bbField, "LinkedVariable", inlineBbVar);
+
+                // Validate now so UpdateIsDynamic() sets m_IsDynamic = true and switches NodeType to RunSubgraphDynamic.
+                InvokeMethod(node, "OnValidate");
+
+                var isDynamic = GetPropertyOrField(node, "IsDynamic") as bool? ?? false;
+                if (!isDynamic)
+                {
+                    throw new InvalidOperationException($"Dynamic subgraph node failed to transition to IsDynamic=true on {this.assetPath}.");
+                }
+
+                // Override all exposed AICombatBlackboard variables for bidirectional runtime sync.
+                this.LinkSubgraphVariablesFromBlackboard(node, requiredBlackboard);
 
                 return node;
             }
@@ -866,6 +1317,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 {
                     localVal.ObjectValue = value;
                 }
+                else
+                {
+                    SetPropertyOrField(field, "LocalValue", new BlackboardVariable<float> { Value = value });
+                }
+            }
+
+            public void SetNodeLocalBool(object node, string fieldName, bool value)
+            {
+                var field = GetOrCreateNodeField(node, fieldName, typeof(bool));
+                var localVal = GetPropertyOrField(field, "LocalValue") as BlackboardVariable;
+                if (localVal != null)
+                {
+                    localVal.ObjectValue = value;
+                }
+                else
+                {
+                    SetPropertyOrField(field, "LocalValue", new BlackboardVariable<bool> { Value = value });
+                }
+            }
+
+            public void SetNodeLocalAsset<T>(object node, string fieldName, T value) where T : UnityEngine.Object
+            {
+                var field = GetOrCreateNodeField(node, fieldName, typeof(T));
+                var localVal = GetPropertyOrField(field, "LocalValue") as BlackboardVariable;
+                if (localVal != null)
+                {
+                    localVal.ObjectValue = value;
+                }
+                else
+                {
+                    SetPropertyOrField(field, "LocalValue", new BlackboardVariable<T> { Value = value });
+                }
             }
 
             public void LinkConditionField(object condModel, string fieldName, string variableName)
@@ -885,15 +1368,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 {
                     localVal.ObjectValue = value;
                 }
+                else
+                {
+                    SetPropertyOrField(field, "LocalValue", new BlackboardVariable<float> { Value = value });
+                }
             }
 
-            public void SetConditionLocalEnum<TEnum>(object condModel, string fieldName, TEnum value) where TEnum : Enum
+            public void SetConditionLocalAsset<T>(object condModel, string fieldName, T value) where T : UnityEngine.Object
             {
-                var field = GetOrCreateConditionField(condModel, fieldName, typeof(TEnum));
+                var field = GetOrCreateConditionField(condModel, fieldName, typeof(T));
                 var localVal = GetPropertyOrField(field, "LocalValue") as BlackboardVariable;
                 if (localVal != null)
                 {
                     localVal.ObjectValue = value;
+                }
+                else
+                {
+                    SetPropertyOrField(field, "LocalValue", new BlackboardVariable<T> { Value = value });
                 }
             }
 
@@ -916,6 +1407,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
                 var cmpField = GetOrCreateConditionField(condModel, "ComparisonValue", typeof(BlackboardVariable));
                 SetPropertyOrField(cmpField, "LocalValue", new BlackboardVariable<bool> { Value = comparisonValue });
+            }
+
+            public void LinkConditionVariableComparisonEnum<TEnum>(
+                object condModel,
+                string variableName,
+                ConditionOperator op,
+                TEnum comparisonValue) where TEnum : Enum
+            {
+                var variable = this.RequireVariable(variableName);
+                var varField = GetOrCreateConditionField(condModel, "Variable", typeof(BlackboardVariable));
+                SetPropertyOrField(varField, "LinkedVariable", variable);
+
+                var opField = GetOrCreateConditionField(condModel, "Operator", typeof(ConditionOperator));
+                var opLocal = GetPropertyOrField(opField, "LocalValue") as BlackboardVariable;
+                if (opLocal != null)
+                {
+                    opLocal.ObjectValue = op;
+                }
+
+                var cmpField = GetOrCreateConditionField(condModel, "ComparisonValue", typeof(BlackboardVariable));
+                SetPropertyOrField(cmpField, "LocalValue", new BlackboardVariable<TEnum> { Value = comparisonValue });
             }
 
             public BuiltGraph FinalizeGraph()

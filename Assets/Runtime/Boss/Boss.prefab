@@ -37,6 +37,9 @@ GameObject:
   - component: {fileID: 7568506134911876474}
   - component: {fileID: 2247166586446544210}
   - component: {fileID: 1477302776115163723}
+  - component: {fileID: 1606533040310820893}
+  - component: {fileID: 7044452007746583531}
+  - component: {fileID: 7885340635151448447}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -136,20 +139,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphAgent
-  m_Graph: {fileID: -2002569034525626899, guid: e23c1c138c529c9fe864414ed38ae4c0, type: 2}
+  m_Graph: {fileID: 2236403372351645147, guid: 8156cb5599c45559fa06e4648af89cf7, type: 2}
   m_BlackboardVariableOverridesList:
-  - rid: 7632098409126822215
-  - rid: 7632098409126822216
-  - rid: 7632098409126822217
-  - rid: 7632098409126822218
-  - rid: 7632098409126822219
-  m_OriginalGraph: {fileID: -2002569034525626899, guid: e23c1c138c529c9fe864414ed38ae4c0, type: 2}
+  - rid: 7632098412133351525
+  - rid: 7632098412133351526
+  - rid: 7632098412133351527
+  - rid: 7632098412133351528
+  - rid: 7632098412133351529
+  - rid: 7632098412133351530
+  - rid: 7632098412133351531
+  - rid: 7632098412133351532
+  - rid: 7632098412133351533
+  m_OriginalGraph: {fileID: 2236403372351645147, guid: 8156cb5599c45559fa06e4648af89cf7, type: 2}
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
-    - rid: 7632098409126822215
+    - rid: 7632098412133351525
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -157,36 +164,68 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 2234114887408636796}
-    - rid: 7632098409126822216
+    - rid: 7632098412133351526
+      type: {class: 'BlackboardVariable`1[[Unity.Behavior.BehaviorGraph, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 13817224547948770954
+          m_Value1: 13562231280246964446
+        Name: BrainGraph
+        m_Value: {fileID: -8558557705836100233, guid: 5c37c7826d2475322984852611506fc6, type: 2}
+    - rid: 7632098412133351527
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AIVerbTag, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 6768818503111633157
+          m_Value1: 11176177519676345513
+        Name: PhaseTransitionVerb
+        m_Value: {fileID: 11400000, guid: 7c134ad54c147f4ed904a0842bdbeac5, type: 2}
+    - rid: 7632098412133351528
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AIVerbTag, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 2495907992620088384
+          m_Value1: 6266617644688116209
+        Name: IdleVerb
+        m_Value: {fileID: 0}
+    - rid: 7632098412133351529
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 16244692386267715264
-          m_Value1: 16996891414896027717
+          m_Value0: 12137272984332886007
+          m_Value1: 798377431529495269
         Name: AggroDetectionRange
         m_Value: 50
-    - rid: 7632098409126822217
+    - rid: 7632098412133351530
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 2291568684755481541
-          m_Value1: 8822126677984978250
+          m_Value0: 16884392682356501114
+          m_Value1: 8306582397913208041
         Name: MeleeAttackRange
         m_Value: 3.5
-    - rid: 7632098409126822218
+    - rid: 7632098412133351531
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 10223522614100827824
-          m_Value1: 6452856732532648850
+          m_Value0: 7285010522398487086
+          m_Value1: 11011329633140604590
         Name: LongAttackRange
         m_Value: 9.5
-    - rid: 7632098409126822219
+    - rid: 7632098412133351532
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 91492378494384118
-          m_Value1: 6654544215196954938
+          m_Value0: 13654086625908807221
+          m_Value1: 13021740603567525690
+        Name: LowHealthThreshold
+        m_Value: 0.25
+    - rid: 7632098412133351533
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 8947674253974623289
+          m_Value1: 18205907438871333358
         Name: RecoveryRestDuration
         m_Value: 1.2
 --- !u!114 &8473352058699276419
@@ -207,6 +246,7 @@ MonoBehaviour:
   - {fileID: 7253569454917855200}
   - {fileID: 6417588995240828149}
   - {fileID: 408802953235650282}
+  - {fileID: 1606533040310820893}
   - {fileID: 5548287691321546972}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
@@ -534,6 +574,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e61dc6a7fc78c39ed93612c6e8b8de17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.MeleeSlashBehaviour
+  verbTag: {fileID: 11400000, guid: 6f9f476fad81e4ba2bfe45a1738ff39f, type: 2}
+  facingPolicy: 1
   commandBridge: {fileID: 9214295782905564377}
   motionModule: {fileID: 2897619804808883807}
   targetSensor: {fileID: 7253569454917855200}
@@ -571,6 +613,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ff64bc0cfdcc08718659cdf89904648, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.ChargeAttackBehaviour
+  verbTag: {fileID: 11400000, guid: 58250a1875a7498ea9993b5a95e8025c, type: 2}
+  facingPolicy: 1
   commandBridge: {fileID: 9214295782905564377}
   motionModule: {fileID: 2897619804808883807}
   targetSensor: {fileID: 7253569454917855200}
@@ -604,6 +648,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65adbea162993a8bc9d1fdf10dccbe1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.GroundSlamBehaviour
+  verbTag: {fileID: 11400000, guid: 94f026e4565938830867626429676fb4, type: 2}
+  facingPolicy: 1
   commandBridge: {fileID: 9214295782905564377}
   motionModule: {fileID: 2897619804808883807}
   targetSensor: {fileID: 7253569454917855200}
@@ -635,6 +681,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffc1bee867a20921491c29313ec26bca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.LeapSlamBehaviour
+  verbTag: {fileID: 11400000, guid: 03f69cb71ccdd7447b51aaa66c905508, type: 2}
+  facingPolicy: 1
   commandBridge: {fileID: 9214295782905564377}
   motionModule: {fileID: 2897619804808883807}
   targetSensor: {fileID: 7253569454917855200}
@@ -669,6 +717,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9eef7d90c372780cbb5f668b634de243, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.SlamBarrageBehaviour
+  verbTag: {fileID: 11400000, guid: 7c134ad54c147f4ed904a0842bdbeac5, type: 2}
+  facingPolicy: 1
   commandBridge: {fileID: 9214295782905564377}
   motionModule: {fileID: 2897619804808883807}
   targetSensor: {fileID: 7253569454917855200}
@@ -702,6 +752,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79f4f623cee5b9eac92195e91383ce4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.BeamAttackBehaviour
+  verbTag: {fileID: 11400000, guid: b6a0047688711913d9b84f1723b7747e, type: 2}
+  facingPolicy: 1
   commandBridge: {fileID: 9214295782905564377}
   motionModule: {fileID: 2897619804808883807}
   targetSensor: {fileID: 7253569454917855200}
@@ -736,6 +788,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae89da6f25e3ab474a60e0e7c1184f95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.WarpBehaviour
+  verbTag: {fileID: 11400000, guid: 681b6c7fa9839011ba6b3149641a21b6, type: 2}
+  facingPolicy: 1
   commandBridge: {fileID: 9214295782905564377}
   motionModule: {fileID: 2897619804808883807}
   targetSensor: {fileID: 7253569454917855200}
@@ -754,6 +808,56 @@ MonoBehaviour:
   recoveryDuration: 0.15
   warpBehindOffset: 2.2
   markerSize: {x: 1.4, y: 2.2, z: 1.2}
+--- !u!114 &1606533040310820893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb5e2c461a50f7eff9be46708770ac7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.SquadMemberSensor
+  behaviorAgent: {fileID: 3563419224391527402}
+  targetSensor: {fileID: 7253569454917855200}
+  healthBehaviour: {fileID: 7784519981762927539}
+--- !u!114 &7044452007746583531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a86037752815afc67891e3c2e5eb5413, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AIVerbRegistry
+  phaseSensor: {fileID: 408802953235650282}
+  phaseVerbMasks: []
+--- !u!114 &7885340635151448447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05879211907aa8e6b991e403a9412cd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AIEntityInstanceConfig
+  behaviorAgent: {fileID: 3563419224391527402}
+  brainGraph: {fileID: -8558557705836100233, guid: 5c37c7826d2475322984852611506fc6, type: 2}
+  phaseTransitionVerb: {fileID: 11400000, guid: 7c134ad54c147f4ed904a0842bdbeac5, type: 2}
+  idleVerb: {fileID: 0}
+  aggroDetectionRange: 50
+  meleeAttackRange: 3.5
+  longAttackRange: 9.5
+  lowHealthThreshold: 0.25
+  recoveryRestDuration: 1.2
 --- !u!1 &6564488119277757282
 GameObject:
   m_ObjectHideFlags: 0
