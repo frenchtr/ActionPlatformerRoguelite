@@ -102,12 +102,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
 
                 var steps = new (Type runtimeType, object value, string field, Type fieldType)[]
                 {
-                    (waitType, 1.5f, "SecondsToWait", typeof(float)),
-                    (bossActionType, BossAttackKind.Slash, "AttackKind", typeof(BossAttackKind)),
-                    (waitType, 1.25f, "SecondsToWait", typeof(float)),
-                    (bossActionType, BossAttackKind.Slam, "AttackKind", typeof(BossAttackKind)),
-                    (waitType, 1.25f, "SecondsToWait", typeof(float)),
-                    (bossActionType, BossAttackKind.Charge, "AttackKind", typeof(BossAttackKind)),
+                    (waitType, 0.05f, "SecondsToWait", typeof(float)),
+                    (bossActionType, BossAttackKind.Auto, "AttackKind", typeof(BossAttackKind)),
+                    (waitType, 0.05f, "SecondsToWait", typeof(float)),
+                    (bossActionType, BossAttackKind.Auto, "AttackKind", typeof(BossAttackKind)),
+                    (waitType, 0.05f, "SecondsToWait", typeof(float)),
+                    (bossActionType, BossAttackKind.Auto, "AttackKind", typeof(BossAttackKind)),
                 };
 
                 for (var i = 0; i < steps.Length; i++)
