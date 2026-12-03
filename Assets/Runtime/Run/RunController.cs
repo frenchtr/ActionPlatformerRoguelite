@@ -476,6 +476,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            gate?.EngageAirlock();
+
             // Passing a Gate wakes the next module's inhabitants (still dormant from prefetch).
             this.UnlockInhabitantsPastGate(gate, this.wiredAdvanceTargetIndex);
 

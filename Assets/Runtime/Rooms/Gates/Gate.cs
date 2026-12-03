@@ -1,4 +1,5 @@
 using System;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
@@ -6,8 +7,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 {
     /// <summary>
-    /// Gate throat for chain progression. Door open/close is owned solely by
-    /// <see cref="Doors.DoorProximityController"/> on each door.
+    /// Gate throat for chain progression and one-way airlock door sealing.
+    /// Proximity open/close is owned by <see cref="Doors.DoorProximityController"/> on each door.
     /// </summary>
     public class Gate : MonoBehaviour
     {
@@ -27,7 +28,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         [SerializeField]
         private Doors.Door eastDoor;
 
+        [Header("Airlock")]
+        [SerializeField]
+        private bool sealExitUntilPassed = true;
+
         private bool throatArmed;
+        private bool airlockEngaged;
+        private bool isCap;
 
         public LevelModule LevelModule => this.levelModule;
 
@@ -41,11 +48,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         public Doors.ILockable EastLockable => this.eastDoor;
 
+        public bool AirlockEngaged => this.airlockEngaged;
+
         public event Action<Gate> PlayerPassedThroat;
 
         public void SetThroatArmed(bool armed)
         {
             this.throatArmed = armed;
+        }
+
+        /// <summary>
+        /// Marks this gate instance as a dead-end Cap so airlock behavior never runs on it.
+        /// </summary>
+        public void MarkAsCap()
+        {
+            this.isCap = true;
+            this.throatArmed = false;
+        }
+
+        /// <summary>
+        /// Seals the east exit door until the player enters the gate throat, turning
+        /// the gate into a one-way airlock. Ignored for Caps and already-passed gates.
+        /// </summary>
+        public void PrepareAirlock()
+        {
+            if (!this.sealExitUntilPassed || this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            this.ResolveDoors();
+            if (this.eastDoor != null && !this.eastDoor.IsLocked)
+            {
+                this.eastDoor.Lock(animate: false);
+            }
+        }
+
+        /// <summary>
+        /// Closes and seals the west entrance door and unseals the east exit door once
+        /// the player enters the gate. Safe to call repeatedly.
+        /// </summary>
+        public void EngageAirlock()
+        {
+            if (this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            this.airlockEngaged = true;
+            this.ResolveDoors();
+
+            if (this.westDoor != null && !this.westDoor.IsLocked)
+            {
+                this.westDoor.Lock(animate: true);
+            }
+
+            this.eastDoor?.Unlock();
         }
 
         /// <summary>
@@ -160,6 +218,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
             return null;
         }
 
+        private void Start()
+        {
+            this.PrepareAirlock();
+        }
+
         private void OnEnable()
         {
             if (this.throatTrigger != null)
@@ -178,7 +241,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         private void OnThroatEntered(Collider other)
         {
-            if (!this.throatArmed || !this.IsPlayer(other))
+            if (this.isCap || !this.IsPlayer(other))
             {
                 return;
             }
@@ -188,7 +251,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 return;
             }
 
-            this.PlayerPassedThroat?.Invoke(this);
+            if (this.throatArmed)
+            {
+                this.PlayerPassedThroat?.Invoke(this);
+                this.EngageAirlock();
+                return;
+            }
+
+            // Standalone scenes (e.g. Prototype) have no RunController to arm the throat;
+            // still engage the airlock there, while RunController-managed gates wait until armed.
+            if (!GameplaySceneContext.TryGet(out var context) || context.RunController == null)
+            {
+                this.EngageAirlock();
+            }
         }
 
         private bool IsPlayer(Collider other)

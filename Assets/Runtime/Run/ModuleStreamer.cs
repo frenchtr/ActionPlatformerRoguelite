@@ -106,6 +106,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                         LevelModuleAlign.SnapAndLinkPreviousOntoNext(loaded, alignToPrevious);
                     }
 
+                    var gate = loaded.GetComponent<Gate>() ?? loaded.GetComponentInChildren<Gate>(true);
+                    gate?.PrepareAirlock();
+
                     this.loadedByIndex[chainIndex] = new LoadedChunk
                     {
                         Scene = loaded.gameObject.scene,
@@ -419,7 +422,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (gate != null)
             {
                 gate.ResolveDoors();
-                gate.SetThroatArmed(false);
+                gate.MarkAsCap();
                 if (gate.ThroatTrigger != null)
                 {
                     var throatCollider = gate.ThroatTrigger.GetComponent<Collider>();

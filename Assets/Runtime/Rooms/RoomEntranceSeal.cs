@@ -58,6 +58,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         private void OnRoomEntered(RoomEnteredSignal signal)
         {
+            // Ignore unlinked rooms sitting at world origin during additive preload;
+            // OnRoomLinksChanged checks IsPlayerInside once snapped and linked.
+            if (signal.Room == null || signal.Room.GetWestGate() == null)
+            {
+                return;
+            }
+
             this.HandleRoomEntered(signal.Room, animate: true);
         }
 
