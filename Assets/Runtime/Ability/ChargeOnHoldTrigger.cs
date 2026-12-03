@@ -1,0 +1,52 @@
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
+{
+    /// <summary>
+    /// Stub: hold to charge, release to fire. Writes charge level into the ability context via Ability when wired.
+    /// </summary>
+    public sealed class ChargeOnHoldTrigger : AbilityTrigger
+    {
+        [SerializeField]
+        private float maxChargeSeconds = 1f;
+
+        private bool holding;
+        private float elapsed;
+
+        public float ChargeLevel { get; private set; }
+
+        public override void Pull()
+        {
+            this.holding = true;
+            this.elapsed = 0f;
+            this.ChargeLevel = 0f;
+        }
+
+        public override void Release()
+        {
+            if (!this.holding)
+            {
+                return;
+            }
+
+            this.holding = false;
+            this.ChargeLevel = this.maxChargeSeconds <= 0f
+                ? 1f
+                : Mathf.Clamp01(this.elapsed / this.maxChargeSeconds);
+            this.RaiseTriggered();
+        }
+
+        public override void Tick(float deltaTime)
+        {
+            if (!this.holding)
+            {
+                return;
+            }
+
+            this.elapsed += Mathf.Max(0f, deltaTime);
+            this.ChargeLevel = this.maxChargeSeconds <= 0f
+                ? 1f
+                : Mathf.Clamp01(this.elapsed / this.maxChargeSeconds);
+        }
+    }
+}
