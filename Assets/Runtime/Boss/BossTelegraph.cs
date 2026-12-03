@@ -24,11 +24,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private Color chargeColor = new(0.15f, 0.8f, 1f, 0.55f);
 
         [SerializeField]
+        private Color beamColor = new(0.8f, 0.25f, 1f, 0.5f);
+
+        [SerializeField]
         private float pulseScale = 1.08f;
 
         [SerializeField]
         private float pulseDuration = 0.35f;
 
+        private readonly System.Collections.Generic.List<Transform> extras = new();
+        private readonly System.Collections.Generic.List<Renderer> extraRenderers = new();
         private MaterialPropertyBlock propertyBlock;
         private Tween pulseTween;
         private Vector3 shownSize;
@@ -94,13 +99,73 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             {
                 this.visual.gameObject.SetActive(false);
             }
+
+            this.HideExtras();
+        }
+
+        /// <summary>
+        /// Shows an additional static marker (used for multi-zone attacks). Index 0 is the first extra.
+        /// </summary>
+        public void ShowExtra(int index, Vector3 worldCenter, Vector3 size, Color color)
+        {
+            if (this.visual == null || this.visual == this.transform)
+            {
+                return;
+            }
+
+            while (this.extras.Count <= index)
+            {
+                this.CreateExtra();
+            }
+
+            var extra = this.extras[index];
+            extra.gameObject.SetActive(true);
+            extra.position = worldCenter;
+            extra.localScale = ParentCompensated(extra, size);
+            this.ApplyColorTo(this.extraRenderers[index], color);
+        }
+
+        public void HideExtras()
+        {
+            for (var i = 0; i < this.extras.Count; i++)
+            {
+                if (this.extras[i] != null)
+                {
+                    this.extras[i].gameObject.SetActive(false);
+                }
+            }
+        }
+
+        public Color GetColor(BossAttackKind kind)
+        {
+            return this.ColorFor(kind);
+        }
+
+        private void CreateExtra()
+        {
+            var clone = Object.Instantiate(this.visual.gameObject, this.visual.parent);
+            clone.name = "TelegraphExtra";
+            var colliders = clone.GetComponentsInChildren<Collider>();
+            for (var i = 0; i < colliders.Length; i++)
+            {
+                Object.Destroy(colliders[i]);
+            }
+
+            clone.SetActive(false);
+            this.extras.Add(clone.transform);
+            this.extraRenderers.Add(clone.GetComponentInChildren<Renderer>());
         }
 
         private Color ColorFor(BossAttackKind kind) => kind switch
         {
             BossAttackKind.Slash => this.slashColor,
+            BossAttackKind.MultiSlash => this.slashColor,
             BossAttackKind.Slam => this.slamColor,
+            BossAttackKind.SlamBarrage => this.slamColor,
+            BossAttackKind.JumpSlam => this.slamColor,
             BossAttackKind.Charge => this.chargeColor,
+            BossAttackKind.Warp => this.chargeColor,
+            BossAttackKind.Beam => this.beamColor,
             _ => this.slashColor,
         };
 
@@ -140,14 +205,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private void ApplyColor(Color color)
         {
-            if (this.visualRenderer == null)
+            this.ApplyColorTo(this.visualRenderer, color);
+        }
+
+        private void ApplyColorTo(Renderer target, Color color)
+        {
+            if (target == null)
             {
                 return;
             }
 
-            this.visualRenderer.GetPropertyBlock(this.propertyBlock);
+            target.GetPropertyBlock(this.propertyBlock);
             this.propertyBlock.SetColor(BaseColorId, color);
-            this.visualRenderer.SetPropertyBlock(this.propertyBlock);
+            target.SetPropertyBlock(this.propertyBlock);
         }
 
         private void OnDisable()

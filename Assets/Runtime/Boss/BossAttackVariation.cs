@@ -4,21 +4,31 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
-    /// Remaps the attack requested by the combat graph so the boss is not strictly predictable.
-    /// Keeps the requested attack most of the time, swaps it otherwise, and never lets the
-    /// same attack run three times in a row.
+    /// Weighted attack picker for the boss. Favors the attack the combat graph asked for,
+    /// leans on gap-closers when the player is far and on melee when they are close,
+    /// escalates toward the showy attacks in phase two, and never repeats the previous attack.
     /// </summary>
     public sealed class BossAttackVariation
     {
-        public const float PhaseOneKeepChance = 0.65f;
-        public const float PhaseTwoKeepChance = 0.4f;
+        public const float NearDistance = 3.5f;
+        public const float FarDistance = 8f;
+        public const float RequestedBonus = 1.5f;
 
-        private static readonly BossAttackKind[] AllKinds =
+        private static readonly BossAttackKind[] Kinds =
         {
             BossAttackKind.Slash,
             BossAttackKind.Slam,
             BossAttackKind.Charge,
+            BossAttackKind.MultiSlash,
+            BossAttackKind.SlamBarrage,
+            BossAttackKind.Warp,
+            BossAttackKind.JumpSlam,
+            BossAttackKind.Beam,
         };
+
+        // Order matches Kinds.
+        private static readonly float[] PhaseOneWeights = { 3f, 2f, 2f, 2f, 1f, 1f, 2f, 1f };
+        private static readonly float[] PhaseTwoWeights = { 1f, 1f, 2f, 3f, 3f, 2f, 2f, 3f };
 
         private readonly Func<float> nextRandom;
         private BossAttackKind? last;
@@ -29,19 +39,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.nextRandom = nextRandom ?? (() => UnityEngine.Random.value);
         }
 
-        public BossAttackKind Resolve(BossAttackKind requested, bool isPhaseTwo)
+        public BossAttackKind Resolve(BossAttackKind requested, bool isPhaseTwo, float distanceToPlayer)
         {
-            var keepChance = isPhaseTwo ? PhaseTwoKeepChance : PhaseOneKeepChance;
-            var chosen = requested;
+            var baseWeights = isPhaseTwo ? PhaseTwoWeights : PhaseOneWeights;
+            var weights = new float[Kinds.Length];
+            var total = 0f;
 
-            if (this.nextRandom() >= keepChance)
+            for (var i = 0; i < Kinds.Length; i++)
             {
-                chosen = this.PickOther(requested);
+                var kind = Kinds[i];
+                var weight = baseWeights[i] * DistanceScale(kind, distanceToPlayer);
+
+                if (kind == requested)
+                {
+                    weight *= RequestedBonus;
+                }
+
+                if (this.last == kind)
+                {
+                    weight = 0f;
+                }
+                else if (this.beforeLast == kind)
+                {
+                    weight *= 0.5f;
+                }
+
+                weights[i] = weight;
+                total += weight;
             }
 
-            if (this.last == chosen && this.beforeLast == chosen)
+            var chosen = requested;
+            if (total > 0f)
             {
-                chosen = this.PickOther(chosen);
+                var roll = Mathf.Clamp01(this.nextRandom()) * total;
+                for (var i = 0; i < Kinds.Length; i++)
+                {
+                    roll -= weights[i];
+                    if (roll <= 0f && weights[i] > 0f)
+                    {
+                        chosen = Kinds[i];
+                        break;
+                    }
+
+                    if (i == Kinds.Length - 1)
+                    {
+                        chosen = LastPositive(weights);
+                    }
+                }
             }
 
             this.beforeLast = this.last;
@@ -49,26 +93,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             return chosen;
         }
 
-        private BossAttackKind PickOther(BossAttackKind excluded)
+        private static BossAttackKind LastPositive(float[] weights)
         {
-            var index = Mathf.Clamp((int)(this.nextRandom() * (AllKinds.Length - 1)), 0, AllKinds.Length - 2);
-            var seen = 0;
-            for (var i = 0; i < AllKinds.Length; i++)
+            for (var i = weights.Length - 1; i >= 0; i--)
             {
-                if (AllKinds[i] == excluded)
+                if (weights[i] > 0f)
                 {
-                    continue;
+                    return Kinds[i];
                 }
-
-                if (seen == index)
-                {
-                    return AllKinds[i];
-                }
-
-                seen++;
             }
 
-            return excluded;
+            return Kinds[0];
+        }
+
+        private static float DistanceScale(BossAttackKind kind, float distance)
+        {
+            if (distance >= FarDistance)
+            {
+                return kind switch
+                {
+                    BossAttackKind.Charge => 2f,
+                    BossAttackKind.Beam => 2f,
+                    BossAttackKind.JumpSlam => 2f,
+                    BossAttackKind.Warp => 1.5f,
+                    BossAttackKind.Slash => 0.25f,
+                    BossAttackKind.MultiSlash => 0.5f,
+                    _ => 1f,
+                };
+            }
+
+            if (distance <= NearDistance)
+            {
+                return kind switch
+                {
+                    BossAttackKind.Slash => 1.5f,
+                    BossAttackKind.MultiSlash => 1.5f,
+                    BossAttackKind.Charge => 0.5f,
+                    BossAttackKind.Beam => 0.5f,
+                    _ => 1f,
+                };
+            }
+
+            return 1f;
         }
     }
 }

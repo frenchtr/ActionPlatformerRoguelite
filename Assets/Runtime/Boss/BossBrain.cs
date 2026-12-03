@@ -7,6 +7,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         Slash = 0,
         Slam = 1,
         Charge = 2,
+        MultiSlash = 3,
+        SlamBarrage = 4,
+        Warp = 5,
+        JumpSlam = 6,
+        Beam = 7,
     }
 
     /// <summary>

@@ -210,6 +210,7 @@ MonoBehaviour:
   telegraph: {fileID: 8102093816724981533}
   attackFeedback: {fileID: 2593032100203898220}
   player: {fileID: 0}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   selfHealth: {fileID: 7784519981762927539}
   killable: {fileID: 2683687306777214260}
   useLegacyBrainFallback: 0

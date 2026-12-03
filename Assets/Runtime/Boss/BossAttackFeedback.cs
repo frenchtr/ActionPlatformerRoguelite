@@ -31,6 +31,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private Color chargeActiveColor = new(0.2f, 0.85f, 1f, 0.85f);
 
         [SerializeField]
+        private Color beamActiveColor = new(0.85f, 0.3f, 1f, 0.85f);
+
+        [SerializeField]
         private float bodyTintStrength = 0.55f;
 
         [SerializeField]
@@ -104,7 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.activeShown = true;
             this.chargeTrailCooldown = 0f;
 
-            if (kind == BossAttackKind.Slam)
+            if (kind == BossAttackKind.Slam || kind == BossAttackKind.JumpSlam || kind == BossAttackKind.SlamBarrage)
             {
                 this.PlaySlamFlash(worldCenter, size);
             }
@@ -143,6 +146,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             BossAttackKind.Slash => this.slashActiveColor,
             BossAttackKind.Slam => this.slamActiveColor,
             BossAttackKind.Charge => this.chargeActiveColor,
+            BossAttackKind.Warp => this.chargeActiveColor,
+            BossAttackKind.SlamBarrage => this.slamActiveColor,
+            BossAttackKind.JumpSlam => this.slamActiveColor,
+            BossAttackKind.Beam => this.beamActiveColor,
             _ => this.slashActiveColor,
         };
 

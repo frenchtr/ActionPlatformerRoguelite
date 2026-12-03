@@ -1,13 +1,17 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
     /// Owns boss combat timing, hitboxes, and feedback. Attack selection is driven by
     /// Unity Behavior (<see cref="BeginAttack"/>) when a BehaviorGraphAgent is present.
+    /// A requested attack expands into one or more steps (see <see cref="BossAttackPlan"/>)
+    /// that run back to back through the attack scheduler.
     /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
     public sealed class BossController : MonoBehaviour, IDamageSource
@@ -45,9 +49,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [SerializeField]
         private float chargeRecoveryDuration = 0.8f;
 
-        [Tooltip("The slam marker follows the player until this many seconds remain in its telegraph, then locks.")]
+        [Tooltip("Telegraphs follow the player until this many seconds remain, then lock.")]
+        [FormerlySerializedAs("slamTrackingLockWindow")]
         [SerializeField]
-        private float slamTrackingLockWindow = 0.25f;
+        private float trackingLockWindow = 0.25f;
 
         [Header("Damage")]
         [SerializeField]
@@ -88,8 +93,102 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [SerializeField]
         private LayerMask hitMask = ~0;
 
+        [Header("Combo slash")]
+        [Tooltip("Each swipe of a multi-slash steps toward the player by up to this distance.")]
+        [SerializeField]
+        private float comboLungeDistance = 1.5f;
+
+        [Header("Slam barrage")]
+        [SerializeField]
+        private float barrageTelegraphDuration = 1.3f;
+
+        [SerializeField]
+        private float barrageActiveDuration = 0.35f;
+
+        [SerializeField]
+        private float barrageRecoveryDuration = 0.9f;
+
+        [SerializeField]
+        private float barrageDamage = 18f;
+
+        [SerializeField]
+        private Vector3 barrageZoneSize = new(2.6f, 1.2f, 1.5f);
+
+        [SerializeField]
+        private int barrageZonesPhaseOne = 4;
+
+        [SerializeField]
+        private int barrageZonesPhaseTwo = 6;
+
+        [Header("Warp")]
+        [SerializeField]
+        private float warpTelegraphDuration = 0.6f;
+
+        [SerializeField]
+        private float warpActiveDuration = 0.1f;
+
+        [SerializeField]
+        private float warpRecoveryDuration = 0.15f;
+
+        [Tooltip("The boss reappears this far past the player, on the side away from where it started.")]
+        [SerializeField]
+        private float warpBehindOffset = 2.2f;
+
+        [SerializeField]
+        private Vector3 warpMarkerSize = new(1.4f, 2.2f, 1.2f);
+
+        [Header("Jump slam")]
+        [SerializeField]
+        private float jumpTelegraphDuration = 0.9f;
+
+        [SerializeField]
+        private float jumpAirDuration = 0.55f;
+
+        [SerializeField]
+        private float jumpRecoveryDuration = 0.9f;
+
+        [SerializeField]
+        private float jumpHeight = 3.5f;
+
+        [SerializeField]
+        private float jumpDamage = 22f;
+
+        [SerializeField]
+        private Vector3 jumpLandingSize = new(5f, 1.4f, 1.5f);
+
+        [Header("Beam")]
+        [SerializeField]
+        private float beamTelegraphDuration = 1.1f;
+
+        [SerializeField]
+        private float beamActiveDuration = 0.35f;
+
+        [SerializeField]
+        private float beamRecoveryDuration = 0.7f;
+
+        [SerializeField]
+        private float beamDamage = 16f;
+
+        [Tooltip("Height of the beam centerline above the boss's feet. Low enough that the player must jump it.")]
+        [SerializeField]
+        private float beamHeight = 0.9f;
+
+        [SerializeField]
+        private float beamThickness = 1f;
+
+        [SerializeField]
+        private float beamDepth = 1.2f;
+
+        [Header("Arena")]
+        [Tooltip("Used when no wall is found by probing left and right of the boss.")]
+        [SerializeField]
+        private float arenaFallbackHalfWidth = 14f;
+
+        [SerializeField]
+        private float arenaEdgeMargin = 1.5f;
+
         [Header("Variation")]
-        [Tooltip("Remap the requested attack so the pattern is not a fixed cycle.")]
+        [Tooltip("Pick from the full attack set instead of strictly following the requested attack.")]
         [SerializeField]
         private bool varyAttacks;
 
@@ -120,6 +219,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [SerializeField]
         private Transform player;
 
+        [Tooltip("Fallback used to find the player when none was injected.")]
+        [SerializeField]
+        private ScriptablePlayerService playerService;
+
         [SerializeField]
         private HealthBehaviour selfHealth;
 
@@ -130,18 +233,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [SerializeField]
         private bool useLegacyBrainFallback = true;
 
+        private readonly HashSet<int> hitThisSwing = new();
+        private readonly Queue<BossAttackStep> pendingSteps = new();
         private BossBrain brain;
         private BossAttackScheduler scheduler;
         private BossAttackKind currentAttack;
-        private readonly HashSet<int> hitThisSwing = new();
+        private BossAttackStep currentStep;
         private int facingSign = 1;
         private Vector3 slamCenter;
+        private Vector3 zoneSize;
         private Vector3 chargeStart;
         private Vector3 chargeEnd;
         private float chargeElapsed;
         private float currentChargeDistance;
         private float currentChargeDuration;
         private float currentDamageScale = 1f;
+        private bool activePhaseTwo;
+        private float arenaMinX;
+        private float arenaMaxX;
+        private float[] barrageXs = new float[0];
+        private float warpDestinationX;
+        private Vector3 lungeStart;
+        private Vector3 lungeEnd;
+        private float lungeElapsed;
+        private Vector3 jumpStart;
+        private float jumpElapsed;
         private BossAttackVariation variation;
         private bool behaviorDriven;
 
@@ -207,6 +323,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         {
             if (this.killable != null && this.killable.IsKilled)
             {
+                this.pendingSteps.Clear();
                 this.telegraph?.Hide();
                 this.attackFeedback?.HideActive();
                 return;
@@ -215,7 +332,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             var dt = Time.deltaTime;
             this.scheduler.Tick(dt);
 
-            this.TrackSlamTarget();
+            this.TrackPlayerDuringTelegraph();
 
             // Edge flags are produced inside Tick; read them after it returns.
             if (this.scheduler.JustEnteredTelegraph)
@@ -227,14 +344,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             {
                 this.telegraph?.Hide();
                 this.hitThisSwing.Clear();
-                if (this.currentAttack == BossAttackKind.Charge)
-                {
-                    this.chargeStart = this.transform.position;
-                    this.chargeEnd = this.chargeStart + (Vector3.right * this.facingSign * this.currentChargeDistance);
-                    this.chargeElapsed = 0f;
-                }
-
                 this.ShowActiveFeedback();
+                this.BeginActiveSetup();
             }
 
             if (this.scheduler.Phase == BossAttackPhase.Active)
@@ -242,10 +353,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 this.ApplyActiveAttack(dt);
             }
 
+            if (this.scheduler.JustEnteredRecovery && this.currentAttack == BossAttackKind.JumpSlam)
+            {
+                this.ResolveJumpLanding();
+            }
+
             if (this.scheduler.JustEnteredRecovery || this.scheduler.JustCompleted)
             {
                 this.telegraph?.Hide();
                 this.attackFeedback?.HideActive();
+            }
+
+            if (this.scheduler.JustCompleted && this.pendingSteps.Count > 0)
+            {
+                this.StartStep(this.pendingSteps.Dequeue());
             }
 
             if (this.behaviorDriven || !this.useLegacyBrainFallback)
@@ -270,30 +391,86 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return false;
             }
 
-            var phaseTwo = this.IsPhaseTwo();
-            var kind = this.varyAttacks ? this.variation.Resolve(requested, phaseTwo) : requested;
-            var tempo = phaseTwo ? this.phaseTwoTempoScale : 1f;
-            this.currentDamageScale = phaseTwo ? this.phaseTwoDamageScale : 1f;
-            this.currentChargeDistance = this.chargeDistance * (phaseTwo ? this.phaseTwoChargeDistanceScale : 1f);
+            this.activePhaseTwo = this.IsPhaseTwo();
+            this.currentDamageScale = this.activePhaseTwo ? this.phaseTwoDamageScale : 1f;
+            this.currentChargeDistance = this.chargeDistance * (this.activePhaseTwo ? this.phaseTwoChargeDistanceScale : 1f);
             this.currentChargeDuration = this.currentChargeDistance / Mathf.Max(0.01f, this.chargeSpeed);
+            this.RefreshArenaBounds();
 
-            this.currentAttack = kind;
+            var target = this.ResolvePlayer();
+            var distance = target != null ? Mathf.Abs(target.position.x - this.transform.position.x) : 6f;
+            var kind = this.varyAttacks
+                ? this.variation.Resolve(requested, this.activePhaseTwo, distance)
+                : requested;
+
+            var steps = BossAttackPlan.Build(kind, this.activePhaseTwo);
+            this.pendingSteps.Clear();
+            for (var i = 1; i < steps.Length; i++)
+            {
+                this.pendingSteps.Enqueue(steps[i]);
+            }
+
+            this.StartStep(steps[0]);
+            Debug.Log($"[BossController] Begin {kind} (requested {requested}) phaseTwo={this.activePhaseTwo} steps={steps.Length} player={target != null}", this);
+            return true;
+        }
+
+        private void StartStep(BossAttackStep step)
+        {
+            this.currentStep = step;
+            this.currentAttack = step.Kind;
             this.UpdateFacingTowardPlayer();
+
+            var tempo = this.activePhaseTwo ? this.phaseTwoTempoScale : 1f;
+            var target = this.ResolvePlayer();
+            var playerX = target != null ? target.position.x : this.transform.position.x;
 
             float telegraphDuration;
             float active;
             float recovery;
-            switch (kind)
+            switch (step.Kind)
             {
                 case BossAttackKind.Slam:
                     telegraphDuration = this.slamTelegraphDuration;
                     active = this.slamActiveDuration;
                     recovery = this.slamRecoveryDuration;
+                    this.zoneSize = this.slamHitboxSize;
+                    this.slamCenter = this.SlamCenterAt(playerX);
                     break;
                 case BossAttackKind.Charge:
                     telegraphDuration = this.chargeTelegraphDuration;
                     active = this.currentChargeDuration;
                     recovery = this.chargeRecoveryDuration;
+                    break;
+                case BossAttackKind.SlamBarrage:
+                    telegraphDuration = this.barrageTelegraphDuration;
+                    active = this.barrageActiveDuration;
+                    recovery = this.barrageRecoveryDuration;
+                    this.zoneSize = this.barrageZoneSize;
+                    this.barrageXs = BossBarrageLayout.Build(
+                        this.arenaMinX,
+                        this.arenaMaxX,
+                        this.activePhaseTwo ? this.barrageZonesPhaseTwo : this.barrageZonesPhaseOne,
+                        playerX,
+                        () => Random.value);
+                    break;
+                case BossAttackKind.Warp:
+                    telegraphDuration = this.warpTelegraphDuration;
+                    active = this.warpActiveDuration;
+                    recovery = this.warpRecoveryDuration;
+                    this.warpDestinationX = this.ComputeWarpDestinationX();
+                    break;
+                case BossAttackKind.JumpSlam:
+                    telegraphDuration = this.jumpTelegraphDuration;
+                    active = this.jumpAirDuration;
+                    recovery = this.jumpRecoveryDuration;
+                    this.zoneSize = this.jumpLandingSize;
+                    this.slamCenter = this.SlamCenterAt(playerX);
+                    break;
+                case BossAttackKind.Beam:
+                    telegraphDuration = this.beamTelegraphDuration;
+                    active = this.beamActiveDuration;
+                    recovery = this.beamRecoveryDuration;
                     break;
                 default:
                     telegraphDuration = this.slashTelegraphDuration;
@@ -302,17 +479,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     break;
             }
 
-            if (kind == BossAttackKind.Slam)
-            {
-                this.slamCenter = this.SlamCenterForPlayer();
-            }
-
-            this.scheduler.Begin(telegraphDuration * tempo, active, recovery * tempo);
+            this.scheduler.Begin(
+                telegraphDuration * step.TelegraphScale * tempo,
+                active,
+                recovery * step.RecoveryScale * tempo);
             // Behavior may call BeginAttack after Update; show immediately so the
             // JustEnteredTelegraph edge is not lost on the next scheduler.Tick clear.
             this.ShowTelegraphForCurrent();
-            Debug.Log($"[BossController] Begin {kind} (requested {requested}) phaseTwo={phaseTwo} facing={this.facingSign}", this);
-            return true;
         }
 
         private bool IsPhaseTwo()
@@ -328,24 +501,158 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 this.phaseTwoHealthRatio);
         }
 
-        private Vector3 SlamCenterForPlayer()
+        private Transform ResolvePlayer()
         {
-            var x = this.player != null ? this.player.position.x : this.transform.position.x;
+            if (this.player == null && this.playerService != null)
+            {
+                var root = this.playerService.Player?.Root;
+                if (root != null)
+                {
+                    this.player = root;
+                }
+            }
+
+            return this.player;
+        }
+
+        private Vector3 SlamCenterAt(float x)
+        {
             return new Vector3(x, this.slamHeight, this.transform.position.z);
         }
 
-        private void TrackSlamTarget()
+        private Vector3 BarrageCenter(int index)
         {
-            if (this.currentAttack != BossAttackKind.Slam
-                || this.scheduler.Phase != BossAttackPhase.Telegraph
-                || this.player == null
-                || this.scheduler.Remaining <= this.slamTrackingLockWindow)
+            return new Vector3(this.barrageXs[index], this.slamHeight, this.transform.position.z);
+        }
+
+        private Vector3 WarpMarkerCenter()
+        {
+            return new Vector3(
+                this.warpDestinationX,
+                this.transform.position.y + (this.warpMarkerSize.y * 0.5f),
+                this.transform.position.z);
+        }
+
+        private Vector3 BeamSize()
+        {
+            var wallX = this.facingSign > 0 ? this.arenaMaxX : this.arenaMinX;
+            var length = Mathf.Abs(wallX - this.transform.position.x) + this.arenaEdgeMargin;
+            return new Vector3(Mathf.Max(4f, length), this.beamThickness, this.beamDepth);
+        }
+
+        private Vector3 BeamCenter()
+        {
+            return this.transform.position
+                + (Vector3.right * this.facingSign * (this.BeamSize().x * 0.5f))
+                + (Vector3.up * this.beamHeight);
+        }
+
+        private float ComputeWarpDestinationX()
+        {
+            var target = this.ResolvePlayer();
+            var x = this.transform.position.x;
+            if (target == null)
+            {
+                return x;
+            }
+
+            var direction = target.position.x >= x ? 1f : -1f;
+            return Mathf.Clamp(target.position.x + (direction * this.warpBehindOffset), this.arenaMinX, this.arenaMaxX);
+        }
+
+        private void RefreshArenaBounds()
+        {
+            var origin = this.transform.position + Vector3.up;
+            var x = this.transform.position.x;
+            var minX = x - this.arenaFallbackHalfWidth;
+            var maxX = x + this.arenaFallbackHalfWidth;
+
+            if (this.TryProbeWall(origin, Vector3.left, out var left))
+            {
+                minX = left;
+            }
+
+            if (this.TryProbeWall(origin, Vector3.right, out var right))
+            {
+                maxX = right;
+            }
+
+            minX += this.arenaEdgeMargin;
+            maxX -= this.arenaEdgeMargin;
+            if (minX > maxX)
+            {
+                minX = maxX = (minX + maxX) * 0.5f;
+            }
+
+            this.arenaMinX = minX;
+            this.arenaMaxX = maxX;
+        }
+
+        private bool TryProbeWall(Vector3 origin, Vector3 direction, out float wallX)
+        {
+            var hits = Physics.RaycastAll(origin, direction, 80f, ~0, QueryTriggerInteraction.Ignore);
+            var best = float.MaxValue;
+            var found = false;
+            wallX = 0f;
+
+            for (var i = 0; i < hits.Length; i++)
+            {
+                var wallCollider = hits[i].collider;
+                if (wallCollider == null || wallCollider.GetComponentInParent<IHasHealth>() != null)
+                {
+                    continue;
+                }
+
+                if (hits[i].distance < best)
+                {
+                    best = hits[i].distance;
+                    wallX = hits[i].point.x;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        private void TrackPlayerDuringTelegraph()
+        {
+            if (this.scheduler.Phase != BossAttackPhase.Telegraph
+                || this.scheduler.Remaining <= this.trackingLockWindow)
             {
                 return;
             }
 
-            this.slamCenter = this.SlamCenterForPlayer();
-            this.telegraph?.MoveTo(this.slamCenter);
+            var target = this.ResolvePlayer();
+            if (target == null)
+            {
+                return;
+            }
+
+            switch (this.currentAttack)
+            {
+                case BossAttackKind.Slash:
+                case BossAttackKind.Charge:
+                case BossAttackKind.Beam:
+                    if (this.UpdateFacingTowardPlayer())
+                    {
+                        this.ShowTelegraphForCurrent();
+                    }
+
+                    break;
+                case BossAttackKind.Slam:
+                case BossAttackKind.JumpSlam:
+                    this.slamCenter = this.SlamCenterAt(target.position.x);
+                    this.telegraph?.MoveTo(this.slamCenter);
+                    break;
+                case BossAttackKind.SlamBarrage:
+                    this.barrageXs[0] = Mathf.Clamp(target.position.x, this.arenaMinX, this.arenaMaxX);
+                    this.telegraph?.MoveTo(this.BarrageCenter(0));
+                    break;
+                case BossAttackKind.Warp:
+                    this.warpDestinationX = this.ComputeWarpDestinationX();
+                    this.telegraph?.MoveTo(this.WarpMarkerCenter());
+                    break;
+            }
         }
 
         private void ShowTelegraphForCurrent()
@@ -366,7 +673,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     break;
                 }
                 case BossAttackKind.Slam:
-                    this.telegraph.Show(this.slamCenter, this.slamHitboxSize, BossAttackKind.Slam);
+                    this.telegraph.Show(this.slamCenter, this.zoneSize, BossAttackKind.Slam);
+                    break;
+                case BossAttackKind.JumpSlam:
+                    this.telegraph.Show(this.slamCenter, this.zoneSize, BossAttackKind.JumpSlam);
                     break;
                 case BossAttackKind.Charge:
                 {
@@ -377,6 +687,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     this.telegraph.Show(mid, size, BossAttackKind.Charge);
                     break;
                 }
+                case BossAttackKind.SlamBarrage:
+                {
+                    this.telegraph.Show(this.BarrageCenter(0), this.zoneSize, BossAttackKind.SlamBarrage);
+                    var color = this.telegraph.GetColor(BossAttackKind.SlamBarrage);
+                    for (var i = 1; i < this.barrageXs.Length; i++)
+                    {
+                        this.telegraph.ShowExtra(i - 1, this.BarrageCenter(i), this.zoneSize, color);
+                    }
+
+                    break;
+                }
+                case BossAttackKind.Warp:
+                    this.telegraph.Show(this.WarpMarkerCenter(), this.warpMarkerSize, BossAttackKind.Warp);
+                    break;
+                case BossAttackKind.Beam:
+                    this.telegraph.Show(this.BeamCenter(), this.BeamSize(), BossAttackKind.Beam);
+                    break;
             }
         }
 
@@ -398,13 +725,73 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     break;
                 }
                 case BossAttackKind.Slam:
-                    this.attackFeedback.ShowActive(this.slamCenter, this.slamHitboxSize, BossAttackKind.Slam);
+                    this.attackFeedback.ShowActive(this.slamCenter, this.zoneSize, BossAttackKind.Slam);
                     break;
                 case BossAttackKind.Charge:
                     this.attackFeedback.ShowActive(
                         this.transform.position + this.chargeHitboxOffset,
                         this.chargeHitboxSize,
                         BossAttackKind.Charge);
+                    break;
+                case BossAttackKind.SlamBarrage:
+                {
+                    this.attackFeedback.ShowActive(this.BarrageCenter(0), this.zoneSize, BossAttackKind.SlamBarrage);
+                    if (this.telegraph != null)
+                    {
+                        var color = Color.Lerp(this.telegraph.GetColor(BossAttackKind.SlamBarrage), Color.white, 0.5f);
+                        color.a = 0.9f;
+                        for (var i = 1; i < this.barrageXs.Length; i++)
+                        {
+                            this.telegraph.ShowExtra(i - 1, this.BarrageCenter(i), this.zoneSize, color);
+                        }
+                    }
+
+                    break;
+                }
+                case BossAttackKind.Warp:
+                {
+                    var ghostCenter = this.transform.position + (Vector3.up * (this.warpMarkerSize.y * 0.5f));
+                    this.attackFeedback.ShowActive(ghostCenter, this.warpMarkerSize, BossAttackKind.Warp);
+                    this.attackFeedback.TickChargeTrail(ghostCenter, this.warpMarkerSize);
+                    break;
+                }
+                case BossAttackKind.Beam:
+                    this.attackFeedback.ShowActive(this.BeamCenter(), this.BeamSize(), BossAttackKind.Beam);
+                    break;
+            }
+        }
+
+        private void BeginActiveSetup()
+        {
+            switch (this.currentAttack)
+            {
+                case BossAttackKind.Charge:
+                    this.chargeStart = this.transform.position;
+                    this.chargeEnd = this.chargeStart + (Vector3.right * this.facingSign * this.currentChargeDistance);
+                    this.chargeElapsed = 0f;
+                    break;
+                case BossAttackKind.Slash:
+                    if (this.currentStep.Lunge)
+                    {
+                        var target = this.ResolvePlayer();
+                        var gap = target != null ? Mathf.Abs(target.position.x - this.transform.position.x) - 1.2f : 0f;
+                        var distance = Mathf.Clamp(gap, 0f, this.comboLungeDistance);
+                        this.lungeStart = this.transform.position;
+                        this.lungeEnd = this.lungeStart + (Vector3.right * this.facingSign * distance);
+                        this.lungeElapsed = 0f;
+                    }
+
+                    break;
+                case BossAttackKind.Warp:
+                    this.transform.position = new Vector3(
+                        this.warpDestinationX,
+                        this.transform.position.y,
+                        this.transform.position.z);
+                    this.UpdateFacingTowardPlayer();
+                    break;
+                case BossAttackKind.JumpSlam:
+                    this.jumpStart = this.transform.position;
+                    this.jumpElapsed = 0f;
                     break;
             }
         }
@@ -414,6 +801,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             switch (this.currentAttack)
             {
                 case BossAttackKind.Slash:
+                    if (this.currentStep.Lunge)
+                    {
+                        this.lungeElapsed += deltaTime;
+                        var lungeT = Mathf.Clamp01(this.lungeElapsed / Mathf.Max(0.01f, this.slashActiveDuration));
+                        this.transform.position = Vector3.Lerp(this.lungeStart, this.lungeEnd, lungeT);
+                    }
+
                     this.ApplyHits(
                         this.transform.position
                         + (Vector3.up * this.slashHitboxOffset.y)
@@ -422,7 +816,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                         this.slashDamage * this.currentDamageScale);
                     break;
                 case BossAttackKind.Slam:
-                    this.ApplyHits(this.slamCenter, this.slamHitboxSize, this.slamDamage * this.currentDamageScale);
+                    this.ApplyHits(this.slamCenter, this.zoneSize, this.slamDamage * this.currentDamageScale);
                     break;
                 case BossAttackKind.Charge:
                     this.chargeElapsed += deltaTime;
@@ -432,7 +826,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                     this.ApplyHits(chargeCenter, this.chargeHitboxSize, this.chargeDamage * this.currentDamageScale);
                     this.attackFeedback?.TickChargeTrail(chargeCenter, this.chargeHitboxSize);
                     break;
+                case BossAttackKind.SlamBarrage:
+                    for (var i = 0; i < this.barrageXs.Length; i++)
+                    {
+                        this.ApplyHits(this.BarrageCenter(i), this.zoneSize, this.barrageDamage * this.currentDamageScale);
+                    }
+
+                    break;
+                case BossAttackKind.JumpSlam:
+                    this.jumpElapsed += deltaTime;
+                    var jumpT = Mathf.Clamp01(this.jumpElapsed / Mathf.Max(0.01f, this.jumpAirDuration));
+                    this.transform.position = new Vector3(
+                        Mathf.Lerp(this.jumpStart.x, this.slamCenter.x, Mathf.SmoothStep(0f, 1f, jumpT)),
+                        this.jumpStart.y + (Mathf.Sin(jumpT * Mathf.PI) * this.jumpHeight),
+                        this.jumpStart.z);
+                    break;
+                case BossAttackKind.Beam:
+                    this.ApplyHits(this.BeamCenter(), this.BeamSize(), this.beamDamage * this.currentDamageScale);
+                    break;
             }
+        }
+
+        private void ResolveJumpLanding()
+        {
+            this.transform.position = new Vector3(this.slamCenter.x, this.jumpStart.y, this.jumpStart.z);
+            this.hitThisSwing.Clear();
+            this.ApplyHits(this.slamCenter, this.zoneSize, this.jumpDamage * this.currentDamageScale);
+            this.attackFeedback?.ShowActive(this.slamCenter, this.zoneSize, BossAttackKind.JumpSlam);
         }
 
         private void ApplyHits(Vector3 center, Vector3 size, float damage)
@@ -475,21 +895,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
         }
 
-        private void UpdateFacingTowardPlayer()
+        private bool UpdateFacingTowardPlayer()
         {
-            if (this.player == null)
+            var target = this.ResolvePlayer();
+            if (target == null)
             {
-                return;
+                return false;
             }
 
-            var delta = this.player.position.x - this.transform.position.x;
-            this.facingSign = delta < 0f ? -1 : 1;
+            var delta = target.position.x - this.transform.position.x;
+            var newSign = delta < 0f ? -1 : 1;
+            var changed = newSign != this.facingSign;
+            this.facingSign = newSign;
             if (this.facingVisual != null)
             {
                 var scale = this.facingVisual.localScale;
                 scale.x = Mathf.Abs(scale.x) * this.facingSign;
                 this.facingVisual.localScale = scale;
             }
+
+            return changed;
         }
 
         private void OnDrawGizmosSelected()
