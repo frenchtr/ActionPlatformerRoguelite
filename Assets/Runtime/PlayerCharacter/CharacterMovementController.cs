@@ -17,13 +17,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private Transform meshRoot;
         [SerializeField]
+        private bool ignoreOtherCharacterMotors;
+        [SerializeField]
         private CharacterModule[] modules;
 
         private int facingSign = 1;
         private bool canWallJump;
         private Vector3 wallNormal;
+        private bool hasWallContact;
+        private Vector3 wallContactNormal;
+        private bool hasQueuedTeleport;
+        private Vector3 queuedTeleportPosition;
 
         public int FacingSign => this.facingSign;
+
+        public KinematicCharacterMotor Motor => this.motor;
+
+        public bool IgnoreOtherCharacterMotors
+        {
+            get => this.ignoreOtherCharacterMotors;
+            set => this.ignoreOtherCharacterMotors = value;
+        }
+
+        public void SetFacingSign(int sign)
+        {
+            if (sign == 0)
+            {
+                return;
+            }
+
+            this.facingSign = sign > 0 ? 1 : -1;
+            this.ApplyFacing();
+        }
+
+        public void QueueTeleport(Vector3 position)
+        {
+            this.hasQueuedTeleport = true;
+            this.queuedTeleportPosition = position;
+        }
 
         private void Awake()
         {
@@ -87,6 +118,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public void BeforeCharacterUpdate(float deltaTime)
         {
+            if (this.hasQueuedTeleport && this.motor != null)
+            {
+                this.motor.SetPosition(this.queuedTeleportPosition);
+                this.hasQueuedTeleport = false;
+            }
         }
 
         public void UpdateRotation(ref Quaternion currentRotation, float deltaTime)
@@ -108,6 +144,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             Simulate(context, this.modules, this.gravity, ref currentVelocity);
 
             this.canWallJump = false;
+            this.hasWallContact = false;
 
             if (context.UngroundRequested)
             {
@@ -137,6 +174,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public bool IsColliderValidForCollisions(Collider coll)
         {
+            if (this.ignoreOtherCharacterMotors && coll != null && coll.GetComponentInParent<KinematicCharacterMotor>() != null)
+            {
+                return false;
+            }
+
             return true;
         }
 
@@ -146,6 +188,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public void OnMovementHit(Collider hitCollider, Vector3 hitNormal, Vector3 hitPoint, ref HitStabilityReport hitStabilityReport)
         {
+            if (!hitStabilityReport.IsStable && Mathf.Abs(hitNormal.x) > 0.5f)
+            {
+                this.hasWallContact = true;
+                this.wallContactNormal = hitNormal;
+            }
+
             if (this.motor.GroundingStatus.IsStableOnGround || hitStabilityReport.IsStable)
             {
                 return;
@@ -174,6 +222,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 GroundNormal = grounding.GroundNormal,
                 CanWallJump = this.canWallJump,
                 WallNormal = this.wallNormal,
+                HasWallContact = this.hasWallContact,
+                WallContactNormal = this.wallContactNormal,
             };
         }
 

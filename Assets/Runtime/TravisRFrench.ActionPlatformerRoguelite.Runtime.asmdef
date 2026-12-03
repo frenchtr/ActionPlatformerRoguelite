@@ -10,7 +10,10 @@
         "TravisRFrench.Signals.Runtime",
         "PrimeTween.Runtime",
         "UniTask",
-        "QFSW.QC"
+        "QFSW.QC",
+        "Unity.Behavior",
+        "Unity.Behavior.GraphFramework",
+        "Unity.Behavior.SerializableGUID"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
