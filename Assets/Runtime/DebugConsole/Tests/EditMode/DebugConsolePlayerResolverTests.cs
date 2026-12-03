@@ -31,19 +31,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
         }
 
         [Test]
-        public void TryResolveGoldWallet_FindsRunMetaBootstrapWallet()
+        public void TryResolveGoldWallet_FindsPlayerGoldWalletBehaviour()
         {
-            var go = new GameObject("ResolverBootstrap");
+            var go = new GameObject("ResolverPlayerWallet");
             try
             {
-                var bootstrap = go.AddComponent<RunMetaBootstrap>();
-                InvokePrivateAwake(bootstrap);
+                var behaviour = go.AddComponent<GoldWalletBehaviour>();
+                InvokePrivateAwake(behaviour);
 
                 var found = DebugConsolePlayerResolver.TryResolveGoldWallet(out var wallet);
 
                 Assert.That(found, Is.True);
                 Assert.That(wallet, Is.Not.Null);
-                Assert.That(wallet, Is.InstanceOf<IGoldWallet>());
+                Assert.That(wallet, Is.SameAs(behaviour));
             }
             finally
             {

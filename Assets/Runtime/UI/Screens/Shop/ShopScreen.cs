@@ -1,8 +1,8 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
@@ -34,6 +34,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         [SerializeField]
         private UIService uiService;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
 
         private ShopMenuPresenter presenter;
         private string pendingShopId = "Shop";
@@ -95,16 +98,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private IGoldWallet ResolveWallet()
         {
+            var fromPlayer = this.playerService?.Player?.GoldWallet;
+            if (fromPlayer != null)
+            {
+                return fromPlayer;
+            }
+
             if (this.runMetaBootstrap != null)
             {
                 return this.runMetaBootstrap.GoldWallet;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.runMetaBootstrap = context.RunMetaBootstrap;
-                return context.GoldWallet;
             }
 
             return null;
@@ -117,59 +119,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return this.recipientHost;
             }
 
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.recipientHost = context.OfferingHost;
-            }
-
+            this.recipientHost = this.playerService?.Player?.OfferingHost;
             return this.recipientHost;
         }
 
         private void RequestClose()
         {
-            var service = this.ResolveUiService();
-            if (service != null && service.IsBound && service.PopOverlay(this))
+            if (this.uiService != null && this.uiService.IsBound && this.uiService.PopOverlay(this))
             {
                 return;
             }
 
-            var root = this.ResolveUiRoot();
+            var root = this.uiRoot;
             var controller = root != null ? root.Controller : null;
             controller?.PopOverlay(this);
-        }
-
-        private IUIService ResolveUiService()
-        {
-            if (this.uiService != null)
-            {
-                return this.uiService;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.uiService = context.UIService as UIService;
-                return context.UIService;
-            }
-
-            return null;
-        }
-
-        private UIRoot ResolveUiRoot()
-        {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.uiRoot = context.UIRoot;
-            }
-
-            return this.uiRoot;
         }
     }
 }

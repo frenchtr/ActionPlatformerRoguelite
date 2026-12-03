@@ -1,0 +1,402 @@
+using System;
+using System.Threading.Tasks;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
+{
+    /// <summary>
+    /// Plain run lifecycle orchestrator: session/meta/tracker, chain advance, hub chrome,
+    /// and composition of window / seam / death / rebase collaborators.
+    /// </summary>
+    public sealed class RunDriver : IRunLifecycle
+    {
+        private readonly EncounterChainNavigator navigator;
+        private readonly EncounterWindowCoordinator window;
+        private readonly ChainSeamCoordinator seam;
+        private readonly RestoreHubOnDeathFlow restoreOnDeath;
+        private readonly RebaseChainOnHubFlow rebaseOnHub;
+        private readonly Action resolveDependencies;
+
+        private RunHubChromePublisher hubChrome;
+        private bool runActive;
+        private bool beginInProgress;
+        private bool reanchorInProgress;
+        private bool subscribedToRunEnded;
+
+        private RunSession runSession;
+        private StarterKitDefinition defaultStarterKit;
+        private Transform playerRoot;
+        private RunEndTrackerBehaviour runEndTracker;
+        private RunMetaBootstrap runMetaBootstrap;
+        private ScriptableSignalBus signalBus;
+        private bool beginOnStart;
+
+        public RunDriver(Action resolveDependencies)
+        {
+            this.resolveDependencies = resolveDependencies
+                ?? throw new ArgumentNullException(nameof(resolveDependencies));
+
+            this.navigator = new EncounterChainNavigator();
+            this.window = new EncounterWindowCoordinator(this.navigator);
+            this.seam = new ChainSeamCoordinator(
+                this.navigator,
+                () => this.window.Streamer,
+                () => this.beginInProgress,
+                () => this.reanchorInProgress);
+
+            this.seam.GatePassedAfterUnlock = this.OnGatePassedAfterUnlock;
+            this.seam.RoomEnteredAfterUnlock = this.OnRoomEnteredAfterUnlock;
+
+            this.restoreOnDeath = new RestoreHubOnDeathFlow(
+                this.navigator,
+                this.window,
+                this.seam,
+                () => this.playerRoot,
+                value => this.playerRoot = value,
+                () => this.runEndTracker,
+                this.EnsureHubChrome,
+                this.resolveDependencies,
+                this.EnsureChainPreparedAndWiredAsync,
+                value => this.runActive = value);
+
+            this.rebaseOnHub = new RebaseChainOnHubFlow(
+                this.navigator,
+                this.window,
+                this.seam,
+                () => this.playerRoot,
+                value => this.playerRoot = value,
+                () => this.runEndTracker,
+                this.EnsureHubChrome,
+                value => this.runActive = value,
+                () => this.reanchorInProgress,
+                value => this.reanchorInProgress = value);
+        }
+
+        public bool RunActive => this.runActive;
+
+        public int CurrentChainIndex => this.navigator.CurrentChainIndex;
+
+        public ModuleStreamer Streamer => this.window.Streamer;
+
+        public EncounterChainNavigator Navigator => this.navigator;
+
+        public EncounterWindowCoordinator Window => this.window;
+
+        public void Configure(
+            EncounterChainDefinition encounterChainDefinition,
+            int keepBehind,
+            int preloadAhead,
+            bool preloadHubWestGate,
+            bool preloadTrailingHubEastGate,
+            string hubWestGateSceneName,
+            bool beginOnStart,
+            RunSession runSession,
+            StarterKitDefinition defaultStarterKit,
+            Transform playerRoot,
+            RunEndTrackerBehaviour runEndTracker,
+            RunMetaBootstrap runMetaBootstrap,
+            ScriptableSignalBus signalBus)
+        {
+            this.window.EncounterChainDefinition = encounterChainDefinition;
+            this.window.KeepBehind = keepBehind;
+            this.window.PreloadAhead = preloadAhead;
+            this.window.PreloadHubWestGate = preloadHubWestGate;
+            this.window.PreloadTrailingHubEastGate = preloadTrailingHubEastGate;
+            this.window.HubWestGateSceneName = hubWestGateSceneName;
+            this.beginOnStart = beginOnStart;
+            this.runSession = runSession;
+            this.defaultStarterKit = defaultStarterKit;
+            this.playerRoot = playerRoot;
+            this.runEndTracker = runEndTracker;
+            this.runMetaBootstrap = runMetaBootstrap;
+
+            if (!ReferenceEquals(this.signalBus, signalBus))
+            {
+                this.signalBus = signalBus;
+                this.hubChrome = null;
+            }
+        }
+
+        public void UpdateResolvedDependencies(
+            RunSession runSession,
+            StarterKitDefinition defaultStarterKit,
+            Transform playerRoot,
+            RunEndTrackerBehaviour runEndTracker,
+            RunMetaBootstrap runMetaBootstrap,
+            ScriptableSignalBus signalBus)
+        {
+            this.runSession = runSession;
+            this.defaultStarterKit = defaultStarterKit;
+            this.playerRoot = playerRoot;
+            this.runEndTracker = runEndTracker;
+            this.runMetaBootstrap = runMetaBootstrap;
+            this.signalBus = signalBus;
+        }
+
+        public void OnEnable()
+        {
+            this.TrySubscribeRunEnded();
+        }
+
+        public void OnDisable()
+        {
+            this.UnsubscribeRunEnded();
+        }
+
+        public async Task StartAsync()
+        {
+            this.resolveDependencies();
+            this.TrySubscribeRunEnded();
+
+            // Gameplay owns boot — ensure Hub is present before preparing the chain.
+            await RunSceneLoader.EnsureHubLoadedAdditive();
+
+            if (this.beginOnStart)
+            {
+                await this.BeginRunAsync(this.defaultStarterKit);
+                return;
+            }
+
+            if (this.window.PreloadAhead > 0 || this.window.PreloadHubWestGate)
+            {
+                await this.EnsureChainPreparedAndWiredAsync();
+            }
+
+            this.EnsureHubChrome().Publish(isAvailable: true);
+        }
+
+        public async Task BeginRunAsync(StarterKitDefinition starterKit)
+        {
+            if (this.beginInProgress || this.runActive)
+            {
+                return;
+            }
+
+            if (this.window.EncounterChainDefinition == null)
+            {
+                Debug.LogError("[RunDriver] EncounterChainDefinition is not assigned.");
+                return;
+            }
+
+            this.beginInProgress = true;
+            try
+            {
+                this.resolveDependencies();
+
+                var kit = starterKit != null ? starterKit : this.defaultStarterKit;
+                if (kit != null && this.runSession != null)
+                {
+                    this.runSession.BeginRun(kit);
+                }
+
+                this.runEndTracker?.Tracker?.ResetForNewRun();
+                this.ApplyMetaUpgradesForNewRun();
+
+                await RunSceneLoader.EnsureHubLoadedAdditive();
+
+                await this.window.EnsurePreparedAsync();
+                if (this.window.Streamer == null || this.navigator.Chain == null)
+                {
+                    return;
+                }
+
+                this.navigator.ClearBossEncounterReached();
+                this.runActive = true;
+                this.EnsureHubChrome().Publish(isAvailable: false);
+
+                await this.window.EnsurePreloadWindowAsync();
+                await this.window.EnsureTrailingHubAfterBossIfNeededAsync();
+                await this.window.EnsureTrailingHubEastCapAsync();
+                await this.seam.WireAdvanceListenerAsync();
+
+                Debug.Log($"[RunDriver] Run began at chain index {this.navigator.CurrentChainIndex}.");
+            }
+            finally
+            {
+                this.beginInProgress = false;
+            }
+        }
+
+        public Task RecoverFromDeathAsync()
+        {
+            return this.restoreOnDeath.ExecuteAsync();
+        }
+
+        private async Task EnsureChainPreparedAndWiredAsync()
+        {
+            await this.window.EnsurePreparedAsync();
+            await this.seam.WireAdvanceListenerAsync();
+        }
+
+        private void OnGatePassedAfterUnlock()
+        {
+            if (this.navigator.IsHubExitGateTarget() && !this.runActive)
+            {
+                _ = this.BeginNextRunFromHubGateAsync();
+                return;
+            }
+
+            if (this.runActive || this.CanAdvanceDuringWalkout(this.navigator.WiredAdvanceTargetIndex))
+            {
+                _ = this.AdvanceToIndexAsync(this.navigator.WiredAdvanceTargetIndex);
+            }
+        }
+
+        private void OnRoomEnteredAfterUnlock()
+        {
+            if (this.navigator.IsTrailingHubWireTarget())
+            {
+                _ = this.rebaseOnHub.OnTrailingHubEnteredAsync();
+                return;
+            }
+
+            if (this.runActive || this.CanAdvanceDuringWalkout(this.navigator.WiredAdvanceTargetIndex))
+            {
+                _ = this.AdvanceToIndexAsync(this.navigator.WiredAdvanceTargetIndex);
+            }
+        }
+
+        private bool CanAdvanceDuringWalkout(int newIndex)
+        {
+            var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
+            var trackerHasEnded = tracker != null && tracker.HasEnded;
+            return this.navigator.CanAdvanceDuringWalkout(newIndex, trackerHasEnded);
+        }
+
+        private async Task BeginNextRunFromHubGateAsync()
+        {
+            if (this.beginInProgress || this.runActive || this.navigator.WiredAdvanceTargetIndex < 0)
+            {
+                return;
+            }
+
+            this.beginInProgress = true;
+            try
+            {
+                this.resolveDependencies();
+
+                var kit = this.defaultStarterKit;
+                if (kit != null && this.runSession != null)
+                {
+                    this.runSession.BeginRun(kit);
+                }
+
+                this.runEndTracker?.Tracker?.ResetForNewRun();
+                this.ApplyMetaUpgradesForNewRun();
+                this.navigator.ClearBossEncounterReached();
+                this.runActive = true;
+                this.EnsureHubChrome().Publish(isAvailable: false);
+
+                var gateIndex = this.navigator.WiredAdvanceTargetIndex;
+                await this.AdvanceToIndexAsync(gateIndex);
+                Debug.Log($"[RunDriver] New run began via Hub exit Gate at index {gateIndex}.");
+            }
+            finally
+            {
+                this.beginInProgress = false;
+            }
+        }
+
+        private void ApplyMetaUpgradesForNewRun()
+        {
+            this.resolveDependencies();
+
+            if (this.runMetaBootstrap == null)
+            {
+                Debug.LogWarning(
+                    "[RunDriver] RunMetaBootstrap missing — owned meta upgrades will not apply this run.");
+                return;
+            }
+
+            this.runMetaBootstrap.ApplyForNewRun();
+        }
+
+        private async Task AdvanceToIndexAsync(int newIndex)
+        {
+            var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
+            var trackerHasEnded = tracker != null && tracker.HasEnded;
+            if (!this.navigator.TryValidateAdvance(newIndex, this.runActive, trackerHasEnded))
+            {
+                return;
+            }
+
+            this.seam.UnwireAdvanceListener();
+            this.navigator.CommitAdvance(newIndex);
+
+            await this.window.EnsureTrailingHubAfterBossIfNeededAsync();
+            await this.window.EnsurePreloadWindowAsync();
+            await this.window.EnsureTrailingHubEastCapAsync();
+            await this.seam.WireAdvanceListenerAsync();
+
+            Debug.Log(
+                $"[RunDriver] Advanced to chain index {newIndex} ({this.navigator.Chain.GetRoomType(newIndex)}).");
+        }
+
+        private RunHubChromePublisher EnsureHubChrome()
+        {
+            if (this.hubChrome == null)
+            {
+                this.resolveDependencies();
+                this.hubChrome = new RunHubChromePublisher(this.signalBus);
+            }
+
+            return this.hubChrome;
+        }
+
+        private void OnRunEnded(RunEndedSignal signal)
+        {
+            this.runActive = false;
+            Debug.Log($"[RunDriver] Run ended ({signal.Outcome}) — walkout/re-chain remains available.");
+
+            if (signal.Outcome != RunOutcome.Victory
+                || this.navigator.Chain == null
+                || this.window.Streamer == null)
+            {
+                return;
+            }
+
+            this.navigator.OnRunEndedVictory();
+
+            // If the player is already inside the trailing Hub when victory finalizes, re-anchor now.
+            var trailingHub = this.navigator.Chain.TrailingHubIndex;
+            if (this.navigator.IsTrailingHubWireTarget()
+                && this.window.Streamer.TryGetRoom(trailingHub, out var room)
+                && room != null
+                && room.IsPlayerInside())
+            {
+                _ = this.rebaseOnHub.OnTrailingHubEnteredAsync();
+            }
+        }
+
+        private void TrySubscribeRunEnded()
+        {
+            if (this.subscribedToRunEnded)
+            {
+                return;
+            }
+
+            this.resolveDependencies();
+            if (this.signalBus == null)
+            {
+                return;
+            }
+
+            ((ISignalBus)this.signalBus).Subscribe<RunEndedSignal>(this.OnRunEnded);
+            this.subscribedToRunEnded = true;
+        }
+
+        private void UnsubscribeRunEnded()
+        {
+            if (!this.subscribedToRunEnded || this.signalBus == null)
+            {
+                return;
+            }
+
+            ((ISignalBus)this.signalBus).Unsubscribe<RunEndedSignal>(this.OnRunEnded);
+            this.subscribedToRunEnded = false;
+        }
+    }
+}

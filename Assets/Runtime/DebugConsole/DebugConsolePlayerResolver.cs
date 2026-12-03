@@ -76,6 +76,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         public static bool TryResolveGoldWallet(out IGoldWallet wallet)
         {
             wallet = null;
+
+            var behaviour = Object.FindAnyObjectByType<GoldWalletBehaviour>();
+            if (behaviour != null)
+            {
+                wallet = behaviour;
+                return true;
+            }
+
             var bootstrap = Object.FindAnyObjectByType<RunMetaBootstrap>();
             if (bootstrap?.GoldWallet == null)
             {

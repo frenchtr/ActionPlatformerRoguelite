@@ -3,8 +3,10 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
-    /// ScriptableObject intermediary for UI push/pop. <see cref="UIRoot"/> binds itself on Awake
-    /// and clears the bind on destroy so domain reload / scene unload cannot leave a stale root.
+    /// ScriptableObject intermediary for UI push/pop — the primary <see cref="IUIService"/>
+    /// implementation for gameplay callers. <see cref="UIRoot"/> binds itself on Awake and
+    /// clears the bind on destroy so domain reload / scene unload cannot leave a stale root.
+    /// PushBossOffering / PushEliteOffering / PushShop / NotifyOfferingClosed forward to the bound root.
     /// </summary>
     [CreateAssetMenu(menuName = "Scriptables/Services/UI Service")]
     public sealed class UIService : ScriptableObject, IUIService

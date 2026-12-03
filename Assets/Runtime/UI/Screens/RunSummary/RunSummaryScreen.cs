@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -92,10 +91,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             this.view?.SetReturnInteractable(false);
             try
             {
-                var lifecycle = this.ResolveRunLifecycle();
-                if (lifecycle != null)
+                if (this.runController != null)
                 {
-                    await lifecycle.RecoverFromDeathAsync();
+                    await this.runController.RecoverFromDeathAsync();
                 }
 
                 // One frame so Cinemachine / KCC settle while the summary still covers the void.
@@ -118,23 +116,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 this.view?.Hide();
                 this.gameObject.SetActive(false);
             }
-        }
-
-        private IRunLifecycle ResolveRunLifecycle()
-        {
-            if (this.runController != null)
-            {
-                return this.runController;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.runController = context.RunController;
-                return context.RunLifecycle;
-            }
-
-            return null;
         }
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 {
@@ -7,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
     {
         event Action ReturnToHubClicked;
 
-        void Show(RunSummaryData summary);
+        void Show(RunSummaryPresentation presentation);
         void Hide();
 
         /// <summary>Disable the return button while death recovery reloads Hub under cover of this screen.</summary>

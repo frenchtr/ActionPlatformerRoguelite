@@ -1,6 +1,6 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
@@ -8,30 +8,42 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 {
     /// <summary>
-    /// Owns the in-run <see cref="GoldWallet"/> / <see cref="IRunEconomy"/> and applies owned meta upgrades.
+    /// Applies owned meta upgrades and resets in-run economy at run start.
+    /// Gold lifetime lives on the player (<see cref="GoldWalletBehaviour"/>); this bootstrap only resets/applies.
     /// On the Gameplay shell, <see cref="RunController"/> calls <see cref="ApplyForNewRun"/> when a run
     /// begins via the Hub exit Gate so purchases made in the Hub MetaShop take effect.
-    /// Legacy <c>Run</c> scenes still apply once from <see cref="Start"/> when no <see cref="RunController"/> is present.
+    /// Legacy <c>Run</c> scenes still apply once from <see cref="Start"/> when no run controller is wired.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class RunMetaBootstrap : MonoBehaviour, IRunEconomy
     {
         [SerializeField]
         private MetaProgressionService metaProgression;
+
         [SerializeField]
         private HealthBehaviour player;
+
+        [SerializeField]
+        private GoldWalletBehaviour goldWallet;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
+        private RunController runController;
+
         [SerializeField]
         private ShopStockLedger shopStockLedger;
 
-        private GoldWallet goldWallet;
         private float baselineMaxHp = -1f;
 
-        public IGoldWallet GoldWallet => this.goldWallet;
+        public IGoldWallet GoldWallet =>
+            (IGoldWallet)this.goldWallet
+            ?? this.playerService?.Player?.GoldWallet;
 
         private void Awake()
         {
             this.ResolveDependencies();
-            this.goldWallet = new GoldWallet();
             this.CaptureBaselineMaxHp();
         }
 
@@ -41,13 +53,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             this.CaptureBaselineMaxHp();
 
             // Gameplay + RunController owns apply timing at Hub exit / BeginRun.
-            if (GameplaySceneContext.TryGet(out var context))
+            if (this.runController != null)
             {
-                context.ResolveMissingReferences();
-                if (context.RunController != null)
-                {
-                    return;
-                }
+                return;
             }
 
             this.ApplyForNewRun();
@@ -74,8 +82,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
-            this.goldWallet ??= new GoldWallet();
-            this.goldWallet.Reset();
+            var wallet = this.GoldWallet;
+            if (wallet == null)
+            {
+                Debug.LogWarning("[RunMetaBootstrap] Player GoldWallet is not bound.", this);
+                return;
+            }
+
+            wallet.Reset();
             this.ClearShopStock();
 
             if (this.baselineMaxHp >= 0f)
@@ -84,9 +98,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             }
 
             this.metaProgression.CreateEffectApplicator()
-                .ApplyOwnedUpgrades(this.goldWallet, this.player.Health);
+                .ApplyOwnedUpgrades(wallet, this.player.Health);
             Debug.Log(
-                $"[RunMetaBootstrap] Applied meta upgrades. gold={this.goldWallet.Balance} maxHp={this.player.Health.Maximum.Value}",
+                $"[RunMetaBootstrap] Applied meta upgrades. gold={wallet.Balance} maxHp={this.player.Health.Maximum.Value}",
                 this);
         }
 
@@ -107,18 +121,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         private void ResolveDependencies()
         {
-            GameplaySceneContext.TryGet(out var context);
-            context?.ResolveMissingReferences();
-
-            if (this.metaProgression == null)
+            if (this.runController == null)
             {
-                this.metaProgression = context?.MetaProgression as MetaProgressionService
-                    ?? ApplicationManager.Instance?.Service?.MetaProgression as MetaProgressionService;
+                this.runController = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
             }
 
+            var bound = this.playerService?.Player;
             if (this.player == null)
             {
-                this.player = context?.PlayerHealth;
+                this.player = bound?.Health;
+            }
+
+            if (this.goldWallet == null)
+            {
+                this.goldWallet = bound?.GoldWallet;
+            }
+
+            if (this.goldWallet == null && this.player != null)
+            {
+                this.goldWallet = this.player.GetComponent<GoldWalletBehaviour>();
             }
         }
     }

@@ -1,6 +1,6 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
@@ -13,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
         private HealthBarView view;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+        [SerializeField]
+        private ScriptablePlayerService playerService;
         private HealthBarPresenter presenter;
 
         private void Start()
@@ -20,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
             // Resolve in Start so the player's HealthBehaviour.Awake has created Health.
             if (this.entity == null)
             {
-                this.entity = this.ResolvePlayerHealth();
+                this.entity = this.playerService?.Player?.Health;
             }
 
             if (this.entity == null || this.entity.Health == null)
@@ -43,17 +45,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
         private void OnDestroy()
         {
             this.presenter?.Dispose();
-        }
-
-        private HealthBehaviour ResolvePlayerHealth()
-        {
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                return context.PlayerHealth;
-            }
-
-            return null;
         }
     }
 }

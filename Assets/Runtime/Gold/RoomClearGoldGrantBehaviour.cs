@@ -1,18 +1,24 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 {
     /// <summary>
     /// Scene wiring for flat gold-on-room-clear. Lives in the run shell / hub shell.
-    /// Resolves the in-run wallet from <see cref="GameplaySceneContext"/> / <see cref="RunMetaBootstrap"/>.
+    /// Resolves the in-run wallet from SerializeField / <see cref="ScriptablePlayerService"/>.
     /// </summary>
     public sealed class RoomClearGoldGrantBehaviour : MonoBehaviour
     {
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
+        private GoldWalletBehaviour goldWallet;
 
         [SerializeField]
         private RunMetaBootstrap runMetaBootstrap;
@@ -25,6 +31,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 
         private void OnEnable()
         {
+            this.TryBindGrant();
+        }
+
+        private void Start()
+        {
+            // PlayerCharacter may bind ScriptablePlayerService after this OnEnable on first frame.
+            if (this.grant == null)
+            {
+                this.TryBindGrant();
+            }
+        }
+
+        private void OnDisable()
+        {
+            this.grant?.Dispose();
+            this.grant = null;
+        }
+
+        private void TryBindGrant()
+        {
+            if (this.grant != null)
+            {
+                return;
+            }
+
             var wallet = this.ResolveWallet();
             if (this.signalBus == null || wallet == null)
             {
@@ -35,24 +66,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
             this.grant = new RoomClearGoldGrant(this.signalBus, wallet, this.amountPerClear);
         }
 
-        private void OnDisable()
-        {
-            this.grant?.Dispose();
-            this.grant = null;
-        }
-
         private IGoldWallet ResolveWallet()
         {
+            if (this.goldWallet != null)
+            {
+                return this.goldWallet;
+            }
+
+            var fromPlayer = this.playerService?.Player?.GoldWallet;
+            if (fromPlayer != null)
+            {
+                return fromPlayer;
+            }
+
             if (this.runMetaBootstrap != null)
             {
                 return this.runMetaBootstrap.GoldWallet;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.runMetaBootstrap = context.RunMetaBootstrap;
-                return context.GoldWallet;
             }
 
             return null;

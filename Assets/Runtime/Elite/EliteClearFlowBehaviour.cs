@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -36,21 +35,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
                 {
                     this.roomId = identity.RoomId;
-                }
-            }
-
-            if (this.runEndTracker != null)
-            {
-                return;
-            }
-
-            if (GameplaySceneContext.TryGet(out var context))
-            {
-                context.ResolveMissingReferences();
-                this.runEndTracker = context.RunEndTracker;
-                if (this.uiService == null)
-                {
-                    this.uiService = context.UIService as UIService;
                 }
             }
         }

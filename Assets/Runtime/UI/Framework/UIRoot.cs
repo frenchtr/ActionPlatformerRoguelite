@@ -8,8 +8,11 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
-    /// Layer host and screen/overlay façade. Domain-driven navigation (level-up queue) lives on
-    /// <see cref="RunUiCoordinator"/>.
+    /// Layer host and concrete implementation behind <see cref="IUIService"/> / <see cref="UIService"/>.
+    /// Domain and gameplay callers must use a SerializeField <see cref="UIService"/> /
+    /// <see cref="IUIService"/> reference, not these methods on <see cref="UIRoot"/> directly.
+    /// <see cref="UIService"/> binds this root on Awake and forwards PushBossOffering /
+    /// PushEliteOffering / PushShop / NotifyOfferingClosed here.
     /// </summary>
     public sealed class UIRoot : MonoBehaviour
     {
@@ -83,6 +86,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             this.ResolveCoordinator()?.EnqueueOffering();
         }
 
+        /// <summary>
+        /// Implementation for <see cref="IUIService.NotifyOfferingClosed"/>. Prefer the service facade.
+        /// </summary>
         public void NotifyOfferingClosed()
         {
             this.ResolveCoordinator()?.NotifyOfferingClosed();
@@ -102,6 +108,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return true;
         }
 
+        /// <summary>
+        /// Implementation for <see cref="IUIService.PushBossOffering"/>. Prefer the service facade.
+        /// </summary>
         public bool PushBossOffering()
         {
             if (this.controller == null || this.offeringScreen == null)
@@ -123,6 +132,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return true;
         }
 
+        /// <summary>
+        /// Implementation for <see cref="IUIService.PushShop"/>. Prefer the service facade.
+        /// </summary>
         public bool PushShop(string shopId = null)
         {
             if (this.controller == null || this.shopScreen == null)
@@ -143,6 +155,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return true;
         }
 
+        /// <summary>
+        /// Implementation for <see cref="IUIService.PushEliteOffering"/>. Prefer the service facade.
+        /// </summary>
         public bool PushEliteOffering()
         {
             if (this.controller == null || this.offeringScreen == null)
