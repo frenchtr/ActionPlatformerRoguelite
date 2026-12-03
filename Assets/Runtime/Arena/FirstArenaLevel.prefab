@@ -366,11 +366,11 @@ MonoBehaviour:
   - {fileID: 3247660546031300322}
   - {fileID: 221231004691308243}
   waves:
-  - Count: 3
-    DelayBeforeSpawn: 0.5
   - Count: 5
+    DelayBeforeSpawn: 0.5
+  - Count: 8
     DelayBeforeSpawn: 1
-  - Count: 7
+  - Count: 12
     DelayBeforeSpawn: 1.25
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 1

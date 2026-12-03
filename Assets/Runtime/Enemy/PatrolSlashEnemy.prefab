@@ -63,10 +63,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 2
+  m_Radius: 0.35
+  m_Height: 1.4
   m_Direction: 1
-  m_Center: {x: 0, y: 1, z: 0}
+  m_Center: {x: 0, y: 0.7, z: 0}
 --- !u!114 &8691224855485182793
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -80,9 +80,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: KinematicCharacterController::KinematicCharacterController.KinematicCharacterMotor
   Capsule: {fileID: 2074964794978458434}
-  CapsuleRadius: 0.5
-  CapsuleHeight: 2
-  CapsuleYOffset: 1
+  CapsuleRadius: 0.35
+  CapsuleHeight: 1.4
+  CapsuleYOffset: 0.7
   CapsulePhysicsMaterial: {fileID: 0}
   GroundDetectionExtraDistance: 0
   MaxStableSlopeAngle: 60
@@ -154,7 +154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 30
+  baseMaximum: 20
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &2909490650601374635
 MonoBehaviour:
@@ -182,11 +182,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5f33fc986378e2d5a1eb86f9b0a82dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemySlashAttack
-  interval: 2
+  interval: 2.5
   activeDuration: 0.25
-  damage: 10
-  hitboxSize: {x: 1.25, y: 1.25, z: 1}
-  hitboxLocalOffset: {x: 0.9, y: 1, z: 0}
+  damage: 8
+  hitboxSize: {x: 1.1, y: 1.1, z: 1}
+  hitboxLocalOffset: {x: 0.75, y: 0.7, z: 0}
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -218,10 +218,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d06561504e1e10c0bdd83ce039233b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyContactDamage
-  damage: 5
-  cooldown: 0.5
-  hitboxSize: {x: 2.2, y: 2, z: 1.2}
-  hitboxLocalOffset: {x: 0, y: 1, z: 0}
+  damage: 3
+  cooldown: 0.75
+  hitboxSize: {x: 1.2, y: 1.4, z: 1}
+  hitboxLocalOffset: {x: 0, y: 0.7, z: 0}
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -251,7 +251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d17f105873114e83880f23afc625527a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.ExperienceRewardBehaviour
-  amount: 25
+  amount: 15
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!1 &4874145841119692053
 GameObject:
@@ -312,8 +312,8 @@ Transform:
   m_GameObject: {fileID: 4885163131064253245}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0.7, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1738971787745645236}
@@ -402,8 +402,8 @@ Transform:
   m_GameObject: {fileID: 7276915283825145165}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.9, y: 1, z: 0}
-  m_LocalScale: {x: 1.1, y: 0.35, z: 0.6}
+  m_LocalPosition: {x: 0.75, y: 0.7, z: 0}
+  m_LocalScale: {x: 0.95, y: 0.3, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8716945076166606027}

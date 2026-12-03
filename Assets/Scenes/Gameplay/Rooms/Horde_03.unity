@@ -352,11 +352,11 @@ MonoBehaviour:
   - {fileID: 2060887859}
   - {fileID: 464745291}
   waves:
-  - Count: 3
+  - Count: 6
     DelayBeforeSpawn: 0.5
-  - Count: 5
+  - Count: 9
     DelayBeforeSpawn: 1
-  - Count: 7
+  - Count: 13
     DelayBeforeSpawn: 1.25
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 0

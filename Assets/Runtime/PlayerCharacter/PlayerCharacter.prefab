@@ -457,10 +457,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.AttackModule
   damage: 20
-  activeDuration: 0.08
-  recoveryDuration: 0.27
-  hitboxSize: {x: 1.2, y: 1.4, z: 1}
-  hitboxForwardOffset: 0.9
+  activeDuration: 0.12
+  recoveryDuration: 0.23
+  hitboxSize: {x: 2, y: 1.6, z: 1.5}
+  hitboxForwardOffset: 1.3
   hitboxHeightOffset: 1
   hitMask:
     serializedVersion: 2

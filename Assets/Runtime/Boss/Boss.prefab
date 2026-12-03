@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 2593032100203898220}
   - component: {fileID: 3563419224391527402}
   - component: {fileID: 8473352058699276419}
+  - component: {fileID: 4417209938121734501}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -79,7 +80,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 180
+  baseMaximum: 400
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &2930436803020605589
 MonoBehaviour:
@@ -176,13 +177,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2958fa77c51fd53afb32e446fa031beb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossController
-  gapBetweenAttacks: 1.25
-  initialDelay: 1.5
-  telegraphDuration: 0.75
+  gapBetweenAttacks: 1
+  initialDelay: 1
+  slashTelegraphDuration: 0.55
+  slamTelegraphDuration: 0.9
+  chargeTelegraphDuration: 1
   slashActiveDuration: 0.2
   slamActiveDuration: 0.25
-  chargeActiveDuration: 0.45
-  recoveryDuration: 0.35
+  slashRecoveryDuration: 0.35
+  slamRecoveryDuration: 0.6
+  chargeRecoveryDuration: 0.8
+  trackingLockWindow: 0.25
   slashDamage: 15
   slamDamage: 20
   chargeDamage: 18
@@ -192,7 +197,7 @@ MonoBehaviour:
   slamHeight: 0.6
   chargeHitboxSize: {x: 2.2, y: 1.8, z: 1.2}
   chargeHitboxOffset: {x: 0, y: 1, z: 0}
-  chargeSpeed: 16
+  chargeSpeed: 24
   chargeDistance: 14
   hitMask:
     serializedVersion: 2
@@ -200,10 +205,27 @@ MonoBehaviour:
   facingVisual: {fileID: 2323034272055763818}
   telegraph: {fileID: 8102093816724981533}
   attackFeedback: {fileID: 2593032100203898220}
-  player: {fileID: 0}
+  sensor: {fileID: 4417209938121734501}
   selfHealth: {fileID: 7784519981762927539}
   killable: {fileID: 2683687306777214260}
   useLegacyBrainFallback: 0
+--- !u!114 &4417209938121734501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52572d0265ba4c20adb2a665270ce3c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossSensor
+  player: {fileID: 0}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  selfHealth: {fileID: 7784519981762927539}
+  arenaFallbackHalfWidth: 14
+  arenaEdgeMargin: 1.5
 --- !u!114 &2593032100203898220
 MonoBehaviour:
   m_ObjectHideFlags: 0
