@@ -97,6 +97,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.armed = true;
             this.InjectPlayerIntoTargetContext();
             this.SetCombatEnabled(true);
+            this.GetComponent<PlayerTargetSensor>()?.Refresh();
+            this.GetComponent<ArenaBoundsSensor>()?.RefreshArena();
             Debug.Log("[BossEncounterActivator] Boss armed — inhabitants unlocked / player entered", this);
         }
 

@@ -1,3 +1,5 @@
+using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
@@ -71,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
                 : movingCoupler.transform.root;
 
             var delta = targetCoupler.Position - movingCoupler.Position;
-            moduleTransform.position += delta;
+            TranslateModule(moduleTransform, delta, resetMotorVelocity: true);
         }
 
         /// <summary>
@@ -86,14 +88,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             }
 
             var previous = moving.PreviousCoupler;
-            if (previous == null)
+            var delta = previous == null
+                ? worldPoint - moving.transform.position
+                : worldPoint - previous.Position;
+            TranslateModule(moving.transform, delta, resetMotorVelocity: true);
+        }
+
+        /// <summary>
+        /// Shifts a level module root by <paramref name="delta"/> and synchronizes physics
+        /// transforms, any child <see cref="KinematicCharacterMotor"/> simulation states
+        /// (which otherwise snap back to their pre-shift transient positions on the next KCC
+        /// tick), and any child <see cref="ArenaBoundsSensor"/> wall probes.
+        /// </summary>
+        public static void TranslateModule(Transform moduleTransform, Vector3 delta, bool resetMotorVelocity = false)
+        {
+            if (moduleTransform == null)
             {
-                moving.transform.position = worldPoint;
                 return;
             }
 
-            var delta = worldPoint - previous.Position;
-            moving.transform.position += delta;
+            if (delta.sqrMagnitude < 1e-10f)
+            {
+                return;
+            }
+
+            moduleTransform.position += delta;
+            Physics.SyncTransforms();
+
+            var motors = moduleTransform.GetComponentsInChildren<KinematicCharacterMotor>(true);
+            for (var i = 0; i < motors.Length; i++)
+            {
+                var motor = motors[i];
+                if (motor == null || motor.Transform == null)
+                {
+                    continue;
+                }
+
+                var syncedPosition = resetMotorVelocity
+                    ? motor.transform.position
+                    : motor.TransientPosition + delta;
+                motor.SetPosition(syncedPosition, bypassInterpolation: true);
+                if (resetMotorVelocity)
+                {
+                    motor.BaseVelocity = Vector3.zero;
+                }
+            }
+
+            var arenaSensors = moduleTransform.GetComponentsInChildren<ArenaBoundsSensor>(true);
+            for (var i = 0; i < arenaSensors.Length; i++)
+            {
+                var sensor = arenaSensors[i];
+                if (sensor != null)
+                {
+                    sensor.RefreshArena();
+                }
+            }
         }
 
         // Back-compat names used by Run loader.

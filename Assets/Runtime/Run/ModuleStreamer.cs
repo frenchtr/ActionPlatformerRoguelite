@@ -335,18 +335,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 var module = pair.Value.Module;
                 if (module != null)
                 {
-                    module.transform.position += delta;
+                    LevelModuleAlign.TranslateModule(module.transform, delta, resetMotorVelocity: false);
                 }
             }
 
             if (this.westCap.HasValue && this.westCap.Value.Module != null)
             {
-                this.westCap.Value.Module.transform.position += delta;
+                LevelModuleAlign.TranslateModule(this.westCap.Value.Module.transform, delta, resetMotorVelocity: false);
             }
 
             if (this.eastCap.HasValue && this.eastCap.Value.Module != null)
             {
-                this.eastCap.Value.Module.transform.position += delta;
+                LevelModuleAlign.TranslateModule(this.eastCap.Value.Module.transform, delta, resetMotorVelocity: false);
             }
 
             if (playerRoot == null)
@@ -356,9 +356,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             var motor = playerRoot.GetComponent<KinematicCharacterMotor>()
                         ?? playerRoot.GetComponentInChildren<KinematicCharacterMotor>(true);
-            if (motor != null)
+            if (motor != null && motor.Transform != null)
             {
-                motor.SetPosition(playerRoot.position + delta);
+                motor.SetPosition(motor.TransientPosition + delta, bypassInterpolation: true);
             }
             else
             {
