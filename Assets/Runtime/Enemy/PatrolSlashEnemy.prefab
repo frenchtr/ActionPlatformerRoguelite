@@ -229,7 +229,7 @@ MonoBehaviour:
   motor: {fileID: 8691224855485182793}
   input: {fileID: 8417783547310001607}
   meshRoot: {fileID: 1738971787745645236}
-  ignoreOtherCharacterMotors: 0
+  ignoreOtherCharacterMotors: 1
   modules:
   - {fileID: 2879366347258005731}
   - {fileID: 2690566470745666522}
