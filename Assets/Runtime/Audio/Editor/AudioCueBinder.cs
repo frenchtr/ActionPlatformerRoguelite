@@ -50,6 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
             ["Dungeon Bed"] = "Assets/Runtime/Audio/Clips/Ambience/dungeon_bed.ogg",
             ["Shop Bed"] = "Assets/Runtime/Audio/Clips/Ambience/shop_bed.ogg",
             ["Boss Bed"] = "Assets/Runtime/Audio/Clips/Ambience/boss_bed.ogg",
+            ["Boss Music"] = "Assets/Runtime/Audio/Clips/Music/boss_music.ogg",
         };
 
         [MenuItem("Tools/Audio/Rebind SoundCue Resources")]

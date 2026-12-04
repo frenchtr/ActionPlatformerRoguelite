@@ -93,6 +93,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         [SerializeField]
         private SoundCue bossBed;
 
+        [Header("Music")]
+        [SerializeField]
+        private SoundCue bossMusic;
+
         [Header("Combat")]
         [SerializeField]
         private SoundCue hitConfirm;
@@ -134,6 +138,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private bool bossMixActive;
         private bool runEndMixActive;
         private SoundCue activeBed;
+        private SoundCue activeMusic;
 
         /// <summary>
         /// Test and boot seam for injecting fakes without serialized assets.
@@ -205,6 +210,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.audio?.TransitionTo(AudioSnapshotId.Boss);
             this.Play(this.bossStarted);
             this.PlayBed(this.bossBed ?? this.dungeonBed);
+            this.PlayMusic(this.bossMusic);
         }
 
         private void OnRunEnded(RunEndedSignal signal)
@@ -212,6 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.runEndMixActive = true;
             this.audio?.TransitionTo(AudioSnapshotId.RunEnd);
             this.StopBed();
+            this.StopMusic();
             this.Play(signal.Outcome == RunOutcome.Victory
                 ? this.runVictoryStinger
                 : this.runDeathStinger);
@@ -250,6 +257,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
             var roomType = signal.Room != null ? signal.Room.RoomType : RoomType.Horde;
             this.PlayBed(this.ResolveBed(roomType));
+
+            if (roomType == RoomType.Boss)
+            {
+                this.PlayMusic(this.bossMusic);
+            }
+            else
+            {
+                this.StopMusic();
+            }
         }
 
         private void OnDamaged(DamagedSignal signal)
@@ -401,6 +417,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
             this.audio?.Stop(this.activeBed);
             this.activeBed = null;
+        }
+
+        private void PlayMusic(SoundCue next)
+        {
+            if (next == null || ReferenceEquals(this.activeMusic, next))
+            {
+                return;
+            }
+
+            if (this.activeMusic != null)
+            {
+                this.audio?.Stop(this.activeMusic);
+            }
+
+            this.activeMusic = next;
+            this.audio?.Play(next);
+        }
+
+        private void StopMusic()
+        {
+            if (this.activeMusic == null)
+            {
+                return;
+            }
+
+            this.audio?.Stop(this.activeMusic);
+            this.activeMusic = null;
         }
 
         private bool IsPlayer(IHasHealth target)
