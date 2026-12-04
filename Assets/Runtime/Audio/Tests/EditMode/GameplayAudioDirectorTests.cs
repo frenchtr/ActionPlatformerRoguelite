@@ -1,8 +1,15 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -14,9 +21,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
     public class GameplayAudioDirectorTests
     {
         private GameObject host;
+        private GameObject playerGo;
         private GameplayAudioDirector director;
         private SignalBus bus;
         private FakeAudioService audio;
+        private FakePlayerService players;
+        private HealthBehaviour playerHealth;
 
         [SetUp]
         public void SetUp()
@@ -25,13 +35,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             this.director = this.host.AddComponent<GameplayAudioDirector>();
             this.bus = new SignalBus();
             this.audio = new FakeAudioService();
-            this.director.Bind(this.audio, this.bus);
+            this.players = new FakePlayerService();
+
+            this.playerGo = new GameObject("Player");
+            this.playerHealth = this.playerGo.AddComponent<HealthBehaviour>();
+            this.players.Player = new FakePlayer(this.playerHealth);
+
+            this.director.Bind(this.audio, this.bus, this.players);
         }
 
         [TearDown]
         public void TearDown()
         {
             Object.DestroyImmediate(this.host);
+            Object.DestroyImmediate(this.playerGo);
         }
 
         [Test]
@@ -103,6 +120,114 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             Object.DestroyImmediate(clear);
         }
 
+        [Test]
+        public void Damaged_PrefersPlayerHurtOverHitConfirm()
+        {
+            var hurt = ScriptableObject.CreateInstance<SoundCue>();
+            var confirm = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "playerHurt", hurt);
+            SetPrivate(this.director, "hitConfirm", confirm);
+
+            this.bus.Publish(new DamagedSignal
+            {
+                Source = this.playerGo.AddComponent<AttackModule>(),
+                Target = this.playerHealth,
+                Amount = 5f,
+            });
+
+            CollectionAssert.AreEqual(new[] { hurt }, this.audio.Played);
+            Object.DestroyImmediate(hurt);
+            Object.DestroyImmediate(confirm);
+        }
+
+        [Test]
+        public void Damaged_PlayerSourceOnEnemy_PlaysHitConfirm()
+        {
+            var confirm = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "hitConfirm", confirm);
+            var enemy = new GameObject("Enemy");
+            var enemyHealth = enemy.AddComponent<HealthBehaviour>();
+
+            try
+            {
+                this.bus.Publish(new DamagedSignal
+                {
+                    Source = this.playerGo.AddComponent<AttackModule>(),
+                    Target = enemyHealth,
+                    Amount = 5f,
+                });
+
+                CollectionAssert.AreEqual(new[] { confirm }, this.audio.Played);
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemy);
+                Object.DestroyImmediate(confirm);
+            }
+        }
+
+        [Test]
+        public void Died_RoutesPlayerAndEnemyCues()
+        {
+            var playerDeath = ScriptableObject.CreateInstance<SoundCue>();
+            var enemyDeath = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "playerDeath", playerDeath);
+            SetPrivate(this.director, "enemyDeath", enemyDeath);
+
+            this.bus.Publish(new DiedSignal { Target = this.playerHealth });
+            Assert.AreEqual(playerDeath, this.audio.Played[0]);
+
+            var enemy = new GameObject("Enemy");
+            var enemyHealth = enemy.AddComponent<HealthBehaviour>();
+            try
+            {
+                this.bus.Publish(new DiedSignal { Target = enemyHealth });
+                Assert.AreEqual(enemyDeath, this.audio.Played[1]);
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemy);
+                Object.DestroyImmediate(playerDeath);
+                Object.DestroyImmediate(enemyDeath);
+            }
+        }
+
+        [Test]
+        public void EnemyAttackPhase_TelegraphAndSlamImpact()
+        {
+            var telegraph = ScriptableObject.CreateInstance<SoundCue>();
+            var slam = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "enemyTelegraph", telegraph);
+            SetPrivate(this.director, "impactSlam", slam);
+
+            this.bus.Publish(new EnemyAttackPhaseSignal
+            {
+                MoveId = CombatMoveId.LeapSlam,
+                Phase = AttackExecutionPhase.Telegraph,
+            });
+            this.bus.Publish(new EnemyAttackPhaseSignal
+            {
+                MoveId = CombatMoveId.LeapSlam,
+                Phase = AttackExecutionPhase.Active,
+            });
+
+            CollectionAssert.AreEqual(new[] { telegraph, slam }, this.audio.Played);
+            Object.DestroyImmediate(telegraph);
+            Object.DestroyImmediate(slam);
+        }
+
+        [Test]
+        public void AbilityCast_PlaysAssignedCue()
+        {
+            var cast = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "abilityCast", cast);
+
+            this.bus.Publish(new AbilityCastSignal());
+
+            CollectionAssert.AreEqual(new[] { cast }, this.audio.Played);
+            Object.DestroyImmediate(cast);
+        }
+
         private static void SetPrivate(object target, string fieldName, object value)
         {
             target.GetType()
@@ -127,6 +252,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             public void SetBusVolume(AudioBus bus, float linear01)
             {
             }
+        }
+
+        private sealed class FakePlayerService : IPlayerService
+        {
+            public IPlayer Player { get; set; }
+        }
+
+        private sealed class FakePlayer : IPlayer
+        {
+            public FakePlayer(HealthBehaviour health)
+            {
+                this.Health = health;
+            }
+
+            public Transform Root => this.Health.transform;
+
+            public HealthBehaviour Health { get; }
+
+            public OfferingHostBehaviour OfferingHost => null;
+
+            public GoldWalletBehaviour GoldWallet => null;
         }
     }
 }
