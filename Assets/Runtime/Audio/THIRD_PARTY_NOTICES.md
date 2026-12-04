@@ -53,7 +53,7 @@ Only the mapped files below were copied; full pack archives were not committed.
 - Player hurt has no vocal; heavier punch impacts stand in.
 - Enemy telegraph uses a UI “question” riser until a CC0 danger riser is chosen.
 - Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
-- Hub / dungeon / boss beds and room tone still need CC0 loops from OpenGameArt (next ambience pass).
+- Beds are filled with OGA CC0 loops; replace boss/ghostly preview with a tighter authored loop when available.
 
 ## Authoring note
 
@@ -61,3 +61,37 @@ Only the mapped files below were copied; full pack archives were not committed.
 is not publicly scriptable on Unity 6000.6.7. Sibling takes are kept beside the primary clip
 so Random Containers can be authored in the Editor and dropped onto the cue later.
 Pitch the Kenney one-shots down on that container so the arcade source reads darker.
+
+## Kenney — Music Jingles
+
+- Author: Kenney (www.kenney.nl)
+- URL: https://kenney.nl/assets/music-jingles
+- License: CC0 1.0
+- Files used:
+  - `jingles_HIT05.ogg` → room cleared
+  - `jingles_HIT11.ogg` → boss started
+  - `jingles_HIT00.ogg` → run death
+  - `jingles_PIZZI03.ogg` → run victory
+
+## OpenGameArt — 30 CC0 SFX Loops
+
+- Author: Independent.nu / OGA pack “30 CC0 SFX Loops”
+- URL: https://opengameart.org/content/30-cc0-sfx-loops
+- License: CC0 1.0
+- Files used:
+  - `ambient_02.ogg` → hub bed
+  - `ambient_03.ogg` → shop bed
+
+## OpenGameArt — Dripping Water / Basement Atmo
+
+- URL: https://opengameart.org/content/dripping-water-loop
+- License: CC0 1.0
+- Files used:
+  - `atmo.mp3` (converted to `dungeon_bed.ogg`) → dungeon / encounter bed
+
+## OpenGameArt — Atmospheric Ghostly Loops
+
+- URL: https://opengameart.org/content/4-atmospheric-ghostly-loops
+- License: CC0 1.0
+- Files used:
+  - preview `at.mp3` (converted to `boss_bed.ogg`) → boss bed stand-in until a tighter loop is authored
