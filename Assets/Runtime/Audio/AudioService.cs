@@ -121,12 +121,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
             voice.Source.resource = cue.Resource;
             voice.Source.spatialBlend = 0f;
+            var looping = cue.Bus == AudioBus.Music || cue.Bus == AudioBus.Ambience;
+            voice.Source.loop = looping;
             voice.Source.Play();
             voice.Cue = cue;
             voice.StartedAt = Time.unscaledTime;
-            voice.IsLooping = cue.Bus == AudioBus.Music
-                || cue.Bus == AudioBus.Ambience
-                || voice.Source.loop;
+            voice.IsLooping = looping || voice.Source.loop;
             this.lastPlayTime[cue] = voice.StartedAt;
         }
 
@@ -151,6 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 }
 
                 voice.Source.Stop();
+                voice.Source.loop = false;
                 voice.Cue = null;
                 voice.IsLooping = false;
             }

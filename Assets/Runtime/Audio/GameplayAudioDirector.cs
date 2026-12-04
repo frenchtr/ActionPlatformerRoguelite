@@ -9,7 +9,11 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -49,6 +53,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         [SerializeField]
         private SoundCue offeringTaken;
+
+        [SerializeField]
+        private SoundCue shopPurchase;
+
+        [SerializeField]
+        private SoundCue shopDeny;
+
+        [SerializeField]
+        private SoundCue heal;
+
+        [Header("World")]
+        [SerializeField]
+        private SoundCue doorOpen;
+
+        [SerializeField]
+        private SoundCue doorClose;
+
+        [SerializeField]
+        private SoundCue interactAccept;
+
+        [Header("UI")]
+        [SerializeField]
+        private SoundCue screenOpen;
+
+        [SerializeField]
+        private SoundCue screenClose;
+
+        [Header("Ambience Beds")]
+        [SerializeField]
+        private SoundCue hubBed;
+
+        [SerializeField]
+        private SoundCue dungeonBed;
+
+        [SerializeField]
+        private SoundCue shopBed;
+
+        [SerializeField]
+        private SoundCue bossBed;
 
         [Header("Combat")]
         [SerializeField]
@@ -90,6 +133,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private ISignalScope scope;
         private bool bossMixActive;
         private bool runEndMixActive;
+        private SoundCue activeBed;
 
         /// <summary>
         /// Test and boot seam for injecting fakes without serialized assets.
@@ -136,6 +180,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.scope.Subscribe<DiedSignal>(this.OnDied);
             this.scope.Subscribe<AbilityCastSignal>(this.OnAbilityCast);
             this.scope.Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
+            this.scope.Subscribe<DoorOpenedSignal>(this.OnDoorOpened);
+            this.scope.Subscribe<DoorClosedSignal>(this.OnDoorClosed);
+            this.scope.Subscribe<HealedSignal>(this.OnHealed);
+            this.scope.Subscribe<ShopPurchaseFailedSignal>(this.OnShopPurchaseFailed);
+            this.scope.Subscribe<UiPauseChangedSignal>(this.OnUiPauseChanged);
+            this.scope.Subscribe<InteractAcceptedSignal>(this.OnInteractAccepted);
         }
 
         private void TearDownSubscriptions()
@@ -154,12 +204,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.bossMixActive = true;
             this.audio?.TransitionTo(AudioSnapshotId.Boss);
             this.Play(this.bossStarted);
+            this.PlayBed(this.bossBed ?? this.dungeonBed);
         }
 
         private void OnRunEnded(RunEndedSignal signal)
         {
             this.runEndMixActive = true;
             this.audio?.TransitionTo(AudioSnapshotId.RunEnd);
+            this.StopBed();
             this.Play(signal.Outcome == RunOutcome.Victory
                 ? this.runVictoryStinger
                 : this.runDeathStinger);
@@ -177,6 +229,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void OnOfferingTaken(OfferingTakenSignal signal)
         {
+            if (signal.Source == RunChoiceSource.Shop)
+            {
+                this.Play(this.shopPurchase != null ? this.shopPurchase : this.offeringTaken);
+                return;
+            }
+
             this.Play(this.offeringTaken);
         }
 
@@ -187,6 +245,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 this.bossMixActive = false;
                 this.audio?.TransitionTo(AudioSnapshotId.Gameplay);
             }
+
+            if (this.runEndMixActive)
+            {
+                return;
+            }
+
+            var roomType = signal.Room != null ? signal.Room.RoomType : RoomType.Horde;
+            this.PlayBed(this.ResolveBed(roomType));
         }
 
         private void OnDamaged(DamagedSignal signal)
@@ -238,6 +304,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.Play(this.ResolveImpactCue(signal.MoveId));
         }
 
+        private void OnDoorOpened(DoorOpenedSignal signal)
+        {
+            this.Play(this.doorOpen);
+        }
+
+        private void OnDoorClosed(DoorClosedSignal signal)
+        {
+            this.Play(this.doorClose);
+        }
+
+        private void OnHealed(HealedSignal signal)
+        {
+            if (!this.IsPlayer(signal.Target) || signal.Amount <= 0f)
+            {
+                return;
+            }
+
+            this.Play(this.heal);
+        }
+
+        private void OnShopPurchaseFailed(ShopPurchaseFailedSignal signal)
+        {
+            this.Play(this.shopDeny);
+        }
+
+        private void OnUiPauseChanged(UiPauseChangedSignal signal)
+        {
+            if (this.runEndMixActive)
+            {
+                return;
+            }
+
+            if (signal.IsPaused)
+            {
+                this.audio?.TransitionTo(AudioSnapshotId.Paused);
+                this.Play(this.screenOpen);
+                return;
+            }
+
+            this.Play(this.screenClose);
+            this.audio?.TransitionTo(this.bossMixActive ? AudioSnapshotId.Boss : AudioSnapshotId.Gameplay);
+        }
+
+        private void OnInteractAccepted(InteractAcceptedSignal signal)
+        {
+            this.Play(this.interactAccept);
+        }
+
         private SoundCue ResolveImpactCue(CombatMoveId moveId)
         {
             return moveId switch
@@ -251,6 +365,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 CombatMoveId.Warp => this.impactWarp,
                 _ => this.impactSlash,
             };
+        }
+
+        private SoundCue ResolveBed(RoomType roomType)
+        {
+            return roomType switch
+            {
+                RoomType.Hub => this.hubBed ?? this.dungeonBed,
+                RoomType.Shop => this.shopBed ?? this.hubBed ?? this.dungeonBed,
+                RoomType.Boss => this.bossBed ?? this.dungeonBed,
+                RoomType.Gate => this.dungeonBed,
+                _ => this.dungeonBed,
+            };
+        }
+
+        private void PlayBed(SoundCue next)
+        {
+            if (next == null || ReferenceEquals(this.activeBed, next))
+            {
+                return;
+            }
+
+            if (this.activeBed != null)
+            {
+                this.audio?.Stop(this.activeBed);
+            }
+
+            this.activeBed = next;
+            this.audio?.Play(next);
+        }
+
+        private void StopBed()
+        {
+            if (this.activeBed == null)
+            {
+                return;
+            }
+
+            this.audio?.Stop(this.activeBed);
+            this.activeBed = null;
         }
 
         private bool IsPlayer(IHasHealth target)

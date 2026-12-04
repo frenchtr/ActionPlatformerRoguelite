@@ -148,6 +148,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
             if (this.uiService != null && this.uiService.PushShop(this.ResolveShopId()))
             {
+                ISignalBus acceptedBus = this.signalBus;
+                acceptedBus?.Publish(new InteractAcceptedSignal { Source = this });
                 this.PublishPrompt(false);
                 return;
             }

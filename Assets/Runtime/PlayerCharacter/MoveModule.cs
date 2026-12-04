@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -8,7 +9,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float StableMovementSharpness = 15f;
         public float AirAcceleration = 40f;
 
+        [SerializeField]
+        private ScriptableAudioService audioService;
+
+        [SerializeField]
+        private SoundCue footstepCue;
+
+        [SerializeField]
+        [Min(0.05f)]
+        private float footstepInterval = 0.28f;
+
+        [SerializeField]
+        [Min(0.01f)]
+        private float footstepMoveThreshold = 0.15f;
+
         public override int Priority => 10;
+
+        private float footstepCooldown;
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
@@ -25,6 +42,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.ApplyAirMovement(context, ref velocity);
             }
+        }
+
+        public override void AfterUpdate(CharacterSimulationContext context)
+        {
+            this.footstepCooldown = Mathf.Max(0f, this.footstepCooldown - context.DeltaTime);
+
+            if (context.SuppressLocomotion
+                || !context.Motor.IsStableOnGround
+                || Mathf.Abs(context.Command.MoveX) < this.footstepMoveThreshold
+                || this.footstepCooldown > 0f)
+            {
+                return;
+            }
+
+            this.audioService?.Play(this.footstepCue);
+            this.footstepCooldown = this.footstepInterval;
         }
 
         private void ApplyGroundMovement(CharacterSimulationContext context, ref Vector3 velocity)

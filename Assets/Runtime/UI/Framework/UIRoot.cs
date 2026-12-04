@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
@@ -38,6 +40,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private GameplayInputGate inputGate;
         [SerializeField]
         private RunUiCoordinator runUiCoordinator;
+        [SerializeField]
+        private ScriptableSignalBus signalBus;
 
         private UIController controller;
 
@@ -56,7 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 [UILayerId.System] = this.systemLayer,
             };
 
-            this.controller = new UIController(layers, this.inputGate);
+            this.controller = new UIController(layers, this.inputGate, this.PublishUiPauseChanged);
             this.uiService?.Initialize(this);
 
             if (this.offeringScreen != null)
@@ -73,6 +77,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             {
                 this.metaShopScreen.gameObject.SetActive(false);
             }
+        }
+
+        private void PublishUiPauseChanged(bool isPaused)
+        {
+            ISignalBus bus = this.signalBus;
+            bus?.Publish(new UiPauseChangedSignal { IsPaused = isPaused });
         }
 
         private void OnDestroy()
