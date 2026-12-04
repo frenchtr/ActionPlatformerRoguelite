@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Screen Close
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 5
-  resource: {fileID: 8300000, guid: 0cb00610927a4628ac3583e81e658115, type: 2}
+  resource: {fileID: 8300000, guid: 0cb00610927a4628ac3583e81e658115, type: 3}
   voiceCap: 2
   minInterval: 0.05

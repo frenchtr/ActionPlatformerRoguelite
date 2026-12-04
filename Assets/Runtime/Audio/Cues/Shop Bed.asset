@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Shop Bed
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 2
-  resource: {fileID: 8300000, guid: 419093916f9d4c93adf230398f9c1c7e, type: 2}
+  resource: {fileID: 8300000, guid: 419093916f9d4c93adf230398f9c1c7e, type: 3}
   voiceCap: 1
-  minInterval: 0.0
+  minInterval: 0

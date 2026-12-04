@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Run Victory
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 3
-  resource: {fileID: 8300000, guid: 488b10438f4748baa6d356304df66970, type: 2}
+  resource: {fileID: 8300000, guid: 488b10438f4748baa6d356304df66970, type: 3}
   voiceCap: 1
-  minInterval: 0.0
+  minInterval: 0

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Offering Taken
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 5
-  resource: {fileID: 8300000, guid: dece4648a04d471f9bd6a57066fddfd0, type: 2}
+  resource: {fileID: 8300000, guid: dece4648a04d471f9bd6a57066fddfd0, type: 3}
   voiceCap: 2
   minInterval: 0.05

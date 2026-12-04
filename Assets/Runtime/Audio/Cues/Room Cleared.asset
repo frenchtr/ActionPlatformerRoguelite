@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Room Cleared
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 3
-  resource: {fileID: 8300000, guid: 182a41b0683d4a64bb405785eec6dd86, type: 2}
+  resource: {fileID: 8300000, guid: 182a41b0683d4a64bb405785eec6dd86, type: 3}
   voiceCap: 1
-  minInterval: 0.0
+  minInterval: 0

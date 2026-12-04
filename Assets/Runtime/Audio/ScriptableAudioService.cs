@@ -42,22 +42,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         public void Play(SoundCue cue)
         {
+            this.EnsureInitialized();
             this.service?.Play(cue);
         }
 
         public void Stop(SoundCue cue)
         {
+            this.EnsureInitialized();
             this.service?.Stop(cue);
         }
 
         public void TransitionTo(AudioSnapshotId snapshot)
         {
+            this.EnsureInitialized();
             this.service?.TransitionTo(snapshot);
         }
 
         public void SetBusVolume(AudioBus bus, float linear01)
         {
+            this.EnsureInitialized();
             this.service?.SetBusVolume(bus, linear01);
+        }
+
+        private void EnsureInitialized()
+        {
+            if (this.service != null && this.service.IsInitialized)
+            {
+                return;
+            }
+
+            this.Initialize();
         }
 
         private Dictionary<AudioSnapshotId, AudioMixerSnapshot> BuildSnapshotMap()

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Heal
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 8300000, guid: 12d216f30e6b46ee9a4893d0b1ef9b87, type: 2}
+  resource: {fileID: 8300000, guid: 12d216f30e6b46ee9a4893d0b1ef9b87, type: 3}
   voiceCap: 2
   minInterval: 0.05

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Level Up
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 5
-  resource: {fileID: 8300000, guid: 0977feb2cfb4428d8411d6a55557fdb3, type: 2}
+  resource: {fileID: 8300000, guid: 0977feb2cfb4428d8411d6a55557fdb3, type: 3}
   voiceCap: 1
-  minInterval: 0.0
+  minInterval: 0

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Player Hurt
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 8300000, guid: 6c606f2f6a8947ffa79dc0ff1bd6fd66, type: 2}
+  resource: {fileID: 8300000, guid: 6c606f2f6a8947ffa79dc0ff1bd6fd66, type: 3}
   voiceCap: 3
   minInterval: 0.05

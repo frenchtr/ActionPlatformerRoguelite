@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Dungeon Bed
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 2
-  resource: {fileID: 8300000, guid: e3c0bb255238425aa1c3eb64ceda6353, type: 2}
+  resource: {fileID: 8300000, guid: e3c0bb255238425aa1c3eb64ceda6353, type: 3}
   voiceCap: 1
-  minInterval: 0.0
+  minInterval: 0

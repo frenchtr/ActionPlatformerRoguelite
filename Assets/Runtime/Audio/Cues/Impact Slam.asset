@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Impact Slam
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 8300000, guid: b696e891781d4d46b83ebc45d5e06732, type: 2}
+  resource: {fileID: 8300000, guid: b696e891781d4d46b83ebc45d5e06732, type: 3}
   voiceCap: 4
   minInterval: 0.05

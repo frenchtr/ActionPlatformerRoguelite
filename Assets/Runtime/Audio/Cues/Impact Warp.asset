@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Impact Warp
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 8300000, guid: c4adda9c1f4e45ec84f59b9937250d9c, type: 2}
+  resource: {fileID: 8300000, guid: c4adda9c1f4e45ec84f59b9937250d9c, type: 3}
   voiceCap: 2
   minInterval: 0.05

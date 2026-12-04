@@ -119,8 +119,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
-            voice.Source.resource = cue.Resource;
+            AssignResource(voice.Source, cue.Resource);
             voice.Source.spatialBlend = 0f;
+            voice.Source.volume = 1f;
+            voice.Source.mute = false;
+            voice.Source.ignoreListenerPause = cue.Bus == AudioBus.Ui || cue.Bus == AudioBus.Stinger;
             var looping = cue.Bus == AudioBus.Music || cue.Bus == AudioBus.Ambience;
             voice.Source.loop = looping;
             voice.Source.Play();
@@ -128,6 +131,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             voice.StartedAt = Time.unscaledTime;
             voice.IsLooping = looping || voice.Source.loop;
             this.lastPlayTime[cue] = voice.StartedAt;
+        }
+
+        private static void AssignResource(AudioSource source, AudioResource resource)
+        {
+            if (resource is AudioClip clip)
+            {
+                // Prefer the classic clip path for AudioClip resources; ARC assets use resource.
+                source.clip = clip;
+                return;
+            }
+
+            source.clip = null;
+            source.resource = resource;
         }
 
         public void Stop(SoundCue cue)
