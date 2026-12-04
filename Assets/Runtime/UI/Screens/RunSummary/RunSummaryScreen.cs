@@ -88,21 +88,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private async Task RecoverFromDeathUnderCoverAsync()
         {
-            this.view?.SetReturnInteractable(false);
-            try
-            {
-                if (this.runController != null)
-                {
-                    await this.runController.RecoverFromDeathAsync();
-                }
+            await RunSummaryDeathRecovery.RecoverUnderCoverAsync(
+                this.ResolveRunController(),
+                interactable => this.view?.SetReturnInteractable(interactable),
+                this.DismissSummary);
+        }
 
-                // One frame so Cinemachine / KCC settle while the summary still covers the void.
-                await Task.Yield();
-            }
-            finally
+        private RunController ResolveRunController()
+        {
+            if (this.runController == null)
             {
-                this.DismissSummary();
+                this.runController = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
             }
+
+            return this.runController;
         }
 
         private void DismissSummary()
