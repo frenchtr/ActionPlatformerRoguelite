@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using UnityEngine;
+using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.EditMode
 {
@@ -27,6 +28,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             finally
             {
                 Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void TryResolvePlayerHealth_UsesPlayerRootWhenChildIsTaggedAndEnemyHasHealth()
+        {
+            var root = new GameObject("ResolverPlayerRoot");
+            var enemy = new GameObject("ResolverEnemy");
+            try
+            {
+                root.tag = "Player";
+                var playerHealthBehaviour = root.AddComponent<HealthBehaviour>();
+                root.AddComponent<PlayerRoot>();
+                InvokePrivateAwake(playerHealthBehaviour);
+
+                var child = new GameObject("Capsule");
+                child.tag = "Player";
+                child.transform.SetParent(root.transform, false);
+
+                var enemyHealthBehaviour = enemy.AddComponent<HealthBehaviour>();
+                InvokePrivateAwake(enemyHealthBehaviour);
+
+                var foundPlayer = DebugConsolePlayerResolver.TryResolvePlayer(out var player);
+                var foundHealth = DebugConsolePlayerResolver.TryResolvePlayerHealth(out var health);
+
+                Assert.That(foundPlayer, Is.True);
+                Assert.That(player, Is.SameAs(root));
+                Assert.That(foundHealth, Is.True);
+                Assert.That(health, Is.SameAs(playerHealthBehaviour.Health));
+                Assert.That(health, Is.Not.SameAs(enemyHealthBehaviour.Health));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(enemy);
             }
         }
 
