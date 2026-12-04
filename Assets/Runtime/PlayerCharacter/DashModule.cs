@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -19,6 +20,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private int dashDirection = 1;
 
         private bool airDashAvailable = true;
+
+        private HealthBehaviour health;
+
+        private bool holdsInvulnerability;
+
+        private void Awake()
+        {
+            this.health = this.GetComponent<HealthBehaviour>()
+                ?? this.GetComponentInChildren<HealthBehaviour>(true);
+        }
+
+        private void OnDisable()
+        {
+            this.ReleaseInvulnerability();
+        }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
@@ -66,8 +82,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            this.IsDashing = false;
-            this.cooldownRemaining = this.Cooldown;
+            this.EndDash();
         }
 
         private bool CanDash(CharacterSimulationContext context)
@@ -80,11 +95,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.dashDirection = ResolveDirection(context);
             this.IsDashing = true;
             this.timeRemaining = this.Duration;
+            this.GrantInvulnerability();
 
             if (!context.Motor.IsStableOnGround)
             {
                 this.airDashAvailable = false;
             }
+        }
+
+        private void EndDash()
+        {
+            this.IsDashing = false;
+            this.cooldownRemaining = this.Cooldown;
+            this.ReleaseInvulnerability();
+        }
+
+        private void GrantInvulnerability()
+        {
+            if (this.holdsInvulnerability || this.health?.Health == null)
+            {
+                return;
+            }
+
+            this.health.Health.AddInvulnerabilitySource();
+            this.holdsInvulnerability = true;
+        }
+
+        private void ReleaseInvulnerability()
+        {
+            if (!this.holdsInvulnerability || this.health?.Health == null)
+            {
+                this.holdsInvulnerability = false;
+                return;
+            }
+
+            this.health.Health.RemoveInvulnerabilitySource();
+            this.holdsInvulnerability = false;
         }
 
         private static int ResolveDirection(CharacterSimulationContext context)

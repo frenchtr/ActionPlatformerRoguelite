@@ -13,13 +13,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         private readonly Stat maximum;
         private bool wasDisposed;
         private bool isDead;
+        private int invulnerabilitySourceCount;
 
         public Stat Current => this.current;
         public Stat Maximum => this.maximum;
         public bool IsDead => this.isDead;
 
         /// <summary>
-        /// When true, <see cref="TakeDamage"/> is a no-op. Used by the developer console god-mode cheat.
+        /// Sticky invulnerability flag. When true, <see cref="TakeDamage"/> is a no-op.
+        /// Used by the developer console god-mode cheat. Temporary sources (e.g. dash i-frames)
+        /// use <see cref="AddInvulnerabilitySource"/> / <see cref="RemoveInvulnerabilitySource"/>
+        /// and do not toggle this property.
         /// </summary>
         public bool IsInvulnerable { get; set; }
 
@@ -51,9 +55,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             this.current.Base = Mathf.Clamp(value, 0f, this.maximum.Value);
         }
 
+        public void AddInvulnerabilitySource()
+        {
+            this.invulnerabilitySourceCount++;
+        }
+
+        public void RemoveInvulnerabilitySource()
+        {
+            if (this.invulnerabilitySourceCount > 0)
+            {
+                this.invulnerabilitySourceCount--;
+            }
+        }
+
         public void TakeDamage(IDamageSource source, float amount, IDamageType type)
         {
-            if (this.isDead || this.IsInvulnerable)
+            if (this.isDead || this.IsInvulnerable || this.invulnerabilitySourceCount > 0)
             {
                 return;
             }
