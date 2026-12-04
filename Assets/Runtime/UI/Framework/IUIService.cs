@@ -30,5 +30,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         bool PushEliteOffering();
 
         bool PushShop(string shopId = null);
+
+        bool ShowMetaShop();
+
+        bool HideMetaShop();
     }
 }

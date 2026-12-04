@@ -6,7 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
     /// ScriptableObject intermediary for UI push/pop — the primary <see cref="IUIService"/>
     /// implementation for gameplay callers. <see cref="UIRoot"/> binds itself on Awake and
     /// clears the bind on destroy so domain reload / scene unload cannot leave a stale root.
-    /// PushBossOffering / PushEliteOffering / PushShop / NotifyOfferingClosed forward to the bound root.
+    /// PushBossOffering / PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop /
+    /// NotifyOfferingClosed forward to the bound root.
     /// </summary>
     [CreateAssetMenu(menuName = "Scriptables/Services/UI Service")]
     public sealed class UIService : ScriptableObject, IUIService
@@ -83,6 +84,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public bool PushShop(string shopId = null)
         {
             return this.boundRoot != null && this.boundRoot.PushShop(shopId);
+        }
+
+        public bool ShowMetaShop()
+        {
+            return this.boundRoot != null && this.boundRoot.ShowMetaShop();
+        }
+
+        public bool HideMetaShop()
+        {
+            return this.boundRoot != null && this.boundRoot.HideMetaShop();
         }
 
         private UIController Controller => this.boundRoot != null ? this.boundRoot.Controller : null;
