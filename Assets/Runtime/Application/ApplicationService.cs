@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -8,13 +9,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 {
     /// <summary>
     /// Application-level ScriptableObject host. Initializes/disposes nested SignalBus,
-    /// RunSession, and MetaProgression only — not player, UI, gold, or run lifecycle ports.
+    /// Audio, RunSession, and MetaProgression — not player, UI, gold, or run lifecycle ports.
     /// </summary>
     [CreateAssetMenu(menuName = "Scriptables/Services/Application Service")]
     public class ApplicationService : ScriptableObject, IApplicationService
     {
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
+        [SerializeField]
+        private ScriptableAudioService audio;
 
         [SerializeField]
         private RunSession runSession;
@@ -28,15 +32,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 
         public ISignalBus SignalBus => this.signalBus;
 
+        public IAudioService Audio => this.audio;
+
         public void Initialize()
         {
             this.signalBus?.Initialize();
+            this.audio?.Initialize();
             this.metaProgression?.Initialize();
         }
 
         public void Dispose()
         {
             this.metaProgression?.Dispose();
+            this.audio?.Dispose();
             this.signalBus?.Dispose();
         }
     }

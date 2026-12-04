@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6528472803021339907}
   - component: {fileID: 1320128179705046767}
   - component: {fileID: 5847293847561029384}
+  - component: {fileID: 7739182045612291845}
   m_Layer: 0
   m_Name: Application
   m_TagString: Untagged
@@ -62,3 +63,23 @@ MonoBehaviour:
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   keyConfig: {fileID: 11400000, guid: 2d625fde59404770aa34a7af9e415d6d, type: 2}
+--- !u!114 &7739182045612291845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1979475971736625561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80c0e1a8b09748cd976c7722d481cbfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.GameplayAudioDirector
+  audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  roomCleared: {fileID: 0}
+  bossStarted: {fileID: 0}
+  runDeathStinger: {fileID: 0}
+  runVictoryStinger: {fileID: 0}
+  levelUpChime: {fileID: 0}
+  offeringTaken: {fileID: 0}
