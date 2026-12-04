@@ -4,12 +4,12 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
-using PlayerCharacter = TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 using ExperienceState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.Experience;
 using HealthState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health;
+using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter;
 using RoomBehaviour = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         {
             // The player root and a mesh child can both be tagged Player.
             // FindGameObjectWithTag returns either one, so prefer the composition root.
-            var character = Object.FindAnyObjectByType<PlayerCharacter>();
+            var character = Object.FindAnyObjectByType<PlayerRoot>();
             if (character != null)
             {
                 player = character.gameObject;
