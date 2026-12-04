@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -7,6 +8,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float DashSpeed = 18f;
         public float Duration = 0.12f;
         public float Cooldown = 0.35f;
+
+        [SerializeField]
+        private ScriptableAudioService audioService;
+
+        [SerializeField]
+        private SoundCue dashCue;
 
         public override int Priority => 0;
 
@@ -80,6 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.dashDirection = ResolveDirection(context);
             this.IsDashing = true;
             this.timeRemaining = this.Duration;
+            this.audioService?.Play(this.dashCue);
 
             if (!context.Motor.IsStableOnGround)
             {

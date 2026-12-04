@@ -1,7 +1,12 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -13,7 +18,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
     /// <summary>
     /// Signal-driven audio reactions. Owns no <see cref="AudioSource"/>; all playback goes
     /// through <see cref="IAudioService"/>. Cue assets are assigned in the inspector.
-    /// Combat ownership routing lands with the critical-cue pass.
     /// </summary>
     public sealed class GameplayAudioDirector : MonoBehaviour
     {
@@ -22,6 +26,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
 
         [Header("Stingers")]
         [SerializeField]
@@ -43,8 +50,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         [SerializeField]
         private SoundCue offeringTaken;
 
+        [Header("Combat")]
+        [SerializeField]
+        private SoundCue hitConfirm;
+
+        [SerializeField]
+        private SoundCue playerHurt;
+
+        [SerializeField]
+        private SoundCue playerDeath;
+
+        [SerializeField]
+        private SoundCue enemyDeath;
+
+        [SerializeField]
+        private SoundCue abilityCast;
+
+        [SerializeField]
+        private SoundCue enemyTelegraph;
+
+        [SerializeField]
+        private SoundCue impactSlash;
+
+        [SerializeField]
+        private SoundCue impactCharge;
+
+        [SerializeField]
+        private SoundCue impactSlam;
+
+        [SerializeField]
+        private SoundCue impactBeam;
+
+        [SerializeField]
+        private SoundCue impactWarp;
+
         private IAudioService audio;
         private ISignalBus bus;
+        private IPlayerService players;
         private ISignalScope scope;
         private bool bossMixActive;
         private bool runEndMixActive;
@@ -52,17 +94,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         /// <summary>
         /// Test and boot seam for injecting fakes without serialized assets.
         /// </summary>
-        public void Bind(IAudioService audioService, ISignalBus signalBus)
+        public void Bind(IAudioService audioService, ISignalBus signalBus, IPlayerService playerService = null)
         {
             this.TearDownSubscriptions();
             this.audio = audioService;
             this.bus = signalBus;
+            this.players = playerService ?? this.playerService;
             this.Subscribe();
         }
 
         private void OnEnable()
         {
             this.audio ??= this.audioService;
+            this.players ??= this.playerService;
             this.bus ??= this.signalBus != null
                 ? this.signalBus
                 : ApplicationManager.Instance?.Service?.SignalBus;
@@ -88,6 +132,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.scope.Subscribe<LevelUpSignal>(this.OnLevelUp);
             this.scope.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.scope.Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
+            this.scope.Subscribe<DamagedSignal>(this.OnDamaged);
+            this.scope.Subscribe<DiedSignal>(this.OnDied);
+            this.scope.Subscribe<AbilityCastSignal>(this.OnAbilityCast);
+            this.scope.Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
         }
 
         private void TearDownSubscriptions()
@@ -139,6 +187,81 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 this.bossMixActive = false;
                 this.audio?.TransitionTo(AudioSnapshotId.Gameplay);
             }
+        }
+
+        private void OnDamaged(DamagedSignal signal)
+        {
+            var targetIsPlayer = this.IsPlayer(signal.Target);
+            var sourceIsPlayer = IsPlayerDamageSource(signal.Source);
+
+            if (targetIsPlayer)
+            {
+                this.Play(this.playerHurt);
+                return;
+            }
+
+            if (sourceIsPlayer)
+            {
+                this.Play(this.hitConfirm);
+            }
+        }
+
+        private void OnDied(DiedSignal signal)
+        {
+            if (this.IsPlayer(signal.Target))
+            {
+                this.Play(this.playerDeath);
+                return;
+            }
+
+            this.Play(this.enemyDeath);
+        }
+
+        private void OnAbilityCast(AbilityCastSignal signal)
+        {
+            this.Play(this.abilityCast);
+        }
+
+        private void OnEnemyAttackPhase(EnemyAttackPhaseSignal signal)
+        {
+            if (signal.Phase == AttackExecutionPhase.Telegraph)
+            {
+                this.Play(this.enemyTelegraph);
+                return;
+            }
+
+            if (signal.Phase != AttackExecutionPhase.Active)
+            {
+                return;
+            }
+
+            this.Play(this.ResolveImpactCue(signal.MoveId));
+        }
+
+        private SoundCue ResolveImpactCue(CombatMoveId moveId)
+        {
+            return moveId switch
+            {
+                CombatMoveId.MeleeSlash => this.impactSlash,
+                CombatMoveId.ChargeAttack => this.impactCharge,
+                CombatMoveId.GroundSlam => this.impactSlam,
+                CombatMoveId.LeapSlam => this.impactSlam,
+                CombatMoveId.SlamBarrage => this.impactSlam,
+                CombatMoveId.BeamAttack => this.impactBeam,
+                CombatMoveId.Warp => this.impactWarp,
+                _ => this.impactSlash,
+            };
+        }
+
+        private bool IsPlayer(IHasHealth target)
+        {
+            var player = this.players != null ? this.players.Player : null;
+            return player != null && ReferenceEquals(target, player.Health);
+        }
+
+        private static bool IsPlayerDamageSource(IDamageSource source)
+        {
+            return source is AttackModule or AbilityCasterModule;
         }
 
         private void Play(SoundCue cue)

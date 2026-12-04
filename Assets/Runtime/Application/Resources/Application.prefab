@@ -77,9 +77,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.GameplayAudioDirector
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   roomCleared: {fileID: 0}
   bossStarted: {fileID: 0}
   runDeathStinger: {fileID: 0}
   runVictoryStinger: {fileID: 0}
   levelUpChime: {fileID: 0}
   offeringTaken: {fileID: 0}
+  hitConfirm: {fileID: 11400000, guid: 825e35eb2e1a4eef880001bf36930590, type: 2}
+  playerHurt: {fileID: 11400000, guid: d2b5964a859b4cc9aa66aa885b09c658, type: 2}
+  playerDeath: {fileID: 11400000, guid: c2b192ed7692473596f1eb522cf66ca3, type: 2}
+  enemyDeath: {fileID: 11400000, guid: 091a91b542da47f8b3169a4cb8965ad4, type: 2}
+  abilityCast: {fileID: 11400000, guid: e28bfa272d0e44e287d364993d3533ab, type: 2}
+  enemyTelegraph: {fileID: 11400000, guid: 2fde9c8a1a9c48b1a804cca9c298b9c8, type: 2}
+  impactSlash: {fileID: 11400000, guid: 757c2f13c90e46cc9964cda0c7ad5889, type: 2}
+  impactCharge: {fileID: 11400000, guid: 4a9d62b410f7471a858176865f194551, type: 2}
+  impactSlam: {fileID: 11400000, guid: d3c692672429448fa936e0891234cc05, type: 2}
+  impactBeam: {fileID: 11400000, guid: 5197287d3ec849df81d0d95df6dbfbc0, type: 2}
+  impactWarp: {fileID: 11400000, guid: e35735a7f9c54c41b3b3a13cf4be7636, type: 2}

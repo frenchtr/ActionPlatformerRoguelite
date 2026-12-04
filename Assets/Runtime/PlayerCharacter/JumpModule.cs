@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -12,6 +13,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float CoyoteTime = 0.1f;
         public float BufferTime = 0.1f;
         public float JumpCutMultiplier = 0.5f;
+
+        [SerializeField]
+        private ScriptableAudioService audioService;
+
+        [SerializeField]
+        private SoundCue jumpCue;
+
+        [SerializeField]
+        private SoundCue wallJumpCue;
+
+        [SerializeField]
+        private SoundCue landCue;
 
         public override int Priority => 20;
 
@@ -30,6 +43,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private int airJumpsRemaining;
 
         private bool jumpActiveForCut;
+
+        private bool wasAirborne;
 
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
@@ -77,7 +92,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.jumpRequested = false;
             }
 
-            if (context.Motor.IsStableOnGround)
+            var grounded = context.Motor.IsStableOnGround;
+            if (this.wasAirborne && grounded && !this.jumpedThisFrame)
+            {
+                this.audioService?.Play(this.landCue);
+            }
+
+            this.wasAirborne = !grounded;
+
+            if (grounded)
             {
                 if (!this.jumpedThisFrame)
                 {
@@ -116,6 +139,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.cutApplied = false;
             this.jumpActiveForCut = true;
             this.airJumpsRemaining = this.MaxAirJumps;
+            this.audioService?.Play(this.wallJumpCue != null ? this.wallJumpCue : this.jumpCue);
         }
 
         private void PerformGroundJump(CharacterSimulationContext context, ref Vector3 velocity)
@@ -127,6 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.jumpedThisFrame = true;
             this.cutApplied = false;
             this.jumpActiveForCut = true;
+            this.audioService?.Play(this.jumpCue);
         }
 
         private void PerformAirJump(CharacterSimulationContext context, ref Vector3 velocity)
@@ -139,6 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.jumpedThisFrame = true;
             this.cutApplied = false;
             this.jumpActiveForCut = true;
+            this.audioService?.Play(this.jumpCue);
         }
     }
 }

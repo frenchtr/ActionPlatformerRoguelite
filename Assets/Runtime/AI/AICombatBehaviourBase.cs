@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
@@ -11,6 +15,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource
     {
         [Header("Shared Combat Dependencies")]
+        [SerializeField]
+        private ScriptableSignalBus signalBus;
+
         [SerializeField]
         protected AICommandBridge commandBridge;
 
@@ -65,6 +72,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         public override bool CanActivate => this.CanRun;
 
         public override bool TryBegin() => this.Begin();
+
+        /// <summary>
+        /// Move identity for telegraph/impact audio and feedback.
+        /// </summary>
+        protected abstract CombatMoveId MoveId { get; }
+
+        private ISignalBus Bus => this.signalBus != null
+            ? this.signalBus
+            : ApplicationManager.Instance?.Service?.SignalBus;
 
         protected float TempoScale => this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
 
@@ -143,6 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             {
                 this.telegraphVisual?.Hide();
                 this.hitTargetsThisSwing.Clear();
+                this.PublishAttackPhase(AttackExecutionPhase.Active);
                 this.OnActiveEnter();
             }
 
@@ -186,6 +203,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 Mathf.Max(this.minTelegraphDuration, telegraphDuration),
                 Mathf.Max(0.01f, activeDuration),
                 Mathf.Max(0f, recoveryDuration));
+            this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
+        }
+
+        private void PublishAttackPhase(AttackExecutionPhase phase)
+        {
+            this.Bus?.Publish(new EnemyAttackPhaseSignal
+            {
+                MoveId = this.MoveId,
+                Phase = phase,
+                WorldPosition = this.transform.position,
+            });
         }
 
         protected bool FaceTarget()

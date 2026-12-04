@@ -37,6 +37,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private float[] zoneXs = System.Array.Empty<float>();
 
+        protected override CombatMoveId MoveId => CombatMoveId.SlamBarrage;
+
         public override bool Begin()
         {
             if (!this.CanRun)

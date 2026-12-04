@@ -50,6 +50,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private int currentSwipeIndex;
         private int totalSwipes;
 
+        protected override CombatMoveId MoveId => CombatMoveId.MeleeSlash;
+
         public override bool Begin()
         {
             if (!this.CanRun)

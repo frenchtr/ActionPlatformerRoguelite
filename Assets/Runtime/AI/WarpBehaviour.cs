@@ -27,6 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private float destinationX;
 
+        protected override CombatMoveId MoveId => CombatMoveId.Warp;
+
         public override bool Begin()
         {
             if (!this.CanRun)

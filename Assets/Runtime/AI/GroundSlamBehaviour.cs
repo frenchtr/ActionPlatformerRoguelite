@@ -30,6 +30,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private Vector3 slamCenter;
 
+        protected override CombatMoveId MoveId => CombatMoveId.GroundSlam;
+
         public override bool Begin()
         {
             if (!this.CanRun)
