@@ -361,11 +361,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.navigator.OnRunEndedVictory();
 
             // If the player is already inside the trailing Hub when victory finalizes, re-anchor now.
+            // Early enter unwires the seam before HasEnded, so catch-up must not require the wire target.
             var trailingHub = this.navigator.Chain.TrailingHubIndex;
-            if (this.navigator.IsTrailingHubWireTarget()
-                && this.window.Streamer.TryGetRoom(trailingHub, out var room)
+            var playerInTrailingHub = this.window.Streamer.TryGetRoom(trailingHub, out var room)
                 && room != null
-                && room.IsPlayerInside())
+                && room.IsPlayerInside();
+
+            if (RebaseChainOnHubFlow.ShouldResumeAfterVictory(this.navigator, playerInTrailingHub))
             {
                 _ = this.rebaseOnHub.OnTrailingHubEnteredAsync();
             }
