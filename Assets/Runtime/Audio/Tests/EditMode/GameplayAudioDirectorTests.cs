@@ -88,18 +88,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
-        public void LevelUp_TransitionsToPaused_UnlessRunEndActive()
+        public void LevelUp_PlaysChime_WithoutChangingSnapshot()
         {
             var chime = ScriptableObject.CreateInstance<SoundCue>();
             SetPrivate(this.director, "levelUpChime", chime);
 
             this.bus.Publish(new LevelUpSignal { PreviousLevel = 1, NewLevel = 2 });
-            Assert.AreEqual(AudioSnapshotId.Paused, this.audio.LastSnapshot);
 
-            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Death });
-            this.bus.Publish(new LevelUpSignal { PreviousLevel = 2, NewLevel = 3 });
-
-            Assert.AreEqual(AudioSnapshotId.RunEnd, this.audio.LastSnapshot);
+            Assert.IsNull(this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { chime }, this.audio.Played);
             Object.DestroyImmediate(chime);
         }
 

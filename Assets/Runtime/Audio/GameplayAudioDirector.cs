@@ -219,11 +219,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void OnLevelUp(LevelUpSignal signal)
         {
-            if (!this.runEndMixActive)
-            {
-                this.audio?.TransitionTo(AudioSnapshotId.Paused);
-            }
-
+            // Snapshot ducking belongs to UiPauseChanged when a pausing overlay actually opens.
+            // Level-up alone must not leave the mix stuck on Paused with no UI to restore it.
             this.Play(this.levelUpChime);
         }
 
