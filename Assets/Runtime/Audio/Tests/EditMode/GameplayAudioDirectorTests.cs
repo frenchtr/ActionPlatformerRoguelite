@@ -12,7 +12,11 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -55,13 +59,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         public void BossStarted_TransitionsAndPlaysStinger()
         {
             var sting = ScriptableObject.CreateInstance<SoundCue>();
+            var bed = ScriptableObject.CreateInstance<SoundCue>();
             SetPrivate(this.director, "bossStarted", sting);
+            SetPrivate(this.director, "bossBed", bed);
 
             this.bus.Publish(new BossEncounterStartedSignal { RoomId = "BossRoom" });
 
             Assert.AreEqual(AudioSnapshotId.Boss, this.audio.LastSnapshot);
-            CollectionAssert.AreEqual(new[] { sting }, this.audio.Played);
+            CollectionAssert.AreEqual(new[] { sting, bed }, this.audio.Played);
             Object.DestroyImmediate(sting);
+            Object.DestroyImmediate(bed);
         }
 
         [Test]
@@ -97,15 +104,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
-        public void RoomEntered_AfterBoss_RestoresGameplay()
+        public void RoomEntered_AfterBoss_RestoresGameplayAndPlaysDungeonBed()
         {
+            var boss = ScriptableObject.CreateInstance<SoundCue>();
+            var dungeon = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "bossBed", boss);
+            SetPrivate(this.director, "dungeonBed", dungeon);
             this.bus.Publish(new BossEncounterStartedSignal { RoomId = "BossRoom" });
             this.audio.Played.Clear();
+            this.audio.Stopped.Clear();
 
             this.bus.Publish(new RoomEnteredSignal());
 
             Assert.AreEqual(AudioSnapshotId.Gameplay, this.audio.LastSnapshot);
-            Assert.IsEmpty(this.audio.Played);
+            CollectionAssert.AreEqual(new[] { dungeon }, this.audio.Played);
+            CollectionAssert.AreEqual(new[] { boss }, this.audio.Stopped);
+            Object.DestroyImmediate(boss);
+            Object.DestroyImmediate(dungeon);
         }
 
         [Test]
@@ -228,6 +243,76 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             Object.DestroyImmediate(cast);
         }
 
+        [Test]
+        public void DoorAndHealAndShopDeny_PlayAssignedCues()
+        {
+            var open = ScriptableObject.CreateInstance<SoundCue>();
+            var close = ScriptableObject.CreateInstance<SoundCue>();
+            var heal = ScriptableObject.CreateInstance<SoundCue>();
+            var deny = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "doorOpen", open);
+            SetPrivate(this.director, "doorClose", close);
+            SetPrivate(this.director, "heal", heal);
+            SetPrivate(this.director, "shopDeny", deny);
+
+            this.bus.Publish(new DoorOpenedSignal());
+            this.bus.Publish(new DoorClosedSignal());
+            this.bus.Publish(new HealedSignal { Target = this.playerHealth, Amount = 10f });
+            this.bus.Publish(new ShopPurchaseFailedSignal { Index = 0 });
+
+            CollectionAssert.AreEqual(new[] { open, close, heal, deny }, this.audio.Played);
+            Object.DestroyImmediate(open);
+            Object.DestroyImmediate(close);
+            Object.DestroyImmediate(heal);
+            Object.DestroyImmediate(deny);
+        }
+
+        [Test]
+        public void OfferingTaken_BranchesShopPurchase()
+        {
+            var offering = ScriptableObject.CreateInstance<SoundCue>();
+            var shop = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "offeringTaken", offering);
+            SetPrivate(this.director, "shopPurchase", shop);
+
+            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Offering });
+            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Shop });
+
+            CollectionAssert.AreEqual(new[] { offering, shop }, this.audio.Played);
+            Object.DestroyImmediate(offering);
+            Object.DestroyImmediate(shop);
+        }
+
+        [Test]
+        public void UiPauseChanged_TransitionsAndPlaysScreenCues()
+        {
+            var open = ScriptableObject.CreateInstance<SoundCue>();
+            var close = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "screenOpen", open);
+            SetPrivate(this.director, "screenClose", close);
+
+            this.bus.Publish(new UiPauseChangedSignal { IsPaused = true });
+            Assert.AreEqual(AudioSnapshotId.Paused, this.audio.LastSnapshot);
+
+            this.bus.Publish(new UiPauseChangedSignal { IsPaused = false });
+            Assert.AreEqual(AudioSnapshotId.Gameplay, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { open, close }, this.audio.Played);
+            Object.DestroyImmediate(open);
+            Object.DestroyImmediate(close);
+        }
+
+        [Test]
+        public void InteractAccepted_PlaysAssignedCue()
+        {
+            var accept = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "interactAccept", accept);
+
+            this.bus.Publish(new InteractAcceptedSignal());
+
+            CollectionAssert.AreEqual(new[] { accept }, this.audio.Played);
+            Object.DestroyImmediate(accept);
+        }
+
         private static void SetPrivate(object target, string fieldName, object value)
         {
             target.GetType()
@@ -239,13 +324,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             public List<SoundCue> Played { get; } = new();
 
+            public List<SoundCue> Stopped { get; } = new();
+
             public AudioSnapshotId? LastSnapshot { get; set; }
 
             public void Play(SoundCue cue) => this.Played.Add(cue);
 
-            public void Stop(SoundCue cue)
-            {
-            }
+            public void Stop(SoundCue cue) => this.Stopped.Add(cue);
 
             public void TransitionTo(AudioSnapshotId snapshot) => this.LastSnapshot = snapshot;
 
