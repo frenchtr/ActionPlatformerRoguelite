@@ -39,8 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             this.root.Q<VisualElement>("script-field").Add(scriptField);
 
             var configFields = this.root.Q<VisualElement>("config-fields");
-            configFields.Add(new PropertyField(this.serializedObject.FindProperty("baseMaximum")));
-            configFields.Add(new PropertyField(this.serializedObject.FindProperty("signalBus")));
+            this.DrawSerializedFields(configFields);
             this.root.Bind(this.serializedObject);
 
             this.playModeHelp = this.root.Q<HelpBox>("play-mode-help");
@@ -72,9 +71,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             this.resetButton.clicked += this.OnResetClicked;
 
             EditorApplication.playModeStateChanged += this.OnPlayModeStateChanged;
-            this.root.TrackSerializedObjectValue(this.serializedObject, _ => this.RefreshInspector());
+            this.root.TrackSerializedObjectValue(this.serializedObject, _ =>
+            {
+                this.PushSerializedInvulnerabilityToHealth();
+                this.RefreshInspector();
+            });
             this.RefreshInspector();
             return this.root;
+        }
+
+        private void DrawSerializedFields(VisualElement container)
+        {
+            var iterator = this.serializedObject.GetIterator();
+            var enterChildren = true;
+            while (iterator.NextVisible(enterChildren))
+            {
+                enterChildren = false;
+                if (iterator.propertyPath == "m_Script")
+                {
+                    continue;
+                }
+
+                container.Add(new PropertyField(iterator.Copy()));
+            }
+        }
+
+        private void PushSerializedInvulnerabilityToHealth()
+        {
+            if (!Application.isPlaying || this.target is not HealthBehaviour behaviour || behaviour.Health == null)
+            {
+                return;
+            }
+
+            this.serializedObject.Update();
+            var property = this.serializedObject.FindProperty("isInvulnerable");
+            if (property == null)
+            {
+                return;
+            }
+
+            behaviour.Health.IsInvulnerable = property.boolValue;
         }
 
         private void OnDisable()
@@ -124,6 +160,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             {
                 current = this.boundCurrent.Value;
                 maximum = this.boundMaximum.Value;
+                this.PullLiveInvulnerabilityIntoSerializedField();
             }
             else
             {
@@ -199,6 +236,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
         private void OnLiveStatChanged()
         {
             this.RefreshInspector();
+        }
+
+        private void PullLiveInvulnerabilityIntoSerializedField()
+        {
+            if (this.target is not HealthBehaviour behaviour || behaviour.Health == null)
+            {
+                return;
+            }
+
+            var property = this.serializedObject.FindProperty("isInvulnerable");
+            if (property == null || property.boolValue == behaviour.Health.IsInvulnerable)
+            {
+                return;
+            }
+
+            property.boolValue = behaviour.Health.IsInvulnerable;
+            this.serializedObject.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }
