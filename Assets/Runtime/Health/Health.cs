@@ -13,6 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         private readonly Stat maximum;
         private bool wasDisposed;
         private bool isDead;
+        private bool stickyInvulnerable;
         private int invulnerabilitySourceCount;
 
         public Stat Current => this.current;
@@ -20,16 +21,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         public bool IsDead => this.isDead;
 
         /// <summary>
-        /// Sticky invulnerability flag. When true, <see cref="TakeDamage"/> is a no-op.
-        /// Used by the developer console god-mode cheat. Temporary sources (e.g. dash i-frames)
-        /// use <see cref="AddInvulnerabilitySource"/> / <see cref="RemoveInvulnerabilitySource"/>
-        /// and do not toggle this property.
+        /// Effective invulnerability. True when the sticky latch is on or any temporary
+        /// source (e.g. dash i-frames) is held. The setter writes the sticky latch only
+        /// (god mode / inspector); temporary sources use
+        /// <see cref="AddInvulnerabilitySource"/> / <see cref="RemoveInvulnerabilitySource"/>.
         /// </summary>
-        public bool IsInvulnerable { get; set; }
+        public bool IsInvulnerable
+        {
+            get => this.stickyInvulnerable || this.invulnerabilitySourceCount > 0;
+            set
+            {
+                if (this.stickyInvulnerable == value)
+                {
+                    return;
+                }
+
+                var wasInvulnerable = this.IsInvulnerable;
+                this.stickyInvulnerable = value;
+                if (wasInvulnerable != this.IsInvulnerable)
+                {
+                    this.InvulnerabilityChanged?.Invoke();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Sticky latch written by <see cref="IsInvulnerable"/>'s setter. Temporary sources
+        /// can make <see cref="IsInvulnerable"/> true without this latch.
+        /// </summary>
+        public bool IsInvulnerabilityLatched => this.stickyInvulnerable;
+
+        /// <summary>
+        /// Raised when effective <see cref="IsInvulnerable"/> changes.
+        /// </summary>
+        public event Action InvulnerabilityChanged;
 
         IStat IHealth.Current => this.current;
         IStat IHealth.Maximum => this.maximum;
-        
+
         public Health(IHasHealth entity, ISignalBus signalBus, float baseValue)
         {
             this.current = new Stat()
@@ -40,7 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             {
                 Base = baseValue,
             };
-            
+
             this.entity = entity ?? throw new ArgumentNullException(nameof(entity));
             this.current = this.current ?? throw new ArgumentNullException(nameof(this.current));
             this.maximum = this.maximum ?? throw new ArgumentNullException(nameof(this.maximum));
@@ -57,20 +86,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
 
         public void AddInvulnerabilitySource()
         {
+            var wasInvulnerable = this.IsInvulnerable;
             this.invulnerabilitySourceCount++;
+            if (!wasInvulnerable)
+            {
+                this.InvulnerabilityChanged?.Invoke();
+            }
         }
 
         public void RemoveInvulnerabilitySource()
         {
-            if (this.invulnerabilitySourceCount > 0)
+            if (this.invulnerabilitySourceCount <= 0)
             {
-                this.invulnerabilitySourceCount--;
+                return;
+            }
+
+            var wasInvulnerable = this.IsInvulnerable;
+            this.invulnerabilitySourceCount--;
+            if (wasInvulnerable != this.IsInvulnerable)
+            {
+                this.InvulnerabilityChanged?.Invoke();
             }
         }
 
         public void TakeDamage(IDamageSource source, float amount, IDamageType type)
         {
-            if (this.isDead || this.IsInvulnerable || this.invulnerabilitySourceCount > 0)
+            if (this.isDead || this.IsInvulnerable)
             {
                 return;
             }
@@ -142,6 +183,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
 
             this.wasDisposed = true;
             this.maximum.Changed -= this.OnMaximumChanged;
+            this.InvulnerabilityChanged = null;
         }
 
         private void OnMaximumChanged()

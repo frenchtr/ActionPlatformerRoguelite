@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
 {
@@ -12,6 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
     public sealed class HealthBehaviourEditor : UnityEditor.Editor
     {
         private const string UxmlPath = "Assets/Runtime/Health/Editor/HealthBehaviourEditor.uxml";
+        private const string InvulnerablePropertyPath = "isInvulnerable";
 
         private VisualElement root;
         private HelpBox playModeHelp;
@@ -22,12 +24,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
         private Button damageButton;
         private Button healButton;
         private Button resetButton;
+        private Toggle invulnerableToggle;
         private StatElement maximumStatElement;
         private StatElement currentStatElement;
 
-        private IHealth boundHealth;
+        private HealthModel boundHealth;
         private IStat boundCurrent;
         private IStat boundMaximum;
+        private bool suppressInvulnerableToggleCallback;
 
         public override VisualElement CreateInspectorGUI()
         {
@@ -39,6 +43,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             this.root.Q<VisualElement>("script-field").Add(scriptField);
 
             var configFields = this.root.Q<VisualElement>("config-fields");
+            this.invulnerableToggle = new Toggle("Is Invulnerable")
+            {
+                name = "is-invulnerable-toggle",
+            };
+            this.invulnerableToggle.AddToClassList("unity-base-field__aligned");
+            this.invulnerableToggle.RegisterValueChangedCallback(this.OnInvulnerableToggleChanged);
             this.DrawSerializedFields(configFields);
             this.root.Bind(this.serializedObject);
 
@@ -71,11 +81,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             this.resetButton.clicked += this.OnResetClicked;
 
             EditorApplication.playModeStateChanged += this.OnPlayModeStateChanged;
-            this.root.TrackSerializedObjectValue(this.serializedObject, _ =>
-            {
-                this.PushSerializedInvulnerabilityToHealth();
-                this.RefreshInspector();
-            });
+            this.root.TrackSerializedObjectValue(this.serializedObject, _ => this.RefreshInspector());
             this.RefreshInspector();
             return this.root;
         }
@@ -92,25 +98,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
                     continue;
                 }
 
+                if (iterator.propertyPath == InvulnerablePropertyPath)
+                {
+                    container.Add(this.invulnerableToggle);
+                    continue;
+                }
+
                 container.Add(new PropertyField(iterator.Copy()));
             }
         }
 
-        private void PushSerializedInvulnerabilityToHealth()
+        private void OnInvulnerableToggleChanged(ChangeEvent<bool> evt)
         {
-            if (!Application.isPlaying || this.target is not HealthBehaviour behaviour || behaviour.Health == null)
+            if (this.suppressInvulnerableToggleCallback)
             {
                 return;
             }
 
-            this.serializedObject.Update();
-            var property = this.serializedObject.FindProperty("isInvulnerable");
-            if (property == null)
+            var property = this.serializedObject.FindProperty(InvulnerablePropertyPath);
+            if (property != null)
             {
-                return;
+                property.boolValue = evt.newValue;
+                this.serializedObject.ApplyModifiedProperties();
             }
 
-            behaviour.Health.IsInvulnerable = property.boolValue;
+            if (Application.isPlaying && this.target is HealthBehaviour behaviour && behaviour.Health != null)
+            {
+                behaviour.Health.IsInvulnerable = evt.newValue;
+            }
         }
 
         private void OnDisable()
@@ -160,19 +175,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             {
                 current = this.boundCurrent.Value;
                 maximum = this.boundMaximum.Value;
-                this.PullLiveInvulnerabilityIntoSerializedField();
+                this.SetInvulnerableToggle(this.boundHealth.IsInvulnerable);
             }
             else
             {
                 this.serializedObject.Update();
                 maximum = this.serializedObject.FindProperty("baseMaximum").floatValue;
                 current = maximum;
+                var invulnerableProperty = this.serializedObject.FindProperty(InvulnerablePropertyPath);
+                this.SetInvulnerableToggle(invulnerableProperty is { boolValue: true });
             }
 
             this.healthBar.lowValue = 0f;
             this.healthBar.highValue = Mathf.Max(maximum, 0.0001f);
             this.healthBar.value = Mathf.Clamp(current, 0f, this.healthBar.highValue);
             this.healthBar.title = $"{current:0.#} / {maximum:0.#}";
+        }
+
+        private void SetInvulnerableToggle(bool value)
+        {
+            if (this.invulnerableToggle == null || this.invulnerableToggle.value == value)
+            {
+                return;
+            }
+
+            this.suppressInvulnerableToggleCallback = true;
+            this.invulnerableToggle.SetValueWithoutNotify(value);
+            this.suppressInvulnerableToggleCallback = false;
         }
 
         private void SyncLiveBinding()
@@ -201,6 +230,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             this.boundMaximum = health.Maximum;
             this.boundCurrent.Changed += this.OnLiveStatChanged;
             this.boundMaximum.Changed += this.OnLiveStatChanged;
+            this.boundHealth.InvulnerabilityChanged += this.OnLiveInvulnerabilityChanged;
 
             this.maximumStatElement.Stat = this.boundMaximum;
             this.currentStatElement.Stat = this.boundCurrent;
@@ -216,6 +246,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             if (this.boundMaximum != null)
             {
                 this.boundMaximum.Changed -= this.OnLiveStatChanged;
+            }
+
+            if (this.boundHealth != null)
+            {
+                this.boundHealth.InvulnerabilityChanged -= this.OnLiveInvulnerabilityChanged;
             }
 
             this.boundHealth = null;
@@ -238,21 +273,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
             this.RefreshInspector();
         }
 
-        private void PullLiveInvulnerabilityIntoSerializedField()
+        private void OnLiveInvulnerabilityChanged()
         {
-            if (this.target is not HealthBehaviour behaviour || behaviour.Health == null)
-            {
-                return;
-            }
-
-            var property = this.serializedObject.FindProperty("isInvulnerable");
-            if (property == null || property.boolValue == behaviour.Health.IsInvulnerable)
-            {
-                return;
-            }
-
-            property.boolValue = behaviour.Health.IsInvulnerable;
-            this.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            this.RefreshInspector();
         }
     }
 }

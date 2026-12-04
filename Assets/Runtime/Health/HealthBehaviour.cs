@@ -21,7 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         public Health Health => this.health;
 
         /// <summary>
-        /// Sticky invulnerability. Forwards to the live <see cref="Health"/> when present.
+        /// Effective invulnerability. Forwards to live <see cref="Health"/> when present.
+        /// The setter writes the sticky latch (serialized default / god mode).
         /// </summary>
         public bool IsInvulnerable
         {
