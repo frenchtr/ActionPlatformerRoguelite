@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Hit Confirm
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 0}
+  resource: {fileID: 8300000, guid: c2c57ef8f5ee474faeed184880b8c688, type: 2}
   voiceCap: 4
   minInterval: 0.04

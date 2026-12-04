@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Enemy Death
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 0}
+  resource: {fileID: 8300000, guid: 365b9dbb2f4d49da996a8c49f59e603e, type: 2}
   voiceCap: 6
   minInterval: 0.03

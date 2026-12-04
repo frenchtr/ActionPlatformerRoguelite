@@ -1,0 +1,63 @@
+# Third-party audio notices
+
+All clips under `Assets/Runtime/Audio/Clips/` are CC0 1.0 (public domain dedication).
+Only the mapped files below were copied; full pack archives were not committed.
+
+## Kenney — RPG Audio
+
+- Author: Kenney (www.kenney.nl)
+- URL: https://kenney.nl/assets/rpg-audio
+- License: CC0 1.0
+- Files used:
+  - `cloth1.ogg`, `cloth2.ogg` → player swing whoosh takes
+  - `knifeSlice.ogg`, `knifeSlice2.ogg`, `drawKnife1.ogg` → swing / dash-swing blades
+  - `clothBelt.ogg` → dash whoosh
+  - `footstep00.ogg`–`footstep02.ogg` → footsteps
+  - `doorOpen_1.ogg`, `doorOpen_2.ogg`, `doorClose_1.ogg`, `doorClose_2.ogg` → doors
+  - `metalLatch.ogg` → latch
+  - `handleCoins.ogg` → coin / shop foley
+
+## Kenney — Impact Sounds
+
+- Author: Kenney (www.kenney.nl)
+- URL: https://kenney.nl/assets/impact-sounds
+- License: CC0 1.0
+- Files used:
+  - `impactPlate_light_*.ogg` → hit confirm
+  - `impactPunch_heavy_*.ogg` → player hurt (no voice available in these packs)
+  - `impactSoft_heavy_*.ogg`, `impactPlate_heavy_*.ogg` → player / enemy death
+  - `impactGeneric_light_*.ogg` → enemy death / heal
+  - `impactSoft_medium_*.ogg` → jump / wall-jump
+  - `impactWood_medium_*.ogg` → land
+  - `impactWood_heavy_*.ogg`, `impactPlank_medium_*.ogg` → slam impacts
+  - `impactMining_*.ogg` → charge impacts
+  - `impactMetal_medium_*.ogg` → beam impact
+  - `impactBell_heavy_000.ogg` → temporary boss sting stand-in
+  - `footstep_concrete_*.ogg` → extra footsteps
+
+## Kenney — Interface Sounds
+
+- Author: Kenney (www.kenney.nl)
+- URL: https://kenney.nl/assets/interface-sounds
+- License: CC0 1.0
+- Files used:
+  - `confirmation_*.ogg` → ability cast / UI confirm
+  - `question_001.ogg` → temporary enemy telegraph riser stand-in
+  - `click_*.ogg`, `back_*.ogg`, `error_001.ogg` → UI click / back / deny
+  - `open_001.ogg`, `close_001.ogg`, `maximize_001.ogg` → screen open/close / level-up
+  - `glitch_001.ogg` → warp impact stand-in
+
+## Known weak spots (replace later by swapping clips / containers)
+
+- Sword whoosh is cloth + knife, not a dedicated blade whoosh.
+- Player hurt has no vocal; heavier punch impacts stand in.
+- Enemy telegraph uses a UI “question” riser until a CC0 danger riser is chosen.
+- Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
+- Hub / dungeon / boss beds and room tone still need CC0 loops from OpenGameArt (next ambience pass).
+
+## Authoring note
+
+`SoundCue` assets currently reference a single `AudioClip` because `AudioRandomContainer`
+is not publicly scriptable on Unity 6000.6.7. Sibling takes are kept beside the primary clip
+so Random Containers can be authored in the Editor and dropped onto the cue later.
+Pitch the Kenney one-shots down on that container so the arcade source reads darker.

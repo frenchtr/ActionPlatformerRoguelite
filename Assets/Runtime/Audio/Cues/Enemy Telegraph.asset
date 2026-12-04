@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Enemy Telegraph
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 0}
+  resource: {fileID: 8300000, guid: 0f30ee4e2cc94f79afa2b528ee231f65, type: 2}
   voiceCap: 4
   minInterval: 0.08
