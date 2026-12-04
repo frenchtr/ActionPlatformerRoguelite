@@ -235,7 +235,19 @@ AudioMixerController:
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
   m_UpdateMode: 0
-  m_ExposedParameters: []
+  m_ExposedParameters:
+  - guid: c184bcd1b3354044a8f281e0e16668ad
+    name: AmbienceTrim
+  - guid: dfb7a032c06689d4c8e20846c32181e3
+    name: MasterVolume
+  - guid: 7397834aa8ada344b8d0df93a862b22f
+    name: MusicTrim
+  - guid: 3fee5fa31b3127549ab75ef3e0c9e874
+    name: SFXTrim
+  - guid: 779dff17fa7f64d45aa3333050d95774
+    name: StingerTrim
+  - guid: ce3143cdbff37f74ba5f343a918b291f
+    name: UITrim
   m_AudioMixerGroupViews:
   - guids:
     - 3314b59f8070f64498d0c4e1ce0ce75f
@@ -272,7 +284,7 @@ AudioMixerController:
     - 9885c06aecb80c6438e2a1303563e366
     name: SFX Routing
   m_CurrentViewIndex: 1
-  m_TargetSnapshot: {fileID: -7300194497956099222}
+  m_TargetSnapshot: {fileID: 24500006}
 --- !u!243 &24300002
 AudioMixerGroupController:
   m_ObjectHideFlags: 0
