@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
@@ -20,10 +21,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
     {
         public static bool TryResolvePlayer(out GameObject player)
         {
-            player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null)
+            // The player root and a mesh child can both be tagged Player.
+            // FindGameObjectWithTag returns either one, so prefer the composition root.
+            var character = Object.FindAnyObjectByType<PlayerCharacter>();
+            if (character != null)
             {
+                player = character.gameObject;
                 return true;
+            }
+
+            var tagged = GameObject.FindGameObjectsWithTag("Player");
+            foreach (var candidate in tagged)
+            {
+                var behaviour = FindInHierarchy<HealthBehaviour>(candidate);
+                if (behaviour != null)
+                {
+                    player = behaviour.gameObject;
+                    return true;
+                }
             }
 
             var health = Object.FindAnyObjectByType<HealthBehaviour>();
@@ -45,7 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                 return false;
             }
 
-            var behaviour = player.GetComponentInChildren<HealthBehaviour>();
+            var behaviour = FindInHierarchy<HealthBehaviour>(player);
             if (behaviour?.Health == null)
             {
                 return false;
@@ -63,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                 return false;
             }
 
-            var behaviour = player.GetComponentInChildren<ExperienceBehaviour>();
+            var behaviour = FindInHierarchy<ExperienceBehaviour>(player);
             if (behaviour?.Experience == null)
             {
                 return false;
@@ -161,6 +176,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             }
 
             return false;
+        }
+
+        private static T FindInHierarchy<T>(GameObject candidate)
+            where T : Component
+        {
+            if (candidate == null)
+            {
+                return null;
+            }
+
+            return candidate.GetComponent<T>()
+                ?? candidate.GetComponentInParent<T>(true)
+                ?? candidate.GetComponentInChildren<T>(true);
         }
     }
 }
