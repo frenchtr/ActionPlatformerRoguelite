@@ -2,7 +2,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntry
@@ -20,8 +19,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntr
         private MetaCurrencyWallet wallet;
         [SerializeField]
         private UIService uiService;
-        [SerializeField]
-        private MetaShopScreen metaShopScreen;
         [SerializeField]
         private RunController runController;
 
@@ -51,23 +48,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntr
 
         private void OpenShop()
         {
-            if (this.uiService == null || !this.uiService.IsBound || this.metaShopScreen == null)
+            if (this.uiService == null || !this.uiService.ShowMetaShop())
             {
-                Debug.LogWarning("[HubMetaShopEntry] Cannot open MetaShop — UIService or screen missing.", this);
-                return;
+                Debug.LogWarning(
+                    "[HubMetaShopEntry] Cannot open MetaShop — UIService missing, unbound, or MetaShopScreen unassigned.",
+                    this);
             }
-
-            this.uiService.Show(this.metaShopScreen);
         }
 
         private void CloseShopIfOpen()
         {
-            if (this.uiService != null
-                && this.metaShopScreen != null
-                && this.uiService.ActiveScreen == this.metaShopScreen)
-            {
-                this.uiService.Hide();
-            }
+            this.uiService?.HideMetaShop();
         }
     }
 }
