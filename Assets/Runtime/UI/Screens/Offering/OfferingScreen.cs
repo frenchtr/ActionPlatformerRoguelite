@@ -34,6 +34,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         public CompositeOfferingPool EliteRewardPool => this.eliteRewardPool;
 
+        public bool IsShowingChoices => this.presenter != null && this.presenter.IsOpen;
+
         private void Awake()
         {
             this.EnsurePresenter();

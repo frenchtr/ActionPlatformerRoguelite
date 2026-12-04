@@ -1,8 +1,11 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
@@ -138,6 +141,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsTrue(this.service.IsBound);
 
             Object.DestroyImmediate(decoy.gameObject);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void PushBossOffering_ReturnsFalseAndClearsOverlay_WhenBossOfferingDrawsNoChoices()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var offeringGo = new GameObject("OfferingScreen", typeof(RectTransform));
+            offeringGo.SetActive(false);
+
+            var view = offeringGo.AddComponent<OfferingMenuView>();
+            var offeringScreen = offeringGo.AddComponent<OfferingScreen>();
+            var signalBus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var defaultPool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+            var emptyBossPool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+
+            var screenType = typeof(OfferingScreen);
+            screenType.GetField("view", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, view);
+            screenType.GetField("signalBus", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, signalBus);
+            screenType.GetField("pool", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, defaultPool);
+            screenType.GetField("bossRewardPool", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, emptyBossPool);
+            screenType.GetField("uiService", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, this.service);
+
+            typeof(UIRoot)
+                .GetField("offeringScreen", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(root, offeringScreen);
+
+            var pushed = this.service.PushBossOffering();
+
+            Assert.IsFalse(pushed);
+            Assert.IsFalse(offeringScreen.IsShowingChoices);
+            Assert.AreEqual(0, this.service.OverlayCount);
+
+            Object.DestroyImmediate(emptyBossPool);
+            Object.DestroyImmediate(defaultPool);
+            Object.DestroyImmediate(signalBus);
+            Object.DestroyImmediate(offeringGo);
             Object.DestroyImmediate(root.gameObject);
             DestroyLayers(layers);
         }

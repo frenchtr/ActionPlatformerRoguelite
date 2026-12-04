@@ -129,6 +129,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             this.controller.PushOverlay(this.offeringScreen);
+
+            if (this.offeringScreen is OfferingScreen shownOffering && !shownOffering.IsShowingChoices)
+            {
+                this.controller.PopOverlay(this.offeringScreen);
+                return false;
+            }
+
             return true;
         }
 

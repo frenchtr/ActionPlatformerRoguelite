@@ -1,6 +1,5 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -14,13 +13,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
     {
         private readonly ISignalBus signalBus;
         private readonly RunEndTracker tracker;
-        private readonly Action pushBossOffering;
+        private readonly Func<bool> pushBossOffering;
         private bool wasDisposed;
         private bool waitingForOffering;
 
         public bool IsWaitingForOffering => this.waitingForOffering;
 
-        public BossClearFlow(ISignalBus signalBus, RunEndTracker tracker, Action pushBossOffering)
+        public BossClearFlow(ISignalBus signalBus, RunEndTracker tracker, Func<bool> pushBossOffering)
         {
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
             this.tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
@@ -28,6 +27,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
             this.signalBus.Subscribe<KilledSignal>(this.OnKilled);
             this.signalBus.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
+        }
+
+        public void ResetForNewRun()
+        {
+            this.waitingForOffering = false;
         }
 
         public void Dispose()
@@ -40,11 +45,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.wasDisposed = true;
             this.signalBus.Unsubscribe<KilledSignal>(this.OnKilled);
             this.signalBus.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
+        }
+
+        private void OnRunEnded(RunEndedSignal signal)
+        {
+            this.ResetForNewRun();
         }
 
         private void OnKilled(KilledSignal signal)
         {
-            if (this.tracker.HasEnded || signal.Target == null)
+            if (this.tracker.HasEnded || this.waitingForOffering || signal.Target == null)
             {
                 return;
             }
@@ -62,18 +73,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.tracker.NotifyBossCleared();
             this.waitingForOffering = true;
 
-            if (this.pushBossOffering == null)
+            if (this.pushBossOffering == null || !this.pushBossOffering.Invoke())
             {
                 this.CompleteVictory();
-                return;
             }
-
-            this.pushBossOffering.Invoke();
         }
 
         private void OnOfferingTaken(OfferingTakenSignal signal)
         {
-            if (!this.waitingForOffering || this.tracker.HasEnded)
+            if (!this.waitingForOffering || this.tracker.HasEnded || signal.Source != RunChoiceSource.Offering)
             {
                 return;
             }
