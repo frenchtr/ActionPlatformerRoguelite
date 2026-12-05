@@ -105,6 +105,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void ConvertManaCostToHealthCost_CastSpendsHealthNotMana()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var healthHost = root.AddComponent<PipelineHealthHost>();
+            var health = healthHost.Init(bus, 100f);
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            var caster = root.AddComponent<AbilityCasterModule>();
+            var abilityGo = new GameObject("SignaturePulse");
+            abilityGo.transform.SetParent(root.transform);
+
+            var ability = abilityGo.AddComponent<Ability>();
+            abilityGo.AddComponent<PressTrigger>();
+            var cooldown = abilityGo.AddComponent<CooldownCost>();
+            var manaCost = abilityGo.AddComponent<ManaCost>();
+            manaCost.Amount = 25f;
+            abilityGo.AddComponent<SelfAim>();
+            abilityGo.AddComponent<SphereAoEResolver>();
+            abilityGo.AddComponent<InstantDelivery>();
+            abilityGo.AddComponent<DamageEffect>();
+
+            cooldown.Configure(caster, bus, 0f);
+            ability.AutoBindFromSiblings();
+            ability.BindCaster(caster);
+            ability.ConvertManaCostToHealthCost();
+
+            Assert.That(ability.ManaCost, Is.Null);
+            Assert.That(ability.HealthCost, Is.Not.Null);
+            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(health.Current.Value, Is.EqualTo(75f));
+            Assert.That(mana.Current.Value, Is.EqualTo(100f));
+            Assert.That(cooldown.IsReady, Is.False);
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
         public void ChargeCost_SpendsAndRecharges()
         {
             var go = new GameObject("Charges");
@@ -234,6 +272,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             private void OnDestroy()
             {
                 this.Mana?.Dispose();
+            }
+        }
+
+        private sealed class PipelineHealthHost : MonoBehaviour, IHasHealth
+        {
+            public Health Health { get; private set; }
+
+            IHealth IHasHealth.Health => this.Health;
+
+            public Health Init(ISignalBus signalBus, float maximum)
+            {
+                this.Health = new Health(this, signalBus, maximum);
+                return this.Health;
+            }
+
+            private void OnDestroy()
+            {
+                this.Health?.Dispose();
             }
         }
 

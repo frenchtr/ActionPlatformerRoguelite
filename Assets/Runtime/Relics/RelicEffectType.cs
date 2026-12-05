@@ -6,6 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         IncreaseWeaponDamage = 1,
         ReduceAbilityCooldown = 2,
         ApplyConditionOnKill = 3,
-        EnableDashContactDamage = 4,
+        AbilitiesSpendHealthInsteadOfMana = 4,
+        EnableDashContactDamage = 5,
     }
 }

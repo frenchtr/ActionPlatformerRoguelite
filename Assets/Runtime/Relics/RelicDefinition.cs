@@ -96,6 +96,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
                 case RelicEffectType.ApplyConditionOnKill:
                     this.ApplyConditionOnKill(host);
                     break;
+                case RelicEffectType.AbilitiesSpendHealthInsteadOfMana:
+                    this.ApplyAbilitiesSpendHealthInsteadOfMana(host);
+                    break;
                 case RelicEffectType.EnableDashContactDamage:
                     this.ApplyDashContactDamage(host);
                     break;
@@ -152,6 +155,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             }
 
             relay.Add(this.conditionOnKill);
+        }
+
+        private void ApplyAbilitiesSpendHealthInsteadOfMana(IOfferingHost host)
+        {
+            if (!host.TryGet<IAbilityLoadout>(out var loadout))
+            {
+                return;
+            }
+
+            loadout.ConvertManaCostToHealthCost();
         }
 
         private void ApplyDashContactDamage(IOfferingHost host)

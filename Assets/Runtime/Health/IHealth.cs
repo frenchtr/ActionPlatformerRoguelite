@@ -8,6 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         IStat Maximum { get; }
         
         void TakeDamage(IDamageSource source, float amount, IDamageType type);
+        void Spend(IHealthSpendSource source, float amount);
         void Heal(IHealingSource source, float amount);
         void Reset();
         
