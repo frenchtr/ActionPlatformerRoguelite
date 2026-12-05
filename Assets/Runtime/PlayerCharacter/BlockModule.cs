@@ -26,10 +26,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private BlockGuardFeedback guardFeedback;
 
         [SerializeField]
+        private DefenseSuccessFlash successFlash;
+
+        [SerializeField]
         private ScriptableAudioService audioService;
 
         [SerializeField]
         private SoundCue blockStartCue;
+
+        [SerializeField]
+        private SoundCue timedBlockCue;
 
         private HealthBehaviour health;
 
@@ -82,6 +88,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.guardFeedback = this.GetComponent<BlockGuardFeedback>()
                     ?? this.GetComponentInChildren<BlockGuardFeedback>(true);
+            }
+
+            if (this.successFlash == null)
+            {
+                this.successFlash = this.GetComponent<DefenseSuccessFlash>()
+                    ?? this.GetComponentInChildren<DefenseSuccessFlash>(true);
             }
         }
 
@@ -160,11 +172,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.FullBlockArmed && this.MatchesArmedSource(source))
             {
+                this.PlayTimedBlockSuccess(source);
                 this.ClearTimedBlockArm();
                 return 0f;
             }
 
             return amount * Mathf.Clamp01(this.chipDamageFraction);
+        }
+
+        private void PlayTimedBlockSuccess(IDamageSource source)
+        {
+            this.audioService?.Play(this.timedBlockCue);
+            var pos = this.transform.position + Vector3.up;
+            if (source is Component sourceComponent)
+            {
+                pos = sourceComponent.transform.position + Vector3.up;
+            }
+
+            this.successFlash?.PlayTimedBlock(pos);
         }
 
         private void TryArmTimedBlockFromWindows()

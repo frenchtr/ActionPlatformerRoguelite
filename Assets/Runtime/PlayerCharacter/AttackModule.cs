@@ -53,6 +53,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private SoundCue dashSwingCue;
 
+        [SerializeField]
+        [Tooltip("Played once per confirmed hit that is not a riposte.")]
+        private SoundCue hitCue;
+
+        [SerializeField]
+        [Tooltip("Played once when a riposte hit connects.")]
+        private SoundCue riposteCue;
+
         [Header("Riposte")]
         [Tooltip("Damage multiplier applied when Attack hits an enemy during its post-deflect vulnerability.")]
         [SerializeField]
@@ -250,8 +258,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     this.damageStat.Value,
                     this.riposteDamageMultiplier,
                     riposteTarget,
-                    out _);
+                    out var wasRiposte);
                 target.Health.TakeDamage(this, amount, null);
+                this.audioService?.Play(wasRiposte ? this.riposteCue : this.hitCue);
             }
         }
 

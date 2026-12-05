@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         [Tooltip("Late-telegraph window used for parry and timed block. Ends at impact.")]
         [SerializeField]
-        protected float preImpactDefenseWindow = 0.2f;
+        protected float preImpactDefenseWindow = 0.35f;
 
         [SerializeField]
         protected LayerMask hitMask = ~0;
@@ -65,6 +65,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [Tooltip("When true, Attack during the late-telegraph window can deflect this attack.")]
         [SerializeField]
         protected bool isParryable = true;
+
+        [SerializeField]
+        private ParryWindowIndicator parryWindowIndicator;
 
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
@@ -184,6 +187,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             {
                 this.selfHealth = this.GetComponent<HealthBehaviour>();
             }
+
+            if (this.parryWindowIndicator == null)
+            {
+                this.parryWindowIndicator = this.GetComponent<ParryWindowIndicator>()
+                    ?? this.GetComponentInChildren<ParryWindowIndicator>(true);
+            }
         }
 
         protected virtual void OnDisable()
@@ -216,11 +225,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (this.scheduler.Phase == AttackExecutionPhase.Telegraph)
             {
                 this.OnTelegraphTick(deltaTime, this.scheduler.Remaining > this.trackingLockWindow);
+                this.UpdateParryWindowIndicator();
             }
 
             if (this.scheduler.JustEnteredActive)
             {
                 this.UnregisterParryable();
+                this.parryWindowIndicator?.Hide();
                 if (this.HideTelegraphOnActiveEnter)
                 {
                     this.telegraphVisual?.PlayImpactAndHide();
@@ -250,6 +261,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (this.scheduler.JustCompleted)
             {
                 this.UnregisterParryable();
+                this.parryWindowIndicator?.Hide();
                 this.telegraphVisual?.HideAll();
                 this.ActiveAttackIndicator = null;
                 this.attackFeedback?.HideActive();
@@ -262,6 +274,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         public override void Cancel()
         {
             this.UnregisterParryable();
+            this.parryWindowIndicator?.Hide();
             this.scheduler.Cancel();
             this.hitTargetsThisSwing.Clear();
             this.telegraphVisual?.HideAll();
@@ -270,6 +283,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.motionModule?.CancelMotion();
             this.commandBridge?.Stop();
             this.OnCancelled();
+        }
+
+        private void UpdateParryWindowIndicator()
+        {
+            if (this.parryWindowIndicator == null)
+            {
+                return;
+            }
+
+            if (!this.isParryable || !this.scheduler.IsInPreImpactDefenseWindow)
+            {
+                this.parryWindowIndicator.Hide();
+                return;
+            }
+
+            this.parryWindowIndicator.Show(
+                this.scheduler.RemainingPreImpactDefenseWindow,
+                this.preImpactDefenseWindow);
         }
 
         /// <inheritdoc />

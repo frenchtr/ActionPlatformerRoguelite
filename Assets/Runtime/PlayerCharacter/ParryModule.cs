@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using UnityEngine;
 
@@ -26,6 +27,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private LayerMask parryMask = ~0;
 
+        [SerializeField]
+        private DefenseSuccessFlash successFlash;
+
+        [SerializeField]
+        private ScriptableAudioService audioService;
+
+        [SerializeField]
+        private SoundCue parryCue;
+
         /// <summary>
         /// Raised after a successful deflect. APR-146 should arm riposte vulnerability from this
         /// (the signal bus also receives <see cref="AttackDeflectedSignal"/> from the enemy verb).
@@ -48,6 +58,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             get => this.parryRange;
             set => this.parryRange = Mathf.Max(0f, value);
+        }
+
+        private void Awake()
+        {
+            if (this.successFlash == null)
+            {
+                this.successFlash = this.GetComponent<DefenseSuccessFlash>()
+                    ?? this.GetComponentInChildren<DefenseSuccessFlash>(true);
+            }
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -103,12 +122,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             command.AttackDown = false;
             context.Command = command;
 
+            this.PlayParrySuccess(signal.WorldPosition);
+
             // Ensure riposte can arm even if the enemy prefab was not re-wired yet.
             // TryDeflect already published AttackDeflectedSignal; arm locally if needed.
             this.EnsureRiposteArmed(deflected as Component);
 
             this.Deflected?.Invoke(signal);
             return true;
+        }
+
+        private void PlayParrySuccess(Vector3 worldPosition)
+        {
+            this.audioService?.Play(this.parryCue);
+            this.successFlash?.PlayParry(worldPosition + Vector3.up * 0.5f);
         }
 
         private void EnsureRiposteArmed(Component attackSource)

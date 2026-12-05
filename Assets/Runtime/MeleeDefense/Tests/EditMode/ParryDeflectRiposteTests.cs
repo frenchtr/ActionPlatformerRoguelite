@@ -33,11 +33,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MeleeDefense
             SetPrivate(this.enemyHealth, "baseMaximum", 100f);
             this.riposte = this.enemyGo.AddComponent<RiposteVulnerabilityBehaviour>();
             SetPrivate(this.riposte, "signalBus", this.signalBus);
-            SetPrivate(this.riposte, "vulnerabilityDuration", 0.5f);
+            SetPrivate(this.riposte, "vulnerabilityDuration", 0.75f);
             this.slash = this.enemyGo.AddComponent<MeleeSlashBehaviour>();
             SetPrivate(this.slash, "signalBus", this.signalBus);
             SetPrivate(this.slash, "isParryable", true);
-            SetPrivate(this.slash, "preImpactDefenseWindow", 0.22f);
+            SetPrivate(this.slash, "preImpactDefenseWindow", 0.35f);
             SetPrivate(this.slash, "selfHealth", this.enemyHealth);
 
             InvokeMessage(this.enemyHealth, "Awake");
@@ -113,7 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MeleeDefense
         public void AttackAfterVulnerabilityClosed_IsNormalDamage()
         {
             this.riposte.ArmRiposteVulnerability(0.2f);
-            this.riposte.Tick(0.25f);
+            this.riposte.Tick(0.21f);
             Assert.That(this.riposte.IsRiposteVulnerable, Is.False);
 
             var amount = RiposteDamage.Resolve(
@@ -132,7 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MeleeDefense
         public void EarlyAttack_DoesNotDeflect_OrArmRiposte()
         {
             this.BeginTelegraph(0.5f);
-            // Still early telegraph — outside 0.22s pre-impact window.
+            // Still early telegraph — outside 0.35s pre-impact window.
             Assert.That(this.slash.IsParryWindowOpen, Is.False);
             Assert.That(this.slash.TryDeflect(this.attack), Is.False);
             Assert.That(this.slash.IsRunning, Is.True);
@@ -184,7 +184,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MeleeDefense
         private void AdvanceSchedulerIntoParryWindow()
         {
             var scheduler = GetPrivate<TelegraphAttackScheduler>(this.slash, "scheduler");
-            // 0.5 telegraph, 0.22 window → enter window after 0.3s elapsed (remaining 0.2).
+            // 0.5 telegraph, 0.35 window → enter window after ~0.15s elapsed.
             while (!scheduler.IsInPreImpactDefenseWindow && scheduler.Phase == AttackExecutionPhase.Telegraph)
             {
                 scheduler.Tick(0.05f);

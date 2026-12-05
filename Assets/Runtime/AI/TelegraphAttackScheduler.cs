@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private float telegraphDuration = 0.01f;
         private float activeDuration = 0.2f;
         private float recoveryDuration = 0.3f;
-        private float preImpactDefenseWindowDuration = 0.2f;
+        private float preImpactDefenseWindowDuration = 0.35f;
 
         public AttackExecutionPhase Phase { get; private set; } = AttackExecutionPhase.Idle;
 
@@ -83,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             float telegraphDuration,
             float activeDuration,
             float recoveryDuration,
-            float preImpactDefenseWindowDuration = 0.2f)
+            float preImpactDefenseWindowDuration = 0.35f)
         {
             this.JustEnteredTelegraph = false;
             this.JustEnteredActive = false;

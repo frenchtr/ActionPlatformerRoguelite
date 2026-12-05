@@ -25,6 +25,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             "Assets/Runtime/Audio/Clips/Player/dash_whoosh_02.ogg",
         };
 
+        public static readonly string[] PlayerBlock =
+        {
+            "Assets/Runtime/Audio/Clips/Ui/latch_01.ogg",
+            "Assets/Runtime/Audio/Clips/Combat/impact_slam_01.ogg",
+        };
+
+        public static readonly string[] PlayerTimedBlock =
+        {
+            "Assets/Runtime/Audio/Clips/Combat/impact_slash_01.ogg",
+            "Assets/Runtime/Audio/Clips/Combat/impact_slash_02.ogg",
+        };
+
+        public static readonly string[] PlayerParry =
+        {
+            "Assets/Runtime/Audio/Clips/Combat/ability_cast_01.ogg",
+            "Assets/Runtime/Audio/Clips/Combat/ability_cast_02.ogg",
+        };
+
+        public static readonly string[] PlayerRiposte =
+        {
+            "Assets/Runtime/Audio/Clips/Combat/hit_confirm_02.ogg",
+            "Assets/Runtime/Audio/Clips/Combat/hit_confirm_03.ogg",
+        };
+
         public static readonly string[] EnemyMeleeSlash =
         {
             "Assets/Runtime/Audio/Clips/Combat/enemy_slash_01.ogg",
