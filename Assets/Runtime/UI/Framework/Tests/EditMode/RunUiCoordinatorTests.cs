@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
@@ -42,6 +44,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             harness.Root.Controller.PopOverlay();
             harness.Coordinator.NotifyOfferingClosed();
             Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+            Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
+
+            harness.Destroy();
+        }
+
+        [Test]
+        public void TryOpenNextLevelUp_WhenDrawFails_KeepsPendingAndDoesNotMarkOpen()
+        {
+            var harness = Harness.Create(drawablePools: false);
+            harness.Coordinator.EnqueueLevelUp();
+
+            Assert.IsFalse(harness.Coordinator.TryOpenNextLevelUp());
+            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
             Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
 
             harness.Destroy();
@@ -104,7 +120,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             public Dictionary<UILayerId, UILayer> Layers { get; private set; }
             private readonly List<Object> owned = new();
 
-            public static Harness Create(bool withElitePool = false, bool withBossPool = false)
+            public static Harness Create(
+                bool withElitePool = false,
+                bool withBossPool = false,
+                bool drawablePools = true)
             {
                 var harness = new Harness();
                 harness.Layers = CreateLayers();
@@ -128,22 +147,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 harness.owned.Add(offeringGo);
                 var view = offeringGo.AddComponent<OfferingMenuView>();
                 var offeringScreen = offeringGo.AddComponent<OfferingScreen>();
-                var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+                var signalBus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+                signalBus.Initialize();
+                harness.owned.Add(signalBus);
+
+                var pool = drawablePools
+                    ? harness.CreateDrawablePool()
+                    : ScriptableObject.CreateInstance<CompositeOfferingPool>();
                 harness.owned.Add(pool);
 
                 SetField(offeringScreen, "view", view);
+                SetField(offeringScreen, "signalBus", signalBus);
                 SetField(offeringScreen, "pool", pool);
+
+                if (drawablePools)
+                {
+                    var hostGo = new GameObject("OfferingHost");
+                    harness.owned.Add(hostGo);
+                    var host = hostGo.AddComponent<OfferingHostBehaviour>();
+                    host.Register<IHasHealth>(new FakeHasHealth());
+                    SetField(offeringScreen, "recipientHost", host);
+                }
 
                 if (withElitePool)
                 {
-                    var elite = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+                    var elite = drawablePools
+                        ? harness.CreateDrawablePool()
+                        : ScriptableObject.CreateInstance<CompositeOfferingPool>();
                     harness.owned.Add(elite);
                     SetField(offeringScreen, "eliteRewardPool", elite);
                 }
 
                 if (withBossPool)
                 {
-                    var boss = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+                    var boss = drawablePools
+                        ? harness.CreateDrawablePool()
+                        : ScriptableObject.CreateInstance<CompositeOfferingPool>();
                     harness.owned.Add(boss);
                     SetField(offeringScreen, "bossRewardPool", boss);
                 }
@@ -161,6 +200,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                         Object.DestroyImmediate(this.owned[i]);
                     }
                 }
+            }
+
+            private CompositeOfferingPool CreateDrawablePool()
+            {
+                var offerings = new[]
+                {
+                    CreateOffering("A"),
+                    CreateOffering("B"),
+                    CreateOffering("C"),
+                };
+                foreach (var offering in offerings)
+                {
+                    this.owned.Add(offering);
+                }
+
+                var provider = ScriptableObject.CreateInstance<OfferingPool>();
+                this.owned.Add(provider);
+                SetField(provider, "offerings", offerings);
+
+                var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+                SetField(pool, "providers", new ScriptableObject[] { provider });
+                return pool;
+            }
+
+            private static OfferingDefinition CreateOffering(string displayName)
+            {
+                var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+                offering.name = displayName;
+                SetField(offering, "displayName", displayName);
+                SetField(offering, "description", $"{displayName} description");
+                SetField(offering, "effectType", OfferingEffectType.Heal);
+                SetField(offering, "amount", 10f);
+                return offering;
             }
 
             private static Dictionary<UILayerId, UILayer> CreateLayers()
@@ -183,6 +255,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                     .GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
                     ?.SetValue(target, value);
             }
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public IHealth Health { get; set; }
         }
     }
 }
