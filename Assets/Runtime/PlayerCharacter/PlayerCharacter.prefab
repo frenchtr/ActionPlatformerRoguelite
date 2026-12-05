@@ -168,6 +168,7 @@ GameObject:
   - component: {fileID: 312712818645941360}
   - component: {fileID: 185500560178769556}
   - component: {fileID: 6928574285142783058}
+  - component: {fileID: 8844221100112233501}
   - component: {fileID: 7418293056184729301}
   - component: {fileID: 8349923958030291135}
   - component: {fileID: 4789971507031764044}
@@ -297,6 +298,7 @@ MonoBehaviour:
   meshRoot: {fileID: 1677453686256288991}
   modules:
   - {fileID: 6928574285142783058}
+  - {fileID: 8844221100112233501}
   - {fileID: 8349923958030291135}
   - {fileID: 4789971507031764044}
   - {fileID: 2268831825511481586}
@@ -332,6 +334,30 @@ MonoBehaviour:
   Cooldown: 0.35
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   dashCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
+  InvulnerabilityDelay: 0
+  InvulnerabilityDuration: 0.12
+  exitClearanceFailSafe: 0.2
+  exitClearanceMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &8844221100112233501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d4e8a2c1f9b4e7a9c3d5f8e0b1a2746, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.DashContactDamageModule
+  hitboxSize: {x: 1.2, y: 1.8, z: 1}
+  hitboxOffset: {x: 0, y: 1, z: 0}
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  drawHitboxGizmo: 1
 --- !u!114 &7418293056184729301
 MonoBehaviour:
   m_ObjectHideFlags: 0

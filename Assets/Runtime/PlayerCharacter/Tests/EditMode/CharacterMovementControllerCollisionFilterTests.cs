@@ -1,4 +1,6 @@
+using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
@@ -71,6 +73,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 Object.DestroyImmediate(selfGo);
                 Object.DestroyImmediate(wallGo);
             }
+        }
+
+        [Test]
+        public void IsColliderValidForCollisions_IgnoresDamageables_WhenFlagEnabled()
+        {
+            var selfGo = new GameObject("Self");
+            var enemyGo = new GameObject("Enemy");
+            try
+            {
+                var controller = selfGo.AddComponent<CharacterMovementController>();
+                enemyGo.SetActive(false);
+                var health = enemyGo.AddComponent<HealthBehaviour>();
+                var enemyCollider = enemyGo.AddComponent<CapsuleCollider>();
+                InvokeAwake(health);
+                enemyGo.SetActive(true);
+
+                controller.IgnoreDamageableColliders = true;
+                Assert.That(controller.IsColliderValidForCollisions(enemyCollider), Is.False);
+
+                controller.IgnoreDamageableColliders = false;
+                Assert.That(controller.IsColliderValidForCollisions(enemyCollider), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(selfGo);
+                Object.DestroyImmediate(enemyGo);
+            }
+        }
+
+        [Test]
+        public void IsColliderValidForCollisions_AllowsWalls_WhenIgnoringDamageables()
+        {
+            var selfGo = new GameObject("Self");
+            var wallGo = new GameObject("Wall");
+            try
+            {
+                var controller = selfGo.AddComponent<CharacterMovementController>();
+                var wallCollider = wallGo.AddComponent<BoxCollider>();
+
+                controller.IgnoreDamageableColliders = true;
+                Assert.That(controller.IsColliderValidForCollisions(wallCollider), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(selfGo);
+                Object.DestroyImmediate(wallGo);
+            }
+        }
+
+        private static void InvokeAwake(object target)
+        {
+            var method = target.GetType().GetMethod(
+                "Awake",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.That(method, Is.Not.Null);
+            method.Invoke(target, null);
         }
     }
 }
