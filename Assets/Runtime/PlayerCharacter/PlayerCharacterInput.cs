@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private InputAction ability;
 
+        private InputAction block;
+
         private bool jumpDown;
 
         private bool dashDown;
@@ -28,6 +30,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool attackDown;
 
         private bool abilityDown;
+
+        private bool blockDown;
 
         public CharacterCommand Current { get; private set; }
 
@@ -44,6 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.dash = map.FindAction("Dash", true);
             this.attack = map.FindAction("Attack", true);
             this.ability = map.FindAction("Ability", true);
+            this.block = map.FindAction("Block", true);
             map.Enable();
         }
 
@@ -65,6 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.dashDown = false;
                 this.attackDown = false;
                 this.abilityDown = false;
+                this.blockDown = false;
                 return;
             }
 
@@ -87,6 +93,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.abilityDown = true;
             }
+
+            if (this.block != null && this.block.WasPressedThisFrame())
+            {
+                this.blockDown = true;
+            }
         }
 
         public override CharacterCommand Consume()
@@ -97,6 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.dashDown = false;
                 this.attackDown = false;
                 this.abilityDown = false;
+                this.blockDown = false;
                 this.Current = default;
                 return default;
             }
@@ -110,12 +122,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 AttackDown = this.attackDown,
                 AbilityDown = this.abilityDown,
                 AbilityHeld = this.ability != null && this.ability.IsPressed(),
+                BlockDown = this.blockDown,
+                BlockHeld = this.block != null && this.block.IsPressed(),
             };
 
             this.jumpDown = false;
             this.dashDown = false;
             this.attackDown = false;
             this.abilityDown = false;
+            this.blockDown = false;
             this.Current = command;
             return command;
         }

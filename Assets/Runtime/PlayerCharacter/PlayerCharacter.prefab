@@ -168,6 +168,7 @@ GameObject:
   - component: {fileID: 312712818645941360}
   - component: {fileID: 185500560178769556}
   - component: {fileID: 6928574285142783058}
+  - component: {fileID: 7418293056184729301}
   - component: {fileID: 8349923958030291135}
   - component: {fileID: 4789971507031764044}
   - component: {fileID: 4262198056626182989}
@@ -326,6 +327,19 @@ MonoBehaviour:
   Cooldown: 0.35
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   dashCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
+--- !u!114 &7418293056184729301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8a2c1e9b6d4703a5e8f0c1d2b3a4e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.BlockModule
+  chipDamageFraction: 0.5
 --- !u!114 &8349923958030291135
 MonoBehaviour:
   m_ObjectHideFlags: 0
