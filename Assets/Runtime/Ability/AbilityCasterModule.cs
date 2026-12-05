@@ -100,6 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.isEvolved = false;
             this.cooldownDuration = Mathf.Max(0f, this.baselineCooldownDuration);
             this.ability?.CooldownCost?.SetDuration(this.cooldownDuration);
+            this.ability?.CooldownCost?.ResetCooldown();
         }
 
         private void CaptureBaselineCooldown()
