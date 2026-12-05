@@ -454,6 +454,22 @@ MonoBehaviour:
   baseRequired: 100
   startingLevel: 1
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+--- !u!114 &6129048372918472099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8a46476b8074da89b65b584ed631ec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.ParryModule
+  parryRange: 3.25
+  parryMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &2268831825511481586
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -123,6 +123,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (!this.IsAttacking
                 && context.Command.AttackDown
+                && !context.SuppressAttack
                 && this.recoveryRemaining <= 0f)
             {
                 this.BeginSwing(context);

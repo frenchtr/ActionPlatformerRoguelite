@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// Shared lifecycle, phase scaling, telegraph/feedback coordination, and cleanup
     /// for all telegraphed modular combat verb components.
     /// </summary>
-    public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource
+    public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource, IParryableAttack
     {
         [Header("Shared Combat Dependencies")]
         [SerializeField]
@@ -49,6 +49,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         protected float trackingLockWindow = 0.25f;
 
+        [Tooltip("Late-telegraph window used for parry (and timed block). Ends at impact.")]
+        [SerializeField]
+        protected float preImpactDefenseWindow = 0.2f;
+
         [SerializeField]
         protected LayerMask hitMask = ~0;
 
@@ -73,10 +77,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public override bool TryBegin() => this.Begin();
 
+        /// <inheritdoc />
+        public bool IsInPreImpactDefenseWindow => this.scheduler.IsInPreImpactDefenseWindow;
+
+        /// <inheritdoc />
+        public float RemainingPreImpactDefenseWindow => this.scheduler.RemainingPreImpactDefenseWindow;
+
+        /// <inheritdoc />
+        public bool IsParryWindowOpen => this.IsInPreImpactDefenseWindow && this.IsRunning;
+
+        /// <inheritdoc />
+        public Vector3 WorldPosition => this.transform.position;
+
         /// <summary>
         /// Move identity for telegraph/impact audio and feedback.
         /// </summary>
         protected abstract CombatMoveId MoveId { get; }
+
+        CombatMoveId IParryableAttack.MoveId => this.MoveId;
 
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
@@ -143,16 +161,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected virtual void Update()
         {
+            this.Tick(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Advances the telegraphed attack lifecycle. Public for EditMode tests.
+        /// </summary>
+        public void Tick(float deltaTime)
+        {
             if (!this.scheduler.IsBusy)
             {
                 return;
             }
 
-            this.scheduler.Tick(Time.deltaTime);
+            this.scheduler.Tick(deltaTime);
 
             if (this.scheduler.Phase == AttackExecutionPhase.Telegraph)
             {
-                this.OnTelegraphTick(Time.deltaTime, this.scheduler.Remaining > this.trackingLockWindow);
+                this.OnTelegraphTick(deltaTime, this.scheduler.Remaining > this.trackingLockWindow);
             }
 
             if (this.scheduler.JustEnteredActive)
@@ -165,7 +191,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.Phase == AttackExecutionPhase.Active)
             {
-                this.OnActiveTick(Time.deltaTime);
+                this.OnActiveTick(deltaTime);
             }
 
             if (this.scheduler.JustEnteredRecovery)
@@ -195,6 +221,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.OnCancelled();
         }
 
+        /// <inheritdoc />
+        public bool TryDeflect(Component parrier)
+        {
+            if (!this.IsParryWindowOpen)
+            {
+                return false;
+            }
+
+            var moveId = this.MoveId;
+            var worldPosition = this.transform.position;
+            this.Cancel();
+
+            var signal = new AttackDeflectedSignal
+            {
+                Parrier = parrier,
+                AttackSource = this,
+                MoveId = moveId,
+                WorldPosition = worldPosition,
+            };
+            this.Bus?.Publish(signal);
+            this.OnDeflected(signal);
+            return true;
+        }
+
+        /// <summary>
+        /// Hook for subclasses / listeners after a successful deflect (APR-146 may also
+        /// subscribe to <see cref="AttackDeflectedSignal"/> on the signal bus).
+        /// </summary>
+        protected virtual void OnDeflected(AttackDeflectedSignal signal)
+        {
+        }
+
         protected void BeginScheduledAttack(float telegraphDuration, float activeDuration, float recoveryDuration)
         {
             this.commandBridge?.Stop();
@@ -202,7 +260,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.scheduler.Begin(
                 Mathf.Max(this.minTelegraphDuration, telegraphDuration),
                 Mathf.Max(0.01f, activeDuration),
-                Mathf.Max(0f, recoveryDuration));
+                Mathf.Max(0f, recoveryDuration),
+                Mathf.Max(0f, this.preImpactDefenseWindow));
             this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
         }
 
