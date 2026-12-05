@@ -106,7 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
             if (manaCost != null)
             {
-                if (Application.isPlaying)
+                if (UnityEngine.Application.isPlaying)
                 {
                     Object.Destroy(manaCost);
                 }
