@@ -1,5 +1,6 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -21,9 +22,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [Tooltip("Fraction of incoming damage applied while hold-blocking (chip). 0.5 = half damage.")]
         private float chipDamageFraction = 0.5f;
 
+        [SerializeField]
+        private BlockGuardFeedback guardFeedback;
+
+        [SerializeField]
+        private ScriptableAudioService audioService;
+
+        [SerializeField]
+        private SoundCue blockStartCue;
+
         private HealthBehaviour health;
 
         private bool registeredMitigator;
+
+        private bool wasBlocking;
 
         private IPreImpactDefenseWindowSource armedAgainst;
 
@@ -65,6 +77,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.health = this.GetComponent<HealthBehaviour>()
                 ?? this.GetComponentInChildren<HealthBehaviour>(true);
+
+            if (this.guardFeedback == null)
+            {
+                this.guardFeedback = this.GetComponent<BlockGuardFeedback>()
+                    ?? this.GetComponentInChildren<BlockGuardFeedback>(true);
+            }
         }
 
         private void OnEnable()
@@ -76,7 +94,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.UnregisterMitigator();
             this.IsBlocking = false;
+            this.wasBlocking = false;
             this.ClearTimedBlockArm();
+            this.guardFeedback?.Hide();
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -84,16 +104,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.TryRegisterMitigator();
             this.IsBlocking = context.Command.BlockHeld;
 
-            if (!this.IsBlocking)
+            if (this.IsBlocking && !this.wasBlocking)
             {
-                this.ClearTimedBlockArm();
-                return;
+                this.audioService?.Play(this.blockStartCue);
             }
 
-            if (context.Command.BlockDown)
+            if (this.IsBlocking)
             {
-                this.TryArmTimedBlockFromWindows();
+                this.guardFeedback?.Show(context.FacingSign);
+
+                if (context.Command.BlockDown)
+                {
+                    this.TryArmTimedBlockFromWindows();
+                }
             }
+            else
+            {
+                this.ClearTimedBlockArm();
+                if (this.wasBlocking)
+                {
+                    this.guardFeedback?.Hide();
+                }
+            }
+
+            this.wasBlocking = this.IsBlocking;
         }
 
         /// <summary>

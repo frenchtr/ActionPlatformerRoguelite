@@ -118,6 +118,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(this.block.FullBlockArmed, Is.False);
         }
 
+        [Test]
+        public void HoldBlocking_ShowsAndHidesGuardFeedback()
+        {
+            var feedback = this.go.AddComponent<BlockGuardFeedback>();
+            InvokeMessage(feedback, "Awake");
+
+            var feedbackField = typeof(BlockModule).GetField(
+                "guardFeedback",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(feedbackField, Is.Not.Null);
+            feedbackField.SetValue(this.block, feedback);
+
+            this.TickBlock(blockHeld: true, blockDown: true);
+            Assert.That(feedback.IsShown, Is.True);
+
+            this.TickBlock(blockHeld: false, blockDown: false);
+            Assert.That(feedback.IsShown, Is.False);
+        }
+
         private void TickBlock(bool blockHeld, bool blockDown)
         {
             var context = new CharacterSimulationContext
