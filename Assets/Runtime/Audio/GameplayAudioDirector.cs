@@ -198,6 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.scope.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.scope.Subscribe<BossEncounterStartedSignal>(this.OnBossStarted);
             this.scope.Subscribe<RunEndedSignal>(this.OnRunEnded);
+            this.scope.Subscribe<HubChromeAvailabilityChangedSignal>(this.OnHubChromeAvailabilityChanged);
             this.scope.Subscribe<LevelUpSignal>(this.OnLevelUp);
             this.scope.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.scope.Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
@@ -245,6 +246,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 : this.runDeathStinger);
         }
 
+        /// <summary>
+        /// Death recovery and trailing-hub rebase publish hub chrome available. That is the
+        /// reliable "back in hub" cue — RoomEntered may not fire when the player is placed
+        /// already inside the hub trigger after a reload.
+        /// </summary>
+        private void OnHubChromeAvailabilityChanged(HubChromeAvailabilityChangedSignal signal)
+        {
+            if (!signal.IsAvailable)
+            {
+                return;
+            }
+
+            this.ExitRunEndMix();
+            this.ApplyHubBeds();
+        }
+
         private void OnLevelUp(LevelUpSignal signal)
         {
             // Snapshot ducking belongs to UiPauseChanged when a pausing overlay actually opens.
@@ -265,15 +282,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void OnRoomEntered(RoomEnteredSignal signal)
         {
-            if (this.bossMixActive && !this.runEndMixActive)
+            // Run-end mix must not stick across hub recovery / the next run. Clear it on enter
+            // (and via hub chrome) so beds and Music restart.
+            this.ExitRunEndMix();
+
+            if (this.bossMixActive)
             {
                 this.bossMixActive = false;
                 this.audio?.TransitionTo(AudioSnapshotId.Gameplay);
-            }
-
-            if (this.runEndMixActive)
-            {
-                return;
             }
 
             var roomType = signal.Room != null ? signal.Room.RoomType : RoomType.Horde;
@@ -385,6 +401,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
             this.Play(this.screenClose);
             this.audio?.TransitionTo(this.bossMixActive ? AudioSnapshotId.Boss : AudioSnapshotId.Gameplay);
+        }
+
+        /// <summary>
+        /// Clears the sticky run-end silence gate and restores the Gameplay snapshot.
+        /// </summary>
+        private void ExitRunEndMix()
+        {
+            if (!this.runEndMixActive)
+            {
+                return;
+            }
+
+            this.runEndMixActive = false;
+            this.bossMixActive = false;
+            this.audio?.TransitionTo(AudioSnapshotId.Gameplay);
         }
 
         private void OnInteractAccepted(InteractAcceptedSignal signal)
