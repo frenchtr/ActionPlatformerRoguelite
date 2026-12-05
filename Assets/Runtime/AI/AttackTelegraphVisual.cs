@@ -61,11 +61,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private void OnDestroy()
         {
-            this.DisposePool(this.slashPool);
-            this.DisposePool(this.slamPool);
-            this.DisposePool(this.chargePool);
-            this.DisposePool(this.beamPool);
-            this.DisposePool(this.warpPool);
+            DisposePool(this.slashPool);
+            DisposePool(this.slamPool);
+            DisposePool(this.chargePool);
+            DisposePool(this.beamPool);
+            DisposePool(this.warpPool);
         }
 
         public IAttackIndicator Acquire(CombatMoveId moveId) => moveId switch
