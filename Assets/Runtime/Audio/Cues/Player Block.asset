@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
+  m_Name: Player Block
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
+  bus: 4
+  resource: {fileID: 8300000, guid: 7a6c5c5203b847cb919b4c97b8b49d5b, type: 3}
+  variants:
+  - {fileID: 8300000, guid: b696e891781d4d46b83ebc45d5e06732, type: 3}
+  voiceCap: 2
+  minInterval: 0.08

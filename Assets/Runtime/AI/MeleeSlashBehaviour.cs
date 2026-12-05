@@ -6,6 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
     /// Telegraphed directional melee slash supporting single hits (Horde) and multi-swipe lunging combos (Elite/Boss).
+    /// Melee slash is the v1 parryable telegraph (APR-135).
     /// </summary>
     public sealed class MeleeSlashBehaviour : AICombatBehaviourBase
     {
@@ -55,6 +56,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
             AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
+
+        protected override void Reset()
+        {
+            base.Reset();
+            this.isParryable = true;
+        }
 
         public override bool Begin()
         {
