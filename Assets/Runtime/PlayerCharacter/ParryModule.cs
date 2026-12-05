@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -102,8 +103,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             command.AttackDown = false;
             context.Command = command;
 
+            // Ensure riposte can arm even if the enemy prefab was not re-wired yet.
+            // TryDeflect already published AttackDeflectedSignal; arm locally if needed.
+            this.EnsureRiposteArmed(deflected as Component);
+
             this.Deflected?.Invoke(signal);
             return true;
+        }
+
+        private void EnsureRiposteArmed(Component attackSource)
+        {
+            if (attackSource == null)
+            {
+                return;
+            }
+
+            var riposte = attackSource.GetComponentInParent<RiposteVulnerabilityBehaviour>();
+            if (riposte == null)
+            {
+                riposte = attackSource.gameObject.AddComponent<RiposteVulnerabilityBehaviour>();
+                riposte.ArmRiposteVulnerability(riposte.VulnerabilityDuration);
+                return;
+            }
+
+            if (!riposte.IsRiposteVulnerable)
+            {
+                riposte.ArmRiposteVulnerability(riposte.VulnerabilityDuration);
+            }
         }
 
         private void CollectNearbyCandidates()
