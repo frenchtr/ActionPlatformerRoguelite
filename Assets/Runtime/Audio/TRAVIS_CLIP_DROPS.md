@@ -3,14 +3,16 @@
 Code and cue wiring for combat SFX variation is on the branch. Drop or replace these
 files under `Assets/Runtime/Audio/Clips/`, then run **Tools → Audio → Rebind SoundCue Resources**.
 
-## Music finals (APR-111) — keep encounter ≠ boss
+## Music beds (APR-111 / APR-113) — keep encounter ≠ boss
 
-See `Clips/Music/TEMP_MUSIC_BEDS.md`. Final drop paths:
+See `Clips/Music/TEMP_MUSIC_BEDS.md`. Drop paths:
 
-| Final bed | Path | Current TEMP | Must not match |
+| Bed | Path | Current | Must not match |
 | --- | --- | --- | --- |
-| Combat / Horde / Elite | `Music/encounter_music.ogg` | Battle Theme A (cynicmusic) | Boss Music |
+| Combat / Horde / Elite | `Music/encounter_music.ogg` | Battle Theme A (cynicmusic) — TEMP | Boss Music |
 | Epic boss fight | `Music/boss_music.ogg` | Determined Pursuit (Emma_MA) — Travis pick A | Encounter Music |
+| Hub | `Music/hub_music.ogg` | At Home - Orchestral (Wolfgang_) — Travis pick | Ambience `hub_bed` |
+| Shop / Event calm | `Music/calm_music.ogg` | Shop Theme / Buy Something! (CleytonKauffman) — Travis pick | Ambience `shop_bed` |
 
 ## Still wanted (content polish)
 

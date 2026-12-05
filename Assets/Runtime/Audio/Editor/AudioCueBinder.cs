@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
             ["Dungeon Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/dungeon_bed.ogg" },
             ["Shop Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/shop_bed.ogg" },
             ["Boss Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/boss_bed.ogg" },
-            // TEMP Music beds (see Clips/Music/TEMP_MUSIC_BEDS.md). Encounter ≠ Boss; replace in place, then rebind.
+            // Music beds (see Clips/Music/TEMP_MUSIC_BEDS.md). Encounter ≠ Boss; replace in place, then rebind.
             ["Boss Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/boss_music.ogg" },
             ["Hub Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/hub_music.ogg" },
             ["Encounter Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/encounter_music.ogg" },

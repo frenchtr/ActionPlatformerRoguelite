@@ -91,6 +91,24 @@ Only the mapped files below were copied; full pack archives were not committed.
   - Epic orchestra loop (volume-reduced + mild filtering) → Boss Music TEMP (`boss_music.ogg`)
   - Travis pick A / tonal-01 for distinct boss bed (Horde/Elite stay on Battle Theme A)
 
+## OpenGameArt — At Home - Orchestral
+
+- Author: Wolfgang_
+- URL: https://opengameart.org/content/at-home-orchestral
+- License: CC0 1.0
+- Files used:
+  - Orchestral loop (volume-matched + mild filtering) → Hub Music (`hub_music.ogg`)
+  - Travis pick for hub Music bed (APR-113)
+
+## OpenGameArt — Shop Theme (Buy Something!)
+
+- Author: CleytonKauffman
+- URL: https://opengameart.org/content/shop-theme
+- License: CC0 1.0
+- Files used:
+  - Shop Theme / Buy Something! loop (volume-matched + mild filtering) → Calm Music (`calm_music.ogg`)
+  - Travis pick for shop / event calm Music bed (APR-111)
+
 ## OpenGameArt — 30 CC0 SFX Loops
 
 - Author: Independent.nu / OGA pack “30 CC0 SFX Loops”
@@ -123,6 +141,8 @@ Only the mapped files below were copied; full pack archives were not committed.
 - Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
 - Encounter Music TEMP is quieted Battle Theme A; swap for the final combat bed when sourced.
 - Boss Music TEMP is quieted Determined Pursuit (Emma_MA); swap for a shorter authored epic boss underscore when sourced.
+- Hub Music is At Home - Orchestral (Wolfgang_); Calm Music is Shop Theme / Buy Something! (CleytonKauffman).
+- Ambience beds (`hub_bed`, `shop_bed`, dungeon/boss) stay separate from Music-bus loops; do not re-copy ambience onto Music filenames.
 - Beds are filled with OGA CC0 loops; replace boss/ghostly preview with a tighter authored loop when available.
 
 ## Authoring note
