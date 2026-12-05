@@ -239,11 +239,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             extra.gameObject.SetActive(true);
             extra.position = worldCenter;
             extra.localScale = ParentCompensated(extra, size);
-            this.ApplyColorTo(this.extraRenderers[index], this.WithAlpha(color, this.outerAlpha));
+            this.ApplyColorTo(this.extraRenderers[index], WithAlpha(color, this.outerAlpha));
             if (extraInner != null)
             {
                 extraInner.localScale = Vector3.one * this.InnerScaleFactor;
-                this.ApplyColorTo(this.extraInnerRenderers[index], this.WithAlpha(color, this.innerAlpha));
+                this.ApplyColorTo(this.extraInnerRenderers[index], WithAlpha(color, this.innerAlpha));
             }
         }
 
@@ -390,8 +390,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private void ApplyColors(Color color)
         {
-            this.ApplyColorTo(this.visualRenderer, this.WithAlpha(color, this.outerAlpha));
-            this.ApplyColorTo(this.innerRenderer, this.WithAlpha(color, this.innerAlpha));
+            this.ApplyColorTo(this.visualRenderer, WithAlpha(color, this.outerAlpha));
+            this.ApplyColorTo(this.innerRenderer, WithAlpha(color, this.innerAlpha));
 
             for (var i = 0; i < this.extras.Count; i++)
             {
@@ -400,10 +400,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                     continue;
                 }
 
-                this.ApplyColorTo(this.extraRenderers[i], this.WithAlpha(color, this.outerAlpha));
+                this.ApplyColorTo(this.extraRenderers[i], WithAlpha(color, this.outerAlpha));
                 if (i < this.extraInnerRenderers.Count)
                 {
-                    this.ApplyColorTo(this.extraInnerRenderers[i], this.WithAlpha(color, this.innerAlpha));
+                    this.ApplyColorTo(this.extraInnerRenderers[i], WithAlpha(color, this.innerAlpha));
                 }
             }
         }
