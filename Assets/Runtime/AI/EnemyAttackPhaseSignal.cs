@@ -1,0 +1,17 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
+{
+    /// <summary>
+    /// Published when a telegraphed enemy attack enters Telegraph or Active.
+    /// </summary>
+    public readonly struct EnemyAttackPhaseSignal
+    {
+        public CombatMoveId MoveId { get; init; }
+
+        public AttackExecutionPhase Phase { get; init; }
+
+        public Vector3 WorldPosition { get; init; }
+    }
+}

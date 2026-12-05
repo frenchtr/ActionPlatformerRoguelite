@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Audio;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
+{
+    /// <summary>
+    /// Humble ScriptableObject host for <see cref="AudioService"/>. Holds the mixer and
+    /// snapshot references and forwards interface calls; contains no playback logic of its own.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Scriptables/Services/Audio Service")]
+    public sealed class ScriptableAudioService : ScriptableObject, IAudioService
+    {
+        [SerializeField]
+        private AudioMixer mixer;
+
+        [SerializeField]
+        private AudioMixerSnapshot gameplaySnapshot;
+
+        [SerializeField]
+        private AudioMixerSnapshot pausedSnapshot;
+
+        [SerializeField]
+        private AudioMixerSnapshot bossSnapshot;
+
+        [SerializeField]
+        private AudioMixerSnapshot runEndSnapshot;
+
+        private AudioService service;
+
+        public void Initialize()
+        {
+            this.service ??= new AudioService(this.mixer, this.BuildSnapshotMap());
+            this.service.Initialize();
+        }
+
+        public void Dispose()
+        {
+            this.service?.Dispose();
+            this.service = null;
+        }
+
+        public void Play(SoundCue cue)
+        {
+            this.EnsureInitialized();
+            this.service?.Play(cue);
+        }
+
+        public void Stop(SoundCue cue)
+        {
+            this.EnsureInitialized();
+            this.service?.Stop(cue);
+        }
+
+        public void TransitionTo(AudioSnapshotId snapshot)
+        {
+            this.EnsureInitialized();
+            this.service?.TransitionTo(snapshot);
+        }
+
+        public void SetBusVolume(AudioBus bus, float linear01)
+        {
+            this.EnsureInitialized();
+            this.service?.SetBusVolume(bus, linear01);
+        }
+
+        private void EnsureInitialized()
+        {
+            if (this.service != null && this.service.IsInitialized)
+            {
+                return;
+            }
+
+            this.Initialize();
+        }
+
+        private Dictionary<AudioSnapshotId, AudioMixerSnapshot> BuildSnapshotMap()
+        {
+            return new Dictionary<AudioSnapshotId, AudioMixerSnapshot>
+            {
+                [AudioSnapshotId.Gameplay] = this.gameplaySnapshot,
+                [AudioSnapshotId.Paused] = this.pausedSnapshot,
+                [AudioSnapshotId.Boss] = this.bossSnapshot,
+                [AudioSnapshotId.RunEnd] = this.runEndSnapshot,
+            };
+        }
+    }
+}

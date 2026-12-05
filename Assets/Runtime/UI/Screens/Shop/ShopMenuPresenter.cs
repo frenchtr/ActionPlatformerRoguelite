@@ -126,6 +126,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
             if (!this.shop.TryBuy(index))
             {
+                this.signalBus?.Publish(new ShopPurchaseFailedSignal { Index = index });
                 this.view.Refresh(this.BuildPresentations(), this.shop.GoldBalance);
                 return;
             }

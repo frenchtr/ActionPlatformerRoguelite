@@ -1,0 +1,366 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
+{
+    public class GameplayAudioDirectorTests
+    {
+        private GameObject host;
+        private GameObject playerGo;
+        private GameplayAudioDirector director;
+        private SignalBus bus;
+        private FakeAudioService audio;
+        private FakePlayerService players;
+        private HealthBehaviour playerHealth;
+
+        [SetUp]
+        public void SetUp()
+        {
+            this.host = new GameObject("AudioDirectorHost");
+            this.director = this.host.AddComponent<GameplayAudioDirector>();
+            this.bus = new SignalBus();
+            this.audio = new FakeAudioService();
+            this.players = new FakePlayerService();
+
+            this.playerGo = new GameObject("Player");
+            this.playerHealth = this.playerGo.AddComponent<HealthBehaviour>();
+            this.players.Player = new FakePlayer(this.playerHealth);
+
+            this.director.Bind(this.audio, this.bus, this.players);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(this.host);
+            Object.DestroyImmediate(this.playerGo);
+        }
+
+        [Test]
+        public void BossStarted_TransitionsAndPlaysStinger()
+        {
+            var sting = ScriptableObject.CreateInstance<SoundCue>();
+            var bed = ScriptableObject.CreateInstance<SoundCue>();
+            var music = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "bossStarted", sting);
+            SetPrivate(this.director, "bossBed", bed);
+            SetPrivate(this.director, "bossMusic", music);
+
+            this.bus.Publish(new BossEncounterStartedSignal { RoomId = "BossRoom" });
+
+            Assert.AreEqual(AudioSnapshotId.Boss, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { sting, bed, music }, this.audio.Played);
+            Object.DestroyImmediate(sting);
+            Object.DestroyImmediate(bed);
+            Object.DestroyImmediate(music);
+        }
+
+        [Test]
+        public void RunEnded_Victory_UsesVictoryStingerAndRunEndMix()
+        {
+            var death = ScriptableObject.CreateInstance<SoundCue>();
+            var victory = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "runDeathStinger", death);
+            SetPrivate(this.director, "runVictoryStinger", victory);
+
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+
+            Assert.AreEqual(AudioSnapshotId.RunEnd, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { victory }, this.audio.Played);
+            Object.DestroyImmediate(death);
+            Object.DestroyImmediate(victory);
+        }
+
+        [Test]
+        public void LevelUp_PlaysChime_WithoutChangingSnapshot()
+        {
+            var chime = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "levelUpChime", chime);
+
+            this.bus.Publish(new LevelUpSignal { PreviousLevel = 1, NewLevel = 2 });
+
+            Assert.IsNull(this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { chime }, this.audio.Played);
+            Object.DestroyImmediate(chime);
+        }
+
+        [Test]
+        public void RoomEntered_AfterBoss_RestoresGameplayAndPlaysDungeonBed()
+        {
+            var boss = ScriptableObject.CreateInstance<SoundCue>();
+            var dungeon = ScriptableObject.CreateInstance<SoundCue>();
+            var music = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "bossBed", boss);
+            SetPrivate(this.director, "dungeonBed", dungeon);
+            SetPrivate(this.director, "bossMusic", music);
+            this.bus.Publish(new BossEncounterStartedSignal { RoomId = "BossRoom" });
+            this.audio.Played.Clear();
+            this.audio.Stopped.Clear();
+
+            this.bus.Publish(new RoomEnteredSignal());
+
+            Assert.AreEqual(AudioSnapshotId.Gameplay, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { dungeon }, this.audio.Played);
+            CollectionAssert.AreEqual(new[] { boss, music }, this.audio.Stopped);
+            Object.DestroyImmediate(boss);
+            Object.DestroyImmediate(dungeon);
+            Object.DestroyImmediate(music);
+        }
+
+        [Test]
+        public void RoomCleared_PlaysAssignedCue()
+        {
+            var clear = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "roomCleared", clear);
+
+            this.bus.Publish(new RoomClearedSignal { RoomId = "Horde" });
+
+            CollectionAssert.AreEqual(new[] { clear }, this.audio.Played);
+            Object.DestroyImmediate(clear);
+        }
+
+        [Test]
+        public void Damaged_PrefersPlayerHurtOverHitConfirm()
+        {
+            var hurt = ScriptableObject.CreateInstance<SoundCue>();
+            var confirm = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "playerHurt", hurt);
+            SetPrivate(this.director, "hitConfirm", confirm);
+
+            this.bus.Publish(new DamagedSignal
+            {
+                Source = this.playerGo.AddComponent<AttackModule>(),
+                Target = this.playerHealth,
+                Amount = 5f,
+            });
+
+            CollectionAssert.AreEqual(new[] { hurt }, this.audio.Played);
+            Object.DestroyImmediate(hurt);
+            Object.DestroyImmediate(confirm);
+        }
+
+        [Test]
+        public void Damaged_PlayerSourceOnEnemy_PlaysHitConfirm()
+        {
+            var confirm = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "hitConfirm", confirm);
+            var enemy = new GameObject("Enemy");
+            var enemyHealth = enemy.AddComponent<HealthBehaviour>();
+
+            try
+            {
+                this.bus.Publish(new DamagedSignal
+                {
+                    Source = this.playerGo.AddComponent<AttackModule>(),
+                    Target = enemyHealth,
+                    Amount = 5f,
+                });
+
+                CollectionAssert.AreEqual(new[] { confirm }, this.audio.Played);
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemy);
+                Object.DestroyImmediate(confirm);
+            }
+        }
+
+        [Test]
+        public void Died_RoutesPlayerAndEnemyCues()
+        {
+            var playerDeath = ScriptableObject.CreateInstance<SoundCue>();
+            var enemyDeath = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "playerDeath", playerDeath);
+            SetPrivate(this.director, "enemyDeath", enemyDeath);
+
+            this.bus.Publish(new DiedSignal { Target = this.playerHealth });
+            Assert.AreEqual(playerDeath, this.audio.Played[0]);
+
+            var enemy = new GameObject("Enemy");
+            var enemyHealth = enemy.AddComponent<HealthBehaviour>();
+            try
+            {
+                this.bus.Publish(new DiedSignal { Target = enemyHealth });
+                Assert.AreEqual(enemyDeath, this.audio.Played[1]);
+            }
+            finally
+            {
+                Object.DestroyImmediate(enemy);
+                Object.DestroyImmediate(playerDeath);
+                Object.DestroyImmediate(enemyDeath);
+            }
+        }
+
+        [Test]
+        public void EnemyAttackPhase_TelegraphAndSlamImpact()
+        {
+            var telegraph = ScriptableObject.CreateInstance<SoundCue>();
+            var slam = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "enemyTelegraph", telegraph);
+            SetPrivate(this.director, "impactSlam", slam);
+
+            this.bus.Publish(new EnemyAttackPhaseSignal
+            {
+                MoveId = CombatMoveId.LeapSlam,
+                Phase = AttackExecutionPhase.Telegraph,
+            });
+            this.bus.Publish(new EnemyAttackPhaseSignal
+            {
+                MoveId = CombatMoveId.LeapSlam,
+                Phase = AttackExecutionPhase.Active,
+            });
+
+            CollectionAssert.AreEqual(new[] { telegraph, slam }, this.audio.Played);
+            Object.DestroyImmediate(telegraph);
+            Object.DestroyImmediate(slam);
+        }
+
+        [Test]
+        public void AbilityCast_PlaysAssignedCue()
+        {
+            var cast = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "abilityCast", cast);
+
+            this.bus.Publish(new AbilityCastSignal());
+
+            CollectionAssert.AreEqual(new[] { cast }, this.audio.Played);
+            Object.DestroyImmediate(cast);
+        }
+
+        [Test]
+        public void DoorAndHealAndShopDeny_PlayAssignedCues()
+        {
+            var open = ScriptableObject.CreateInstance<SoundCue>();
+            var close = ScriptableObject.CreateInstance<SoundCue>();
+            var heal = ScriptableObject.CreateInstance<SoundCue>();
+            var deny = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "doorOpen", open);
+            SetPrivate(this.director, "doorClose", close);
+            SetPrivate(this.director, "heal", heal);
+            SetPrivate(this.director, "shopDeny", deny);
+
+            this.bus.Publish(new DoorOpenedSignal());
+            this.bus.Publish(new DoorClosedSignal());
+            this.bus.Publish(new HealedSignal { Target = this.playerHealth, Amount = 10f });
+            this.bus.Publish(new ShopPurchaseFailedSignal { Index = 0 });
+
+            CollectionAssert.AreEqual(new[] { open, close, heal, deny }, this.audio.Played);
+            Object.DestroyImmediate(open);
+            Object.DestroyImmediate(close);
+            Object.DestroyImmediate(heal);
+            Object.DestroyImmediate(deny);
+        }
+
+        [Test]
+        public void OfferingTaken_BranchesShopPurchase()
+        {
+            var offering = ScriptableObject.CreateInstance<SoundCue>();
+            var shop = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "offeringTaken", offering);
+            SetPrivate(this.director, "shopPurchase", shop);
+
+            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Offering });
+            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Shop });
+
+            CollectionAssert.AreEqual(new[] { offering, shop }, this.audio.Played);
+            Object.DestroyImmediate(offering);
+            Object.DestroyImmediate(shop);
+        }
+
+        [Test]
+        public void UiPauseChanged_TransitionsAndPlaysScreenCues()
+        {
+            var open = ScriptableObject.CreateInstance<SoundCue>();
+            var close = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "screenOpen", open);
+            SetPrivate(this.director, "screenClose", close);
+
+            this.bus.Publish(new UiPauseChangedSignal { IsPaused = true });
+            Assert.AreEqual(AudioSnapshotId.Paused, this.audio.LastSnapshot);
+
+            this.bus.Publish(new UiPauseChangedSignal { IsPaused = false });
+            Assert.AreEqual(AudioSnapshotId.Gameplay, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { open, close }, this.audio.Played);
+            Object.DestroyImmediate(open);
+            Object.DestroyImmediate(close);
+        }
+
+        [Test]
+        public void InteractAccepted_PlaysAssignedCue()
+        {
+            var accept = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "interactAccept", accept);
+
+            this.bus.Publish(new InteractAcceptedSignal());
+
+            CollectionAssert.AreEqual(new[] { accept }, this.audio.Played);
+            Object.DestroyImmediate(accept);
+        }
+
+        private static void SetPrivate(object target, string fieldName, object value)
+        {
+            target.GetType()
+                .GetField(fieldName, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                ?.SetValue(target, value);
+        }
+
+        private sealed class FakeAudioService : IAudioService
+        {
+            public List<SoundCue> Played { get; } = new();
+
+            public List<SoundCue> Stopped { get; } = new();
+
+            public AudioSnapshotId? LastSnapshot { get; set; }
+
+            public void Play(SoundCue cue) => this.Played.Add(cue);
+
+            public void Stop(SoundCue cue) => this.Stopped.Add(cue);
+
+            public void TransitionTo(AudioSnapshotId snapshot) => this.LastSnapshot = snapshot;
+
+            public void SetBusVolume(AudioBus bus, float linear01)
+            {
+            }
+        }
+
+        private sealed class FakePlayerService : IPlayerService
+        {
+            public IPlayer Player { get; set; }
+        }
+
+        private sealed class FakePlayer : IPlayer
+        {
+            public FakePlayer(HealthBehaviour health)
+            {
+                this.Health = health;
+            }
+
+            public Transform Root => this.Health.transform;
+
+            public HealthBehaviour Health { get; }
+
+            public OfferingHostBehaviour OfferingHost => null;
+
+            public GoldWalletBehaviour GoldWallet => null;
+        }
+    }
+}

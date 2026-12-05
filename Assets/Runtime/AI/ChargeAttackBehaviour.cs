@@ -36,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private float activeChargeDistance;
         private float activeChargeDuration;
 
+        protected override CombatMoveId MoveId => CombatMoveId.ChargeAttack;
+
         public override bool Begin()
         {
             if (!this.CanRun)

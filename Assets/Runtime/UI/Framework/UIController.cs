@@ -11,6 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private readonly IReadOnlyDictionary<UILayerId, UILayer> layers;
         private readonly IGameplayInputGate inputGate;
+        private readonly Action<bool> onUiPauseChanged;
         private readonly Stack<UIScreen> overlayStack = new();
         private UIScreen activeScreen;
         private float timeScaleBeforePause = 1f;
@@ -20,10 +21,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         public UIController(
             IReadOnlyDictionary<UILayerId, UILayer> layers,
-            IGameplayInputGate inputGate = null)
+            IGameplayInputGate inputGate = null,
+            Action<bool> onUiPauseChanged = null)
         {
             this.layers = layers ?? throw new ArgumentNullException(nameof(layers));
             this.inputGate = inputGate;
+            this.onUiPauseChanged = onUiPauseChanged;
             this.RefreshLayerRaycasters();
         }
 
@@ -186,11 +189,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 this.timeScaleBeforePause = Time.timeScale;
                 Time.timeScale = 0f;
                 this.isPausedByUi = true;
+                this.onUiPauseChanged?.Invoke(true);
             }
             else if (!shouldPause && this.isPausedByUi)
             {
                 Time.timeScale = this.timeScaleBeforePause;
                 this.isPausedByUi = false;
+                this.onUiPauseChanged?.Invoke(false);
             }
 
             if (this.inputGate == null)

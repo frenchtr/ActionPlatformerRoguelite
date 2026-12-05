@@ -41,6 +41,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private int currentJumpIndex;
         private int totalJumps;
 
+        protected override CombatMoveId MoveId => CombatMoveId.LeapSlam;
+
         public override bool Begin()
         {
             if (!this.CanRun)

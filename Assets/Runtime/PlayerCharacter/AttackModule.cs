@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
@@ -40,8 +41,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private AttackSwipeFeedback swipeFeedback;
 
+        [SerializeField]
+        private ScriptableAudioService audioService;
+
+        [SerializeField]
+        private SoundCue swingCue;
+
+        [SerializeField]
+        private SoundCue dashSwingCue;
+
         private Stat damageStat;
         private bool isEvolved;
+        private DashModule dashModule;
 
         public override int Priority => 30;
 
@@ -60,6 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void Awake()
         {
             this.selfHealth = this.GetComponent<IHasHealth>();
+            this.dashModule = this.GetComponent<DashModule>();
             this.damageStat = new Stat
             {
                 Base = this.damage,
@@ -153,6 +165,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.activeRemaining = this.activeDuration;
             this.hitThisSwing.Clear();
             this.ShowSwipeFeedback();
+
+            var cue = this.dashModule != null && this.dashModule.IsDashing
+                ? this.dashSwingCue != null ? this.dashSwingCue : this.swingCue
+                : this.swingCue;
+            this.audioService?.Play(cue);
         }
 
         private void ShowSwipeFeedback()

@@ -24,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Application
         public void NestedPorts_AreNullUntilAssignedInAsset()
         {
             Assert.IsNull(this.service.SignalBus);
+            Assert.IsNull(this.service.Audio);
             Assert.IsNull(this.service.RunSession);
             Assert.IsNull(this.service.MetaProgression);
         }

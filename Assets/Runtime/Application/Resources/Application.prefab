@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6528472803021339907}
   - component: {fileID: 1320128179705046767}
   - component: {fileID: 5847293847561029384}
+  - component: {fileID: 7739182045612291845}
   m_Layer: 0
   m_Name: Application
   m_TagString: Untagged
@@ -62,3 +63,48 @@ MonoBehaviour:
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   keyConfig: {fileID: 11400000, guid: 2d625fde59404770aa34a7af9e415d6d, type: 2}
+--- !u!114 &7739182045612291845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1979475971736625561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80c0e1a8b09748cd976c7722d481cbfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.GameplayAudioDirector
+  audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  roomCleared: {fileID: 11400000, guid: dedb7b92dd664b16846692165f0ee09f, type: 2}
+  bossStarted: {fileID: 11400000, guid: a49ba4b19c06452ea16d366041e5bd6e, type: 2}
+  runDeathStinger: {fileID: 11400000, guid: de3f37e889dc4d91a912b2fb1c938373, type: 2}
+  runVictoryStinger: {fileID: 11400000, guid: 6570427e6b0d4516a33a9340fd19f1ce, type: 2}
+  levelUpChime: {fileID: 11400000, guid: a0c6dfefc15940a0902f2864cdcdb40b, type: 2}
+  offeringTaken: {fileID: 11400000, guid: 4d884b7d16314434b04f908d6d664636, type: 2}
+  shopPurchase: {fileID: 11400000, guid: f6d7f7c2555441de9481e459a72a9dba, type: 2}
+  shopDeny: {fileID: 11400000, guid: 0f1a9b32ff7a42ac8fd48590362cfb2f, type: 2}
+  heal: {fileID: 11400000, guid: 5ca31614cb5a49dbb54cab9901068bc4, type: 2}
+  doorOpen: {fileID: 11400000, guid: 5d291fd2c0aa4176bed0c16c4fa53b34, type: 2}
+  doorClose: {fileID: 11400000, guid: 7cee20f35b8a447298f65eb372000a08, type: 2}
+  interactAccept: {fileID: 11400000, guid: e119f116d7bc464cbfd4af037177c54d, type: 2}
+  screenOpen: {fileID: 11400000, guid: 1814cf2151534045b5ebc4c74b8af368, type: 2}
+  screenClose: {fileID: 11400000, guid: a8dc5d9715674f87af6801092b3b5a1e, type: 2}
+  hubBed: {fileID: 11400000, guid: 7978bc9e9ec04652aad9474dafb775e1, type: 2}
+  dungeonBed: {fileID: 11400000, guid: 24afd78b58ae42b6bde2c779e0bc5bb0, type: 2}
+  shopBed: {fileID: 11400000, guid: eaf484c9a5384e3a81eeb7d95261475b, type: 2}
+  bossBed: {fileID: 11400000, guid: 775ae05db2a34f24aae1c0de184e87f1, type: 2}
+  bossMusic: {fileID: 11400000, guid: 466fdd96b4024a3da90870dfa1fc47ef, type: 2}
+  hitConfirm: {fileID: 11400000, guid: 825e35eb2e1a4eef880001bf36930590, type: 2}
+  playerHurt: {fileID: 11400000, guid: d2b5964a859b4cc9aa66aa885b09c658, type: 2}
+  playerDeath: {fileID: 11400000, guid: c2b192ed7692473596f1eb522cf66ca3, type: 2}
+  enemyDeath: {fileID: 11400000, guid: 091a91b542da47f8b3169a4cb8965ad4, type: 2}
+  abilityCast: {fileID: 11400000, guid: e28bfa272d0e44e287d364993d3533ab, type: 2}
+  enemyTelegraph: {fileID: 11400000, guid: 2fde9c8a1a9c48b1a804cca9c298b9c8, type: 2}
+  impactSlash: {fileID: 11400000, guid: 757c2f13c90e46cc9964cda0c7ad5889, type: 2}
+  impactCharge: {fileID: 11400000, guid: 4a9d62b410f7471a858176865f194551, type: 2}
+  impactSlam: {fileID: 11400000, guid: d3c692672429448fa936e0891234cc05, type: 2}
+  impactBeam: {fileID: 11400000, guid: 5197287d3ec849df81d0d95df6dbfbc0, type: 2}
+  impactWarp: {fileID: 11400000, guid: e35735a7f9c54c41b3b3a13cf4be7636, type: 2}

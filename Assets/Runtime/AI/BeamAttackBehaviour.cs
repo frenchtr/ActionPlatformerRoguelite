@@ -39,6 +39,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private int currentSweepIndex;
         private int totalSweeps;
 
+        protected override CombatMoveId MoveId => CombatMoveId.BeamAttack;
+
         public override bool Begin()
         {
             if (!this.CanRun)
