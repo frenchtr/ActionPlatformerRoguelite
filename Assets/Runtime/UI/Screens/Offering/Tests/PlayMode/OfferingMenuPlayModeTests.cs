@@ -65,16 +65,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.UI.Screens.Offe
             Assert.That(this.panelGroup.alpha, Is.EqualTo(1f).Within(0.001f));
             Assert.That(this.panelGroup.interactable, Is.True);
             Assert.That(this.view.AreChoicesInteractable, Is.True);
+            // Regression: Sequence must share useUnscaledTime with child tweens or PrimeTween
+            // logs an error and the paused entrance never completes.
+            LogAssert.NoUnexpectedReceived();
         }
 
         [UnityTest]
         public IEnumerator Hide_DuringEntrance_LeavesChoicesLocked()
         {
             Time.timeScale = 0f;
-            this.view.Show(CreatePresentations(3));
-            yield return new WaitForSecondsRealtime(0.05f);
+            yield return null;
 
+            this.view.Show(CreatePresentations(3));
             Assert.That(this.view.AreChoicesInteractable, Is.False);
+            Assert.That(this.panelGroup.alpha, Is.LessThan(1f));
+
+            // One realtime frame is enough to be "during" the intro without racing completion.
+            yield return new WaitForSecondsRealtime(0.02f);
+            Assert.That(this.view.AreChoicesInteractable, Is.False, "must still be mid-entrance before hide");
+            Assert.That(this.panelGroup.alpha, Is.LessThan(1f));
+
             this.view.Hide();
 
             Assert.That(this.view.IsVisible, Is.False);
