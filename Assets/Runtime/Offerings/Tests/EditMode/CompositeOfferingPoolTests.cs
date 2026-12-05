@@ -186,6 +186,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
         private sealed class FakeWeaponLoadout : IWeaponLoadout
         {
+            private readonly float baselineDamage = 20f;
+
             public IStat Damage { get; } = new Stat { Base = 20f };
 
             public bool IsEvolved { get; private set; }
@@ -203,10 +205,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.IsEvolved = true;
                 this.AddDamageBonus(damageBonus);
             }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                if (this.Damage is Stat damage)
+                {
+                    damage.Base = this.baselineDamage;
+                }
+            }
         }
 
         private sealed class FakeAbilityLoadout : IAbilityLoadout
         {
+            private readonly float baselineDuration = 4f;
             private float duration = 4f;
 
             public IAbilityCooldown Cooldown { get; } = null;
@@ -223,6 +235,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             {
                 this.IsEvolved = true;
                 this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
+            }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                this.duration = this.baselineDuration;
             }
         }
     }

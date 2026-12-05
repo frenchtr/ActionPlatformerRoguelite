@@ -1,0 +1,215 @@
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
+{
+    public class RunMetaBootstrapClearOfferingBuildTests
+    {
+        [Test]
+        public void ClearOfferingBuild_ClearsRelicsEvolutionsAndLoadouts()
+        {
+            var inventory = new RelicInventory();
+            var relic = CreateRelic("iron-heart");
+            Assert.IsTrue(inventory.TryAdd(relic));
+
+            var evolutions = new EvolutionState();
+            Assert.IsTrue(evolutions.TryAcquire("crimson-arc"));
+
+            var weapon = new FakeWeapon(20f);
+            weapon.AddDamageBonus(12f);
+            weapon.Evolve(8f);
+
+            var ability = new FakeAbility(4f);
+            ability.SetCooldownDuration(2f);
+            ability.Evolve(0.5f);
+
+            var host = new FakeHost(inventory, evolutions, weapon, ability);
+
+            RunMetaBootstrap.ClearOfferingBuild(host);
+
+            Assert.AreEqual(0, inventory.Relics.Count);
+            Assert.IsFalse(inventory.Owns(relic));
+            Assert.IsFalse(evolutions.Owns("crimson-arc"));
+            Assert.IsFalse(weapon.IsEvolved);
+            Assert.AreEqual(20f, weapon.Damage.Value, 0.001f);
+            Assert.IsFalse(ability.IsEvolved);
+            Assert.AreEqual(4f, ability.CooldownDuration, 0.001f);
+        }
+
+        [Test]
+        public void ClearOfferingBuild_AllowsPreviouslyOwnedRelicAndEvolutionAgain()
+        {
+            var inventory = new RelicInventory();
+            var relic = CreateRelic("keen-blade");
+            inventory.TryAdd(relic);
+
+            var evolutions = new EvolutionState();
+            evolutions.TryAcquire("crimson-arc");
+
+            var weapon = new FakeWeapon(20f);
+            weapon.Evolve(10f);
+
+            var host = new FakeHost(inventory, evolutions, weapon, new FakeAbility(3f));
+            Assert.IsFalse(relic.CanOffer(host));
+            Assert.IsFalse(evolutions.TryAcquire("crimson-arc"));
+
+            RunMetaBootstrap.ClearOfferingBuild(host);
+
+            Assert.IsTrue(relic.CanOffer(host));
+            Assert.IsTrue(evolutions.TryAcquire("crimson-arc"));
+            Assert.IsFalse(weapon.IsEvolved);
+        }
+
+        private static RelicDefinition CreateRelic(string id)
+        {
+            var relic = ScriptableObject.CreateInstance<RelicDefinition>();
+            relic.name = id;
+            SetField(relic, "id", id);
+            SetField(relic, "displayName", id);
+            SetField(relic, "description", $"{id} description");
+            SetField(relic, "effectType", RelicEffectType.IncreaseMaximumHealth);
+            SetField(relic, "amount", 10f);
+            return relic;
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, fieldName);
+            field.SetValue(target, value);
+        }
+
+        private sealed class FakeWeapon : IWeaponLoadout
+        {
+            private readonly float baselineDamage;
+
+            public FakeWeapon(float damage)
+            {
+                this.baselineDamage = damage;
+                this.Damage = new Stat { Base = damage };
+            }
+
+            public IStat Damage { get; }
+
+            public bool IsEvolved { get; private set; }
+
+            public void AddDamageBonus(float amount)
+            {
+                if (this.Damage is Stat damage && amount > 0f)
+                {
+                    damage.Base += amount;
+                }
+            }
+
+            public void Evolve(float damageBonus)
+            {
+                this.IsEvolved = true;
+                this.AddDamageBonus(damageBonus);
+            }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                if (this.Damage is Stat damage)
+                {
+                    damage.Base = this.baselineDamage;
+                }
+            }
+        }
+
+        private sealed class FakeAbility : IAbilityLoadout
+        {
+            private readonly float baselineDuration;
+            private float duration;
+
+            public FakeAbility(float duration)
+            {
+                this.baselineDuration = duration;
+                this.duration = duration;
+            }
+
+            public IAbilityCooldown Cooldown => null;
+
+            public float CooldownDuration => this.duration;
+
+            public bool IsEvolved { get; private set; }
+
+            public void SetCooldownDuration(float value)
+            {
+                this.duration = value;
+            }
+
+            public void Evolve(float cooldownReduction)
+            {
+                this.IsEvolved = true;
+                this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
+            }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                this.duration = this.baselineDuration;
+            }
+        }
+
+        private sealed class FakeHost : IOfferingHost
+        {
+            private readonly IRelicInventory inventory;
+            private readonly IEvolutionState evolutions;
+            private readonly IWeaponLoadout weapon;
+            private readonly IAbilityLoadout ability;
+
+            public FakeHost(
+                IRelicInventory inventory,
+                IEvolutionState evolutions,
+                IWeaponLoadout weapon,
+                IAbilityLoadout ability)
+            {
+                this.inventory = inventory;
+                this.evolutions = evolutions;
+                this.weapon = weapon;
+                this.ability = ability;
+            }
+
+            public bool TryGet<T>(out T capability) where T : class
+            {
+                if (this.inventory is T inv)
+                {
+                    capability = inv;
+                    return true;
+                }
+
+                if (this.evolutions is T evo)
+                {
+                    capability = evo;
+                    return true;
+                }
+
+                if (this.weapon is T wp)
+                {
+                    capability = wp;
+                    return true;
+                }
+
+                if (this.ability is T ab)
+                {
+                    capability = ab;
+                    return true;
+                }
+
+                capability = null;
+                return false;
+            }
+        }
+    }
+}
