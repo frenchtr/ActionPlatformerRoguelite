@@ -1,3 +1,5 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -8,8 +10,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
 {
     /// <summary>
-    /// Listens for combat damage and fires a Cinemachine Impulse scaled by
-    /// attack kind, enemy tier, and damage amount.
+    /// Fires Cinemachine Impulse for combat hits and defense impacts
+    /// (timed block, parry deflect), scaled by kind, enemy tier, and amount.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CinemachineImpulseSource))]
@@ -43,22 +45,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         private void OnEnable()
         {
             this.Bus?.Subscribe<DamagedSignal>(this.OnDamaged);
+            this.Bus?.Subscribe<CombatImpactSignal>(this.OnCombatImpact);
+            this.Bus?.Subscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
         }
 
         private void OnDisable()
         {
             this.Bus?.Unsubscribe<DamagedSignal>(this.OnDamaged);
+            this.Bus?.Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
+            this.Bus?.Unsubscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
         }
 
         private void OnDamaged(DamagedSignal signal)
         {
-            if (this.impulseSource == null)
-            {
-                return;
-            }
+            this.TryShake(ScreenShakeClassifier.Classify(signal, this.playerService));
+        }
 
-            var classification = ScreenShakeClassifier.Classify(signal, this.playerService);
-            if (!classification.ShouldShake)
+        private void OnCombatImpact(CombatImpactSignal signal)
+        {
+            var settings = this.intensity ?? new ScreenShakeIntensitySettings();
+            this.TryShake(ScreenShakeClassifier.Classify(
+                signal,
+                this.playerService,
+                settings.ParryReferenceAmount));
+        }
+
+        private void OnAttackDeflected(AttackDeflectedSignal signal)
+        {
+            var settings = this.intensity ?? new ScreenShakeIntensitySettings();
+            this.TryShake(ScreenShakeClassifier.Classify(
+                signal,
+                settings.ParryReferenceAmount));
+        }
+
+        private void TryShake(ScreenShakeClassifier.Result classification)
+        {
+            if (this.impulseSource == null || !classification.ShouldShake)
             {
                 return;
             }
@@ -66,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             var force = ScreenShakeIntensity.ComputeForce(
                 classification.Kind,
                 classification.Tier,
-                signal.Amount,
+                classification.Amount,
                 this.intensity);
             if (force <= 0f)
             {

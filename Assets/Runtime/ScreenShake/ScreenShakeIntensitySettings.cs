@@ -19,6 +19,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
 
         public float OutgoingHitBase = 0.45f;
 
+        [Tooltip("Successful timed block — stronger than eating the same hit.")]
+        public float TimedBlockBase = 1.35f;
+
+        [Tooltip("Successful parry deflect — crisp, amplified impact.")]
+        public float ParryDeflectBase = 1.4f;
+
         [Header("Enemy tier scalars (Boss > Elite > Normal)")]
         public float BossTierScalar = 1f;
 
@@ -28,6 +34,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
 
         [Header("Damage scaling")]
         public float ReferenceDamage = 20f;
+
+        [Tooltip("Used when a parry deflect has no damage amount of its own.")]
+        public float ParryReferenceAmount = 20f;
 
         public float MinForce = 0.05f;
 
@@ -41,6 +50,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                 ScreenShakeAttackKind.IncomingStrike => this.IncomingStrikeBase,
                 ScreenShakeAttackKind.IncomingGeneric => this.IncomingGenericBase,
                 ScreenShakeAttackKind.OutgoingHit => this.OutgoingHitBase,
+                ScreenShakeAttackKind.TimedBlock => this.TimedBlockBase,
+                ScreenShakeAttackKind.ParryDeflect => this.ParryDeflectBase,
                 _ => 0f,
             };
         }

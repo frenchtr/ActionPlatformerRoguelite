@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -8,25 +9,29 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
 {
     /// <summary>
-    /// Maps a <see cref="DamagedSignal"/> to attack kind + enemy tier for shake intensity.
+    /// Maps damage and defense-impact signals to attack kind + enemy tier for shake intensity.
     /// </summary>
     public static class ScreenShakeClassifier
     {
         public readonly struct Result
         {
-            public Result(ScreenShakeAttackKind kind, ScreenShakeEnemyTier tier)
+            public Result(ScreenShakeAttackKind kind, ScreenShakeEnemyTier tier, float amount)
             {
                 this.Kind = kind;
                 this.Tier = tier;
+                this.Amount = amount;
             }
 
             public ScreenShakeAttackKind Kind { get; }
 
             public ScreenShakeEnemyTier Tier { get; }
 
+            public float Amount { get; }
+
             public bool ShouldShake =>
                 this.Kind != ScreenShakeAttackKind.None
-                && this.Tier != ScreenShakeEnemyTier.None;
+                && this.Tier != ScreenShakeEnemyTier.None
+                && this.Amount > 0f;
         }
 
         public static Result Classify(DamagedSignal signal, IPlayerService playerService)
@@ -44,7 +49,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                     ResolveIncomingKind(signal.Source),
                     fromSource != ScreenShakeEnemyTier.None
                         ? fromSource
-                        : ScreenShakeEnemyTier.Normal);
+                        : ScreenShakeEnemyTier.Normal,
+                    signal.Amount);
             }
 
             if (!IsPlayerAuthored(signal.Source, playerService))
@@ -58,7 +64,66 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                 return default;
             }
 
-            return new Result(ScreenShakeAttackKind.OutgoingHit, targetTier);
+            return new Result(ScreenShakeAttackKind.OutgoingHit, targetTier, signal.Amount);
+        }
+
+        public static Result Classify(
+            CombatImpactSignal signal,
+            IPlayerService playerService,
+            float parryReferenceAmount)
+        {
+            if (signal.Kind == CombatImpactKind.None || signal.Amount <= 0f)
+            {
+                return default;
+            }
+
+            var playerHealth = playerService?.Player?.Health;
+            if (playerHealth != null
+                && signal.Target != null
+                && !ReferenceEquals(signal.Target, playerHealth))
+            {
+                return default;
+            }
+
+            var tier = ResolveEnemyTier(signal.Source as Component);
+            if (tier == ScreenShakeEnemyTier.None)
+            {
+                tier = ScreenShakeEnemyTier.Normal;
+            }
+
+            return signal.Kind switch
+            {
+                CombatImpactKind.TimedBlock => new Result(
+                    ScreenShakeAttackKind.TimedBlock,
+                    tier,
+                    signal.Amount),
+                CombatImpactKind.ParryDeflect => new Result(
+                    ScreenShakeAttackKind.ParryDeflect,
+                    tier,
+                    signal.Amount > 0f ? signal.Amount : Mathf.Max(0f, parryReferenceAmount)),
+                _ => default,
+            };
+        }
+
+        public static Result Classify(
+            AttackDeflectedSignal signal,
+            float parryReferenceAmount)
+        {
+            if (signal.AttackSource == null || parryReferenceAmount <= 0f)
+            {
+                return default;
+            }
+
+            var tier = ResolveEnemyTier(signal.AttackSource);
+            if (tier == ScreenShakeEnemyTier.None)
+            {
+                tier = ScreenShakeEnemyTier.Normal;
+            }
+
+            return new Result(
+                ScreenShakeAttackKind.ParryDeflect,
+                tier,
+                parryReferenceAmount);
         }
 
         internal static ScreenShakeAttackKind ResolveIncomingKind(IDamageSource source)

@@ -207,10 +207,13 @@ MonoBehaviour:
     IncomingStrikeBase: 1
     IncomingGenericBase: 0.9
     OutgoingHitBase: 0.45
+    TimedBlockBase: 1.35
+    ParryDeflectBase: 1.4
     BossTierScalar: 1
     EliteTierScalar: 0.65
     NormalTierScalar: 0.35
     ReferenceDamage: 20
+    ParryReferenceAmount: 20
     MinForce: 0.05
     MaxForce: 1.5
   velocity:

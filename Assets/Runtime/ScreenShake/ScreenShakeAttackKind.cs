@@ -10,5 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         IncomingStrike = 2,
         IncomingGeneric = 3,
         OutgoingHit = 4,
+        TimedBlock = 5,
+        ParryDeflect = 6,
     }
 }
