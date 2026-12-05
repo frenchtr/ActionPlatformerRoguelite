@@ -238,32 +238,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             this.mitigators.Clear();
             this.maximum.Changed -= this.OnMaximumChanged;
             this.InvulnerabilityChanged = null;
-            this.mitigators.Clear();
-        }
-
-        private float ApplyMitigation(IDamageSource source, float amount, IDamageType type)
-        {
-            if (amount <= 0f || this.mitigators.Count == 0)
-            {
-                return amount;
-            }
-
-            for (var i = 0; i < this.mitigators.Count; i++)
-            {
-                var mitigator = this.mitigators[i];
-                if (mitigator == null)
-                {
-                    continue;
-                }
-
-                amount = mitigator.MitigateIncomingDamage(source, amount, type);
-                if (amount <= 0f)
-                {
-                    return 0f;
-                }
-            }
-
-            return amount;
         }
 
         private void OnMaximumChanged()
