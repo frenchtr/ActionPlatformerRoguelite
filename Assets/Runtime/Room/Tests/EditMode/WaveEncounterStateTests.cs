@@ -81,6 +81,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void ForceAdvanceWave_SkipsRemainingAliveAndAdvances()
+        {
+            var state = new WaveEncounterState(new[]
+            {
+                new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f },
+                new WaveDefinition { Count = 1, DelayBeforeSpawn = 0f },
+            });
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            Assert.That(state.AliveCount, Is.EqualTo(3));
+
+            state.ForceAdvanceWave();
+
+            Assert.That(state.IsCleared, Is.False);
+            Assert.That(state.WaveIndex, Is.EqualTo(1));
+            Assert.That(state.TryConsumeSpawn(out var wave), Is.True);
+            Assert.That(wave.Count, Is.EqualTo(1));
+        }
+
+        [Test]
         public void Endless_LoopsInsteadOfClearing()
         {
             var state = new WaveEncounterState(

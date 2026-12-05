@@ -155,6 +155,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             reloaded.Dispose();
         }
 
+        [Test]
+        public void TryGrant_AddsOwnershipWithoutSpending()
+        {
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var upgrade = CreateUpgrade("starting-gold", MetaUpgradeEffectType.StartingGold, 15, 25);
+            var service = CreateService(wallet, upgrade);
+            service.Initialize(new MetaProgressFileStore(this.tempPath));
+            wallet.Add(50);
+
+            Assert.That(service.TryGrant(upgrade), Is.True);
+            Assert.That(service.Owns("starting-gold"), Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(50));
+            Assert.That(service.TryGrant(upgrade), Is.False);
+
+            service.Dispose();
+        }
+
         private static MetaProgressionService CreateService(
             MetaCurrencyWallet wallet,
             params MetaUpgradeDefinition[] upgrades)
