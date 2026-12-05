@@ -42,11 +42,67 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             this.service.Initialize();
 
-            Assert.AreEqual(1, this.service.GetPoolSize(AudioBus.Music));
+            Assert.AreEqual(2, this.service.GetPoolSize(AudioBus.Music));
             Assert.AreEqual(1, this.service.GetPoolSize(AudioBus.Ambience));
             Assert.AreEqual(2, this.service.GetPoolSize(AudioBus.Stinger));
             Assert.AreEqual(16, this.service.GetPoolSize(AudioBus.Sfx));
             Assert.AreEqual(4, this.service.GetPoolSize(AudioBus.Ui));
+        }
+
+        [Test]
+        public void Crossfade_HardCut_SwapsMusicCues()
+        {
+            this.service.Initialize();
+            var a = CreateCue(AudioBus.Music, voiceCap: 1, minInterval: 0f);
+            var b = CreateCue(AudioBus.Music, voiceCap: 1, minInterval: 0f);
+
+            this.service.Play(a);
+            this.service.Crossfade(b, durationSeconds: 0f);
+
+            Assert.AreEqual(0, this.service.CountActiveVoices(a));
+            Assert.AreEqual(1, this.service.CountActiveVoices(b));
+            Object.DestroyImmediate(a);
+            Object.DestroyImmediate(b);
+        }
+
+        [Test]
+        public void Crossfade_WithDuration_BlendsThenReleasesOutgoing()
+        {
+            this.service.Initialize();
+            var a = CreateCue(AudioBus.Music, voiceCap: 1, minInterval: 0f);
+            var b = CreateCue(AudioBus.Music, voiceCap: 1, minInterval: 0f);
+
+            this.service.Play(a);
+            this.service.Crossfade(b, durationSeconds: 1f);
+
+            Assert.AreEqual(1, this.service.CountActiveVoices(a));
+            Assert.AreEqual(1, this.service.CountActiveVoices(b));
+            Assert.Less(this.service.GetVoiceVolume(b), 0.1f);
+
+            this.service.TickFades(0.5f);
+            Assert.Greater(this.service.GetVoiceVolume(b), 0.4f);
+            Assert.Less(this.service.GetVoiceVolume(a), 0.6f);
+
+            this.service.TickFades(0.5f);
+            Assert.AreEqual(0, this.service.CountActiveVoices(a));
+            Assert.AreEqual(1, this.service.CountActiveVoices(b));
+            Assert.AreEqual(1f, this.service.GetVoiceVolume(b), 0.001f);
+
+            Object.DestroyImmediate(a);
+            Object.DestroyImmediate(b);
+        }
+
+        [Test]
+        public void Crossfade_NullCue_FadesOutMusic()
+        {
+            this.service.Initialize();
+            var a = CreateCue(AudioBus.Music, voiceCap: 1, minInterval: 0f);
+            this.service.Play(a);
+            this.service.Crossfade(null, durationSeconds: 0.5f);
+            this.service.TickFades(0.5f);
+
+            Assert.AreEqual(0, this.service.CountActiveVoices(a));
+            Object.DestroyImmediate(a);
         }
 
         [Test]

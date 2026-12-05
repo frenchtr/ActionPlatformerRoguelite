@@ -52,6 +52,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.service?.Stop(cue);
         }
 
+        public void Crossfade(SoundCue cue, float durationSeconds)
+        {
+            this.EnsureInitialized();
+            this.service?.Crossfade(cue, durationSeconds);
+        }
+
         public void TransitionTo(AudioSnapshotId snapshot)
         {
             this.EnsureInitialized();

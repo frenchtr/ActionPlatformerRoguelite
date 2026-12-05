@@ -63,6 +63,8 @@ Only the mapped files below were copied; full pack archives were not committed.
 - License: CC0 1.0
 - Files used:
   - `swish-7.wav`, `swish-9.wav` (pitched down) → enemy telegraph slash / swipe
+  - `swish-3.wav`, `swish-5.wav` → enemy melee active slash takes (`enemy_slash_01/02`)
+  - Player dash whoosh stays on Kenney clothBelt remasters — do not pull swishes into the player dash pool
 
 ## OpenGameArt — Stone Door
 
@@ -78,7 +80,34 @@ Only the mapped files below were copied; full pack archives were not committed.
 - URL: https://opengameart.org/content/battle-theme-a
 - License: CC0 1.0
 - Files used:
-  - `battleThemeA.mp3` (volume-reduced + mild filtering) → boss Music bus loop
+  - `battleThemeA.mp3` (volume-reduced + mild filtering) → Encounter Music TEMP (`encounter_music.ogg`)
+
+## OpenGameArt — Determined Pursuit
+
+- Author: Emma_MA
+- URL: https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
+- License: CC0 1.0
+- Files used:
+  - Epic orchestra loop (volume-reduced + mild filtering) → Boss Music TEMP (`boss_music.ogg`)
+  - Travis pick A / tonal-01 for distinct boss bed (Horde/Elite stay on Battle Theme A)
+
+## OpenGameArt — At Home - Orchestral
+
+- Author: Wolfgang_
+- URL: https://opengameart.org/content/at-home-orchestral
+- License: CC0 1.0
+- Files used:
+  - Orchestral loop (volume-matched + mild filtering) → Hub Music (`hub_music.ogg`)
+  - Travis pick for hub Music bed (APR-113)
+
+## OpenGameArt — Shop Theme (Buy Something!)
+
+- Author: CleytonKauffman
+- URL: https://opengameart.org/content/shop-theme
+- License: CC0 1.0
+- Files used:
+  - Shop Theme / Buy Something! loop (volume-matched + mild filtering) → Calm Music (`calm_music.ogg`)
+  - Travis pick for shop / event calm Music bed (APR-111)
 
 ## OpenGameArt — 30 CC0 SFX Loops
 
@@ -106,14 +135,23 @@ Only the mapped files below were copied; full pack archives were not committed.
 ## Known weak spots (replace later by swapping clips / containers)
 
 - Sword whoosh is cloth + knife, not a dedicated blade whoosh.
+- Player dash whoosh is a louder / lower remaster of Kenney `clothBelt`; swap for a dedicated air-displacement whoosh when available (`dash_whoosh_01/02`).
+- `impact_slash_01/02` were byte-identical to player blade takes and are no longer bound; delete or replace with unique enemy steel if you want a heavier active hit than the swish pack.
 - Player hurt has no vocal; heavier punch impacts stand in.
 - Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
-- Boss music is a quieted Battle Theme A loop; swap for a shorter authored underscore if it starts to fatigue.
+- Encounter Music TEMP is quieted Battle Theme A; swap for the final combat bed when sourced.
+- Boss Music TEMP is quieted Determined Pursuit (Emma_MA); swap for a shorter authored epic boss underscore when sourced.
+- Hub Music is At Home - Orchestral (Wolfgang_); Calm Music is Shop Theme / Buy Something! (CleytonKauffman).
+- Ambience beds (`hub_bed`, `shop_bed`, dungeon/boss) stay separate from Music-bus loops; do not re-copy ambience onto Music filenames.
 - Beds are filled with OGA CC0 loops; replace boss/ghostly preview with a tighter authored loop when available.
 
 ## Authoring note
 
-`SoundCue` assets currently reference a single `AudioClip` because `AudioRandomContainer`
-is not publicly scriptable on Unity 6000.6.7. Sibling takes are kept beside the primary clip
-so Random Containers can be authored in the Editor and dropped onto the cue later.
-Pitch the Kenney one-shots down on that container so the arcade source reads darker.
+`SoundCue` keeps a primary `resource` plus optional `variants` clip pool. `AudioService`
+picks among those takes with last-take avoidance when `resource` is a single `AudioClip`.
+Prefer replacing the pool with an `AudioRandomContainer` on `resource` once authored in the
+Editor (`AudioRandomContainer` is not publicly scriptable on Unity 6000.6.7); non-clip
+resources skip the code-side pool. Player swing / dash-swing paths and enemy slash /
+telegraph paths must stay disjoint — see `AudioCueBinder.PlayerSwingClipPaths` and
+`EnemySlashClipPaths`. Pitch the Kenney one-shots down on an ARC so the arcade source
+reads darker.

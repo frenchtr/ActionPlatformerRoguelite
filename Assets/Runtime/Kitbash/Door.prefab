@@ -410,11 +410,11 @@ MonoBehaviour:
   isLocked: 0
   openTransition:
     Destination: {x: 0, y: 8.25, z: 0}
-    Duration: 1
+    Duration: 1.625
     Ease: 18
   closeTransition:
     Destination: {x: 0, y: 0.25, z: 0}
-    Duration: 1
+    Duration: 1.767
     Ease: 18
   leafTransform: {fileID: 125862009886382312}
 --- !u!114 &5982465730494552678
