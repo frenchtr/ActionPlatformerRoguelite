@@ -82,14 +82,14 @@ Only the mapped files below were copied; full pack archives were not committed.
 - Files used:
   - `battleThemeA.mp3` (volume-reduced + mild filtering) → Encounter Music TEMP (`encounter_music.ogg`)
 
-## OpenGameArt — Boss Battle #2 (Symphonic Metal)
+## OpenGameArt — Determined Pursuit
 
-- Author: nene
-- URL: https://opengameart.org/content/boss-battle-2-symphonic-metal
+- Author: Emma_MA
+- URL: https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
 - License: CC0 1.0
 - Files used:
-  - Pack note: ZIP filenames are swapped; the file named `boss_battle_#2_metal_opening.wav` is the **loop**
-  - That loop (volume-reduced + mild filtering) → Boss Music TEMP (`boss_music.ogg`)
+  - Epic orchestra loop (volume-reduced + mild filtering) → Boss Music TEMP (`boss_music.ogg`)
+  - Travis pick A / tonal-01 for distinct boss bed (Horde/Elite stay on Battle Theme A)
 
 ## OpenGameArt — 30 CC0 SFX Loops
 
@@ -122,7 +122,7 @@ Only the mapped files below were copied; full pack archives were not committed.
 - Player hurt has no vocal; heavier punch impacts stand in.
 - Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
 - Encounter Music TEMP is quieted Battle Theme A; swap for the final combat bed when sourced.
-- Boss Music TEMP is quieted Boss Battle #2 symphonic metal loop; swap for a shorter authored epic boss underscore when sourced.
+- Boss Music TEMP is quieted Determined Pursuit (Emma_MA); swap for a shorter authored epic boss underscore when sourced.
 - Beds are filled with OGA CC0 loops; replace boss/ghostly preview with a tighter authored loop when available.
 
 ## Authoring note

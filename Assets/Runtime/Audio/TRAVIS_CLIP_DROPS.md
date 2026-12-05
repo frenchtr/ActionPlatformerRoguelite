@@ -7,10 +7,10 @@ files under `Assets/Runtime/Audio/Clips/`, then run **Tools → Audio → Rebind
 
 See `Clips/Music/TEMP_MUSIC_BEDS.md`. Final drop paths:
 
-| Final bed | Path | Must not match |
-| --- | --- | --- |
-| Combat / Horde / Elite | `Music/encounter_music.ogg` | Boss Music |
-| Epic boss fight | `Music/boss_music.ogg` | Encounter Music |
+| Final bed | Path | Current TEMP | Must not match |
+| --- | --- | --- | --- |
+| Combat / Horde / Elite | `Music/encounter_music.ogg` | Battle Theme A (cynicmusic) | Boss Music |
+| Epic boss fight | `Music/boss_music.ogg` | Determined Pursuit (Emma_MA) — Travis pick A | Encounter Music |
 
 ## Still wanted (content polish)
 

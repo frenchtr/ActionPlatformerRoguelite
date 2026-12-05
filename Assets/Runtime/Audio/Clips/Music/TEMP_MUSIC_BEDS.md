@@ -6,7 +6,7 @@ until licensed final loops land.
 | Cue | Temp file | Source | Role |
 | --- | --- | --- | --- |
 | Encounter Music | `encounter_music.ogg` | OGA Battle Theme A (cynicmusic) — former shared boss TEMP | Horde / Elite / Gate combat bed — **keep for combat** |
-| Boss Music | `boss_music.ogg` | OGA Boss Battle #2 symphonic metal loop (nene) | Distinct epic boss bed — hard-cut on boss start |
+| Boss Music | `boss_music.ogg` | OGA Determined Pursuit (Emma_MA) — Travis pick A / tonal-01 | Distinct epic boss bed — hard-cut on boss start |
 | Calm Music | `calm_music.ogg` | copy of `Ambience/shop_bed.ogg` | Shop / Event |
 | Hub Music | `hub_music.ogg` | copy of `Ambience/hub_bed.ogg` | Hub |
 
