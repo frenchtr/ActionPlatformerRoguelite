@@ -1,0 +1,371 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+using Random = System.Random;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
+{
+    public sealed class EncounterChainBuilderTests
+    {
+        private sealed class ZeroRestDirector : IRoomSequenceWeightDirector
+        {
+            public void ModifyWeights(in RoomSequenceWeightContext context, float[] weightsByRoomType)
+            {
+                weightsByRoomType[(int)RoomType.Rest] = 0f;
+            }
+        }
+
+        private sealed class OnlyRestDirector : IRoomSequenceWeightDirector
+        {
+            public void ModifyWeights(in RoomSequenceWeightContext context, float[] weightsByRoomType)
+            {
+                for (var i = 0; i < weightsByRoomType.Length; i++)
+                {
+                    weightsByRoomType[i] = 0f;
+                }
+
+                weightsByRoomType[(int)RoomType.Rest] = 100f;
+            }
+        }
+
+        private RunRoomSequenceRecipe CreateRecipe(
+            int midCount = 30,
+            int? seed = 7,
+            params RunRoomTypePool[] pools)
+        {
+            var recipe = ScriptableObject.CreateInstance<RunRoomSequenceRecipe>();
+            recipe.SetMidRoomCount(midCount);
+            recipe.SetBookendScenes("Hub", "Gate", "Boss");
+            if (seed.HasValue)
+            {
+                recipe.SetSeed(seed.Value, true);
+            }
+
+            if (pools != null && pools.Length > 0)
+            {
+                recipe.SetMidRoomPools(pools);
+            }
+
+            return recipe;
+        }
+
+        private static List<RoomType> ExtractMidTypes(EncounterChainEntry[] entries)
+        {
+            var mids = new List<RoomType>();
+            for (var i = 0; i < entries.Length; i++)
+            {
+                var type = entries[i].RoomType;
+                if (type is RoomType.Home or RoomType.Gate or RoomType.Boss)
+                {
+                    continue;
+                }
+
+                mids.Add(type);
+            }
+
+            return mids;
+        }
+
+        [Test]
+        public void Build_EmitsHomeThirtyMidsBossHome_WithGatesBetween()
+        {
+            var recipe = this.CreateRecipe();
+            try
+            {
+                var entries = EncounterChainBuilder.Build(recipe, new Random(recipe.Seed));
+                Assert.That(
+                    entries.Length,
+                    Is.EqualTo(EncounterChainGenerator.ExpectedEntryCount(recipe.MidRoomCount)));
+                Assert.That(entries.Length, Is.EqualTo(65));
+                Assert.That(entries[0].RoomType, Is.EqualTo(RoomType.Home));
+                Assert.That(entries[0].SceneName, Is.EqualTo("Hub"));
+                Assert.That(entries[^1].RoomType, Is.EqualTo(RoomType.Home));
+                Assert.That(entries[^3].RoomType, Is.EqualTo(RoomType.Boss));
+
+                for (var i = 0; i < entries.Length - 1; i++)
+                {
+                    var left = entries[i].RoomType;
+                    var right = entries[i + 1].RoomType;
+                    if (left != RoomType.Gate && right != RoomType.Gate)
+                    {
+                        Assert.Fail($"Adjacent non-gate pair at {i}: {left}/{right}");
+                    }
+                }
+
+                Assert.That(ExtractMidTypes(entries), Has.Count.EqualTo(30));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_NeverPlacesShopNextToRest()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 11,
+                new RunRoomTypePool(RoomType.Shop, 50f, "Shop"),
+                new RunRoomTypePool(RoomType.Rest, 50f, "Rest"));
+            try
+            {
+                for (var seed = 0; seed < 40; seed++)
+                {
+                    var mids = ExtractMidTypes(
+                        EncounterChainBuilder.Build(recipe, new Random(seed)));
+                    for (var i = 0; i < mids.Count - 1; i++)
+                    {
+                        Assert.That(
+                            EncounterChainBuilder.AreAdjacentForbidden(mids[i], mids[i + 1]),
+                            Is.False,
+                            $"Shop/Rest adjacency at mid {i} seed {seed}");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_EnforcesMaxStreak_WhenMultipleTypesWeighted()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 3,
+                new RunRoomTypePool(RoomType.Horde, 50f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Elite, 50f, "Elite"));
+            try
+            {
+                for (var seed = 0; seed < 30; seed++)
+                {
+                    var mids = ExtractMidTypes(
+                        EncounterChainBuilder.Build(recipe, new Random(seed)));
+                    var streak = 1;
+                    for (var i = 1; i < mids.Count; i++)
+                    {
+                        streak = mids[i] == mids[i - 1] ? streak + 1 : 1;
+                        Assert.That(
+                            streak,
+                            Is.LessThanOrEqualTo(EncounterChainBuilder.MaxConsecutiveSameType),
+                            $"streak at {i} seed {seed}");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_SingleWeightedType_AllowsStreaks()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 10,
+                seed: 1,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"));
+            try
+            {
+                var mids = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(1)));
+                Assert.That(mids, Has.Count.EqualTo(10));
+                Assert.That(mids, Is.All.EqualTo(RoomType.Horde));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_SameSeed_IsDeterministic()
+        {
+            var recipe = this.CreateRecipe(seed: 42);
+            try
+            {
+                var first = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(42)));
+                var second = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(42)));
+                Assert.That(second, Is.EqualTo(first));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_DifferentSeeds_ProduceDifferentMidOrders()
+        {
+            var recipe = this.CreateRecipe(midCount: 30, seed: null);
+            try
+            {
+                var first = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(101)));
+                var second = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(202)));
+                Assert.That(second, Is.Not.EqualTo(first));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_ZeroWeightType_IsExcluded()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 20,
+                seed: 9,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Shop, 0f, "Shop"));
+            try
+            {
+                var mids = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(9)));
+                Assert.That(mids, Has.None.EqualTo(RoomType.Shop));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_DirectorCanZeroRest()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 24,
+                seed: 5,
+                new RunRoomTypePool(RoomType.Horde, 40f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Rest, 40f, "Rest"),
+                new RunRoomTypePool(RoomType.Elite, 20f, "Elite"));
+            try
+            {
+                var mids = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(5), new ZeroRestDirector()));
+                Assert.That(mids, Has.None.EqualTo(RoomType.Rest));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_DirectorCanForceRest()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 12,
+                seed: 2,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Rest, 1f, "Rest"));
+            try
+            {
+                var mids = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(2), new OnlyRestDirector()));
+                Assert.That(mids, Is.All.EqualTo(RoomType.Rest));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_NullDirector_MatchesBaseOnly()
+        {
+            var recipe = this.CreateRecipe(seed: 13);
+            try
+            {
+                var withNull = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(13), null));
+                var without = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(13)));
+                Assert.That(withNull, Is.EqualTo(without));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_TeachingHorde_OnlyAsFirstMidScene()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 7,
+                new RunRoomTypePool(
+                    RoomType.Horde,
+                    100f,
+                    "TeachingHorde",
+                    "Horde_01",
+                    "Horde_02",
+                    "Horde_03"));
+            try
+            {
+                var sawTeachingAsFirst = false;
+                for (var seed = 0; seed < 80; seed++)
+                {
+                    var entries = EncounterChainBuilder.Build(recipe, new Random(seed));
+                    var midScenes = ExtractMidScenes(entries);
+                    Assert.That(midScenes, Has.Count.EqualTo(30));
+
+                    for (var i = 0; i < midScenes.Count; i++)
+                    {
+                        if (midScenes[i] != "TeachingHorde")
+                        {
+                            continue;
+                        }
+
+                        Assert.That(i, Is.EqualTo(0), $"TeachingHorde at mid {i} seed {seed}");
+                        sawTeachingAsFirst = true;
+                    }
+                }
+
+                Assert.That(sawTeachingAsFirst, Is.True, "expected TeachingHorde as first mid at least once");
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void FilterScenesForMidIndex_RemovesTeachingAfterFirst()
+        {
+            var scenes = new[] { "TeachingHorde", "Horde_01", "Horde_02" };
+            Assert.That(
+                EncounterChainBuilder.FilterScenesForMidIndex(scenes, 0),
+                Is.EqualTo(scenes));
+            Assert.That(
+                EncounterChainBuilder.FilterScenesForMidIndex(scenes, 1),
+                Is.EqualTo(new[] { "Horde_01", "Horde_02" }));
+        }
+
+        private static List<string> ExtractMidScenes(EncounterChainEntry[] entries)
+        {
+            var mids = new List<string>();
+            for (var i = 0; i < entries.Length; i++)
+            {
+                var type = entries[i].RoomType;
+                if (type is RoomType.Home or RoomType.Gate or RoomType.Boss)
+                {
+                    continue;
+                }
+
+                mids.Add(entries[i].SceneName);
+            }
+
+            return mids;
+        }
+    }
+}

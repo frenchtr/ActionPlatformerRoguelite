@@ -14,6 +14,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     {
         [Header("Chain")]
         [SerializeField]
+        private RunRoomSequenceRecipe roomSequenceRecipe;
+
+        [SerializeField]
+        [Tooltip("Legacy fixed chain used only when Room Sequence Recipe is unset.")]
         private EncounterChainDefinition encounterChainDefinition;
 
         [SerializeField]
@@ -120,8 +124,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void PushConfigToDriver()
         {
             this.ResolvePlayerRoot();
+            this.EnsureRoomSequenceRecipe();
+
             this.driver.Configure(
                 this.encounterChainDefinition,
+                this.roomSequenceRecipe,
                 this.keepBehind,
                 this.preloadAhead,
                 this.preloadHubWestGate,
@@ -160,6 +167,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.playerRoot = this.playerService?.Player?.Root;
             }
+        }
+
+        private void EnsureRoomSequenceRecipe()
+        {
+            if (this.roomSequenceRecipe != null)
+            {
+                return;
+            }
+
+            this.roomSequenceRecipe = Resources.Load<RunRoomSequenceRecipe>("DefaultRunRoomSequenceRecipe");
+            if (this.roomSequenceRecipe != null)
+            {
+                Debug.LogWarning(
+                    "[RunController] roomSequenceRecipe was unset; loaded Resources/DefaultRunRoomSequenceRecipe.",
+                    this);
+                return;
+            }
+
+            Debug.LogError(
+                "[RunController] roomSequenceRecipe is not assigned — runs will use the legacy fixed chain.",
+                this);
         }
     }
 }

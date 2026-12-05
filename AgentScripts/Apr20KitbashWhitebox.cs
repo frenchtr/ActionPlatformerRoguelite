@@ -213,7 +213,7 @@ public static class Apr20KitbashWhitebox
 
         var levelModule = hubRoot.AddComponent<LevelModule>();
         var room = hubRoot.AddComponent<Room>();
-        room.Configure(RoomType.Hub, "Hub");
+        room.Configure(RoomType.Home, "Hub");
         var hubRoomSo = new SerializedObject(room);
         hubRoomSo.FindProperty("levelModule").objectReferenceValue = levelModule;
         hubRoomSo.ApplyModifiedPropertiesWithoutUndo();
@@ -378,7 +378,7 @@ public static class Apr20KitbashWhitebox
 
         var entries = new[]
         {
-            new EncounterChainEntry("Hub", RoomType.Hub),
+            new EncounterChainEntry("Hub", RoomType.Home),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("TeachingHorde", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
@@ -394,7 +394,7 @@ public static class Apr20KitbashWhitebox
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Boss", RoomType.Boss),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Hub", RoomType.Hub),
+            new EncounterChainEntry("Hub", RoomType.Home),
         };
 
         chain.SetEntries(entries);

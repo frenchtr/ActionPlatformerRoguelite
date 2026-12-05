@@ -12,11 +12,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
             definition.SetEntries(new[]
             {
-                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Hub", RoomType.Home),
                 new EncounterChainEntry("Gate", RoomType.Gate),
                 new EncounterChainEntry("Boss", RoomType.Boss),
                 new EncounterChainEntry("Gate", RoomType.Gate),
-                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Hub", RoomType.Home),
             });
             return definition;
         }
