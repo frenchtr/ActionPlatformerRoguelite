@@ -41,6 +41,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private ShopMenuPresenter presenter;
         private string pendingShopId = "Shop";
 
+        public bool IsShowingShop => this.presenter != null && this.presenter.IsOpen;
+
+        public string OpenShopId => this.presenter != null ? this.presenter.OpenShopId : null;
+
+        public string DescribeOpenStock() =>
+            this.presenter != null ? this.presenter.DescribeStock() : "Shop presenter not ready.";
+
+        public bool TryBuyItem(int index) =>
+            this.presenter != null && this.presenter.TryBuy(index);
+
+        public void CloseOpenShop() => this.presenter?.Close();
+
         private void Awake()
         {
             this.EnsurePresenter();

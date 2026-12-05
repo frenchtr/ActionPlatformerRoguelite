@@ -13,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         bool TryPurchase(MetaUpgradeDefinition upgrade);
 
+        bool TryGrant(MetaUpgradeDefinition upgrade);
+
         void ClearOwnedUpgrades();
 
         IMetaEffectApplicator CreateEffectApplicator();

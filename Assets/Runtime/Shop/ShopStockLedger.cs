@@ -52,5 +52,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         {
             this.byShopId.Clear();
         }
+
+        public bool Clear(string shopId)
+        {
+            if (string.IsNullOrEmpty(shopId))
+            {
+                return false;
+            }
+
+            return this.byShopId.Remove(shopId);
+        }
+
+        public IReadOnlyList<string> ListShopIds()
+        {
+            if (this.byShopId.Count == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            var ids = new string[this.byShopId.Count];
+            this.byShopId.Keys.CopyTo(ids, 0);
+            return ids;
+        }
     }
 }

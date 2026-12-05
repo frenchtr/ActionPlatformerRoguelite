@@ -1,49 +1,49 @@
 #if UNITY_EDITOR || DEBUG
 using System;
 using QFSW.QC;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
-using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 {
     public static class RunCommands
     {
-        [Command("timescale", "Set Time.timeScale. Warns when time is currently paused.")]
-        private static string TimeScale(float value)
+        [Command("run.status", "Print run active flag and chain index.")]
+        private static string Status()
         {
-            if (value < 0f)
+            if (!DebugConsolePlayerResolver.TryResolveRunController(out var controller))
             {
-                return $"timescale must be >= 0. Current={Time.timeScale}.";
+                return "RunController not found.";
             }
 
-            var warning = Time.timeScale <= 0f && value > 0f
-                ? " (was paused; UI overlays may set timeScale to 0 again)"
-                : string.Empty;
-
-            Time.timeScale = value;
-            return $"Time.timeScale={Time.timeScale}{warning}.";
+            return $"runActive={controller.RunActive} chainIndex={controller.CurrentChainIndex}.";
         }
 
-        [Command("room-clear", "Publish RoomClearedSignal for the active room.")]
-        private static string RoomClear()
+        [Command("run.begin", "Begin a run with the controller's default starter kit.")]
+        private static string Begin()
         {
-            if (!DebugConsolePlayerResolver.TryResolveActiveRoomId(out var roomId))
+            if (!DebugConsolePlayerResolver.TryResolveRunController(out var controller))
             {
-                return "No active room id found.";
+                return "RunController not found.";
             }
 
-            if (!DebugConsolePlayerResolver.TryResolveSignalBus(out var bus))
-            {
-                return "Signal bus not available.";
-            }
-
-            bus.Publish(new RoomClearedSignal { RoomId = roomId });
-            return $"Published RoomClearedSignal for '{roomId}'.";
+            _ = controller.BeginRunAsync(null);
+            return "BeginRunAsync invoked.";
         }
 
-        [Command("run-end", "Force run end. Outcome: death|victory (or 0|1).")]
-        private static string RunEnd(string outcome)
+        [Command("run.recover", "Recover from death via RunDriver.")]
+        private static string Recover()
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRunController(out var controller))
+            {
+                return "RunController not found.";
+            }
+
+            _ = controller.RecoverFromDeathAsync();
+            return "RecoverFromDeathAsync invoked.";
+        }
+
+        [Command("run.end", "Force run end. Outcome: death|victory (or 0|1).")]
+        private static string End(string outcome)
         {
             if (!DebugConsolePlayerResolver.TryResolveRunEndTracker(out var tracker))
             {
@@ -66,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 
             if (string.IsNullOrWhiteSpace(outcome))
             {
-                error = "Usage: run-end death|victory";
+                error = "Usage: run.end death|victory";
                 return false;
             }
 
