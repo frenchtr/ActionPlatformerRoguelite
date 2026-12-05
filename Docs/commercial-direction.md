@@ -1,6 +1,6 @@
 # Commercial Direction
 
-**Status:** Proposed direction from market research. Not yet ticketed.  
+**Status:** Active commercial direction. Backlog pruned and Gate 1 combat/relic stories ticketed.  
 **Date:** 2026-12-04  
 **Source of truth for evidence:** [`market-research-2026-12.md`](./market-research-2026-12.md)  
 **Gameplay loop source of truth:** [`core-gameplay-loop.md`](./core-gameplay-loop.md)
@@ -193,21 +193,37 @@ Research supports a premium indie band around `$17.99–$19.99` for EA-like comm
 
 ## 7. Implications for the current backlog
 
-This doc does **not** create or rewrite Jira tickets. It does define how to interpret conflicting work later.
+Gate 1 combat and relic direction is now reflected in Jira. Prefer small stories that clear one gate outcome at a time.
 
-| Existing direction | Relationship to this doc |
+### Active Gate 1 tickets
+
+| Ticket | Role |
 | --- | --- |
-| Dash i-frames | Aligned; keep |
-| Timed deflect / deeper combat without stamina | Aligned; preferred next combat addition |
-| Hitstop / light screen shake / controller menus | Aligned; support feel and demo readiness |
-| Meta-lock dash / wall-jump / air-jump | Conflicts; resolve before building |
-| Multi-ability hotbar as near-term v1 work | Conflicts with scarce-button lock; defer until Candidate B is proven |
-| Autofire experiment as a strategy pivot | Conflicts; keep out of default combat fantasy |
-| Stamina-based deeper combat | Conflicts; out of scope for Candidate B |
-| Room / spawn / encounter / boss content expansion | Useful later, but secondary to Gates 1–2 |
-| Release 3–4 story-map expansions | Later; do not inflate pre-validation scope |
+| `APR-135` | Timed parry against telegraphs (no stamina) |
+| `APR-136` | Owner story for rule-changing relic offerings |
+| `APR-85` / `APR-86` / `APR-84` / `APR-137` | First rule-changing relic batch |
+| `APR-59` | Deeper combat epic rewritten around timed defense |
+| Hitstop / light screen shake / controller menus | Keep; support feel and demo readiness |
 
-When backlog work is created from this doc, prefer small stories that implement one gate outcome at a time.
+### Relic design principle
+
+Each relic should fundamentally change how the player thinks about the game in some way. Prefer rule, trade, and constraint changes over raw number bonuses. Later expansion: `APR-33`.
+
+### Removed as conflicting
+
+| Former direction | Tickets | Why removed |
+| --- | --- | --- |
+| Meta-lock dash / wall-jump / air-jump | `APR-87`–`APR-91` | Core verbs stay unlocked on run 1 |
+| Multi-ability hotbar | `APR-57`, `APR-92`–`APR-96` | Breaks scarce-button lock before Candidate B is proven |
+| Autofire / heat / mid-run weapons bundle | `APR-37` | Autofire is out of the default combat fantasy |
+| Replace dash with dive attack | `APR-104` | Undermines dash i-frames; replaced by damaging-dash relic |
+| Pure range / cooldown / mana number offerings | `APR-80`–`APR-83` | Stat sticks are not the Grow Power fantasy |
+
+### Still later / secondary
+
+- Room / spawn / encounter / boss content expansion: useful after Gates 1–2
+- Release 3–4 story-map expansions: do not inflate pre-validation scope
+- `APR-60` intelligent run director: remains deferred
 
 ---
 
