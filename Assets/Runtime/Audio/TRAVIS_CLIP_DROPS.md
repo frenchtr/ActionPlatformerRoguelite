@@ -18,10 +18,15 @@ See `Clips/Music/TEMP_MUSIC_BEDS.md`. Drop paths:
 
 | Path | Cue(s) | Notes |
 | --- | --- | --- |
-| `Player/dash_whoosh_01.ogg` (+ `_02`) | `Player Dash` | Remastered clothBelt stand-ins. Replace with a clearer air / displacement whoosh family so dash A/B vs swing is obvious. Keep out of enemy swish pack. |
 | `Player/swing_blade_*.ogg` (extra takes) | `Player Swing` | Pool already has blade + 2 cloth takes. Add true blade whooshes if cloth reads too soft. |
 | `Combat/enemy_slash_*.ogg` (heavier takes) | `Impact Slash` | Currently OGA swish-3/5. Optional heavier dirty steel for blind player-vs-enemy ID. |
 | `Combat/impact_slash_01.ogg` / `_02.ogg` | unbound | Were duplicates of player blade takes. Safe to delete or overwrite with unique enemy content, then re-point binder if desired. |
+
+## Landed (APR-116)
+
+| Path | Cue(s) | Notes |
+| --- | --- | --- |
+| `Player/dash_whoosh_01.ogg` (+ `_02`) | `Player Dash` | Air / displacement whoosh family with ~4ms attack. Distinct from swing blade (mid/low vs HF scrape). Keep out of enemy swish pack. Optional further Travis polish can overwrite in place. |
 
 ## Do not share across pools
 

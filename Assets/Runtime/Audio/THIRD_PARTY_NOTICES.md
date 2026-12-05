@@ -11,7 +11,6 @@ Only the mapped files below were copied; full pack archives were not committed.
 - Files used:
   - `cloth1.ogg`, `cloth2.ogg` → player swing whoosh takes
   - `knifeSlice.ogg`, `knifeSlice2.ogg`, `drawKnife1.ogg` → swing / dash-swing blades
-  - `clothBelt.ogg` → dash whoosh
   - `footstep00.ogg`–`footstep02.ogg` → footsteps
   - `metalLatch.ogg` → latch
   - `handleCoins.ogg` → coin / shop foley
@@ -64,7 +63,16 @@ Only the mapped files below were copied; full pack archives were not committed.
 - Files used:
   - `swish-7.wav`, `swish-9.wav` (pitched down) → enemy telegraph slash / swipe
   - `swish-3.wav`, `swish-5.wav` → enemy melee active slash takes (`enemy_slash_01/02`)
-  - Player dash whoosh stays on Kenney clothBelt remasters — do not pull swishes into the player dash pool
+  - Do not reuse this swish pack for `Player Dash` — dash uses a separate air-displacement family
+
+## OpenGameArt — Air Whoosh
+
+- Author: pyranostudios
+- URL: https://opengameart.org/content/air-whoosh
+- License: CC0 1.0
+- Files used:
+  - `whoosh2_0.wav` (short envelopes + light blend under procedural body/air layers) → `Player/dash_whoosh_01.ogg`, `Player/dash_whoosh_02.ogg`
+  - Primary character is a procedural mid/low air-displacement whoosh (fast attack); organic OGA air is a texture layer only
 
 ## OpenGameArt — Stone Door
 
@@ -135,7 +143,7 @@ Only the mapped files below were copied; full pack archives were not committed.
 ## Known weak spots (replace later by swapping clips / containers)
 
 - Sword whoosh is cloth + knife, not a dedicated blade whoosh.
-- Player dash whoosh is a louder / lower remaster of Kenney `clothBelt`; swap for a dedicated air-displacement whoosh when available (`dash_whoosh_01/02`).
+- Player dash whoosh is a dedicated air-displacement family (`dash_whoosh_01/02`); further Travis polish can still swap takes in place.
 - `impact_slash_01/02` were byte-identical to player blade takes and are no longer bound; delete or replace with unique enemy steel if you want a heavier active hit than the swish pack.
 - Player hurt has no vocal; heavier punch impacts stand in.
 - Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
