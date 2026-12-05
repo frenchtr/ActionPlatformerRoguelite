@@ -213,3 +213,7 @@ MonoBehaviour:
     ReferenceDamage: 20
     MinForce: 0.05
     MaxForce: 1.5
+  velocity:
+    X: {x: -0.2, y: 0.2}
+    Y: {x: -0.45, y: -0.25}
+    Z: {x: -0.05, y: 0.05}

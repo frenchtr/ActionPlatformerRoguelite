@@ -27,6 +27,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         [SerializeField]
         private ScreenShakeIntensitySettings intensity = new();
 
+        [SerializeField]
+        private ScreenShakeVelocitySettings velocity = new();
+
         private ISignalBus Bus => this.signalBus;
 
         private void Awake()
@@ -70,7 +73,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                 return;
             }
 
-            this.impulseSource.GenerateImpulseWithForce(force);
+            var settings = this.velocity ?? new ScreenShakeVelocitySettings();
+            var impulseVelocity = settings.Sample() * force;
+            this.impulseSource.GenerateImpulseWithVelocity(impulseVelocity);
         }
     }
 }
