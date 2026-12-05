@@ -3,6 +3,15 @@
 Code and cue wiring for combat SFX variation is on the branch. Drop or replace these
 files under `Assets/Runtime/Audio/Clips/`, then run **Tools → Audio → Rebind SoundCue Resources**.
 
+## Music finals (APR-111) — keep encounter ≠ boss
+
+See `Clips/Music/TEMP_MUSIC_BEDS.md`. Final drop paths:
+
+| Final bed | Path | Must not match |
+| --- | --- | --- |
+| Combat / Horde / Elite | `Music/encounter_music.ogg` | Boss Music |
+| Epic boss fight | `Music/boss_music.ogg` | Encounter Music |
+
 ## Still wanted (content polish)
 
 | Path | Cue(s) | Notes |

@@ -80,7 +80,16 @@ Only the mapped files below were copied; full pack archives were not committed.
 - URL: https://opengameart.org/content/battle-theme-a
 - License: CC0 1.0
 - Files used:
-  - `battleThemeA.mp3` (volume-reduced + mild filtering) → boss Music bus loop
+  - `battleThemeA.mp3` (volume-reduced + mild filtering) → Encounter Music TEMP (`encounter_music.ogg`)
+
+## OpenGameArt — Boss Battle #2 (Symphonic Metal)
+
+- Author: nene
+- URL: https://opengameart.org/content/boss-battle-2-symphonic-metal
+- License: CC0 1.0
+- Files used:
+  - Pack note: ZIP filenames are swapped; the file named `boss_battle_#2_metal_opening.wav` is the **loop**
+  - That loop (volume-reduced + mild filtering) → Boss Music TEMP (`boss_music.ogg`)
 
 ## OpenGameArt — 30 CC0 SFX Loops
 
@@ -112,7 +121,8 @@ Only the mapped files below were copied; full pack archives were not committed.
 - `impact_slash_01/02` were byte-identical to player blade takes and are no longer bound; delete or replace with unique enemy steel if you want a heavier active hit than the swish pack.
 - Player hurt has no vocal; heavier punch impacts stand in.
 - Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
-- Boss music is a quieted Battle Theme A loop; swap for a shorter authored underscore if it starts to fatigue.
+- Encounter Music TEMP is quieted Battle Theme A; swap for the final combat bed when sourced.
+- Boss Music TEMP is quieted Boss Battle #2 symphonic metal loop; swap for a shorter authored epic boss underscore when sourced.
 - Beds are filled with OGA CC0 loops; replace boss/ghostly preview with a tighter authored loop when available.
 
 ## Authoring note

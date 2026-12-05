@@ -100,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         [SerializeField]
         private SoundCue hubMusic;
 
-        [Tooltip("Combat encounter Music bed (APR-111). Horde/Elite; Gate uses this until design says otherwise.")]
+        [Tooltip("Combat encounter Music bed (APR-111). Horde/Elite; Gate uses this until design says otherwise. Keep distinct from Boss Music.")]
         [SerializeField]
         private SoundCue encounterMusic;
 
@@ -108,6 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         [SerializeField]
         private SoundCue calmMusic;
 
+        [Tooltip("Epic boss Music bed. Hard-cuts on BossEncounterStarted; must use a different clip than Encounter Music.")]
         [SerializeField]
         private SoundCue bossMusic;
 
