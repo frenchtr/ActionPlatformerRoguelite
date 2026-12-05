@@ -258,8 +258,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             SetPrivate(this.director, "heal", heal);
             SetPrivate(this.director, "shopDeny", deny);
 
-            this.bus.Publish(new DoorOpenedSignal());
-            this.bus.Publish(new DoorClosedSignal());
+            this.bus.Publish(new DoorOpeningSignal());
+            this.bus.Publish(new DoorClosingSignal());
             this.bus.Publish(new HealedSignal { Target = this.playerHealth, Amount = 10f });
             this.bus.Publish(new ShopPurchaseFailedSignal { Index = 0 });
 
@@ -268,6 +268,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             Object.DestroyImmediate(close);
             Object.DestroyImmediate(heal);
             Object.DestroyImmediate(deny);
+        }
+
+        [Test]
+        public void DoorCompletionSignals_DoNotPlayDoorCues()
+        {
+            var open = ScriptableObject.CreateInstance<SoundCue>();
+            var close = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "doorOpen", open);
+            SetPrivate(this.director, "doorClose", close);
+
+            this.bus.Publish(new DoorOpenedSignal());
+            this.bus.Publish(new DoorClosedSignal());
+
+            Assert.IsEmpty(this.audio.Played);
+            Object.DestroyImmediate(open);
+            Object.DestroyImmediate(close);
         }
 
         [Test]
