@@ -26,6 +26,7 @@ using UnityEngine;
 using ExperienceState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.Experience;
 using HealthState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health;
 using ManaState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana.Mana;
+using Object = UnityEngine.Object;
 using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter;
 using RoomBehaviour = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 

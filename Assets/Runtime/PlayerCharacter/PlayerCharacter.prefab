@@ -376,6 +376,7 @@ MonoBehaviour:
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   blockStartCue: {fileID: 11400000, guid: c4a8e1f29b6d4f0a9e7c3d5b1a0f8e62, type: 2}
   timedBlockCue: {fileID: 11400000, guid: 93024a8520b74e0cb7481d0ccce1470a, type: 2}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &8349923958030291135
 MonoBehaviour:
   m_ObjectHideFlags: 0
