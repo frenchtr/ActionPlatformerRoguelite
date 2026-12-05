@@ -12,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
     /// <summary>
     /// Pure timer for one telegraphed attack: idle -> telegraph -> active -> recovery -> idle.
+    /// Exposes a short pre-impact defense window at the end of telegraph for parry / timed block.
     /// </summary>
     public sealed class TelegraphAttackScheduler
     {
@@ -19,6 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private float telegraphDuration = 0.01f;
         private float activeDuration = 0.2f;
         private float recoveryDuration = 0.3f;
+        private float preImpactDefenseWindowDuration = 0.35f;
 
         public AttackExecutionPhase Phase { get; private set; } = AttackExecutionPhase.Idle;
 
@@ -62,7 +64,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
         }
 
-        public void Begin(float telegraphDuration, float activeDuration, float recoveryDuration)
+        /// <summary>
+        /// True during telegraph when remaining time is within the configured pre-impact
+        /// defense window (late telegraph, just before Active/impact).
+        /// </summary>
+        public bool IsInPreImpactDefenseWindow =>
+            this.Phase == AttackExecutionPhase.Telegraph
+            && this.preImpactDefenseWindowDuration > 0f
+            && this.remaining <= this.preImpactDefenseWindowDuration;
+
+        /// <summary>
+        /// Seconds left in the pre-impact defense window, or 0 when outside it.
+        /// </summary>
+        public float RemainingPreImpactDefenseWindow =>
+            this.IsInPreImpactDefenseWindow ? this.remaining : 0f;
+
+        public void Begin(
+            float telegraphDuration,
+            float activeDuration,
+            float recoveryDuration,
+            float preImpactDefenseWindowDuration = 0.35f)
         {
             this.JustEnteredTelegraph = false;
             this.JustEnteredActive = false;
@@ -75,6 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.JustEnteredTelegraph = true;
             this.activeDuration = Mathf.Max(0.01f, activeDuration);
             this.recoveryDuration = Mathf.Max(0f, recoveryDuration);
+            this.preImpactDefenseWindowDuration = Mathf.Max(0f, preImpactDefenseWindowDuration);
         }
 
         public void Tick(float deltaTime)
