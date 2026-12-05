@@ -37,13 +37,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private float chainRecoveryScale = 0.5f;
 
+        /// <summary>
+        /// Detonation beat after touchdown. Flight time stays the serialized air duration, nested in the telegraph.
+        /// </summary>
+        internal const float LandingActiveDuration = 0.2f;
+
         private Vector3 slamCenter;
         private int currentJumpIndex;
         private int totalJumps;
+        private bool arcStarted;
+        private float scheduledArcDuration;
 
         protected override CombatMoveId MoveId => CombatMoveId.LeapSlam;
 
-        protected override bool HideTelegraphOnActiveEnter => false;
+        internal bool ArcLaunched => this.arcStarted;
+
+        internal float ScheduledArcDuration => this.scheduledArcDuration;
+
+        internal float LaunchedArcDuration { get; private set; }
+
+        internal float ScheduledTelegraphDuration => this.scheduler.TelegraphDuration;
+
+        internal int LandingHits { get; private set; }
+
+        internal AttackExecutionPhase Phase => this.scheduler.Phase;
 
         public override bool Begin()
         {
@@ -72,17 +89,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             var telegraphScale = this.currentJumpIndex == 0 ? 1f : 0.65f;
             var recoveryScale = isLast ? 1f : this.chainRecoveryScale;
 
+            this.arcStarted = false;
+            this.LaunchedArcDuration = 0f;
+
             this.BeginScheduledAttack(
                 this.telegraphDuration * telegraphScale * this.TempoScale,
-                this.airDuration,
+                LandingActiveDuration,
                 this.recoveryDuration * recoveryScale * this.TempoScale);
 
+            this.scheduledArcDuration = LeapSlamTiming.ArcDuration(this.airDuration, this.scheduler.TelegraphDuration);
             this.ShowTelegraph(this.slamCenter, this.landingHitboxSize);
         }
 
         protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
         {
-            if (!canTrackPlayer)
+            if (LeapSlamTiming.ShouldLaunch(this.arcStarted, this.scheduler.Remaining, this.scheduledArcDuration))
+            {
+                this.LaunchArc();
+            }
+
+            if (!LeapSlamTiming.ShouldTrackLanding(this.arcStarted, canTrackPlayer))
             {
                 return;
             }
@@ -97,16 +123,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override void OnActiveEnter()
         {
-            this.motionModule?.StartLeapArc(this.slamCenter.x, this.jumpHeight, this.airDuration);
-        }
-
-        protected override void OnRecoveryEnter()
-        {
-            this.telegraphVisual?.PlayImpactAndHide();
-            this.ActiveAttackIndicator = null;
             this.motionModule?.CancelMotion();
             this.hitTargetsThisSwing.Clear();
             this.ApplyDamageBox(this.slamCenter, this.landingHitboxSize, this.damage * this.DamageScale);
+            this.LandingHits++;
             this.attackFeedback?.ShowActive(this.slamCenter, this.landingHitboxSize, CombatMoveId.LeapSlam);
         }
 
@@ -121,8 +141,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override void OnCancelled()
         {
+            this.arcStarted = false;
+            this.LaunchedArcDuration = 0f;
+            this.scheduledArcDuration = 0f;
             this.currentJumpIndex = 0;
             this.totalJumps = 0;
+        }
+
+        private void LaunchArc()
+        {
+            this.arcStarted = true;
+            this.LaunchedArcDuration = Mathf.Max(0.05f, this.scheduler.Remaining);
+            this.motionModule?.StartLeapArc(this.slamCenter.x, this.jumpHeight, this.LaunchedArcDuration);
         }
 
         private Vector3 ComputeLandingCenter(float x)
@@ -133,6 +163,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             return new Vector3(x, this.transform.position.y + this.slamHeight, this.transform.position.z);
+        }
+    }
+
+    /// <summary>
+    /// When a leap's arc starts relative to the telegraph that already ends on the landing hit.
+    /// </summary>
+    internal static class LeapSlamTiming
+    {
+        public static float ArcDuration(float airDuration, float telegraphDuration)
+        {
+            return Mathf.Min(Mathf.Max(0f, airDuration), Mathf.Max(0f, telegraphDuration));
+        }
+
+        public static bool ShouldLaunch(bool arcLaunched, float remaining, float arcDuration)
+        {
+            return !arcLaunched && arcDuration > 0f && remaining <= arcDuration;
+        }
+
+        public static bool ShouldTrackLanding(bool arcLaunched, bool canTrackPlayer)
+        {
+            return !arcLaunched && canTrackPlayer;
         }
     }
 }
