@@ -12,9 +12,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// <summary>
     /// Shared lifecycle, phase scaling, telegraph/feedback coordination, and cleanup
     /// for all telegraphed modular combat verb components.
+    /// Implements the shared pre-impact defense window (timed block + parry) and
+    /// <see cref="AttackDeflectedSignal"/> for APR-146 riposte arming.
     /// </summary>
     public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource, IParryableAttack
     {
+        private static readonly List<IParryableAttack> ActiveParryables = new();
+
         [Header("Shared Combat Dependencies")]
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -50,15 +54,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         protected float trackingLockWindow = 0.25f;
 
-        [Tooltip("Late-telegraph window used for parry (and timed block). Ends at impact.")]
+        [Tooltip("Late-telegraph window used for parry and timed block. Ends at impact.")]
         [SerializeField]
         protected float preImpactDefenseWindow = 0.2f;
 
         [SerializeField]
         protected LayerMask hitMask = ~0;
 
+        [Header("Parry / Deflect")]
+        [Tooltip("When true, Attack during the late-telegraph window can deflect this attack.")]
+        [SerializeField]
+        protected bool isParryable = true;
+
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
+        private bool registeredAsParryable;
 
         /// <summary>
         /// Primary attack indicator for the current attack (typed indicator from the host pool).
@@ -69,6 +79,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         {
             this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
         }
+
+        /// <summary>
+        /// Live telegraphed attacks registered for parry queries (optional registry used by tests).
+        /// Runtime parry discovery prefers overlap via <c>ParryModule</c>.
+        /// </summary>
+        public static IReadOnlyList<IParryableAttack> ActiveParryableAttacks => ActiveParryables;
 
         protected virtual void Reset()
         {
@@ -90,7 +106,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         public float RemainingPreImpactDefenseWindow => this.scheduler.RemainingPreImpactDefenseWindow;
 
         /// <inheritdoc />
-        public bool IsParryWindowOpen => this.IsInPreImpactDefenseWindow && this.IsRunning;
+        public bool IsParryWindowOpen =>
+            this.isParryable && this.IsInPreImpactDefenseWindow && this.IsRunning;
 
         /// <inheritdoc />
         public Vector3 WorldPosition => this.transform.position;
@@ -175,6 +192,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             {
                 this.Cancel();
             }
+
+            this.UnregisterParryable();
         }
 
         protected virtual void Update()
@@ -201,6 +220,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustEnteredActive)
             {
+                this.UnregisterParryable();
                 if (this.HideTelegraphOnActiveEnter)
                 {
                     this.telegraphVisual?.PlayImpactAndHide();
@@ -229,6 +249,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustCompleted)
             {
+                this.UnregisterParryable();
                 this.telegraphVisual?.HideAll();
                 this.ActiveAttackIndicator = null;
                 this.attackFeedback?.HideActive();
@@ -240,6 +261,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public override void Cancel()
         {
+            this.UnregisterParryable();
             this.scheduler.Cancel();
             this.hitTargetsThisSwing.Clear();
             this.telegraphVisual?.HideAll();
@@ -275,8 +297,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         }
 
         /// <summary>
-        /// Hook for subclasses / listeners after a successful deflect (APR-146 may also
-        /// subscribe to <see cref="AttackDeflectedSignal"/> on the signal bus).
+        /// Hook for subclasses after a successful deflect.
+        /// APR-146 also arms riposte via <see cref="AttackDeflectedSignal"/> on the signal bus.
         /// </summary>
         protected virtual void OnDeflected(AttackDeflectedSignal signal)
         {
@@ -291,7 +313,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 Mathf.Max(0.01f, activeDuration),
                 Mathf.Max(0f, recoveryDuration),
                 Mathf.Max(0f, this.preImpactDefenseWindow));
+            this.RegisterParryable();
             this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
+        }
+
+        private void RegisterParryable()
+        {
+            if (!this.isParryable || this.registeredAsParryable)
+            {
+                return;
+            }
+
+            ActiveParryables.Add(this);
+            this.registeredAsParryable = true;
+        }
+
+        private void UnregisterParryable()
+        {
+            if (!this.registeredAsParryable)
+            {
+                return;
+            }
+
+            ActiveParryables.Remove(this);
+            this.registeredAsParryable = false;
         }
 
         protected void ShowTelegraph(Vector3 worldCenter, Vector3 size)

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
@@ -9,6 +10,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// <summary>
     /// Face-aimed primary strike: press Attack for one swing toward <see cref="CharacterSimulationContext.FacingSign"/>.
     /// Edge-triggered only — hold does not autofire. Hits each <see cref="IHasHealth"/> at most once per swing.
+    /// Parry/deflect is owned by <see cref="ParryModule"/>; this module applies riposte damage
+    /// when striking an enemy during post-deflect vulnerability (APR-146).
     /// </summary>
     public class AttackModule : CharacterModule, IDamageSource, IWeaponLoadout
     {
@@ -50,6 +53,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private SoundCue dashSwingCue;
 
+        [Header("Riposte")]
+        [Tooltip("Damage multiplier applied when Attack hits an enemy during its post-deflect vulnerability.")]
+        [SerializeField]
+        private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
+
         private Stat damageStat;
         private bool isEvolved;
         private DashModule dashModule;
@@ -61,6 +69,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public IStat Damage => this.damageStat;
 
         public bool IsEvolved => this.isEvolved;
+
+        public float RiposteDamageMultiplier => this.riposteDamageMultiplier;
 
         private readonly HashSet<IHasHealth> hitThisSwing = new();
         private float activeRemaining;
@@ -235,7 +245,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     continue;
                 }
 
-                target.Health.TakeDamage(this, this.damageStat.Value, null);
+                var riposteTarget = hit.GetComponentInParent<IRiposteVulnerable>();
+                var amount = RiposteDamage.Resolve(
+                    this.damageStat.Value,
+                    this.riposteDamageMultiplier,
+                    riposteTarget,
+                    out _);
+                target.Health.TakeDamage(this, amount, null);
             }
         }
 
