@@ -24,18 +24,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
         private ScriptableTimeService timeService;
 
         [Header("Placeholders")]
+        [Range(0f, 1f)]
         [SerializeField]
         private float playerScale = 0.05f;
 
         [SerializeField]
         private float playerDuration = 0.06f;
 
+        [Range(0f, 1f)]
         [SerializeField]
         private float eliteOrBossScale = 0.05f;
 
         [SerializeField]
         private float eliteOrBossDuration = 0.05f;
 
+        [Range(0f, 1f)]
         [SerializeField]
         private float normalScale = 0.35f;
 
