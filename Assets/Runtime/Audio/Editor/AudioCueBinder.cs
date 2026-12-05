@@ -24,6 +24,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
             ["Player Swing"] = CombatSfxPools.PlayerSwing,
             ["Player Dash Swing"] = CombatSfxPools.PlayerDashSwing,
             ["Player Dash"] = CombatSfxPools.PlayerDash,
+            ["Player Block"] = CombatSfxPools.PlayerBlock,
+            ["Player Timed Block"] = CombatSfxPools.PlayerTimedBlock,
+            ["Player Parry"] = CombatSfxPools.PlayerParry,
+            ["Player Riposte"] = CombatSfxPools.PlayerRiposte,
             ["Player Jump"] = new[] { "Assets/Runtime/Audio/Clips/Player/jump_01.ogg" },
             ["Player Wall Jump"] = new[] { "Assets/Runtime/Audio/Clips/Player/wall_jump_01.ogg" },
             ["Player Land"] = new[]

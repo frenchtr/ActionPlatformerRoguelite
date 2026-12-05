@@ -9,5 +9,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool AttackDown;
         public bool AbilityDown;
         public bool AbilityHeld;
+        /// <summary>Edge: Block pressed this consume. Used by APR-145 timed-block arming.</summary>
+        public bool BlockDown;
+        /// <summary>Level: Block held. Hold-block chip mitigation (APR-144) keys off this.</summary>
+        public bool BlockHeld;
     }
 }

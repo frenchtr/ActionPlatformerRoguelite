@@ -169,6 +169,7 @@ GameObject:
   - component: {fileID: 185500560178769556}
   - component: {fileID: 6928574285142783058}
   - component: {fileID: 8844221100112233501}
+  - component: {fileID: 7418293056184729301}
   - component: {fileID: 8349923958030291135}
   - component: {fileID: 4789971507031764044}
   - component: {fileID: 4262198056626182989}
@@ -176,6 +177,7 @@ GameObject:
   - component: {fileID: 5719043862918471023}
   - component: {fileID: 8946501894385580827}
   - component: {fileID: 2268831825511481586}
+  - component: {fileID: 6129048372918472099}
   - component: {fileID: 6129048372918472014}
   - component: {fileID: 7712048391827364501}
   - component: {fileID: 8813059402938475612}
@@ -184,6 +186,8 @@ GameObject:
   - component: {fileID: 991991991}
   - component: {fileID: 4731258436233608732}
   - component: {fileID: 8140775602214217601}
+  - component: {fileID: 8255019364820174501}
+  - component: {fileID: 9182736450182736451}
   - component: {fileID: 5528103847561029401}
   m_Layer: 0
   m_Name: PlayerCharacter
@@ -348,6 +352,24 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   drawHitboxGizmo: 1
+--- !u!114 &7418293056184729301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8a2c1e9b6d4703a5e8f0c1d2b3a4e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.BlockModule
+  chipDamageFraction: 0.5
+  guardFeedback: {fileID: 8255019364820174501}
+  successFlash: {fileID: 9182736450182736451}
+  audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  blockStartCue: {fileID: 11400000, guid: c4a8e1f29b6d4f0a9e7c3d5b1a0f8e62, type: 2}
+  timedBlockCue: {fileID: 11400000, guid: 93024a8520b74e0cb7481d0ccce1470a, type: 2}
 --- !u!114 &8349923958030291135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -417,6 +439,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1b2c3d4e5f6789012345678abcdef01, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.GoldWalletBehaviour
+--- !u!114 &9182736450182736451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8190fa25410f4e22b3a418f84ec448e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.DefenseSuccessFlash
+  duration: 0.18
+  startScale: 0.35
+  endScale: 1.6
+  timedBlockColor: {r: 0.45, g: 0.9, b: 1, a: 0.85}
+  parryColor: {r: 1, g: 0.92, b: 0.35, a: 0.9}
 --- !u!114 &5528103847561029401
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -476,6 +515,25 @@ MonoBehaviour:
   baseRequired: 100
   startingLevel: 1
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+--- !u!114 &6129048372918472099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8a46476b8074da89b65b584ed631ec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.ParryModule
+  parryRange: 3.25
+  parryMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  successFlash: {fileID: 9182736450182736451}
+  audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  parryCue: {fileID: 11400000, guid: ce7748416cc14d3fa4c04530728ed99d, type: 2}
 --- !u!114 &2268831825511481586
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -502,6 +560,9 @@ MonoBehaviour:
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   swingCue: {fileID: 11400000, guid: 5d674346ded140008c43081777de27bc, type: 2}
   dashSwingCue: {fileID: 11400000, guid: 2fa4ceeda19d47aca602b5344d150337, type: 2}
+  hitCue: {fileID: 11400000, guid: 825e35eb2e1a4eef880001bf36930590, type: 2}
+  riposteCue: {fileID: 11400000, guid: 5e0c301ddf8b47edbc6cbb760c3f9592, type: 2}
+  riposteDamageMultiplier: 1.5
 --- !u!114 &6129048372918472014
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -617,6 +678,26 @@ MonoBehaviour:
   activeVisual: {fileID: 0}
   activeRenderer: {fileID: 0}
   swipeColor: {r: 0.35, g: 0.85, b: 1, a: 0.75}
+--- !u!114 &8255019364820174501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a1b2c3d4e5f708192a3b4c5d6e7f809, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.BlockGuardFeedback
+  guardVisual: {fileID: 0}
+  guardRenderer: {fileID: 0}
+  bodyRenderers: []
+  guardColor: {r: 0.35, g: 0.75, b: 1, a: 0.7}
+  bodyTintColor: {r: 0.45, g: 0.7, b: 1, a: 1}
+  bodyTintStrength: 0.45
+  guardLocalPosition: {x: 0.55, y: 1, z: 0}
+  guardLocalScale: {x: 0.15, y: 1.2, z: 0.9}
 --- !u!1001 &1155928989930922966
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float DeltaTime;
         public bool SuppressLocomotion;
         public bool SuppressGravity;
+        /// <summary>Set by <see cref="ParryModule"/> when Attack was consumed as a successful deflect.</summary>
+        public bool SuppressAttack;
         public bool UngroundRequested;
         public int FacingSign = 1;
         public bool LockFacing;
