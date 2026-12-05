@@ -6,6 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
     {
         private readonly HashSet<string> acquired = new();
 
+        public IReadOnlyCollection<string> AcquiredIds => this.acquired;
+
         public bool Owns(string evolutionId)
         {
             return !string.IsNullOrEmpty(evolutionId) && this.acquired.Contains(evolutionId);

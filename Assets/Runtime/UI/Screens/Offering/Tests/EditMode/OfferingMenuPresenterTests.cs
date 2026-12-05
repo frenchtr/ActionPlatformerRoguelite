@@ -62,6 +62,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
         }
 
         [Test]
+        public void TryPick_AppliesChoiceAndCloses()
+        {
+            var view = new FakeView();
+            var signalBus = new SignalBus();
+            var recipient = new FakeHasHealth();
+            var health = new Health(recipient, signalBus, 100f);
+            recipient.Health = health;
+            health.TakeDamage(null, 40f, null);
+
+            var closeRequested = 0;
+            var pool = CreatePool(
+                CreateOffering("Vital Surge", OfferingEffectType.Heal, 25f),
+                CreateOffering("Iron Skin", OfferingEffectType.IncreaseMaximumHealth, 20f),
+                CreateOffering("Second Wind", OfferingEffectType.Heal, 50f));
+            var presenter = new OfferingMenuPresenter(
+                view,
+                signalBus,
+                pool,
+                new FakeHost(recipient),
+                new System.Random(11),
+                () => closeRequested++);
+
+            presenter.Initialize();
+            presenter.OpenChoices();
+            Assert.IsTrue(presenter.IsOpen);
+            Assert.That(presenter.TryPick(0), Is.True);
+            Assert.IsFalse(presenter.IsOpen);
+            Assert.AreEqual(1, closeRequested);
+            presenter.Dispose();
+        }
+
+        [Test]
         public void ChoosingOffering_AppliesUpgrade_RequestsClose()
         {
             var view = new FakeView();

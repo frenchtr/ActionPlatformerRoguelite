@@ -97,6 +97,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.BeginNextWaveOrClear();
         }
 
+        /// <summary>
+        /// Debug helper: treat the current wave as cleared and advance (or finish).
+        /// </summary>
+        public void ForceAdvanceWave()
+        {
+            if (this.cleared)
+            {
+                return;
+            }
+
+            this.aliveCount = 0;
+            this.waitingToSpawn = false;
+            this.BeginNextWaveOrClear();
+        }
+
         private void BeginNextWaveOrClear()
         {
             if (this.waveIndex + 1 >= this.waves.Length)

@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private ShopVisit shop;
         private bool isOpen;
+        private string openShopId;
 
         public ShopMenuPresenter(
             IShopMenuView view,
@@ -44,10 +45,55 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         public bool IsOpen => this.isOpen;
 
+        public string OpenShopId => this.openShopId;
+
         public void Initialize()
         {
             this.view.ItemChosen += this.OnItemChosen;
             this.view.LeaveChosen += this.OnLeaveChosen;
+        }
+
+        public string DescribeStock()
+        {
+            if (!this.isOpen || this.shop == null)
+            {
+                return "No shop visit open.";
+            }
+
+            var stock = this.shop.Stock;
+            var parts = new string[stock.Count];
+            for (var i = 0; i < stock.Count; i++)
+            {
+                var item = stock[i];
+                var name = item?.Offering?.DisplayName ?? "(null)";
+                var sold = item != null && item.IsSold ? "sold" : $"price={item?.Price ?? 0}";
+                parts[i] = $"{i}:{name}({sold})";
+            }
+
+            return $"shopId={this.openShopId} gold={this.shop.GoldBalance} | " + string.Join(" | ", parts);
+        }
+
+        public bool TryBuy(int index)
+        {
+            if (!this.isOpen || this.shop == null)
+            {
+                return false;
+            }
+
+            if (index < 0 || index >= this.shop.Stock.Count)
+            {
+                return false;
+            }
+
+            if (this.shop.Stock[index].IsSold)
+            {
+                return false;
+            }
+
+            this.OnItemChosen(index);
+            return this.shop != null
+                && index < this.shop.Stock.Count
+                && this.shop.Stock[index].IsSold;
         }
 
         public void Dispose()
@@ -81,6 +127,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return;
             }
 
+            this.openShopId = shopId;
             this.shop = new ShopVisit(this.wallet, this.host, stock);
             this.isOpen = true;
             this.view.Show(this.BuildPresentations(), this.shop.GoldBalance);
@@ -97,6 +144,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             this.isOpen = false;
             // Drop the visit wrapper only — ledger keeps sold state for this shop id.
             this.shop = null;
+            this.openShopId = null;
             this.view.Hide();
         }
 

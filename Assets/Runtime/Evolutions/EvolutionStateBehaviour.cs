@@ -6,6 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
     {
         private readonly EvolutionState state = new();
 
+        public System.Collections.Generic.IReadOnlyCollection<string> AcquiredIds => this.state.AcquiredIds;
+
         public bool Owns(string evolutionId)
         {
             return this.state.Owns(evolutionId);

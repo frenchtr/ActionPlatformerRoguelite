@@ -208,6 +208,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 this);
         }
 
+        /// <summary>Debug: kill every non-player <see cref="KillableBehaviour"/> in this director's scene.</summary>
+        public int DebugKillEnemies()
+        {
+            var killed = 0;
+            var killables = FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
+            for (var i = 0; i < killables.Length; i++)
+            {
+                var killable = killables[i];
+                if (!this.IsDirectorSceneEnemy(killable))
+                {
+                    continue;
+                }
+
+                if (killable.Killable == null || killable.IsKilled)
+                {
+                    continue;
+                }
+
+                killable.Killable.Kill();
+                killed++;
+            }
+
+            return killed;
+        }
+
+        /// <summary>
+        /// Debug: remove living wave members without death signals, then advance the wave state once.
+        /// </summary>
+        public string DebugSkipWave()
+        {
+            if (this.state == null || this.state.IsCleared)
+            {
+                return $"{this.roomId}: no active wave to skip.";
+            }
+
+            // Destroy silently so OnDied does not also advance the wave state.
+            var removed = this.DestroyEnemiesSilent();
+            this.clearTracker.ClearAlive();
+            this.state.ForceAdvanceWave();
+            this.PublishClearedIfNeeded();
+            return $"{this.roomId}: skipped wave (removed={removed}, waveIndex={this.state.WaveIndex}, cleared={this.state.IsCleared}).";
+        }
+
+        private int DestroyEnemiesSilent()
+        {
+            var removed = 0;
+            var killables = FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
+            for (var i = 0; i < killables.Length; i++)
+            {
+                var killable = killables[i];
+                if (!this.IsDirectorSceneEnemy(killable))
+                {
+                    continue;
+                }
+
+                Destroy(killable.gameObject);
+                removed++;
+            }
+
+            return removed;
+        }
+
+        private bool IsDirectorSceneEnemy(KillableBehaviour killable)
+        {
+            if (killable == null || killable.gameObject.scene != this.gameObject.scene)
+            {
+                return false;
+            }
+
+            return killable.GetComponentInParent<PlayerCharacter.PlayerCharacter>() == null;
+        }
+
         private void OnRoomPlayerEntered(RoomModule entered)
         {
             // Room enter alone must not wake prefetch-loaded rooms before the preceding Gate.
