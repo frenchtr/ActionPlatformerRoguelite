@@ -281,7 +281,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Debug.LogError(
                 "[RunDriver] RunRoomSequenceRecipe is missing on RunController — " +
                 "falling back to the legacy fixed EncounterChainDefinition. " +
-                "Assign Default Run Room Sequence Recipe for random 30-room runs.");
+                "Assign DefaultRunRoomSequenceRecipe (or Resources/DefaultRunRoomSequenceRecipe) for random 30-room runs.");
 
             if (this.window.EncounterChainDefinition == null)
             {

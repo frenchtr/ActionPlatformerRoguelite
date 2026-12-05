@@ -124,12 +124,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void PushConfigToDriver()
         {
             this.ResolvePlayerRoot();
-            if (this.roomSequenceRecipe == null)
-            {
-                Debug.LogError(
-                    "[RunController] roomSequenceRecipe is not assigned — runs will use the legacy fixed chain.",
-                    this);
-            }
+            this.EnsureRoomSequenceRecipe();
 
             this.driver.Configure(
                 this.encounterChainDefinition,
@@ -172,6 +167,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.playerRoot = this.playerService?.Player?.Root;
             }
+        }
+
+        private void EnsureRoomSequenceRecipe()
+        {
+            if (this.roomSequenceRecipe != null)
+            {
+                return;
+            }
+
+            this.roomSequenceRecipe = Resources.Load<RunRoomSequenceRecipe>("DefaultRunRoomSequenceRecipe");
+            if (this.roomSequenceRecipe != null)
+            {
+                Debug.LogWarning(
+                    "[RunController] roomSequenceRecipe was unset; loaded Resources/DefaultRunRoomSequenceRecipe.",
+                    this);
+                return;
+            }
+
+            Debug.LogError(
+                "[RunController] roomSequenceRecipe is not assigned — runs will use the legacy fixed chain.",
+                this);
         }
     }
 }

@@ -27,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AgentScripts
         private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         private const string InputGatePath = "Assets/Runtime/PlayerCharacter/Gameplay Input Gate.asset";
-        private const string RecipePath = "Assets/Runtime/Run/Default Run Room Sequence Recipe.asset";
+        private const string RecipePath = "Assets/Runtime/Run/Resources/DefaultRunRoomSequenceRecipe.asset";
         private const string GameplayScenePath = "Assets/Scenes/Gameplay.unity";
         private const string HubScenePath = "Assets/Scenes/Hub.unity";
 

@@ -213,7 +213,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunController
-  roomSequenceRecipe: {fileID: 11400000, guid: a1b2c3d4e5f64789a0b1c2d3e4f50617, type: 2}
+  roomSequenceRecipe: {fileID: 11400000, guid: a61f6291615a4ac797c6301db1dc1718, type: 2}
   encounterChainDefinition: {fileID: 11400000, guid: 3e5f7a9b1c3d5e7f9a1b3c5d7e9f1a3b, type: 2}
   keepBehind: 1
   preloadAhead: 2

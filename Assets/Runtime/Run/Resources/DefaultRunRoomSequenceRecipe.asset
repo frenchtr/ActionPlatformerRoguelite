@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7972d8be15774d1bb34403a3e12922eb, type: 3}
-  m_Name: Default Run Room Sequence Recipe
+  m_Name: DefaultRunRoomSequenceRecipe
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunRoomSequenceRecipe
   midRoomCount: 30
   midRoomPools:
