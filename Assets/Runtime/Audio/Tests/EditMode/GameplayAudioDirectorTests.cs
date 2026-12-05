@@ -138,7 +138,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             SetPrivate(this.director, "hubMusic", hubMusic);
 
             var roomGo = new GameObject("HubRoom");
-            var room = roomGo.AddComponent<Room>();
+            var room = roomGo.AddComponent<Rooms.Room>();
             room.Configure(RoomType.Hub, "Hub");
             try
             {
@@ -167,7 +167,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             SetPrivate(this.director, "hubMusic", hubMusic);
 
             var roomGo = new GameObject("HubRoom");
-            var room = roomGo.AddComponent<Room>();
+            var room = roomGo.AddComponent<Rooms.Room>();
             room.Configure(RoomType.Hub, "Hub");
             try
             {
