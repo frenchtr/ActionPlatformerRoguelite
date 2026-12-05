@@ -680,7 +680,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             Transform visual,
             Renderer visualRenderer)
         {
-            SetSerializedObjectRef(telegraph, "visual", visual);
+            SetSerializedObjectRef(telegraph, "visualRoot", visual);
             SetSerializedObjectRef(telegraph, "visualRenderer", visualRenderer);
         }
 

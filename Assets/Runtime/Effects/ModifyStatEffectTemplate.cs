@@ -1,0 +1,41 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
+{
+    [CreateAssetMenu(
+        fileName = "ModifyStatEffect",
+        menuName = "Action Platformer/Effects/Modify Stat")]
+    public sealed class ModifyStatEffectTemplate : EffectTemplate
+    {
+        [SerializeField]
+        private EffectStatTarget statTarget = EffectStatTarget.MoveSpeed;
+
+        [SerializeField]
+        private ModifierStackingMode mode = ModifierStackingMode.Additive;
+
+        [SerializeField]
+        private float value = 2f;
+
+        [SerializeField]
+        private ScriptableModifierGroup modifierGroup;
+
+        [SerializeField]
+        private int fallbackGroupPriority;
+
+        public EffectStatTarget StatTarget => this.statTarget;
+
+        public ModifierStackingMode Mode => this.mode;
+
+        public float Value => this.value;
+
+        public override IEffect Create()
+        {
+            IModifierGroup group = this.modifierGroup != null
+                ? this.modifierGroup
+                : new PriorityModifierGroup(this.fallbackGroupPriority);
+
+            return new ModifyStatEffect(this.statTarget, this.mode, this.value, group);
+        }
+    }
+}

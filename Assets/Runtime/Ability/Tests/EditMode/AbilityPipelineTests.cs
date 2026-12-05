@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -34,6 +35,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(cooldown.IsReady, Is.False);
             Assert.That(cooldown.Remaining, Is.EqualTo(3f));
             Assert.That(ability.TryActivate(), Is.False);
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void ManaCost_AffordableCast_SpendsMana()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            var caster = root.AddComponent<AbilityCasterModule>();
+            var abilityGo = new GameObject("SignaturePulse");
+            abilityGo.transform.SetParent(root.transform);
+
+            var ability = abilityGo.AddComponent<Ability>();
+            abilityGo.AddComponent<PressTrigger>();
+            var cooldown = abilityGo.AddComponent<CooldownCost>();
+            var manaCost = abilityGo.AddComponent<ManaCost>();
+            manaCost.Amount = 25f;
+            abilityGo.AddComponent<SelfAim>();
+            abilityGo.AddComponent<SphereAoEResolver>();
+            abilityGo.AddComponent<InstantDelivery>();
+            abilityGo.AddComponent<DamageEffect>();
+
+            cooldown.Configure(caster, bus, 0f);
+            ability.AutoBindFromSiblings();
+            ability.BindCaster(caster);
+
+            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(mana.Current.Value, Is.EqualTo(75f));
+            Assert.That(ability.ManaCost, Is.SameAs(manaCost));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void ManaCost_InsufficientMana_BlocksActivationWhileCooldownReady()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            mana.Spend(null, 90f);
+            var caster = root.AddComponent<AbilityCasterModule>();
+            var abilityGo = new GameObject("SignaturePulse");
+            abilityGo.transform.SetParent(root.transform);
+
+            var ability = abilityGo.AddComponent<Ability>();
+            abilityGo.AddComponent<PressTrigger>();
+            var cooldown = abilityGo.AddComponent<CooldownCost>();
+            var manaCost = abilityGo.AddComponent<ManaCost>();
+            manaCost.Amount = 25f;
+            abilityGo.AddComponent<SelfAim>();
+            abilityGo.AddComponent<SphereAoEResolver>();
+            abilityGo.AddComponent<InstantDelivery>();
+            abilityGo.AddComponent<DamageEffect>();
+
+            cooldown.Configure(caster, bus, 0f);
+            ability.AutoBindFromSiblings();
+            ability.BindCaster(caster);
+
+            Assert.That(cooldown.IsReady, Is.True);
+            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(mana.Current.Value, Is.EqualTo(10f));
 
             Object.DestroyImmediate(root);
         }
@@ -151,6 +217,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private sealed class HealthHost : MonoBehaviour, IHasHealth
         {
             public IHealth Health => null;
+        }
+
+        private sealed class ManaHost : MonoBehaviour, IHasMana
+        {
+            public Mana Mana { get; private set; }
+
+            IMana IHasMana.Mana => this.Mana;
+
+            public Mana Init(ISignalBus signalBus, float maximum)
+            {
+                this.Mana = new Mana(this, signalBus, maximum);
+                return this.Mana;
+            }
+
+            private void OnDestroy()
+            {
+                this.Mana?.Dispose();
+            }
         }
 
         private sealed class QueuedResolverBridge : MonoBehaviour, IAbilityTargetResolver

@@ -132,6 +132,55 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             harness.Destroy();
         }
 
+        [Test]
+        public void ClearForNewRun_DropsQueueAndOpenFlag()
+        {
+            var harness = Harness.Create();
+            harness.Coordinator.EnqueueLevelUp();
+            harness.Coordinator.EnqueueLevelUp();
+            SetField(harness.Coordinator, "isOfferingOpen", true);
+            SetField(harness.Coordinator, "openKind", OfferingQueueKind.LevelUp);
+
+            var changed = 0;
+            harness.Coordinator.PendingLevelUpCountChanged += () => changed++;
+            harness.Coordinator.ClearForNewRun();
+
+            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
+            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+            Assert.GreaterOrEqual(changed, 1);
+
+            harness.Destroy();
+        }
+
+        [Test]
+        public void RunEnded_ClearsPendingLevelUpQueue()
+        {
+            var harness = Harness.Create();
+            var bus = new TravisRFrench.Signals.SignalBus();
+            SetField(harness.Coordinator, "bus", bus);
+
+            var onRunEnded = typeof(RunUiCoordinator).GetMethod(
+                "OnRunEnded",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(onRunEnded);
+            bus.Subscribe<TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunEndedSignal>(
+                signal => onRunEnded.Invoke(harness.Coordinator, new object[] { signal }));
+
+            harness.Coordinator.EnqueueLevelUp();
+            harness.Coordinator.EnqueueLevelUp();
+            Assert.AreEqual(2, harness.Coordinator.PendingLevelUpCount);
+
+            bus.Publish(new TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunEndedSignal
+            {
+                Outcome = TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunOutcome.Death,
+            });
+
+            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
+            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+
+            harness.Destroy();
+        }
+
         private sealed class Harness
         {
             public UIRoot Root { get; private set; }
