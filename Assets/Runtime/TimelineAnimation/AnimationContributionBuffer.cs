@@ -10,11 +10,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
     /// </summary>
     public sealed class AnimationContributionBuffer
     {
+        private readonly Dictionary<PropertyKey, List<AnimationContribution<float>>> floatContributions =
+            new Dictionary<PropertyKey, List<AnimationContribution<float>>>();
+
+        private readonly Dictionary<PropertyKey, List<AnimationContribution<Vector2>>> vector2Contributions =
+            new Dictionary<PropertyKey, List<AnimationContribution<Vector2>>>();
+
         private readonly Dictionary<PropertyKey, List<AnimationContribution<Vector3>>> vector3Contributions =
             new Dictionary<PropertyKey, List<AnimationContribution<Vector3>>>();
 
         private readonly Dictionary<PropertyKey, List<AnimationContribution<Quaternion>>> quaternionContributions =
             new Dictionary<PropertyKey, List<AnimationContribution<Quaternion>>>();
+
+        private readonly Dictionary<PropertyKey, List<AnimationContribution<Color>>> colorContributions =
+            new Dictionary<PropertyKey, List<AnimationContribution<Color>>>();
 
         private ulong activeFrameId = ulong.MaxValue;
 
@@ -29,86 +38,125 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
             this.Clear();
         }
 
+        public void PushFloat(PropertyKey key, float value, float weight, BlendMode blendMode)
+        {
+            this.Push(this.floatContributions, key, value, weight, blendMode);
+        }
+
+        public void PushVector2(PropertyKey key, Vector2 value, float weight, BlendMode blendMode)
+        {
+            this.Push(this.vector2Contributions, key, value, weight, blendMode);
+        }
+
         public void PushVector3(PropertyKey key, Vector3 value, float weight, BlendMode blendMode)
         {
-            if (weight <= 0f)
-            {
-                return;
-            }
-
-            if (!this.vector3Contributions.TryGetValue(key, out var list))
-            {
-                list = new List<AnimationContribution<Vector3>>(4);
-                this.vector3Contributions[key] = list;
-            }
-
-            list.Add(new AnimationContribution<Vector3>(value, weight, blendMode));
+            this.Push(this.vector3Contributions, key, value, weight, blendMode);
         }
 
         public void PushQuaternion(PropertyKey key, Quaternion value, float weight, BlendMode blendMode)
         {
+            this.Push(this.quaternionContributions, key, value, weight, blendMode);
+        }
+
+        public void PushColor(PropertyKey key, Color value, float weight, BlendMode blendMode)
+        {
+            this.Push(this.colorContributions, key, value, weight, blendMode);
+        }
+
+        public bool HasFloatContributions(PropertyKey key) => this.Has(this.floatContributions, key);
+
+        public bool HasVector2Contributions(PropertyKey key) => this.Has(this.vector2Contributions, key);
+
+        public bool HasVector3Contributions(PropertyKey key) => this.Has(this.vector3Contributions, key);
+
+        public bool HasQuaternionContributions(PropertyKey key) => this.Has(this.quaternionContributions, key);
+
+        public bool HasColorContributions(PropertyKey key) => this.Has(this.colorContributions, key);
+
+        public void FlushFloat(PropertyKey key, float rest, IAnimatedProperty<float> property)
+        {
+            this.Flush(this.floatContributions, key, rest, property, FloatContributionBlender.Instance);
+        }
+
+        public void FlushVector2(PropertyKey key, Vector2 rest, IAnimatedProperty<Vector2> property)
+        {
+            this.Flush(this.vector2Contributions, key, rest, property, Vector2ContributionBlender.Instance);
+        }
+
+        public void FlushVector3(PropertyKey key, Vector3 rest, IAnimatedProperty<Vector3> property)
+        {
+            this.Flush(this.vector3Contributions, key, rest, property, Vector3ContributionBlender.Instance);
+        }
+
+        public void FlushQuaternion(PropertyKey key, Quaternion rest, IAnimatedProperty<Quaternion> property)
+        {
+            this.Flush(this.quaternionContributions, key, rest, property, QuaternionContributionBlender.Instance);
+        }
+
+        public void FlushColor(PropertyKey key, Color rest, IAnimatedProperty<Color> property)
+        {
+            this.Flush(this.colorContributions, key, rest, property, ColorContributionBlender.Instance);
+        }
+
+        public void Clear()
+        {
+            this.ClearLists(this.floatContributions);
+            this.ClearLists(this.vector2Contributions);
+            this.ClearLists(this.vector3Contributions);
+            this.ClearLists(this.quaternionContributions);
+            this.ClearLists(this.colorContributions);
+        }
+
+        private void Push<T>(
+            Dictionary<PropertyKey, List<AnimationContribution<T>>> store,
+            PropertyKey key,
+            T value,
+            float weight,
+            BlendMode blendMode) where T : struct
+        {
             if (weight <= 0f)
             {
                 return;
             }
 
-            if (!this.quaternionContributions.TryGetValue(key, out var list))
+            if (!store.TryGetValue(key, out var list))
             {
-                list = new List<AnimationContribution<Quaternion>>(4);
-                this.quaternionContributions[key] = list;
+                list = new List<AnimationContribution<T>>(4);
+                store[key] = list;
             }
 
-            list.Add(new AnimationContribution<Quaternion>(value, weight, blendMode));
+            list.Add(new AnimationContribution<T>(value, weight, blendMode));
         }
 
-        public bool HasVector3Contributions(PropertyKey key)
+        private bool Has<T>(Dictionary<PropertyKey, List<AnimationContribution<T>>> store, PropertyKey key)
+            where T : struct
         {
-            return this.vector3Contributions.TryGetValue(key, out var list) && list.Count > 0;
+            return store.TryGetValue(key, out var list) && list.Count > 0;
         }
 
-        public bool HasQuaternionContributions(PropertyKey key)
-        {
-            return this.quaternionContributions.TryGetValue(key, out var list) && list.Count > 0;
-        }
-
-        public void FlushVector3(PropertyKey key, Vector3 rest, IAnimatedProperty<Vector3> property)
-        {
-            if (property == null)
-            {
-                return;
-            }
-
-            if (!this.vector3Contributions.TryGetValue(key, out var list) || list.Count == 0)
-            {
-                return;
-            }
-
-            property.Write(Vector3ContributionBlender.Instance.Blend(rest, list));
-        }
-
-        public void FlushQuaternion(PropertyKey key, Quaternion rest, IAnimatedProperty<Quaternion> property)
+        private void Flush<T>(
+            Dictionary<PropertyKey, List<AnimationContribution<T>>> store,
+            PropertyKey key,
+            T rest,
+            IAnimatedProperty<T> property,
+            IContributionBlender<T> blender) where T : struct
         {
             if (property == null)
             {
                 return;
             }
 
-            if (!this.quaternionContributions.TryGetValue(key, out var list) || list.Count == 0)
+            if (!store.TryGetValue(key, out var list) || list.Count == 0)
             {
                 return;
             }
 
-            property.Write(QuaternionContributionBlender.Instance.Blend(rest, list));
+            property.Write(blender.Blend(rest, list));
         }
 
-        public void Clear()
+        private void ClearLists<T>(Dictionary<PropertyKey, List<AnimationContribution<T>>> store) where T : struct
         {
-            foreach (var pair in this.vector3Contributions)
-            {
-                pair.Value.Clear();
-            }
-
-            foreach (var pair in this.quaternionContributions)
+            foreach (var pair in store)
             {
                 pair.Value.Clear();
             }

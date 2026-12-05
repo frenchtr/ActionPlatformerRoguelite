@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
                 return;
             }
 
-            var rest = this.Session.GetOrCaptureRest(transform);
+            var rest = this.Session.GetOrCaptureTransformRest(transform);
             var buffer = this.Session.Buffer;
             var targetId = transform.GetEntityId();
 
@@ -61,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
                     continue;
                 }
 
-                var behaviour = GetBehaviour(input);
+                var behaviour = TweenMixerUtility.GetBehaviour<TransformTweenBehaviour>(input);
                 if (behaviour == null)
                 {
                     continue;
@@ -86,10 +86,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
                     continue;
                 }
 
-                var duration = input.GetDuration();
-                var normalized = duration > 0.0 ? (float)(input.GetTime() / duration) : 0f;
-                normalized = Mathf.Clamp01(normalized);
+                var normalized = TweenMixerUtility.GetNormalizedTime(input);
                 var ease = behaviour.CreateEaseSettings();
+                var kind = AnimatedPropertyKindUtil.FromTransformChannel(behaviour.Channel);
 
                 switch (behaviour.Channel)
                 {
@@ -106,11 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
                             absolute,
                             rest.LocalPosition,
                             behaviour.BlendMode);
-                        buffer.PushVector3(
-                            new PropertyKey(targetId, TransformChannel.Position),
-                            contribution,
-                            weight,
-                            behaviour.BlendMode);
+                        buffer.PushVector3(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
                         this.touchedPosition = true;
                         break;
                     }
@@ -128,11 +123,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
                             absolute,
                             rest.LocalScale,
                             behaviour.BlendMode);
-                        buffer.PushVector3(
-                            new PropertyKey(targetId, TransformChannel.Scale),
-                            contribution,
-                            weight,
-                            behaviour.BlendMode);
+                        buffer.PushVector3(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
                         this.touchedScale = true;
                         break;
                     }
@@ -150,11 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
                             absolute,
                             rest.LocalRotation,
                             behaviour.BlendMode);
-                        buffer.PushQuaternion(
-                            new PropertyKey(targetId, TransformChannel.Rotation),
-                            contribution,
-                            weight,
-                            behaviour.BlendMode);
+                        buffer.PushQuaternion(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
                         this.touchedRotation = true;
                         break;
                     }
@@ -163,9 +150,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
 
             if (authoredPosition)
             {
-                this.FlushOrRestoreVector3(
+                TweenMixerUtility.FlushOrRestoreVector3(
                     buffer,
-                    new PropertyKey(targetId, TransformChannel.Position),
+                    new PropertyKey(targetId, AnimatedPropertyKind.TransformLocalPosition),
                     rest.LocalPosition,
                     this.positionProperty,
                     this.touchedPosition);
@@ -173,9 +160,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
 
             if (authoredScale)
             {
-                this.FlushOrRestoreVector3(
+                TweenMixerUtility.FlushOrRestoreVector3(
                     buffer,
-                    new PropertyKey(targetId, TransformChannel.Scale),
+                    new PropertyKey(targetId, AnimatedPropertyKind.TransformLocalScale),
                     rest.LocalScale,
                     this.scaleProperty,
                     this.touchedScale);
@@ -183,50 +170,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
 
             if (authoredRotation)
             {
-                this.FlushOrRestoreQuaternion(
+                TweenMixerUtility.FlushOrRestoreQuaternion(
                     buffer,
-                    new PropertyKey(targetId, TransformChannel.Rotation),
+                    new PropertyKey(targetId, AnimatedPropertyKind.TransformLocalRotation),
                     rest.LocalRotation,
                     this.rotationProperty,
                     this.touchedRotation);
-            }
-        }
-
-        private void FlushOrRestoreVector3(
-            AnimationContributionBuffer buffer,
-            PropertyKey key,
-            Vector3 rest,
-            IAnimatedProperty<Vector3> property,
-            bool touched)
-        {
-            if (touched)
-            {
-                buffer.FlushVector3(key, rest, property);
-                return;
-            }
-
-            if (!buffer.HasVector3Contributions(key))
-            {
-                property.Write(rest);
-            }
-        }
-
-        private void FlushOrRestoreQuaternion(
-            AnimationContributionBuffer buffer,
-            PropertyKey key,
-            Quaternion rest,
-            IAnimatedProperty<Quaternion> property,
-            bool touched)
-        {
-            if (touched)
-            {
-                buffer.FlushQuaternion(key, rest, property);
-                return;
-            }
-
-            if (!buffer.HasQuaternionContributions(key))
-            {
-                property.Write(rest);
             }
         }
 
@@ -246,17 +195,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
             {
                 this.scaleProperty = new LocalScaleProperty(transform);
             }
-        }
-
-        private static TransformTweenBehaviour GetBehaviour(Playable input)
-        {
-            if (input.GetPlayableType() != typeof(TransformTweenBehaviour))
-            {
-                return null;
-            }
-
-            var scriptPlayable = (ScriptPlayable<TransformTweenBehaviour>)input;
-            return scriptPlayable.GetBehaviour();
         }
     }
 }

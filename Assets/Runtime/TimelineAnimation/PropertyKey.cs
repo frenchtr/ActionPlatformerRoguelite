@@ -4,23 +4,23 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
 {
     /// <summary>
-    /// Identifies an animated transform channel for contribution buffering.
+    /// Identifies an animated property on a target for contribution buffering.
     /// </summary>
     public readonly struct PropertyKey : IEquatable<PropertyKey>
     {
-        public PropertyKey(EntityId targetEntityId, TransformChannel channel)
+        public PropertyKey(EntityId targetEntityId, AnimatedPropertyKind kind)
         {
             this.TargetEntityId = targetEntityId;
-            this.Channel = channel;
+            this.Kind = kind;
         }
 
         public EntityId TargetEntityId { get; }
 
-        public TransformChannel Channel { get; }
+        public AnimatedPropertyKind Kind { get; }
 
         public bool Equals(PropertyKey other)
         {
-            return this.TargetEntityId == other.TargetEntityId && this.Channel == other.Channel;
+            return this.TargetEntityId == other.TargetEntityId && this.Kind == other.Kind;
         }
 
         public override bool Equals(object obj)
@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
         {
             unchecked
             {
-                return (this.TargetEntityId.GetHashCode() * 397) ^ (int)this.Channel;
+                return (this.TargetEntityId.GetHashCode() * 397) ^ (int)this.Kind;
             }
         }
     }

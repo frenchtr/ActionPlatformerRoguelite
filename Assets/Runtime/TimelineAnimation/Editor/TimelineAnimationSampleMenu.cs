@@ -13,10 +13,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.TimelineAnimation
     public static class TimelineAnimationSampleMenu
     {
         private const string SampleFolder = "Assets/Runtime/TimelineAnimation/Samples";
-        private const string SampleAssetPath = SampleFolder + "/TransformTweenSample.playable";
+        private const string TransformSamplePath = SampleFolder + "/TransformTweenSample.playable";
+        private const string UiSamplePath = SampleFolder + "/UiTweenSample.playable";
 
         [MenuItem("Tools/Timeline Animation/Create Transform Tween Sample Timeline")]
-        public static void CreateSampleTimeline()
+        public static void CreateTransformSampleTimeline()
         {
             EnsureFolder(SampleFolder);
 
@@ -68,17 +69,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.TimelineAnimation
                 new Vector3(0f, 90f, 0f),
                 Ease.InOutCubic);
 
-            if (AssetDatabase.LoadAssetAtPath<TimelineAsset>(SampleAssetPath) != null)
+            SaveTimeline(timeline, TransformSamplePath);
+            Debug.Log($"Created sample Timeline at {TransformSamplePath}. Bind each track to a Transform on a PlayableDirector.");
+        }
+
+        [MenuItem("Tools/Timeline Animation/Create UI Tween Sample Timeline")]
+        public static void CreateUiSampleTimeline()
+        {
+            EnsureFolder(SampleFolder);
+
+            var timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+
+            var alphaTrack = timeline.CreateTrack<CanvasGroupTweenTrack>(null, "CanvasGroup Alpha");
+            var alphaClip = alphaTrack.CreateDefaultClip();
+            alphaClip.start = 0.0;
+            alphaClip.duration = 1.0;
+            alphaClip.displayName = "Fade in 0→1";
+            ((CanvasGroupTweenClip)alphaClip.asset).ConfigureForTests(0f, 1f, Ease.OutQuad);
+
+            var rectTrack = timeline.CreateTrack<RectTransformTweenTrack>(null, "Anchored Position");
+            var rectClip = rectTrack.CreateDefaultClip();
+            rectClip.start = 0.0;
+            rectClip.duration = 1.0;
+            rectClip.displayName = "Slide in";
+            ((RectTransformTweenClip)rectClip.asset).ConfigureForTests(
+                RectTransformChannel.AnchoredPosition,
+                new Vector2(0f, -40f),
+                Vector2.zero,
+                Ease.OutCubic);
+
+            var colorTrack = timeline.CreateTrack<GraphicColorTweenTrack>(null, "Graphic Color");
+            var colorClip = colorTrack.CreateDefaultClip();
+            colorClip.start = 0.5;
+            colorClip.duration = 1.0;
+            colorClip.displayName = "Flash color";
+            ((GraphicColorTweenClip)colorClip.asset).ConfigureForTests(
+                Color.white,
+                new Color(1f, 0.85f, 0.4f, 1f),
+                Ease.InOutSine);
+
+            var fillTrack = timeline.CreateTrack<ImageFillTweenTrack>(null, "Image Fill");
+            var fillClip = fillTrack.CreateDefaultClip();
+            fillClip.start = 0.0;
+            fillClip.duration = 1.5;
+            fillClip.displayName = "Fill 0→1";
+            ((ImageFillTweenClip)fillClip.asset).ConfigureForTests(0f, 1f, Ease.Linear);
+
+            SaveTimeline(timeline, UiSamplePath);
+            Debug.Log(
+                $"Created sample Timeline at {UiSamplePath}. Bind CanvasGroup, RectTransform, Graphic, and Image tracks on a PlayableDirector.");
+        }
+
+        private static void SaveTimeline(TimelineAsset timeline, string assetPath)
+        {
+            if (AssetDatabase.LoadAssetAtPath<TimelineAsset>(assetPath) != null)
             {
-                AssetDatabase.DeleteAsset(SampleAssetPath);
+                AssetDatabase.DeleteAsset(assetPath);
             }
 
-            AssetDatabase.CreateAsset(timeline, SampleAssetPath);
+            AssetDatabase.CreateAsset(timeline, assetPath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Selection.activeObject = timeline;
             EditorGUIUtility.PingObject(timeline);
-            Debug.Log($"Created sample Timeline at {SampleAssetPath}. Bind each track to a Transform on a PlayableDirector.");
         }
 
         private static void EnsureFolder(string folder)

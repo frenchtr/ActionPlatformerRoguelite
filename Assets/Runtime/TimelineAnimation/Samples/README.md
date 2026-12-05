@@ -1,12 +1,20 @@
 # Timeline Animation samples
 
-Use **Tools → Timeline Animation → Create Transform Tween Sample Timeline** in the Unity Editor to generate `TransformTweenSample.playable`.
+## Transform
 
-The sample includes:
+**Tools → Timeline Animation → Create Transform Tween Sample Timeline**
 
-- Sequential position override with PrimeTween easing
-- Overlapping additive position contribution on a second track
-- Scale animation on a separate track
-- Rotation animation later on the timeline
+Creates `TransformTweenSample.playable` with position override/additive, scale, and rotation tracks. Bind each track to a `Transform`.
 
-Bind every track to the same `Transform` on a `PlayableDirector` to exercise cross-track blending. Scrub the Timeline window to verify deterministic evaluation.
+## UI
+
+**Tools → Timeline Animation → Create UI Tween Sample Timeline**
+
+Creates `UiTweenSample.playable` with:
+
+- `CanvasGroup` alpha fade
+- `RectTransform` anchored position slide
+- `Graphic` color flash
+- `Image` fill amount
+
+Bind each track to the matching component on a UI panel (same GameObject can host CanvasGroup + RectTransform + Image).
