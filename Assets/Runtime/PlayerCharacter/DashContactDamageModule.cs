@@ -5,8 +5,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     /// <summary>
-    /// When enabled by a relic, deals contact damage to enemies while dashing.
-    /// Once per target per dash. Does not alter dash movement or i-frames.
+    /// When enabled by a relic, dash passes through damageables and deals contact damage
+    /// once per target per dash. Does not alter dash movement timing or invulnerability.
     /// </summary>
     public class DashContactDamageModule : CharacterModule, IDashContactDamage, IDamageSource
     {
@@ -25,14 +25,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool drawHitboxGizmo = true;
 
         private DashModule dash;
+        private CharacterMovementController movement;
         private IHasHealth selfHealth;
         private readonly HashSet<IHasHealth> hitThisDash = new();
         private bool wasDashing;
         private bool isEnabled;
         private float damage;
+        private bool holdsPassThrough;
 
         // Run AfterUpdate before DashModule (Priority 0) ends the dash so the
-        // final dash frame still applies contact hits.
+        // final dash frame still applies contact hits and keeps pass-through.
         public override int Priority => -1;
 
         public bool IsEnabled => this.isEnabled;
@@ -42,14 +44,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void Awake()
         {
             this.dash = this.GetComponent<DashModule>();
+            this.movement = this.GetComponent<CharacterMovementController>();
             this.selfHealth = this.GetComponent<IHasHealth>()
                 ?? this.GetComponentInChildren<IHasHealth>(true);
+        }
+
+        private void OnDisable()
+        {
+            this.ClearPassThrough();
+            this.wasDashing = false;
         }
 
         public void Enable(float amount)
         {
             this.isEnabled = true;
             this.damage = Mathf.Max(0f, amount);
+        }
+
+        public override void BeforeUpdate(CharacterSimulationContext context)
+        {
+            if (!this.isEnabled || this.dash == null || this.dash.IsDashing)
+            {
+                return;
+            }
+
+            // Clear pass-through on the frame after dash ends so the final dash
+            // motor step still ignores enemies.
+            this.ClearPassThrough();
+            this.wasDashing = false;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)
@@ -63,6 +85,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (isDashing && !this.wasDashing)
             {
                 this.hitThisDash.Clear();
+                if (this.isEnabled)
+                {
+                    this.BeginPassThrough();
+                }
             }
 
             this.wasDashing = isDashing;
@@ -73,6 +99,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.ApplyHits();
+        }
+
+        private void BeginPassThrough()
+        {
+            if (this.movement == null || this.holdsPassThrough)
+            {
+                return;
+            }
+
+            this.movement.IgnoreDamageableColliders = true;
+            this.holdsPassThrough = true;
+        }
+
+        private void ClearPassThrough()
+        {
+            if (!this.holdsPassThrough || this.movement == null)
+            {
+                this.holdsPassThrough = false;
+                return;
+            }
+
+            this.movement.IgnoreDamageableColliders = false;
+            this.holdsPassThrough = false;
         }
 
         private void ApplyHits()

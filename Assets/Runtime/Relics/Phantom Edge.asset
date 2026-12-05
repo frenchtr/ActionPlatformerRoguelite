@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: phantom-edge
   displayName: Phantom Edge
-  description: Dash through enemies to deal contact damage. Dash i-frames still protect you.
+  description: Dash through enemies, dealing damage as you pass.
   icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
   effectType: 5
   amount: 10
