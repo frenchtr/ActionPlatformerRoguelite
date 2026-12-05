@@ -18,10 +18,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private RunRoomTypePool[] midRoomPools =
         {
-            new RunRoomTypePool(RoomType.Horde, 60f, "TeachingHorde", "Horde_01", "Horde_02", "Horde_03"),
-            new RunRoomTypePool(RoomType.Elite, 18f, "Elite"),
-            new RunRoomTypePool(RoomType.Shop, 12f, "Shop"),
-            new RunRoomTypePool(RoomType.Rest, 10f, "Rest"),
+            new RunRoomTypePool(RoomType.Horde, 52f, "TeachingHorde", "Horde_01", "Horde_02", "Horde_03"),
+            new RunRoomTypePool(RoomType.Elite, 10f, "Elite"),
+            new RunRoomTypePool(RoomType.Shop, 14f, "Shop"),
+            new RunRoomTypePool(RoomType.Rest, 24f, "Rest"),
         };
 
         [Header("Fixed bookends")]

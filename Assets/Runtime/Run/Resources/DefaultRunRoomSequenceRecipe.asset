@@ -15,22 +15,22 @@ MonoBehaviour:
   midRoomCount: 30
   midRoomPools:
   - roomType: 0
-    weight: 60
+    weight: 52
     sceneNames:
     - TeachingHorde
     - Horde_01
     - Horde_02
     - Horde_03
   - roomType: 1
-    weight: 18
+    weight: 10
     sceneNames:
     - Elite
   - roomType: 2
-    weight: 12
+    weight: 14
     sceneNames:
     - Shop
   - roomType: 5
-    weight: 10
+    weight: 24
     sceneNames:
     - Rest
   homeSceneName: Hub
