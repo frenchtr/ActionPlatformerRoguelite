@@ -39,7 +39,7 @@ Only the mapped files below were copied; full pack archives were not committed.
 - URL: https://kenney.nl/assets/interface-sounds
 - License: CC0 1.0
 - Files used:
-  - `confirmation_*.ogg` → ability cast / UI confirm
+  - `confirmation_*.ogg` → UI confirm (ability cast no longer uses these)
   - `click_*.ogg`, `back_*.ogg`, `error_001.ogg` → UI click / back / deny
   - `open_001.ogg`, `close_001.ogg`, `maximize_001.ogg` → screen open/close / level-up
   - `glitch_001.ogg` → warp impact stand-in
@@ -140,10 +140,20 @@ Only the mapped files below were copied; full pack archives were not committed.
 - Files used:
   - preview `at.mp3` (converted to `boss_bed.ogg`) → boss Ambience bed
 
+## Procedural — Ability Blast (APR-140)
+
+- Author: project procedural (no third-party sample layered)
+- License: original / CC0-compatible for this repo
+- Files used:
+  - Synthesized low/mid force-blast + expanding shell → `Combat/ability_cast_01.ogg`, `Combat/ability_cast_02.ogg`
+  - Fast attack (~0 ms to 10% peak), ~0.38–0.42 s, matched to SignaturePulse feedback (~0.35 s)
+  - Replaces Kenney UI `confirmation_*` stand-in on the existing `Ability Cast` cue
+
 ## Known weak spots (replace later by swapping clips / containers)
 
 - Sword whoosh is cloth + knife, not a dedicated blade whoosh.
 - Player dash whoosh is a dedicated air-displacement family (`dash_whoosh_01/02`); further Travis polish can still swap takes in place.
+- Ability cast is a procedural force-blast family (`ability_cast_01/02`); further Travis polish can still swap takes in place.
 - `impact_slash_01/02` were byte-identical to player blade takes and are no longer bound; delete or replace with unique enemy steel if you want a heavier active hit than the swish pack.
 - Player hurt has no vocal; heavier punch impacts stand in.
 - Boss sting uses a filtered impact bell until a better CC0 sting is chosen.

@@ -61,7 +61,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
                 "Assets/Runtime/Audio/Clips/Combat/enemy_death_02.ogg",
                 "Assets/Runtime/Audio/Clips/Combat/enemy_death_03.ogg",
             },
-            ["Ability Cast"] = new[] { "Assets/Runtime/Audio/Clips/Combat/ability_cast_01.ogg" },
+            ["Ability Cast"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Combat/ability_cast_01.ogg",
+                "Assets/Runtime/Audio/Clips/Combat/ability_cast_02.ogg",
+            },
             ["Enemy Telegraph"] = CombatSfxPools.EnemyTelegraph,
             // Enemy melee active — dedicated enemy slash takes (not player swing duplicates).
             ["Impact Slash"] = CombatSfxPools.EnemyMeleeSlash,
