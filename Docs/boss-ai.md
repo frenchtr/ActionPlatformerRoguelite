@@ -15,6 +15,19 @@ All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **B
 | **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
 | **8. KCC Locomotion & Combat Feedback** | Physics-safe movement, gravity, wall clamping, leap arcs, teleports, telegraphs, contact damage, and hit flashes | `CharacterMovementController`, `MoveModule`, `AICommandBridge`, `AIMotionModule`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
 
+### Attack indicators (telegraph timing)
+
+Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/AI/AttackIndicators/`:
+
+- **`DualLayerBoxAttackIndicator`** — one danger zone: translucent outer (**where**) + PrimeTween inner grow (**when**) + impact flash.
+- **`AttackIndicatorOrigin`** — inner fill grows from `Left` / `Right` / `Top` / `Bottom` / `Center` (etc.) so the indicator reads where the attack is coming from.
+- **Typed wrappers** — `SlashAttackIndicator`, `SlamAttackIndicator`, `ChargeAttackIndicator`, `BeamAttackIndicator`, `WarpAttackIndicator`.
+- **`AttackTelegraphVisual`** — MonoBehaviour host/factory that pools those indicators; verbs acquire via `Acquire(...)` / `AcquireSlam()` etc.
+- Directional verbs (slash / charge / beam) grow from the source side via facing (`FromHorizontalFacing`); AoE slam / warp use `Center`.
+- Layout updates preserve grow progress so retargeting does not restart the countdown read.
+- **LeapSlam** keeps the full-size landing marker through the air (`Active`) phase and flashes/hides on recovery when damage applies.
+- **SlamBarrage** acquires one `SlamAttackIndicator` per zone (atomic, no shared extras list).
+
 ## Subgraph Representation Rules
 
 Every authored subgraph (`Tactic`, `Archetype`, and `Entity Brain`) follows the Unity Behavior **Subgraph Representation** contract so parent graphs stay readable and self-documenting in the Behavior Graph editor:
