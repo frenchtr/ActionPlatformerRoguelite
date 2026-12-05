@@ -142,6 +142,70 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void RunEnded_Death_ThenHubChromeAvailable_RestoresHubMusic()
+        {
+            var death = ScriptableObject.CreateInstance<SoundCue>();
+            var hubMusic = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AudioClip.Create("HubRestartTone", 4410, 1, 44100, false);
+            SetPrivate(death, "bus", AudioBus.Stinger);
+            SetPrivate(hubMusic, "bus", AudioBus.Music);
+            SetPrivate(hubMusic, "resource", (UnityEngine.Audio.AudioResource)clip);
+            SetPrivate(this.director, "runDeathStinger", death);
+            SetPrivate(this.director, "hubMusic", hubMusic);
+
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Death });
+            this.audio.Played.Clear();
+            this.audio.Stopped.Clear();
+
+            this.bus.Publish(new HubChromeAvailabilityChangedSignal { IsAvailable = true });
+
+            Assert.AreEqual(AudioSnapshotId.Gameplay, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { hubMusic }, this.audio.Played);
+
+            Object.DestroyImmediate(death);
+            Object.DestroyImmediate(hubMusic);
+            Object.DestroyImmediate(clip);
+        }
+
+        [Test]
+        public void RunEnded_Death_ThenRoomEnteredHorde_PlaysEncounterMusicAgain()
+        {
+            var death = ScriptableObject.CreateInstance<SoundCue>();
+            var dungeon = ScriptableObject.CreateInstance<SoundCue>();
+            var encounter = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AudioClip.Create("EncounterRestartTone", 4410, 1, 44100, false);
+            SetPrivate(death, "bus", AudioBus.Stinger);
+            SetPrivate(encounter, "bus", AudioBus.Music);
+            SetPrivate(encounter, "resource", (UnityEngine.Audio.AudioResource)clip);
+            SetPrivate(this.director, "runDeathStinger", death);
+            SetPrivate(this.director, "dungeonBed", dungeon);
+            SetPrivate(this.director, "encounterMusic", encounter);
+
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Death });
+            this.audio.Played.Clear();
+            this.audio.Stopped.Clear();
+
+            var roomGo = new GameObject("HordeAfterDeath");
+            var room = roomGo.AddComponent<Rooms.Room>();
+            room.Configure(RoomType.Horde, "Horde2");
+            try
+            {
+                this.bus.Publish(new RoomEnteredSignal { Room = room });
+
+                Assert.AreEqual(AudioSnapshotId.Gameplay, this.audio.LastSnapshot);
+                CollectionAssert.AreEqual(new[] { dungeon, encounter }, this.audio.Played);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(death);
+                Object.DestroyImmediate(dungeon);
+                Object.DestroyImmediate(encounter);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
         public void LevelUp_PlaysChime_WithoutChangingSnapshot()
         {
             var chime = ScriptableObject.CreateInstance<SoundCue>();
