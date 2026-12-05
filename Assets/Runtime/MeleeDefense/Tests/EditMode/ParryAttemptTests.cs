@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MeleeDefense
@@ -12,6 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MeleeDefense
             public bool WindowOpen;
             public bool Deflected;
             public Vector3 WorldPosition { get; set; }
+            public CombatMoveId MoveId => CombatMoveId.MeleeSlash;
             public bool IsParryWindowOpen => this.WindowOpen;
             public bool IsInPreImpactDefenseWindow => this.WindowOpen;
             public float RemainingPreImpactDefenseWindow => this.WindowOpen ? 0.1f : 0f;
