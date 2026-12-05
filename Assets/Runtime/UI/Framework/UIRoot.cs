@@ -105,23 +105,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         }
 
         /// <summary>
-        /// Used by <see cref="RunUiCoordinator"/> to push the next queued offering overlay.
+        /// Used by <see cref="RunUiCoordinator"/> to push a queued offering overlay of the given kind.
         /// </summary>
-        public bool TryPushQueuedOffering()
-        {
-            if (this.controller == null || this.offeringScreen == null)
-            {
-                return false;
-            }
-
-            this.controller.PushOverlay(this.offeringScreen);
-            return true;
-        }
-
-        /// <summary>
-        /// Implementation for <see cref="IUIService.PushBossOffering"/>. Prefer the service facade.
-        /// </summary>
-        public bool PushBossOffering()
+        public bool TryPushQueuedOffering(OfferingQueueKind kind)
         {
             if (this.controller == null || this.offeringScreen == null)
             {
@@ -130,23 +116,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
             if (this.offeringScreen is OfferingScreen offering)
             {
-                if (offering.BossRewardPool == null)
+                switch (kind)
                 {
-                    return false;
-                }
+                    case OfferingQueueKind.Boss:
+                        if (offering.BossRewardPool == null)
+                        {
+                            return false;
+                        }
 
-                offering.PrepareBossReward();
+                        offering.PrepareBossReward();
+                        break;
+                    case OfferingQueueKind.Elite:
+                        if (offering.EliteRewardPool == null)
+                        {
+                            return false;
+                        }
+
+                        offering.PrepareEliteReward();
+                        break;
+                }
             }
 
             this.controller.PushOverlay(this.offeringScreen);
 
-            if (this.offeringScreen is OfferingScreen shownOffering && !shownOffering.IsShowingChoices)
+            // Empty draws (or missing host) self-close during OnShown; treat as push failure
+            // so the coordinator does not mark the overlay open / drop LevelUps incorrectly.
+            if (this.offeringScreen is OfferingScreen shownOffering
+                && !shownOffering.IsShowingChoices)
             {
                 this.controller.PopOverlay(this.offeringScreen);
                 return false;
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.PushBossOffering"/>. Prefer the service facade.
+        /// </summary>
+        public bool PushBossOffering()
+        {
+            var coordinator = this.ResolveCoordinator();
+            if (coordinator == null)
+            {
+                return false;
+            }
+
+            return coordinator.EnqueueAndOpen(OfferingQueueKind.Boss);
         }
 
         /// <summary>
@@ -177,24 +193,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         /// </summary>
         public bool PushEliteOffering()
         {
-            if (this.controller == null || this.offeringScreen == null)
+            var coordinator = this.ResolveCoordinator();
+            if (coordinator == null)
             {
                 return false;
             }
 
-            if (this.offeringScreen is OfferingScreen offering)
-            {
-                if (offering.EliteRewardPool == null)
-                {
-                    return false;
-                }
-
-                offering.PrepareEliteReward();
-            }
-
-            this.controller.PushOverlay(this.offeringScreen);
-            return true;
+            return coordinator.EnqueueAndOpen(OfferingQueueKind.Elite);
         }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.TryOpenPendingLevelUpOffering"/>. Prefer the service facade.
+        /// </summary>
+        public bool TryOpenPendingLevelUpOffering()
+        {
+            return this.ResolveCoordinator()?.TryOpenNextLevelUp() ?? false;
+        }
+
+        public int PendingLevelUpOfferingCount =>
+            this.ResolveCoordinator()?.PendingLevelUpCount ?? 0;
 
         /// <summary>
         /// Implementation for <see cref="IUIService.ShowMetaShop"/>. Prefer the service facade.

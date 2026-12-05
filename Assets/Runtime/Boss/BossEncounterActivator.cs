@@ -38,7 +38,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private Transform player;
 
         private readonly BossEncounterState encounterState = new();
+        private readonly EncounterClearTracker clearTracker = new();
         private bool armed;
+        private bool clearTrackingStarted;
 
         private ISignalBus Bus => this.signalBus;
 
@@ -49,6 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private void Awake()
         {
             this.ResolveReferences();
+            this.ConfigureClearTracker();
 
             if (this.room == null)
             {
@@ -69,6 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private void OnEnable()
         {
+            this.Bus?.Subscribe<DiedSignal>(this.OnDied);
             if (this.room != null)
             {
                 this.room.PlayerEntered += this.OnRoomPlayerEntered;
@@ -88,6 +92,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private void OnDisable()
         {
+            this.Bus?.Unsubscribe<DiedSignal>(this.OnDied);
             if (this.room != null)
             {
                 this.room.PlayerEntered -= this.OnRoomPlayerEntered;
@@ -111,6 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.GetComponent<ArenaBoundsSensor>()?.RefreshArena();
             Debug.Log("[BossEncounterActivator] Boss armed — inhabitants unlocked / player entered", this);
 
+            this.BeginClearTracking();
             this.PublishIfStarted(this.encounterState.NotifyArmed());
             if (this.room == null || this.room.IsPlayerInside())
             {
@@ -134,10 +140,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
             this.Bus.Publish(new BossEncounterStartedSignal
             {
-                RoomId = this.room != null ? this.room.RoomId : this.gameObject.scene.name,
+                RoomId = this.ResolveRoomId(),
                 Boss = boss,
                 BossName = this.gameObject.name,
             });
+        }
+
+        private void ConfigureClearTracker()
+        {
+            this.clearTracker.Configure(this.Bus, this.ResolveRoomId());
+        }
+
+        private void BeginClearTracking()
+        {
+            if (this.clearTrackingStarted)
+            {
+                return;
+            }
+
+            this.clearTrackingStarted = true;
+            this.ConfigureClearTracker();
+            this.clearTracker.Reset();
+
+            var boss = this.GetComponent<HealthBehaviour>();
+            if (boss == null)
+            {
+                Debug.LogError(
+                    "[BossEncounterActivator] Boss armed without HealthBehaviour — room clear will stall.",
+                    this);
+                return;
+            }
+
+            this.clearTracker.Register(boss.GetEntityId());
+        }
+
+        private void OnDied(DiedSignal signal)
+        {
+            if (!this.clearTrackingStarted || !this.clearTracker.TryConsumeDeath(signal))
+            {
+                return;
+            }
+
+            this.clearTracker.TryPublishCleared(isCleared: this.clearTracker.TrackedAliveCount == 0);
+        }
+
+        private string ResolveRoomId()
+        {
+            if (this.room != null && !string.IsNullOrEmpty(this.room.RoomId))
+            {
+                return this.room.RoomId;
+            }
+
+            return BossClearFlow.DefaultRoomId;
         }
 
         private void InjectPlayerIntoTargetContext()

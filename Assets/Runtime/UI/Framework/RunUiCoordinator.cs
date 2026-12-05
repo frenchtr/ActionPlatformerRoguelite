@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -7,8 +9,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
-    /// Application-side UI navigation for run events (level-up offering queue).
-    /// Keeps <see cref="UIRoot"/> as a layer host rather than a domain reactor.
+    /// Application-side UI navigation for the offering queue.
+    /// Level-ups enqueue for the XP-bar badge; elite/boss enqueue and open immediately when idle.
     /// </summary>
     public sealed class RunUiCoordinator : MonoBehaviour
     {
@@ -25,12 +27,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private ScriptablePlayerService playerService;
 
         [SerializeField]
-        [Tooltip("Push the Offering overlay once on Start. Enable in Run; leave off in Hub.")]
+        [Tooltip("Enqueue a level-up offering once on Start (badge only). Enable in Run for debug; leave off in Hub.")]
         private bool pushOfferingOnStart;
 
+        private readonly List<OfferingQueueKind> queue = new();
         private ISignalBus bus;
-        private int pendingOfferingCount;
         private bool isOfferingOpen;
+        private OfferingQueueKind? openKind;
+
+        public event Action PendingLevelUpCountChanged;
+
+        public int PendingLevelUpCount
+        {
+            get
+            {
+                var count = 0;
+                for (var i = 0; i < this.queue.Count; i++)
+                {
+                    if (this.queue[i] == OfferingQueueKind.LevelUp)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public bool IsOfferingOpen => this.isOfferingOpen;
 
         private void Awake()
         {
@@ -44,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             this.ResolvePlayerExperience();
             if (this.pushOfferingOnStart)
             {
-                this.EnqueueOffering();
+                this.EnqueueLevelUp();
             }
         }
 
@@ -56,18 +80,77 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public void NotifyOfferingClosed()
         {
             this.isOfferingOpen = false;
-            if (this.pendingOfferingCount > 0)
-            {
-                this.pendingOfferingCount--;
-            }
-
-            this.TryPushOffering();
+            this.openKind = null;
+            this.TryDrainForcedOfferings();
+            this.RaisePendingChanged();
         }
 
+        /// <summary>
+        /// Enqueues a level-up draft without opening the overlay.
+        /// </summary>
+        public void EnqueueLevelUp()
+        {
+            this.queue.Add(OfferingQueueKind.LevelUp);
+            this.RaisePendingChanged();
+        }
+
+        /// <summary>
+        /// Legacy alias used by context menu / older call sites — level-up enqueue only.
+        /// </summary>
         public void EnqueueOffering()
         {
-            this.pendingOfferingCount++;
-            this.TryPushOffering();
+            this.EnqueueLevelUp();
+        }
+
+        /// <summary>
+        /// Enqueues an elite/boss reward and opens it immediately when the overlay is idle.
+        /// </summary>
+        public bool EnqueueAndOpen(OfferingQueueKind kind)
+        {
+            if (kind == OfferingQueueKind.LevelUp)
+            {
+                this.EnqueueLevelUp();
+                return false;
+            }
+
+            this.queue.Add(kind);
+            if (this.isOfferingOpen)
+            {
+                return false;
+            }
+
+            return this.TryOpenKind(kind);
+        }
+
+        public bool TryOpenNextLevelUp()
+        {
+            this.ClearStaleOfferingOpenFlag();
+
+            if (this.isOfferingOpen)
+            {
+                return false;
+            }
+
+            return this.TryOpenKind(OfferingQueueKind.LevelUp);
+        }
+
+        /// <summary>
+        /// Heals a stuck open flag left by a failed/self-closed overlay so the badge can retry.
+        /// </summary>
+        private void ClearStaleOfferingOpenFlag()
+        {
+            if (!this.isOfferingOpen || this.uiRoot == null || this.uiRoot.Controller == null)
+            {
+                return;
+            }
+
+            if (this.uiRoot.Controller.OverlayCount > 0)
+            {
+                return;
+            }
+
+            this.isOfferingOpen = false;
+            this.openKind = null;
         }
 
         private void OnLevelUp(LevelUpSignal signal)
@@ -80,22 +163,60 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return;
             }
 
-            this.EnqueueOffering();
+            this.EnqueueLevelUp();
         }
 
-        private void TryPushOffering()
+        private void TryDrainForcedOfferings()
         {
-            if (this.isOfferingOpen || this.pendingOfferingCount <= 0 || this.uiRoot == null)
+            if (this.isOfferingOpen || this.uiRoot == null)
             {
                 return;
             }
 
-            if (!this.uiRoot.TryPushQueuedOffering())
+            if (this.TryOpenKind(OfferingQueueKind.Boss))
             {
                 return;
             }
 
+            this.TryOpenKind(OfferingQueueKind.Elite);
+        }
+
+        private bool TryOpenKind(OfferingQueueKind kind)
+        {
+            if (this.isOfferingOpen || this.uiRoot == null)
+            {
+                return false;
+            }
+
+            var index = this.queue.IndexOf(kind);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            if (!this.uiRoot.TryPushQueuedOffering(kind))
+            {
+                // Elite/boss with missing pools or empty draws are dropped.
+                // Level-ups stay queued so the XP badge can retry once the host/pool is ready.
+                if (kind != OfferingQueueKind.LevelUp)
+                {
+                    this.queue.RemoveAt(index);
+                    this.RaisePendingChanged();
+                }
+
+                return false;
+            }
+
+            this.queue.RemoveAt(index);
             this.isOfferingOpen = true;
+            this.openKind = kind;
+            this.RaisePendingChanged();
+            return true;
+        }
+
+        private void RaisePendingChanged()
+        {
+            this.PendingLevelUpCountChanged?.Invoke();
         }
 
         private void ResolvePlayerExperience()

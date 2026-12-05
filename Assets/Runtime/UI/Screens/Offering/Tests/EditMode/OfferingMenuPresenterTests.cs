@@ -36,6 +36,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
         }
 
         [Test]
+        public void OpenChoices_WithNullHost_RequestsClose_AndDoesNotOpen()
+        {
+            var view = new FakeView();
+            var closeRequested = 0;
+            var pool = CreatePool(
+                CreateOffering("A", OfferingEffectType.Heal, 10f),
+                CreateOffering("B", OfferingEffectType.Heal, 10f),
+                CreateOffering("C", OfferingEffectType.Heal, 10f));
+            var presenter = new OfferingMenuPresenter(
+                view,
+                new SignalBus(),
+                pool,
+                host: null,
+                new System.Random(3),
+                () => closeRequested++);
+
+            presenter.Initialize();
+            presenter.OpenChoices();
+
+            Assert.IsFalse(presenter.IsOpen);
+            Assert.IsFalse(view.IsVisible);
+            Assert.AreEqual(1, closeRequested);
+            presenter.Dispose();
+        }
+
+        [Test]
         public void ChoosingOffering_AppliesUpgrade_RequestsClose()
         {
             var view = new FakeView();

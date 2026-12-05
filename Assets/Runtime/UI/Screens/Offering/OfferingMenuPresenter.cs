@@ -65,7 +65,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.currentChoices = drawPool.Draw(ChoiceCount, this.host, this.random);
             if (this.currentChoices.Count == 0)
             {
-                Debug.LogWarning("OfferingMenuPresenter: pool drew no offerings.");
+                var hostHint = this.host == null ? " (offering host is null)" : string.Empty;
+                Debug.LogWarning($"OfferingMenuPresenter: pool drew no offerings.{hostHint}");
                 // Do not leave an empty pausing overlay on the stack.
                 this.onCloseRequested?.Invoke();
                 return;

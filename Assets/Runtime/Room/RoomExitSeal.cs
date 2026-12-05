@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
@@ -11,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
     /// Locks the east exit door of combat rooms until the room is cleared
-    /// (<see cref="RoomClearedSignal"/>) or, for boss rooms, the boss is killed.
+    /// (<see cref="RoomClearedSignal"/>).
     /// </summary>
     public sealed class RoomExitSeal : IDisposable
     {
@@ -29,7 +28,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.signalBus.Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
             this.signalBus.Subscribe<RoomLinksChangedSignal>(this.OnRoomLinksChanged);
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
-            this.signalBus.Subscribe<KilledSignal>(this.OnKilled);
 
             var activeRooms = RoomShell.ActiveRooms;
             for (var i = 0; i < activeRooms.Count; i++)
@@ -58,7 +56,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.signalBus.Unsubscribe<RoomEnteredSignal>(this.OnRoomEntered);
             this.signalBus.Unsubscribe<RoomLinksChangedSignal>(this.OnRoomLinksChanged);
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
-            this.signalBus.Unsubscribe<KilledSignal>(this.OnKilled);
         }
 
         private void OnRoomLoaded(RoomLoadedSignal signal)
@@ -129,65 +126,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             for (var i = 0; i < targets.Count; i++)
             {
                 this.MarkClearedAndUnlock(targets[i]);
-            }
-        }
-
-        private void OnKilled(KilledSignal signal)
-        {
-            if (signal.Target is not Component component || component.GetComponent<BossMarker>() == null)
-            {
-                return;
-            }
-
-            var bossRoom = this.FindBossRoom(component.gameObject.scene);
-            if (bossRoom != null)
-            {
-                this.MarkClearedAndUnlock(bossRoom);
-            }
-        }
-
-        private RoomShell FindBossRoom(UnityEngine.SceneManagement.Scene scene)
-        {
-            RoomShell unlocked = null;
-            RoomShell any = null;
-
-            foreach (var room in this.EnumerateKnownRooms())
-            {
-                if (room == null || room.RoomType != RoomType.Boss)
-                {
-                    continue;
-                }
-
-                if (room.gameObject.scene == scene)
-                {
-                    return room;
-                }
-
-                if (unlocked == null && room.InhabitantsUnlocked)
-                {
-                    unlocked = room;
-                }
-
-                any ??= room;
-            }
-
-            return unlocked ?? any;
-        }
-
-        private IEnumerable<RoomShell> EnumerateKnownRooms()
-        {
-            foreach (var room in this.trackedRooms)
-            {
-                yield return room;
-            }
-
-            var activeRooms = RoomShell.ActiveRooms;
-            for (var i = 0; i < activeRooms.Count; i++)
-            {
-                if (!this.trackedRooms.Contains(activeRooms[i]))
-                {
-                    yield return activeRooms[i];
-                }
             }
         }
 
