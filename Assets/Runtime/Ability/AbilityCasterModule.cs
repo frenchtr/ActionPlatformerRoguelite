@@ -192,6 +192,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             var cooldown = pulseGo.GetComponent<CooldownCost>() ?? pulseGo.AddComponent<CooldownCost>();
             cooldown.SetDuration(this.cooldownDuration);
 
+            if (pulseGo.GetComponent<ManaCost>() == null)
+            {
+                pulseGo.AddComponent<ManaCost>();
+            }
+
             var aim = pulseGo.GetComponent<SelfAim>() ?? pulseGo.AddComponent<SelfAim>();
             aim.HeightOffset = this.heightOffset;
             aim.Radius = this.radius;
