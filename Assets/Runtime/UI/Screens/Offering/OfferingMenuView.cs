@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using PrimeTween;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
@@ -194,6 +195,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             if (this.canvasGroup != null)
             {
                 this.canvasGroup.interactable = interactable && this.activeChoiceCount > 0;
+            }
+
+            if (interactable && this.activeChoiceCount > 0)
+            {
+                UIScreenFocus.SelectFirst(this);
             }
         }
 
