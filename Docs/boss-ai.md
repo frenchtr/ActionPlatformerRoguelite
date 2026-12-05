@@ -15,15 +15,16 @@ All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **B
 | **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
 | **8. KCC Locomotion & Combat Feedback** | Physics-safe movement, gravity, wall clamping, leap arcs, teleports, telegraphs, contact damage, and hit flashes | `CharacterMovementController`, `MoveModule`, `AICommandBridge`, `AIMotionModule`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
 
-### Telegraph timing
+### Attack indicators (telegraph timing)
 
-All combat verbs share one telegraph language via `AttackTelegraphVisual`:
+Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/AI/AttackIndicators/`:
 
-- **Outer layer** — full final hitbox size at low alpha (**where** the hit will land).
-- **Inner layer** — higher alpha; PrimeTween scales it from a small start size up to the outer over the telegraph duration (**when** to dodge).
-- **Impact flash** — brief white flash at the end of telegraph (or on LeapSlam touchdown), then handoff to `AttackActiveFeedback`.
-- Layout updates during tracking (`UpdateLayout` / `MoveTo`) preserve grow progress so retargeting does not restart the countdown read.
+- **`DualLayerBoxAttackIndicator`** — one danger zone: translucent outer (**where**) + PrimeTween inner grow (**when**) + impact flash.
+- **Typed wrappers** — `SlashAttackIndicator`, `SlamAttackIndicator`, `ChargeAttackIndicator`, `BeamAttackIndicator`, `WarpAttackIndicator`.
+- **`AttackTelegraphVisual`** — MonoBehaviour host/factory that pools those indicators; verbs acquire via `Acquire(...)` / `AcquireSlam()` etc.
+- Layout updates (`UpdateLayout` / `MoveTo`) preserve grow progress so retargeting does not restart the countdown read.
 - **LeapSlam** keeps the full-size landing marker through the air (`Active`) phase and flashes/hides on recovery when damage applies.
+- **SlamBarrage** acquires one `SlamAttackIndicator` per zone (atomic, no shared extras list).
 
 ## Subgraph Representation Rules
 

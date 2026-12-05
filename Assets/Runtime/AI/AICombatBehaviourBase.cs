@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -54,6 +55,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
+
+        /// <summary>
+        /// Primary attack indicator for the current attack (typed indicator from the host pool).
+        /// </summary>
+        protected IAttackIndicator ActiveAttackIndicator { get; set; }
 
         protected AICombatBehaviourBase()
         {
@@ -166,6 +172,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 if (this.HideTelegraphOnActiveEnter)
                 {
                     this.telegraphVisual?.PlayImpactAndHide();
+                    this.ActiveAttackIndicator = null;
                 }
                 else
                 {
@@ -190,7 +197,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustCompleted)
             {
-                this.telegraphVisual?.Hide();
+                this.telegraphVisual?.HideAll();
+                this.ActiveAttackIndicator = null;
                 this.attackFeedback?.HideActive();
                 this.OnCompleted();
             }
@@ -202,7 +210,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         {
             this.scheduler.Cancel();
             this.hitTargetsThisSwing.Clear();
-            this.telegraphVisual?.Hide();
+            this.telegraphVisual?.HideAll();
+            this.ActiveAttackIndicator = null;
             this.attackFeedback?.HideActive();
             this.motionModule?.CancelMotion();
             this.commandBridge?.Stop();
@@ -222,14 +231,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected void ShowTelegraph(Vector3 worldCenter, Vector3 size)
         {
-            this.telegraphVisual?.Show(worldCenter, size, this.MoveId, this.scheduler.TelegraphDuration);
+            if (this.telegraphVisual == null)
+            {
+                this.ActiveAttackIndicator = null;
+                return;
+            }
+
+            if (this.ActiveAttackIndicator == null || !this.ActiveAttackIndicator.IsShowing)
+            {
+                this.ActiveAttackIndicator = this.telegraphVisual.Acquire(this.MoveId);
+            }
+
+            this.ActiveAttackIndicator.Show(worldCenter, size, this.scheduler.TelegraphDuration);
         }
 
         protected void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
         {
-            if (this.telegraphVisual != null && this.telegraphVisual.IsShowing)
+            if (this.ActiveAttackIndicator != null && this.ActiveAttackIndicator.IsShowing)
             {
-                this.telegraphVisual.UpdateLayout(worldCenter, size);
+                this.ActiveAttackIndicator.UpdateLayout(worldCenter, size);
             }
             else
             {

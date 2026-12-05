@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (target != null)
             {
                 this.slamCenter = this.ComputeLandingCenter(target.position.x);
-                this.telegraphVisual?.MoveTo(this.slamCenter);
+                this.ActiveAttackIndicator?.MoveTo(this.slamCenter);
             }
         }
 
@@ -103,6 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         protected override void OnRecoveryEnter()
         {
             this.telegraphVisual?.PlayImpactAndHide();
+            this.ActiveAttackIndicator = null;
             this.motionModule?.CancelMotion();
             this.hitTargetsThisSwing.Clear();
             this.ApplyDamageBox(this.slamCenter, this.landingHitboxSize, this.damage * this.DamageScale);

@@ -64,7 +64,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (target != null)
             {
                 this.slamCenter = this.ComputeCenter(target.position.x);
-                this.telegraphVisual?.MoveTo(this.slamCenter);
+                this.ActiveAttackIndicator?.MoveTo(this.slamCenter);
             }
         }
 
