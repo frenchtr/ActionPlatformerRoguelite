@@ -185,6 +185,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             this.controller.PushOverlay(this.shopScreen);
+
+            // Empty stock / missing deps self-close during OnShown; treat as push failure
+            // so callers (shop counter SFX) do not report success when nothing is visible.
+            if (this.shopScreen is ShopScreen shownShop && !shownShop.IsShowingShop)
+            {
+                this.controller.PopOverlay(this.shopScreen);
+                return false;
+            }
+
             return true;
         }
 

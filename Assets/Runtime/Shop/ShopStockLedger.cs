@@ -44,6 +44,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 }
             }
 
+            // Do not cache empty draws — a transient missing host / pool miss would
+            // otherwise lock the shop closed for the rest of the run.
+            if (stock.Count == 0)
+            {
+                return stock;
+            }
+
             this.byShopId[shopId] = stock;
             return stock;
         }
