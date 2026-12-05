@@ -124,6 +124,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void PushConfigToDriver()
         {
             this.ResolvePlayerRoot();
+            if (this.roomSequenceRecipe == null)
+            {
+                Debug.LogError(
+                    "[RunController] roomSequenceRecipe is not assigned — runs will use the legacy fixed chain.",
+                    this);
+            }
+
             this.driver.Configure(
                 this.encounterChainDefinition,
                 this.roomSequenceRecipe,

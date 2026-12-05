@@ -100,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var bossScene = string.IsNullOrEmpty(recipe.BossSceneName) ? "Boss" : recipe.BossSceneName;
 
             // Home + (Gate, Room)×N + Gate + Boss + Gate + Home
-            var entries = new EncounterChainEntry[2 + (midRooms.Count * 2) + 4];
+            var entries = new EncounterChainEntry[1 + (midRooms.Count * 2) + 4];
             var write = 0;
             entries[write++] = new EncounterChainEntry(homeScene, RoomType.Home);
 
@@ -116,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
             entries[write++] = new EncounterChainEntry(bossScene, RoomType.Boss);
             entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
-            entries[write] = new EncounterChainEntry(homeScene, RoomType.Home);
+            entries[write++] = new EncounterChainEntry(homeScene, RoomType.Home);
             return entries;
         }
 

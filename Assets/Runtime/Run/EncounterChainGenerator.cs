@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
 using Random = System.Random;
@@ -28,9 +29,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return this.runtimeDefinition;
             }
 
-            var random = this.Recipe.UseSeed
-                ? new Random(this.Recipe.Seed)
-                : new Random();
+            var seed = this.Recipe.UseSeed ? this.Recipe.Seed : Environment.TickCount;
+            var random = new Random(seed);
 
             var entries = EncounterChainBuilder.Build(
                 this.Recipe,
@@ -45,7 +45,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             this.runtimeDefinition.SetEntries(entries);
+            Debug.Log(FormatGeneratedSummary(this.Recipe, seed, entries, this.Director != null));
             return this.runtimeDefinition;
+        }
+
+        /// <summary>
+        /// Expected entry count for Home + (Gate, Room)×N + Gate + Boss + Gate + Home.
+        /// </summary>
+        public static int ExpectedEntryCount(int midRoomCount)
+        {
+            var mid = Mathf.Max(1, midRoomCount);
+            return 1 + (mid * 2) + 4;
+        }
+
+        private static string FormatGeneratedSummary(
+            RunRoomSequenceRecipe recipe,
+            int seed,
+            EncounterChainEntry[] entries,
+            bool hasDirector)
+        {
+            var mid = new StringBuilder();
+            for (var i = 0; i < entries.Length; i++)
+            {
+                var type = entries[i].RoomType;
+                if (type is RoomType.Home or RoomType.Gate or RoomType.Boss)
+                {
+                    continue;
+                }
+
+                if (mid.Length > 0)
+                {
+                    mid.Append(" → ");
+                }
+
+                mid.Append(type).Append('(').Append(entries[i].SceneName).Append(')');
+            }
+
+            return
+                $"[EncounterChainGenerator] Generated run chain entries={entries.Length} " +
+                $"(expected={ExpectedEntryCount(recipe.MidRoomCount)}) midRooms={recipe.MidRoomCount} " +
+                $"seed={seed} director={(hasDirector ? "yes" : "none")}: {mid}";
         }
     }
 }

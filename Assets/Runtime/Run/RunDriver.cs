@@ -200,7 +200,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (this.window.EncounterChainDefinition == null)
+            if (this.NeedsGeneratedChainRebuild())
+            {
+                this.PrepareNextRunChain();
+                this.window.ClearStreamer();
+                this.navigator.ClearChain();
+            }
+            else if (this.window.EncounterChainDefinition == null)
             {
                 this.PrepareNextRunChain();
             }
@@ -242,7 +248,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 await this.window.EnsureTrailingHubEastCapAsync();
                 await this.seam.WireAdvanceListenerAsync();
 
-                Debug.Log($"[RunDriver] Run began at chain index {this.navigator.CurrentChainIndex}.");
+                Debug.Log(
+                    $"[RunDriver] Run began at chain index {this.navigator.CurrentChainIndex} " +
+                    $"(entries={this.navigator.Chain.Count}, " +
+                    $"recipe={(this.chainGenerator.Recipe != null ? this.chainGenerator.Recipe.name : "none")}).");
             }
             finally
             {
@@ -269,10 +278,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            Debug.LogError(
+                "[RunDriver] RunRoomSequenceRecipe is missing on RunController — " +
+                "falling back to the legacy fixed EncounterChainDefinition. " +
+                "Assign Default Run Room Sequence Recipe for random 30-room runs.");
+
             if (this.window.EncounterChainDefinition == null)
             {
                 this.window.EncounterChainDefinition = this.fallbackEncounterChainDefinition;
             }
+        }
+
+        private bool NeedsGeneratedChainRebuild()
+        {
+            var recipe = this.chainGenerator.Recipe;
+            if (recipe == null)
+            {
+                return false;
+            }
+
+            var expected = EncounterChainGenerator.ExpectedEntryCount(recipe.MidRoomCount);
+            var definitionCount = this.window.EncounterChainDefinition != null
+                ? this.window.EncounterChainDefinition.Count
+                : 0;
+            var chainCount = this.navigator.Chain != null ? this.navigator.Chain.Count : 0;
+            return definitionCount != expected || (chainCount > 0 && chainCount != expected);
         }
 
         private void OnGatePassedAfterUnlock()
