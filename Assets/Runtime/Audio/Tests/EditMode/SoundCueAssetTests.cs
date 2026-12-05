@@ -82,5 +82,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
                 encounterPath,
                 "Boss Music and Encounter Music must resolve to different asset paths");
         }
+
+        [Test]
+        public void HubAndCalmMusic_BindMusicFolderClips_NotAmbienceBeds()
+        {
+            var hubMusic = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Hub Music.asset");
+            var calmMusic = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Calm Music.asset");
+            var hubBed = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Hub Bed.asset");
+            var shopBed = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Shop Bed.asset");
+            Assert.IsNotNull(hubMusic);
+            Assert.IsNotNull(calmMusic);
+            Assert.IsNotNull(hubBed);
+            Assert.IsNotNull(shopBed);
+
+            var hubMusicPath = AssetDatabase.GetAssetPath(hubMusic.Resource);
+            var calmMusicPath = AssetDatabase.GetAssetPath(calmMusic.Resource);
+            var hubBedPath = AssetDatabase.GetAssetPath(hubBed.Resource);
+            var shopBedPath = AssetDatabase.GetAssetPath(shopBed.Resource);
+
+            Assert.AreEqual("Assets/Runtime/Audio/Clips/Music/hub_music.ogg", hubMusicPath);
+            Assert.AreEqual("Assets/Runtime/Audio/Clips/Music/calm_music.ogg", calmMusicPath);
+            Assert.AreNotEqual(hubMusicPath, hubBedPath, "Hub Music must not reuse hub ambience clip");
+            Assert.AreNotEqual(calmMusicPath, shopBedPath, "Calm Music must not reuse shop ambience clip");
+            Assert.AreNotEqual(hubMusicPath, calmMusicPath);
+        }
     }
 }

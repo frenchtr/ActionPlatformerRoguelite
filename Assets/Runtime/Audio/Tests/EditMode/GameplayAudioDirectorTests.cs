@@ -324,6 +324,90 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void RoomEntered_Shop_WithCalmMusicClip_PlaysShopBedAndCalmMusic()
+        {
+            var shopBed = ScriptableObject.CreateInstance<SoundCue>();
+            var calmMusic = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AudioClip.Create("CalmMusicTone", 4410, 1, 44100, false);
+            SetPrivate(calmMusic, "bus", AudioBus.Music);
+            SetPrivate(calmMusic, "resource", (UnityEngine.Audio.AudioResource)clip);
+            SetPrivate(this.director, "shopBed", shopBed);
+            SetPrivate(this.director, "calmMusic", calmMusic);
+
+            var roomGo = new GameObject("ShopRoom");
+            var room = roomGo.AddComponent<Rooms.Room>();
+            room.Configure(RoomType.Shop, "Shop");
+            try
+            {
+                this.bus.Publish(new RoomEnteredSignal { Room = room });
+
+                CollectionAssert.AreEqual(new[] { shopBed, calmMusic }, this.audio.Played);
+                Assert.IsEmpty(this.audio.Crossfades);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(shopBed);
+                Object.DestroyImmediate(calmMusic);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void RoomEntered_Event_WithCalmMusicClip_PlaysDungeonBedAndCalmMusic()
+        {
+            var dungeon = ScriptableObject.CreateInstance<SoundCue>();
+            var calmMusic = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AudioClip.Create("EventCalmTone", 4410, 1, 44100, false);
+            SetPrivate(calmMusic, "bus", AudioBus.Music);
+            SetPrivate(calmMusic, "resource", (UnityEngine.Audio.AudioResource)clip);
+            SetPrivate(this.director, "dungeonBed", dungeon);
+            SetPrivate(this.director, "calmMusic", calmMusic);
+
+            var roomGo = new GameObject("EventRoom");
+            var room = roomGo.AddComponent<Rooms.Room>();
+            room.Configure(RoomType.Event, "Event");
+            try
+            {
+                this.bus.Publish(new RoomEnteredSignal { Room = room });
+
+                CollectionAssert.AreEqual(new[] { dungeon, calmMusic }, this.audio.Played);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(dungeon);
+                Object.DestroyImmediate(calmMusic);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void RoomApproach_CrossfadesCalmMusicForShop()
+        {
+            var calmMusic = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AudioClip.Create("ShopApproachCalm", 4410, 1, 44100, false);
+            SetPrivate(calmMusic, "bus", AudioBus.Music);
+            SetPrivate(calmMusic, "resource", (UnityEngine.Audio.AudioResource)clip);
+            SetPrivate(this.director, "calmMusic", calmMusic);
+            SetPrivate(this.director, "musicCrossfadeSeconds", 1.5f);
+
+            try
+            {
+                this.bus.Publish(new RoomApproachSignal { RoomType = RoomType.Shop });
+
+                Assert.AreEqual(1, this.audio.Crossfades.Count);
+                Assert.AreEqual(calmMusic, this.audio.Crossfades[0].Cue);
+                Assert.AreEqual(1.5f, this.audio.Crossfades[0].Duration);
+            }
+            finally
+            {
+                Object.DestroyImmediate(calmMusic);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
         public void RoomEntered_Horde_WithEncounterMusicClip_PlaysDungeonBedAndEncounterMusic()
         {
             var dungeon = ScriptableObject.CreateInstance<SoundCue>();
