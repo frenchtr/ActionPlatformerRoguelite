@@ -24,7 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 
             return
                 $"hp={health.Current.Value:0}/{health.Maximum.Value:0} dead={health.IsDead} " +
-                $"god={health.IsInvulnerable} gold={gold} {xp}";
+                $"invuln={health.IsInvulnerable} god={health.IsInvulnerabilityLatched} gold={gold} {xp}";
         }
 
         [Command("player-heal", "Heal the player. Omit amount (or pass < 0) to fully reset HP and clear death.")]
@@ -55,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 
             if (health.IsInvulnerable)
             {
-                return "Player is invulnerable (god mode). Damage ignored.";
+                return "Player is invulnerable. Damage ignored.";
             }
 
             health.TakeDamage(null, amount, null);
@@ -101,14 +101,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 
             if (enabled < 0)
             {
-                health.IsInvulnerable = !health.IsInvulnerable;
+                health.IsInvulnerable = !health.IsInvulnerabilityLatched;
             }
             else
             {
                 health.IsInvulnerable = enabled != 0;
             }
 
-            return $"God mode={(health.IsInvulnerable ? "on" : "off")}.";
+            return $"God mode={(health.IsInvulnerabilityLatched ? "on" : "off")} invuln={health.IsInvulnerable}.";
         }
     }
 }
