@@ -15,6 +15,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         [TestCase("Assets/Runtime/Audio/Cues/Hit Confirm.asset", 1)]
         [TestCase("Assets/Runtime/Audio/Cues/Dungeon Bed.asset", 1)]
         [TestCase("Assets/Runtime/Audio/Cues/Footstep.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Encounter Music.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Calm Music.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Hub Music.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Boss Music.asset", 1)]
         public void AuthoredCue_HasBoundAudioResourceAndExpectedPoolSize(string path, int minPoolSize)
         {
             var cue = AssetDatabase.LoadAssetAtPath<SoundCue>(path);

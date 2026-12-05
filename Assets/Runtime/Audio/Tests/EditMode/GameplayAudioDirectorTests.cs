@@ -209,6 +209,63 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void RoomEntered_Horde_WithEncounterMusicClip_PlaysDungeonBedAndEncounterMusic()
+        {
+            var dungeon = ScriptableObject.CreateInstance<SoundCue>();
+            var encounter = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AudioClip.Create("EncounterTone", 4410, 1, 44100, false);
+            SetPrivate(encounter, "bus", AudioBus.Music);
+            SetPrivate(encounter, "resource", (UnityEngine.Audio.AudioResource)clip);
+            SetPrivate(this.director, "dungeonBed", dungeon);
+            SetPrivate(this.director, "encounterMusic", encounter);
+
+            var roomGo = new GameObject("HordeRoom");
+            var room = roomGo.AddComponent<Rooms.Room>();
+            room.Configure(RoomType.Horde, "Horde");
+            try
+            {
+                this.bus.Publish(new RoomEnteredSignal { Room = room });
+
+                CollectionAssert.AreEqual(new[] { dungeon, encounter }, this.audio.Played);
+                Assert.IsEmpty(this.audio.Crossfades);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(dungeon);
+                Object.DestroyImmediate(encounter);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void RoomEntered_Horde_WithoutEncounterMusicClip_PlaysDungeonBedOnly()
+        {
+            var dungeon = ScriptableObject.CreateInstance<SoundCue>();
+            var encounter = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(encounter, "bus", AudioBus.Music);
+            SetPrivate(this.director, "dungeonBed", dungeon);
+            SetPrivate(this.director, "encounterMusic", encounter);
+
+            var roomGo = new GameObject("HordeRoom");
+            var room = roomGo.AddComponent<Rooms.Room>();
+            room.Configure(RoomType.Horde, "Horde");
+            try
+            {
+                this.bus.Publish(new RoomEnteredSignal { Room = room });
+
+                CollectionAssert.AreEqual(new[] { dungeon }, this.audio.Played);
+                Assert.IsEmpty(this.audio.Crossfades);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(dungeon);
+                Object.DestroyImmediate(encounter);
+            }
+        }
+
+        [Test]
         public void RoomCleared_PlaysAssignedCue()
         {
             var clear = ScriptableObject.CreateInstance<SoundCue>();
