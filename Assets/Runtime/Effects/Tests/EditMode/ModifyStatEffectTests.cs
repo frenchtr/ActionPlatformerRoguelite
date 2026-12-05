@@ -1,0 +1,112 @@
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
+{
+    public class ModifyStatEffectTests
+    {
+        [Test]
+        public void ModifyStat_AddsModifier_AndRemoveClearsByConditionSource()
+        {
+            var go = new GameObject(nameof(ModifyStat_AddsModifier_AndRemoveClearsByConditionSource));
+            var move = go.AddComponent<MoveModule>();
+            move.MaxStableSpeed = 8f;
+            if (move.MoveSpeed is Stat stat)
+            {
+                stat.Base = 8f;
+            }
+
+            var bank = go.AddComponent<ConditionBank>();
+            var condition = new FakeCondition();
+            var context = new EffectContext
+            {
+                Source = go,
+                Target = bank,
+                Condition = condition,
+            };
+
+            var modifyTemplate = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(modifyTemplate, "statTarget", EffectStatTarget.MoveSpeed);
+            SetField(modifyTemplate, "mode", ModifierStackingMode.Additive);
+            SetField(modifyTemplate, "value", 2f);
+
+            modifyTemplate.Create().Apply(context);
+            Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
+
+            var removeTemplate = ScriptableObject.CreateInstance<RemoveStatModifiersEffectTemplate>();
+            SetField(removeTemplate, "statTarget", EffectStatTarget.MoveSpeed);
+            removeTemplate.Create().Apply(context);
+            Assert.AreEqual(8f, move.MoveSpeed.Value, 0.001f);
+
+            Object.DestroyImmediate(modifyTemplate);
+            Object.DestroyImmediate(removeTemplate);
+            Object.DestroyImmediate(go);
+        }
+
+        [Test]
+        public void ApplyConditionEffect_AppliesTemplateToBank()
+        {
+            var go = new GameObject(nameof(ApplyConditionEffect_AppliesTemplateToBank));
+            var bank = go.AddComponent<ConditionBank>();
+            var conditionTemplate = ScriptableObject.CreateInstance<ConditionTemplate>();
+            SetField(conditionTemplate, "id", "test-condition");
+            SetField(conditionTemplate, "duration", 3f);
+            SetField(conditionTemplate, "maxStacks", 5);
+            SetField(conditionTemplate, "stackRefreshMode", ConditionStackRefreshMode.RefreshAll);
+
+            var applyTemplate = ScriptableObject.CreateInstance<ApplyConditionEffectTemplate>();
+            SetField(applyTemplate, "conditionTemplate", conditionTemplate);
+
+            applyTemplate.Create().Apply(new EffectContext
+            {
+                Source = go,
+                Target = bank,
+            });
+
+            Assert.AreEqual(1, bank.CountByTemplateId("test-condition"));
+
+            Object.DestroyImmediate(applyTemplate);
+            Object.DestroyImmediate(conditionTemplate);
+            Object.DestroyImmediate(go);
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, fieldName);
+            field.SetValue(target, value);
+        }
+
+        private sealed class FakeCondition : ICondition
+        {
+            public string TemplateId => "fake";
+
+            public IConditionTemplate Template => null;
+
+            public float RemainingDuration { get; set; } = 3f;
+
+            public void OnApplied(EffectContext context)
+            {
+            }
+
+            public void OnTicked(EffectContext context)
+            {
+            }
+
+            public void OnExpired(EffectContext context)
+            {
+            }
+
+            public void OnRemoved(EffectContext context)
+            {
+            }
+        }
+    }
+}
