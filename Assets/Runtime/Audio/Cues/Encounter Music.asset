@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Encounter Music
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 1
-  resource: {fileID: 0}
+  resource: {fileID: 8300000, guid: e7c0e117e5c04f2aa91b3d4e5f6a7b8c, type: 3}
   voiceCap: 1
   minInterval: 0

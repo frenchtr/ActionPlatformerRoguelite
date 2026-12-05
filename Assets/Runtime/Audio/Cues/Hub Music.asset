@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Hub Music
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 1
-  resource: {fileID: 0}
+  resource: {fileID: 8300000, guid: a81f0e2d3c4b5a697887766554433221, type: 3}
   voiceCap: 1
   minInterval: 0

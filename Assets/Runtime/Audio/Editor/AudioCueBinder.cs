@@ -104,7 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
             ["Shop Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/shop_bed.ogg" },
             ["Boss Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/boss_bed.ogg" },
             ["Boss Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/boss_music.ogg" },
-            // Assignment points for sourced loops (clips may be missing until Asset Store pass).
+            // TEMP stand-ins (see Clips/Music/TEMP_MUSIC_BEDS.md). Replace oggs in place, then rebind.
             ["Hub Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/hub_music.ogg" },
             ["Encounter Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/encounter_music.ogg" },
             ["Calm Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/calm_music.ogg" },
@@ -154,16 +154,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
                     var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(pair.Value[i]);
                     if (clip == null)
                     {
-                        var pendingMusic = pair.Key is "Hub Music" or "Encounter Music" or "Calm Music";
                         var message = $"AudioCueBinder missing clip: {pair.Key} -> {pair.Value[i]}";
-                        if (pendingMusic)
-                        {
-                            Debug.LogWarning($"{message} — drop clip then rebind.");
-                        }
-                        else
-                        {
-                            Debug.LogError(message);
-                        }
+                        Debug.LogError(message);
 
                         pathsMissing = true;
                         continue;

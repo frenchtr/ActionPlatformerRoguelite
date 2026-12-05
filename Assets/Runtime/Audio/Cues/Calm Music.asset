@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Calm Music
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 1
-  resource: {fileID: 0}
+  resource: {fileID: 8300000, guid: c4a1b2d3e6f74890ab12cd34ef560178, type: 3}
   voiceCap: 1
   minInterval: 0
