@@ -17,6 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private readonly EncounterChainNavigator navigator;
         private readonly EncounterWindowCoordinator window;
         private readonly ChainSeamCoordinator seam;
+        private readonly EncounterChainGenerator chainGenerator;
         private readonly RestoreHubOnDeathFlow restoreOnDeath;
         private readonly RebaseChainOnHubFlow rebaseOnHub;
         private readonly Action resolveDependencies;
@@ -27,6 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool reanchorInProgress;
         private bool subscribedToRunEnded;
 
+        private EncounterChainDefinition fallbackEncounterChainDefinition;
         private RunSession runSession;
         private StarterKitDefinition defaultStarterKit;
         private Transform playerRoot;
@@ -42,6 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.navigator = new EncounterChainNavigator();
             this.window = new EncounterWindowCoordinator(this.navigator);
+            this.chainGenerator = new EncounterChainGenerator();
             this.seam = new ChainSeamCoordinator(
                 this.navigator,
                 () => this.window.Streamer,
@@ -61,7 +64,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.EnsureHubChrome,
                 this.resolveDependencies,
                 this.EnsureChainPreparedAndWiredAsync,
-                value => this.runActive = value);
+                value => this.runActive = value,
+                this.PrepareNextRunChain);
 
             this.rebaseOnHub = new RebaseChainOnHubFlow(
                 this.navigator,
@@ -73,7 +77,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.EnsureHubChrome,
                 value => this.runActive = value,
                 () => this.reanchorInProgress,
-                value => this.reanchorInProgress = value);
+                value => this.reanchorInProgress = value,
+                this.PrepareNextRunChain);
+        }
+
+        /// <summary>
+        /// Optional future director. Null uses designer recipe weights only.
+        /// </summary>
+        public IRoomSequenceWeightDirector WeightDirector
+        {
+            get => this.chainGenerator.Director;
+            set => this.chainGenerator.Director = value;
         }
 
         public bool RunActive => this.runActive;
@@ -88,6 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public void Configure(
             EncounterChainDefinition encounterChainDefinition,
+            RunRoomSequenceRecipe roomSequenceRecipe,
             int keepBehind,
             int preloadAhead,
             bool preloadHubWestGate,
@@ -101,7 +116,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             RunMetaBootstrap runMetaBootstrap,
             ScriptableSignalBus signalBus)
         {
-            this.window.EncounterChainDefinition = encounterChainDefinition;
+            this.fallbackEncounterChainDefinition = encounterChainDefinition;
+            this.chainGenerator.Recipe = roomSequenceRecipe;
             this.window.KeepBehind = keepBehind;
             this.window.PreloadAhead = preloadAhead;
             this.window.PreloadHubWestGate = preloadHubWestGate;
@@ -118,6 +134,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.signalBus = signalBus;
                 this.hubChrome = null;
+            }
+
+            // Prefer recipe-generated chains; fall back to the legacy serialized definition.
+            if (roomSequenceRecipe == null)
+            {
+                this.window.EncounterChainDefinition = encounterChainDefinition;
             }
         }
 
@@ -155,6 +177,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             // Gameplay owns boot — ensure Hub is present before preparing the chain.
             await RunSceneLoader.EnsureHubLoadedAdditive();
 
+            this.PrepareNextRunChain();
+
             if (this.beginOnStart)
             {
                 await this.BeginRunAsync(this.defaultStarterKit);
@@ -174,6 +198,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (this.beginInProgress || this.runActive)
             {
                 return;
+            }
+
+            if (this.window.EncounterChainDefinition == null)
+            {
+                this.PrepareNextRunChain();
             }
 
             if (this.window.EncounterChainDefinition == null)
@@ -230,6 +259,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             await this.window.EnsurePreparedAsync();
             await this.seam.WireAdvanceListenerAsync();
+        }
+
+        private void PrepareNextRunChain()
+        {
+            if (this.chainGenerator.Recipe != null)
+            {
+                this.window.EncounterChainDefinition = this.chainGenerator.Regenerate();
+                return;
+            }
+
+            if (this.window.EncounterChainDefinition == null)
+            {
+                this.window.EncounterChainDefinition = this.fallbackEncounterChainDefinition;
+            }
         }
 
         private void OnGatePassedAfterUnlock()

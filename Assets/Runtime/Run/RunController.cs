@@ -14,6 +14,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     {
         [Header("Chain")]
         [SerializeField]
+        private RunRoomSequenceRecipe roomSequenceRecipe;
+
+        [SerializeField]
+        [Tooltip("Legacy fixed chain used only when Room Sequence Recipe is unset.")]
         private EncounterChainDefinition encounterChainDefinition;
 
         [SerializeField]
@@ -122,6 +126,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.ResolvePlayerRoot();
             this.driver.Configure(
                 this.encounterChainDefinition,
+                this.roomSequenceRecipe,
                 this.keepBehind,
                 this.preloadAhead,
                 this.preloadHubWestGate,
