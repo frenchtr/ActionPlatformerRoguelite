@@ -12,5 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         void Evolve(float cooldownReduction);
 
         void Reset();
+
+        void ConvertManaCostToHealthCost();
     }
 }

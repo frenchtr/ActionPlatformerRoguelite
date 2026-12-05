@@ -242,6 +242,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.IsEvolved = false;
                 this.duration = this.baselineDuration;
             }
+
+            public void ConvertManaCostToHealthCost()
+            {
+            }
         }
     }
 }

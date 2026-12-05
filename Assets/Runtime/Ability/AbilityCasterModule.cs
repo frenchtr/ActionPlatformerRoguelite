@@ -103,6 +103,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.ability?.CooldownCost?.ResetCooldown();
         }
 
+        public void ConvertManaCostToHealthCost()
+        {
+            this.ResolveAbility();
+            this.ability?.ConvertManaCostToHealthCost();
+        }
+
         private void CaptureBaselineCooldown()
         {
             if (this.baselineCooldownDuration >= 0f)

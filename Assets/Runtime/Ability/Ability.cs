@@ -74,6 +74,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public ManaCost ManaCost { get; private set; }
 
+        public HealthCost HealthCost { get; private set; }
+
         public AbilityContext Context => this.context;
 
         public void BindCaster(AbilityCasterModule module)
@@ -84,6 +86,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             {
                 this.CooldownCost.Configure(module, module.SignalBus, this.CooldownCost.Duration);
             }
+        }
+
+        /// <summary>
+        /// Swaps <see cref="ManaCost"/> for <see cref="HealthCost"/> using the current mana amount.
+        /// Cooldown and other costs stay wired.
+        /// </summary>
+        public void ConvertManaCostToHealthCost()
+        {
+            this.EnsureWired();
+
+            var amount = this.ManaCost != null ? this.ManaCost.Amount : 25f;
+            var healthCost = this.GetComponent<HealthCost>() ?? this.gameObject.AddComponent<HealthCost>();
+            healthCost.Amount = amount;
+
+            var manaCost = this.ManaCost ?? this.GetComponent<ManaCost>();
+            this.conditionComponents = ReplaceCostComponent(this.conditionComponents, manaCost, healthCost);
+            this.costComponents = ReplaceCostComponent(this.costComponents, manaCost, healthCost);
+
+            if (manaCost != null)
+            {
+                if (Application.isPlaying)
+                {
+                    Object.Destroy(manaCost);
+                }
+                else
+                {
+                    Object.DestroyImmediate(manaCost);
+                }
+            }
+
+            this.cachesBuilt = false;
+            this.RebuildCaches();
         }
 
         private void Awake()
@@ -475,6 +509,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.CooldownCost = null;
             this.ChargeCost = null;
             this.ManaCost = null;
+            this.HealthCost = null;
             this.delivery = null;
 
             Collect(this.conditionComponents, this.conditions);
@@ -513,6 +548,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 if (this.costs[i] is ManaCost mana)
                 {
                     this.ManaCost = mana;
+                }
+
+                if (this.costs[i] is HealthCost health)
+                {
+                    this.HealthCost = health;
                 }
             }
 
@@ -586,6 +626,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 {
                     buffer.Add(behaviour);
                 }
+            }
+
+            return buffer.ToArray();
+        }
+
+        private static MonoBehaviour[] ReplaceCostComponent(
+            MonoBehaviour[] source,
+            MonoBehaviour remove,
+            MonoBehaviour add)
+        {
+            var buffer = new List<MonoBehaviour>();
+            var added = false;
+
+            if (source != null)
+            {
+                for (var i = 0; i < source.Length; i++)
+                {
+                    var behaviour = source[i];
+                    if (behaviour == null || behaviour == remove || behaviour is ManaCost)
+                    {
+                        continue;
+                    }
+
+                    if (behaviour == add)
+                    {
+                        added = true;
+                    }
+
+                    buffer.Add(behaviour);
+                }
+            }
+
+            if (!added && add != null)
+            {
+                buffer.Add(add);
             }
 
             return buffer.ToArray();

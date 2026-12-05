@@ -170,6 +170,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             });
         }
 
+        /// <summary>
+        /// Intentional resource spend (e.g. ability cast cost). Bypasses invulnerability and
+        /// publishes <see cref="HealthSpentSignal"/> instead of combat <see cref="DamagedSignal"/>.
+        /// </summary>
+        public void Spend(IHealthSpendSource source, float amount)
+        {
+            if (this.isDead)
+            {
+                return;
+            }
+
+            this.current.Base = Mathf.Clamp(this.current.Base - amount, 0f, this.maximum.Value);
+
+            this.signalBus?.Publish(new HealthSpentSignal
+            {
+                Source = source,
+                Target = this.entity,
+                Amount = amount,
+            });
+
+            if (this.current.Base > 0f)
+            {
+                return;
+            }
+
+            this.isDead = true;
+            this.signalBus?.Publish(new DiedSignal
+            {
+                Source = null,
+                Target = this.entity,
+                Type = null,
+            });
+        }
+
         private float ApplyMitigation(IDamageSource source, float amount, IDamageType type)
         {
             if (amount <= 0f || this.mitigators.Count == 0)
