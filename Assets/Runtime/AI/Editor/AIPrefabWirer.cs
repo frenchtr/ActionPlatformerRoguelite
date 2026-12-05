@@ -7,6 +7,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using Unity.Behavior;
 using UnityEditor;
@@ -97,6 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
 
                 var health = GetOrAdd<HealthBehaviour>(root);
+                GetOrAdd<RiposteVulnerabilityBehaviour>(root);
                 var killable = GetOrAdd<KillableBehaviour>(root);
                 SetSerializedBool(killable, "destroyOnKill", false);
 
@@ -144,6 +146,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
                 var slash = GetOrAdd<MeleeSlashBehaviour>(root);
                 ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedBool(slash, "isParryable", true);
                 SetSerializedFloat(slash, "telegraphDuration", 0.25f);
                 SetSerializedFloat(slash, "activeDuration", 0.25f);
                 SetSerializedFloat(slash, "recoveryDuration", 0.35f);
@@ -221,6 +224,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
 
                 var health = GetOrAdd<HealthBehaviour>(root);
+                GetOrAdd<RiposteVulnerabilityBehaviour>(root);
                 var killable = GetOrAdd<KillableBehaviour>(root);
                 SetSerializedBool(killable, "destroyOnKill", false);
 
@@ -260,6 +264,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
                 var slash = GetOrAdd<MeleeSlashBehaviour>(root);
                 ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedBool(slash, "isParryable", true);
                 SetSerializedFloat(slash, "telegraphDuration", 0.65f);
                 SetSerializedFloat(slash, "activeDuration", 0.2f);
                 SetSerializedFloat(slash, "recoveryDuration", 0.45f);
@@ -359,6 +364,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
 
                 var health = GetOrAdd<HealthBehaviour>(root);
+                GetOrAdd<RiposteVulnerabilityBehaviour>(root);
                 var killable = GetOrAdd<KillableBehaviour>(root);
                 SetSerializedBool(killable, "destroyOnKill", false);
 
@@ -398,6 +404,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
                 var slash = GetOrAdd<MeleeSlashBehaviour>(root);
                 ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedBool(slash, "isParryable", true);
                 SetSerializedFloat(slash, "telegraphDuration", 0.55f);
                 SetSerializedFloat(slash, "activeDuration", 0.2f);
                 SetSerializedFloat(slash, "recoveryDuration", 0.35f);

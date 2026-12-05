@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
@@ -9,6 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// <summary>
     /// Face-aimed primary strike: press Attack for one swing toward <see cref="CharacterSimulationContext.FacingSign"/>.
     /// Edge-triggered only — hold does not autofire. Hits each <see cref="IHasHealth"/> at most once per swing.
+    /// Attack in a parry window deflects; Attack during post-deflect vulnerability is a riposte (APR-135 / APR-146).
     /// </summary>
     public class AttackModule : CharacterModule, IDamageSource, IWeaponLoadout
     {
@@ -50,6 +53,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private SoundCue dashSwingCue;
 
+        [Header("Parry / Riposte")]
+        [Tooltip("Max distance from the player used when resolving a parry against active telegraphs.")]
+        [SerializeField]
+        private float parryRange = 2.5f;
+
+        [Tooltip("Damage multiplier applied when Attack hits an enemy during its post-deflect vulnerability.")]
+        [SerializeField]
+        private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
+
         private Stat damageStat;
         private bool isEvolved;
         private DashModule dashModule;
@@ -62,11 +74,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public bool IsEvolved => this.isEvolved;
 
+        public float RiposteDamageMultiplier => this.riposteDamageMultiplier;
+
+        public float ParryRange => this.parryRange;
+
         private readonly HashSet<IHasHealth> hitThisSwing = new();
         private float activeRemaining;
         private float recoveryRemaining;
         private int swingFacingSign = 1;
         private IHasHealth selfHealth;
+        private bool spentAsParry;
 
         private void Awake()
         {
@@ -153,6 +170,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.IsAttacking = false;
+            this.spentAsParry = false;
             this.hitThisSwing.Clear();
             this.recoveryRemaining = this.recoveryDuration;
             this.swipeFeedback?.Hide();
@@ -164,12 +182,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.IsAttacking = true;
             this.activeRemaining = this.activeDuration;
             this.hitThisSwing.Clear();
+            this.spentAsParry = this.TryParryActiveAttacks();
             this.ShowSwipeFeedback();
 
             var cue = this.dashModule != null && this.dashModule.IsDashing
                 ? this.dashSwingCue != null ? this.dashSwingCue : this.swingCue
                 : this.swingCue;
             this.audioService?.Play(cue);
+        }
+
+        private bool TryParryActiveAttacks()
+        {
+            if (!ParryAttempt.TryDeflectNearest(
+                    this.transform.position,
+                    this.swingFacingSign,
+                    this.parryRange,
+                    AICombatBehaviourBase.ActiveParryableAttacks,
+                    this,
+                    out var deflected))
+            {
+                return false;
+            }
+
+            // AttackDeflectedSignal arms listeners that were already subscribed. If the enemy
+            // prefab was not re-wired yet, ensure a riposte receiver exists and arm it now.
+            if (deflected is Component source)
+            {
+                var riposte = source.GetComponentInParent<RiposteVulnerabilityBehaviour>();
+                if (riposte == null)
+                {
+                    riposte = source.gameObject.AddComponent<RiposteVulnerabilityBehaviour>();
+                    riposte.ArmRiposteVulnerability(riposte.VulnerabilityDuration);
+                }
+                else if (!riposte.IsRiposteVulnerable)
+                {
+                    riposte.ArmRiposteVulnerability(riposte.VulnerabilityDuration);
+                }
+            }
+
+            return true;
         }
 
         private void ShowSwipeFeedback()
@@ -189,6 +240,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private void ApplyHits()
         {
+            // Parry Attack is spent on deflect; the follow-up Attack is the riposte punish.
+            if (this.spentAsParry)
+            {
+                return;
+            }
+
             var center = GetHitboxWorldCenter(
                 this.transform.position,
                 this.swingFacingSign,
@@ -219,7 +276,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     continue;
                 }
 
-                target.Health.TakeDamage(this, this.damageStat.Value, null);
+                var riposteTarget = hit.GetComponentInParent<IRiposteVulnerable>();
+                var amount = RiposteDamage.Resolve(
+                    this.damageStat.Value,
+                    this.riposteDamageMultiplier,
+                    riposteTarget,
+                    out _);
+                target.Health.TakeDamage(this, amount, null);
             }
         }
 

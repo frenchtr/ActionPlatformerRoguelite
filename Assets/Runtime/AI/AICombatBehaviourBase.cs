@@ -11,9 +11,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// <summary>
     /// Shared lifecycle, phase scaling, telegraph/feedback coordination, and cleanup
     /// for all telegraphed modular combat verb components.
+    /// Implements the APR-135 parry → deflect seam (pre-impact window + <see cref="AttackDeflectedSignal"/>).
     /// </summary>
-    public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource
+    public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource, IParryableAttack
     {
+        private static readonly List<IParryableAttack> ActiveParryables = new();
+
         [Header("Shared Combat Dependencies")]
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -52,13 +55,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         protected LayerMask hitMask = ~0;
 
+        [Header("Parry / Deflect (APR-135)")]
+        [Tooltip("When true, Attack during the late-telegraph window can deflect this attack.")]
+        [SerializeField]
+        protected bool isParryable = true;
+
+        [Tooltip("Seconds at the end of telegraph when Attack can parry and deflect.")]
+        [SerializeField]
+        protected float preImpactDefenseWindowDuration = 0.22f;
+
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
+        private bool registeredAsParryable;
 
         protected AICombatBehaviourBase()
         {
             this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
         }
+
+        /// <summary>
+        /// Live telegraphed attacks that can be queried for parry attempts (APR-135 / APR-146).
+        /// </summary>
+        public static IReadOnlyList<IParryableAttack> ActiveParryableAttacks => ActiveParryables;
 
         protected virtual void Reset()
         {
@@ -72,6 +90,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         public override bool CanActivate => this.CanRun;
 
         public override bool TryBegin() => this.Begin();
+
+        public bool IsInPreImpactDefenseWindow =>
+            this.isParryable && this.scheduler.IsInPreImpactDefenseWindow;
+
+        public float RemainingPreImpactDefenseWindow =>
+            this.IsInPreImpactDefenseWindow ? this.scheduler.RemainingPreImpactDefenseWindow : 0f;
+
+        public bool IsParryWindowOpen => this.IsInPreImpactDefenseWindow;
+
+        public Vector3 WorldPosition => this.transform.position;
 
         /// <summary>
         /// Move identity for telegraph/impact audio and feedback.
@@ -89,6 +117,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
 
         protected Transform PlayerTarget => this.targetSensor != null ? this.targetSensor.PlayerTarget : null;
+
+        /// <summary>
+        /// Deflects this telegraphed attack when the parry window is open: cancel with no player damage,
+        /// then publish <see cref="AttackDeflectedSignal"/> so APR-146 can arm riposte vulnerability.
+        /// </summary>
+        public bool TryDeflect(Component parrier)
+        {
+            if (!this.IsParryWindowOpen)
+            {
+                return false;
+            }
+
+            this.Cancel();
+            this.Bus?.Publish(new AttackDeflectedSignal
+            {
+                Parrier = parrier,
+                AttackSource = this,
+                MoveId = this.MoveId,
+                WorldPosition = this.transform.position,
+            });
+            return true;
+        }
 
         protected virtual void Awake()
         {
@@ -139,6 +189,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             {
                 this.Cancel();
             }
+
+            this.UnregisterParryable();
         }
 
         protected virtual void Update()
@@ -157,6 +209,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustEnteredActive)
             {
+                this.UnregisterParryable();
                 this.telegraphVisual?.Hide();
                 this.hitTargetsThisSwing.Clear();
                 this.PublishAttackPhase(AttackExecutionPhase.Active);
@@ -176,6 +229,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustCompleted)
             {
+                this.UnregisterParryable();
                 this.telegraphVisual?.Hide();
                 this.attackFeedback?.HideActive();
                 this.OnCompleted();
@@ -186,6 +240,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public override void Cancel()
         {
+            this.UnregisterParryable();
             this.scheduler.Cancel();
             this.hitTargetsThisSwing.Clear();
             this.telegraphVisual?.Hide();
@@ -202,8 +257,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.scheduler.Begin(
                 Mathf.Max(this.minTelegraphDuration, telegraphDuration),
                 Mathf.Max(0.01f, activeDuration),
-                Mathf.Max(0f, recoveryDuration));
+                Mathf.Max(0f, recoveryDuration),
+                this.preImpactDefenseWindowDuration);
+            this.RegisterParryable();
             this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
+        }
+
+        private void RegisterParryable()
+        {
+            if (!this.isParryable || this.registeredAsParryable)
+            {
+                return;
+            }
+
+            ActiveParryables.Add(this);
+            this.registeredAsParryable = true;
+        }
+
+        private void UnregisterParryable()
+        {
+            if (!this.registeredAsParryable)
+            {
+                return;
+            }
+
+            ActiveParryables.Remove(this);
+            this.registeredAsParryable = false;
         }
 
         private void PublishAttackPhase(AttackExecutionPhase phase)
