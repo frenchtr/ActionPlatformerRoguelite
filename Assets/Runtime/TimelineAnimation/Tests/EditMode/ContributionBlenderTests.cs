@@ -124,5 +124,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var result = QuaternionContributionBlender.Instance.Blend(rest, contributions);
             Assert.That(Quaternion.Angle(result, delta), Is.LessThan(0.1f));
         }
+
+        [Test]
+        public void Float_OverridePlusAdditive_AppliesAdditiveAfterOverride()
+        {
+            var contributions = new List<AnimationContribution<float>>
+            {
+                new AnimationContribution<float>(0.5f, 1f, BlendMode.Override),
+                new AnimationContribution<float>(0.1f, 1f, BlendMode.Additive),
+            };
+
+            var result = FloatContributionBlender.Instance.Blend(0f, contributions);
+            Assert.That(result, Is.EqualTo(0.6f).Within(1e-4f));
+        }
+
+        [Test]
+        public void Color_SingleOverride_ReturnsValue()
+        {
+            var target = new Color(1f, 0f, 0f, 1f);
+            var contributions = new List<AnimationContribution<Color>>
+            {
+                new AnimationContribution<Color>(target, 1f, BlendMode.Override),
+            };
+
+            var result = ColorContributionBlender.Instance.Blend(Color.white, contributions);
+            Assert.That(result.r, Is.EqualTo(1f).Within(1e-4f));
+            Assert.That(result.g, Is.EqualTo(0f).Within(1e-4f));
+        }
+
+        [Test]
+        public void Vector2_OverlappingOverrides_WeightAverage()
+        {
+            var contributions = new List<AnimationContribution<Vector2>>
+            {
+                new AnimationContribution<Vector2>(Vector2.zero, 1f, BlendMode.Override),
+                new AnimationContribution<Vector2>(new Vector2(10f, 0f), 1f, BlendMode.Override),
+            };
+
+            var result = Vector2ContributionBlender.Instance.Blend(Vector2.zero, contributions);
+            Assert.That(result.x, Is.EqualTo(5f).Within(1e-4f));
+        }
     }
 }

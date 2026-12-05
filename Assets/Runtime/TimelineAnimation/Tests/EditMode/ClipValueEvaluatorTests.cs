@@ -73,5 +73,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(Quaternion.Angle(value, Quaternion.Euler(0f, 180f, 0f)), Is.LessThan(0.1f));
         }
+
+        [Test]
+        public void EvaluateFloat_Relative_AddsRest()
+        {
+            var value = ClipValueEvaluator.EvaluateFloat(
+                0f,
+                0.25f,
+                1f,
+                new EaseSettings(Ease.Linear),
+                ValueMode.Relative,
+                rest: 0.5f);
+
+            Assert.That(value, Is.EqualTo(0.75f).Within(1e-4f));
+        }
+
+        [Test]
+        public void EvaluateVector2_Absolute_LinearMidpoint()
+        {
+            var value = ClipValueEvaluator.EvaluateVector2(
+                Vector2.zero,
+                new Vector2(10f, 0f),
+                0.5f,
+                new EaseSettings(Ease.Linear),
+                ValueMode.Absolute,
+                Vector2.zero);
+
+            Assert.That(value.x, Is.EqualTo(5f).Within(1e-4f));
+        }
+
+        [Test]
+        public void EvaluateColor_Absolute_ReachesEnd()
+        {
+            var value = ClipValueEvaluator.EvaluateColor(
+                Color.black,
+                Color.white,
+                1f,
+                new EaseSettings(Ease.Linear),
+                ValueMode.Absolute,
+                Color.red);
+
+            Assert.That(value.r, Is.EqualTo(1f).Within(1e-4f));
+            Assert.That(value.g, Is.EqualTo(1f).Within(1e-4f));
+            Assert.That(value.b, Is.EqualTo(1f).Within(1e-4f));
+        }
     }
 }
