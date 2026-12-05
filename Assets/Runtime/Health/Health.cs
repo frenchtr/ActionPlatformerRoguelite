@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
         private readonly ISignalBus signalBus;
         private readonly Stat current;
         private readonly Stat maximum;
+        private readonly List<IIncomingDamageMitigator> mitigators = new();
         private bool wasDisposed;
         private bool isDead;
         private bool stickyInvulnerable;
@@ -109,9 +111,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             }
         }
 
+        public void AddDamageMitigator(IIncomingDamageMitigator mitigator)
+        {
+            if (mitigator == null || this.mitigators.Contains(mitigator))
+            {
+                return;
+            }
+
+            this.mitigators.Add(mitigator);
+        }
+
+        public void RemoveDamageMitigator(IIncomingDamageMitigator mitigator)
+        {
+            if (mitigator == null)
+            {
+                return;
+            }
+
+            this.mitigators.Remove(mitigator);
+        }
+
         public void TakeDamage(IDamageSource source, float amount, IDamageType type)
         {
             if (this.isDead || this.IsInvulnerable)
+            {
+                return;
+            }
+
+            amount = this.ApplyMitigation(source, amount, type);
+            if (amount <= 0f)
             {
                 return;
             }
@@ -184,6 +212,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             this.wasDisposed = true;
             this.maximum.Changed -= this.OnMaximumChanged;
             this.InvulnerabilityChanged = null;
+            this.mitigators.Clear();
+        }
+
+        private float ApplyMitigation(IDamageSource source, float amount, IDamageType type)
+        {
+            if (amount <= 0f || this.mitigators.Count == 0)
+            {
+                return amount;
+            }
+
+            for (var i = 0; i < this.mitigators.Count; i++)
+            {
+                var mitigator = this.mitigators[i];
+                if (mitigator == null)
+                {
+                    continue;
+                }
+
+                amount = mitigator.MitigateIncomingDamage(source, amount, type);
+                if (amount <= 0f)
+                {
+                    return 0f;
+                }
+            }
+
+            return amount;
         }
 
         private void OnMaximumChanged()
