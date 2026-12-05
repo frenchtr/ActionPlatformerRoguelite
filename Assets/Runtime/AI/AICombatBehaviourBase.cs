@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     /// Shared lifecycle, phase scaling, telegraph/feedback coordination, and cleanup
     /// for all telegraphed modular combat verb components.
     /// </summary>
-    public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource
+    public abstract class AICombatBehaviourBase : AIVerbBase, IAIBehaviour, IDamageSource, IPreImpactDefenseWindowSource
     {
         [Header("Shared Combat Dependencies")]
         [SerializeField]
@@ -50,6 +50,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         protected float trackingLockWindow = 0.25f;
 
+        [Tooltip("Late-telegraph window used to arm timed block (and later parry). Ends at impact.")]
+        [SerializeField]
+        protected float preImpactDefenseWindow = 0.2f;
+
         [SerializeField]
         protected LayerMask hitMask = ~0;
 
@@ -78,6 +82,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         public override bool CanActivate => this.CanRun;
 
         public override bool TryBegin() => this.Begin();
+
+        /// <summary>
+        /// True while this attack's telegraph is in the shared pre-impact defense window.
+        /// </summary>
+        public bool IsInPreImpactDefenseWindow => this.scheduler.IsInPreImpactDefenseWindow;
+
+        /// <summary>
+        /// Seconds remaining in the pre-impact defense window, or 0 outside it.
+        /// </summary>
+        public float RemainingPreImpactDefenseWindow => this.scheduler.RemainingPreImpactDefenseWindow;
 
         /// <summary>
         /// Move identity for telegraph/impact audio and feedback.
@@ -231,7 +245,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.scheduler.Begin(
                 Mathf.Max(this.minTelegraphDuration, telegraphDuration),
                 Mathf.Max(0.01f, activeDuration),
-                Mathf.Max(0f, recoveryDuration));
+                Mathf.Max(0f, recoveryDuration),
+                Mathf.Max(0f, this.preImpactDefenseWindow));
             this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
         }
 
