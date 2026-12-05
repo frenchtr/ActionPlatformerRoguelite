@@ -124,12 +124,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         public bool TryOpenNextLevelUp()
         {
+            this.ClearStaleOfferingOpenFlag();
+
             if (this.isOfferingOpen)
             {
                 return false;
             }
 
             return this.TryOpenKind(OfferingQueueKind.LevelUp);
+        }
+
+        /// <summary>
+        /// Heals a stuck open flag left by a failed/self-closed overlay so the badge can retry.
+        /// </summary>
+        private void ClearStaleOfferingOpenFlag()
+        {
+            if (!this.isOfferingOpen || this.uiRoot == null || this.uiRoot.Controller == null)
+            {
+                return;
+            }
+
+            if (this.uiRoot.Controller.OverlayCount > 0)
+            {
+                return;
+            }
+
+            this.isOfferingOpen = false;
+            this.openKind = null;
         }
 
         private void OnLevelUp(LevelUpSignal signal)
