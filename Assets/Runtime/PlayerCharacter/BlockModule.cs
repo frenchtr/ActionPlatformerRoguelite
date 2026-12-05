@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -19,9 +20,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [Tooltip("Fraction of incoming damage applied while hold-blocking (chip). 0.5 = half damage.")]
         private float chipDamageFraction = 0.5f;
 
+        [SerializeField]
+        private BlockGuardFeedback guardFeedback;
+
+        [SerializeField]
+        private ScriptableAudioService audioService;
+
+        [SerializeField]
+        private SoundCue blockStartCue;
+
         private HealthBehaviour health;
 
         private bool registeredMitigator;
+
+        private bool wasBlocking;
 
         public override int Priority => 15;
 
@@ -49,6 +61,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.health = this.GetComponent<HealthBehaviour>()
                 ?? this.GetComponentInChildren<HealthBehaviour>(true);
+
+            if (this.guardFeedback == null)
+            {
+                this.guardFeedback = this.GetComponent<BlockGuardFeedback>()
+                    ?? this.GetComponentInChildren<BlockGuardFeedback>(true);
+            }
         }
 
         private void OnEnable()
@@ -60,6 +78,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.UnregisterMitigator();
             this.IsBlocking = false;
+            this.wasBlocking = false;
+            this.guardFeedback?.Hide();
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -67,6 +87,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.TryRegisterMitigator();
             this.IsBlocking = context.Command.BlockHeld;
             // BlockDown is exposed on CharacterCommand for APR-145 arm timing; unused here.
+
+            if (this.IsBlocking && !this.wasBlocking)
+            {
+                this.audioService?.Play(this.blockStartCue);
+            }
+
+            if (this.IsBlocking)
+            {
+                this.guardFeedback?.Show(context.FacingSign);
+            }
+            else if (this.wasBlocking)
+            {
+                this.guardFeedback?.Hide();
+            }
+
+            this.wasBlocking = this.IsBlocking;
         }
 
         public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)

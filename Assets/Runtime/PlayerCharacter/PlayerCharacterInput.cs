@@ -11,6 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private GameplayInputGate inputGate;
 
+        private InputActionAsset runtimeActions;
+
         private InputAction move;
 
         private InputAction jump;
@@ -37,29 +39,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private void OnEnable()
         {
-            if (this.actions == null)
-            {
-                return;
-            }
-
-            var map = this.actions.FindActionMap("Player", true);
-            this.move = map.FindAction("Move", true);
-            this.jump = map.FindAction("Jump", true);
-            this.dash = map.FindAction("Dash", true);
-            this.attack = map.FindAction("Attack", true);
-            this.ability = map.FindAction("Ability", true);
-            this.block = map.FindAction("Block", true);
-            map.Enable();
+            this.BindActions();
         }
 
         private void OnDisable()
         {
-            if (this.actions == null)
-            {
-                return;
-            }
+            this.UnbindActions();
+        }
 
-            this.actions.FindActionMap("Player", false)?.Disable();
+        private void OnDestroy()
+        {
+            this.UnbindActions();
         }
 
         private void Update()
@@ -133,6 +123,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.blockDown = false;
             this.Current = command;
             return command;
+        }
+
+        private void BindActions()
+        {
+            this.UnbindActions();
+
+            if (this.actions == null)
+            {
+                return;
+            }
+
+            // Runtime clone so enabling/disabling Player map does not mutate the shared
+            // project asset used by OnScreenControls / DebugConsole / shop Interact, and so
+            // a reimported .inputactions cannot leave a live InputActionState with stale indices.
+            this.runtimeActions = Instantiate(this.actions);
+            this.runtimeActions.name = this.actions.name + " (Player Runtime)";
+
+            var map = this.runtimeActions.FindActionMap("Player", throwIfNotFound: false);
+            if (map == null)
+            {
+                Debug.LogError("[PlayerCharacterInput] Missing Player action map on input asset.", this);
+                this.UnbindActions();
+                return;
+            }
+
+            this.move = map.FindAction("Move", throwIfNotFound: false);
+            this.jump = map.FindAction("Jump", throwIfNotFound: false);
+            this.dash = map.FindAction("Dash", throwIfNotFound: false);
+            this.attack = map.FindAction("Attack", throwIfNotFound: false);
+            this.ability = map.FindAction("Ability", throwIfNotFound: false);
+            this.block = map.FindAction("Block", throwIfNotFound: false);
+
+            if (this.block == null)
+            {
+                Debug.LogWarning("[PlayerCharacterInput] Missing Block action; hold-block will not arm.", this);
+            }
+
+            map.Enable();
+        }
+
+        private void UnbindActions()
+        {
+            if (this.runtimeActions != null)
+            {
+                var map = this.runtimeActions.FindActionMap("Player", throwIfNotFound: false);
+                map?.Disable();
+                Destroy(this.runtimeActions);
+                this.runtimeActions = null;
+            }
+
+            this.move = null;
+            this.jump = null;
+            this.dash = null;
+            this.attack = null;
+            this.ability = null;
+            this.block = null;
         }
 
         private bool IsInputLocked()
