@@ -14,6 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         private HealthBehaviour enemyHealth;
         private DashModule dash;
         private DashContactDamageModule contact;
+        private CharacterMovementController movement;
 
         [SetUp]
         public void SetUp()
@@ -21,6 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             this.player = new GameObject("DashContactPlayer");
             this.player.SetActive(false);
             this.playerHealth = this.player.AddComponent<HealthBehaviour>();
+            this.movement = this.player.AddComponent<CharacterMovementController>();
             this.dash = this.player.AddComponent<DashModule>();
             this.contact = this.player.AddComponent<DashContactDamageModule>();
             this.dash.Duration = 0.12f;
@@ -99,6 +101,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             this.playerHealth.Health.TakeDamage(null, 5f, null);
             Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(100f));
+        }
+
+        [Test]
+        public void EnabledDash_PassesThroughDamageables_UntilDashEnds()
+        {
+            this.contact.Enable(10f);
+            Assert.That(this.movement.IgnoreDamageableColliders, Is.False);
+
+            this.SimulateDashFrame();
+            Assert.That(this.movement.IgnoreDamageableColliders, Is.True);
+
+            this.FinishDash();
+            // Pass-through clears on the next BeforeUpdate after dash ends.
+            this.contact.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = default,
+                Motor = new CharacterMotorSnapshot { IsStableOnGround = true },
+                DeltaTime = 0.016f,
+                FacingSign = 1,
+            });
+            Assert.That(this.movement.IgnoreDamageableColliders, Is.False);
+        }
+
+        [Test]
+        public void DashWithoutEnable_DoesNotPassThroughDamageables()
+        {
+            this.SimulateDashFrame();
+            Assert.That(this.movement.IgnoreDamageableColliders, Is.False);
         }
 
         private void SimulateDashFrame()

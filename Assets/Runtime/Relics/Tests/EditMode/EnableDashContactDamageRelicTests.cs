@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             SetField(
                 relic,
                 "description",
-                "Dash through enemies to deal contact damage. Dash i-frames still protect you.");
+                "Dash through enemies, dealing damage as you pass.");
             SetField(relic, "effectType", RelicEffectType.EnableDashContactDamage);
             SetField(relic, "amount", 10f);
 
