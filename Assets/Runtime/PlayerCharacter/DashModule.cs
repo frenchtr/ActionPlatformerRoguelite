@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -15,6 +16,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private SoundCue dashCue;
 
+        [Tooltip("Seconds after dash start before i-frames begin.")]
+        public float InvulnerabilityDelay = 0f;
+
+        [Tooltip("How long dash i-frames last. Independent of dash movement Duration.")]
+        public float InvulnerabilityDuration = 0.12f;
+
         public override int Priority => 0;
 
         public bool IsDashing { get; private set; }
@@ -26,6 +33,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private int dashDirection = 1;
 
         private bool airDashAvailable = true;
+
+        private HealthBehaviour health;
+
+        private bool holdsInvulnerability;
+
+        private float invulnerabilityDelayRemaining = -1f;
+
+        private float invulnerabilityTimeRemaining;
+
+        private void Awake()
+        {
+            this.health = this.GetComponent<HealthBehaviour>()
+                ?? this.GetComponentInChildren<HealthBehaviour>(true);
+        }
+
+        private void OnDisable()
+        {
+            this.ClearInvulnerabilityWindow();
+        }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
@@ -62,19 +88,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override void AfterUpdate(CharacterSimulationContext context)
         {
-            if (!this.IsDashing)
+            if (this.IsDashing)
             {
-                return;
+                this.timeRemaining -= context.DeltaTime;
+                if (this.timeRemaining <= 0f)
+                {
+                    this.EndDash();
+                }
             }
 
-            this.timeRemaining -= context.DeltaTime;
-            if (this.timeRemaining > 0f)
-            {
-                return;
-            }
-
-            this.IsDashing = false;
-            this.cooldownRemaining = this.Cooldown;
+            this.TickInvulnerability(context.DeltaTime);
         }
 
         private bool CanDash(CharacterSimulationContext context)
@@ -88,11 +111,94 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.IsDashing = true;
             this.timeRemaining = this.Duration;
             this.audioService?.Play(this.dashCue);
+            this.BeginInvulnerabilityWindow();
 
             if (!context.Motor.IsStableOnGround)
             {
                 this.airDashAvailable = false;
             }
+        }
+
+        private void EndDash()
+        {
+            this.IsDashing = false;
+            this.cooldownRemaining = this.Cooldown;
+        }
+
+        private void BeginInvulnerabilityWindow()
+        {
+            this.ClearInvulnerabilityWindow();
+
+            if (this.InvulnerabilityDuration <= 0f)
+            {
+                return;
+            }
+
+            this.invulnerabilityTimeRemaining = this.InvulnerabilityDuration;
+            if (this.InvulnerabilityDelay <= 0f)
+            {
+                this.invulnerabilityDelayRemaining = -1f;
+                this.GrantInvulnerability();
+                return;
+            }
+
+            this.invulnerabilityDelayRemaining = this.InvulnerabilityDelay;
+        }
+
+        private void TickInvulnerability(float deltaTime)
+        {
+            if (this.invulnerabilityDelayRemaining >= 0f)
+            {
+                this.invulnerabilityDelayRemaining -= deltaTime;
+                if (this.invulnerabilityDelayRemaining > 0f)
+                {
+                    return;
+                }
+
+                this.invulnerabilityDelayRemaining = -1f;
+                this.GrantInvulnerability();
+            }
+
+            if (!this.holdsInvulnerability)
+            {
+                return;
+            }
+
+            this.invulnerabilityTimeRemaining -= deltaTime;
+            if (this.invulnerabilityTimeRemaining <= 0f)
+            {
+                this.ReleaseInvulnerability();
+            }
+        }
+
+        private void ClearInvulnerabilityWindow()
+        {
+            this.invulnerabilityDelayRemaining = -1f;
+            this.invulnerabilityTimeRemaining = 0f;
+            this.ReleaseInvulnerability();
+        }
+
+        private void GrantInvulnerability()
+        {
+            if (this.holdsInvulnerability || this.health?.Health == null)
+            {
+                return;
+            }
+
+            this.health.Health.AddInvulnerabilitySource();
+            this.holdsInvulnerability = true;
+        }
+
+        private void ReleaseInvulnerability()
+        {
+            if (!this.holdsInvulnerability || this.health?.Health == null)
+            {
+                this.holdsInvulnerability = false;
+                return;
+            }
+
+            this.health.Health.RemoveInvulnerabilitySource();
+            this.holdsInvulnerability = false;
         }
 
         private static int ResolveDirection(CharacterSimulationContext context)

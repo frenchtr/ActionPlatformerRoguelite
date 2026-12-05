@@ -48,6 +48,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 ?? throw new ArgumentNullException(nameof(setReanchorInProgress));
         }
 
+        /// <summary>
+        /// After victory finalizes, resume re-anchor when the player is already in the trailing Hub —
+        /// including the early-enter case where the seam was unwired while waiting for <c>HasEnded</c>.
+        /// </summary>
+        public static bool ShouldResumeAfterVictory(
+            EncounterChainNavigator navigator,
+            bool playerInTrailingHub)
+        {
+            if (!playerInTrailingHub || navigator == null)
+            {
+                return false;
+            }
+
+            return navigator.IsTrailingHubCatchUpEligible()
+                   || navigator.IsTrailingHubWireTarget();
+        }
+
         public async Task OnTrailingHubEnteredAsync()
         {
             if (this.getReanchorInProgress())

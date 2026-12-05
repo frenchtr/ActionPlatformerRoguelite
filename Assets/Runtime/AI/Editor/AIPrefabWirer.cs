@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var motionModule = GetOrAdd<AIMotionModule>(root);
 
                 ConfigureMoveModule(moveModule, maxSpeed: 3.5f, sharpness: 15f, airAccel: 40f);
-                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: false, moveModule, motionModule);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule);
                 ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
 
                 var health = GetOrAdd<HealthBehaviour>(root);
