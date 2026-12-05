@@ -26,6 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             Assert.DoesNotThrow(() => this.service.Play(null));
             Assert.DoesNotThrow(() => this.service.Stop(null));
+            Assert.DoesNotThrow(() => this.service.Crossfade(null, 1f));
             Assert.DoesNotThrow(() => this.service.TransitionTo(AudioSnapshotId.Paused));
             Assert.DoesNotThrow(() => this.service.SetBusVolume(AudioBus.Master, 0.5f));
         }
