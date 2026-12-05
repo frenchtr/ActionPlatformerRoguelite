@@ -110,6 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
             this.currentState = DoorState.Opening;
             this.Opening?.Invoke();
+            this.ResolveBus()?.Publish(new DoorOpeningSignal { Target = this });
 
             if (this.leafTransform == null)
             {
@@ -163,6 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
             this.currentState = DoorState.Closing;
             this.Closing?.Invoke();
+            this.ResolveBus()?.Publish(new DoorClosingSignal { Target = this });
 
             if (this.leafTransform == null)
             {

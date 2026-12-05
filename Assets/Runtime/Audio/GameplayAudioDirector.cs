@@ -185,8 +185,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.scope.Subscribe<DiedSignal>(this.OnDied);
             this.scope.Subscribe<AbilityCastSignal>(this.OnAbilityCast);
             this.scope.Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
-            this.scope.Subscribe<DoorOpenedSignal>(this.OnDoorOpened);
-            this.scope.Subscribe<DoorClosedSignal>(this.OnDoorClosed);
+            this.scope.Subscribe<DoorOpeningSignal>(this.OnDoorOpening);
+            this.scope.Subscribe<DoorClosingSignal>(this.OnDoorClosing);
             this.scope.Subscribe<HealedSignal>(this.OnHealed);
             this.scope.Subscribe<ShopPurchaseFailedSignal>(this.OnShopPurchaseFailed);
             this.scope.Subscribe<UiPauseChangedSignal>(this.OnUiPauseChanged);
@@ -317,12 +317,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.Play(this.ResolveImpactCue(signal.MoveId));
         }
 
-        private void OnDoorOpened(DoorOpenedSignal signal)
+        private void OnDoorOpening(DoorOpeningSignal signal)
         {
             this.Play(this.doorOpen);
         }
 
-        private void OnDoorClosed(DoorClosedSignal signal)
+        private void OnDoorClosing(DoorClosingSignal signal)
         {
             this.Play(this.doorClose);
         }
