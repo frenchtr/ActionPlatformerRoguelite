@@ -7,16 +7,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 {
     public class SoundCueAssetTests
     {
-        [TestCase("Assets/Runtime/Audio/Cues/Player Swing.asset")]
-        [TestCase("Assets/Runtime/Audio/Cues/Hit Confirm.asset")]
-        [TestCase("Assets/Runtime/Audio/Cues/Dungeon Bed.asset")]
-        [TestCase("Assets/Runtime/Audio/Cues/Footstep.asset")]
-        public void AuthoredCue_HasBoundAudioResource(string path)
+        [TestCase("Assets/Runtime/Audio/Cues/Player Swing.asset", 3)]
+        [TestCase("Assets/Runtime/Audio/Cues/Player Dash.asset", 2)]
+        [TestCase("Assets/Runtime/Audio/Cues/Player Dash Swing.asset", 2)]
+        [TestCase("Assets/Runtime/Audio/Cues/Impact Slash.asset", 2)]
+        [TestCase("Assets/Runtime/Audio/Cues/Enemy Telegraph.asset", 2)]
+        [TestCase("Assets/Runtime/Audio/Cues/Hit Confirm.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Dungeon Bed.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Footstep.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Encounter Music.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Calm Music.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Hub Music.asset", 1)]
+        [TestCase("Assets/Runtime/Audio/Cues/Boss Music.asset", 1)]
+        public void AuthoredCue_HasBoundAudioResourceAndExpectedPoolSize(string path, int minPoolSize)
         {
             var cue = AssetDatabase.LoadAssetAtPath<SoundCue>(path);
             Assert.IsNotNull(cue, path);
             Assert.IsNotNull(cue.Resource, $"{path} resource is null — re-run Tools/Audio/Rebind SoundCue Resources");
             Assert.Greater(cue.VoiceCap, 0);
+            Assert.GreaterOrEqual(
+                cue.CollectClipPool().Count,
+                minPoolSize,
+                $"{path} expected at least {minPoolSize} takes in the clip pool");
+        }
+
+        [Test]
+        public void PlayerSwingAndImpactSlash_DoNotShareClipAssets()
+        {
+            var player = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Player Swing.asset");
+            var enemy = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Impact Slash.asset");
+            Assert.IsNotNull(player);
+            Assert.IsNotNull(enemy);
+
+            var playerPool = player.CollectClipPool();
+            var enemyPool = enemy.CollectClipPool();
+            Assert.GreaterOrEqual(playerPool.Count, 2);
+            Assert.GreaterOrEqual(enemyPool.Count, 2);
+
+            foreach (var playerClip in playerPool)
+            {
+                foreach (var enemyClip in enemyPool)
+                {
+                    Assert.AreNotSame(
+                        playerClip,
+                        enemyClip,
+                        "Player Swing and Impact Slash must not share AudioClip instances");
+                    Assert.AreNotEqual(
+                        playerClip.name,
+                        enemyClip.name,
+                        "Player Swing and Impact Slash must not share clip names");
+                }
+            }
         }
     }
 }

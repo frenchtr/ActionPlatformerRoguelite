@@ -14,5 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
   resource: {fileID: 8300000, guid: 2f29330cfbc747f686174eeb989f0d28, type: 3}
+  variants:
+  - {fileID: 8300000, guid: 16825a64785248a6a4377b2cae2e103d, type: 3}
   voiceCap: 2
   minInterval: 0.05
