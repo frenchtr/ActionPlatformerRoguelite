@@ -51,6 +51,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
             ["Shop Bed"] = "Assets/Runtime/Audio/Clips/Ambience/shop_bed.ogg",
             ["Boss Bed"] = "Assets/Runtime/Audio/Clips/Ambience/boss_bed.ogg",
             ["Boss Music"] = "Assets/Runtime/Audio/Clips/Music/boss_music.ogg",
+            // Assignment points for sourced loops (clips may be missing until Asset Store pass).
+            ["Hub Music"] = "Assets/Runtime/Audio/Clips/Music/hub_music.ogg",
+            ["Encounter Music"] = "Assets/Runtime/Audio/Clips/Music/encounter_music.ogg",
+            ["Calm Music"] = "Assets/Runtime/Audio/Clips/Music/calm_music.ogg",
         };
 
         [MenuItem("Tools/Audio/Rebind SoundCue Resources")]
@@ -86,7 +90,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(pair.Value);
                 if (cue == null || clip == null)
                 {
-                    Debug.LogError($"AudioCueBinder missing cue/clip: {pair.Key} -> {pair.Value} (cueNull={cue == null}, clipNull={clip == null})");
+                    // Music beds may ship as cue-only assignment points until loops are sourced.
+                    var pendingMusic = pair.Key is "Hub Music" or "Encounter Music" or "Calm Music";
+                    var message =
+                        $"AudioCueBinder missing cue/clip: {pair.Key} -> {pair.Value} (cueNull={cue == null}, clipNull={clip == null})";
+                    if (pendingMusic && cue != null)
+                    {
+                        Debug.LogWarning($"{message} — drop clip then rebind.");
+                    }
+                    else
+                    {
+                        Debug.LogError(message);
+                    }
+
                     missing++;
                     continue;
                 }

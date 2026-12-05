@@ -127,6 +127,88 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void RoomEntered_Hub_WithHubMusicClip_PlaysMusicAndStopsAmbience()
+        {
+            var hubBed = ScriptableObject.CreateInstance<SoundCue>();
+            var hubMusic = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AudioClip.Create("HubMusicTone", 4410, 1, 44100, false);
+            SetPrivate(hubMusic, "bus", AudioBus.Music);
+            SetPrivate(hubMusic, "resource", (UnityEngine.Audio.AudioResource)clip);
+            SetPrivate(this.director, "hubBed", hubBed);
+            SetPrivate(this.director, "hubMusic", hubMusic);
+
+            var roomGo = new GameObject("HubRoom");
+            var room = roomGo.AddComponent<Room>();
+            room.Configure(RoomType.Hub, "Hub");
+            try
+            {
+                this.bus.Publish(new RoomEnteredSignal { Room = room });
+
+                CollectionAssert.AreEqual(new[] { hubMusic }, this.audio.Played);
+                Assert.IsEmpty(this.audio.Stopped);
+                Assert.IsEmpty(this.audio.Crossfades);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(hubBed);
+                Object.DestroyImmediate(hubMusic);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void RoomEntered_Hub_WithoutMusicClip_FallsBackToHubAmbience()
+        {
+            var hubBed = ScriptableObject.CreateInstance<SoundCue>();
+            var hubMusic = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(hubMusic, "bus", AudioBus.Music);
+            SetPrivate(this.director, "hubBed", hubBed);
+            SetPrivate(this.director, "hubMusic", hubMusic);
+
+            var roomGo = new GameObject("HubRoom");
+            var room = roomGo.AddComponent<Room>();
+            room.Configure(RoomType.Hub, "Hub");
+            try
+            {
+                this.bus.Publish(new RoomEnteredSignal { Room = room });
+
+                CollectionAssert.AreEqual(new[] { hubBed }, this.audio.Played);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(hubBed);
+                Object.DestroyImmediate(hubMusic);
+            }
+        }
+
+        [Test]
+        public void RoomApproach_CrossfadesEncounterMusic()
+        {
+            var encounter = ScriptableObject.CreateInstance<SoundCue>();
+            var clip = AudioClip.Create("EncounterTone", 4410, 1, 44100, false);
+            SetPrivate(encounter, "bus", AudioBus.Music);
+            SetPrivate(encounter, "resource", (UnityEngine.Audio.AudioResource)clip);
+            SetPrivate(this.director, "encounterMusic", encounter);
+            SetPrivate(this.director, "musicCrossfadeSeconds", 1.5f);
+
+            try
+            {
+                this.bus.Publish(new RoomApproachSignal { RoomType = RoomType.Horde });
+
+                Assert.AreEqual(1, this.audio.Crossfades.Count);
+                Assert.AreEqual(encounter, this.audio.Crossfades[0].Cue);
+                Assert.AreEqual(1.5f, this.audio.Crossfades[0].Duration);
+            }
+            finally
+            {
+                Object.DestroyImmediate(encounter);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
         public void RoomCleared_PlaysAssignedCue()
         {
             var clear = ScriptableObject.CreateInstance<SoundCue>();
@@ -345,11 +427,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             public List<SoundCue> Stopped { get; } = new();
 
+            public List<(SoundCue Cue, float Duration)> Crossfades { get; } = new();
+
             public AudioSnapshotId? LastSnapshot { get; set; }
 
             public void Play(SoundCue cue) => this.Played.Add(cue);
 
             public void Stop(SoundCue cue) => this.Stopped.Add(cue);
+
+            public void Crossfade(SoundCue cue, float durationSeconds) =>
+                this.Crossfades.Add((cue, durationSeconds));
 
             public void TransitionTo(AudioSnapshotId snapshot) => this.LastSnapshot = snapshot;
 
