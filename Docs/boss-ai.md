@@ -20,9 +20,11 @@ All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **B
 Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/AI/AttackIndicators/`:
 
 - **`DualLayerBoxAttackIndicator`** — one danger zone: translucent outer (**where**) + PrimeTween inner grow (**when**) + impact flash.
+- **`AttackIndicatorOrigin`** — inner fill grows from `Left` / `Right` / `Top` / `Bottom` / `Center` (etc.) so the indicator reads where the attack is coming from.
 - **Typed wrappers** — `SlashAttackIndicator`, `SlamAttackIndicator`, `ChargeAttackIndicator`, `BeamAttackIndicator`, `WarpAttackIndicator`.
 - **`AttackTelegraphVisual`** — MonoBehaviour host/factory that pools those indicators; verbs acquire via `Acquire(...)` / `AcquireSlam()` etc.
-- Layout updates (`UpdateLayout` / `MoveTo`) preserve grow progress so retargeting does not restart the countdown read.
+- Directional verbs (slash / charge / beam) grow from the source side via facing (`FromHorizontalFacing`); AoE slam / warp use `Center`.
+- Layout updates preserve grow progress so retargeting does not restart the countdown read.
 - **LeapSlam** keeps the full-size landing marker through the air (`Active`) phase and flashes/hides on recovery when damage applies.
 - **SlamBarrage** acquires one `SlamAttackIndicator` per zone (atomic, no shared extras list).
 

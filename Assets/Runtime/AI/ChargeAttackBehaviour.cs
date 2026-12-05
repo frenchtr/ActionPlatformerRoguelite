@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -37,6 +38,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private float activeChargeDuration;
 
         protected override CombatMoveId MoveId => CombatMoveId.ChargeAttack;
+
+        protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
+            AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
 
         public override bool Begin()
         {

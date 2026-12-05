@@ -74,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 for (var i = 0; i < this.zoneXs.Length; i++)
                 {
                     var slam = this.telegraphVisual.AcquireSlam();
-                    slam.Show(this.ZoneCenter(i), this.zoneSize, duration);
+                    slam.Show(this.ZoneCenter(i), this.zoneSize, duration, AttackIndicatorOrigin.Center);
                     this.barrageZones.Add(slam);
                 }
 

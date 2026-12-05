@@ -26,6 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         private Tween progressTween;
         private Tween flashTween;
         private Color baseColor;
+        private AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center;
         private float progress;
         private bool isShowing;
 
@@ -47,7 +48,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 
         public void SetSettings(AttackIndicatorPresentationSettings value) => this.settings = value;
 
-        public void Show(Vector3 worldCenter, Vector3 size, Color color, float telegraphDuration)
+        public void Show(
+            Vector3 worldCenter,
+            Vector3 size,
+            Color color,
+            float telegraphDuration,
+            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center)
         {
             this.EnsureHierarchy();
             if (this.outer == null)
@@ -57,6 +63,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 
             var wasShowing = this.isShowing;
             this.baseColor = color;
+            this.origin = origin;
             this.outer.gameObject.SetActive(true);
             this.ApplyLayout(worldCenter, size);
             this.isShowing = true;
@@ -164,8 +171,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             }
         }
 
-        private float InnerScaleFactor => Mathf.Lerp(this.settings.InnerStartScale, 1f, this.progress);
-
         private void EnsureHierarchy()
         {
             if (this.outer != null || this.parent == null)
@@ -188,9 +193,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             innerGo.name = InnerName;
             DestroyCollider(innerGo);
             innerGo.transform.SetParent(this.outer, false);
-            innerGo.transform.localPosition = Vector3.zero;
             innerGo.transform.localRotation = Quaternion.identity;
-            innerGo.transform.localScale = Vector3.one * this.settings.InnerStartScale;
+            AttackIndicatorGrowth.Evaluate(
+                AttackIndicatorOrigin.Center,
+                0f,
+                this.settings.InnerStartScale,
+                out var startScale,
+                out var startPosition);
+            innerGo.transform.localScale = startScale;
+            innerGo.transform.localPosition = startPosition;
             this.inner = innerGo.transform;
             this.innerRenderer = innerGo.GetComponent<Renderer>();
             if (this.innerRenderer != null && this.sharedMaterial != null)
@@ -239,7 +250,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         {
             if (this.inner != null)
             {
-                this.inner.localScale = Vector3.one * this.InnerScaleFactor;
+                AttackIndicatorGrowth.Evaluate(
+                    this.origin,
+                    this.progress,
+                    this.settings.InnerStartScale,
+                    out var localScale,
+                    out var localPosition);
+                this.inner.localScale = localScale;
+                this.inner.localPosition = localPosition;
             }
 
             this.ApplyColors(this.baseColor);

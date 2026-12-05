@@ -11,7 +11,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 
         float Progress { get; }
 
-        void Show(Vector3 worldCenter, Vector3 size, float telegraphDuration);
+        void Show(
+            Vector3 worldCenter,
+            Vector3 size,
+            float telegraphDuration,
+            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center);
 
         void UpdateLayout(Vector3 worldCenter, Vector3 size);
 

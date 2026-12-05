@@ -22,9 +22,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 
         public Color Color => this.color;
 
-        public void Show(Vector3 worldCenter, Vector3 size, float telegraphDuration)
+        public void Show(
+            Vector3 worldCenter,
+            Vector3 size,
+            float telegraphDuration,
+            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center)
         {
-            this.indicator.Show(worldCenter, size, this.color, telegraphDuration);
+            this.indicator.Show(worldCenter, size, this.color, telegraphDuration, origin);
         }
 
         public void UpdateLayout(Vector3 worldCenter, Vector3 size)

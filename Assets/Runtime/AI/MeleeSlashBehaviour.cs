@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -51,6 +52,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private int totalSwipes;
 
         protected override CombatMoveId MoveId => CombatMoveId.MeleeSlash;
+
+        protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
+            AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
 
         public override bool Begin()
         {

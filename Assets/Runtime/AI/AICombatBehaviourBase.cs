@@ -90,6 +90,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         /// </summary>
         protected virtual bool HideTelegraphOnActiveEnter => true;
 
+        /// <summary>
+        /// Side of the outer hitbox the inner fill grows from (attack source).
+        /// Directional verbs override this from facing; AoE defaults to Center.
+        /// </summary>
+        protected virtual AttackIndicatorOrigin IndicatorGrowthOrigin => AttackIndicatorOrigin.Center;
+
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
             : ApplicationManager.Instance?.Service?.SignalBus;
@@ -242,14 +248,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.ActiveAttackIndicator = this.telegraphVisual.Acquire(this.MoveId);
             }
 
-            this.ActiveAttackIndicator.Show(worldCenter, size, this.scheduler.TelegraphDuration);
+            this.ActiveAttackIndicator.Show(
+                worldCenter,
+                size,
+                this.scheduler.TelegraphDuration,
+                this.IndicatorGrowthOrigin);
         }
 
         protected void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
         {
             if (this.ActiveAttackIndicator != null && this.ActiveAttackIndicator.IsShowing)
             {
-                this.ActiveAttackIndicator.UpdateLayout(worldCenter, size);
+                // Show while already visible preserves progress and can retarget growth origin on face flips.
+                this.ActiveAttackIndicator.Show(
+                    worldCenter,
+                    size,
+                    this.scheduler.TelegraphDuration,
+                    this.IndicatorGrowthOrigin);
             }
             else
             {
