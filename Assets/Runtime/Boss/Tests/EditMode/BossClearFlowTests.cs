@@ -3,18 +3,19 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 {
     public class BossClearFlowTests
     {
         [Test]
-        public void BossKill_DefersVictory_UntilOfferingTaken()
+        public void BossRoomCleared_DefersVictory_UntilOfferingTaken()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -30,18 +31,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 return true;
             });
 
-            var bossGo = new GameObject("Boss");
-            bossGo.AddComponent<BossMarker>();
-            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
-
-            bus.Publish(new KilledSignal { Target = bossHealth });
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
 
             Assert.That(offered, Is.EqualTo(1));
             Assert.That(flow.IsWaitingForOffering, Is.True);
             Assert.That(tracker.PendingBossVictory, Is.True);
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(0));
-            Assert.That(tracker.Kills, Is.EqualTo(1));
 
             bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift" });
 
@@ -51,12 +47,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
             Assert.That(ended[0].Summary.Build.Count, Is.EqualTo(1));
             Assert.That(ended[0].Summary.Build[0].Title, Is.EqualTo("Boss Gift"));
-
-            Object.DestroyImmediate(bossGo);
         }
 
         [Test]
-        public void BossKill_WithoutOfferingUi_EndsVictoryImmediately()
+        public void BossRoomCleared_WithoutOfferingUi_EndsVictoryImmediately()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -67,21 +61,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
             using var flow = new BossClearFlow(bus, tracker, pushBossOffering: null);
 
-            var bossGo = new GameObject("Boss");
-            bossGo.AddComponent<BossMarker>();
-            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
-
-            bus.Publish(new KilledSignal { Target = bossHealth });
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
 
             Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
-
-            Object.DestroyImmediate(bossGo);
         }
 
         [Test]
-        public void BossKill_WhenOfferingPushFails_EndsVictoryImmediatelyAndClearsWaiting()
+        public void BossRoomCleared_WhenOfferingPushFails_EndsVictoryImmediatelyAndClearsWaiting()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -92,11 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
             using var flow = new BossClearFlow(bus, tracker, () => false);
 
-            var bossGo = new GameObject("Boss");
-            bossGo.AddComponent<BossMarker>();
-            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
-
-            bus.Publish(new KilledSignal { Target = bossHealth });
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
 
             Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(tracker.HasEnded, Is.True);
@@ -109,8 +93,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
+        }
 
-            Object.DestroyImmediate(bossGo);
+        [Test]
+        public void OtherRoomCleared_DoesNotTriggerBossReward()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new BossClearFlow(bus, tracker, () =>
+            {
+                offered++;
+                return true;
+            });
+
+            bus.Publish(new RoomClearedSignal { RoomId = "Elite" });
+
+            Assert.That(offered, Is.EqualTo(0));
+            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(tracker.HasEnded, Is.False);
         }
 
         [Test]
@@ -125,11 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
             using var flow = new BossClearFlow(bus, tracker, () => true);
 
-            var bossGo = new GameObject("Boss");
-            bossGo.AddComponent<BossMarker>();
-            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
-
-            bus.Publish(new KilledSignal { Target = bossHealth });
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
             Assert.That(flow.IsWaitingForOffering, Is.True);
 
             tracker.CompleteBossVictory();
@@ -141,12 +140,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
-
-            Object.DestroyImmediate(bossGo);
         }
 
         [Test]
-        public void BossKill_WhileWaitingForOffering_IgnoresShopPurchaseSignal()
+        public void BossRoomCleared_WhileWaitingForOffering_IgnoresShopPurchaseSignal()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -157,11 +154,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
             using var flow = new BossClearFlow(bus, tracker, () => true);
 
-            var bossGo = new GameObject("Boss");
-            bossGo.AddComponent<BossMarker>();
-            var bossHealth = FakeHasHealthComponent.Create(bus, 1f, bossGo);
-
-            bus.Publish(new KilledSignal { Target = bossHealth });
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
             Assert.That(flow.IsWaitingForOffering, Is.True);
 
             bus.Publish(new OfferingTakenSignal { DisplayName = "Shop Item", Source = RunChoiceSource.Shop });
@@ -176,12 +169,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
-
-            Object.DestroyImmediate(bossGo);
         }
 
         [Test]
-        public void SecondRun_ShopPurchaseDoesNotEndRun_AndBossKillTriggersVictoryAgain()
+        public void SecondRun_ShopPurchaseDoesNotEndRun_AndBossClearTriggersVictoryAgain()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -192,11 +183,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
             using var flow = new BossClearFlow(bus, tracker, () => false);
 
-            var firstBossGo = new GameObject("BossRun1");
-            firstBossGo.AddComponent<BossMarker>();
-            var firstBossHealth = FakeHasHealthComponent.Create(bus, 1f, firstBossGo);
-
-            bus.Publish(new KilledSignal { Target = firstBossHealth });
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
 
@@ -206,18 +193,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
 
-            var secondBossGo = new GameObject("BossRun2");
-            secondBossGo.AddComponent<BossMarker>();
-            var secondBossHealth = FakeHasHealthComponent.Create(bus, 1f, secondBossGo);
-
-            bus.Publish(new KilledSignal { Target = secondBossHealth });
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
 
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(2));
             Assert.That(ended[1].Outcome, Is.EqualTo(RunOutcome.Victory));
-
-            Object.DestroyImmediate(firstBossGo);
-            Object.DestroyImmediate(secondBossGo);
         }
 
         [Test]

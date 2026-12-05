@@ -29,6 +29,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         bool PushEliteOffering();
 
+        bool TryOpenPendingLevelUpOffering();
+
+        int PendingLevelUpOfferingCount { get; }
+
         bool PushShop(string shopId = null);
 
         bool ShowMetaShop();

@@ -81,6 +81,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return this.boundRoot != null && this.boundRoot.PushEliteOffering();
         }
 
+        public bool TryOpenPendingLevelUpOffering()
+        {
+            return this.boundRoot != null && this.boundRoot.TryOpenPendingLevelUpOffering();
+        }
+
+        public int PendingLevelUpOfferingCount =>
+            this.boundRoot != null ? this.boundRoot.PendingLevelUpOfferingCount : 0;
+
         public bool PushShop(string shopId = null)
         {
             return this.boundRoot != null && this.boundRoot.PushShop(shopId);
