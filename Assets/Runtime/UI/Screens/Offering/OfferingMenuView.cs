@@ -1,19 +1,49 @@
 using System;
 using System.Collections.Generic;
+using PrimeTween;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 {
     public class OfferingMenuView : MonoBehaviour, IOfferingMenuView
     {
+        private static readonly Vector3 HiddenScale = new(0.94f, 0.94f, 1f);
+
         [SerializeField]
         private GameObject root;
         [SerializeField]
+        private CanvasGroup canvasGroup;
+        [SerializeField]
+        private RectTransform content;
+        [SerializeField]
         private OfferingCardView[] cards = Array.Empty<OfferingCardView>();
+        [SerializeField]
+        private TweenSettings showTweenSettings = new(0.3f, Ease.OutCubic, useUnscaledTime: true);
+        [SerializeField]
+        private float slideOffset = 28f;
+
+        private Vector2 restPosition;
+        private bool hasRestPosition;
+        private Sequence entrance;
+        private int activeChoiceCount;
 
         public event Action<int> OfferingChosen;
 
         public bool IsVisible => this.root != null && this.root.activeSelf;
+
+        public bool AreChoicesInteractable
+        {
+            get
+            {
+                if (this.activeChoiceCount <= 0 || this.cards.Length == 0)
+                {
+                    return false;
+                }
+
+                var card = this.cards[0];
+                return card?.Button != null && card.Button.interactable;
+            }
+        }
 
         private void Awake()
         {
@@ -33,6 +63,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.root = this.gameObject;
             }
+
+            if (this.canvasGroup == null && this.root != null)
+            {
+                this.canvasGroup = this.root.GetComponent<CanvasGroup>();
+            }
+
+            if (this.content != null)
+            {
+                this.CacheRestPosition();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            this.StopEntrance();
         }
 
         public void Show(IReadOnlyList<OfferingPresentation> offerings)
@@ -41,6 +86,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 throw new ArgumentNullException(nameof(offerings));
             }
+
+            this.StopEntrance();
+            this.BindOfferings(offerings, interactable: false);
+            this.root.SetActive(true);
+
+            if (!this.TryPlayEntrance())
+            {
+                this.SetChoicesInteractable(true);
+            }
+        }
+
+        public void Hide()
+        {
+            this.StopEntrance();
+            this.SetChoicesInteractable(false);
+            this.ResetVisualState();
+
+            if (this.root != null)
+            {
+                this.root.SetActive(false);
+            }
+        }
+
+        private void BindOfferings(IReadOnlyList<OfferingPresentation> offerings, bool interactable)
+        {
+            this.activeChoiceCount = Mathf.Min(this.cards.Length, offerings.Count);
 
             for (var i = 0; i < this.cards.Length; i++)
             {
@@ -63,23 +134,107 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 }
 
                 card.Bind(offerings[i]);
-                card.SetInteractable(true);
+                card.SetInteractable(interactable);
             }
-
-            this.root.SetActive(true);
         }
 
-        public void Hide()
+        private bool TryPlayEntrance()
         {
-            if (this.root != null)
+            if (this.canvasGroup == null || this.content == null)
             {
-                this.root.SetActive(false);
+                return false;
             }
 
+            this.CacheRestPosition();
+            this.ApplyHiddenPose();
+
+            this.entrance = Sequence.Create()
+                .Group(Tween.Alpha(this.canvasGroup, 1f, this.showTweenSettings))
+                .Group(Tween.UIAnchoredPosition(this.content, this.restPosition, this.showTweenSettings))
+                .Group(Tween.Scale(this.content, Vector3.one, this.showTweenSettings))
+                .OnComplete(this, static view => view.OnEntranceComplete());
+
+            return true;
+        }
+
+        private void OnEntranceComplete()
+        {
+            if (this.canvasGroup != null)
+            {
+                this.canvasGroup.alpha = 1f;
+                this.canvasGroup.interactable = true;
+                this.canvasGroup.blocksRaycasts = true;
+            }
+
+            if (this.content != null && this.hasRestPosition)
+            {
+                this.content.anchoredPosition = this.restPosition;
+                this.content.localScale = Vector3.one;
+            }
+
+            this.SetChoicesInteractable(true);
+        }
+
+        private void SetChoicesInteractable(bool interactable)
+        {
             for (var i = 0; i < this.cards.Length; i++)
             {
-                this.cards[i]?.SetInteractable(false);
+                var card = this.cards[i];
+                if (card == null)
+                {
+                    continue;
+                }
+
+                var shouldEnable = interactable && i < this.activeChoiceCount;
+                card.SetInteractable(shouldEnable);
             }
+
+            if (this.canvasGroup != null)
+            {
+                this.canvasGroup.interactable = interactable && this.activeChoiceCount > 0;
+            }
+        }
+
+        private void ApplyHiddenPose()
+        {
+            this.canvasGroup.alpha = 0f;
+            this.canvasGroup.interactable = false;
+            // Keep raycasts on so the dimmer still swallows combat clicks during the intro.
+            this.canvasGroup.blocksRaycasts = true;
+            this.content.anchoredPosition = this.restPosition + Vector2.up * this.slideOffset;
+            this.content.localScale = HiddenScale;
+        }
+
+        private void ResetVisualState()
+        {
+            if (this.canvasGroup != null)
+            {
+                this.canvasGroup.alpha = 1f;
+                this.canvasGroup.interactable = false;
+                this.canvasGroup.blocksRaycasts = false;
+            }
+
+            if (this.content != null && this.hasRestPosition)
+            {
+                this.content.anchoredPosition = this.restPosition;
+                this.content.localScale = Vector3.one;
+            }
+        }
+
+        private void CacheRestPosition()
+        {
+            if (this.content == null || this.hasRestPosition)
+            {
+                return;
+            }
+
+            this.restPosition = this.content.anchoredPosition;
+            this.hasRestPosition = true;
+        }
+
+        private void StopEntrance()
+        {
+            this.entrance.Stop();
         }
     }
 }
