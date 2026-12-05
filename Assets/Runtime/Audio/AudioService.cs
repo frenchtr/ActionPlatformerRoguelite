@@ -103,7 +103,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         public void Play(SoundCue cue)
         {
-            if (!this.isInitialized || cue == null || cue.Resource == null)
+            if (!this.isInitialized || cue == null)
+            {
+                return;
+            }
+
+            if (cue.ResolvePlayResource() == null)
             {
                 return;
             }
@@ -184,7 +189,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
-            if (cue != null && cue.Resource == null)
+            if (cue != null && cue.ResolvePlayResource() == null)
             {
                 cue = null;
             }
@@ -402,7 +407,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void StartVoice(Voice voice, SoundCue cue, float volume)
         {
-            AssignResource(voice.Source, cue.Resource);
+            AssignResource(voice.Source, cue.ResolvePlayResource());
             voice.Source.spatialBlend = 0f;
             voice.Source.volume = volume;
             voice.Source.mute = false;
