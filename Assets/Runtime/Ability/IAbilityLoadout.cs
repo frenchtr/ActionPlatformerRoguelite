@@ -10,5 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         void SetCooldownDuration(float duration);
 
         void Evolve(float cooldownReduction);
+
+        void Reset();
     }
 }

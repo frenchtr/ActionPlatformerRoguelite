@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -26,6 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         [SerializeField]
         private float amount = 10f;
         [SerializeField]
+        private ConditionTemplate conditionOnKill;
+        [SerializeField]
         private bool requiresMetaUnlock;
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
@@ -42,6 +45,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         public RelicEffectType EffectType => this.effectType;
 
         public float Amount => this.amount;
+
+        public ConditionTemplate ConditionOnKill => this.conditionOnKill;
 
         public bool RequiresMetaUnlock => this.requiresMetaUnlock;
 
@@ -88,6 +93,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
                 case RelicEffectType.ReduceAbilityCooldown:
                     this.ApplyAbilityCooldown(host);
                     break;
+                case RelicEffectType.ApplyConditionOnKill:
+                    this.ApplyConditionOnKill(host);
+                    break;
             }
         }
 
@@ -126,6 +134,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
             var next = Mathf.Max(0.5f, loadout.CooldownDuration - this.amount);
             loadout.SetCooldownDuration(next);
+        }
+
+        private void ApplyConditionOnKill(IOfferingHost host)
+        {
+            if (this.conditionOnKill == null)
+            {
+                return;
+            }
+
+            if (!host.TryGet<IConditionOnKillRelay>(out var relay))
+            {
+                return;
+            }
+
+            relay.Add(this.conditionOnKill);
         }
     }
 }

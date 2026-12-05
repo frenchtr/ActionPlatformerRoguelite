@@ -72,6 +72,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public ChargeCost ChargeCost { get; private set; }
 
+        public ManaCost ManaCost { get; private set; }
+
         public AbilityContext Context => this.context;
 
         public void BindCaster(AbilityCasterModule module)
@@ -472,6 +474,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.tickables.Clear();
             this.CooldownCost = null;
             this.ChargeCost = null;
+            this.ManaCost = null;
             this.delivery = null;
 
             Collect(this.conditionComponents, this.conditions);
@@ -505,6 +508,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 if (this.costs[i] is ChargeCost charge)
                 {
                     this.ChargeCost = charge;
+                }
+
+                if (this.costs[i] is ManaCost mana)
+                {
+                    this.ManaCost = mana;
                 }
             }
 

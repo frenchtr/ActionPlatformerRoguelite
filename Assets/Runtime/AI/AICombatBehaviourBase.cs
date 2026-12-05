@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -59,6 +60,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
 
+        /// <summary>
+        /// Primary attack indicator for the current attack (typed indicator from the host pool).
+        /// </summary>
+        protected IAttackIndicator ActiveAttackIndicator { get; set; }
+
         protected AICombatBehaviourBase()
         {
             this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
@@ -95,6 +101,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         protected abstract CombatMoveId MoveId { get; }
 
         CombatMoveId IParryableAttack.MoveId => this.MoveId;
+
+        /// <summary>
+        /// When true, the telegraph flashes and hides as the attack becomes Active.
+        /// LeapSlam overrides this so the landing marker stays visible through flight.
+        /// </summary>
+        protected virtual bool HideTelegraphOnActiveEnter => true;
+
+        /// <summary>
+        /// Side of the outer hitbox the inner fill grows from (attack source).
+        /// Directional verbs override this from facing; AoE defaults to Center.
+        /// </summary>
+        protected virtual AttackIndicatorOrigin IndicatorGrowthOrigin => AttackIndicatorOrigin.Center;
 
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
@@ -183,7 +201,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustEnteredActive)
             {
-                this.telegraphVisual?.Hide();
+                if (this.HideTelegraphOnActiveEnter)
+                {
+                    this.telegraphVisual?.PlayImpactAndHide();
+                    this.ActiveAttackIndicator = null;
+                }
+                else
+                {
+                    this.telegraphVisual?.HoldAtFullSize();
+                }
+
                 this.hitTargetsThisSwing.Clear();
                 this.PublishAttackPhase(AttackExecutionPhase.Active);
                 this.OnActiveEnter();
@@ -202,7 +229,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustCompleted)
             {
-                this.telegraphVisual?.Hide();
+                this.telegraphVisual?.HideAll();
+                this.ActiveAttackIndicator = null;
                 this.attackFeedback?.HideActive();
                 this.OnCompleted();
             }
@@ -214,7 +242,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         {
             this.scheduler.Cancel();
             this.hitTargetsThisSwing.Clear();
-            this.telegraphVisual?.Hide();
+            this.telegraphVisual?.HideAll();
+            this.ActiveAttackIndicator = null;
             this.attackFeedback?.HideActive();
             this.motionModule?.CancelMotion();
             this.commandBridge?.Stop();
@@ -263,6 +292,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 Mathf.Max(0f, recoveryDuration),
                 Mathf.Max(0f, this.preImpactDefenseWindow));
             this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
+        }
+
+        protected void ShowTelegraph(Vector3 worldCenter, Vector3 size)
+        {
+            if (this.telegraphVisual == null)
+            {
+                this.ActiveAttackIndicator = null;
+                return;
+            }
+
+            if (this.ActiveAttackIndicator == null || !this.ActiveAttackIndicator.IsShowing)
+            {
+                this.ActiveAttackIndicator = this.telegraphVisual.Acquire(this.MoveId);
+            }
+
+            this.ActiveAttackIndicator.Show(
+                worldCenter,
+                size,
+                this.scheduler.TelegraphDuration,
+                this.IndicatorGrowthOrigin);
+        }
+
+        protected void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
+        {
+            if (this.ActiveAttackIndicator != null && this.ActiveAttackIndicator.IsShowing)
+            {
+                // Show while already visible preserves progress and can retarget growth origin on face flips.
+                this.ActiveAttackIndicator.Show(
+                    worldCenter,
+                    size,
+                    this.scheduler.TelegraphDuration,
+                    this.IndicatorGrowthOrigin);
+            }
+            else
+            {
+                this.ShowTelegraph(worldCenter, size);
+            }
         }
 
         private void PublishAttackPhase(AttackExecutionPhase phase)

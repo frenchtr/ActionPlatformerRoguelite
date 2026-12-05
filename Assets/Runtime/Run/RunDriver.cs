@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -303,6 +304,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void ApplyMetaUpgradesForNewRun()
         {
             this.resolveDependencies();
+
+            // Belt-and-suspenders with RunEnded: drop deferred drafts before reseeding the player.
+            UnityEngine.Object
+                .FindAnyObjectByType<RunUiCoordinator>(FindObjectsInactive.Include)
+                ?.ClearForNewRun();
 
             if (this.runMetaBootstrap == null)
             {
