@@ -1,6 +1,12 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
@@ -8,8 +14,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 {
     /// <summary>
-    /// Applies owned meta upgrades and resets in-run economy at run start.
-    /// Gold lifetime lives on the player (<see cref="GoldWalletBehaviour"/>); this bootstrap only resets/applies.
+    /// Resets run-scoped player/economy/UI state and reapplies owned meta upgrades at run start.
+    /// Does not touch metaprogression currency or owned meta upgrades.
     /// On the Gameplay shell, <see cref="RunController"/> calls <see cref="ApplyForNewRun"/> when a run
     /// begins via the Hub exit Gate so purchases made in the Hub MetaShop take effect.
     /// Legacy <c>Run</c> scenes still apply once from <see cref="Start"/> when no run controller is wired.
@@ -27,6 +33,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         private GoldWalletBehaviour goldWallet;
 
         [SerializeField]
+        private ExperienceBehaviour playerExperience;
+
+        [SerializeField]
+        private ManaBehaviour playerMana;
+
+        [SerializeField]
         private ScriptablePlayerService playerService;
 
         [SerializeField]
@@ -36,6 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         private ShopStockLedger shopStockLedger;
 
         private float baselineMaxHp = -1f;
+        private float baselineMaxMana = -1f;
 
         public IGoldWallet GoldWallet =>
             (IGoldWallet)this.goldWallet
@@ -44,13 +57,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         private void Awake()
         {
             this.ResolveDependencies();
-            this.CaptureBaselineMaxHp();
+            this.CaptureBaselines();
         }
 
         private void Start()
         {
             this.ResolveDependencies();
-            this.CaptureBaselineMaxHp();
+            this.CaptureBaselines();
 
             // Gameplay + RunController owns apply timing at Hub exit / BeginRun.
             if (this.runController != null)
@@ -62,13 +75,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Resets in-run gold, shop stock, and Max HP to baseline, then reapplies owned meta upgrades.
+        /// Wipes run-scoped power, economy, XP, and offering queue, then reseeds meta StartingGold / StartingMaxHp.
         /// Safe to call every time a new run starts (including after a Hub victory loop).
         /// </summary>
         public void ApplyForNewRun()
         {
             this.ResolveDependencies();
-            this.CaptureBaselineMaxHp();
+            this.CaptureBaselines();
 
             if (this.metaProgression == null)
             {
@@ -89,16 +102,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
+            this.ClearOfferingBuild();
             wallet.Reset();
             this.ClearShopStock();
-
-            if (this.baselineMaxHp >= 0f)
-            {
-                this.player.Health.Maximum.Base = this.baselineMaxHp;
-            }
+            this.playerExperience?.Experience?.Reset();
+            ResetRunScopedVitals(
+                this.player.Health,
+                this.baselineMaxHp,
+                this.playerMana?.Mana,
+                this.baselineMaxMana);
 
             this.metaProgression.CreateEffectApplicator()
                 .ApplyOwnedUpgrades(wallet, this.player.Health);
+
+            this.player.Health.Reset();
+            this.playerMana?.Mana?.Reset();
+
             Debug.Log(
                 $"[RunMetaBootstrap] Applied meta upgrades. gold={wallet.Balance} maxHp={this.player.Health.Maximum.Value}",
                 this);
@@ -109,14 +128,95 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             this.shopStockLedger?.Clear();
         }
 
-        private void CaptureBaselineMaxHp()
+        /// <summary>
+        /// Clears run-scoped relics, evolutions, and offering-mutated loadouts on the player host.
+        /// </summary>
+        public void ClearOfferingBuild()
         {
-            if (this.baselineMaxHp >= 0f || this.player == null || this.player.Health == null)
+            var host = this.ResolveOfferingHost();
+            if (host == null)
             {
                 return;
             }
 
-            this.baselineMaxHp = this.player.Health.Maximum.Base;
+            ClearOfferingBuild(host);
+        }
+
+        /// <summary>
+        /// Clears run-scoped offering build state on an offering host. Order: inventories, then loadouts.
+        /// </summary>
+        public static void ClearOfferingBuild(IOfferingHost host)
+        {
+            if (host == null)
+            {
+                return;
+            }
+
+            if (host.TryGet<IRelicInventory>(out var relics))
+            {
+                relics.Clear();
+            }
+
+            if (host.TryGet<IEvolutionState>(out var evolutions))
+            {
+                evolutions.Clear();
+            }
+
+            if (host.TryGet<IWeaponLoadout>(out var weapon))
+            {
+                weapon.Reset();
+            }
+
+            if (host.TryGet<IAbilityLoadout>(out var ability))
+            {
+                ability.Reset();
+            }
+        }
+
+        /// <summary>
+        /// Clears HP/mana modifiers and restores maximum bases. Does not refill current
+        /// (call <see cref="Health.Reset"/> / <see cref="Mana.Reset"/> after meta reapply).
+        /// </summary>
+        public static void ResetRunScopedVitals(
+            global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health health,
+            float baselineMaxHp,
+            global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana.Mana mana,
+            float baselineMaxMana)
+        {
+            if (health != null)
+            {
+                health.Current.ClearModifiers();
+                health.Maximum.ClearModifiers();
+                if (baselineMaxHp >= 0f)
+                {
+                    health.Maximum.Base = baselineMaxHp;
+                }
+            }
+
+            if (mana == null)
+            {
+                return;
+            }
+
+            mana.Current.ClearModifiers();
+            mana.Maximum.ClearModifiers();
+            if (baselineMaxMana >= 0f)
+            {
+                mana.Maximum.Base = baselineMaxMana;
+            }
+        }
+
+        private void CaptureBaselines()
+        {
+            if (this.baselineMaxHp < 0f && this.player != null && this.player.Health != null)
+            {
+                this.baselineMaxHp = this.player.Health.Maximum.Base;
+            }
+
+            if (this.baselineMaxMana < 0f && this.playerMana != null && this.playerMana.Mana != null)
+            {
+                this.baselineMaxMana = this.playerMana.Mana.Maximum.Base;
+            }
         }
 
         private void ResolveDependencies()
@@ -141,6 +241,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             {
                 this.goldWallet = this.player.GetComponent<GoldWalletBehaviour>();
             }
+
+            if (this.playerExperience == null && this.player != null)
+            {
+                this.playerExperience = this.player.GetComponent<ExperienceBehaviour>()
+                    ?? this.player.GetComponentInChildren<ExperienceBehaviour>(true);
+            }
+
+            if (this.playerMana == null && this.player != null)
+            {
+                this.playerMana = this.player.GetComponent<ManaBehaviour>()
+                    ?? this.player.GetComponentInChildren<ManaBehaviour>(true);
+            }
+        }
+
+        private IOfferingHost ResolveOfferingHost()
+        {
+            var bound = this.playerService?.Player?.OfferingHost;
+            if (bound != null)
+            {
+                return bound;
+            }
+
+            if (this.player != null)
+            {
+                return this.player.GetComponent<OfferingHostBehaviour>()
+                    ?? this.player.GetComponentInChildren<OfferingHostBehaviour>(true);
+            }
+
+            return null;
         }
     }
 }

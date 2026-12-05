@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -61,6 +62,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             this.ResolvePlayerExperience();
             this.bus = this.signalBus;
             this.bus?.Subscribe<LevelUpSignal>(this.OnLevelUp);
+            this.bus?.Subscribe<RunEndedSignal>(this.OnRunEnded);
         }
 
         private void Start()
@@ -75,6 +77,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private void OnDestroy()
         {
             this.bus?.Unsubscribe<LevelUpSignal>(this.OnLevelUp);
+            this.bus?.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
+        }
+
+        /// <summary>
+        /// Drops all queued offerings and clears the open flag so Hub / next run start clean.
+        /// </summary>
+        public void ClearForNewRun()
+        {
+            this.queue.Clear();
+            this.isOfferingOpen = false;
+            this.openKind = null;
+            this.RaisePendingChanged();
+        }
+
+        private void OnRunEnded(RunEndedSignal signal)
+        {
+            this.ClearForNewRun();
         }
 
         public void NotifyOfferingClosed()

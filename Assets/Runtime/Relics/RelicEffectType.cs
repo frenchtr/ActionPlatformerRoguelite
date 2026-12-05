@@ -5,5 +5,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         IncreaseMaximumHealth = 0,
         IncreaseWeaponDamage = 1,
         ReduceAbilityCooldown = 2,
+        ApplyConditionOnKill = 3,
     }
 }

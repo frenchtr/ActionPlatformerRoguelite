@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -38,6 +39,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.ChargeAttack;
 
+        protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
+            AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
+
         public override bool Begin()
         {
             if (!this.CanRun)
@@ -58,7 +62,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.activeChargeDuration,
                 this.recoveryDuration * this.TempoScale);
 
-            this.ShowChargeTelegraph();
+            this.ShowChargeTelegraph(isInitial: true);
             return true;
         }
 
@@ -66,7 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         {
             if (canTrackPlayer && this.FaceTarget())
             {
-                this.ShowChargeTelegraph();
+                this.ShowChargeTelegraph(isInitial: false);
             }
         }
 
@@ -104,13 +108,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.motionModule?.CancelMotion();
         }
 
-        private void ShowChargeTelegraph()
+        private void ShowChargeTelegraph(bool isInitial)
         {
             var mid = this.transform.position
                 + (Vector3.right * this.FacingSign * (this.activeChargeDistance * 0.5f))
                 + this.hitboxOffset;
             var size = new Vector3(this.activeChargeDistance, this.hitboxSize.y, this.hitboxSize.z);
-            this.telegraphVisual?.Show(mid, size, CombatMoveId.ChargeAttack);
+            if (isInitial)
+            {
+                this.ShowTelegraph(mid, size);
+            }
+            else
+            {
+                this.UpdateTelegraphLayout(mid, size);
+            }
         }
     }
 }

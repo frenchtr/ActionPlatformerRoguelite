@@ -11,5 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         void AddDamageBonus(float amount);
 
         void Evolve(float damageBonus);
+
+        void Reset();
     }
 }
