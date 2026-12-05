@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Time;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
@@ -42,6 +43,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private RunUiCoordinator runUiCoordinator;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+        [SerializeField]
+        private ScriptableTimeService timeService;
 
         private UIController controller;
 
@@ -60,7 +63,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 [UILayerId.System] = this.systemLayer,
             };
 
-            this.controller = new UIController(layers, this.inputGate, this.PublishUiPauseChanged);
+            this.controller = new UIController(
+                layers,
+                this.inputGate,
+                this.PublishUiPauseChanged,
+                this.timeService != null ? this.timeService : ScriptableTimeService.Active);
             this.uiService?.Initialize(this);
 
             if (this.offeringScreen != null)

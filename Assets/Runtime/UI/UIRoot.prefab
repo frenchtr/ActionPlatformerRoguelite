@@ -64,6 +64,7 @@ GameObject:
   - component: {fileID: 5213875436088042693}
   - component: {fileID: 7136321864896095987}
   - component: {fileID: 933651234861186062}
+  - component: {fileID: 1948018849017415480}
   m_Layer: 0
   m_Name: UIRoot
   m_TagString: Untagged
@@ -180,6 +181,28 @@ MonoBehaviour:
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   runUiCoordinator: {fileID: 0}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  timeService: {fileID: 11400000, guid: 1924ec2cc6984f2b8458428df38e0899, type: 2}
+--- !u!114 &1948018849017415480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5496530706312206521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 194801bff0b741548d49e21d386fe43e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop.HitstopBehaviour
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  timeService: {fileID: 11400000, guid: 1924ec2cc6984f2b8458428df38e0899, type: 2}
+  playerScale: 0.05
+  playerDuration: 0.06
+  eliteOrBossScale: 0.05
+  eliteOrBossDuration: 0.05
+  normalScale: 0.35
+  normalDuration: 0.02
 --- !u!1 &5603803910938888154
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Time;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
@@ -11,10 +12,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private readonly IReadOnlyDictionary<UILayerId, UILayer> layers;
         private readonly IGameplayInputGate inputGate;
+        private readonly ITimeService timeService;
         private readonly Action<bool> onUiPauseChanged;
         private readonly Stack<UIScreen> overlayStack = new();
         private UIScreen activeScreen;
-        private float timeScaleBeforePause = 1f;
+        private TimeScopeHandle pauseScope;
         private bool isPausedByUi;
         private bool isInputLockedByUi;
         private bool systemContentActive;
@@ -22,11 +24,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public UIController(
             IReadOnlyDictionary<UILayerId, UILayer> layers,
             IGameplayInputGate inputGate = null,
-            Action<bool> onUiPauseChanged = null)
+            Action<bool> onUiPauseChanged = null,
+            ITimeService timeService = null)
         {
             this.layers = layers ?? throw new ArgumentNullException(nameof(layers));
             this.inputGate = inputGate;
             this.onUiPauseChanged = onUiPauseChanged;
+            this.timeService = timeService ?? new TimeService();
             this.RefreshLayerRaycasters();
         }
 
@@ -186,14 +190,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
             if (shouldPause && !this.isPausedByUi)
             {
-                this.timeScaleBeforePause = Time.timeScale;
-                Time.timeScale = 0f;
+                this.pauseScope?.Dispose();
+                this.pauseScope = this.timeService.BeginScope(
+                    TimeScopeIds.UiPause,
+                    0f,
+                    TimeScopePriorities.Pause);
                 this.isPausedByUi = true;
                 this.onUiPauseChanged?.Invoke(true);
             }
             else if (!shouldPause && this.isPausedByUi)
             {
-                Time.timeScale = this.timeScaleBeforePause;
+                this.pauseScope?.Dispose();
+                this.pauseScope = null;
+                this.timeService.ClearScope(TimeScopeIds.UiPause);
                 this.isPausedByUi = false;
                 this.onUiPauseChanged?.Invoke(false);
             }
