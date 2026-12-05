@@ -75,6 +75,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             try
             {
                 var entries = EncounterChainBuilder.Build(recipe, new Random(recipe.Seed));
+                Assert.That(
+                    entries.Length,
+                    Is.EqualTo(EncounterChainGenerator.ExpectedEntryCount(recipe.MidRoomCount)));
                 Assert.That(entries.Length, Is.EqualTo(65));
                 Assert.That(entries[0].RoomType, Is.EqualTo(RoomType.Home));
                 Assert.That(entries[0].SceneName, Is.EqualTo("Hub"));
@@ -190,6 +193,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 var second = ExtractMidTypes(
                     EncounterChainBuilder.Build(recipe, new Random(42)));
                 Assert.That(second, Is.EqualTo(first));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_DifferentSeeds_ProduceDifferentMidOrders()
+        {
+            var recipe = this.CreateRecipe(midCount: 30, seed: null);
+            try
+            {
+                var first = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(101)));
+                var second = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(202)));
+                Assert.That(second, Is.Not.EqualTo(first));
             }
             finally
             {
