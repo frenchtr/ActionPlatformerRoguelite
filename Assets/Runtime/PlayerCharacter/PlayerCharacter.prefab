@@ -334,6 +334,12 @@ MonoBehaviour:
   Cooldown: 0.35
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   dashCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
+  InvulnerabilityDelay: 0
+  InvulnerabilityDuration: 0.12
+  exitClearanceFailSafe: 0.2
+  exitClearanceMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &8844221100112233501
 MonoBehaviour:
   m_ObjectHideFlags: 0
