@@ -56,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private void Awake()
         {
             this.EnsurePresenter();
+            // Hide content only — ShopMenuView must not deactivate this UIScreen host.
             this.view?.Hide();
         }
 

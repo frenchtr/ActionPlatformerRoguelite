@@ -135,7 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return false;
             }
 
-            if (this.chain.GetRoomType(this.currentChainIndex) != RoomType.Hub)
+            if (this.chain.GetRoomType(this.currentChainIndex) != RoomType.Home)
             {
                 return false;
             }
