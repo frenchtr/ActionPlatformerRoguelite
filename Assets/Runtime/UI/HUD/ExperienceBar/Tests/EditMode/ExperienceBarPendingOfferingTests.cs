@@ -17,6 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
             fixture.View.SetPendingOfferingCount(2);
 
             Assert.IsTrue(fixture.Badge.activeSelf);
+            Assert.AreEqual(1f, fixture.Group.alpha);
             Assert.AreEqual("2", fixture.CountLabel.text);
             Assert.IsTrue(fixture.Button.interactable);
 
@@ -31,7 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
 
             fixture.View.SetPendingOfferingCount(0);
 
-            Assert.IsFalse(fixture.Badge.activeSelf);
+            Assert.IsTrue(fixture.Badge.activeSelf);
+            Assert.AreEqual(0f, fixture.Group.alpha);
             Assert.IsFalse(fixture.Button.interactable);
 
             fixture.Destroy();
@@ -55,6 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
         {
             public ExperienceBarView View { get; private set; }
             public GameObject Badge { get; private set; }
+            public CanvasGroup Group { get; private set; }
             public Button Button { get; private set; }
             public TextMeshProUGUI CountLabel { get; private set; }
             private GameObject root;
@@ -70,9 +73,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
                     typeof(RectTransform),
                     typeof(CanvasRenderer),
                     typeof(Image),
-                    typeof(Button));
+                    typeof(Button),
+                    typeof(CanvasGroup));
                 fixture.Badge.transform.SetParent(fixture.root.transform, false);
                 fixture.Button = fixture.Badge.GetComponent<Button>();
+                fixture.Group = fixture.Badge.GetComponent<CanvasGroup>();
 
                 var countGo = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI));
                 countGo.transform.SetParent(fixture.Badge.transform, false);
@@ -80,6 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
 
                 fixture.View = fixture.root.AddComponent<ExperienceBarView>();
                 SetField(fixture.View, "pendingOfferingBadge", fixture.Badge);
+                SetField(fixture.View, "pendingOfferingBadgeGroup", fixture.Group);
                 SetField(fixture.View, "pendingOfferingButton", fixture.Button);
                 SetField(fixture.View, "pendingOfferingCountLabel", fixture.CountLabel);
 

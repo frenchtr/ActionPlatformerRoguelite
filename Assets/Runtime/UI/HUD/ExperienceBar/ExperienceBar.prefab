@@ -202,6 +202,7 @@ MonoBehaviour:
   gainTrailImage: {fileID: 8549870849155487624}
   levelLabel: {fileID: 2545123847516845218}
   pendingOfferingBadge: {fileID: 9011223344556677880}
+  pendingOfferingBadgeGroup: {fileID: 9011223344556677889}
   pendingOfferingButton: {fileID: 9011223344556677883}
   pendingOfferingCountLabel: {fileID: 9011223344556677886}
   fillTweenSettings:
@@ -706,13 +707,14 @@ GameObject:
   - component: {fileID: 9011223344556677882}
   - component: {fileID: 9011223344556677884}
   - component: {fileID: 9011223344556677883}
+  - component: {fileID: 9011223344556677889}
   m_Layer: 5
   m_Name: PendingOfferingBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &9011223344556677881
 RectTransform:
   m_ObjectHideFlags: 0
@@ -815,6 +817,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!225 &9011223344556677889
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9011223344556677880}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &9011223344556677887
 GameObject:
   m_ObjectHideFlags: 0

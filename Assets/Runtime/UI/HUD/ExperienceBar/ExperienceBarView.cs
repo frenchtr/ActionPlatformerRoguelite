@@ -19,6 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         [SerializeField]
         private GameObject pendingOfferingBadge;
         [SerializeField]
+        private CanvasGroup pendingOfferingBadgeGroup;
+        [SerializeField]
         private Button pendingOfferingButton;
         [SerializeField]
         private TMP_Text pendingOfferingCountLabel;
@@ -104,7 +106,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         public void SetPendingOfferingCount(int count)
         {
             var visible = count > 0;
-            if (this.pendingOfferingBadge != null)
+
+            // Keep the badge GameObject active so it stays visible in the hierarchy;
+            // hide with CanvasGroup when there is nothing pending.
+            if (this.pendingOfferingBadge != null && !this.pendingOfferingBadge.activeSelf)
+            {
+                this.pendingOfferingBadge.SetActive(true);
+            }
+
+            if (this.pendingOfferingBadgeGroup != null)
+            {
+                this.pendingOfferingBadgeGroup.alpha = visible ? 1f : 0f;
+                this.pendingOfferingBadgeGroup.blocksRaycasts = visible;
+                this.pendingOfferingBadgeGroup.interactable = visible;
+            }
+            else if (this.pendingOfferingBadge != null)
             {
                 this.pendingOfferingBadge.SetActive(visible);
             }
