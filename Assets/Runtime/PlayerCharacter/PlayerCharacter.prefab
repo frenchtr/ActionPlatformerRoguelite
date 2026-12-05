@@ -178,6 +178,8 @@ GameObject:
   - component: {fileID: 6129048372918472014}
   - component: {fileID: 7712048391827364501}
   - component: {fileID: 8813059402938475612}
+  - component: {fileID: 8844221100112233445}
+  - component: {fileID: 8844221100112233446}
   - component: {fileID: 991991991}
   - component: {fileID: 4731258436233608732}
   - component: {fileID: 8140775602214217601}
@@ -528,6 +530,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 865ecd1192f04ab39f5fa627e3b9838e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicInventoryBehaviour
+--- !u!114 &8844221100112233445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 932ad70dea984a3191727d6ab3e37d23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions.ConditionBank
+--- !u!114 &8844221100112233446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7bba51595ac4cde98f79b6e58944a34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions.ConditionOnKillRelay
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &991991991
 MonoBehaviour:
   m_ObjectHideFlags: 0
