@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Time
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing
 {
     /// <summary>
     /// ScriptableObject bind point for the shared <see cref="TimeService"/>.

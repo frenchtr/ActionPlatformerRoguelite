@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Time;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework

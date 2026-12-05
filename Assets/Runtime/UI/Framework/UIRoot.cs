@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Time;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;

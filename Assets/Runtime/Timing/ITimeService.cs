@@ -1,4 +1,4 @@
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Time
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing
 {
     /// <summary>
     /// Owns <see cref="UnityEngine.Time.timeScale"/> through stacked named scopes.

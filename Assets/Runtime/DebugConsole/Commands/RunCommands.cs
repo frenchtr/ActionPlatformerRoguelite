@@ -3,7 +3,7 @@ using System;
 using QFSW.QC;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Time;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands

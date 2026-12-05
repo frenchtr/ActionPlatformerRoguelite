@@ -1,6 +1,6 @@
 using System;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Time
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing
 {
     /// <summary>
     /// Clears a single time scope on dispose. Safe to dispose more than once.

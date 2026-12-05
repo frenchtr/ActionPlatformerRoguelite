@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Time
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing
 {
     /// <summary>
     /// Global time-scale owner. Scopes stack by id; the highest priority wins.

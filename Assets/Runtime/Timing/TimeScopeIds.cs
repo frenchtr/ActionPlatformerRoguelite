@@ -1,4 +1,4 @@
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Time
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing
 {
     public static class TimeScopeIds
     {
