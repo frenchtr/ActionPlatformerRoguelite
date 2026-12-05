@@ -139,8 +139,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
             this.controller.PushOverlay(this.offeringScreen);
 
-            if (kind == OfferingQueueKind.Boss
-                && this.offeringScreen is OfferingScreen shownOffering
+            // Empty draws (or missing host) self-close during OnShown; treat as push failure
+            // so the coordinator does not mark the overlay open / drop LevelUps incorrectly.
+            if (this.offeringScreen is OfferingScreen shownOffering
                 && !shownOffering.IsShowingChoices)
             {
                 this.controller.PopOverlay(this.offeringScreen);

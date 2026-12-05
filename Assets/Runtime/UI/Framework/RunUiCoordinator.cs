@@ -175,9 +175,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
             if (!this.uiRoot.TryPushQueuedOffering(kind))
             {
-                // Drop entries that cannot be shown (missing pool / empty boss draw).
-                this.queue.RemoveAt(index);
-                this.RaisePendingChanged();
+                // Elite/boss with missing pools or empty draws are dropped.
+                // Level-ups stay queued so the XP badge can retry once the host/pool is ready.
+                if (kind != OfferingQueueKind.LevelUp)
+                {
+                    this.queue.RemoveAt(index);
+                    this.RaisePendingChanged();
+                }
+
                 return false;
             }
 

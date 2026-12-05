@@ -62,6 +62,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         protected override void OnShown()
         {
             this.EnsurePresenter();
+            if (this.presenter == null)
+            {
+                Debug.LogWarning(
+                    $"OfferingScreen: cannot open choices ({this.DescribeMissingDependencies()}).",
+                    this);
+                this.useBossRewardPool = false;
+                this.useEliteRewardPool = false;
+                this.RequestClose();
+                return;
+            }
+
             CompositeOfferingPool overridePool = null;
             if (this.useEliteRewardPool)
             {
@@ -74,7 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
             this.useBossRewardPool = false;
             this.useEliteRewardPool = false;
-            this.presenter?.OpenChoices(overridePool);
+            this.presenter.OpenChoices(overridePool);
         }
 
         private void EnsurePresenter()
@@ -85,7 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             var host = this.ResolveHost();
-            if (this.pool == null || this.view == null || this.signalBus == null)
+            if (this.pool == null || this.view == null || this.signalBus == null || host == null)
             {
                 return;
             }
@@ -97,6 +108,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 host,
                 onCloseRequested: this.RequestClose);
             this.presenter.Initialize();
+        }
+
+        private string DescribeMissingDependencies()
+        {
+            var missing = new System.Collections.Generic.List<string>();
+            if (this.view == null)
+            {
+                missing.Add("view");
+            }
+
+            if (this.pool == null)
+            {
+                missing.Add("pool");
+            }
+
+            if (this.signalBus == null)
+            {
+                missing.Add("signalBus");
+            }
+
+            if (this.ResolveHost() == null)
+            {
+                missing.Add("offering host (recipientHost / playerService)");
+            }
+
+            return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";
         }
 
         private IOfferingHost ResolveHost()
