@@ -36,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private HealthBehaviour health;
 
+        private IDashContactDamage dashContact;
+
         private bool holdsInvulnerability;
 
         private float invulnerabilityDelayRemaining = -1f;
@@ -46,6 +48,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.health = this.GetComponent<HealthBehaviour>()
                 ?? this.GetComponentInChildren<HealthBehaviour>(true);
+            this.dashContact = this.GetComponent<IDashContactDamage>()
+                ?? this.GetComponentInChildren<IDashContactDamage>(true);
         }
 
         private void OnDisable()
@@ -93,7 +97,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.timeRemaining -= context.DeltaTime;
                 if (this.timeRemaining <= 0f)
                 {
-                    this.EndDash();
+                    // Keep moving through damageables until clear (or fail-safe), so we
+                    // do not end the dash overlapping an enemy for KCC to resolve.
+                    if (this.dashContact == null
+                        || !this.dashContact.TryDeferDashEnd(context.DeltaTime))
+                    {
+                        this.EndDash();
+                    }
+                    else
+                    {
+                        this.timeRemaining = 0f;
+                    }
                 }
             }
 
