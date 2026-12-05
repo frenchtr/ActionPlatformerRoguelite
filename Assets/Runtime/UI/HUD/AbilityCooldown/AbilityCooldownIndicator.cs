@@ -13,25 +13,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown
         [SerializeField]
         private AbilityCasterModule entity;
         [SerializeField]
-        private AbilityCooldownView view;
+        private AbilityCooldownIndicatorView indicatorView;
         [SerializeField]
         private ScriptableSignalBus signalBus;
         private AbilityCooldownPresenter presenter;
 
         private void Awake()
         {
-            this.presenter = new AbilityCooldownPresenter(this.view, this.signalBus, this.entity);
+            this.presenter = new AbilityCooldownPresenter(this.indicatorView, this.signalBus, this.entity);
             this.presenter.Initialize();
         }
 
         private void Start()
         {
-            if (this.entity == null || this.entity.AbilityCooldown == null || this.view == null)
+            if (this.entity == null || this.entity.AbilityCooldown == null || this.indicatorView == null)
             {
                 return;
             }
 
-            this.view.SetTo(this.entity.AbilityCooldown.GetReadyPercentage());
+            this.indicatorView.SetTo(this.entity.AbilityCooldown.GetReadyPercentage());
         }
 
         private void OnDestroy()
