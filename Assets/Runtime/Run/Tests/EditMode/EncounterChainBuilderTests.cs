@@ -296,5 +296,76 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 Object.DestroyImmediate(recipe);
             }
         }
+
+        [Test]
+        public void Build_TeachingHorde_OnlyAsFirstMidScene()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 7,
+                new RunRoomTypePool(
+                    RoomType.Horde,
+                    100f,
+                    "TeachingHorde",
+                    "Horde_01",
+                    "Horde_02",
+                    "Horde_03"));
+            try
+            {
+                var sawTeachingAsFirst = false;
+                for (var seed = 0; seed < 80; seed++)
+                {
+                    var entries = EncounterChainBuilder.Build(recipe, new Random(seed));
+                    var midScenes = ExtractMidScenes(entries);
+                    Assert.That(midScenes, Has.Count.EqualTo(30));
+
+                    for (var i = 0; i < midScenes.Count; i++)
+                    {
+                        if (midScenes[i] != "TeachingHorde")
+                        {
+                            continue;
+                        }
+
+                        Assert.That(i, Is.EqualTo(0), $"TeachingHorde at mid {i} seed {seed}");
+                        sawTeachingAsFirst = true;
+                    }
+                }
+
+                Assert.That(sawTeachingAsFirst, Is.True, "expected TeachingHorde as first mid at least once");
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void FilterScenesForMidIndex_RemovesTeachingAfterFirst()
+        {
+            var scenes = new[] { "TeachingHorde", "Horde_01", "Horde_02" };
+            Assert.That(
+                EncounterChainBuilder.FilterScenesForMidIndex(scenes, 0),
+                Is.EqualTo(scenes));
+            Assert.That(
+                EncounterChainBuilder.FilterScenesForMidIndex(scenes, 1),
+                Is.EqualTo(new[] { "Horde_01", "Horde_02" }));
+        }
+
+        private static List<string> ExtractMidScenes(EncounterChainEntry[] entries)
+        {
+            var mids = new List<string>();
+            for (var i = 0; i < entries.Length; i++)
+            {
+                var type = entries[i].RoomType;
+                if (type is RoomType.Home or RoomType.Gate or RoomType.Boss)
+                {
+                    continue;
+                }
+
+                mids.Add(entries[i].SceneName);
+            }
+
+            return mids;
+        }
     }
 }
