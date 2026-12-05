@@ -59,5 +59,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
                 }
             }
         }
+
+        [Test]
+        public void BossMusicAndEncounterMusic_UseDistinctClipAssets()
+        {
+            var boss = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Boss Music.asset");
+            var encounter = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Encounter Music.asset");
+            Assert.IsNotNull(boss);
+            Assert.IsNotNull(encounter);
+            Assert.IsNotNull(boss.Resource, "Boss Music resource is null");
+            Assert.IsNotNull(encounter.Resource, "Encounter Music resource is null");
+
+            Assert.AreNotSame(
+                boss.Resource,
+                encounter.Resource,
+                "Boss Music and Encounter Music must stay on distinct clips after TEMP binding");
+
+            var bossPath = AssetDatabase.GetAssetPath(boss.Resource);
+            var encounterPath = AssetDatabase.GetAssetPath(encounter.Resource);
+            Assert.AreNotEqual(
+                bossPath,
+                encounterPath,
+                "Boss Music and Encounter Music must resolve to different asset paths");
+        }
     }
 }

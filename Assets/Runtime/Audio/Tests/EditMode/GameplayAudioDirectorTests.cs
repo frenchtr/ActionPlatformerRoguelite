@@ -75,6 +75,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void BossStarted_AfterEncounterMusic_HardCutsToBossMusic()
+        {
+            var encounter = ScriptableObject.CreateInstance<SoundCue>();
+            var bossMusic = ScriptableObject.CreateInstance<SoundCue>();
+            var sting = ScriptableObject.CreateInstance<SoundCue>();
+            var bed = ScriptableObject.CreateInstance<SoundCue>();
+            var encounterClip = AudioClip.Create("EncounterTone", 4410, 1, 44100, false);
+            var bossClip = AudioClip.Create("BossTone", 4410, 1, 44100, false);
+            SetPrivate(encounter, "bus", AudioBus.Music);
+            SetPrivate(encounter, "resource", (UnityEngine.Audio.AudioResource)encounterClip);
+            SetPrivate(bossMusic, "bus", AudioBus.Music);
+            SetPrivate(bossMusic, "resource", (UnityEngine.Audio.AudioResource)bossClip);
+            SetPrivate(this.director, "encounterMusic", encounter);
+            SetPrivate(this.director, "bossMusic", bossMusic);
+            SetPrivate(this.director, "bossStarted", sting);
+            SetPrivate(this.director, "bossBed", bed);
+            SetPrivate(this.director, "musicCrossfadeSeconds", 1.5f);
+
+            var roomGo = new GameObject("HordeRoom");
+            var room = roomGo.AddComponent<Rooms.Room>();
+            room.Configure(RoomType.Horde, "Horde");
+            try
+            {
+                this.bus.Publish(new RoomEnteredSignal { Room = room });
+                this.audio.Played.Clear();
+                this.audio.Stopped.Clear();
+                this.audio.Crossfades.Clear();
+
+                this.bus.Publish(new BossEncounterStartedSignal { RoomId = "BossRoom" });
+
+                Assert.AreEqual(AudioSnapshotId.Boss, this.audio.LastSnapshot);
+                CollectionAssert.Contains(this.audio.Stopped, encounter);
+                CollectionAssert.Contains(this.audio.Played, bossMusic);
+                CollectionAssert.DoesNotContain(this.audio.Played, encounter);
+                Assert.IsEmpty(
+                    this.audio.Crossfades,
+                    "Boss start must hard-cut to boss Music, not crossfade the encounter bed");
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(encounter);
+                Object.DestroyImmediate(bossMusic);
+                Object.DestroyImmediate(sting);
+                Object.DestroyImmediate(bed);
+                Object.DestroyImmediate(encounterClip);
+                Object.DestroyImmediate(bossClip);
+            }
+        }
+
+        [Test]
         public void RunEnded_Victory_UsesVictoryStingerAndRunEndMix()
         {
             var death = ScriptableObject.CreateInstance<SoundCue>();
