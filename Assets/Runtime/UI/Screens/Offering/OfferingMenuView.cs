@@ -148,7 +148,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.CacheRestPosition();
             this.ApplyHiddenPose();
 
-            this.entrance = Sequence.Create()
+            // Sequence owns useUnscaledTime for every grouped child; mismatch logs an error
+            // and the children's setting is ignored, so a paused game never finishes the intro.
+            this.entrance = Sequence.Create(useUnscaledTime: this.showTweenSettings.useUnscaledTime)
                 .Group(Tween.Alpha(this.canvasGroup, 1f, this.showTweenSettings))
                 .Group(Tween.UIAnchoredPosition(this.content, this.restPosition, this.showTweenSettings))
                 .Group(Tween.Scale(this.content, Vector3.one, this.showTweenSettings))
