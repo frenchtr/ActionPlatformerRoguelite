@@ -11,6 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 {
     /// <summary>
     /// Applies a short global hitstop scope when damage lands.
+    /// Uses a hold + eased release so the dip reads as weight, not a hitch.
     /// </summary>
     public sealed class HitstopBehaviour : MonoBehaviour
     {
@@ -23,27 +24,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
         [SerializeField]
         private ScriptableTimeService timeService;
 
-        [Header("Placeholders")]
-        [Range(0f, 1f)]
+        [Header("Player damaged")]
+        [Range(0.1f, 1f)]
         [SerializeField]
-        private float playerScale = 0.05f;
+        private float playerScale = 0.2f;
 
         [SerializeField]
-        private float playerDuration = 0.06f;
-
-        [Range(0f, 1f)]
-        [SerializeField]
-        private float eliteOrBossScale = 0.05f;
+        private float playerHold = 0.045f;
 
         [SerializeField]
-        private float eliteOrBossDuration = 0.05f;
+        private float playerRelease = 0.06f;
 
-        [Range(0f, 1f)]
+        [Header("Elite / boss damaged")]
+        [Range(0.1f, 1f)]
         [SerializeField]
-        private float normalScale = 0.35f;
+        private float eliteOrBossScale = 0.16f;
 
         [SerializeField]
-        private float normalDuration = 0.02f;
+        private float eliteOrBossHold = 0.055f;
+
+        [SerializeField]
+        private float eliteOrBossRelease = 0.07f;
+
+        [Header("Normal enemy damaged")]
+        [Range(0.1f, 1f)]
+        [SerializeField]
+        private float normalScale = 0.55f;
+
+        [SerializeField]
+        private float normalHold = 0.02f;
+
+        [SerializeField]
+        private float normalRelease = 0.03f;
 
         private readonly Hitstop hitstop = new();
 
@@ -89,7 +101,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
             if (!this.hitstop.IsActive)
             {
                 this.ClearHitstopScope();
+                return;
             }
+
+            this.ApplyHitstopScope(this.hitstop.CurrentScale);
         }
 
         private void OnDamaged(DamagedSignal signal)
@@ -106,36 +121,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
                 return;
             }
 
-            this.GetProfile(tier, out var scale, out var duration);
-            this.hitstop.Request(scale, duration);
+            this.GetProfile(tier, out var scale, out var hold, out var release);
+            this.hitstop.Request(scale, hold, release);
             if (!this.hitstop.IsActive)
             {
                 return;
             }
 
-            this.EnsureHitstopScope(this.hitstop.Scale);
+            this.ApplyHitstopScope(this.hitstop.CurrentScale);
         }
 
-        private void GetProfile(HitstopTier tier, out float scale, out float duration)
+        private void GetProfile(
+            HitstopTier tier,
+            out float scale,
+            out float hold,
+            out float release)
         {
             switch (tier)
             {
                 case HitstopTier.Player:
                     scale = this.playerScale;
-                    duration = this.playerDuration;
+                    hold = this.playerHold;
+                    release = this.playerRelease;
                     break;
                 case HitstopTier.EliteOrBoss:
                     scale = this.eliteOrBossScale;
-                    duration = this.eliteOrBossDuration;
+                    hold = this.eliteOrBossHold;
+                    release = this.eliteOrBossRelease;
                     break;
                 default:
                     scale = this.normalScale;
-                    duration = this.normalDuration;
+                    hold = this.normalHold;
+                    release = this.normalRelease;
                     break;
             }
         }
 
-        private void EnsureHitstopScope(float scale)
+        private void ApplyHitstopScope(float scale)
         {
             var time = this.TimeService;
             if (time == null || time.IsPaused)
@@ -143,11 +165,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
                 return;
             }
 
-            // BeginScope replaces any existing hitstop id — no dispose needed.
-            time.BeginScope(
-                TimeScopeIds.Hitstop,
-                scale,
-                TimeScopePriorities.Hitstop);
+            time.BeginScope(TimeScopeIds.Hitstop, scale, TimeScopePriorities.Hitstop);
         }
 
         private void ClearHitstopScope()
