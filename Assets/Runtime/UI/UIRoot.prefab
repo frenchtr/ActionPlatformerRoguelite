@@ -197,15 +197,12 @@ MonoBehaviour:
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   timeService: {fileID: 11400000, guid: 1924ec2cc6984f2b8458428df38e0899, type: 2}
-  playerScale: 0.2
-  playerHold: 0.045
-  playerRelease: 0.06
-  eliteOrBossScale: 0.16
-  eliteOrBossHold: 0.055
-  eliteOrBossRelease: 0.07
-  normalScale: 0.55
-  normalHold: 0.02
-  normalRelease: 0.03
+  playerScale: 0.02
+  playerHold: 0.09
+  eliteOrBossScale: 0.02
+  eliteOrBossHold: 0.1
+  normalScale: 0.05
+  normalHold: 0.035
 --- !u!1 &5603803910938888154
 GameObject:
   m_ObjectHideFlags: 0

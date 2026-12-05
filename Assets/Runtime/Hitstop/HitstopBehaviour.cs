@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 {
     /// <summary>
     /// Applies a short global hitstop scope when damage lands.
-    /// Uses a hold + eased release so the dip reads as weight, not a hitch.
+    /// Hard near-zero hold freezes the contact pose for a readable impact photograph.
     /// </summary>
     public sealed class HitstopBehaviour : MonoBehaviour
     {
@@ -25,37 +25,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
         private ScriptableTimeService timeService;
 
         [Header("Player damaged")]
-        [Range(0.1f, 1f)]
+        [Range(0f, 1f)]
         [SerializeField]
-        private float playerScale = 0.2f;
+        private float playerScale = 0.02f;
 
         [SerializeField]
-        private float playerHold = 0.045f;
-
-        [SerializeField]
-        private float playerRelease = 0.06f;
+        private float playerHold = 0.09f;
 
         [Header("Elite / boss damaged")]
-        [Range(0.1f, 1f)]
+        [Range(0f, 1f)]
         [SerializeField]
-        private float eliteOrBossScale = 0.16f;
+        private float eliteOrBossScale = 0.02f;
 
         [SerializeField]
-        private float eliteOrBossHold = 0.055f;
-
-        [SerializeField]
-        private float eliteOrBossRelease = 0.07f;
+        private float eliteOrBossHold = 0.1f;
 
         [Header("Normal enemy damaged")]
-        [Range(0.1f, 1f)]
+        [Range(0f, 1f)]
         [SerializeField]
-        private float normalScale = 0.55f;
+        private float normalScale = 0.05f;
 
         [SerializeField]
-        private float normalHold = 0.02f;
-
-        [SerializeField]
-        private float normalRelease = 0.03f;
+        private float normalHold = 0.035f;
 
         private readonly Hitstop hitstop = new();
 
@@ -121,8 +112,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
                 return;
             }
 
-            this.GetProfile(tier, out var scale, out var hold, out var release);
-            this.hitstop.Request(scale, hold, release);
+            this.GetProfile(tier, out var scale, out var hold);
+            this.hitstop.Request(scale, hold);
             if (!this.hitstop.IsActive)
             {
                 return;
@@ -131,28 +122,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
             this.ApplyHitstopScope(this.hitstop.CurrentScale);
         }
 
-        private void GetProfile(
-            HitstopTier tier,
-            out float scale,
-            out float hold,
-            out float release)
+        private void GetProfile(HitstopTier tier, out float scale, out float hold)
         {
             switch (tier)
             {
                 case HitstopTier.Player:
                     scale = this.playerScale;
                     hold = this.playerHold;
-                    release = this.playerRelease;
                     break;
                 case HitstopTier.EliteOrBoss:
                     scale = this.eliteOrBossScale;
                     hold = this.eliteOrBossHold;
-                    release = this.eliteOrBossRelease;
                     break;
                 default:
                     scale = this.normalScale;
                     hold = this.normalHold;
-                    release = this.normalRelease;
                     break;
             }
         }
