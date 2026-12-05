@@ -23,15 +23,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             this.player.SetActive(false);
             this.playerHealth = this.player.AddComponent<HealthBehaviour>();
             this.movement = this.player.AddComponent<CharacterMovementController>();
+            var capsule = this.player.AddComponent<CapsuleCollider>();
+            capsule.height = 2f;
+            capsule.radius = 0.5f;
+            capsule.center = new Vector3(0f, 1f, 0f);
             this.dash = this.player.AddComponent<DashModule>();
             this.contact = this.player.AddComponent<DashContactDamageModule>();
             this.dash.Duration = 0.12f;
             this.dash.Cooldown = 0.35f;
             this.dash.InvulnerabilityDelay = 0f;
             this.dash.InvulnerabilityDuration = 0.12f;
+            SetField(this.dash, "exitClearanceFailSafe", 0.2f);
             SetField(this.contact, "hitboxSize", new Vector3(2f, 2f, 2f));
             SetField(this.contact, "hitboxOffset", new Vector3(0f, 1f, 0f));
-            SetField(this.contact, "exitClearanceFailSafe", 0.2f);
 
             InvokeMessage(this.playerHealth, "Awake");
             InvokeMessage(this.dash, "Awake");
@@ -93,9 +97,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void EnabledDash_StillGrantsIFrames()
+        public void Dash_StillGrantsInvulnerability()
         {
-            this.contact.Enable(10f);
             this.SimulateDashFrame();
             Assert.That(this.dash.IsDashing, Is.True);
             Assert.That(this.playerHealth.Health.IsInvulnerable, Is.True);
@@ -105,17 +108,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void EnabledDash_PassesThroughDamageables_UntilDashEnds()
+        public void Dash_PassesThroughDamageables_ByDefault()
         {
-            this.contact.Enable(10f);
             Assert.That(this.movement.IgnoreDamageableColliders, Is.False);
 
             this.SimulateDashFrame();
             Assert.That(this.movement.IgnoreDamageableColliders, Is.True);
 
             this.FinishDash();
-            // Pass-through clears on the next BeforeUpdate after dash ends.
-            this.contact.BeforeUpdate(new CharacterSimulationContext
+            this.dash.BeforeUpdate(new CharacterSimulationContext
             {
                 Command = default,
                 Motor = new CharacterMotorSnapshot { IsStableOnGround = true },
@@ -126,27 +127,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void DashWithoutEnable_DoesNotPassThroughDamageables()
+        public void Dash_DefersEnd_WhileOverlappingDamageable()
         {
             this.SimulateDashFrame();
-            Assert.That(this.movement.IgnoreDamageableColliders, Is.False);
-        }
-
-        [Test]
-        public void EnabledDash_DefersEnd_WhileOverlappingDamageable()
-        {
-            this.contact.Enable(10f);
-            this.SimulateDashFrame();
-
             this.TickDash(this.dash.Duration);
             Assert.That(this.dash.IsDashing, Is.True, "Dash should keep going while still inside an enemy.");
             Assert.That(this.movement.IgnoreDamageableColliders, Is.True);
         }
 
         [Test]
-        public void EnabledDash_Ends_WhenOverlapClearsAfterDuration()
+        public void Dash_Ends_WhenOverlapClearsAfterDuration()
         {
-            this.contact.Enable(10f);
             this.SimulateDashFrame();
             this.TickDash(this.dash.Duration);
             Assert.That(this.dash.IsDashing, Is.True);
@@ -159,21 +150,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void EnabledDash_Ends_WhenExitClearanceFailSafeElapses()
+        public void Dash_Ends_WhenExitClearanceFailSafeElapses()
         {
-            this.contact.Enable(10f);
-            SetField(this.contact, "exitClearanceFailSafe", 0.05f);
+            SetField(this.dash, "exitClearanceFailSafe", 0.05f);
             this.SimulateDashFrame();
 
             this.TickDash(this.dash.Duration + 0.05f + 0.001f);
-            Assert.That(this.dash.IsDashing, Is.False);
-        }
-
-        [Test]
-        public void DisabledDash_EndsAtDuration_EvenWhenOverlapping()
-        {
-            this.SimulateDashFrame();
-            this.TickDash(this.dash.Duration + 0.001f);
             Assert.That(this.dash.IsDashing, Is.False);
         }
 
@@ -207,7 +189,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
         private void FinishDash()
         {
-            // Move the enemy away so clearance deferral does not keep the dash alive.
             if (this.enemy != null)
             {
                 this.enemy.transform.position = new Vector3(50f, 0f, 0f);
@@ -216,8 +197,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             this.TickDash(this.dash.Duration + 0.1f);
             Assert.That(this.dash.IsDashing, Is.False);
-
-            // Clear dash cooldown so the next dash can start immediately.
             SetField(this.dash, "cooldownRemaining", 0f);
         }
 
