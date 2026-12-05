@@ -197,6 +197,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 this.IsEvolved = false;
                 this.duration = this.baselineDuration;
             }
+
+            public void ConvertManaCostToHealthCost()
+            {
+            }
         }
 
         private sealed class FakeHost : IOfferingHost
