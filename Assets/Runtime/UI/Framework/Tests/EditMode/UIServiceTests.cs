@@ -150,6 +150,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         {
             var layers = CreateLayers();
             var root = CreateBoundRoot(layers);
+            var coordinator = root.gameObject.AddComponent<RunUiCoordinator>();
+            SetPrivateField(root, "runUiCoordinator", coordinator);
+            SetPrivateField(coordinator, "uiRoot", root);
+
             var offeringGo = new GameObject("OfferingScreen", typeof(RectTransform));
             offeringGo.SetActive(false);
 
@@ -175,6 +179,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsFalse(pushed);
             Assert.IsFalse(offeringScreen.IsShowingChoices);
             Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.AreEqual(0, coordinator.PendingLevelUpCount);
+            Assert.IsFalse(coordinator.IsOfferingOpen);
 
             Object.DestroyImmediate(emptyBossPool);
             Object.DestroyImmediate(defaultPool);
