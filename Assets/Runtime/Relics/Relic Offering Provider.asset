@@ -19,4 +19,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: abd2ce5fd9784a0b975dd77c45d00291, type: 2}
   - {fileID: 11400000, guid: f8610746507f437aa3111e53336f33e9, type: 2}
   - {fileID: 11400000, guid: 52acd30f170e41eb8f8c81534e61b0c9, type: 2}
+  - {fileID: 11400000, guid: 10163a2879b24ea98f54d21fc71be6bc, type: 2}
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}

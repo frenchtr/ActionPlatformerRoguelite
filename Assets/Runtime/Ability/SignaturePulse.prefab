@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4492549603449644964}
   - component: {fileID: 6722876751495307111}
   - component: {fileID: 4237739493535392871}
+  - component: {fileID: 5128471937462851039}
   - component: {fileID: 6090819192452326680}
   - component: {fileID: 3783632525701202519}
   - component: {fileID: 3212083384399139902}
@@ -54,8 +55,10 @@ MonoBehaviour:
   trigger: {fileID: 6722876751495307111}
   conditionComponents:
   - {fileID: 4237739493535392871}
+  - {fileID: 5128471937462851039}
   costComponents:
   - {fileID: 4237739493535392871}
+  - {fileID: 5128471937462851039}
   windupComponents: []
   aimComponents:
   - {fileID: 6090819192452326680}
@@ -94,6 +97,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.CooldownCost
   duration: 3
+--- !u!114 &5128471937462851039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3557725944520020281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4e2a1f7b9d4e6a9f0c3d5e7a1b2c4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.ManaCost
+  amount: 25
 --- !u!114 &6090819192452326680
 MonoBehaviour:
   m_ObjectHideFlags: 0

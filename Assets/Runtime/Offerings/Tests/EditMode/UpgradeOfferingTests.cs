@@ -43,6 +43,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(offering.Kind, Is.EqualTo(OfferingKind.AbilityUpgrade));
         }
 
+        [Test]
+        public void WeaponLoadout_Reset_RestoresBaselineDamageAndClearsEvolved()
+        {
+            var damage = new Stat { Base = 20f };
+            var loadout = new FakeWeaponLoadout(damage);
+            loadout.AddDamageBonus(10f);
+            loadout.Evolve(5f);
+
+            Assert.That(damage.Base, Is.EqualTo(35f));
+            Assert.That(loadout.IsEvolved, Is.True);
+
+            loadout.Reset();
+
+            Assert.That(damage.Base, Is.EqualTo(20f));
+            Assert.That(loadout.IsEvolved, Is.False);
+        }
+
+        [Test]
+        public void AbilityLoadout_Reset_RestoresBaselineCooldownAndClearsEvolved()
+        {
+            var loadout = new FakeAbilityLoadout(4f);
+            loadout.SetCooldownDuration(2.5f);
+            loadout.Evolve(1f);
+
+            Assert.That(loadout.CooldownDuration, Is.EqualTo(1.5f));
+            Assert.That(loadout.IsEvolved, Is.True);
+
+            loadout.Reset();
+
+            Assert.That(loadout.CooldownDuration, Is.EqualTo(4f));
+            Assert.That(loadout.IsEvolved, Is.False);
+        }
+
         private static void SetField(object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(
@@ -77,9 +110,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
         private sealed class FakeWeaponLoadout : IWeaponLoadout
         {
+            private readonly float baselineDamage;
+
             public FakeWeaponLoadout(IStat damage)
             {
                 this.Damage = damage;
+                this.baselineDamage = damage is Stat stat ? stat.Base : 0f;
             }
 
             public IStat Damage { get; }
@@ -99,14 +135,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.IsEvolved = true;
                 this.AddDamageBonus(damageBonus);
             }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                if (this.Damage is Stat damage)
+                {
+                    damage.Base = this.baselineDamage;
+                }
+            }
         }
 
         private sealed class FakeAbilityLoadout : IAbilityLoadout
         {
+            private readonly float baselineDuration;
             private float duration;
 
             public FakeAbilityLoadout(float duration)
             {
+                this.baselineDuration = duration;
                 this.duration = duration;
             }
 
@@ -124,6 +171,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             {
                 this.IsEvolved = true;
                 this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
+            }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                this.duration = this.baselineDuration;
             }
         }
     }

@@ -1,0 +1,20 @@
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
+{
+    [CreateAssetMenu(
+        fileName = "RemoveStatModifiersEffect",
+        menuName = "Action Platformer/Effects/Remove Stat Modifiers")]
+    public sealed class RemoveStatModifiersEffectTemplate : EffectTemplate
+    {
+        [SerializeField]
+        private EffectStatTarget statTarget = EffectStatTarget.MoveSpeed;
+
+        public EffectStatTarget StatTarget => this.statTarget;
+
+        public override IEffect Create()
+        {
+            return new RemoveStatModifiersEffect(this.statTarget);
+        }
+    }
+}

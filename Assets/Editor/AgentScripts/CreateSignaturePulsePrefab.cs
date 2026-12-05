@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AgentScripts
             var ability = root.AddComponent<Ability>();
             root.AddComponent<PressTrigger>();
             root.AddComponent<CooldownCost>();
+            root.AddComponent<ManaCost>();
             var aim = root.AddComponent<SelfAim>();
             aim.Radius = 2.5f;
             aim.HeightOffset = 1f;

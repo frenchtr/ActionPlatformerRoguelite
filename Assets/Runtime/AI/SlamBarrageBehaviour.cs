@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -35,6 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private bool usePhaseZoneCount = true;
 
+        private readonly List<SlamAttackIndicator> barrageZones = new();
         private float[] zoneXs = System.Array.Empty<float>();
 
         protected override CombatMoveId MoveId => CombatMoveId.SlamBarrage;
@@ -63,14 +66,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.activeDuration,
                 this.recoveryDuration * this.TempoScale);
 
-            if (this.telegraphVisual != null && this.zoneXs.Length > 0)
+            this.barrageZones.Clear();
+            this.ActiveAttackIndicator = null;
+            if (this.zoneXs.Length > 0 && this.telegraphVisual != null)
             {
-                this.telegraphVisual.Show(this.ZoneCenter(0), this.zoneSize, CombatMoveId.SlamBarrage);
-                var color = this.telegraphVisual.GetColor(CombatMoveId.SlamBarrage);
-                for (var i = 1; i < this.zoneXs.Length; i++)
+                var duration = this.scheduler.TelegraphDuration;
+                for (var i = 0; i < this.zoneXs.Length; i++)
                 {
-                    this.telegraphVisual.ShowExtra(i - 1, this.ZoneCenter(i), this.zoneSize, color);
+                    var slam = this.telegraphVisual.AcquireSlam();
+                    slam.Show(this.ZoneCenter(i), this.zoneSize, duration, AttackIndicatorOrigin.Center);
+                    this.barrageZones.Add(slam);
                 }
+
+                this.ActiveAttackIndicator = this.barrageZones[0];
             }
 
             return true;
@@ -92,7 +100,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             var minX = this.arenaBoundsSensor != null ? this.arenaBoundsSensor.ArenaMinX : this.transform.position.x - 12f;
             var maxX = this.arenaBoundsSensor != null ? this.arenaBoundsSensor.ArenaMaxX : this.transform.position.x + 12f;
             this.zoneXs[0] = Mathf.Clamp(target.position.x, minX, maxX);
-            this.telegraphVisual?.MoveTo(this.ZoneCenter(0));
+            if (this.barrageZones.Count > 0)
+            {
+                this.barrageZones[0].MoveTo(this.ZoneCenter(0));
+            }
+            else
+            {
+                this.ActiveAttackIndicator?.MoveTo(this.ZoneCenter(0));
+            }
         }
 
         protected override void OnActiveEnter()
@@ -103,15 +118,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             this.attackFeedback?.ShowActive(this.ZoneCenter(0), this.zoneSize, CombatMoveId.SlamBarrage);
-            if (this.telegraphVisual != null)
-            {
-                var flashColor = Color.Lerp(this.telegraphVisual.GetColor(CombatMoveId.SlamBarrage), Color.white, 0.5f);
-                flashColor.a = 0.9f;
-                for (var i = 1; i < this.zoneXs.Length; i++)
-                {
-                    this.telegraphVisual.ShowExtra(i - 1, this.ZoneCenter(i), this.zoneSize, flashColor);
-                }
-            }
         }
 
         protected override void OnActiveTick(float deltaTime)
@@ -123,14 +129,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
         }
 
-        protected override void OnRecoveryEnter()
-        {
-            this.telegraphVisual?.HideExtras();
-        }
-
         protected override void OnCancelled()
         {
-            this.telegraphVisual?.HideExtras();
+            this.barrageZones.Clear();
         }
 
         private Vector3 ZoneCenter(int index)
