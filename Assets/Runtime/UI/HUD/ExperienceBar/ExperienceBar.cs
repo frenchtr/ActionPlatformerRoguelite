@@ -1,6 +1,7 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
@@ -19,6 +20,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private RunUiCoordinator offeringQueue;
 
         private ExperienceBarPresenter presenter;
+        private ISignalBus bus;
+        private bool subscribedToQueue;
 
         private void Awake()
         {
@@ -31,14 +34,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
                 this.view.PendingOfferingsClicked += this.OnPendingOfferingsClicked;
             }
 
-            if (this.offeringQueue != null)
-            {
-                this.offeringQueue.PendingLevelUpCountChanged += this.RefreshPendingOfferingCount;
-            }
+            this.SubscribePendingCountSources();
         }
 
         private void Start()
         {
+            // Coordinator may spawn/bind after HUD Awake in some scene setups.
+            this.ResolveOfferingQueue();
+            this.SubscribePendingCountSources();
+
             if (this.entity == null || this.entity.Experience == null || this.view == null)
             {
                 this.RefreshPendingOfferingCount();
@@ -58,11 +62,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
                 this.view.PendingOfferingsClicked -= this.OnPendingOfferingsClicked;
             }
 
-            if (this.offeringQueue != null)
+            if (this.offeringQueue != null && this.subscribedToQueue)
             {
                 this.offeringQueue.PendingLevelUpCountChanged -= this.RefreshPendingOfferingCount;
+                this.subscribedToQueue = false;
             }
 
+            this.bus?.Unsubscribe<LevelUpSignal>(this.OnLevelUpSignal);
             this.presenter?.Dispose();
         }
 
@@ -75,6 +81,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             }
 
             this.offeringQueue?.TryOpenNextLevelUp();
+        }
+
+        private void OnLevelUpSignal(LevelUpSignal _)
+        {
+            // Belt-and-suspenders: refresh after the coordinator has enqueued.
+            this.RefreshPendingOfferingCount();
         }
 
         private void RefreshPendingOfferingCount()
@@ -92,6 +104,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             this.view.SetPendingOfferingCount(count);
         }
 
+        private void SubscribePendingCountSources()
+        {
+            if (this.offeringQueue != null && !this.subscribedToQueue)
+            {
+                this.offeringQueue.PendingLevelUpCountChanged += this.RefreshPendingOfferingCount;
+                this.subscribedToQueue = true;
+            }
+
+            if (this.bus == null && this.signalBus != null)
+            {
+                this.bus = this.signalBus;
+                this.bus.Subscribe<LevelUpSignal>(this.OnLevelUpSignal);
+            }
+        }
+
         private void ResolveOfferingQueue()
         {
             if (this.offeringQueue != null)
@@ -100,6 +127,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             }
 
             this.offeringQueue = this.GetComponentInParent<RunUiCoordinator>(true);
+            if (this.offeringQueue != null)
+            {
+                return;
+            }
+
+            this.offeringQueue = Object.FindFirstObjectByType<RunUiCoordinator>();
         }
     }
 }

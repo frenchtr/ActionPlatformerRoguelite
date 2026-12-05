@@ -163,6 +163,26 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 24
       objectReference: {fileID: 0}
+    - target: {fileID: 9011223344556677881, guid: d09b748f964bc6be9bf4f1707a7ffba9, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -18
+      objectReference: {fileID: 0}
+    - target: {fileID: 9011223344556677881, guid: d09b748f964bc6be9bf4f1707a7ffba9, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9011223344556677881, guid: d09b748f964bc6be9bf4f1707a7ffba9, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 9011223344556677881, guid: d09b748f964bc6be9bf4f1707a7ffba9, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247507373525422889, guid: d09b748f964bc6be9bf4f1707a7ffba9, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 3674317248899972803, guid: d09b748f964bc6be9bf4f1707a7ffba9, type: 3}
       propertyPath: m_Name
       value: ExperienceBar
