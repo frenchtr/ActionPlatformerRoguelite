@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
 {
@@ -7,19 +8,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
     /// </summary>
     public readonly struct PropertyKey : IEquatable<PropertyKey>
     {
-        public PropertyKey(int targetInstanceId, TransformChannel channel)
+        public PropertyKey(EntityId targetEntityId, TransformChannel channel)
         {
-            this.TargetInstanceId = targetInstanceId;
+            this.TargetEntityId = targetEntityId;
             this.Channel = channel;
         }
 
-        public int TargetInstanceId { get; }
+        public EntityId TargetEntityId { get; }
 
         public TransformChannel Channel { get; }
 
         public bool Equals(PropertyKey other)
         {
-            return this.TargetInstanceId == other.TargetInstanceId && this.Channel == other.Channel;
+            return this.TargetEntityId == other.TargetEntityId && this.Channel == other.Channel;
         }
 
         public override bool Equals(object obj)
@@ -31,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
         {
             unchecked
             {
-                return (this.TargetInstanceId * 397) ^ (int)this.Channel;
+                return (this.TargetEntityId.GetHashCode() * 397) ^ (int)this.Channel;
             }
         }
     }

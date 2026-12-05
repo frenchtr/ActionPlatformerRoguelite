@@ -44,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Trac
 
             var rest = this.Session.GetOrCaptureRest(transform);
             var buffer = this.Session.Buffer;
-            var targetId = transform.GetInstanceID();
+            var targetId = transform.GetEntityId();
 
             this.EnsureProperties(transform);
 

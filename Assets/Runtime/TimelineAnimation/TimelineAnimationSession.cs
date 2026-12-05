@@ -11,13 +11,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
     [AddComponentMenu("")]
     public sealed class TimelineAnimationSession : MonoBehaviour
     {
-        private readonly Dictionary<int, TransformRestPose> restPoses = new Dictionary<int, TransformRestPose>();
+        private readonly Dictionary<EntityId, TransformRestPose> restPoses = new Dictionary<EntityId, TransformRestPose>();
 
         public AnimationContributionBuffer Buffer { get; } = new AnimationContributionBuffer();
 
         public TransformRestPose GetOrCaptureRest(Transform transform)
         {
-            var id = transform.GetInstanceID();
+            var id = transform.GetEntityId();
             if (this.restPoses.TryGetValue(id, out var pose))
             {
                 return pose;
