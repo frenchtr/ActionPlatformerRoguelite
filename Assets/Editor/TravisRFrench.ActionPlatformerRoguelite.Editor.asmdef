@@ -9,7 +9,8 @@
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.Timeline",
-        "Unity.Timeline.Editor"
+        "Unity.Timeline.Editor",
+        "PrimeTween.Runtime"
     ],
     "includePlatforms": [
         "Editor"
