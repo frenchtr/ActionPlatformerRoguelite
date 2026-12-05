@@ -16,13 +16,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
                 IncomingStrikeBase = 1f,
                 IncomingGenericBase = 0.9f,
                 OutgoingHitBase = 0.45f,
+                TimedBlockBase = 1.35f,
+                ParryDeflectBase = 1.4f,
                 BossTierScalar = 1f,
                 EliteTierScalar = 0.65f,
                 NormalTierScalar = 0.35f,
                 ReferenceDamage = 20f,
+                ParryReferenceAmount = 20f,
                 MinForce = 0.05f,
                 MaxForce = 1.5f,
             };
+        }
+
+        [Test]
+        public void ComputeForce_TimedBlock_StrongerThanEatingSameHit()
+        {
+            var eaten = ScreenShakeIntensity.ComputeForce(
+                ScreenShakeAttackKind.IncomingStrike,
+                ScreenShakeEnemyTier.Boss,
+                20f,
+                this.settings);
+            var blocked = ScreenShakeIntensity.ComputeForce(
+                ScreenShakeAttackKind.TimedBlock,
+                ScreenShakeEnemyTier.Boss,
+                20f,
+                this.settings);
+
+            Assert.That(eaten, Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(blocked, Is.EqualTo(1.35f).Within(0.0001f));
+            Assert.That(blocked, Is.GreaterThan(eaten));
         }
 
         [Test]

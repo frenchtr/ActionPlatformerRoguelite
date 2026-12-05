@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -240,6 +241,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
             Assert.That(result.ShouldShake, Is.True);
             Assert.That(result.Kind, Is.EqualTo(ScreenShakeAttackKind.IncomingGeneric));
             Assert.That(result.Tier, Is.EqualTo(ScreenShakeEnemyTier.Normal));
+            Assert.That(result.Amount, Is.EqualTo(10f));
+        }
+
+        [Test]
+        public void Classify_TimedBlockImpact_UsesPreMitigationAmountAndBossTier()
+        {
+            var bossGo = new GameObject("Boss");
+            try
+            {
+                bossGo.AddComponent<BossMarker>();
+                var contact = bossGo.AddComponent<ContactDamageBehaviour>();
+
+                var result = ScreenShakeClassifier.Classify(
+                    new CombatImpactSignal
+                    {
+                        Kind = CombatImpactKind.TimedBlock,
+                        Source = contact,
+                        Target = this.playerHealth,
+                        Amount = 22f,
+                    },
+                    this.playerService,
+                    parryReferenceAmount: 20f);
+
+                Assert.That(result.ShouldShake, Is.True);
+                Assert.That(result.Kind, Is.EqualTo(ScreenShakeAttackKind.TimedBlock));
+                Assert.That(result.Tier, Is.EqualTo(ScreenShakeEnemyTier.Boss));
+                Assert.That(result.Amount, Is.EqualTo(22f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(bossGo);
+            }
+        }
+
+        [Test]
+        public void Classify_AttackDeflected_UsesParryReferenceAmount()
+        {
+            var bossGo = new GameObject("Boss");
+            try
+            {
+                bossGo.AddComponent<BossMarker>();
+                var strike = bossGo.AddComponent<GroundSlamBehaviour>();
+
+                var result = ScreenShakeClassifier.Classify(
+                    new AttackDeflectedSignal
+                    {
+                        Parrier = this.player,
+                        AttackSource = strike,
+                        MoveId = default,
+                        WorldPosition = Vector3.zero,
+                    },
+                    parryReferenceAmount: 20f);
+
+                Assert.That(result.ShouldShake, Is.True);
+                Assert.That(result.Kind, Is.EqualTo(ScreenShakeAttackKind.ParryDeflect));
+                Assert.That(result.Tier, Is.EqualTo(ScreenShakeEnemyTier.Boss));
+                Assert.That(result.Amount, Is.EqualTo(20f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(bossGo);
+            }
         }
 
         private sealed class FakePlayer : MonoBehaviour, IPlayer
