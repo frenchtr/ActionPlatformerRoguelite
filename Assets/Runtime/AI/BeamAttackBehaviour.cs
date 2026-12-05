@@ -67,14 +67,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.activeDuration,
                 this.recoveryDuration * scale * this.TempoScale);
 
-            this.ShowBeamTelegraph();
+            this.ShowBeamTelegraph(isInitial: true);
         }
 
         protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
         {
             if (canTrackPlayer && this.FaceTarget())
             {
-                this.ShowBeamTelegraph();
+                this.ShowBeamTelegraph(isInitial: false);
             }
         }
 
@@ -103,9 +103,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.totalSweeps = 0;
         }
 
-        private void ShowBeamTelegraph()
+        private void ShowBeamTelegraph(bool isInitial)
         {
-            this.telegraphVisual?.Show(this.ComputeBeamCenter(), this.ComputeBeamSize(), CombatMoveId.BeamAttack);
+            var center = this.ComputeBeamCenter();
+            var size = this.ComputeBeamSize();
+            if (isInitial)
+            {
+                this.ShowTelegraph(center, size);
+            }
+            else
+            {
+                this.UpdateTelegraphLayout(center, size);
+            }
         }
 
         private Vector3 ComputeBeamSize()

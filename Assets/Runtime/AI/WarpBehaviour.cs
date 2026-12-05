@@ -44,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.activeDuration,
                 this.recoveryDuration * this.TempoScale);
 
-            this.telegraphVisual?.Show(this.MarkerCenter(), this.markerSize, CombatMoveId.Warp);
+            this.ShowTelegraph(this.MarkerCenter(), this.markerSize);
             return true;
         }
 

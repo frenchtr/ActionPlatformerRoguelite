@@ -78,6 +78,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         /// </summary>
         protected abstract CombatMoveId MoveId { get; }
 
+        /// <summary>
+        /// When true, the telegraph flashes and hides as the attack becomes Active.
+        /// LeapSlam overrides this so the landing marker stays visible through flight.
+        /// </summary>
+        protected virtual bool HideTelegraphOnActiveEnter => true;
+
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
             : ApplicationManager.Instance?.Service?.SignalBus;
@@ -157,7 +163,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustEnteredActive)
             {
-                this.telegraphVisual?.Hide();
+                if (this.HideTelegraphOnActiveEnter)
+                {
+                    this.telegraphVisual?.PlayImpactAndHide();
+                }
+                else
+                {
+                    this.telegraphVisual?.HoldAtFullSize();
+                }
+
                 this.hitTargetsThisSwing.Clear();
                 this.PublishAttackPhase(AttackExecutionPhase.Active);
                 this.OnActiveEnter();
@@ -204,6 +218,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 Mathf.Max(0.01f, activeDuration),
                 Mathf.Max(0f, recoveryDuration));
             this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
+        }
+
+        protected void ShowTelegraph(Vector3 worldCenter, Vector3 size)
+        {
+            this.telegraphVisual?.Show(worldCenter, size, this.MoveId, this.scheduler.TelegraphDuration);
+        }
+
+        protected void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
+        {
+            if (this.telegraphVisual != null && this.telegraphVisual.IsShowing)
+            {
+                this.telegraphVisual.UpdateLayout(worldCenter, size);
+            }
+            else
+            {
+                this.ShowTelegraph(worldCenter, size);
+            }
         }
 
         private void PublishAttackPhase(AttackExecutionPhase phase)

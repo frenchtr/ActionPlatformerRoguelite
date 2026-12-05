@@ -82,14 +82,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.activeDuration,
                 this.recoveryDuration * recoveryScale * this.TempoScale);
 
-            this.ShowSlashTelegraph();
+            this.ShowTelegraph(this.GetSlashCenter(), this.hitboxSize);
         }
 
         protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
         {
             if (canTrackPlayer && this.FaceTarget())
             {
-                this.ShowSlashTelegraph();
+                this.UpdateTelegraphLayout(this.GetSlashCenter(), this.hitboxSize);
             }
         }
 
@@ -136,11 +136,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         {
             this.currentSwipeIndex = 0;
             this.totalSwipes = 0;
-        }
-
-        private void ShowSlashTelegraph()
-        {
-            this.telegraphVisual?.Show(this.GetSlashCenter(), this.hitboxSize, CombatMoveId.MeleeSlash);
         }
 
         private Vector3 GetSlashCenter()

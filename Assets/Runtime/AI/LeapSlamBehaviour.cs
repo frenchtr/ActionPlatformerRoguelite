@@ -43,6 +43,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.LeapSlam;
 
+        protected override bool HideTelegraphOnActiveEnter => false;
+
         public override bool Begin()
         {
             if (!this.CanRun)
@@ -75,7 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.airDuration,
                 this.recoveryDuration * recoveryScale * this.TempoScale);
 
-            this.telegraphVisual?.Show(this.slamCenter, this.landingHitboxSize, CombatMoveId.LeapSlam);
+            this.ShowTelegraph(this.slamCenter, this.landingHitboxSize);
         }
 
         protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
@@ -100,6 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override void OnRecoveryEnter()
         {
+            this.telegraphVisual?.PlayImpactAndHide();
             this.motionModule?.CancelMotion();
             this.hitTargetsThisSwing.Clear();
             this.ApplyDamageBox(this.slamCenter, this.landingHitboxSize, this.damage * this.DamageScale);

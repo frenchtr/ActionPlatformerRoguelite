@@ -49,7 +49,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.activeDuration,
                 this.recoveryDuration * this.TempoScale);
 
-            this.telegraphVisual?.Show(this.slamCenter, this.hitboxSize, CombatMoveId.GroundSlam);
+            this.ShowTelegraph(this.slamCenter, this.hitboxSize);
             return true;
         }
 

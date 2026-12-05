@@ -16,6 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     public sealed class TelegraphAttackScheduler
     {
         private float remaining;
+        private float telegraphDuration = 0.01f;
         private float activeDuration = 0.2f;
         private float recoveryDuration = 0.3f;
 
@@ -33,6 +34,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public float Remaining => this.remaining;
 
+        public float TelegraphDuration => this.telegraphDuration;
+
+        /// <summary>
+        /// 0 at telegraph start, 1 at telegraph end / after telegraph. Idle returns 0.
+        /// </summary>
+        public float TelegraphProgress
+        {
+            get
+            {
+                if (this.Phase == AttackExecutionPhase.Idle)
+                {
+                    return 0f;
+                }
+
+                if (this.Phase != AttackExecutionPhase.Telegraph)
+                {
+                    return 1f;
+                }
+
+                if (this.telegraphDuration <= 0f)
+                {
+                    return 1f;
+                }
+
+                return 1f - Mathf.Clamp01(this.remaining / this.telegraphDuration);
+            }
+        }
+
         public void Begin(float telegraphDuration, float activeDuration, float recoveryDuration)
         {
             this.JustEnteredTelegraph = false;
@@ -41,7 +70,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.JustCompleted = false;
 
             this.Phase = AttackExecutionPhase.Telegraph;
-            this.remaining = Mathf.Max(0.01f, telegraphDuration);
+            this.telegraphDuration = Mathf.Max(0.01f, telegraphDuration);
+            this.remaining = this.telegraphDuration;
             this.JustEnteredTelegraph = true;
             this.activeDuration = Mathf.Max(0.01f, activeDuration);
             this.recoveryDuration = Mathf.Max(0f, recoveryDuration);
@@ -96,6 +126,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         {
             this.Phase = AttackExecutionPhase.Idle;
             this.remaining = 0f;
+            this.telegraphDuration = 0.01f;
             this.JustEnteredTelegraph = false;
             this.JustEnteredActive = false;
             this.JustEnteredRecovery = false;

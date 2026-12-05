@@ -63,13 +63,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.activeDuration,
                 this.recoveryDuration * this.TempoScale);
 
-            if (this.telegraphVisual != null && this.zoneXs.Length > 0)
+            if (this.zoneXs.Length > 0)
             {
-                this.telegraphVisual.Show(this.ZoneCenter(0), this.zoneSize, CombatMoveId.SlamBarrage);
-                var color = this.telegraphVisual.GetColor(CombatMoveId.SlamBarrage);
-                for (var i = 1; i < this.zoneXs.Length; i++)
+                this.ShowTelegraph(this.ZoneCenter(0), this.zoneSize);
+                if (this.telegraphVisual != null)
                 {
-                    this.telegraphVisual.ShowExtra(i - 1, this.ZoneCenter(i), this.zoneSize, color);
+                    var color = this.telegraphVisual.GetColor(CombatMoveId.SlamBarrage);
+                    for (var i = 1; i < this.zoneXs.Length; i++)
+                    {
+                        this.telegraphVisual.ShowExtra(i - 1, this.ZoneCenter(i), this.zoneSize, color);
+                    }
                 }
             }
 
@@ -103,15 +106,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             this.attackFeedback?.ShowActive(this.ZoneCenter(0), this.zoneSize, CombatMoveId.SlamBarrage);
-            if (this.telegraphVisual != null)
-            {
-                var flashColor = Color.Lerp(this.telegraphVisual.GetColor(CombatMoveId.SlamBarrage), Color.white, 0.5f);
-                flashColor.a = 0.9f;
-                for (var i = 1; i < this.zoneXs.Length; i++)
-                {
-                    this.telegraphVisual.ShowExtra(i - 1, this.ZoneCenter(i), this.zoneSize, flashColor);
-                }
-            }
         }
 
         protected override void OnActiveTick(float deltaTime)
