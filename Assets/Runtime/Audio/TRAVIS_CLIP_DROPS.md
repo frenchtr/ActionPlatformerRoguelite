@@ -1,4 +1,4 @@
-# Travis clip drops — combat SFX (APR-114 / 115 / 116)
+# Travis clip drops — combat SFX (APR-114 / 115 / 116 / 140)
 
 Code and cue wiring for combat SFX variation is on the branch. Drop or replace these
 files under `Assets/Runtime/Audio/Clips/`, then run **Tools → Audio → Rebind SoundCue Resources**.
@@ -27,6 +27,12 @@ See `Clips/Music/TEMP_MUSIC_BEDS.md`. Drop paths:
 | Path | Cue(s) | Notes |
 | --- | --- | --- |
 | `Player/dash_whoosh_01.ogg` (+ `_02`) | `Player Dash` | Air / displacement whoosh family with ~4ms attack. Distinct from swing blade (mid/low vs HF scrape). Keep out of enemy swish pack. Optional further Travis polish can overwrite in place. |
+
+## Landed (APR-140)
+
+| Path | Cue(s) | Notes |
+| --- | --- | --- |
+| `Combat/ability_cast_01.ogg` (+ `_02`) | `Ability Cast` | Procedural force-blast / expanding-shell family for SignaturePulse. Replaces Kenney UI confirmation stand-in. Keep on existing cue + SFX bus; optional Travis polish can overwrite in place. |
 
 ## Do not share across pools
 
