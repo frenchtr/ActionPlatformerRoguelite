@@ -48,6 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         private bool abilityHeld;
         private bool isEvolved;
+        private float baselineCooldownDuration = -1f;
 
         public override int Priority => 35;
 
@@ -70,6 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         private void Awake()
         {
             this.ResolveAbility();
+            this.CaptureBaselineCooldown();
             this.ability?.BindCaster(this);
         }
 
@@ -87,8 +89,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public void SetCooldownDuration(float duration)
         {
+            this.CaptureBaselineCooldown();
             this.cooldownDuration = Mathf.Max(0f, duration);
             this.ability?.CooldownCost?.SetDuration(this.cooldownDuration);
+        }
+
+        public void Reset()
+        {
+            this.CaptureBaselineCooldown();
+            this.isEvolved = false;
+            this.cooldownDuration = Mathf.Max(0f, this.baselineCooldownDuration);
+            this.ability?.CooldownCost?.SetDuration(this.cooldownDuration);
+            this.ability?.CooldownCost?.ResetCooldown();
+        }
+
+        private void CaptureBaselineCooldown()
+        {
+            if (this.baselineCooldownDuration >= 0f)
+            {
+                return;
+            }
+
+            this.baselineCooldownDuration = this.cooldownDuration;
         }
 
         /// <summary>Attempts to activate the equipped ability pipeline.</summary>

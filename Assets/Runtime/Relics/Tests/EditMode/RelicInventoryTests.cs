@@ -29,6 +29,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         }
 
         [Test]
+        public void Clear_EmptiesOwnership_SoRelicCanBeOfferedAgain()
+        {
+            var inventory = new RelicInventory();
+            var relic = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 10f);
+            Assert.IsTrue(inventory.TryAdd(relic));
+            var host = new FakeHost(inventory: inventory);
+            Assert.IsFalse(relic.CanOffer(host));
+
+            inventory.Clear();
+
+            Assert.AreEqual(0, inventory.Relics.Count);
+            Assert.IsFalse(inventory.Owns(relic));
+            Assert.IsTrue(relic.CanOffer(host));
+            Assert.IsTrue(inventory.TryAdd(relic));
+        }
+
+        [Test]
         public void Provider_ExcludesOwnedRelics()
         {
             var inventory = new RelicInventory();
@@ -111,8 +128,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 
         private sealed class FakeWeapon : IWeaponLoadout
         {
+            private readonly float baselineDamage;
+
             public FakeWeapon(float damage)
             {
+                this.baselineDamage = damage;
                 this.Damage = new Stat { Base = damage };
             }
 
@@ -133,14 +153,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 this.IsEvolved = true;
                 this.AddDamageBonus(damageBonus);
             }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                if (this.Damage is Stat damage)
+                {
+                    damage.Base = this.baselineDamage;
+                }
+            }
         }
 
         private sealed class FakeAbility : IAbilityLoadout
         {
+            private readonly float baselineDuration;
             private float duration;
 
             public FakeAbility(float duration)
             {
+                this.baselineDuration = duration;
                 this.duration = duration;
             }
 
@@ -159,6 +190,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             {
                 this.IsEvolved = true;
                 this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
+            }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                this.duration = this.baselineDuration;
             }
         }
 

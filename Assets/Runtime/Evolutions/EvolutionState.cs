@@ -21,5 +21,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
             this.acquired.Add(evolutionId);
             return true;
         }
+
+        public void Clear()
+        {
+            this.acquired.Clear();
+        }
     }
 }

@@ -38,6 +38,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
         }
 
         [Test]
+        public void Clear_AllowsReacquire_AndRestoresEligibilityWithLoadoutReset()
+        {
+            var evolution = CreateEvolution(
+                "crimson-arc",
+                EvolutionTarget.Weapon,
+                "keen-blade",
+                25f);
+            var inventory = new RelicInventory();
+            inventory.TryAdd(CreateOwnedRelic("keen-blade"));
+            var weapon = new FakeWeapon(20f);
+            var state = new EvolutionState();
+            var host = new FakeHost(inventory, weapon, null, state);
+
+            evolution.Apply(host);
+            Assert.IsTrue(state.Owns(evolution.Id));
+            Assert.IsFalse(evolution.IsEligible(host));
+
+            state.Clear();
+            weapon.Reset();
+
+            Assert.IsFalse(state.Owns(evolution.Id));
+            Assert.IsFalse(weapon.IsEvolved);
+            Assert.AreEqual(20f, weapon.Damage.Value, 0.001f);
+            Assert.IsTrue(evolution.IsEligible(host));
+            Assert.IsTrue(state.TryAcquire(evolution.Id));
+        }
+
+        [Test]
         public void Provider_OnlyYieldsEligibleEvolutions()
         {
             var weaponEvo = CreateEvolution("crimson-arc", EvolutionTarget.Weapon, "keen-blade", 25f);
@@ -121,8 +149,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 
         private sealed class FakeWeapon : IWeaponLoadout
         {
+            private readonly float baselineDamage;
+
             public FakeWeapon(float damage)
             {
+                this.baselineDamage = damage;
                 this.Damage = new Stat { Base = damage };
             }
 
@@ -142,14 +173,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
                 this.IsEvolved = true;
                 this.AddDamageBonus(damageBonus);
             }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                ((Stat)this.Damage).Base = this.baselineDamage;
+            }
         }
 
         private sealed class FakeAbility : IAbilityLoadout
         {
+            private readonly float baselineDuration;
             private float duration;
 
             public FakeAbility(float duration)
             {
+                this.baselineDuration = duration;
                 this.duration = duration;
             }
 
@@ -166,6 +205,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             {
                 this.IsEvolved = true;
                 this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
+            }
+
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                this.duration = this.baselineDuration;
             }
         }
 
