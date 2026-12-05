@@ -159,6 +159,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 
             public IStat Damage { get; }
             public bool IsEvolved { get; private set; }
+            public bool HasVolumeTrade { get; private set; }
+            public float RecoveryDuration { get; private set; } = 0.27f;
 
             public void AddDamageBonus(float amount)
             {
@@ -174,9 +176,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
                 this.AddDamageBonus(damageBonus);
             }
 
+            public void EnableVolumeTrade()
+            {
+                this.HasVolumeTrade = true;
+                this.RecoveryDuration *= 0.5f;
+            }
+
             public void Reset()
             {
                 this.IsEvolved = false;
+                this.HasVolumeTrade = false;
+                this.RecoveryDuration = 0.27f;
+                ((Stat)this.Damage).ClearModifiers();
                 ((Stat)this.Damage).Base = this.baselineDamage;
             }
         }

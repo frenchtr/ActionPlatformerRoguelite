@@ -102,6 +102,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
                 case RelicEffectType.EnableDashContactDamage:
                     this.ApplyDashContactDamage(host);
                     break;
+                case RelicEffectType.HalveAttackCooldownAndDamage:
+                    this.ApplyHalveAttackCooldownAndDamage(host);
+                    break;
             }
         }
 
@@ -175,6 +178,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             }
 
             dashContact.Enable(this.amount);
+        }
+
+        private void ApplyHalveAttackCooldownAndDamage(IOfferingHost host)
+        {
+            if (!host.TryGet<IWeaponLoadout>(out var loadout))
+            {
+                return;
+            }
+
+            loadout.EnableVolumeTrade();
         }
     }
 }

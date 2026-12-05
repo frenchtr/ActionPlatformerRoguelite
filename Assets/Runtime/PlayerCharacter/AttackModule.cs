@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
@@ -66,8 +67,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
 
+        private const float VolumeTradeFactor = 0.5f;
+
         private Stat damageStat;
         private bool isEvolved;
+        private bool hasVolumeTrade;
+        private float recoveryScale = 1f;
         private DashModule dashModule;
 
         public override int Priority => 30;
@@ -77,6 +82,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public IStat Damage => this.damageStat;
 
         public bool IsEvolved => this.isEvolved;
+
+        public bool HasVolumeTrade => this.hasVolumeTrade;
+
+        public float RecoveryDuration => this.recoveryDuration * this.recoveryScale;
 
         public float RiposteDamageMultiplier => this.riposteDamageMultiplier;
 
@@ -117,9 +126,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.AddDamageBonus(Mathf.Max(0f, damageBonus));
         }
 
+        public void EnableVolumeTrade()
+        {
+            if (this.hasVolumeTrade)
+            {
+                return;
+            }
+
+            if (this.damageStat == null)
+            {
+                this.damageStat = new Stat
+                {
+                    Base = this.damage,
+                };
+            }
+
+            this.hasVolumeTrade = true;
+            this.recoveryScale = VolumeTradeFactor;
+            this.damageStat.AddModifier(
+                new StatModifier(
+                    new PriorityModifierGroup(0),
+                    ModifierStackingMode.Multiplicative,
+                    VolumeTradeFactor,
+                    this));
+        }
+
         public void Reset()
         {
             this.isEvolved = false;
+            this.hasVolumeTrade = false;
+            this.recoveryScale = 1f;
             if (this.damageStat == null)
             {
                 this.damageStat = new Stat
@@ -129,6 +165,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
+            this.damageStat.ClearModifiers();
             this.damageStat.Base = this.damage;
         }
 
@@ -188,7 +225,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.IsAttacking = false;
             this.hitThisSwing.Clear();
-            this.recoveryRemaining = this.recoveryDuration;
+            this.recoveryRemaining = this.RecoveryDuration;
             this.swipeFeedback?.Hide();
         }
 
