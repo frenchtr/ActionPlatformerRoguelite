@@ -8,5 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
         bool Owns(IRelic relic);
         bool TryAdd(IRelic relic);
+
+        void Clear();
     }
 }

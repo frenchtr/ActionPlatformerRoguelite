@@ -1,6 +1,10 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
@@ -8,7 +12,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 {
     /// <summary>
-    /// Applies owned meta upgrades and resets in-run economy at run start.
+    /// Applies owned meta upgrades and resets in-run economy and offering build state at run start.
     /// Gold lifetime lives on the player (<see cref="GoldWalletBehaviour"/>); this bootstrap only resets/applies.
     /// On the Gameplay shell, <see cref="RunController"/> calls <see cref="ApplyForNewRun"/> when a run
     /// begins via the Hub exit Gate so purchases made in the Hub MetaShop take effect.
@@ -62,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Resets in-run gold, shop stock, and Max HP to baseline, then reapplies owned meta upgrades.
+        /// Resets in-run gold, shop stock, offering build state, and Max HP to baseline, then reapplies owned meta upgrades.
         /// Safe to call every time a new run starts (including after a Hub victory loop).
         /// </summary>
         public void ApplyForNewRun()
@@ -91,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             wallet.Reset();
             this.ClearShopStock();
+            this.ClearOfferingBuild();
 
             if (this.baselineMaxHp >= 0f)
             {
@@ -107,6 +112,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         public void ClearShopStock()
         {
             this.shopStockLedger?.Clear();
+        }
+
+        /// <summary>
+        /// Clears run-scoped relics, evolutions, and offering-mutated loadouts on the player host.
+        /// </summary>
+        public void ClearOfferingBuild()
+        {
+            var host = this.ResolveOfferingHost();
+            if (host == null)
+            {
+                return;
+            }
+
+            ClearOfferingBuild(host);
+        }
+
+        /// <summary>
+        /// Clears run-scoped offering build state on an offering host. Order: inventories, then loadouts.
+        /// </summary>
+        public static void ClearOfferingBuild(IOfferingHost host)
+        {
+            if (host == null)
+            {
+                return;
+            }
+
+            if (host.TryGet<IRelicInventory>(out var relics))
+            {
+                relics.Clear();
+            }
+
+            if (host.TryGet<IEvolutionState>(out var evolutions))
+            {
+                evolutions.Clear();
+            }
+
+            if (host.TryGet<IWeaponLoadout>(out var weapon))
+            {
+                weapon.Reset();
+            }
+
+            if (host.TryGet<IAbilityLoadout>(out var ability))
+            {
+                ability.Reset();
+            }
         }
 
         private void CaptureBaselineMaxHp()
@@ -141,6 +191,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             {
                 this.goldWallet = this.player.GetComponent<GoldWalletBehaviour>();
             }
+        }
+
+        private IOfferingHost ResolveOfferingHost()
+        {
+            var bound = this.playerService?.Player?.OfferingHost;
+            if (bound != null)
+            {
+                return bound;
+            }
+
+            if (this.player != null)
+            {
+                return this.player.GetComponent<OfferingHostBehaviour>()
+                    ?? this.player.GetComponentInChildren<OfferingHostBehaviour>(true);
+            }
+
+            return null;
         }
     }
 }

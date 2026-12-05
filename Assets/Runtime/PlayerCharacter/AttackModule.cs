@@ -99,6 +99,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.AddDamageBonus(Mathf.Max(0f, damageBonus));
         }
 
+        public void Reset()
+        {
+            this.isEvolved = false;
+            if (this.damageStat == null)
+            {
+                this.damageStat = new Stat
+                {
+                    Base = this.damage,
+                };
+                return;
+            }
+
+            this.damageStat.Base = this.damage;
+        }
+
         /// <summary>
         /// World-space center of the primary attack AABB for the given facing.
         /// </summary>
