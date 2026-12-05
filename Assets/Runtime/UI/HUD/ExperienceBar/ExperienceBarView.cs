@@ -1,4 +1,3 @@
-using System;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -16,14 +15,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private Image gainTrailImage;
         [SerializeField]
         private TMP_Text levelLabel;
-        [SerializeField]
-        private GameObject pendingOfferingBadge;
-        [SerializeField]
-        private CanvasGroup pendingOfferingBadgeGroup;
-        [SerializeField]
-        private Button pendingOfferingButton;
-        [SerializeField]
-        private TMP_Text pendingOfferingCountLabel;
         [SerializeField]
         private TweenSettings fillTweenSettings = new(0.35f, Ease.OutQuad);
         [SerializeField]
@@ -44,25 +35,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private int pendingFullFills;
         private float pendingSettlePercentage;
 
-        public event Action PendingOfferingsClicked;
-
         private void Awake()
         {
             this.CacheNormalColors();
-            if (this.pendingOfferingButton != null)
-            {
-                this.pendingOfferingButton.onClick.AddListener(this.OnPendingOfferingsClicked);
-            }
-
-            this.SetPendingOfferingCount(0);
-        }
-
-        private void OnDestroy()
-        {
-            if (this.pendingOfferingButton != null)
-            {
-                this.pendingOfferingButton.onClick.RemoveListener(this.OnPendingOfferingsClicked);
-            }
         }
 
         public void AnimateTo(float percentage)
@@ -101,44 +76,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             }
 
             this.levelLabel.text = $"Lv {Mathf.Max(1, level)}";
-        }
-
-        public void SetPendingOfferingCount(int count)
-        {
-            var visible = count > 0;
-
-            // Keep the badge GameObject active so it stays visible in the hierarchy;
-            // hide with CanvasGroup when there is nothing pending.
-            if (this.pendingOfferingBadge != null && !this.pendingOfferingBadge.activeSelf)
-            {
-                this.pendingOfferingBadge.SetActive(true);
-            }
-
-            if (this.pendingOfferingBadgeGroup != null)
-            {
-                this.pendingOfferingBadgeGroup.alpha = visible ? 1f : 0f;
-                this.pendingOfferingBadgeGroup.blocksRaycasts = visible;
-                this.pendingOfferingBadgeGroup.interactable = visible;
-            }
-            else if (this.pendingOfferingBadge != null)
-            {
-                this.pendingOfferingBadge.SetActive(visible);
-            }
-
-            if (this.pendingOfferingCountLabel != null)
-            {
-                this.pendingOfferingCountLabel.text = count > 99 ? "99+" : Mathf.Max(0, count).ToString();
-            }
-
-            if (this.pendingOfferingButton != null)
-            {
-                this.pendingOfferingButton.interactable = visible;
-            }
-        }
-
-        private void OnPendingOfferingsClicked()
-        {
-            this.PendingOfferingsClicked?.Invoke();
         }
 
         private void PlayNextFullFill()

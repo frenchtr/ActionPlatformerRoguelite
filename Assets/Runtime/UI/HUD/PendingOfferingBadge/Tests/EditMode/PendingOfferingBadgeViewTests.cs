@@ -1,22 +1,21 @@
 using System.Reflection;
 using NUnit.Framework;
 using TMPro;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOfferingBadge;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.ExperienceBar
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingOfferingBadge
 {
-    public class ExperienceBarPendingOfferingTests
+    public class PendingOfferingBadgeViewTests
     {
         [Test]
-        public void SetPendingOfferingCount_ShowsBadgeAndCount_WhenPositive()
+        public void SetPendingCount_ShowsBadgeAndCount_WhenPositive()
         {
             var fixture = Fixture.Create();
 
-            fixture.View.SetPendingOfferingCount(2);
+            fixture.View.SetPendingCount(2);
 
-            Assert.IsTrue(fixture.Badge.activeSelf);
             Assert.AreEqual(1f, fixture.Group.alpha);
             Assert.AreEqual("2", fixture.CountLabel.text);
             Assert.IsTrue(fixture.Button.interactable);
@@ -25,14 +24,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
         }
 
         [Test]
-        public void SetPendingOfferingCount_HidesBadge_WhenZero()
+        public void SetPendingCount_HidesBadge_WhenZero()
         {
             var fixture = Fixture.Create();
-            fixture.View.SetPendingOfferingCount(3);
+            fixture.View.SetPendingCount(3);
 
-            fixture.View.SetPendingOfferingCount(0);
+            fixture.View.SetPendingCount(0);
 
-            Assert.IsTrue(fixture.Badge.activeSelf);
             Assert.AreEqual(0f, fixture.Group.alpha);
             Assert.IsFalse(fixture.Button.interactable);
 
@@ -40,12 +38,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
         }
 
         [Test]
-        public void PendingOfferingButton_RaisesClickedEvent()
+        public void Button_RaisesClickedEvent()
         {
             var fixture = Fixture.Create();
-            fixture.View.SetPendingOfferingCount(1);
+            fixture.View.SetPendingCount(1);
             var clicked = 0;
-            fixture.View.PendingOfferingsClicked += () => clicked++;
+            fixture.View.Clicked += () => clicked++;
 
             fixture.Button.onClick.Invoke();
 
@@ -55,8 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
 
         private sealed class Fixture
         {
-            public ExperienceBarView View { get; private set; }
-            public GameObject Badge { get; private set; }
+            public PendingOfferingBadgeView View { get; private set; }
             public CanvasGroup Group { get; private set; }
             public Button Button { get; private set; }
             public TextMeshProUGUI CountLabel { get; private set; }
@@ -65,32 +62,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
             public static Fixture Create()
             {
                 var fixture = new Fixture();
-                fixture.root = new GameObject("ExperienceBar");
-                fixture.root.SetActive(false);
-
-                fixture.Badge = new GameObject(
+                fixture.root = new GameObject(
                     "PendingOfferingBadge",
                     typeof(RectTransform),
                     typeof(CanvasRenderer),
                     typeof(Image),
                     typeof(Button),
                     typeof(CanvasGroup));
-                fixture.Badge.transform.SetParent(fixture.root.transform, false);
-                fixture.Button = fixture.Badge.GetComponent<Button>();
-                fixture.Group = fixture.Badge.GetComponent<CanvasGroup>();
+                fixture.root.SetActive(false);
+
+                fixture.Button = fixture.root.GetComponent<Button>();
+                fixture.Group = fixture.root.GetComponent<CanvasGroup>();
 
                 var countGo = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI));
-                countGo.transform.SetParent(fixture.Badge.transform, false);
+                countGo.transform.SetParent(fixture.root.transform, false);
                 fixture.CountLabel = countGo.GetComponent<TextMeshProUGUI>();
 
-                fixture.View = fixture.root.AddComponent<ExperienceBarView>();
-                SetField(fixture.View, "pendingOfferingBadge", fixture.Badge);
-                SetField(fixture.View, "pendingOfferingBadgeGroup", fixture.Group);
-                SetField(fixture.View, "pendingOfferingButton", fixture.Button);
-                SetField(fixture.View, "pendingOfferingCountLabel", fixture.CountLabel);
+                fixture.View = fixture.root.AddComponent<PendingOfferingBadgeView>();
+                SetField(fixture.View, "canvasGroup", fixture.Group);
+                SetField(fixture.View, "button", fixture.Button);
+                SetField(fixture.View, "countLabel", fixture.CountLabel);
 
                 fixture.root.SetActive(true);
-                fixture.View.SetPendingOfferingCount(0);
+                fixture.View.SetPendingCount(0);
                 return fixture;
             }
 

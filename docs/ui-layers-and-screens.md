@@ -64,7 +64,7 @@ Offering is an **Overlay**, not an exclusive Screen: modal, pauses gameplay, HUD
 
 `RunUiCoordinator` owns a tagged queue (`LevelUp` / `Elite` / `Boss`):
 
-- **Level-up:** enqueue only. The Experience Bar shows a right-end pending count badge (level-up entries only). Clicking the badge opens the next level-up overlay and pauses gameplay.
+- **Level-up:** enqueue only. `PendingOfferingBadge` is a standalone HUD widget (sibling of Experience Bar, prefab at `Assets/Runtime/UI/HUD/PendingOfferingBadge/`). It shows the pending level-up count; clicking opens the next level-up overlay and pauses gameplay.
 - **Elite / boss:** enqueue on room clear via `PushEliteOffering` / `PushBossOffering`, then open immediately when idle. If another offering is already open, they wait and drain ahead of level-ups when the open overlay closes.
 - Opening still uses the Offering overlay (and APR-48 entrance gate when present). Pending level-up drafts carry across rooms; there is no “must draft to exit” gate.
 
