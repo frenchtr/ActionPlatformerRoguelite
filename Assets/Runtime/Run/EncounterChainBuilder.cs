@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
 using Random = System.Random;
@@ -8,6 +9,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Builds a Home → N mid rooms → Boss → Home encounter chain with gates between every pair.
+    /// TeachingHorde may only be chosen as the first mid-room scene; a future director will
+    /// inject it for first runs once it is removed from the default recipe pool.
     /// </summary>
     public static class EncounterChainBuilder
     {
@@ -109,7 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
                 var type = midRooms[i];
                 entries[write++] = new EncounterChainEntry(
-                    PickSceneName(type, sceneByType, random),
+                    PickSceneName(type, sceneByType, random, midIndex: i),
                     type);
             }
 
@@ -319,9 +322,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private static string PickSceneName(
             RoomType type,
             Dictionary<RoomType, string[]> sceneByType,
-            Random random)
+            Random random,
+            int midIndex)
         {
             if (!sceneByType.TryGetValue(type, out var scenes) || scenes == null || scenes.Length == 0)
+            {
+                return type.ToString();
+            }
+
+            scenes = FilterScenesForMidIndex(scenes, midIndex);
+            if (scenes.Length == 0)
             {
                 return type.ToString();
             }
@@ -334,6 +344,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var index = random.Next(0, scenes.Length);
             var name = scenes[index];
             return string.IsNullOrEmpty(name) ? type.ToString() : name;
+        }
+
+        /// <summary>
+        /// Teaching / tutorial scenes are first-mid only until a director owns injection.
+        /// </summary>
+        public static string[] FilterScenesForMidIndex(string[] scenes, int midIndex)
+        {
+            if (scenes == null || scenes.Length == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            if (midIndex <= 0)
+            {
+                return scenes;
+            }
+
+            var filtered = new List<string>(scenes.Length);
+            for (var i = 0; i < scenes.Length; i++)
+            {
+                var name = scenes[i];
+                if (string.IsNullOrEmpty(name))
+                {
+                    continue;
+                }
+
+                if (string.Equals(name, TeachingWaveConfig.SceneName, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                filtered.Add(name);
+            }
+
+            return filtered.Count == scenes.Length ? scenes : filtered.ToArray();
         }
 
         private static bool IsMidPoolType(RoomType type)

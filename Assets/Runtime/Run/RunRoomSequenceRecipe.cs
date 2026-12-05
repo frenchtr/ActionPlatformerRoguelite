@@ -18,6 +18,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private RunRoomTypePool[] midRoomPools =
         {
+            // TeachingHorde stays in the pool for now but EncounterChainBuilder only allows it as mid[0].
+            // Later: drop it from the recipe and let a director inject it on first runs.
             new RunRoomTypePool(RoomType.Horde, 52f, "TeachingHorde", "Horde_01", "Horde_02", "Horde_03"),
             new RunRoomTypePool(RoomType.Elite, 10f, "Elite"),
             new RunRoomTypePool(RoomType.Shop, 14f, "Shop"),
