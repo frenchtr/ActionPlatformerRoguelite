@@ -96,6 +96,7 @@ MonoBehaviour:
   dungeonBed: {fileID: 11400000, guid: 24afd78b58ae42b6bde2c779e0bc5bb0, type: 2}
   shopBed: {fileID: 11400000, guid: eaf484c9a5384e3a81eeb7d95261475b, type: 2}
   bossBed: {fileID: 11400000, guid: 775ae05db2a34f24aae1c0de184e87f1, type: 2}
+  bossMusic: {fileID: 11400000, guid: 466fdd96b4024a3da90870dfa1fc47ef, type: 2}
   hitConfirm: {fileID: 11400000, guid: 825e35eb2e1a4eef880001bf36930590, type: 2}
   playerHurt: {fileID: 11400000, guid: d2b5964a859b4cc9aa66aa885b09c658, type: 2}
   playerDeath: {fileID: 11400000, guid: c2b192ed7692473596f1eb522cf66ca3, type: 2}

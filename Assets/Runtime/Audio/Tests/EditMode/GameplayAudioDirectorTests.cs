@@ -60,15 +60,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             var sting = ScriptableObject.CreateInstance<SoundCue>();
             var bed = ScriptableObject.CreateInstance<SoundCue>();
+            var music = ScriptableObject.CreateInstance<SoundCue>();
             SetPrivate(this.director, "bossStarted", sting);
             SetPrivate(this.director, "bossBed", bed);
+            SetPrivate(this.director, "bossMusic", music);
 
             this.bus.Publish(new BossEncounterStartedSignal { RoomId = "BossRoom" });
 
             Assert.AreEqual(AudioSnapshotId.Boss, this.audio.LastSnapshot);
-            CollectionAssert.AreEqual(new[] { sting, bed }, this.audio.Played);
+            CollectionAssert.AreEqual(new[] { sting, bed, music }, this.audio.Played);
             Object.DestroyImmediate(sting);
             Object.DestroyImmediate(bed);
+            Object.DestroyImmediate(music);
         }
 
         [Test]
@@ -105,8 +108,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             var boss = ScriptableObject.CreateInstance<SoundCue>();
             var dungeon = ScriptableObject.CreateInstance<SoundCue>();
+            var music = ScriptableObject.CreateInstance<SoundCue>();
             SetPrivate(this.director, "bossBed", boss);
             SetPrivate(this.director, "dungeonBed", dungeon);
+            SetPrivate(this.director, "bossMusic", music);
             this.bus.Publish(new BossEncounterStartedSignal { RoomId = "BossRoom" });
             this.audio.Played.Clear();
             this.audio.Stopped.Clear();
@@ -115,9 +120,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             Assert.AreEqual(AudioSnapshotId.Gameplay, this.audio.LastSnapshot);
             CollectionAssert.AreEqual(new[] { dungeon }, this.audio.Played);
-            CollectionAssert.AreEqual(new[] { boss }, this.audio.Stopped);
+            CollectionAssert.AreEqual(new[] { boss, music }, this.audio.Stopped);
             Object.DestroyImmediate(boss);
             Object.DestroyImmediate(dungeon);
+            Object.DestroyImmediate(music);
         }
 
         [Test]

@@ -13,7 +13,6 @@ Only the mapped files below were copied; full pack archives were not committed.
   - `knifeSlice.ogg`, `knifeSlice2.ogg`, `drawKnife1.ogg` → swing / dash-swing blades
   - `clothBelt.ogg` → dash whoosh
   - `footstep00.ogg`–`footstep02.ogg` → footsteps
-  - `doorOpen_1.ogg`, `doorOpen_2.ogg`, `doorClose_1.ogg`, `doorClose_2.ogg` → doors
   - `metalLatch.ogg` → latch
   - `handleCoins.ogg` → coin / shop foley
 
@@ -42,25 +41,9 @@ Only the mapped files below were copied; full pack archives were not committed.
 - License: CC0 1.0
 - Files used:
   - `confirmation_*.ogg` → ability cast / UI confirm
-  - `question_001.ogg` → temporary enemy telegraph riser stand-in
   - `click_*.ogg`, `back_*.ogg`, `error_001.ogg` → UI click / back / deny
   - `open_001.ogg`, `close_001.ogg`, `maximize_001.ogg` → screen open/close / level-up
   - `glitch_001.ogg` → warp impact stand-in
-
-## Known weak spots (replace later by swapping clips / containers)
-
-- Sword whoosh is cloth + knife, not a dedicated blade whoosh.
-- Player hurt has no vocal; heavier punch impacts stand in.
-- Enemy telegraph uses a UI “question” riser until a CC0 danger riser is chosen.
-- Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
-- Beds are filled with OGA CC0 loops; replace boss/ghostly preview with a tighter authored loop when available.
-
-## Authoring note
-
-`SoundCue` assets currently reference a single `AudioClip` because `AudioRandomContainer`
-is not publicly scriptable on Unity 6000.6.7. Sibling takes are kept beside the primary clip
-so Random Containers can be authored in the Editor and dropped onto the cue later.
-Pitch the Kenney one-shots down on that container so the arcade source reads darker.
 
 ## Kenney — Music Jingles
 
@@ -72,6 +55,30 @@ Pitch the Kenney one-shots down on that container so the arcade source reads dar
   - `jingles_HIT11.ogg` → boss started
   - `jingles_HIT00.ogg` → run death
   - `jingles_PIZZI03.ogg` → run victory
+
+## OpenGameArt — Swishes Sound Pack
+
+- Author: artisticdude
+- URL: https://opengameart.org/content/swishes-sound-pack
+- License: CC0 1.0
+- Files used:
+  - `swish-7.wav`, `swish-9.wav` (pitched down) → enemy telegraph slash / swipe
+
+## OpenGameArt — Stone Door
+
+- Author: bonebrah
+- URL: https://opengameart.org/content/stone-door
+- License: CC0 1.0
+- Files used:
+  - `stone_door.ogg` → sliding-slab door open / close (close takes are reversed + pitched)
+
+## OpenGameArt — Battle Theme A
+
+- Author: The Cynic Project / cynicmusic
+- URL: https://opengameart.org/content/battle-theme-a
+- License: CC0 1.0
+- Files used:
+  - `battleThemeA.mp3` (volume-reduced + mild filtering) → boss Music bus loop
 
 ## OpenGameArt — 30 CC0 SFX Loops
 
@@ -94,4 +101,19 @@ Pitch the Kenney one-shots down on that container so the arcade source reads dar
 - URL: https://opengameart.org/content/4-atmospheric-ghostly-loops
 - License: CC0 1.0
 - Files used:
-  - preview `at.mp3` (converted to `boss_bed.ogg`) → boss bed stand-in until a tighter loop is authored
+  - preview `at.mp3` (converted to `boss_bed.ogg`) → boss Ambience bed
+
+## Known weak spots (replace later by swapping clips / containers)
+
+- Sword whoosh is cloth + knife, not a dedicated blade whoosh.
+- Player hurt has no vocal; heavier punch impacts stand in.
+- Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
+- Boss music is a quieted Battle Theme A loop; swap for a shorter authored underscore if it starts to fatigue.
+- Beds are filled with OGA CC0 loops; replace boss/ghostly preview with a tighter authored loop when available.
+
+## Authoring note
+
+`SoundCue` assets currently reference a single `AudioClip` because `AudioRandomContainer`
+is not publicly scriptable on Unity 6000.6.7. Sibling takes are kept beside the primary clip
+so Random Containers can be authored in the Editor and dropped onto the cue later.
+Pitch the Kenney one-shots down on that container so the arcade source reads darker.
