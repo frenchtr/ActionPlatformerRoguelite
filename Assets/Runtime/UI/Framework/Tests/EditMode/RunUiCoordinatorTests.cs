@@ -64,6 +64,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
+        public void TryOpenNextLevelUp_ClearsStaleOpenFlag_WhenOverlayAlreadyGone()
+        {
+            var harness = Harness.Create();
+            harness.Coordinator.EnqueueLevelUp();
+            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
+
+            // Simulate a self-closed overlay that left the coordinator flag stuck.
+            harness.Root.Controller.PopOverlay();
+            SetField(harness.Coordinator, "isOfferingOpen", true);
+
+            harness.Coordinator.EnqueueLevelUp();
+            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
+            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
+            Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
+
+            harness.Destroy();
+        }
+
+        [Test]
         public void EnqueueAndOpenElite_WhenIdle_OpensImmediately()
         {
             var harness = Harness.Create(withElitePool: true);
@@ -255,6 +274,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                     .GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
                     ?.SetValue(target, value);
             }
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            target.GetType()
+                .GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(target, value);
         }
 
         private sealed class FakeHasHealth : IHasHealth
