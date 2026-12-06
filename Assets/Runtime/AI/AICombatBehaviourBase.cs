@@ -315,6 +315,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.timeline.UpdateTelegraphLayout(worldCenter, size);
         }
 
+        protected AttackSpace ReadAttackSpace()
+        {
+            var target = this.PlayerTarget;
+            var space = new AttackSpace
+            {
+                BodyPosition = this.transform.position,
+                FacingSign = this.FacingSign,
+                HasTarget = target != null,
+                TargetPosition = target != null ? target.position : this.transform.position,
+            };
+
+            if (this.arenaBoundsSensor != null)
+            {
+                space.HasArena = true;
+                space.ArenaMinX = this.arenaBoundsSensor.ArenaMinX;
+                space.ArenaMaxX = this.arenaBoundsSensor.ArenaMaxX;
+                space.ArenaEdgeMargin = this.arenaBoundsSensor.ArenaEdgeMargin;
+            }
+
+            return space;
+        }
+
         protected bool FaceTarget()
         {
             var target = this.PlayerTarget;

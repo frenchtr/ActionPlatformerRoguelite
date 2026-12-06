@@ -73,6 +73,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
         private IParryableAttack registeredAttack;
         private bool registeredAsParryable;
         private IAttackIndicator activeAttackIndicator;
+        private IAttackHitShape shape;
+        private IAttackIndicatorDriver indicatorDriver;
+        private IAttackMotion motion;
+        private IAttackDelivery delivery;
+        private float activeDuration;
 
         public AttackTimeline(TelegraphAttackScheduler scheduler, HashSet<int> hitTargetsThisSwing)
         {
@@ -88,8 +93,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public IAttackIndicator ActiveAttackIndicator
         {
-            get => this.activeAttackIndicator;
-            set => this.activeAttackIndicator = value;
+            get => this.indicatorDriver != null ? this.indicatorDriver.Active : this.activeAttackIndicator;
+            set
+            {
+                this.activeAttackIndicator = value;
+                if (this.indicatorDriver != null)
+                {
+                    this.indicatorDriver.Active = value;
+                }
+            }
+        }
+
+        public void SetParts(
+            IAttackHitShape hitShape,
+            IAttackIndicatorDriver indicator,
+            IAttackMotion attackMotion,
+            IAttackDelivery attackDelivery)
+        {
+            this.shape = hitShape;
+            this.indicatorDriver = indicator;
+            this.motion = attackMotion;
+            this.delivery = attackDelivery;
         }
 
         public void Tick(float deltaTime)
@@ -104,6 +128,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             if (this.scheduler.Phase == AttackExecutionPhase.Telegraph)
             {
                 var canTrackPlayer = this.scheduler.Remaining > this.Host.TrackingLockWindow();
+                this.motion?.OnTelegraphTick(
+                    deltaTime,
+                    canTrackPlayer,
+                    this.shape,
+                    this.scheduler.Remaining,
+                    this.ActiveAttackIndicator);
+                this.shape?.TickTelegraph(canTrackPlayer);
+                this.indicatorDriver?.TickTelegraph(
+                    this.shape,
+                    canTrackPlayer,
+                    this.scheduler.TelegraphDuration,
+                    this.Host.IndicatorGrowthOrigin());
                 this.Host.OnTelegraphTick(deltaTime, canTrackPlayer);
                 this.UpdateParryWindowIndicator();
             }
@@ -115,26 +151,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                 if (this.Host.HideTelegraphOnActiveEnter())
                 {
                     this.Host.TelegraphVisual()?.PlayImpactAndHide();
-                    this.activeAttackIndicator = null;
+                    this.ActiveAttackIndicator = null;
                 }
                 else
                 {
                     this.Host.TelegraphVisual()?.HoldAtFullSize();
                 }
 
+                this.indicatorDriver?.OnActiveEnter();
                 this.hitTargetsThisSwing.Clear();
                 this.PublishAttackPhase(AttackExecutionPhase.Active);
+                this.motion?.OnActiveEnter(this.shape, this.activeDuration);
+                this.delivery?.OnActiveEnter(this.shape, this.hitTargetsThisSwing);
                 this.Host.OnActiveEnter();
             }
 
             if (this.scheduler.Phase == AttackExecutionPhase.Active)
             {
+                this.motion?.OnActiveTick(deltaTime, this.shape);
+                this.delivery?.OnActiveTick(deltaTime, this.shape, this.hitTargetsThisSwing);
                 this.Host.OnActiveTick(deltaTime);
             }
 
             if (this.scheduler.JustEnteredRecovery)
             {
                 this.Host.AttackFeedback()?.HideActive();
+                this.motion?.OnRecoveryEnter();
                 this.Host.OnRecoveryEnter();
             }
 
@@ -147,15 +189,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public void BeginScheduledAttack(float telegraphDuration, float activeDuration, float recoveryDuration)
         {
+            this.activeDuration = Mathf.Max(0.01f, activeDuration);
             this.Host.StopLocomotion();
             this.hitTargetsThisSwing.Clear();
             this.scheduler.Begin(
                 Mathf.Max(this.Host.MinTelegraphDuration(), telegraphDuration),
-                Mathf.Max(0.01f, activeDuration),
+                this.activeDuration,
                 Mathf.Max(0f, recoveryDuration),
                 Mathf.Max(0f, this.Host.PreImpactDefenseWindow()));
             this.RegisterParryable();
             this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
+            this.shape?.Begin();
+            this.indicatorDriver?.Show(
+                this.shape,
+                this.scheduler.TelegraphDuration,
+                this.Host.IndicatorGrowthOrigin());
         }
 
         public void Cancel()
@@ -165,8 +213,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             this.scheduler.Cancel();
             this.hitTargetsThisSwing.Clear();
             this.Host.TelegraphVisual()?.HideAll();
-            this.activeAttackIndicator = null;
+            this.ActiveAttackIndicator = null;
+            this.indicatorDriver?.Release();
             this.Host.AttackFeedback()?.HideActive();
+            this.motion?.OnCancel();
             this.Host.CancelExternalMotion();
             this.Host.OnCancelled();
         }
@@ -181,16 +231,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             var visual = this.Host.TelegraphVisual();
             if (visual == null)
             {
-                this.activeAttackIndicator = null;
+                this.ActiveAttackIndicator = null;
                 return;
             }
 
-            if (this.activeAttackIndicator == null || !this.activeAttackIndicator.IsShowing)
+            if (this.ActiveAttackIndicator == null || !this.ActiveAttackIndicator.IsShowing)
             {
-                this.activeAttackIndicator = visual.Acquire(this.Host.MoveId());
+                this.ActiveAttackIndicator = visual.Acquire(this.Host.MoveId());
             }
 
-            this.activeAttackIndicator.Show(
+            this.ActiveAttackIndicator.Show(
                 worldCenter,
                 size,
                 this.scheduler.TelegraphDuration,
@@ -199,9 +249,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
         {
-            if (this.activeAttackIndicator != null && this.activeAttackIndicator.IsShowing)
+            if (this.ActiveAttackIndicator != null && this.ActiveAttackIndicator.IsShowing)
             {
-                this.activeAttackIndicator.Show(
+                this.ActiveAttackIndicator.Show(
                     worldCenter,
                     size,
                     this.scheduler.TelegraphDuration,
@@ -218,7 +268,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             this.UnregisterParryable();
             this.Host.ParryWindowIndicator()?.Hide();
             this.Host.TelegraphVisual()?.HideAll();
-            this.activeAttackIndicator = null;
+            this.ActiveAttackIndicator = null;
+            this.indicatorDriver?.Release();
             this.Host.AttackFeedback()?.HideActive();
         }
 
