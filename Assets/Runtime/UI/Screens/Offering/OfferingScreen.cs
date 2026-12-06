@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -25,6 +26,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         [SerializeField]
         private ScriptablePlayerService playerService;
+        [SerializeField]
+        private OfferingRerollPolicy rerollPolicy;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
@@ -119,7 +122,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.signalBus,
                 this.pool,
                 host,
-                onCloseRequested: this.RequestClose);
+                onCloseRequested: this.RequestClose,
+                rerollsPerOffering: this.ResolveRerollsPerOffering());
             this.presenter.Initialize();
         }
 
@@ -147,6 +151,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";
+        }
+
+        private int ResolveRerollsPerOffering()
+        {
+            var additional = 0;
+            var meta = ApplicationManager.Instance?.Service?.MetaProgression;
+            if (meta != null)
+            {
+                additional = meta.GetAdditionalOfferingRerollsPerOffering();
+            }
+
+            if (this.rerollPolicy == null)
+            {
+                return additional < 0 ? 0 : additional;
+            }
+
+            return this.rerollPolicy.Resolve(additional);
         }
 
         private IOfferingHost ResolveHost()
