@@ -16,6 +16,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         public const float DoorBackoffDistance = 1.1f;
         public const float ReachableHeight = 1.25f;
 
+        /// <summary>
+        /// A full jump peaks about 2.4 above the floor. Same-floor enemies stay
+        /// fight targets through that hop; a taller gap is a different floor.
+        /// </summary>
+        public const float AirborneReachableHeight = 3.75f;
+
+        /// <summary>
+        /// Jump once the edge is this close, so a running hop can still reach the next lip.
+        /// </summary>
+        public const float GapJumpApproach = 2.2f;
+
         private static readonly Vector3 BodyHalfExtents = new(0.4f, 0.9f, 0.7f);
         private const float BodyCenterHeight = 0.9f;
 
@@ -181,16 +192,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         private static bool TryDescend(BotSnapshot snapshot, ref CharacterCommand command, out string reason)
         {
             reason = string.Empty;
-            if (!TryEnemyBelow(snapshot, out var dx))
+            // A jump lifts same-floor enemies past ReachableHeight. That is not a ledge.
+            if (!snapshot.Grounded || !TryEnemyBelow(snapshot, out var dx))
             {
                 return false;
             }
 
-            command.MoveX = DescendDirection(snapshot, dx);
+            var direction = DescendDirection(snapshot, dx);
+            // The next block is across that gap. Stepping off puts the body back in the pit.
+            if (KeepsTheHighRoad(snapshot, direction))
+            {
+                return false;
+            }
+
+            command.MoveX = direction;
             reason = command.MoveX < 0f
                 ? "enemy below, drop west off the near ledge"
                 : "enemy below, drop east off the near ledge";
             return true;
+        }
+
+        private static bool KeepsTheHighRoad(BotSnapshot snapshot, float descendDirection)
+        {
+            var exit = ExitSign(snapshot);
+            var exitLanding = exit > 0f ? snapshot.LandingEast : snapshot.LandingWest;
+            if (exitLanding >= 0f)
+            {
+                return true;
+            }
+
+            if (descendDirection == 0f || Mathf.Sign(descendDirection) == exit)
+            {
+                return false;
+            }
+
+            var ahead = exit > 0f ? snapshot.DropEast : snapshot.DropWest;
+            return ahead < 0f;
+        }
+
+        private static float ExitSign(BotSnapshot snapshot)
+        {
+            if (snapshot.HasEastTarget && snapshot.EastTarget.x < snapshot.PlayerPosition.x - 0.5f)
+            {
+                return -1f;
+            }
+
+            return 1f;
         }
 
         private static float DescendDirection(BotSnapshot snapshot, float enemyOffsetX)
@@ -253,6 +300,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                     : "walk east toward the exit";
             }
 
+            if (ShouldJumpToLanding(snapshot, command.MoveX))
+            {
+                command.JumpDown = true;
+                return command.MoveX < 0f
+                    ? "jump west across to the next lip"
+                    : "jump east across to the next lip";
+            }
+
             var walkingOffLedge = (command.MoveX > 0f && snapshot.DropEast >= 0f && snapshot.DropEast <= 1.6f)
                 || (command.MoveX < 0f && snapshot.DropWest >= 0f && snapshot.DropWest <= 1.6f);
             if (!walkingOffLedge
@@ -289,6 +344,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             return reason;
         }
 
+        private static bool ShouldJumpToLanding(BotSnapshot snapshot, float moveX)
+        {
+            if (!snapshot.Grounded || Mathf.Abs(moveX) < 0.01f || snapshot.HeadroomBlocked)
+            {
+                return false;
+            }
+
+            var drop = moveX > 0f ? snapshot.DropEast : snapshot.DropWest;
+            var landing = moveX > 0f ? snapshot.LandingEast : snapshot.LandingWest;
+            return landing >= 0f && drop >= 0f && drop <= GapJumpApproach;
+        }
+
         private static bool DoorLeafAhead(BotSnapshot snapshot)
         {
             if (!snapshot.EastDoorClosed)
@@ -313,7 +380,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             for (var i = 0; i < snapshot.EnemyPositions.Count; i++)
             {
                 var candidate = snapshot.EnemyPositions[i];
-                if (Mathf.Abs(candidate.y - snapshot.PlayerPosition.y) > ReachableHeight)
+                var heightLimit = snapshot.Grounded ? ReachableHeight : AirborneReachableHeight;
+                if (Mathf.Abs(candidate.y - snapshot.PlayerPosition.y) > heightLimit)
                 {
                     continue;
                 }

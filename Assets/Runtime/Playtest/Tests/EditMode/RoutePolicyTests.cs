@@ -113,6 +113,79 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
         }
 
         [Test]
+        public void LipAcrossTheGap_JumpsInsteadOfDroppingToThePit()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = new Vector3(0f, 2f, 0f),
+                FacingSign = 1,
+                Grounded = true,
+                DropEast = 0.8f,
+                DropWest = 0.8f,
+                LandingEast = 3.2f,
+                HasEastTarget = true,
+                EastTarget = new Vector3(14f, 2f, 0f),
+            };
+            snapshot.EnemyPositions.Add(new Vector3(-1.5f, 0f, 0f));
+
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
+
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Navigate));
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(command.JumpDown, Is.True);
+            Assert.That(decision.Reason, Is.EqualTo("jump east across to the next lip"));
+        }
+
+        [Test]
+        public void FloorStillAhead_DoesNotTurnAroundOffTheLip()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = new Vector3(0f, 2f, 0f),
+                FacingSign = 1,
+                Grounded = true,
+                DropWest = 0.6f,
+                DropEast = -1f,
+                HasEastTarget = true,
+                EastTarget = new Vector3(12f, 2f, 0f),
+            };
+            snapshot.EnemyPositions.Add(new Vector3(-2f, 0f, 0f));
+
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
+
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Navigate));
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(command.JumpDown, Is.False);
+        }
+
+        [Test]
+        public void JumpAboveASameFloorEnemy_KeepsClosingInsteadOfDropping()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = new Vector3(0f, 1.6f, 0f),
+                FacingSign = 1,
+                Grounded = false,
+                DropEast = 0.5f,
+                DropWest = 0.5f,
+                SecondsWithoutProgress = 2f,
+                DashReady = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(12f, 0f, 0f),
+            };
+            snapshot.EnemyPositions.Add(new Vector3(3f, 0f, 0f));
+
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
+
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Fight));
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(decision.Reason, Is.EqualTo("no progress so jump and dash"));
+        }
+
+        [Test]
         public void EnemyOnLedgeAbove_WalksToTheStairsInsteadOfStandingUnderIt()
         {
             var snapshot = new BotSnapshot
