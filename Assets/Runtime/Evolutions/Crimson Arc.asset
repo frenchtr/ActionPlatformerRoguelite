@@ -15,7 +15,7 @@ MonoBehaviour:
   id: crimson-arc
   displayName: Crimson Arc
   description: Evolve your weapon into a heavier crimson strike (+25 damage). Requires Keen Blade.
-  icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
+  icon: {fileID: 21300000, guid: 3604e5be1d834da48b443b5b79bdf5e5, type: 3}
   target: 0
   requiredRelicId: keen-blade
   effects:

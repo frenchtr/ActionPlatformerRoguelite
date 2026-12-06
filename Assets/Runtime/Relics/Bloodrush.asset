@@ -15,7 +15,7 @@ MonoBehaviour:
   id: bloodrush
   displayName: Bloodrush
   description: Kills grant short-lived move speed. Keep killing to keep the momentum.
-  icon: {fileID: 21300000, guid: 4b45abd66f3f4b79abeca5a4f919f49f, type: 3}
+  icon: {fileID: 21300000, guid: 24ff410768f020d4ebd4f076624f56c5, type: 3}
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0

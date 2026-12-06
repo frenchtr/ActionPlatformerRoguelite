@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.AbilityCooldownUpgradeOffering
   displayName: Thrifty Cast
   description: Reduce ability cost by 5.
-  icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
+  icon: {fileID: 21300000, guid: ce4d428abab056a4fbcf57fcb0d7a07e, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0
