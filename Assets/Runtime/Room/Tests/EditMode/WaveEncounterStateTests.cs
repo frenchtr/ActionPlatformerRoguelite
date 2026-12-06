@@ -80,6 +80,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void OpeningWave_SkipsUniformDelay_LaterWavesWait()
+        {
+            var state = new WaveEncounterState(
+                new[]
+                {
+                    new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
+                    new WaveDefinition { Count = 3, DelayBeforeSpawn = 1f },
+                },
+                uniformPreSpawnDelay: SpawnTelegraphTiming.WarningSeconds,
+                skipOpeningWaveDelay: true);
+
+            state.Start();
+            Assert.That(state.IsWaitingToSpawn, Is.False);
+            Assert.That(state.TryConsumeSpawn(out var first), Is.True);
+            Assert.That(first.Count, Is.EqualTo(1));
+
+            state.NotifyEnemyDied();
+            Assert.That(state.WaveIndex, Is.EqualTo(1));
+            Assert.That(state.IsWaitingToSpawn, Is.True);
+            Assert.That(state.TryConsumeSpawn(out _), Is.False);
+
+            state.Tick(SpawnTelegraphTiming.WarningSeconds);
+            Assert.That(state.TryConsumeSpawn(out var second), Is.True);
+            Assert.That(second.Count, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void EndlessLoop_TelegraphsTheFirstWaveAgain()
+        {
+            var state = new WaveEncounterState(
+                new[]
+                {
+                    new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
+                },
+                endless: true,
+                uniformPreSpawnDelay: SpawnTelegraphTiming.WarningSeconds,
+                skipOpeningWaveDelay: true);
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            state.NotifyEnemyDied();
+            Assert.That(state.LoopsCompleted, Is.EqualTo(1));
+            Assert.That(state.WaveIndex, Is.EqualTo(0));
+            Assert.That(state.IsWaitingToSpawn, Is.True);
+            Assert.That(state.TryConsumeSpawn(out _), Is.False);
+        }
+
+        [Test]
         public void Delay_BlocksSpawnUntilElapsed()
         {
             var state = new WaveEncounterState(new[]

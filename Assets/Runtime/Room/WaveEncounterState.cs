@@ -11,6 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private readonly bool endless;
         private readonly bool useUniformPreSpawnDelay;
         private readonly float uniformPreSpawnDelay;
+        private readonly bool skipOpeningWaveDelay;
         private int waveIndex = -1;
         private int aliveCount;
         private float delayDuration;
@@ -19,7 +20,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool cleared;
         private int loopsCompleted;
 
-        public WaveEncounterState(WaveDefinition[] waves, bool endless = false, float? uniformPreSpawnDelay = null)
+        public WaveEncounterState(
+            WaveDefinition[] waves,
+            bool endless = false,
+            float? uniformPreSpawnDelay = null,
+            bool skipOpeningWaveDelay = false)
         {
             if (waves == null || waves.Length == 0)
             {
@@ -32,6 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.uniformPreSpawnDelay = uniformPreSpawnDelay.HasValue
                 ? Math.Max(0f, uniformPreSpawnDelay.Value)
                 : 0f;
+            this.skipOpeningWaveDelay = skipOpeningWaveDelay;
         }
 
         public int WaveIndex => this.waveIndex;
@@ -179,6 +185,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             var delay = this.useUniformPreSpawnDelay
                 ? this.uniformPreSpawnDelay
                 : this.waves[this.waveIndex].DelayBeforeSpawn;
+            // The opening wave is already in the room. Later waves, including wave 0
+            // of an endless loop, keep the warning.
+            if (this.skipOpeningWaveDelay && this.loopsCompleted == 0 && this.waveIndex == 0)
+            {
+                delay = 0f;
+            }
+
             this.delayDuration = delay;
             this.delayRemaining = delay;
             this.waitingToSpawn = delay > 0f;

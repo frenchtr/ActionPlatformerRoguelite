@@ -53,6 +53,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Assert.That(CountNamed(host, "RuneCircle"), Is.EqualTo(2));
                 Assert.That(CountNamed(host, "LightPillar"), Is.EqualTo(2));
                 Assert.That(host.GetComponentsInChildren<Collider>(true), Is.Empty);
+                AssertGroundDisc(host, cover);
+                AssertPillarReachesOffScreen(host);
                 AssertGrowth(view, host, 0f, cover);
 
                 view.SetGrowth(0.5f);
@@ -84,7 +86,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void Director_SpawnsWhenPillarCoversTheEnemy_ThenFades()
+        public void View_StaggersPillarGrowth_AndReportsEachMarkerWhenItCovers()
+        {
+            var host = new GameObject("StaggeredTelegraph");
+            try
+            {
+                var view = host.AddComponent<SpawnTelegraphView>();
+                const float cover = 0.5f;
+                view.Begin(
+                    new[] { new Vector3(0f, 0f, 0f), new Vector3(3f, 0f, 0f) },
+                    cover,
+                    SpawnTelegraphTiming.CircleDiameter,
+                    SpawnTelegraphTiming.PillarHeight,
+                    SpawnTelegraphTiming.WarningSeconds,
+                    SpawnTelegraphTiming.StaggerSeconds);
+
+                view.Advance(SpawnTelegraphTiming.WarningSeconds * 0.5f);
+                Assert.That(view.PillarRadiusAt(0), Is.EqualTo(cover * 0.5f).Within(0.001f));
+                Assert.That(view.PillarRadiusAt(1), Is.LessThan(view.PillarRadiusAt(0)));
+                Assert.That(view.CollectReady(), Is.Empty);
+
+                view.Advance(SpawnTelegraphTiming.WarningSeconds * 0.5f);
+                var first = view.CollectReady();
+                Assert.That(first.Count, Is.EqualTo(1));
+                Assert.That(first[0], Is.EqualTo(0));
+                Assert.That(view.PillarRadiusAt(1), Is.LessThan(cover));
+
+                view.Advance(SpawnTelegraphTiming.StaggerSeconds);
+                var second = view.CollectReady();
+                Assert.That(second.Count, Is.EqualTo(1));
+                Assert.That(second[0], Is.EqualTo(1));
+                Assert.That(view.PillarRadiusAt(1), Is.EqualTo(cover).Within(0.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
+        public void Director_OpeningWaveIsInstant_LaterWaveStaggersSpawnAndFade()
         {
             var cleanup = new List<GameObject>();
             var root = new GameObject("TelegraphDirector");
@@ -115,35 +156,64 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", new[] { spawn0.transform, spawn1.transform });
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 2, DelayBeforeSpawn = 0.5f } });
+                SetPrivate(
+                    director,
+                    "waves",
+                    new[]
+                    {
+                        new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
+                        new WaveDefinition { Count = 2, DelayBeforeSpawn = 1f },
+                    });
 
                 var cover = SpawnTelegraphTiming.MeasureCoverRadius(enemyTemplate);
                 director.BeginEncounter();
                 Tick(director, 0f);
 
+                Assert.That(director.AliveCount, Is.EqualTo(1));
+                Assert.That(CountNamed(root, "RuneCircle"), Is.EqualTo(0));
+                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(0));
+                var opening = FindSpawned(root.scene, "EnemyTemplate_W0_0");
+                Assert.That(opening, Is.Not.Null);
+                cleanup.Add(opening);
+
+                StateOf(director).NotifyEnemyDied();
+                Tick(director, 0f);
+
                 Assert.That(director.AliveCount, Is.EqualTo(0));
                 Assert.That(CountNamed(root, "RuneCircle"), Is.EqualTo(2));
                 Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(2));
-                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W0_0"), Is.Null);
+                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W1_0"), Is.Null);
                 var view = root.GetComponentInChildren<SpawnTelegraphView>(true);
                 Assert.That(view, Is.Not.Null);
-                AssertGrowth(view, root, 0f, cover);
+                AssertGroundDisc(root, cover);
+                AssertPillarReachesOffScreen(root);
+                Assert.That(view.PillarRadiusAt(0), Is.EqualTo(0f).Within(0.001f));
 
                 Tick(director, SpawnTelegraphTiming.WarningSeconds * 0.5f);
                 Assert.That(director.AliveCount, Is.EqualTo(0));
-                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W0_0"), Is.Null);
-                AssertGrowth(view, root, 0.5f, cover);
+                Assert.That(view.PillarRadiusAt(0), Is.EqualTo(cover * 0.5f).Within(0.001f));
+                Assert.That(view.PillarRadiusAt(1), Is.LessThan(view.PillarRadiusAt(0)));
+                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W1_0"), Is.Null);
 
                 Tick(director, SpawnTelegraphTiming.WarningSeconds * 0.5f);
                 Assert.That(director.AliveCount, Is.EqualTo(2));
-                Assert.That(view.PillarRadius, Is.EqualTo(cover).Within(0.001f));
-                Assert.That(view.Opacity, Is.EqualTo(1f).Within(0.001f));
-                var spawned = FindSpawned(root.scene, "EnemyTemplate_W0_0");
-                Assert.That(spawned, Is.Not.Null);
-                cleanup.Add(spawned);
-                var spawned1 = FindSpawned(root.scene, "EnemyTemplate_W0_1");
-                Assert.That(spawned1, Is.Not.Null);
-                cleanup.Add(spawned1);
+                Assert.That(view.PillarRadiusAt(0), Is.EqualTo(cover).Within(0.001f));
+                Assert.That(view.OpacityAt(0), Is.EqualTo(1f).Within(0.001f));
+                var first = FindSpawned(root.scene, "EnemyTemplate_W1_0");
+                Assert.That(first, Is.Not.Null);
+                cleanup.Add(first);
+                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W1_1"), Is.Null);
+
+                StateOf(director).NotifyEnemyDied();
+                Assert.That(director.AliveCount, Is.EqualTo(1));
+                Assert.That(StateOf(director).WaveIndex, Is.EqualTo(1));
+
+                Tick(director, SpawnTelegraphTiming.StaggerSeconds);
+                var second = FindSpawned(root.scene, "EnemyTemplate_W1_1");
+                Assert.That(second, Is.Not.Null);
+                cleanup.Add(second);
+                Assert.That(director.AliveCount, Is.EqualTo(1));
+                Assert.That(view.PillarRadiusAt(1), Is.EqualTo(cover).Within(0.001f));
 
                 Tick(director, SpawnTelegraphTiming.FadeSeconds);
                 Assert.That(view.MarkerCount, Is.EqualTo(0));
@@ -210,6 +280,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             }
         }
 
+        private static void AssertGroundDisc(GameObject host, float cover)
+        {
+            var circle = FindNamed(host, "RuneCircle");
+            Assert.That(circle, Is.Not.Null);
+            Assert.That(Quaternion.Angle(circle.transform.localRotation, Quaternion.identity), Is.LessThan(0.01f));
+            Assert.That(circle.transform.localScale.y, Is.LessThan(0.2f));
+            Assert.That(circle.transform.localScale.x, Is.GreaterThanOrEqualTo(cover * 2f));
+            Assert.That(circle.transform.localScale.z, Is.EqualTo(circle.transform.localScale.x).Within(0.001f));
+            Assert.That(
+                circle.transform.localPosition.y,
+                Is.EqualTo(SpawnTelegraphTiming.CircleGroundLift).Within(0.001f));
+        }
+
+        private static void AssertPillarReachesOffScreen(GameObject host)
+        {
+            var pillar = FindNamed(host, "LightPillar");
+            Assert.That(pillar, Is.Not.Null);
+            var top = pillar.transform.localPosition.y + pillar.transform.localScale.y;
+            Assert.That(top, Is.EqualTo(SpawnTelegraphTiming.PillarHeight).Within(0.001f));
+            Assert.That(top, Is.GreaterThan(13f));
+        }
+
         private static void AssertGrowth(SpawnTelegraphView view, GameObject host, float progress, float cover)
         {
             Assert.That(view.Opacity, Is.EqualTo(1f).Within(0.001f));
@@ -272,6 +364,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             }
 
             return null;
+        }
+
+        private static WaveEncounterState StateOf(RoomWaveDirector director)
+        {
+            var field = typeof(RoomWaveDirector).GetField("state", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null);
+            return (WaveEncounterState)field.GetValue(director);
         }
 
         private static void Tick(RoomWaveDirector director, float deltaTime)

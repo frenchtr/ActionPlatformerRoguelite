@@ -1,126 +1,236 @@
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.Rendering;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
+    using System.Collections.Generic;
+    using UnityEngine;
+
     /// <summary>
-    /// Rune circle plus a pillar that grows from radius 0 until it covers the spawn,
-    /// then fades out with the circle.
+    /// One warning for a whole wave: a ground disc at each spawn point and a pillar that
+    /// grows until it covers the enemy. Markers in a wave start a short beat apart.
     /// </summary>
     public sealed class SpawnTelegraphView : MonoBehaviour
     {
+        private const string ResourceName = "SpawnTelegraph";
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private const string MaterialResourcePath = "SpawnTelegraph";
+        private static readonly Color CircleColor = new Color(0.45f, 0.2f, 0.95f, 1f);
+        private static readonly Color PillarColor = new Color(0.72f, 0.55f, 1f, 1f);
 
-        private static readonly Color CircleColor = new(0.45f, 0.2f, 0.95f, 1f);
-        private static readonly Color PillarColor = new(0.72f, 0.55f, 1f, 1f);
-
-        private readonly List<Marker> markers = new();
-        private Material material;
-        private MaterialPropertyBlock propertyBlock;
+        private readonly List<Marker> markers = new List<Marker>();
+        private readonly List<int> readyIndices = new List<int>();
+        private Material sharedMaterial;
         private float coverRadius = SpawnTelegraphTiming.MinimumCoverRadius;
-        private float pillarHeight = SpawnTelegraphTiming.PillarHeight;
-        private float opacity = 1f;
-        private bool fading;
-        private float fadeDuration;
-        private float fadeElapsed;
+        private float warningSeconds = SpawnTelegraphTiming.WarningSeconds;
+        private float staggerSeconds;
+        private float elapsed;
+        private bool ownsMaterial;
 
+        /// <summary>How many markers are still in the scene.</summary>
         public int MarkerCount => this.markers.Count;
 
-        public float PillarRadius { get; private set; }
+        /// <summary>Opacity of the first marker. Every marker starts fully opaque.</summary>
+        public float Opacity => this.markers.Count == 0 ? 0f : this.markers[0].Opacity;
 
-        public float Opacity => this.opacity;
+        /// <summary>Current pillar radius of the first marker.</summary>
+        public float PillarRadius => this.PillarRadiusAt(0);
 
-        public bool IsFading => this.fading;
+        public float PillarRadiusAt(int index)
+        {
+            var marker = this.Find(index);
+            return marker == null ? 0f : marker.Progress * this.coverRadius;
+        }
 
-        public void Begin(Vector3[] positions, float coverRadius, float circleDiameter, float pillarHeight)
+        public float OpacityAt(int index)
+        {
+            var marker = this.Find(index);
+            return marker == null ? 0f : marker.Opacity;
+        }
+
+        public bool IsFading
+        {
+            get
+            {
+                for (var i = 0; i < this.markers.Count; i++)
+                {
+                    if (this.markers[i].Fading)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>Builds one ground disc and one pillar per position. Pillars start at radius 0.</summary>
+        public void Begin(
+            IReadOnlyList<Vector3> positions,
+            float coverRadius,
+            float circleDiameter,
+            float pillarHeight,
+            float warningSeconds = SpawnTelegraphTiming.WarningSeconds,
+            float staggerSeconds = 0f)
         {
             this.Clear();
-            this.coverRadius = Mathf.Max(0.01f, coverRadius);
-            this.pillarHeight = Mathf.Max(0.1f, pillarHeight);
-            this.opacity = 1f;
-            this.fading = false;
-            this.fadeElapsed = 0f;
-            this.PillarRadius = 0f;
-
-            if (positions == null || positions.Length == 0)
+            this.coverRadius = Mathf.Max(0.05f, coverRadius);
+            this.warningSeconds = Mathf.Max(0.01f, warningSeconds);
+            this.staggerSeconds = Mathf.Max(0f, staggerSeconds);
+            this.elapsed = 0f;
+            if (positions == null)
             {
                 return;
             }
 
-            this.EnsureMaterial();
-            for (var i = 0; i < positions.Length; i++)
+            var material = this.ResolveMaterial();
+            var diameter = Mathf.Max(circleDiameter, this.coverRadius * 2f + 0.4f);
+            for (var i = 0; i < positions.Count; i++)
             {
-                this.markers.Add(this.CreateMarker(positions[i], circleDiameter));
+                var markerObject = new GameObject("SpawnTelegraph");
+                markerObject.transform.SetParent(this.transform, false);
+                markerObject.transform.position = positions[i];
+                this.markers.Add(new Marker(
+                    i,
+                    markerObject.transform,
+                    CreateDisc(markerObject.transform, diameter, material),
+                    CreatePillar(markerObject.transform, pillarHeight, material)));
             }
 
-            this.SetGrowth(0f);
+            this.Apply();
         }
 
+        /// <summary>Grows every pillar by the same amount. Used when a wave has no stagger.</summary>
         public void SetGrowth(float progress)
         {
-            if (this.fading)
+            if (this.IsFading)
             {
                 return;
             }
 
             var clamped = Mathf.Clamp01(progress);
-            this.PillarRadius = clamped * this.coverRadius;
-            this.opacity = 1f;
+            this.elapsed = clamped * this.warningSeconds;
+            for (var i = 0; i < this.markers.Count; i++)
+            {
+                var marker = this.markers[i];
+                if (marker.Fading || marker.Released)
+                {
+                    continue;
+                }
+
+                marker.Progress = clamped;
+                marker.Opacity = 1f;
+            }
+
             this.Apply();
+        }
+
+        /// <summary>Advances each marker's own clock. Later markers start growing later.</summary>
+        public void Advance(float deltaTime)
+        {
+            if (deltaTime < 0f || this.markers.Count == 0)
+            {
+                return;
+            }
+
+            this.elapsed += deltaTime;
+            for (var i = 0; i < this.markers.Count; i++)
+            {
+                var marker = this.markers[i];
+                if (marker.Fading || marker.Released)
+                {
+                    continue;
+                }
+
+                var local = this.elapsed - (marker.Index * this.staggerSeconds);
+                marker.Progress = local <= 0f ? 0f : Mathf.Clamp01(local / this.warningSeconds);
+                marker.Opacity = 1f;
+            }
+
+            this.Apply();
+        }
+
+        /// <summary>Wave indices whose pillars have just reached cover and have not been claimed.</summary>
+        public List<int> CollectReady()
+        {
+            this.readyIndices.Clear();
+            for (var i = 0; i < this.markers.Count; i++)
+            {
+                var marker = this.markers[i];
+                if (marker.Released || marker.Fading || marker.Progress < 1f)
+                {
+                    continue;
+                }
+
+                marker.Released = true;
+                this.readyIndices.Add(marker.Index);
+            }
+
+            return this.readyIndices;
         }
 
         public void BeginFade(float fadeSeconds)
         {
-            if (this.markers.Count == 0)
+            for (var i = 0; i < this.markers.Count; i++)
+            {
+                this.StartFade(this.markers[i], fadeSeconds, deferTick: false);
+            }
+        }
+
+        public void BeginFade(int index, float fadeSeconds, bool deferTick = false)
+        {
+            var marker = this.Find(index);
+            if (marker == null)
             {
                 return;
             }
 
-            this.fading = false;
-            this.SetGrowth(1f);
-            this.fading = true;
-            this.fadeDuration = Mathf.Max(0f, fadeSeconds);
-            this.fadeElapsed = 0f;
-            if (this.fadeDuration <= 0f)
-            {
-                this.Clear();
-            }
+            this.StartFade(marker, fadeSeconds, deferTick);
         }
 
         public void Tick(float deltaTime)
         {
-            if (!this.fading || this.markers.Count == 0)
+            if (deltaTime < 0f)
             {
                 return;
             }
 
-            this.fadeElapsed += Mathf.Max(0f, deltaTime);
-            var t = this.fadeDuration <= 0f ? 1f : Mathf.Clamp01(this.fadeElapsed / this.fadeDuration);
-            this.opacity = 1f - t;
-            this.Apply();
-            if (t >= 1f)
+            for (var i = this.markers.Count - 1; i >= 0; i--)
             {
-                this.Clear();
-            }
-        }
-
-        public void CopyMarkerPositions(Vector3[] destination)
-        {
-            if (destination == null)
-            {
-                return;
-            }
-
-            var count = Mathf.Min(destination.Length, this.markers.Count);
-            for (var i = 0; i < count; i++)
-            {
-                if (this.markers[i].Root != null)
+                var marker = this.markers[i];
+                if (!marker.Fading)
                 {
-                    destination[i] = this.markers[i].Root.transform.position;
+                    continue;
+                }
+
+                if (marker.SkipFadeTick)
+                {
+                    marker.SkipFadeTick = false;
+                    continue;
+                }
+
+                var duration = Mathf.Max(0.0001f, marker.FadeDuration);
+                marker.FadeElapsed += deltaTime;
+                var fade = Mathf.Clamp01(marker.FadeElapsed / duration);
+                marker.Opacity = 1f - fade;
+                if (fade >= 1f)
+                {
+                    DestroyNow(marker.Root.gameObject);
+                    this.markers.RemoveAt(i);
                 }
             }
+
+            this.Apply();
+        }
+
+        public bool TryCopyPosition(int index, out Vector3 position)
+        {
+            var marker = this.Find(index);
+            if (marker == null)
+            {
+                position = default;
+                return false;
+            }
+
+            position = marker.Root.position;
+            return true;
         }
 
         public void Clear()
@@ -129,144 +239,165 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             {
                 if (this.markers[i].Root != null)
                 {
-                    DestroyNow(this.markers[i].Root);
+                    DestroyNow(this.markers[i].Root.gameObject);
                 }
             }
 
             this.markers.Clear();
-            this.fading = false;
-            this.PillarRadius = 0f;
+            this.readyIndices.Clear();
+            this.elapsed = 0f;
         }
 
-        private Marker CreateMarker(Vector3 position, float circleDiameter)
+        private void OnDestroy()
         {
-            var root = new GameObject("SpawnTelegraphMarker");
-            root.transform.SetParent(this.transform, true);
-            root.transform.position = position;
-            root.transform.rotation = Quaternion.identity;
-
-            var circle = CreateDisc("RuneCircle", root.transform, circleDiameter);
-            var pillar = CreatePillar(root.transform);
-            return new Marker(root, circle, pillar);
-        }
-
-        private Renderer CreateDisc(string name, Transform parent, float diameter)
-        {
-            var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            disc.name = name;
-            StripCollider(disc);
-            disc.transform.SetParent(parent, false);
-            disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            disc.transform.localPosition = new Vector3(0f, diameter * 0.5f, 0f);
-            // Built-in cylinder diameter is 1, so scale X/Z is the world diameter.
-            // After the X rotation the disc faces the side-view camera.
-            disc.transform.localScale = new Vector3(diameter, 0.06f, diameter);
-            return this.PrepareRenderer(disc);
-        }
-
-        private Renderer CreatePillar(Transform parent)
-        {
-            var pillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            pillar.name = "LightPillar";
-            StripCollider(pillar);
-            pillar.transform.SetParent(parent, false);
-            pillar.transform.localPosition = new Vector3(0f, this.pillarHeight * 0.5f, 0f);
-            pillar.transform.localScale = new Vector3(0f, this.pillarHeight * 0.5f, 0f);
-            return this.PrepareRenderer(pillar);
-        }
-
-        private Renderer PrepareRenderer(GameObject target)
-        {
-            var renderer = target.GetComponent<Renderer>();
-            if (this.material != null)
+            if (this.ownsMaterial && this.sharedMaterial != null)
             {
-                renderer.sharedMaterial = this.material;
+                DestroyNow(this.sharedMaterial);
             }
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return renderer;
+        }
+
+        private void StartFade(Marker marker, float fadeSeconds, bool deferTick)
+        {
+            if (marker.Fading)
+            {
+                return;
+            }
+
+            marker.Fading = true;
+            marker.Released = true;
+            marker.SkipFadeTick = deferTick;
+            marker.FadeDuration = Mathf.Max(0.0001f, fadeSeconds);
+            marker.FadeElapsed = 0f;
+            marker.Progress = 1f;
+            marker.Opacity = 1f;
+            this.Apply();
+        }
+
+        private Marker Find(int index)
+        {
+            for (var i = 0; i < this.markers.Count; i++)
+            {
+                if (this.markers[i].Index == index)
+                {
+                    return this.markers[i];
+                }
+            }
+
+            return null;
         }
 
         private void Apply()
         {
-            var pillarScaleX = this.PillarRadius * 2f;
-            var circleColor = CircleColor;
-            circleColor.a = this.opacity;
-            var pillarColor = PillarColor;
-            pillarColor.a = this.opacity;
-
             for (var i = 0; i < this.markers.Count; i++)
             {
                 var marker = this.markers[i];
-                if (marker.Pillar != null)
-                {
-                    var scale = marker.Pillar.transform.localScale;
-                    scale.x = pillarScaleX;
-                    scale.z = pillarScaleX;
-                    marker.Pillar.transform.localScale = scale;
-                    this.ApplyColor(marker.Pillar, pillarColor);
-                }
-
-                if (marker.Circle != null)
-                {
-                    this.ApplyColor(marker.Circle, circleColor);
-                }
+                var radius = marker.Progress * this.coverRadius;
+                var pillarScale = marker.Pillar.localScale;
+                marker.Pillar.localScale = new Vector3(radius * 2f, pillarScale.y, radius * 2f);
+                this.SetColor(marker.Circle, CircleColor, marker.Opacity);
+                this.SetColor(marker.Pillar, PillarColor, marker.Opacity);
             }
         }
 
-        private void ApplyColor(Renderer renderer, Color color)
+        private void SetColor(Transform target, Color color, float opacity)
         {
+            var renderer = target.GetComponent<Renderer>();
             if (renderer == null)
             {
                 return;
             }
 
-            this.propertyBlock ??= new MaterialPropertyBlock();
-            renderer.GetPropertyBlock(this.propertyBlock);
-            this.propertyBlock.SetColor(BaseColorId, color);
-            renderer.SetPropertyBlock(this.propertyBlock);
+            var tinted = color;
+            tinted.a = opacity;
+            var block = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(block);
+            block.SetColor(BaseColorId, tinted);
+            renderer.SetPropertyBlock(block);
         }
 
-        private void EnsureMaterial()
+        private Material ResolveMaterial()
         {
-            if (this.material != null)
+            if (this.sharedMaterial != null)
             {
-                return;
+                return this.sharedMaterial;
             }
 
-            this.material = Resources.Load<Material>(MaterialResourcePath);
-            if (this.material != null)
+            var source = Resources.Load<Material>(ResourceName);
+            if (source != null)
             {
-                return;
+                this.sharedMaterial = source;
+                return this.sharedMaterial;
             }
 
             var shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null)
             {
-                shader = Shader.Find("Sprites/Default");
+                shader = Shader.Find("Unlit/Color");
             }
 
             if (shader == null)
             {
+                return null;
+            }
+
+            this.sharedMaterial = new Material(shader);
+            this.ownsMaterial = true;
+            return this.sharedMaterial;
+        }
+
+        private static Transform CreateDisc(Transform parent, float diameter, Material material)
+        {
+            var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            disc.name = "RuneCircle";
+            disc.transform.SetParent(parent, false);
+            disc.transform.localRotation = Quaternion.identity;
+            disc.transform.localPosition = new Vector3(0f, SpawnTelegraphTiming.CircleGroundLift, 0f);
+            disc.transform.localScale = new Vector3(
+                diameter,
+                SpawnTelegraphTiming.CircleThickness * 0.5f,
+                diameter);
+            PreparePrimitive(disc, material);
+            return disc.transform;
+        }
+
+        private static Transform CreatePillar(Transform parent, float height, Material material)
+        {
+            var pillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pillar.name = "LightPillar";
+            pillar.transform.SetParent(parent, false);
+            var length = Mathf.Max(0.1f, height);
+            pillar.transform.localPosition = new Vector3(0f, length * 0.5f, 0f);
+            pillar.transform.localScale = new Vector3(0f, length * 0.5f, 0f);
+            PreparePrimitive(pillar, material);
+            return pillar.transform;
+        }
+
+        private static void PreparePrimitive(GameObject primitive, Material material)
+        {
+            StripCollider(primitive);
+            var renderer = primitive.GetComponent<Renderer>();
+            if (renderer == null)
+            {
                 return;
             }
 
-            this.material = new Material(shader);
-            this.material.SetFloat("_Surface", 1f);
-            this.material.SetFloat("_ZWrite", 0f);
-            this.material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            this.material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            this.material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            this.material.renderQueue = 3000;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            if (material != null)
+            {
+                renderer.sharedMaterial = material;
+            }
         }
 
-        private static void StripCollider(GameObject target)
+        private static void StripCollider(GameObject primitive)
         {
-            var colliders = target.GetComponents<Collider>();
-            for (var i = 0; i < colliders.Length; i++)
+            var collider = primitive.GetComponent<Collider>();
+            if (collider == null)
             {
-                DestroyImmediate(colliders[i]);
+                return;
             }
+
+            DestroyImmediate(collider);
         }
 
         private static void DestroyNow(Object target)
@@ -286,18 +417,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
         }
 
-        private readonly struct Marker
+        private sealed class Marker
         {
-            public Marker(GameObject root, Renderer circle, Renderer pillar)
+            public Marker(int index, Transform root, Transform circle, Transform pillar)
             {
+                this.Index = index;
                 this.Root = root;
                 this.Circle = circle;
                 this.Pillar = pillar;
+                this.Opacity = 1f;
             }
 
-            public GameObject Root { get; }
-            public Renderer Circle { get; }
-            public Renderer Pillar { get; }
+            public int Index { get; }
+
+            public Transform Root { get; }
+
+            public Transform Circle { get; }
+
+            public Transform Pillar { get; }
+
+            public float Progress { get; set; }
+
+            public float Opacity { get; set; }
+
+            public bool Fading { get; set; }
+
+            public bool Released { get; set; }
+
+            public bool SkipFadeTick { get; set; }
+
+            public float FadeDuration { get; set; }
+
+            public float FadeElapsed { get; set; }
         }
     }
 }
