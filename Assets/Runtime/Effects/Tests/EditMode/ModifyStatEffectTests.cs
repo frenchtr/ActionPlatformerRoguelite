@@ -104,6 +104,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             {
             }
 
+            public void OnDispelled(EffectContext context)
+            {
+            }
+
             public void OnRemoved(EffectContext context)
             {
             }

@@ -19,4 +19,5 @@ MonoBehaviour:
   effectType: 6
   amount: 0
   conditionOnKill: {fileID: 0}
+  acquiredCondition: {fileID: 11400000, guid: d4a8c155e2b74f0a9c1e6b3f0a155b07, type: 2}
   requiresMetaUnlock: 0

@@ -61,10 +61,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool endlessMode;
 
         [SerializeField]
+        [Min(0f)]
+        private float telegraphSeconds = SpawnTelegraphTiming.WarningSeconds;
+
+        [SerializeField]
         private SquadCoordinator squadCoordinator;
 
         private WaveEncounterState state;
         private readonly EncounterClearTracker clearTracker = new();
+        private SpawnTelegraphView telegraphView;
+        private Vector3[] pendingPositions;
+        private bool telegraphShown;
+        private bool releasing;
+        private WaveDefinition releasingWave;
+        private int spawnedThisRelease;
         private bool hasBegun;
 
         private ISignalBus Bus => this.signalBus != null
@@ -172,6 +182,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             {
                 this.room.PlayerEntered -= this.OnRoomPlayerEntered;
             }
+
+            this.ClearTelegraph();
         }
 
         private void Update()
@@ -182,12 +194,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            this.state.Tick(Time.deltaTime);
-            if (this.state.TryConsumeSpawn(out var wave))
+            this.TickEncounter(Time.deltaTime);
+        }
+
+        private void TickEncounter(float deltaTime)
+        {
+            if (this.state == null || this.state.IsCleared)
             {
-                this.SpawnWave(wave);
+                this.PublishClearedIfNeeded();
+                return;
             }
 
+            this.EnsureTelegraphShown();
+            this.state.Tick(deltaTime);
+            if (this.telegraphShown && this.telegraphView != null)
+            {
+                this.telegraphView.Advance(deltaTime);
+            }
+
+            if (this.state.TryConsumeSpawn(out var wave))
+            {
+                if (this.telegraphShown && this.telegraphView != null)
+                {
+                    this.releasing = true;
+                    this.releasingWave = wave;
+                    this.spawnedThisRelease = 0;
+                    this.SpawnReady(wave);
+                }
+                else
+                {
+                    this.SpawnWave(wave);
+                }
+            }
+            else if (this.releasing)
+            {
+                this.SpawnReady(this.releasingWave);
+            }
+
+            this.telegraphView?.Tick(deltaTime);
             this.PublishClearedIfNeeded();
         }
 
@@ -201,7 +245,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.hasBegun = true;
             this.clearTracker.Configure(this.Bus, this.roomId);
             this.clearTracker.Reset();
-            this.state = new WaveEncounterState(this.waves, this.endlessMode);
+            this.ClearTelegraph();
+            this.state = new WaveEncounterState(
+                this.waves,
+                this.endlessMode,
+                this.telegraphSeconds,
+                skipOpeningWaveDelay: this.telegraphSeconds > 0f);
             this.state.Start();
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves, endless={this.endlessMode})",
@@ -246,6 +295,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             // Destroy silently so OnDied does not also advance the wave state.
             var removed = this.DestroyEnemiesSilent();
             this.clearTracker.ClearAlive();
+            this.ClearTelegraph();
             this.state.ForceAdvanceWave();
             this.PublishClearedIfNeeded();
             return $"{this.roomId}: skipped wave (removed={removed}, waveIndex={this.state.WaveIndex}, cleared={this.state.IsCleared}).";
@@ -293,66 +343,192 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void SpawnWave(WaveDefinition wave)
         {
-            if (this.enemyPrefab == null || this.spawnPoints == null || this.spawnPoints.Length == 0)
+            if (!this.CanSpawn())
             {
-                Debug.LogError($"[RoomWaveDirector] {this.roomId} missing prefab or spawn points", this);
                 return;
             }
 
-            // Even spacing prevents overlapping KCC capsules from ejecting through the floor.
             var positions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
+            this.LogWave(wave);
+            for (var i = 0; i < positions.Length; i++)
+            {
+                this.SpawnOne(wave, i, positions[i]);
+            }
+        }
+
+        private void SpawnReady(WaveDefinition wave)
+        {
+            if (this.telegraphView == null || !this.CanSpawn())
+            {
+                return;
+            }
+
+            var ready = this.telegraphView.CollectReady();
+            if (ready.Count == 0)
+            {
+                return;
+            }
+
+            var indices = new int[ready.Count];
+            for (var i = 0; i < ready.Count; i++)
+            {
+                indices[i] = ready[i];
+            }
+
+            if (this.spawnedThisRelease == 0)
+            {
+                this.LogWave(wave);
+            }
+
+            for (var i = 0; i < indices.Length; i++)
+            {
+                var index = indices[i];
+                var position = this.pendingPositions != null && index < this.pendingPositions.Length
+                    ? this.pendingPositions[index]
+                    : this.spawnPoints[index % this.spawnPoints.Length].position;
+                if (this.telegraphView.TryCopyPosition(index, out var marked))
+                {
+                    position = marked;
+                }
+
+                this.SpawnOne(wave, index, position);
+                this.telegraphView.BeginFade(index, SpawnTelegraphTiming.FadeSeconds, deferTick: true);
+                this.spawnedThisRelease++;
+            }
+
+            if (this.spawnedThisRelease >= wave.Count)
+            {
+                this.releasing = false;
+                this.telegraphShown = false;
+                this.pendingPositions = null;
+            }
+        }
+
+        private bool CanSpawn()
+        {
+            if (this.enemyPrefab == null || this.spawnPoints == null || this.spawnPoints.Length == 0)
+            {
+                Debug.LogError($"[RoomWaveDirector] {this.roomId} missing prefab or spawn points", this);
+                return false;
+            }
+
+            return true;
+        }
+
+        private void LogWave(WaveDefinition wave)
+        {
             var absoluteWave = this.state.AbsoluteWaveIndex;
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} spawning wave {absoluteWave + 1}" +
                 (this.endlessMode ? $" (loop {this.state.LoopsCompleted + 1})" : $"/{this.waves.Length}") +
                 $" count={wave.Count}",
                 this);
+        }
 
-            var activeCoordinator = this.squadCoordinator;
-            if (activeCoordinator == null && positions.Length > 1)
+        private void SpawnOne(WaveDefinition wave, int index, Vector3 position)
+        {
+            var rotation = this.spawnPoints[index % this.spawnPoints.Length].rotation;
+            var instance = Instantiate(this.enemyPrefab, position, rotation);
+            var absoluteWave = this.state.AbsoluteWaveIndex;
+            instance.name = $"{this.enemyPrefab.name}_W{absoluteWave}_{index}";
+
+            // Additive chain unloads rooms by scene — keep spawns in the director scene
+            // so Horde enemies do not leak into Gameplay/active and survive unload.
+            if (instance.scene != this.gameObject.scene)
             {
-                activeCoordinator = this.GetComponent<SquadCoordinator>()
-                    ?? this.gameObject.AddComponent<SquadCoordinator>();
-                this.squadCoordinator = activeCoordinator;
+                SceneManager.MoveGameObjectToScene(instance, this.gameObject.scene);
             }
 
-            for (var i = 0; i < positions.Length; i++)
+            SyncSpawnedMotor(instance, position, rotation);
+
+            if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
             {
-                var rotation = this.spawnPoints[i % this.spawnPoints.Length].rotation;
-                var instance = Instantiate(this.enemyPrefab, positions[i], rotation);
-                instance.name = $"{this.enemyPrefab.name}_W{absoluteWave}_{i}";
+                this.clearTracker.Register(healthBehaviour.GetEntityId());
+            }
+            else
+            {
+                Debug.LogError(
+                    $"[RoomWaveDirector] {instance.name} spawned without HealthBehaviour — wave clear will stall",
+                    instance);
+            }
 
-                // Additive chain unloads rooms by scene — keep spawns in the director scene
-                // so Horde enemies do not leak into Gameplay/active and survive unload.
-                if (instance.scene != this.gameObject.scene)
+            var playerRoot = this.playerService?.Player?.Root;
+            if (playerRoot != null && instance.TryGetComponent<IPlayerTargetContext>(out var targetContext))
+            {
+                targetContext.SetPlayerTarget(playerRoot);
+            }
+
+            if (wave.Count > 1)
+            {
+                var activeCoordinator = this.squadCoordinator;
+                if (activeCoordinator == null)
                 {
-                    SceneManager.MoveGameObjectToScene(instance, this.gameObject.scene);
+                    activeCoordinator = this.GetComponent<SquadCoordinator>()
+                        ?? this.gameObject.AddComponent<SquadCoordinator>();
+                    this.squadCoordinator = activeCoordinator;
                 }
 
-                SyncSpawnedMotor(instance, positions[i], rotation);
-
-                if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
-                {
-                    this.clearTracker.Register(healthBehaviour.GetEntityId());
-                }
-                else
-                {
-                    Debug.LogError(
-                        $"[RoomWaveDirector] {instance.name} spawned without HealthBehaviour — wave clear will stall",
-                        instance);
-                }
-
-                var playerRoot = this.playerService?.Player?.Root;
-                if (playerRoot != null && instance.TryGetComponent<IPlayerTargetContext>(out var targetContext))
-                {
-                    targetContext.SetPlayerTarget(playerRoot);
-                }
-
-                if (activeCoordinator != null && instance.TryGetComponent<SquadMemberSensor>(out var squadMember))
+                if (instance.TryGetComponent<SquadMemberSensor>(out var squadMember))
                 {
                     activeCoordinator.Register(squadMember);
                 }
             }
+        }
+
+        private void EnsureTelegraphShown()
+        {
+            if (this.telegraphShown
+                || this.state == null
+                || !this.state.IsWaitingToSpawn
+                || this.telegraphSeconds <= 0f)
+            {
+                return;
+            }
+
+            if (!this.state.TryPeekPendingWave(out var wave))
+            {
+                return;
+            }
+
+            this.pendingPositions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
+            if (this.pendingPositions.Length == 0)
+            {
+                return;
+            }
+
+            var coverRadius = SpawnTelegraphTiming.MeasureCoverRadius(this.enemyPrefab);
+            this.spawnedThisRelease = 0;
+            this.releasing = false;
+            this.EnsureView().Begin(
+                this.pendingPositions,
+                coverRadius,
+                SpawnTelegraphTiming.CircleDiameter,
+                SpawnTelegraphTiming.PillarHeight,
+                this.telegraphSeconds,
+                SpawnTelegraphTiming.StaggerSeconds);
+            this.telegraphShown = true;
+        }
+
+        private SpawnTelegraphView EnsureView()
+        {
+            if (this.telegraphView != null)
+            {
+                return this.telegraphView;
+            }
+
+            var viewObject = new GameObject("SpawnTelegraph");
+            viewObject.transform.SetParent(this.transform, false);
+            this.telegraphView = viewObject.AddComponent<SpawnTelegraphView>();
+            return this.telegraphView;
+        }
+
+        private void ClearTelegraph()
+        {
+            this.telegraphView?.Clear();
+            this.telegraphShown = false;
+            this.releasing = false;
+            this.spawnedThisRelease = 0;
+            this.pendingPositions = null;
         }
 
         private void OnDied(DiedSignal signal)

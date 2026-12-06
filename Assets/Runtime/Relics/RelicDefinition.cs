@@ -29,6 +29,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         [SerializeField]
         private ConditionTemplate conditionOnKill;
         [SerializeField]
+        private ConditionTemplate acquiredCondition;
+        [SerializeField]
         private bool requiresMetaUnlock;
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
@@ -47,6 +49,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         public float Amount => this.amount;
 
         public ConditionTemplate ConditionOnKill => this.conditionOnKill;
+
+        public ConditionTemplate AcquiredCondition => this.acquiredCondition;
 
         public bool RequiresMetaUnlock => this.requiresMetaUnlock;
 
@@ -182,12 +186,63 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
         private void ApplyManaBarrier(IOfferingHost host)
         {
-            if (!host.TryGet<IManaBarrier>(out var barrier))
+            if (!TryResolveConditionBank(host, out var bank))
             {
                 return;
             }
 
-            barrier.Enable();
+            var template = this.acquiredCondition != null
+                ? this.acquiredCondition
+                : this.RuntimeManaBarrierTemplate();
+            var source = bank is Component component ? component.gameObject : null;
+            var before = bank.Conditions.Count;
+            bank.Apply(template, source);
+
+            for (var i = before; i < bank.Conditions.Count; i++)
+            {
+                if (bank.Conditions[i] is Condition condition)
+                {
+                    condition.ArmSpendManaUntilRemoved();
+                }
+            }
+        }
+
+        private ConditionTemplate runtimeManaBarrierTemplate;
+
+        private ConditionTemplate RuntimeManaBarrierTemplate()
+        {
+            if (this.runtimeManaBarrierTemplate != null)
+            {
+                return this.runtimeManaBarrierTemplate;
+            }
+
+            this.runtimeManaBarrierTemplate = ConditionTemplate.CreateRuntime(
+                "mana-barrier",
+                "Mana Barrier",
+                0f,
+                1,
+                true,
+                ConditionIncomingMitigation.SpendManaBeforeHealth);
+            return this.runtimeManaBarrierTemplate;
+        }
+
+        private static bool TryResolveConditionBank(IOfferingHost host, out IConditionBank bank)
+        {
+            if (host != null && host.TryGet(out bank) && bank != null)
+            {
+                return true;
+            }
+
+            if (host is Component component)
+            {
+                bank = component.GetComponent<IConditionBank>()
+                    ?? component.GetComponentInParent<IConditionBank>(true)
+                    ?? component.GetComponentInChildren<IConditionBank>(true);
+                return bank != null;
+            }
+
+            bank = null;
+            return false;
         }
     }
 }

@@ -22,6 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
             this.signalBus.Subscribe<DamagedSignal>(this.OnDamaged);
             this.signalBus.Subscribe<HealthSpentSignal>(this.OnHealthSpent);
             this.signalBus.Subscribe<HealedSignal>(this.OnHealed);
+            this.signalBus.Subscribe<HealthDeniedSignal>(this.OnDenied);
         }
 
         public void Dispose()
@@ -30,6 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
             this.signalBus.Unsubscribe<DamagedSignal>(this.OnDamaged);
             this.signalBus.Unsubscribe<HealthSpentSignal>(this.OnHealthSpent);
             this.signalBus.Unsubscribe<HealedSignal>(this.OnHealed);
+            this.signalBus.Unsubscribe<HealthDeniedSignal>(this.OnDenied);
         }
         
         private void OnHealthReset(HealthResetSignal signal)
@@ -73,6 +75,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
 
             var percentage = signal.Target.Health.GetPercentage();
             this.view.AnimateTo(percentage);
+        }
+
+        private void OnDenied(HealthDeniedSignal signal)
+        {
+            if (signal.Target != this.entity || signal.Target?.Health == null)
+            {
+                return;
+            }
+
+            this.view.FlashDenied(signal.Target.Health.GetPercentage());
         }
     }
 }

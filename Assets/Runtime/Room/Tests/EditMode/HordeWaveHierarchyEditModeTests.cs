@@ -8,11 +8,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 {
     public class HordeWaveHierarchyEditModeTests
     {
-        private const string Horde01ScenePath = "Assets/Scenes/Gameplay/Rooms/Horde_01.unity";
+        private const string Horde01ScenePath = "Assets/Scenes/Gameplay/Rooms/Combat_01.unity";
 
-        [TestCase("Assets/Scenes/Gameplay/Rooms/Horde_01.unity", "Horde_01")]
-        [TestCase("Assets/Scenes/Gameplay/Rooms/Horde_02.unity", "Horde_02")]
-        [TestCase("Assets/Scenes/Gameplay/Rooms/Horde_03.unity", "Horde_03")]
+        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_01.unity", "Combat_01")]
+        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_02.unity", "Combat_02")]
+        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_03.unity", "Combat_03")]
+        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_04.unity", "Combat_04")]
+        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_05.unity", "Combat_05")]
         public void HordeWaveDirector_IsChildOfRoom(string scenePath, string expectedRoomId)
         {
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);

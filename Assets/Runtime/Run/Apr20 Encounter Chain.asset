@@ -13,37 +13,108 @@ MonoBehaviour:
   m_Name: Apr20 Encounter Chain
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.EncounterChainDefinition
   entries:
-  - sceneName: Hub
+  - scene:
+      sceneName: Hub
+      assetGuid: 
+    sceneName: 
     roomType: 6
-  - sceneName: Gate
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
     roomType: 7
-  - sceneName: TeachingHorde
+  - scene:
+      sceneName: TeachingHorde
+      assetGuid: 
+    sceneName: 
     roomType: 0
-  - sceneName: Gate
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
     roomType: 7
-  - sceneName: Horde_01
+  - scene:
+      sceneName: Combat_01
+      assetGuid: 
+    sceneName: 
     roomType: 0
-  - sceneName: Gate
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
     roomType: 7
-  - sceneName: Horde_02
+  - scene:
+      sceneName: Combat_02
+      assetGuid: 
+    sceneName: 
     roomType: 0
-  - sceneName: Gate
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
     roomType: 7
-  - sceneName: Elite
+  - scene:
+      sceneName: Elite
+      assetGuid: 
+    sceneName: 
     roomType: 1
-  - sceneName: Gate
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
     roomType: 7
-  - sceneName: Shop
+  - scene:
+      sceneName: Shop
+      assetGuid: 
+    sceneName: 
     roomType: 2
-  - sceneName: Gate
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
     roomType: 7
-  - sceneName: Horde_03
+  - scene:
+      sceneName: Combat_03
+      assetGuid: 
+    sceneName: 
     roomType: 0
-  - sceneName: Gate
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
     roomType: 7
-  - sceneName: Boss
+  - scene:
+      sceneName: Combat_04
+      assetGuid: 
+    sceneName: 
+    roomType: 0
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
+    roomType: 7
+  - scene:
+      sceneName: Combat_05
+      assetGuid: 
+    sceneName: 
+    roomType: 0
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
+    roomType: 7
+  - scene:
+      sceneName: Boss
+      assetGuid: 
+    sceneName: 
     roomType: 3
-  - sceneName: Gate
+  - scene:
+      sceneName: Gate
+      assetGuid: 
+    sceneName: 
     roomType: 7
-  - sceneName: Hub
+  - scene:
+      sceneName: Hub
+      assetGuid: 
+    sceneName: 
     roomType: 6
