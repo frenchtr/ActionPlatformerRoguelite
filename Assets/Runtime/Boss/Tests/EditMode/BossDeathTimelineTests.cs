@@ -22,8 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var tracks = timeline.GetOutputTracks().ToList();
             Assert.That(tracks.Any(track => track.GetType().Name == "CinemachineTrack"), Is.True);
-            Assert.That(tracks.Count(track => track.GetType().Name == "TransformTweenTrack"), Is.GreaterThanOrEqualTo(3));
-            Assert.That(tracks.Any(track => track.GetType().Name == "RendererColorTweenTrack"), Is.True);
+            Assert.That(tracks.Any(track => track.GetType().Name == "TransformTweenTrack"), Is.False);
+            var colorTrack = tracks.First(track => track.GetType().Name == "RendererColorTweenTrack");
+            var fade = colorTrack.GetClips().OrderBy(clip => clip.end).Last();
+            var fadeColor = new SerializedObject(fade.asset).FindProperty("to").colorValue;
+            Assert.That(fadeColor.a, Is.EqualTo(0f).Within(0.001f));
             Assert.That(tracks.Any(track => track is ActivationTrack), Is.True);
 
             var signals = tracks.OfType<SignalTrack>().ToList();
@@ -43,7 +46,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(director, Is.Not.Null);
             Assert.That(director.playOnAwake, Is.False);
             Assert.That(AssetDatabase.GetAssetPath(director.playableAsset), Is.EqualTo(TimelinePath));
-            Assert.That(prefab.GetComponent<BossDeathCelebration>(), Is.Not.Null);
+            var celebration = prefab.GetComponent<BossDeathCelebration>();
+            Assert.That(celebration, Is.Not.Null);
+            var celebrationObject = new SerializedObject(celebration);
+            Assert.That(celebrationObject.FindProperty("deathFadeMaterial").objectReferenceValue, Is.Not.Null);
+            Assert.That(celebrationObject.FindProperty("bodyRenderer").objectReferenceValue, Is.Not.Null);
             Assert.That(prefab.GetComponent<SignalReceiver>(), Is.Not.Null);
 
             var shot = prefab.transform.Find("DeathShot");
