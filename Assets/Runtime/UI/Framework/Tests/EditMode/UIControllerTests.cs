@@ -79,6 +79,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
+        public void SetUnpausedTimeScale_DuringPause_RestoresChosenScale()
+        {
+            var layers = CreateLayers();
+            var controller = new UIController(layers);
+            var overlay = CreateScreen("offering", pauses: true);
+            Time.timeScale = 4f;
+
+            controller.PushOverlay(overlay);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.AreEqual(4f, controller.UnpausedTimeScale);
+
+            controller.SetUnpausedTimeScale(2f);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.AreEqual(2f, controller.UnpausedTimeScale);
+
+            controller.PopOverlay();
+            Assert.AreEqual(2f, Time.timeScale);
+
+            Object.DestroyImmediate(overlay.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
         public void SetSystemContentActive_SurvivesScreenRefresh()
         {
             var layers = CreateLayers();

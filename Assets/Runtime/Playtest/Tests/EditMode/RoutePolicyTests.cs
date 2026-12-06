@@ -1,0 +1,75 @@
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
+{
+    public sealed class RoutePolicyTests
+    {
+        [Test]
+        public void HazardOverlap_DashesAndJumps()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                DashReady = true,
+            };
+            snapshot.Hazards.Add(new BotHazard
+            {
+                Center = new Vector3(0f, 0.9f, 0f),
+                Size = new Vector3(4f, 3f, 3f),
+                ParryWindowOpen = true,
+            });
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.DashDown, Is.True);
+            Assert.That(command.JumpDown, Is.True);
+            Assert.That(command.BlockHeld, Is.True);
+            Assert.That(command.MoveX, Is.Not.EqualTo(0f));
+        }
+
+        [Test]
+        public void ClearPathEast_MovesPositive()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(10f, 0f, 0f),
+                DashReady = true,
+            };
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(command.AttackDown, Is.False);
+            Assert.That(command.InteractDown, Is.False);
+        }
+
+        [Test]
+        public void EnemyInReach_Attacks()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                AbilityReady = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(12f, 0f, 0f),
+            };
+            snapshot.EnemyPositions.Add(new Vector3(1.2f, 0f, 0f));
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.AttackDown, Is.True);
+            Assert.That(command.AbilityDown, Is.True);
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+        }
+    }
+}
