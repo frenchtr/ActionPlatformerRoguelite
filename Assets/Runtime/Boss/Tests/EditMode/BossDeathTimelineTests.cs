@@ -22,7 +22,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var tracks = timeline.GetOutputTracks().ToList();
             Assert.That(tracks.Any(track => track.GetType().Name == "CinemachineTrack"), Is.True);
-            Assert.That(tracks.Any(track => track.GetType().Name == "TransformTweenTrack"), Is.False);
+            var motionClips = tracks
+                .Where(track => track.GetType().Name == "TransformTweenTrack")
+                .SelectMany(track => track.GetClips())
+                .ToList();
+            Assert.That(motionClips.Any(clip => Sink(clip)), Is.True, "The body should slide down through the floor.");
+            Assert.That(motionClips.Any(clip => Additive(clip)), Is.True, "The body should shake on top of the slide.");
             var colorTrack = tracks.First(track => track.GetType().Name == "RendererColorTweenTrack");
             var fade = colorTrack.GetClips().OrderBy(clip => clip.end).Last();
             var fadeColor = new SerializedObject(fade.asset).FindProperty("to").colorValue;
@@ -58,6 +63,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var cameraType = System.Type.GetType("Unity.Cinemachine.CinemachineCamera, Unity.Cinemachine");
             Assert.That(cameraType, Is.Not.Null);
             Assert.That(shot.GetComponent(cameraType), Is.Not.Null);
+        }
+
+        private static bool Sink(TimelineClip clip)
+        {
+            var serialized = new SerializedObject(clip.asset);
+            return serialized.FindProperty("channel").enumValueIndex == 0
+                && serialized.FindProperty("to").vector3Value.y < -1f;
+        }
+
+        private static bool Additive(TimelineClip clip)
+        {
+            return new SerializedObject(clip.asset).FindProperty("blendMode").enumValueIndex == 1;
         }
     }
 }
