@@ -153,6 +153,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 $"branch candidate '{candidateId}'",
+                acceptLoad: null,
                 loaded =>
                 {
                     // Keep dormant until promoted through a normal seam unlock.
