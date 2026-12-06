@@ -17,15 +17,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 new EncounterChainEntry("Gate", RoomType.Gate),
                 new EncounterChainEntry("TeachingHorde", RoomType.Horde),
                 new EncounterChainEntry("Gate", RoomType.Gate),
-                new EncounterChainEntry("Horde_01", RoomType.Horde),
+                new EncounterChainEntry("Combat_01", RoomType.Horde),
                 new EncounterChainEntry("Gate", RoomType.Gate),
-                new EncounterChainEntry("Horde_02", RoomType.Horde),
+                new EncounterChainEntry("Combat_02", RoomType.Horde),
                 new EncounterChainEntry("Gate", RoomType.Gate),
                 new EncounterChainEntry("Elite", RoomType.Elite),
                 new EncounterChainEntry("Gate", RoomType.Gate),
                 new EncounterChainEntry("Shop", RoomType.Shop),
                 new EncounterChainEntry("Gate", RoomType.Gate),
-                new EncounterChainEntry("Horde_03", RoomType.Horde),
+                new EncounterChainEntry("Combat_03", RoomType.Horde),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Combat_04", RoomType.Horde),
+                new EncounterChainEntry("Gate", RoomType.Gate),
+                new EncounterChainEntry("Combat_05", RoomType.Horde),
                 new EncounterChainEntry("Gate", RoomType.Gate),
                 new EncounterChainEntry("Boss", RoomType.Boss),
                 new EncounterChainEntry("Gate", RoomType.Gate),
@@ -34,17 +38,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 
             var chain = new EncounterChain(definition);
 
-            Assert.That(chain.Count, Is.EqualTo(17));
+            Assert.That(chain.Count, Is.EqualTo(21));
             Assert.That(chain.StartHubIndex, Is.EqualTo(0));
-            Assert.That(chain.TrailingHubIndex, Is.EqualTo(16));
+            Assert.That(chain.TrailingHubIndex, Is.EqualTo(20));
             Assert.That(chain.GetSceneName(2), Is.EqualTo("TeachingHorde"));
             Assert.That(chain.GetRoomType(2), Is.EqualTo(RoomType.Horde));
-            Assert.That(chain.GetSceneName(4), Is.EqualTo("Horde_01"));
+            Assert.That(chain.GetSceneName(4), Is.EqualTo("Combat_01"));
             Assert.That(chain.FindFirstIndex(RoomType.Elite), Is.EqualTo(8));
             Assert.That(chain.GetSceneName(8), Is.EqualTo("Elite"));
             Assert.That(chain.GetRoomType(8), Is.EqualTo(RoomType.Elite));
-            Assert.That(chain.FindFirstIndex(RoomType.Boss), Is.EqualTo(14));
-            Assert.That(chain.FindLastIndex(RoomType.Home), Is.EqualTo(16));
+            Assert.That(chain.FindFirstIndex(RoomType.Boss), Is.EqualTo(18));
+            Assert.That(chain.FindLastIndex(RoomType.Home), Is.EqualTo(20));
         }
 
         [Test]
