@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             return $"Shop_{chainIndex}";
         }
 
-        public static void Assign(Room room, int chainIndex)
+        public static void Assign(Rooms.Room room, int chainIndex)
         {
             if (room == null || room.RoomType != RoomType.Shop)
             {
