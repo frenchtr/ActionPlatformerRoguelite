@@ -16,6 +16,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
     public sealed class CrossroadsDestinationInteractable : MonoBehaviour
     {
         private static readonly Collider[] OverlapBuffer = new Collider[16];
+        private static readonly Color IdlePedestalColor = new Color(0.25f, 0.55f, 0.85f, 1f);
+        private static readonly Color SelectedPedestalColor = new Color(1f, 0.85f, 0.2f, 1f);
 
         [SerializeField]
         private InputActionAsset actions;
@@ -35,11 +37,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         [SerializeField]
         private TextMesh label;
 
+        [SerializeField]
+        private MeshRenderer pedestalRenderer;
+
         private Collider triggerCollider;
         private InputAction interact;
         private bool playerInRange;
         private bool promptPublished;
         private bool locked;
+        private bool selected;
+        private Vector3 pedestalBaseScale = Vector3.one;
         private RoomType roomType;
         private string candidateId;
         private string displayName;
@@ -60,6 +67,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             this.inputGate = gate;
             // AddComponent enables the behaviour before Wire runs — bind Interact here too.
             this.BindInteractAction();
+        }
+
+        public void SetPedestalRenderer(MeshRenderer renderer)
+        {
+            this.pedestalRenderer = renderer;
+            if (renderer != null)
+            {
+                this.pedestalBaseScale = renderer.transform.localScale;
+                this.ApplyPedestalVisual();
+            }
         }
 
         public void SetLabel(TextMesh mesh)
@@ -91,6 +108,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         }
 
         public bool IsConfigured => !string.IsNullOrEmpty(this.displayName);
+
+        public void SetHighlighted(bool highlighted)
+        {
+            this.selected = highlighted;
+            this.ApplyPedestalVisual();
+        }
+
+        /// <summary>Audio via <see cref="InteractAcceptedSignal"/> + pedestal flash.</summary>
+        public void PlaySelectedFeedback()
+        {
+            this.SetHighlighted(true);
+            ISignalBus bus = this.signalBus;
+            bus?.Publish(new InteractAcceptedSignal { Source = this });
+        }
 
         public void SetLocked(bool value)
         {
@@ -155,6 +186,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             {
                 this.Selected?.Invoke(this);
             }
+        }
+
+        private void ApplyPedestalVisual()
+        {
+            if (this.pedestalRenderer == null)
+            {
+                return;
+            }
+
+            this.pedestalRenderer.material.color =
+                this.selected ? SelectedPedestalColor : IdlePedestalColor;
+            this.pedestalRenderer.transform.localScale = this.selected
+                ? this.pedestalBaseScale * 1.15f
+                : this.pedestalBaseScale;
         }
 
         private void RefreshPlayerInRange()

@@ -52,6 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         private string sceneA;
         private string sceneB;
         private bool committed;
+        private bool commitInFlight;
         private bool bootstrapped;
         private bool bootstrapInFlight;
         private bool bootstrapRequested;
@@ -123,10 +124,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
 
             var pedestalRenderer = pedestal.GetComponent<MeshRenderer>();
-            if (pedestalRenderer != null)
-            {
-                pedestalRenderer.material.color = new Color(0.25f, 0.55f, 0.85f, 1f);
-            }
 
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true;
@@ -134,6 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             box.size = new Vector3(2.5f, 2.5f, 2.5f);
             var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
             interactable.Wire(this.actions, this.signalBus, this.inputGate);
+            interactable.SetPedestalRenderer(pedestalRenderer);
 
             var labelGo = new GameObject("Label");
             labelGo.transform.SetParent(go.transform, false);
@@ -345,12 +343,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             this.destinationA?.Configure(CandidateIdA, typeA, this.sceneA);
             this.destinationB?.Configure(CandidateIdB, typeB, this.sceneB);
 
-            await this.streamer.LoadBranchCandidateAsync(CandidateIdA, this.sceneA);
-            await this.streamer.LoadBranchCandidateAsync(CandidateIdB, this.sceneB);
+            var loadedA = await this.streamer.LoadBranchCandidateAsync(CandidateIdA, this.sceneA);
+            var loadedB = await this.streamer.LoadBranchCandidateAsync(CandidateIdB, this.sceneB);
+            if (loadedA == null)
+            {
+                Debug.LogError(
+                    $"[CrossroadsBranchController] Failed to load candidate A '{this.sceneA}'.");
+                this.destinationA?.SetLocked(true);
+            }
 
-            if (this.destinationA != null)
+            if (loadedB == null)
+            {
+                Debug.LogError(
+                    $"[CrossroadsBranchController] Failed to load candidate B '{this.sceneB}'.");
+                this.destinationB?.SetLocked(true);
+            }
+
+            if (loadedA != null && this.destinationA != null)
             {
                 this.ApplySelection(this.destinationA, this.sceneA);
+            }
+            else if (loadedB != null && this.destinationB != null)
+            {
+                this.ApplySelection(this.destinationB, this.sceneB);
+            }
+            else
+            {
+                Debug.LogError(
+                    "[CrossroadsBranchController] Both branch candidates failed to load — path is blocked.");
+                this.bootstrapped = false;
+                this.streamer.ClearChainIndexSuspend(this.nextCombatIndex);
+                return;
             }
 
             Debug.Log(
@@ -404,11 +427,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 return;
             }
 
+            if (!this.streamer.TryGetBranchCandidate(destination.CandidateId, out _))
+            {
+                Debug.LogWarning(
+                    $"[CrossroadsBranchController] Ignoring select for unloaded candidate '{destination.CandidateId}'.");
+                return;
+            }
+
             var scene = destination.CandidateId == CandidateIdA ? this.sceneA : this.sceneB;
-            this.ApplySelection(destination, scene);
+            this.ApplySelection(destination, scene, playFeedback: true);
         }
 
-        private void ApplySelection(CrossroadsDestinationInteractable destination, string sceneName)
+        private void ApplySelection(
+            CrossroadsDestinationInteractable destination,
+            string sceneName,
+            bool playFeedback = false)
         {
             this.selectedCandidateId = destination.CandidateId;
             this.selectedType = destination.RoomType;
@@ -416,6 +449,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             var portalModule = this.portalGate != null ? this.portalGate.LevelModule : null;
             this.streamer.SnapBranchCandidateToPortalEast(destination.CandidateId, portalModule);
             _ = this.EnsureExitGateEastOfSelectionAsync();
+
+            this.destinationA?.SetHighlighted(destination == this.destinationA);
+            this.destinationB?.SetHighlighted(destination == this.destinationB);
+            if (playFeedback)
+            {
+                destination.PlaySelectedFeedback();
+            }
+            else
+            {
+                destination.SetHighlighted(true);
+            }
+
             Debug.Log(
                 $"[CrossroadsBranchController] Selected {this.selectedType} ('{this.selectedScene}') " +
                 $"candidate={this.selectedCandidateId}.");
@@ -476,21 +521,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
         private void BeginCommit()
         {
-            if (this.committed)
+            if (this.committed || this.commitInFlight)
             {
                 return;
             }
-
-            this.committed = true;
-            this.destinationA?.SetLocked(true);
-            this.destinationB?.SetLocked(true);
-            this.UnwirePortalGate();
 
             if (string.IsNullOrEmpty(this.selectedCandidateId))
             {
                 Debug.LogError("[CrossroadsBranchController] Commit with no selection.");
                 return;
             }
+
+            this.commitInFlight = true;
+            this.destinationA?.SetLocked(true);
+            this.destinationB?.SetLocked(true);
+            this.UnwirePortalGate();
 
             this.definition.TrySetEntry(
                 this.nextCombatIndex,
@@ -505,14 +550,87 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
         private async Task FinalizeCommitAsync(LevelModule portalModule)
         {
-            await this.streamer.PromoteBranchCandidateAsync(
-                this.selectedCandidateId,
-                this.nextCombatIndex,
-                portalModule);
-            await this.EnsureExitGateEastOfSelectionAsync();
+            try
+            {
+                if (!this.streamer.TryGetBranchCandidate(this.selectedCandidateId, out _))
+                {
+                    Debug.LogWarning(
+                        $"[CrossroadsBranchController] Selected candidate '{this.selectedCandidateId}' " +
+                        "missing at commit — reloading.");
+                    var reloaded = await this.streamer.LoadBranchCandidateAsync(
+                        this.selectedCandidateId,
+                        this.selectedScene);
+                    if (reloaded != null && portalModule != null)
+                    {
+                        this.streamer.SnapBranchCandidateToPortalEast(
+                            this.selectedCandidateId,
+                            portalModule);
+                    }
+                }
 
-            Debug.Log(
-                $"[CrossroadsBranchController] Committed {this.selectedType} at chain index {this.nextCombatIndex}.");
+                var promoted = await this.streamer.PromoteBranchCandidateAsync(
+                    this.selectedCandidateId,
+                    this.nextCombatIndex,
+                    portalModule);
+                if (promoted == null)
+                {
+                    var fallbackId = this.selectedCandidateId == CandidateIdA ? CandidateIdB : CandidateIdA;
+                    var fallbackScene = fallbackId == CandidateIdA ? this.sceneA : this.sceneB;
+                    var fallbackType = fallbackId == CandidateIdA
+                        ? (this.destinationA != null ? this.destinationA.RoomType : this.selectedType)
+                        : (this.destinationB != null ? this.destinationB.RoomType : this.selectedType);
+
+                    if (!this.streamer.TryGetBranchCandidate(fallbackId, out _))
+                    {
+                        await this.streamer.LoadBranchCandidateAsync(fallbackId, fallbackScene);
+                    }
+
+                    if (this.streamer.TryGetBranchCandidate(fallbackId, out _))
+                    {
+                        Debug.LogWarning(
+                            $"[CrossroadsBranchController] Falling back to candidate '{fallbackId}' after promote failure.");
+                        this.selectedCandidateId = fallbackId;
+                        this.selectedScene = fallbackScene;
+                        this.selectedType = fallbackType;
+                        this.definition.TrySetEntry(
+                            this.nextCombatIndex,
+                            new EncounterChainEntry(this.selectedScene, this.selectedType));
+                        if (portalModule != null)
+                        {
+                            this.streamer.SnapBranchCandidateToPortalEast(fallbackId, portalModule);
+                        }
+
+                        promoted = await this.streamer.PromoteBranchCandidateAsync(
+                            fallbackId,
+                            this.nextCombatIndex,
+                            portalModule);
+                    }
+                }
+
+                if (promoted == null)
+                {
+                    Debug.LogError(
+                        "[CrossroadsBranchController] Commit failed — no branch candidate could be promoted.");
+                    this.destinationA?.SetLocked(false);
+                    this.destinationB?.SetLocked(false);
+                    if (this.portalGate != null)
+                    {
+                        this.portalGate.PlayerPassedThroat += this.OnPortalGatePassed;
+                    }
+
+                    return;
+                }
+
+                this.committed = true;
+                await this.EnsureExitGateEastOfSelectionAsync();
+
+                Debug.Log(
+                    $"[CrossroadsBranchController] Committed {this.selectedType} at chain index {this.nextCombatIndex}.");
+            }
+            finally
+            {
+                this.commitInFlight = false;
+            }
         }
 
         private void UnwirePortalGate()

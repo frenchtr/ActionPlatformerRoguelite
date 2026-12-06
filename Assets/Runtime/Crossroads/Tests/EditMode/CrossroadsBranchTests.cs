@@ -23,6 +23,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
                 Assert.That(interactable.IsConfigured, Is.True);
                 Assert.That(interactable.CandidateId, Is.EqualTo(CrossroadsBranchController.CandidateIdB));
                 Assert.That(interactable.RoomType, Is.EqualTo(RoomType.Elite));
+
+                interactable.SetHighlighted(true);
+                interactable.SetHighlighted(false);
             }
             finally
             {

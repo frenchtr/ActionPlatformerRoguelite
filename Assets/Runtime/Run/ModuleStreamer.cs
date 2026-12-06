@@ -775,7 +775,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return Task.FromResult<LevelModule>(null);
             }
 
-            var sceneCountBefore = SceneManager.sceneCount;
+            // Capture handles (not indices): unloading during an additive load can reshuffle
+            // SceneManager indices, and duplicate scene names (e.g. second Elite) must not bind
+            // to an already-tracked instance.
+            var handlesBefore = CaptureLoadedSceneHandles();
             var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
             if (loadOperation == null)
             {
@@ -789,7 +792,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 try
                 {
-                    if (!TryFindNewlyLoadedScene(sceneName, sceneCountBefore, out var scene))
+                    if (!TryFindNewlyLoadedScene(sceneName, handlesBefore, out var scene))
                     {
                         Debug.LogError(
                             $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
@@ -826,16 +829,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return tcs.Task;
         }
 
-        private static bool TryFindNewlyLoadedScene(string sceneName, int sceneCountBefore, out Scene scene)
+        private static HashSet<int> CaptureLoadedSceneHandles()
         {
-            for (var i = sceneCountBefore; i < SceneManager.sceneCount; i++)
+            var handles = new HashSet<int>();
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.IsValid())
+                {
+                    handles.Add(scene.handle);
+                }
+            }
+
+            return handles;
+        }
+
+        private static bool TryFindNewlyLoadedScene(
+            string sceneName,
+            HashSet<int> handlesBefore,
+            out Scene scene)
+        {
+            for (var i = 0; i < SceneManager.sceneCount; i++)
             {
                 var candidate = SceneManager.GetSceneAt(i);
-                if (candidate.isLoaded && candidate.name == sceneName)
+                if (!candidate.IsValid() || !candidate.isLoaded || candidate.name != sceneName)
                 {
-                    scene = candidate;
-                    return true;
+                    continue;
                 }
+
+                if (handlesBefore != null && handlesBefore.Contains(candidate.handle))
+                {
+                    continue;
+                }
+
+                scene = candidate;
+                return true;
             }
 
             scene = default;
