@@ -357,6 +357,7 @@ MonoBehaviour:
   startOnEnable: 0
   beginOnRoomEnter: 1
   endlessMode: 0
+  telegraphSeconds: 2.5
   squadCoordinator: {fileID: 0}
 --- !u!43 &435735539
 Mesh:
@@ -3069,7 +3070,7 @@ Transform:
   m_GameObject: {fileID: 1630943607}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 2, y: 0, z: 0}
+  m_LocalPosition: {x: 1, y: 0, z: -0.000000119209275}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3344,7 +3345,7 @@ Transform:
   m_GameObject: {fileID: 1925036339}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 8, y: 0, z: 0}
+  m_LocalPosition: {x: 9, y: 0, z: 0.000000119209275}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
