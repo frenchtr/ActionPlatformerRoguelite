@@ -21,6 +21,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
         }
 
         [Test]
+        public void RoomCleared_AppliesGoldMultiplier()
+        {
+            var bus = new SignalBus();
+            var wallet = new GoldWallet();
+            using var grant = new RoomClearGoldGrant(bus, wallet, 25, () => 1.5f);
+
+            bus.Publish(new RoomClearedSignal { RoomId = "HordeStub" });
+
+            Assert.AreEqual(38, wallet.Balance);
+        }
+
+        [Test]
         public void RoomCleared_WhenSuppressGoldReward_DoesNotGrant()
         {
             var bus = new SignalBus();

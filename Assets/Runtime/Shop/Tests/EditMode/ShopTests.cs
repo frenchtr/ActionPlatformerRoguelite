@@ -4,7 +4,10 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -60,6 +63,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         }
 
         [Test]
+        public void TryBuy_AppliesShopPriceDiscount()
+        {
+            var wallet = new GoldWallet();
+            wallet.Add(20);
+
+            var scalars = new FakeRunRewardScalars();
+            scalars.ShopPrice.AddModifier(
+                new StatModifier(
+                    new PriorityModifierGroup(0),
+                    ModifierStackingMode.Additive,
+                    -0.25f,
+                    this));
+
+            var offering = CreateOffering("Sale", OfferingEffectType.Heal, 5f);
+            var host = new FakeHost(new FakeHasHealth(), scalars);
+            var shop = new ShopVisit(
+                wallet,
+                host,
+                new List<ShopStockItem> { new(offering, 20) });
+
+            Assert.AreEqual(15, shop.GetPrice(0));
+            Assert.IsTrue(shop.TryBuy(0));
+            Assert.AreEqual(5, wallet.Balance);
+            Object.DestroyImmediate(offering);
+        }
+
+        [Test]
+        public void ShopPricing_ClampsDeepDiscount()
+        {
+            Assert.AreEqual(2, ShopPricing.Apply(20, 0.05f));
+            Assert.AreEqual(40, ShopPricing.Apply(20, 2.5f));
+        }
+
+        [Test]
         public void LeaveWithoutBuying_LeavesGoldUnchanged()
         {
             var wallet = new GoldWallet();
@@ -100,13 +137,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             public IHealth Health { get; set; }
         }
 
+        private sealed class FakeRunRewardScalars : IRunRewardScalars
+        {
+            public FakeRunRewardScalars()
+            {
+                this.ShopPrice = new Stat { Base = 1f };
+                this.XpGain = new Stat { Base = 1f };
+                this.GoldGain = new Stat { Base = 1f };
+            }
+
+            public IStat XpGain { get; }
+
+            public IStat GoldGain { get; }
+
+            public IStat ShopPrice { get; }
+
+            public void Reset()
+            {
+                (this.ShopPrice as Stat)?.ClearModifiers();
+            }
+        }
+
         private sealed class FakeHost : IOfferingHost
         {
             private readonly FakeHasHealth hasHealth;
+            private readonly IRunRewardScalars scalars;
 
-            public FakeHost(FakeHasHealth hasHealth)
+            public FakeHost(FakeHasHealth hasHealth, IRunRewardScalars scalars = null)
             {
                 this.hasHealth = hasHealth;
+                this.scalars = scalars;
             }
 
             public bool TryGet<T>(out T service) where T : class
@@ -115,6 +175,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
                 {
                     service = this.hasHealth as T;
                     return service != null;
+                }
+
+                if (this.scalars is T scalarService)
+                {
+                    service = scalarService;
+                    return true;
                 }
 
                 service = null;
