@@ -61,6 +61,119 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(cooldown.Amount, Is.EqualTo(0.5f).Within(0.001f));
         }
 
+        [Test]
+        public void IronReserve_RaisesMaxHealthWithoutHeal()
+        {
+            var offering = Load<OfferingDefinition>("Iron Reserve.asset");
+            Assert.That(offering.Effects.Count, Is.EqualTo(1));
+            var modify = offering.Effects[0] as ModifyStatEffectTemplate;
+            Assert.That(modify, Is.Not.Null);
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.MaximumHealth));
+            Assert.That(modify.Value, Is.EqualTo(20f).Within(0.001f));
+        }
+
+        [Test]
+        public void DeepReservoir_RaisesMaxManaAndRestores()
+        {
+            var offering = Load<StatUpgradeOffering>("Deep Reservoir.asset");
+            Assert.That(offering.Kind, Is.EqualTo(OfferingKind.Sustain));
+            Assert.That(offering.Effects.Count, Is.EqualTo(2));
+            var modify = offering.Effects[0] as ModifyStatEffectTemplate;
+            var restore = offering.Effects[1] as RestoreManaEffectTemplate;
+            Assert.That(modify, Is.Not.Null);
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.MaximumMana));
+            Assert.That(modify.Value, Is.EqualTo(20f).Within(0.001f));
+            Assert.That(restore, Is.Not.Null);
+            Assert.That(restore.Amount, Is.EqualTo(20f).Within(0.001f));
+        }
+
+        [Test]
+        public void FleetFooting_AddsMoveSpeed()
+        {
+            var offering = Load<StatUpgradeOffering>("Fleet Footing.asset");
+            Assert.That(offering.Kind, Is.EqualTo(OfferingKind.StatUpgrade));
+            var modify = offering.Effects[0] as ModifyStatEffectTemplate;
+            Assert.That(modify, Is.Not.Null);
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.MoveSpeed));
+            Assert.That(modify.Value, Is.EqualTo(1f).Within(0.001f));
+        }
+
+        [Test]
+        public void ArcSurge_AddsAbilityDamage()
+        {
+            var offering = Load<AbilityCooldownUpgradeOffering>("Arc Surge.asset");
+            var modify = offering.Effects[0] as ModifyStatEffectTemplate;
+            Assert.That(modify, Is.Not.Null);
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AbilityDamage));
+            Assert.That(modify.Value, Is.EqualTo(10f).Within(0.001f));
+        }
+
+        [Test]
+        public void ThriftyCast_ReducesAbilityCost()
+        {
+            var offering = Load<AbilityCooldownUpgradeOffering>("Thrifty Cast.asset");
+            var cost = offering.Effects[0] as ReduceAbilityCostEffectTemplate;
+            Assert.That(cost, Is.Not.Null);
+            Assert.That(cost.Amount, Is.EqualTo(5f).Within(0.001f));
+        }
+
+        [Test]
+        public void QuickHands_ReducesAttackRecovery()
+        {
+            var offering = Load<WeaponDamageUpgradeOffering>("Quick Hands.asset");
+            var recovery = offering.Effects[0] as ReduceAttackRecoveryEffectTemplate;
+            Assert.That(recovery, Is.Not.Null);
+            Assert.That(recovery.Amount, Is.EqualTo(0.05f).Within(0.001f));
+        }
+
+        [Test]
+        public void ScholarMark_RaisesXpGain()
+        {
+            var offering = Load<StatUpgradeOffering>("Scholar Mark.asset");
+            var modify = offering.Effects[0] as ModifyStatEffectTemplate;
+            Assert.That(modify, Is.Not.Null);
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.XpGainMultiplier));
+            Assert.That(modify.Value, Is.EqualTo(0.15f).Within(0.001f));
+        }
+
+        [Test]
+        public void MerchantBadge_ReducesShopPrices()
+        {
+            var offering = Load<StatUpgradeOffering>("Merchant Badge.asset");
+            var modify = offering.Effects[0] as ModifyStatEffectTemplate;
+            Assert.That(modify, Is.Not.Null);
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.ShopPriceMultiplier));
+            Assert.That(modify.Value, Is.EqualTo(-0.1f).Within(0.001f));
+        }
+
+        [Test]
+        public void BloodSiphon_RegistersWeaponHitSustain()
+        {
+            var offering = Load<StatUpgradeOffering>("Blood Siphon.asset");
+            var sustain = offering.Effects[0] as RegisterSustainOnWeaponHitEffectTemplate;
+            Assert.That(sustain, Is.Not.Null);
+            Assert.That(sustain.HealthAmount, Is.EqualTo(3f).Within(0.001f));
+            Assert.That(sustain.ManaAmount, Is.EqualTo(0f).Within(0.001f));
+        }
+
+        [Test]
+        public void LivingWell_AddsHealthRegen()
+        {
+            var offering = Load<StatUpgradeOffering>("Living Well.asset");
+            var regen = offering.Effects[0] as AddHealthRegenEffectTemplate;
+            Assert.That(regen, Is.Not.Null);
+            Assert.That(regen.HealthPerSecond, Is.EqualTo(1f).Within(0.001f));
+        }
+
+        [Test]
+        public void HardenedHide_AddsDamageReduction()
+        {
+            var offering = Load<StatUpgradeOffering>("Hardened Hide.asset");
+            var reduction = offering.Effects[0] as AddIncomingDamageReductionEffectTemplate;
+            Assert.That(reduction, Is.Not.Null);
+            Assert.That(reduction.ReductionFraction, Is.EqualTo(0.1f).Within(0.001f));
+        }
+
         private static void AssertHeal(string fileName, float amount)
         {
             var offering = Load<OfferingDefinition>(fileName);

@@ -8,8 +8,12 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.IncomingDamageReduction;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -181,6 +185,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 onKill.Clear();
             }
 
+            if (host.TryGet<ISustainOnKillRelay>(out var sustainOnKill))
+            {
+                sustainOnKill.Clear();
+            }
+
+            if (host.TryGet<ISustainOnWeaponHitRelay>(out var sustainOnHit))
+            {
+                sustainOnHit.Clear();
+            }
+
+            if (host.TryGet<IRunRewardScalars>(out var rewardScalars))
+            {
+                rewardScalars.Reset();
+            }
+
+            if (host.TryGet<IVitalRegen>(out var vitalRegen))
+            {
+                vitalRegen.ResetTuning();
+            }
+
+            if (host.TryGet<IIncomingDamageReduction>(out var damageReduction))
+            {
+                damageReduction.ResetTuning();
+            }
+
             if (host.TryGet<IEvolutionState>(out var evolutions))
             {
                 evolutions.Clear();
@@ -195,6 +224,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             {
                 ability.SetSpendsHealthInsteadOfMana(false);
                 ability.Reset();
+            }
+
+            if (host.TryGet<IHasMoveSpeed>(out var moveSpeed)
+                && moveSpeed.MoveSpeed is global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats.Stat moveStat)
+            {
+                moveStat.ClearModifiers();
+            }
+
+            if (host.TryGet<IBlockTuning>(out var blockTuning))
+            {
+                blockTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IParryTuning>(out var parryTuning))
+            {
+                parryTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IDashTuning>(out var dashTuning))
+            {
+                dashTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IJumpTuning>(out var jumpTuning))
+            {
+                jumpTuning.ResetTuning();
             }
         }
 

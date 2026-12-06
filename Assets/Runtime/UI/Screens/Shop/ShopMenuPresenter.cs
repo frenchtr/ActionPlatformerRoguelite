@@ -66,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return false;
             }
 
-            price = item.Price;
+            price = this.shop.GetPrice(index);
             sold = item.IsSold;
             return true;
         }
@@ -238,14 +238,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             {
                 var item = stock[i];
                 var offering = item.Offering;
+                var price = this.shop.GetPrice(i);
                 presentations[i] = new ShopPresentation
                 {
                     Title = offering?.DisplayName,
                     Description = offering?.Description,
                     Icon = offering?.Icon,
-                    Price = item.Price,
+                    Price = price,
                     IsSold = item.IsSold,
-                    CanAfford = !item.IsSold && gold >= item.Price,
+                    CanAfford = !item.IsSold && gold >= price,
                 };
             }
 

@@ -1,6 +1,7 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
@@ -63,7 +64,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
                 return;
             }
 
-            this.grant = new RoomClearGoldGrant(this.signalBus, wallet, this.amountPerClear);
+            this.grant = new RoomClearGoldGrant(
+                this.signalBus,
+                wallet,
+                this.amountPerClear,
+                this.ResolveGoldGainMultiplier);
+        }
+
+        private float ResolveGoldGainMultiplier()
+        {
+            IRunRewardScalars scalars = null;
+            this.playerService?.Player?.OfferingHost?.TryGet(out scalars);
+            return scalars?.GoldGain?.Value ?? 1f;
         }
 
         private IGoldWallet ResolveWallet()

@@ -16,6 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
         private int level;
         private bool isProcessingLevelUps;
         private bool wasDisposed;
+        private Func<float> getXpMultiplier;
 
         public int Level => this.level;
         public Stat Current => this.current;
@@ -23,6 +24,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
 
         IStat IExperience.Current => this.current;
         IStat IExperience.Required => this.required;
+
+        public Func<float> GetXpMultiplier
+        {
+            get => this.getXpMultiplier;
+            set => this.getXpMultiplier = value;
+        }
 
         public Experience(IHasExperience entity, ISignalBus signalBus, float baseRequired, int startingLevel = 1)
         {
@@ -46,6 +53,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
 
         public void Gain(IExperienceSource source, float amount)
         {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            var multiplier = this.getXpMultiplier?.Invoke() ?? 1f;
+            amount *= Mathf.Max(0f, multiplier);
             if (amount <= 0f)
             {
                 return;

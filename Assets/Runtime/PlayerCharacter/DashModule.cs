@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
-    public class DashModule : CharacterModule
+    public class DashModule : CharacterModule, IDashTuning
     {
         private static readonly Collider[] OverlapBuffer = new Collider[16];
 
@@ -63,6 +63,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private float clearanceTimeRemaining = -1f;
 
+        private bool dashBaselinesCaptured;
+        private float baselineDashSpeed;
+        private float baselineDuration;
+        private float baselineCooldown;
+        private float baselineInvulnerabilityDuration;
+        private float baselineInvulnerabilityDelay;
+
+        float IDashTuning.DashSpeed
+        {
+            get => this.DashSpeed;
+            set => this.DashSpeed = Mathf.Max(0f, value);
+        }
+
+        float IDashTuning.Duration
+        {
+            get => this.Duration;
+            set => this.Duration = Mathf.Max(0f, value);
+        }
+
+        float IDashTuning.Cooldown
+        {
+            get => this.Cooldown;
+            set => this.Cooldown = Mathf.Max(0f, value);
+        }
+
+        float IDashTuning.InvulnerabilityDuration
+        {
+            get => this.InvulnerabilityDuration;
+            set => this.InvulnerabilityDuration = Mathf.Max(0f, value);
+        }
+
+        float IDashTuning.InvulnerabilityDelay
+        {
+            get => this.InvulnerabilityDelay;
+            set => this.InvulnerabilityDelay = Mathf.Max(0f, value);
+        }
+
+        public void ResetTuning()
+        {
+            this.CaptureDashBaselines();
+            if (!this.dashBaselinesCaptured)
+            {
+                return;
+            }
+
+            this.DashSpeed = this.baselineDashSpeed;
+            this.Duration = this.baselineDuration;
+            this.Cooldown = this.baselineCooldown;
+            this.InvulnerabilityDuration = this.baselineInvulnerabilityDuration;
+            this.InvulnerabilityDelay = this.baselineInvulnerabilityDelay;
+        }
+
         private void Awake()
         {
             this.health = this.GetComponent<HealthBehaviour>()
@@ -71,6 +123,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.bodyCapsule = this.GetComponent<CapsuleCollider>();
             this.selfHealth = this.GetComponent<IHasHealth>()
                 ?? this.GetComponentInChildren<IHasHealth>(true);
+            this.CaptureDashBaselines();
+        }
+
+        private void CaptureDashBaselines()
+        {
+            if (this.dashBaselinesCaptured)
+            {
+                return;
+            }
+
+            this.baselineDashSpeed = this.DashSpeed;
+            this.baselineDuration = this.Duration;
+            this.baselineCooldown = this.Cooldown;
+            this.baselineInvulnerabilityDuration = this.InvulnerabilityDuration;
+            this.baselineInvulnerabilityDelay = this.InvulnerabilityDelay;
+            this.dashBaselinesCaptured = true;
         }
 
         private void OnDisable()
