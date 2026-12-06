@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -50,11 +51,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 relic,
                 "description",
                 "Abilities cost health instead of mana. Power traded for your own blood.");
-            SetField(relic, "effectType", RelicEffectType.AbilitiesSpendHealthInsteadOfMana);
+            var convert = ScriptableObject.CreateInstance<ConvertAbilityCostToHealthEffectTemplate>();
+            SetField(relic, "effects", new EffectTemplate[] { convert });
 
             relic.Apply(host);
 
             Assert.That(inventory.Owns(relic), Is.True);
+            Assert.That(abilityGo.GetComponent<ManaCost>(), Is.SameAs(manaCost));
+            Assert.That(manaCost.enabled, Is.False);
             Assert.That(ability.ManaCost, Is.Null);
             Assert.That(ability.HealthCost, Is.Not.Null);
             Assert.That(ability.HealthCost.Amount, Is.EqualTo(25f));
@@ -66,6 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             relic.Apply(host);
             Assert.That(inventory.Owns(relic), Is.True);
 
+            Object.DestroyImmediate(convert);
             Object.DestroyImmediate(relic);
             Object.DestroyImmediate(root);
         }

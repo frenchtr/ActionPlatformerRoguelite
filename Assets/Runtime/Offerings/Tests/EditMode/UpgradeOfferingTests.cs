@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
@@ -14,15 +15,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         public void WeaponDamageUpgrade_AddsToDamageBase()
         {
             var offering = ScriptableObject.CreateInstance<WeaponDamageUpgradeOffering>();
-            SetField(offering, "amount", 10f);
+            var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(modify, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(modify, "mode", ModifierStackingMode.Additive);
+            SetField(modify, "value", 10f);
+            SetField(offering, "effects", new EffectTemplate[] { modify });
             var damage = new Stat { Base = 20f };
             var host = new MultiHost().With<IWeaponLoadout>(new FakeWeaponLoadout(damage));
 
             Assert.IsTrue(offering.CanOffer(host));
             offering.Apply(host);
 
-            Assert.That(damage.Base, Is.EqualTo(30f));
+            Assert.That(damage.Base, Is.EqualTo(20f));
+            Assert.That(damage.Value, Is.EqualTo(30f));
+            Assert.That(damage.Modifiers.Count, Is.EqualTo(1));
+            Assert.That(damage.Modifiers[0].Source, Is.SameAs(offering));
             Assert.That(offering.Kind, Is.EqualTo(OfferingKind.WeaponUpgrade));
+
+            Object.DestroyImmediate(modify);
+            Object.DestroyImmediate(offering);
         }
 
         [Test]
@@ -180,6 +191,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
 
             public void ConvertManaCostToHealthCost()
+            {
+            }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
             {
             }
         }

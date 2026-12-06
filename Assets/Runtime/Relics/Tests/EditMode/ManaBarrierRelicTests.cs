@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         private ConditionBank bank;
         private ScriptableSignalBus signalBus;
         private ConditionTemplate template;
+        private readonly System.Collections.Generic.List<Object> created = new();
         private int damagedCount;
         private float damagedAmount;
         private int spentCount;
@@ -75,6 +76,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             if (this.template != null)
             {
                 Object.DestroyImmediate(this.template);
+            }
+
+            for (var i = 0; i < this.created.Count; i++)
+            {
+                if (this.created[i] != null)
+                {
+                    Object.DestroyImmediate(this.created[i]);
+                }
             }
 
             if (this.signalBus != null)
@@ -301,13 +310,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 relic,
                 "description",
                 "While you have mana, incoming damage drains mana instead of health.");
-            SetField(relic, "effectType", RelicEffectType.ManaBarrier);
-            SetField(relic, "amount", 0f);
+            var effect = ScriptableObject.CreateInstance<EnableManaBarrierEffectTemplate>();
+            this.created.Add(effect);
             if (assignAcquired)
             {
-                SetField(relic, "acquiredCondition", acquired != null ? acquired : this.template);
+                SetField(effect, "conditionTemplate", acquired != null ? acquired : this.template);
             }
 
+            SetField(relic, "effects", new EffectTemplate[] { effect });
             return relic;
         }
 
@@ -354,9 +364,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             public Health Health;
 
-            public override IEffect Create()
+            public override IEffect Create(EffectSituation situation)
             {
-                return new HitDuringDispelEffect(this.Health);
+                return new HitDuringDispelEffect(situation, this.Health);
             }
         }
 
@@ -364,12 +374,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             private readonly Health health;
 
-            public HitDuringDispelEffect(Health health)
+            public HitDuringDispelEffect(EffectSituation situation, Health health)
+                : base(situation)
             {
                 this.health = health;
             }
 
-            protected override void ApplyEffect(EffectContext context)
+            protected override void InvokeEffect()
             {
                 this.health.TakeDamage(null, 30f, null);
             }

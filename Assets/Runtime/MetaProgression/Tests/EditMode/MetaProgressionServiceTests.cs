@@ -2,11 +2,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -78,7 +80,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             service.CreateEffectApplicator().ApplyOwnedUpgrades(gold, health);
 
             Assert.That(gold.Balance, Is.EqualTo(25));
+            Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(120f).Within(0.001f));
+            Assert.That(health.Maximum.Modifiers[0].Source, Is.SameAs(hpUpgrade));
+            Assert.That(health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+
+            health.Reset();
             Assert.That(health.Current.Value, Is.EqualTo(120f).Within(0.001f));
 
             health.Dispose();
@@ -198,6 +205,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             SetField(upgrade, "effectType", effectType);
             SetField(upgrade, "amount", amount);
             SetField(upgrade, "relic", relic);
+            if (effectType == MetaUpgradeEffectType.StartingMaxHp)
+            {
+                var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+                SetField(modify, "statTarget", EffectStatTarget.MaximumHealth);
+                SetField(modify, "mode", ModifierStackingMode.Additive);
+                SetField(modify, "value", (float)amount);
+                SetField(upgrade, "effects", new EffectTemplate[] { modify });
+            }
+
             return upgrade;
         }
 

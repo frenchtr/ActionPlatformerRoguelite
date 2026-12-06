@@ -14,5 +14,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         void Reset();
 
         void ConvertManaCostToHealthCost();
+
+        /// <summary>
+        /// Toggles the authored mana cost off and a matching health cost on.
+        /// The mana cost component stays so a later call with <c>false</c> can restore it.
+        /// </summary>
+        void SetSpendsHealthInsteadOfMana(bool spendHealth);
     }
 }

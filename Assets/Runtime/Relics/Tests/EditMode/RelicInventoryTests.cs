@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -18,8 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         public void TryAdd_AddsRelic_AndRejectsDuplicateId()
         {
             var inventory = new RelicInventory();
-            var first = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 10f);
-            var duplicate = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 10f);
+            var first = CreateRelic("iron-heart");
+            var duplicate = CreateRelic("iron-heart");
 
             Assert.IsTrue(inventory.TryAdd(first));
             Assert.IsTrue(inventory.Owns(first));
@@ -32,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         public void Clear_EmptiesOwnership_SoRelicCanBeOfferedAgain()
         {
             var inventory = new RelicInventory();
-            var relic = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 10f);
+            var relic = CreateRelic("iron-heart");
             Assert.IsTrue(inventory.TryAdd(relic));
             var host = new FakeHost(inventory: inventory);
             Assert.IsFalse(relic.CanOffer(host));
@@ -49,8 +50,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         public void Provider_ExcludesOwnedRelics()
         {
             var inventory = new RelicInventory();
-            var owned = CreateRelic("keen-blade", RelicEffectType.IncreaseWeaponDamage, 5f);
-            var available = CreateRelic("glass-fang", RelicEffectType.IncreaseWeaponDamage, 10f);
+            var owned = CreateRelic("keen-blade");
+            var available = CreateRelic("glass-fang");
             inventory.TryAdd(owned);
 
             var host = new FakeHost(inventory: inventory, weapon: new FakeWeapon(10f));
@@ -76,13 +77,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             healthOwner.Health = health;
             var inventory = new RelicInventory();
             var host = new FakeHost(inventory: inventory, health: healthOwner);
-            var relic = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 25f);
+            var relic = CreateRelic("iron-heart");
+            var modify = CreateMaxHealth(25f);
+            var heal = CreateHeal(25f);
+            SetField(relic, "effects", new EffectTemplate[] { modify, heal });
 
             relic.Apply(host);
 
             Assert.IsTrue(inventory.Owns(relic));
+            Assert.AreEqual(100f, health.Maximum.Base, 0.001f);
             Assert.AreEqual(125f, health.Maximum.Value, 0.001f);
             Assert.AreEqual(125f, health.Current.Value, 0.001f);
+
+            Object.DestroyImmediate(modify);
+            Object.DestroyImmediate(heal);
 
             health.Dispose();
         }
@@ -93,23 +101,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             var inventory = new RelicInventory();
             var weapon = new FakeWeapon(20f);
             var host = new FakeHost(inventory: inventory, weapon: weapon);
-            var relic = CreateRelic("keen-blade", RelicEffectType.IncreaseWeaponDamage, 8f);
+            var relic = CreateRelic("keen-blade");
+            var modify = CreateWeaponDamage(8f);
+            SetField(relic, "effects", new EffectTemplate[] { modify });
 
             relic.Apply(host);
 
+            Assert.AreEqual(20f, ((Stat)weapon.Damage).Base, 0.001f);
             Assert.AreEqual(28f, weapon.Damage.Value, 0.001f);
+            Assert.AreSame(relic, weapon.Damage.Modifiers[0].Source);
+
+            Object.DestroyImmediate(modify);
         }
 
-        private static RelicDefinition CreateRelic(string id, RelicEffectType type, float amount)
+        private static RelicDefinition CreateRelic(string id)
         {
             var relic = ScriptableObject.CreateInstance<RelicDefinition>();
             relic.name = id;
             SetField(relic, "id", id);
             SetField(relic, "displayName", id);
             SetField(relic, "description", $"{id} description");
-            SetField(relic, "effectType", type);
-            SetField(relic, "amount", amount);
             return relic;
+        }
+
+        private static ModifyStatEffectTemplate CreateMaxHealth(float amount)
+        {
+            var template = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(template, "statTarget", EffectStatTarget.MaximumHealth);
+            SetField(template, "mode", ModifierStackingMode.Additive);
+            SetField(template, "value", amount);
+            return template;
+        }
+
+        private static HealEffectTemplate CreateHeal(float amount)
+        {
+            var template = ScriptableObject.CreateInstance<HealEffectTemplate>();
+            SetField(template, "amount", amount);
+            return template;
+        }
+
+        private static ModifyStatEffectTemplate CreateWeaponDamage(float amount)
+        {
+            var template = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(template, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(template, "mode", ModifierStackingMode.Additive);
+            SetField(template, "value", amount);
+            return template;
         }
 
         private static void SetField(object target, string fieldName, object value)
@@ -199,6 +236,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             }
 
             public void ConvertManaCostToHealthCost()
+            {
+            }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
             {
             }
         }
