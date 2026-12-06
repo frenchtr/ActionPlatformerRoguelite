@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -60,6 +61,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         internal int LandingHits { get; private set; }
 
+        internal Vector3 LandingCenter => this.slamCenter;
+
         internal AttackExecutionPhase Phase => this.scheduler.Phase;
 
         public override bool Begin()
@@ -99,6 +102,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             this.scheduledArcDuration = LeapSlamTiming.ArcDuration(this.airDuration, this.scheduler.TelegraphDuration);
             this.ShowTelegraph(this.slamCenter, this.landingHitboxSize);
+        }
+
+        private void LateUpdate()
+        {
+            this.PinLandingMarker();
         }
 
         protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
@@ -153,6 +161,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.arcStarted = true;
             this.LaunchedArcDuration = Mathf.Max(0.05f, this.scheduler.Remaining);
             this.motionModule?.StartLeapArc(this.slamCenter.x, this.jumpHeight, this.LaunchedArcDuration);
+            this.PinLandingMarker();
+        }
+
+        /// <summary>
+        /// The marker is parented to the body, so a leap would carry it. Put it back on the frozen landing point.
+        /// </summary>
+        internal void PinLandingMarker()
+        {
+            if (!this.arcStarted || this.ActiveAttackIndicator == null || !this.ActiveAttackIndicator.IsShowing)
+            {
+                return;
+            }
+
+            this.ActiveAttackIndicator.MoveTo(this.slamCenter);
+        }
+
+        internal void AssignIndicator(IAttackIndicator indicator)
+        {
+            this.ActiveAttackIndicator = indicator;
         }
 
         private Vector3 ComputeLandingCenter(float x)
