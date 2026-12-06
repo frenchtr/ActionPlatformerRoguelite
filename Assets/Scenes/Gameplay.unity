@@ -370,6 +370,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
+--- !u!114 &271990497 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8844221100112233445, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
+  m_PrefabInstance: {fileID: 271990491}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 932ad70dea984a3191727d6ab3e37d23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions.ConditionBank
 --- !u!4 &271990496 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6861730630016510851, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -902,6 +913,10 @@ PrefabInstance:
       propertyPath: entity
       value: 
       objectReference: {fileID: 271990495}
+    - target: {fileID: 8123456789012340201, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
+      propertyPath: bank
+      value: 
+      objectReference: {fileID: 271990497}
     - target: {fileID: 9149444530595639320, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
