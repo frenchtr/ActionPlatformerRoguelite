@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -102,6 +103,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 $"index {chainIndex}",
                 loaded =>
                 {
+                    var room = loaded.GetComponent<RoomModule>()
+                        ?? loaded.GetComponentInChildren<RoomModule>(true);
+                    ShopRoomIds.Assign(room, chainIndex);
+
                     if (alignToPrevious != null)
                     {
                         LevelModuleAlign.SnapAndLinkPreviousOntoNext(loaded, alignToPrevious);
