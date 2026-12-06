@@ -90,11 +90,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var movement = GetOrAdd<CharacterMovementController>(root);
                 var motor = root.GetComponent("KinematicCharacterMotor");
                 var moveModule = GetOrAdd<MoveModule>(root);
+                var jumpModule = GetOrAdd<JumpModule>(root);
                 var bridge = GetOrAdd<AICommandBridge>(root);
                 var motionModule = GetOrAdd<AIMotionModule>(root);
+                GetOrAdd<StuckSensor>(root);
 
                 ConfigureMoveModule(moveModule, maxSpeed: 3.5f, sharpness: 15f, airAccel: 40f);
-                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule);
+                ConfigureEnemyJump(jumpModule);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule, jumpModule);
                 ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
 
                 var health = GetOrAdd<HealthBehaviour>(root);
@@ -216,11 +219,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureMotor(motor, capsule, radius: 0.7425f, height: 2.97f, yOffset: 1.485f);
 
                 var moveModule = GetOrAdd<MoveModule>(root);
+                var jumpModule = GetOrAdd<JumpModule>(root);
                 var bridge = GetOrAdd<AICommandBridge>(root);
                 var motionModule = GetOrAdd<AIMotionModule>(root);
+                GetOrAdd<StuckSensor>(root);
 
                 ConfigureMoveModule(moveModule, maxSpeed: 5.5f, sharpness: 15f, airAccel: 40f);
-                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule);
+                ConfigureEnemyJump(jumpModule);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule, jumpModule);
                 ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
 
                 var health = GetOrAdd<HealthBehaviour>(root);
@@ -356,11 +362,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureMotor(motor, capsule, radius: 0.7f, height: 2.4f, yOffset: 1.2f);
 
                 var moveModule = GetOrAdd<MoveModule>(root);
+                var jumpModule = GetOrAdd<JumpModule>(root);
                 var bridge = GetOrAdd<AICommandBridge>(root);
                 var motionModule = GetOrAdd<AIMotionModule>(root);
+                GetOrAdd<StuckSensor>(root);
 
                 ConfigureMoveModule(moveModule, maxSpeed: 6f, sharpness: 15f, airAccel: 40f);
-                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule);
+                ConfigureEnemyJump(jumpModule);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule, jumpModule);
                 ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
 
                 var health = GetOrAdd<HealthBehaviour>(root);
@@ -598,6 +607,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private static void ConfigureEnemyJump(JumpModule jumpModule)
+        {
+            var so = new SerializedObject(jumpModule);
+            so.FindProperty("JumpSpeed").floatValue = 12f;
+            so.FindProperty("AirJumpSpeed").floatValue = 12f;
+            so.FindProperty("MaxAirJumps").intValue = 1;
+            so.FindProperty("AllowAirJump").boolValue = true;
+            so.FindProperty("AllowWallJump").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static void ConfigureMovementController(
             CharacterMovementController movement,
             Component motor,
@@ -605,7 +625,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             Transform meshRoot,
             bool ignoreOtherMotors,
             MoveModule moveModule,
-            AIMotionModule motionModule)
+            AIMotionModule motionModule,
+            JumpModule jumpModule)
         {
             var so = new SerializedObject(movement);
             so.FindProperty("gravity").vector3Value = new Vector3(0f, -30f, 0f);
@@ -615,9 +636,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             so.FindProperty("ignoreOtherCharacterMotors").boolValue = ignoreOtherMotors;
 
             var modulesProp = so.FindProperty("modules");
-            modulesProp.arraySize = 2;
+            modulesProp.arraySize = 3;
             modulesProp.GetArrayElementAtIndex(0).objectReferenceValue = moveModule;
             modulesProp.GetArrayElementAtIndex(1).objectReferenceValue = motionModule;
+            modulesProp.GetArrayElementAtIndex(2).objectReferenceValue = jumpModule;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -749,6 +771,67 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             SetSerializedFloat(behaviour, "preImpactDefenseWindow", 0.35f);
             var windowIndicator = GetOrAdd<ParryWindowIndicator>(behaviour.gameObject);
             SetSerializedObjectRef(behaviour, "parryWindowIndicator", windowIndicator);
+        }
+
+        /// <summary>
+        /// Point the enemy prefabs at the runtime graphs from the latest rebuild
+        /// and rewrite blackboard overrides onto the new variable ids.
+        /// Keeps each prefab's existing verb slots and combat ranges.
+        /// </summary>
+        public static void RelinkBehaviorGraphs()
+        {
+            var shell = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
+            var aggressive = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.AggressiveArchetypePath);
+            var eliteBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EliteBrainPath);
+            var bossBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.BossBrainPath);
+            if (shell == null || aggressive == null || eliteBrain == null || bossBrain == null)
+            {
+                Debug.LogError(
+                    "[AIPrefabWirer] Relink skipped. A runtime behavior graph failed to load " +
+                    $"(shell={shell != null}, aggressive={aggressive != null}, elite={eliteBrain != null}, boss={bossBrain != null}).");
+                return;
+            }
+
+            RelinkPrefab(PatrolEnemyPrefabPath, shell, aggressive);
+            RelinkPrefab(ElitePrefabPath, shell, eliteBrain);
+            RelinkPrefab(BossPrefabPath, shell, bossBrain);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void RelinkPrefab(string prefabPath, BehaviorGraph shellGraph, BehaviorGraph brainGraph)
+        {
+            var root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                var agent = root.GetComponent<BehaviorGraphAgent>();
+                var instanceConfig = root.GetComponent<AIEntityInstanceConfig>();
+                if (agent == null || instanceConfig == null)
+                {
+                    Debug.LogError($"[AIPrefabWirer] {prefabPath} is missing its behavior agent or instance config.");
+                    return;
+                }
+
+                ConfigureInstanceAndAgent(
+                    instanceConfig,
+                    agent,
+                    root,
+                    shellGraph,
+                    brainGraph,
+                    instanceConfig.PhaseTransitionVerb,
+                    instanceConfig.IdleVerb,
+                    instanceConfig.AggroDetectionRange,
+                    instanceConfig.MeleeAttackRange,
+                    instanceConfig.LongAttackRange,
+                    instanceConfig.LowHealthThreshold,
+                    instanceConfig.RecoveryRestDuration,
+                    instanceConfig.SupportVerb,
+                    instanceConfig.DetonateVerb);
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         private static void ConfigureInstanceAndAgent(

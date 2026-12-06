@@ -36,6 +36,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public KinematicCharacterMotor Motor => this.motor;
 
+        public Vector3 Gravity => this.gravity;
+
+        public bool CanWallJump => this.canWallJump;
+
         public bool IgnoreOtherCharacterMotors
         {
             get => this.ignoreOtherCharacterMotors;
