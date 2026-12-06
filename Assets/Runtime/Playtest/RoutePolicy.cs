@@ -16,6 +16,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         public const float DoorBackoffDistance = 1.1f;
         public const float ReachableHeight = 1.25f;
 
+        /// <summary>
+        /// A full jump peaks about 2.4 above the floor. Same-floor enemies stay
+        /// fight targets through that hop; a taller gap is a different floor.
+        /// </summary>
+        public const float AirborneReachableHeight = 3.75f;
+
         private static readonly Vector3 BodyHalfExtents = new(0.4f, 0.9f, 0.7f);
         private const float BodyCenterHeight = 0.9f;
 
@@ -181,7 +187,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         private static bool TryDescend(BotSnapshot snapshot, ref CharacterCommand command, out string reason)
         {
             reason = string.Empty;
-            if (!TryEnemyBelow(snapshot, out var dx))
+            // A jump lifts same-floor enemies past ReachableHeight. That is not a ledge.
+            if (!snapshot.Grounded || !TryEnemyBelow(snapshot, out var dx))
             {
                 return false;
             }
@@ -313,7 +320,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             for (var i = 0; i < snapshot.EnemyPositions.Count; i++)
             {
                 var candidate = snapshot.EnemyPositions[i];
-                if (Mathf.Abs(candidate.y - snapshot.PlayerPosition.y) > ReachableHeight)
+                var heightLimit = snapshot.Grounded ? ReachableHeight : AirborneReachableHeight;
+                if (Mathf.Abs(candidate.y - snapshot.PlayerPosition.y) > heightLimit)
                 {
                     continue;
                 }
