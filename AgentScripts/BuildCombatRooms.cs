@@ -11,7 +11,8 @@ using UnityEngine.ProBuilder;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 /// <summary>
-/// Kitbashes five combat rooms from the Horde shells, plus a step teach in TeachingHorde.
+/// Rebuilds combat, elite, and boss interiors on the kitbash shells.
+/// Each room is a route: a floor fight plus a climb whose rises stay at 1 or 2.
 /// unity command script run --file AgentScripts/BuildCombatRooms.cs --entry BuildCombatRooms.Build
 /// </summary>
 public static class BuildCombatRooms
@@ -21,6 +22,9 @@ public static class BuildCombatRooms
     private const string RecipePath = "Assets/Runtime/Run/Resources/DefaultRunRoomSequenceRecipe.asset";
 
     private const float FeatureDepth = 4f;
+    private const float GateClearance = 24f;
+    private const float MaxTop = 4f;
+    private const float WalkUnderClearance = 3f;
 
     public static string Build()
     {
@@ -36,7 +40,9 @@ public static class BuildCombatRooms
         BuildScene("Combat_02", "Combat_02", AddRamp, renameIdentity: true, log);
         BuildScene("Combat_03", "Combat_03", AddCover, renameIdentity: true, log);
         BuildScene("Combat_04", "Combat_04", AddChannel, renameIdentity: true, log);
-        BuildScene("Combat_05", "Combat_05", AddIslands, renameIdentity: true, log);
+        BuildScene("Combat_05", "Combat_05", AddStones, renameIdentity: true, log);
+        BuildScene("Elite", "Elite", AddEliteBowl, renameIdentity: false, log);
+        BuildScene("Boss", "Boss", AddBossAscent, renameIdentity: false, log);
 
         UpdateEncounterChain(log);
         UpdateRecipe(log);
@@ -159,42 +165,168 @@ public static class BuildCombatRooms
         return features.transform;
     }
 
+    // TeachingHorde: a stair of rise-1, then a landing you can drop off before the wave.
     private static void AddSteps(Transform features)
     {
         var steps = EmptyChild(features, "Steps");
-        CreateCube("Step_A", steps, new Vector3(-18f, 0.5f, 0f), new Vector3(2f, 1f, FeatureDepth));
-        CreateCube("Step_B", steps, new Vector3(-14f, 0.5f, 0f), new Vector3(2f, 1f, FeatureDepth));
-        CreateCube("Step_C", steps, new Vector3(-10f, 0.5f, 0f), new Vector3(2f, 1f, FeatureDepth));
+        Solid(steps, "Step_A", -20f, -18f, 1f);
+        Solid(steps, "Step_B", -18f, -16f, 2f);
+        Solid(steps, "Landing", -16f, -10f, 2f);
     }
 
+    // Combat_01: gallery over the fight. Climb four rise-1 steps, cross, drop through the gap or take the far stair.
     private static void AddLoft(Transform features)
     {
-        CreateCube("Loft_Step", features, new Vector3(-17f, 0.5f, 0f), new Vector3(2f, 1f, FeatureDepth));
-        CreateCube("Loft", features, new Vector3(-12f, 1f, 0f), new Vector3(8f, 2f, FeatureDepth));
+        var gallery = EmptyChild(features, "Gallery");
+        Solid(gallery, "Stair_1", -20f, -18f, 1f);
+        Solid(gallery, "Stair_2", -18f, -16f, 2f);
+        Solid(gallery, "Stair_3", -16f, -14f, 3f);
+        Solid(gallery, "Stair_4", -14f, -12f, 4f);
+        Deck(gallery, "Bridge_West", -12f, -2f, 3f, 4f);
+        Deck(gallery, "Bridge_East", 0f, 8f, 3f, 4f);
+        Solid(gallery, "Down_3", 8f, 10f, 3f);
+        Solid(gallery, "Down_2", 10f, 12f, 2f);
+        Solid(gallery, "Down_1", 12f, 14f, 1f);
+        PlaceWaveSpawns(features, 16f, 18f, 20f, 22f);
     }
 
+    // Combat_02: a street the horde can walk. Gaps are where you drop back to the floor.
     private static void AddRamp(Transform features)
     {
-        CreateRamp("Ramp", features, new Vector3(-14f, 1f, 0f));
-        CreateCube("Ramp_Landing", features, new Vector3(-10f, 1f, 0f), new Vector3(4f, 2f, FeatureDepth));
+        var spine = EmptyChild(features, "Spine");
+        CreateSlope("Spine_Up", spine, -18f, -14f, 2f);
+        Solid(spine, "Street_A", -14f, -6f, 2f);
+        Solid(spine, "Street_B", -4f, 4f, 2f);
+        Solid(spine, "Street_C", 6f, 10f, 2f);
+        CreateSlope("Spine_Down", spine, 14f, 10f, 2f);
+        PlaceWaveSpawns(features, 16f, 18f, 20f, 22f);
     }
 
+    // Combat_03: hurdles you weave, with two towers you step onto when the tops connect.
     private static void AddCover(Transform features)
     {
-        CreateCube("Cover_A", features, new Vector3(-16f, 0.5f, 0f), new Vector3(2f, 1f, FeatureDepth));
-        CreateCube("Cover_B", features, new Vector3(-12f, 0.5f, 0f), new Vector3(2f, 1f, FeatureDepth));
+        var colonnade = EmptyChild(features, "Colonnade");
+        Solid(colonnade, "Pier_A", -18f, -16f, 1f);
+        Solid(colonnade, "Pier_B", -14f, -12f, 1f);
+        Solid(colonnade, "Tower_West", -12f, -10f, 2f);
+        Solid(colonnade, "Pier_C", -8f, -6f, 2f);
+        Solid(colonnade, "Pier_D", -6f, -4f, 1f);
+        Solid(colonnade, "Pier_E", -2f, 0f, 1f);
+        Solid(colonnade, "Pier_F", 2f, 4f, 1f);
+        Solid(colonnade, "Tower_East", 4f, 6f, 2f);
+        Solid(colonnade, "Pier_G", 8f, 10f, 1f);
+        PlaceWaveSpawns(features, 13f, 16f, 19f, 22f);
     }
 
+    // Combat_04: floor goes through the slot. Wall-jump is the short way onto the balcony; the east stair is the long way.
     private static void AddChannel(Transform features)
     {
-        CreateCube("Channel_West", features, new Vector3(-16f, 1.5f, 0f), new Vector3(1f, 3f, FeatureDepth));
-        CreateCube("Channel_East", features, new Vector3(-12f, 1.5f, 0f), new Vector3(1f, 3f, FeatureDepth));
+        var channel = EmptyChild(features, "Channel");
+        Solid(channel, "Approach_Step", -16f, -14f, 1f);
+        Solid(channel, "Approach_Stand", -14f, -10f, 2f);
+        Solid(channel, "Wall_West", -6f, -5f, 3f);
+        Solid(channel, "Wall_East", -2f, -1f, 3f);
+        Deck(channel, "Balcony", -1f, 7f, 3f, 4f);
+        Solid(channel, "Balcony_Down_3", 7f, 9f, 3f);
+        Solid(channel, "Balcony_Down_2", 9f, 11f, 2f);
+        Solid(channel, "Balcony_Down_1", 11f, 13f, 1f);
+        PlaceWaveSpawns(features, 16f, 18f, 20f, 22f);
     }
 
-    private static void AddIslands(Transform features)
+    // Combat_05: pads wide enough to fight on. The crown is one rise above the pad that touches it.
+    private static void AddStones(Transform features)
     {
-        CreateCube("Island_Low", features, new Vector3(-16f, 0.5f, 0f), new Vector3(4f, 1f, FeatureDepth));
-        CreateCube("Island_High", features, new Vector3(-10f, 1f, 0f), new Vector3(4f, 2f, FeatureDepth));
+        var stones = EmptyChild(features, "Stones");
+        Solid(stones, "Stone_A", -18f, -14f, 2f);
+        Solid(stones, "Stone_B", -12f, -8f, 2f);
+        Solid(stones, "Crown", -8f, -4f, 3f);
+        Solid(stones, "Stone_C", -2f, 2f, 2f);
+        Solid(stones, "Stone_D", 4f, 10f, 1f);
+        PlaceWaveSpawns(features, 13f, 16f, 19f, 22f);
+    }
+
+    // Elite: open center for the telegraph. Terraces on both sides, one extra step up.
+    private static void AddEliteBowl(Transform features)
+    {
+        var bowl = EmptyChild(features, "Bowl");
+        Solid(bowl, "Terrace_West", -18f, -8f, 2f);
+        Solid(bowl, "Perch_West", -16f, -12f, 3f);
+        Solid(bowl, "Step_West", -8f, -6f, 1f);
+        Solid(bowl, "Step_East", 6f, 8f, 1f);
+        Solid(bowl, "Terrace_East", 8f, 18f, 2f);
+        Solid(bowl, "Perch_East", 12f, 16f, 3f);
+    }
+
+    // Boss: you enter on the high steps and give that up to reach the dais. Retreat is the same rise-1 stair.
+    private static void AddBossAscent(Transform features)
+    {
+        var ascent = EmptyChild(features, "Ascent");
+        Solid(ascent, "High_Step", -16f, -12f, 3f);
+        Solid(ascent, "Crown", -15f, -13f, 4f);
+        Solid(ascent, "Mid_Step", -12f, -8f, 2f);
+        Solid(ascent, "Low_Step", -8f, -4f, 1f);
+        Solid(ascent, "Dais", 10f, 20f, 1f);
+        Solid(ascent, "Rear_Lip", 20f, 22f, 1f);
+        PlaceBoss(features, 16f, 1f);
+    }
+
+    private static void Solid(Transform parent, string name, float x0, float x1, float top)
+    {
+        CreateCube(
+            name,
+            parent,
+            new Vector3((x0 + x1) * 0.5f, top * 0.5f, 0f),
+            new Vector3(x1 - x0, top, FeatureDepth));
+    }
+
+    private static void Deck(Transform parent, string name, float x0, float x1, float bottom, float top)
+    {
+        CreateCube(
+            name,
+            parent,
+            new Vector3((x0 + x1) * 0.5f, (bottom + top) * 0.5f, 0f),
+            new Vector3(x1 - x0, top - bottom, FeatureDepth));
+    }
+
+    private static void PlaceWaveSpawns(Transform features, params float[] xs)
+    {
+        var room = features.GetComponentInParent<RoomModule>();
+        var director = room.GetComponentInChildren<RoomWaveDirector>(true);
+        var root = director.transform.Find("WaveSpawnPoints");
+        if (root == null)
+        {
+            throw new InvalidOperationException($"{room.name} is missing WaveSpawnPoints.");
+        }
+
+        var spawns = new List<Transform>();
+        for (var i = 0; i < root.childCount; i++)
+        {
+            spawns.Add(root.GetChild(i));
+        }
+
+        spawns.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+        if (spawns.Count != xs.Length)
+        {
+            throw new InvalidOperationException(
+                $"{room.name} has {spawns.Count} spawn points, expected {xs.Length}.");
+        }
+
+        for (var i = 0; i < xs.Length; i++)
+        {
+            spawns[i].localPosition = new Vector3(xs[i], 0f, 0f);
+        }
+    }
+
+    private static void PlaceBoss(Transform features, float x, float y)
+    {
+        var room = features.GetComponentInParent<RoomModule>();
+        var boss = room.transform.Find("Boss");
+        if (boss == null)
+        {
+            throw new InvalidOperationException("Boss room is missing the Boss actor.");
+        }
+
+        boss.localPosition = new Vector3(x, y, 0f);
     }
 
     private static Transform EmptyChild(Transform parent, string name)
@@ -214,32 +346,39 @@ public static class BuildCombatRooms
     }
 
     /// <summary>
-    /// Rise 2 over run 4, depth 4. Pivot is the bounds center. Low end is -X, high end is +X.
-    /// Place at y = 1 so the slope runs from floor y = 0 up to y = 2 (~26 degrees).
+    /// Wedge along X. <paramref name="lowX"/> is the floor end, <paramref name="highX"/> is the top end.
+    /// Rise over run stays under the 60 degree stable-slope limit (2 over 4 is about 27 degrees).
     /// </summary>
-    private static void CreateRamp(string name, Transform parent, Vector3 position)
+    private static void CreateSlope(string name, Transform parent, float lowX, float highX, float rise)
     {
+        var run = Mathf.Abs(highX - lowX);
+        var halfRun = run * 0.5f;
+        var halfRise = rise * 0.5f;
+        var halfDepth = FeatureDepth * 0.5f;
+        var lowLocal = highX > lowX ? -halfRun : halfRun;
+        var highLocal = -lowLocal;
         var vertices = new[]
         {
-            new Vector3(-2f, -1f, -2f),
-            new Vector3(-2f, -1f, 2f),
-            new Vector3(2f, -1f, -2f),
-            new Vector3(2f, -1f, 2f),
-            new Vector3(2f, 1f, -2f),
-            new Vector3(2f, 1f, 2f),
+            new Vector3(lowLocal, -halfRise, -halfDepth),
+            new Vector3(lowLocal, -halfRise, halfDepth),
+            new Vector3(highLocal, -halfRise, -halfDepth),
+            new Vector3(highLocal, -halfRise, halfDepth),
+            new Vector3(highLocal, halfRise, -halfDepth),
+            new Vector3(highLocal, halfRise, halfDepth),
         };
 
+        var slope = (highLocal - lowLocal) > 0f ? new Vector3(-1f, run / rise, 0f) : new Vector3(1f, run / rise, 0f);
         var faces = new[]
         {
-            new Face(Quad(vertices, 0, 1, 5, 4, new Vector3(-1f, 2f, 0f))),
-            new Face(Quad(vertices, 2, 4, 5, 3, Vector3.right)),
+            new Face(Quad(vertices, 0, 1, 5, 4, slope)),
+            new Face(Quad(vertices, 2, 4, 5, 3, highLocal > 0f ? Vector3.right : Vector3.left)),
             new Face(Quad(vertices, 0, 2, 3, 1, Vector3.down)),
             new Face(Tri(vertices, 0, 4, 2, Vector3.back)),
             new Face(Tri(vertices, 1, 3, 5, Vector3.forward)),
         };
 
         var mesh = ProBuilderMesh.Create(vertices, faces);
-        FinishProBuilder(mesh, name, parent, position);
+        FinishProBuilder(mesh, name, parent, new Vector3((lowX + highX) * 0.5f, halfRise, 0f));
     }
 
     private static void FinishProBuilder(ProBuilderMesh mesh, string name, Transform parent, Vector3 position)
@@ -252,16 +391,20 @@ public static class BuildCombatRooms
         go.transform.localScale = Vector3.one;
 
         var material = BuiltinMaterials.defaultMaterial;
-        if (material != null)
+        if (material == null)
         {
-            foreach (var face in mesh.faces)
-            {
-                face.material = material;
-            }
+            throw new InvalidOperationException("ProBuilder default material is missing.");
         }
 
         mesh.ToMesh();
         mesh.Refresh();
+        var renderer = go.GetComponent<MeshRenderer>();
+        if (renderer == null)
+        {
+            throw new InvalidOperationException($"{name} has no MeshRenderer.");
+        }
+
+        renderer.sharedMaterial = material;
 
         var collider = go.GetComponent<MeshCollider>();
         if (collider == null)
@@ -313,22 +456,27 @@ public static class BuildCombatRooms
                 throw new InvalidOperationException($"{sceneName}/{renderer.name} is missing a MeshCollider.");
             }
 
-            if (bounds.max.x >= 2f)
+            if (renderer.sharedMaterial != BuiltinMaterials.defaultMaterial)
             {
-                throw new InvalidOperationException(
-                    $"{sceneName}/{renderer.name} overlaps the east spawn band (max x={bounds.max.x}).");
+                throw new InvalidOperationException($"{sceneName}/{renderer.name} is missing the ProBuilder material.");
             }
 
-            if (bounds.min.x < -24f)
+            if (bounds.min.x < -GateClearance || bounds.max.x > GateClearance)
             {
                 throw new InvalidOperationException(
-                    $"{sceneName}/{renderer.name} crowds the west gate (min x={bounds.min.x}).");
+                    $"{sceneName}/{renderer.name} crowds a gate (x {bounds.min.x:0.##}..{bounds.max.x:0.##}).");
             }
 
-            if (bounds.max.y > 4f)
+            if (bounds.max.y > MaxTop + 0.05f)
             {
                 throw new InvalidOperationException(
-                    $"{sceneName}/{renderer.name} is taller than the combat band (max y={bounds.max.y}).");
+                    $"{sceneName}/{renderer.name} is above the climb band (max y={bounds.max.y}).");
+            }
+
+            if (bounds.min.y > 0.2f && bounds.min.y < WalkUnderClearance - 0.05f)
+            {
+                throw new InvalidOperationException(
+                    $"{sceneName}/{renderer.name} underside is a head trap (min y={bounds.min.y}).");
             }
 
             if (Mathf.Abs(bounds.center.z) > 0.05f)
@@ -342,6 +490,41 @@ public static class BuildCombatRooms
                 $"center=({bounds.center.x:0.##},{bounds.center.y:0.##},{bounds.center.z:0.##}) " +
                 $"size=({bounds.size.x:0.##},{bounds.size.y:0.##},{bounds.size.z:0.##})");
         }
+
+        ValidateSpawnClearance(features, renderers, sceneName);
+    }
+
+    private static void ValidateSpawnClearance(Transform features, MeshRenderer[] renderers, string sceneName)
+    {
+        var room = features.GetComponentInParent<RoomModule>();
+        var points = room.GetComponentsInChildren<Transform>(true);
+        foreach (var point in points)
+        {
+            if (!IsSpawnPoint(point))
+            {
+                continue;
+            }
+
+            var sample = point.position + new Vector3(0f, 0.2f, 0f);
+            foreach (var renderer in renderers)
+            {
+                var bounds = renderer.bounds;
+                if (bounds.Contains(sample))
+                {
+                    throw new InvalidOperationException(
+                        $"{sceneName}/{point.name} spawns inside {renderer.name}.");
+                }
+            }
+        }
+    }
+
+    private static bool IsSpawnPoint(Transform point)
+    {
+        var name = point.name;
+        return name.StartsWith("Spawn_", StringComparison.Ordinal)
+            || name.StartsWith("EscortSpawn", StringComparison.Ordinal)
+            || name == "EliteSpawn"
+            || name == "Boss";
     }
 
     private static void UpdateEncounterChain(StringBuilder log)
@@ -404,6 +587,7 @@ public static class BuildCombatRooms
         var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
         var kept = new List<EditorBuildSettingsScene>();
         var insertedClones = false;
+        var clonesAlreadyListed = ContainsPath(scenes, ScenePath("Combat_04"));
         foreach (var scene in scenes)
         {
             if (IsLegacyHorde(scene.path))
@@ -412,7 +596,7 @@ public static class BuildCombatRooms
             }
 
             kept.Add(scene);
-            if (scene.path == ScenePath("Combat_03") && !ContainsPath(kept, ScenePath("Combat_04")))
+            if (scene.path == ScenePath("Combat_03") && !clonesAlreadyListed && !ContainsPath(kept, ScenePath("Combat_04")))
             {
                 kept.Add(new EditorBuildSettingsScene(ScenePath("Combat_04"), true));
                 kept.Add(new EditorBuildSettingsScene(ScenePath("Combat_05"), true));
