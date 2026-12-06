@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Player Riposte
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 8300000, guid: 256e6f6e0c924ed8ae4f578b83446e36, type: 3}
-  variants:
-  - {fileID: 8300000, guid: f92106cb0d3640c783856205d872ead7, type: 3}
+  resource: {fileID: 6418180475301049370, guid: 01a6283f0176e1241a981b00ec1001b0, type: 2}
+  variants: []
   voiceCap: 3
   minInterval: 0.05
