@@ -8,8 +8,12 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.IncomingDamageReduction;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -179,6 +183,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             if (host.TryGet<IConditionOnKillRelay>(out var onKill))
             {
                 onKill.Clear();
+            }
+
+            if (host.TryGet<ISustainOnKillRelay>(out var sustainOnKill))
+            {
+                sustainOnKill.Clear();
+            }
+
+            if (host.TryGet<ISustainOnWeaponHitRelay>(out var sustainOnHit))
+            {
+                sustainOnHit.Clear();
+            }
+
+            if (host.TryGet<IRunRewardScalars>(out var rewardScalars))
+            {
+                rewardScalars.Reset();
+            }
+
+            if (host.TryGet<IVitalRegen>(out var vitalRegen))
+            {
+                vitalRegen.ResetTuning();
+            }
+
+            if (host.TryGet<IIncomingDamageReduction>(out var damageReduction))
+            {
+                damageReduction.ResetTuning();
             }
 
             if (host.TryGet<IEvolutionState>(out var evolutions))

@@ -3,7 +3,11 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.IncomingDamageReduction;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
@@ -11,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
     [CreateAssetMenu(
         fileName = "StatUpgradeOffering",
         menuName = "Action Platformer/Offerings/Stat Upgrade")]
-    public sealed class StatUpgradeOffering : ScriptableObject, IOffering, IManaRestoreSource
+    public sealed class StatUpgradeOffering : ScriptableObject, IOffering, IHealingSource, IManaRestoreSource
     {
         [SerializeField]
         private string displayName;
@@ -71,7 +75,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 || host.TryGet<IParryTuning>(out _)
                 || host.TryGet<IDashTuning>(out _)
                 || host.TryGet<IJumpTuning>(out _)
-                || host.TryGet<IDashContactDamage>(out _);
+                || host.TryGet<IDashContactDamage>(out _)
+                || host.TryGet<IRunRewardScalars>(out _)
+                || host.TryGet<ISustainOnKillRelay>(out _)
+                || host.TryGet<ISustainOnWeaponHitRelay>(out _)
+                || host.TryGet<IVitalRegen>(out _)
+                || host.TryGet<IIncomingDamageReduction>(out _);
         }
     }
 }

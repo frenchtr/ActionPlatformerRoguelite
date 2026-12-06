@@ -11,5 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
         MaximumMana = 3,
         AbilityDamage = 4,
         AbilityRadius = 5,
+        XpGainMultiplier = 6,
+        GoldGainMultiplier = 7,
+        ShopPriceMultiplier = 8,
     }
 }
