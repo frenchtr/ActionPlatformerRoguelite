@@ -303,7 +303,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
             }
 
             caster.Evolve(0f);
-            var next = Mathf.Max(0.5f, caster.CooldownDuration - Mathf.Max(0f, cooldownReduction));
+            var next = UnityEngine.Mathf.Max(
+                0.5f,
+                caster.CooldownDuration - UnityEngine.Mathf.Max(0f, cooldownReduction));
             caster.SetCooldownDuration(next);
             return $"Ability evolved. duration={caster.CooldownDuration:0.##}.";
         }
