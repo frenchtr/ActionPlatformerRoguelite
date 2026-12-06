@@ -51,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
                 {
                     var condition = conditions[i];
                     var template = condition?.Template;
-                    if (template == null || string.IsNullOrEmpty(condition.TemplateId))
+                    if (!IsTracked(condition, template))
                     {
                         continue;
                     }
@@ -126,9 +126,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
             {
                 var condition = conditions[i];
                 var template = condition?.Template;
-                if (template == null
-                    || template.Polarity != side
-                    || string.IsNullOrEmpty(condition.TemplateId))
+                if (!IsTracked(condition, template) || template.Polarity != side)
                 {
                     continue;
                 }
@@ -138,6 +136,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
                     order.Add(condition.TemplateId);
                 }
             }
+        }
+
+        private static bool IsTracked(ICondition condition, IConditionTemplate template)
+        {
+            return template != null
+                && !template.Hidden
+                && !string.IsNullOrEmpty(condition.TemplateId);
         }
 
         private sealed class Group

@@ -146,6 +146,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void Changed_HiddenTemplate_OmitsThatIcon()
+        {
+            var bank = new FakeBank();
+            bank.Items.Add(Condition("barrier", ConditionPolarity.Positive, 2f, hidden: true));
+            bank.Items.Add(Condition("haste", ConditionPolarity.Positive, 1f));
+            bank.Items.Add(Condition("curse", ConditionPolarity.Negative, 1f, hidden: true));
+            var view = new FakeView();
+            var presenter = new ConditionTrackerPresenter(view, new SignalBus(), bank);
+
+            presenter.Initialize();
+
+            Assert.AreEqual(1, view.Positive.Count);
+            Assert.AreEqual("haste", view.Positive[0].Id);
+            Assert.AreEqual(0, view.Negative.Count);
+            presenter.Dispose();
+        }
+
+        [Test]
         public void Changed_IgnoresADifferentBank()
         {
             var bank = new FakeBank();
@@ -166,21 +184,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             presenter.Dispose();
         }
 
-        private static FakeCondition Condition(string id, ConditionPolarity polarity, float remaining)
+        private static FakeCondition Condition(
+            string id,
+            ConditionPolarity polarity,
+            float remaining,
+            bool hidden = false)
         {
             return new FakeCondition
             {
-                Template = Template(id, polarity),
+                Template = Template(id, polarity, hidden),
                 RemainingDuration = remaining,
             };
         }
 
-        private static FakeTemplate Template(string id, ConditionPolarity polarity)
+        private static FakeTemplate Template(string id, ConditionPolarity polarity, bool hidden = false)
         {
             return new FakeTemplate
             {
                 Id = id,
                 Polarity = polarity,
+                Hidden = hidden,
                 Duration = 3f,
             };
         }
@@ -192,6 +215,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public ConditionPolarity Polarity { get; set; }
 
             public Sprite Icon => null;
+
+            public bool Hidden { get; set; }
 
             public float Duration { get; set; }
 

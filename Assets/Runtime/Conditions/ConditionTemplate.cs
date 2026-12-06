@@ -21,6 +21,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         private Sprite icon;
 
         [SerializeField]
+        private bool hidden;
+
+        [SerializeField]
         private float duration = 3f;
 
         [SerializeField]
@@ -58,6 +61,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         public ConditionPolarity Polarity => this.polarity;
 
         public Sprite Icon => this.icon;
+
+        /// <summary>
+        /// When true, the condition tracker does not show this condition.
+        /// The condition still applies.
+        /// </summary>
+        public bool Hidden => this.hidden;
 
         public float Duration => this.duration;
 

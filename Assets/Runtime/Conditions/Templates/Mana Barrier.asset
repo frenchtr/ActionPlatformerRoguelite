@@ -15,7 +15,8 @@ MonoBehaviour:
   id: mana-barrier
   displayName: Mana Barrier
   polarity: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7abc6f0e22464cb449eed05ee8857b81, type: 3}
+  hidden: 0
   duration: 0
   maxStacks: 1
   stackRefreshMode: 0
