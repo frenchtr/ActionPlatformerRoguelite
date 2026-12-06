@@ -1,5 +1,7 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
@@ -24,9 +26,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
                     return ResolveMaximum(subject);
                 case EffectStatTarget.WeaponDamage:
                     return Resolve<IWeaponLoadout>(subject)?.Damage;
+                case EffectStatTarget.MaximumMana:
+                    return ResolveMaximumMana(subject);
+                case EffectStatTarget.AbilityDamage:
+                    return Resolve<IAbilityLoadout>(subject)?.Damage;
+                case EffectStatTarget.AbilityRadius:
+                    return Resolve<IAbilityLoadout>(subject)?.Radius;
                 default:
                     return null;
             }
+        }
+
+        public static IMana ResolveMana(object subject)
+        {
+            if (subject is Mana.Mana mana)
+            {
+                return mana;
+            }
+
+            return Resolve<IHasMana>(subject)?.Mana;
         }
 
         public static IHealth ResolveHealth(object subject)
@@ -47,6 +65,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
             }
 
             return Resolve<IHasHealth>(subject)?.Health?.Maximum;
+        }
+
+        private static IStat ResolveMaximumMana(object subject)
+        {
+            if (subject is Mana.Mana mana)
+            {
+                return mana.Maximum;
+            }
+
+            return Resolve<IHasMana>(subject)?.Mana?.Maximum;
         }
 
         public static T Resolve<T>(object subject) where T : class

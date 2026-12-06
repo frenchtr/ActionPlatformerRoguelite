@@ -15,3 +15,8 @@ MonoBehaviour:
   kind: 3
   offerings:
   - {fileID: 11400000, guid: b09e73a081e94f0098eb60485aea3288, type: 2}
+  - {fileID: 11400000, guid: d9b95a6cc8184426bcb98f1813b675c0, type: 2}
+  - {fileID: 11400000, guid: cff01d87a0a64f7baf1cf3005176e68c, type: 2}
+  - {fileID: 11400000, guid: 289436abd940417fae4d4be4e7c651ef, type: 2}
+  - {fileID: 11400000, guid: 664d7393cdb5422080034699e39d3ead, type: 2}
+  - {fileID: 11400000, guid: 73dcaec74dd347f4acaeb8cbb2194299, type: 2}

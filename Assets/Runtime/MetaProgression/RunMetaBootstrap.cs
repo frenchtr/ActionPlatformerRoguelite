@@ -196,6 +196,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 ability.SetSpendsHealthInsteadOfMana(false);
                 ability.Reset();
             }
+
+            if (host.TryGet<IHasMoveSpeed>(out var moveSpeed)
+                && moveSpeed.MoveSpeed is global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats.Stat moveStat)
+            {
+                moveStat.ClearModifiers();
+            }
+
+            if (host.TryGet<IBlockTuning>(out var blockTuning))
+            {
+                blockTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IParryTuning>(out var parryTuning))
+            {
+                parryTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IDashTuning>(out var dashTuning))
+            {
+                dashTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IJumpTuning>(out var jumpTuning))
+            {
+                jumpTuning.ResetTuning();
+            }
         }
 
         /// <summary>

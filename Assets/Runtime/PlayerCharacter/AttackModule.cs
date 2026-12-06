@@ -15,6 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// </summary>
     public class AttackModule : CharacterModule, IDamageSource, IWeaponLoadout
     {
+        public const float MinimumRecoveryDuration = 0.05f;
+
         private static readonly Collider[] HitBuffer = new Collider[16];
 
         [SerializeField]
@@ -69,6 +71,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private Stat damageStat;
         private bool isEvolved;
         private DashModule dashModule;
+        private bool attackBaselinesCaptured;
+        private float baselineActiveDuration;
+        private float baselineRecoveryDuration;
+        private Vector3 baselineHitboxSize;
+        private float baselineHitboxForwardOffset;
+        private float baselineRiposteDamageMultiplier;
 
         public override int Priority => 30;
 
@@ -94,6 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 Base = this.damage,
             };
+            this.CaptureAttackBaselines();
         }
 
         public void AddDamageBonus(float amount)
@@ -112,20 +121,99 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.isEvolved = true;
         }
 
+        public void ReduceRecoveryDuration(float amount)
+        {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.recoveryDuration = Mathf.Max(MinimumRecoveryDuration, this.recoveryDuration - amount);
+        }
+
+        public void AddActiveDuration(float amount)
+        {
+            if (amount == 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.activeDuration = Mathf.Max(0f, this.activeDuration + amount);
+        }
+
+        public void AddHitboxSize(float additive)
+        {
+            if (additive == 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.hitboxSize.x = Mathf.Max(0f, this.hitboxSize.x + additive);
+            this.hitboxSize.y = Mathf.Max(0f, this.hitboxSize.y + additive);
+        }
+
+        public void AddForwardReach(float amount)
+        {
+            if (amount == 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.hitboxForwardOffset = Mathf.Max(0f, this.hitboxForwardOffset + amount);
+        }
+
+        public void AddRiposteMultiplier(float amount)
+        {
+            if (amount == 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.riposteDamageMultiplier = Mathf.Max(0f, this.riposteDamageMultiplier + amount);
+        }
+
         public void Reset()
         {
             this.isEvolved = false;
+            this.CaptureAttackBaselines();
             if (this.damageStat == null)
             {
                 this.damageStat = new Stat
                 {
                     Base = this.damage,
                 };
+            }
+            else
+            {
+                this.damageStat.ClearModifiers();
+                this.damageStat.Base = this.damage;
+            }
+
+            this.activeDuration = this.baselineActiveDuration;
+            this.recoveryDuration = this.baselineRecoveryDuration;
+            this.hitboxSize = this.baselineHitboxSize;
+            this.hitboxForwardOffset = this.baselineHitboxForwardOffset;
+            this.riposteDamageMultiplier = this.baselineRiposteDamageMultiplier;
+        }
+
+        private void CaptureAttackBaselines()
+        {
+            if (this.attackBaselinesCaptured)
+            {
                 return;
             }
 
-            this.damageStat.ClearModifiers();
-            this.damageStat.Base = this.damage;
+            this.baselineActiveDuration = this.activeDuration;
+            this.baselineRecoveryDuration = this.recoveryDuration;
+            this.baselineHitboxSize = this.hitboxSize;
+            this.baselineHitboxForwardOffset = this.hitboxForwardOffset;
+            this.baselineRiposteDamageMultiplier = this.riposteDamageMultiplier;
+            this.attackBaselinesCaptured = true;
         }
 
         /// <summary>

@@ -15,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// No stamina. Does not implement riposte (APR-146) — raises <see cref="Deflected"/> after
     /// the attack publishes <see cref="AttackDeflectedSignal"/>.
     /// </summary>
-    public class ParryModule : CharacterModule
+    public class ParryModule : CharacterModule, IParryTuning
     {
         private static readonly Collider[] OverlapBuffer = new Collider[24];
         private static readonly List<IParryableAttack> CandidateBuffer = new(16);
@@ -35,6 +35,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         [SerializeField]
         private SoundCue parryCue;
+
+        private bool parryBaselineCaptured;
+        private float baselineParryRange;
 
         /// <summary>
         /// Raised after a successful deflect. APR-146 should arm riposte vulnerability from this
@@ -60,6 +63,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             set => this.parryRange = Mathf.Max(0f, value);
         }
 
+        public void ResetTuning()
+        {
+            this.CaptureParryBaseline();
+            if (!this.parryBaselineCaptured)
+            {
+                return;
+            }
+
+            this.parryRange = this.baselineParryRange;
+        }
+
         private void Awake()
         {
             if (this.successFlash == null)
@@ -67,6 +81,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.successFlash = this.GetComponent<DefenseSuccessFlash>()
                     ?? this.GetComponentInChildren<DefenseSuccessFlash>(true);
             }
+
+            this.CaptureParryBaseline();
+        }
+
+        private void CaptureParryBaseline()
+        {
+            if (this.parryBaselineCaptured)
+            {
+                return;
+            }
+
+            this.baselineParryRange = this.parryRange;
+            this.parryBaselineCaptured = true;
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
