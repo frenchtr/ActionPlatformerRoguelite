@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -31,6 +33,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         [SerializeField]
         private ConditionTemplate acquiredCondition;
         [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
         private bool requiresMetaUnlock;
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
@@ -51,6 +55,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         public ConditionTemplate ConditionOnKill => this.conditionOnKill;
 
         public ConditionTemplate AcquiredCondition => this.acquiredCondition;
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public bool RequiresMetaUnlock => this.requiresMetaUnlock;
 
@@ -83,6 +90,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         {
             if (host == null)
             {
+                return;
+            }
+
+            if (this.effects != null && this.effects.Length > 0)
+            {
+                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
                 return;
             }
 

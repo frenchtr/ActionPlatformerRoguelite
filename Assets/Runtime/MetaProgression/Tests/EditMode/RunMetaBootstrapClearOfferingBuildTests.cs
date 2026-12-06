@@ -192,6 +192,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             public void ConvertManaCostToHealthCost()
             {
             }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+            {
+            }
         }
 
         private sealed class FakeHasHealth : IHasHealth

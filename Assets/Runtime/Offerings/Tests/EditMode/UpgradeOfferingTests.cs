@@ -182,6 +182,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             public void ConvertManaCostToHealthCost()
             {
             }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+            {
+            }
         }
     }
 }

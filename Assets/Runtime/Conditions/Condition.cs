@@ -166,7 +166,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
                     continue;
                 }
 
-                effectTemplate.Create()?.Apply(context);
+                var source = context.Condition != null ? (object)context.Condition : context.Source;
+                var situation = new EffectSituation(context.Target, source);
+                effectTemplate.Create(situation)?.Invoke();
             }
         }
     }

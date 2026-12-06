@@ -354,9 +354,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             public Health Health;
 
-            public override IEffect Create()
+            public override IEffect Create(EffectSituation situation)
             {
-                return new HitDuringDispelEffect(this.Health);
+                return new HitDuringDispelEffect(situation, this.Health);
             }
         }
 
@@ -364,12 +364,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             private readonly Health health;
 
-            public HitDuringDispelEffect(Health health)
+            public HitDuringDispelEffect(EffectSituation situation, Health health)
+                : base(situation)
             {
                 this.health = health;
             }
 
-            protected override void ApplyEffect(EffectContext context)
+            protected override void InvokeEffect()
             {
                 this.health.TakeDamage(null, 30f, null);
             }

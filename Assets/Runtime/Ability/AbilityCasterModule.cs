@@ -109,6 +109,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.ability?.ConvertManaCostToHealthCost();
         }
 
+        public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+        {
+            this.ResolveAbility();
+            this.ability?.SetSpendsHealthInsteadOfMana(spendHealth);
+        }
+
         private void CaptureBaselineCooldown()
         {
             if (this.baselineCooldownDuration >= 0f)

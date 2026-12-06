@@ -29,13 +29,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 
         public float Value => this.value;
 
-        public override IEffect Create()
+        public override IEffect Create(EffectSituation situation)
         {
             IModifierGroup group = this.modifierGroup != null
                 ? this.modifierGroup
                 : new PriorityModifierGroup(this.fallbackGroupPriority);
 
-            return new ModifyStatEffect(this.statTarget, this.mode, this.value, group);
+            return new ModifyStatEffect(situation, this.statTarget, this.mode, this.value, group);
         }
     }
 }
