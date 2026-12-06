@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     [CreateAssetMenu(
         fileName = "RunRoomSequenceRecipe",
         menuName = "Action Platformer/Run/Room Sequence Recipe")]
-    public sealed class RunRoomSequenceRecipe : ScriptableObject
+    public sealed class RunRoomSequenceRecipe : ScriptableObject, ISerializationCallbackReceiver
     {
         [SerializeField]
         [Min(1)]
@@ -28,13 +29,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [Header("Fixed bookends")]
         [SerializeField]
-        private string homeSceneName = "Hub";
+        private SceneReference homeScene = new SceneReference("Hub");
 
         [SerializeField]
-        private string gateSceneName = "Gate";
+        [HideInInspector]
+        private string homeSceneName;
 
         [SerializeField]
-        private string bossSceneName = "Boss";
+        private SceneReference gateScene = new SceneReference("Gate");
+
+        [SerializeField]
+        [HideInInspector]
+        private string gateSceneName;
+
+        [SerializeField]
+        private SceneReference bossScene = new SceneReference("Boss");
+
+        [SerializeField]
+        [HideInInspector]
+        private string bossSceneName;
 
         [Header("RNG")]
         [SerializeField]
@@ -47,11 +60,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public RunRoomTypePool[] MidRoomPools => this.midRoomPools;
 
-        public string HomeSceneName => this.homeSceneName;
+        public string HomeSceneName => NameOf(this.homeScene, this.homeSceneName);
 
-        public string GateSceneName => this.gateSceneName;
+        public string GateSceneName => NameOf(this.gateScene, this.gateSceneName);
 
-        public string BossSceneName => this.bossSceneName;
+        public string BossSceneName => NameOf(this.bossScene, this.bossSceneName);
 
         public bool UseSeed => this.useSeed;
 
@@ -75,9 +88,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public void SetBookendScenes(string home, string gate, string boss)
         {
-            this.homeSceneName = string.IsNullOrEmpty(home) ? "Hub" : home;
-            this.gateSceneName = string.IsNullOrEmpty(gate) ? "Gate" : gate;
-            this.bossSceneName = string.IsNullOrEmpty(boss) ? "Boss" : boss;
+            this.homeScene = new SceneReference(string.IsNullOrEmpty(home) ? "Hub" : home);
+            this.gateScene = new SceneReference(string.IsNullOrEmpty(gate) ? "Gate" : gate);
+            this.bossScene = new SceneReference(string.IsNullOrEmpty(boss) ? "Boss" : boss);
+            this.homeSceneName = string.Empty;
+            this.gateSceneName = string.Empty;
+            this.bossSceneName = string.Empty;
+        }
+
+        public void OnBeforeSerialize()
+        {
+            this.MigrateScenes();
+        }
+
+        public void OnAfterDeserialize()
+        {
+            this.MigrateScenes();
+        }
+
+        private void MigrateScenes()
+        {
+            this.homeScene = MigrateBookend(this.homeScene, ref this.homeSceneName);
+            this.gateScene = MigrateBookend(this.gateScene, ref this.gateSceneName);
+            this.bossScene = MigrateBookend(this.bossScene, ref this.bossSceneName);
+
+            if (this.midRoomPools == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.midRoomPools.Length; i++)
+            {
+                this.midRoomPools[i] = this.midRoomPools[i].Migrated();
+            }
+        }
+
+        private static SceneReference MigrateBookend(SceneReference scene, ref string legacyName)
+        {
+            if (!scene.IsAssigned && !string.IsNullOrEmpty(legacyName))
+            {
+                scene = new SceneReference(legacyName);
+            }
+
+            if (scene.IsAssigned)
+            {
+                legacyName = string.Empty;
+            }
+
+            return scene;
+        }
+
+        private static string NameOf(SceneReference scene, string legacyName)
+        {
+            return scene.IsAssigned ? scene.SceneName : (legacyName ?? string.Empty);
         }
     }
 }
