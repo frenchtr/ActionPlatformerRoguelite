@@ -88,9 +88,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private void CopyTuning()
         {
-            var count = this.usePhaseZoneCount && this.phaseProfile != null
-                ? this.phaseProfile.BarrageZones
-                : this.defaultZoneCount;
+            var count = PhaseCounts.Resolve(
+                PhaseCountSource.BarrageZones,
+                this.usePhaseZoneCount,
+                this.phaseProfile,
+                this.defaultZoneCount);
             this.shape.ApplyTuning(this.zoneSize, this.slamHeight, count);
         }
     }
