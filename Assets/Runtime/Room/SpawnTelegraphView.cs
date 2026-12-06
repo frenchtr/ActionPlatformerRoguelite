@@ -276,7 +276,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            if (Application.isPlaying)
+            if (UnityEngine.Application.isPlaying)
             {
                 Destroy(target);
             }
