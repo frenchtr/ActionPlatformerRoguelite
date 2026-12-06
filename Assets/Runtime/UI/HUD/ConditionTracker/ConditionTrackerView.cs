@@ -20,6 +20,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
         private TMP_FontAsset fontAsset;
 
         [SerializeField]
+        private Sprite cooldownOverlaySprite;
+
+        [SerializeField]
         private float iconSize = 36f;
 
         [SerializeField]
@@ -124,10 +127,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
 
                 slot.Icon.sprite = state.Icon != null ? state.Icon : this.plateSprite;
                 slot.Icon.enabled = slot.Icon.sprite != null;
-                slot.Fill.sprite = state.Icon != null ? state.Icon : this.plateSprite;
-                slot.Fill.fillAmount = Normalized(state.RemainingDuration, state.Duration);
+                slot.Cooldown.fillAmount = Normalized(state.RemainingDuration, state.Duration);
                 slot.Count.text = state.StackCount.ToString();
-                this.live.Add(new LiveIcon(slot.Fill, state.RemainingDuration, state.Duration));
+                this.live.Add(new LiveIcon(slot.Cooldown, state.RemainingDuration, state.Duration));
             }
 
             return poolIndex;
@@ -169,28 +171,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
             rect.SetParent(this.transform, false);
 
             var icon = CreateImage(root.transform, "Icon", Image.Type.Simple, 1f);
-            var fill = CreateImage(root.transform, "Fill", Image.Type.Filled, 0.85f);
-            fill.fillMethod = Image.FillMethod.Radial360;
-            fill.fillOrigin = (int)Image.Origin360.Top;
-            fill.fillClockwise = true;
-            fill.color = new Color(1f, 1f, 1f, 0.92f);
+            icon.preserveAspect = true;
+
+            // Same swipe as AbilityCooldown: black radial, origin at the top, counter-clockwise.
+            var cooldown = CreateImage(root.transform, "Cooldown", Image.Type.Filled, 1f);
+            cooldown.sprite = this.cooldownOverlaySprite != null ? this.cooldownOverlaySprite : this.plateSprite;
+            cooldown.color = new Color(0f, 0f, 0f, 0.9f);
+            cooldown.fillMethod = Image.FillMethod.Radial360;
+            cooldown.fillOrigin = (int)Image.Origin360.Top;
+            cooldown.fillClockwise = false;
+            cooldown.fillAmount = 0f;
+
+            var plate = CreateImage(root.transform, "CountPlate", Image.Type.Simple, 1f);
+            plate.sprite = this.plateSprite;
+            plate.color = new Color(0f, 0f, 0f, 0.82f);
+            var plateRect = plate.rectTransform;
+            plateRect.anchorMin = new Vector2(1f, 0f);
+            plateRect.anchorMax = new Vector2(1f, 0f);
+            plateRect.pivot = new Vector2(1f, 0f);
+            plateRect.sizeDelta = new Vector2(18f, 16f);
+            plateRect.anchoredPosition = new Vector2(-1f, 1f);
 
             var countObject = new GameObject("Count", typeof(RectTransform));
             var countRect = (RectTransform)countObject.transform;
             countRect.SetParent(root.transform, false);
-            countRect.anchorMin = Vector2.zero;
-            countRect.anchorMax = Vector2.one;
-            countRect.offsetMin = Vector2.zero;
-            countRect.offsetMax = Vector2.zero;
+            countRect.anchorMin = new Vector2(1f, 0f);
+            countRect.anchorMax = new Vector2(1f, 0f);
+            countRect.pivot = new Vector2(1f, 0f);
+            countRect.sizeDelta = new Vector2(18f, 16f);
+            countRect.anchoredPosition = new Vector2(-1f, 1f);
             var count = countObject.AddComponent<TextMeshProUGUI>();
-            count.font = this.fontAsset != null ? this.fontAsset : TMP_Settings.defaultFontAsset;
-            count.fontSize = 14f;
-            count.alignment = TextAlignmentOptions.BottomRight;
+            var font = this.fontAsset != null ? this.fontAsset : TMP_Settings.defaultFontAsset;
+            count.font = font;
+            count.fontStyle = FontStyles.Bold;
+            count.fontSize = 13f;
+            count.alignment = TextAlignmentOptions.Center;
+            count.extraPadding = true;
+            if (font != null)
+            {
+                count.fontSharedMaterial = font.material;
+                count.outlineWidth = 0.25f;
+                count.outlineColor = Color.black;
+            }
             count.raycastTarget = false;
             count.color = Color.white;
             count.text = "1";
 
-            return new Slot(root, rect, icon, fill, count);
+            return new Slot(root, rect, icon, cooldown, count);
         }
 
         private static Image CreateImage(Transform parent, string name, Image.Type type, float alpha)
@@ -237,12 +264,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
 
         private sealed class Slot
         {
-            public Slot(GameObject root, RectTransform rect, Image icon, Image fill, TMP_Text count)
+            public Slot(GameObject root, RectTransform rect, Image icon, Image cooldown, TMP_Text count)
             {
                 this.Root = root;
                 this.Rect = rect;
                 this.Icon = icon;
-                this.Fill = fill;
+                this.Cooldown = cooldown;
                 this.Count = count;
             }
 
@@ -252,7 +279,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
 
             public Image Icon { get; }
 
-            public Image Fill { get; }
+            public Image Cooldown { get; }
 
             public TMP_Text Count { get; }
         }

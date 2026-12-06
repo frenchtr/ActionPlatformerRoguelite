@@ -73,6 +73,7 @@ MonoBehaviour:
   fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   iconSize: 36
   spacing: 4
+  cooldownOverlaySprite: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
 --- !u!1 &8123456789010000011
 GameObject:
   m_ObjectHideFlags: 0
