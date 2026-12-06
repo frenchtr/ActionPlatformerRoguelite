@@ -6,6 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     public class DashModule : CharacterModule
     {
+        private static readonly Collider[] OverlapBuffer = new Collider[16];
+
         public float DashSpeed = 18f;
         public float Duration = 0.12f;
         public float Cooldown = 0.35f;
@@ -22,6 +24,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [Tooltip("How long dash i-frames last. Independent of dash movement Duration.")]
         public float InvulnerabilityDuration = 0.12f;
 
+        [Tooltip("Max extra dash time spent clearing out of a damageable after Duration.")]
+        [SerializeField]
+        private float exitClearanceFailSafe = 0.2f;
+
+        [SerializeField]
+        private LayerMask exitClearanceMask = ~0;
+
         public override int Priority => 0;
 
         public bool IsDashing { get; private set; }
@@ -36,21 +45,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private HealthBehaviour health;
 
+        private CharacterMovementController movement;
+
+        private CapsuleCollider bodyCapsule;
+
+        private IHasHealth selfHealth;
+
         private bool holdsInvulnerability;
+
+        private bool holdsPassThrough;
 
         private float invulnerabilityDelayRemaining = -1f;
 
         private float invulnerabilityTimeRemaining;
 
+        private float clearanceTimeRemaining = -1f;
+
         private void Awake()
         {
             this.health = this.GetComponent<HealthBehaviour>()
                 ?? this.GetComponentInChildren<HealthBehaviour>(true);
+            this.movement = this.GetComponent<CharacterMovementController>();
+            this.bodyCapsule = this.GetComponent<CapsuleCollider>();
+            this.selfHealth = this.GetComponent<IHasHealth>()
+                ?? this.GetComponentInChildren<IHasHealth>(true);
         }
 
         private void OnDisable()
         {
             this.ClearInvulnerabilityWindow();
+            this.ClearPassThrough();
+            this.clearanceTimeRemaining = -1f;
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -63,6 +88,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.cooldownRemaining > 0f)
             {
                 this.cooldownRemaining = Mathf.Max(0f, this.cooldownRemaining - context.DeltaTime);
+            }
+
+            if (!this.IsDashing)
+            {
+                // Clear pass-through on the frame after dash ends so the final dash
+                // motor step still ignores enemies.
+                this.ClearPassThrough();
+                this.clearanceTimeRemaining = -1f;
             }
         }
 
@@ -93,7 +126,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.timeRemaining -= context.DeltaTime;
                 if (this.timeRemaining <= 0f)
                 {
-                    this.EndDash();
+                    // Keep moving through damageables until clear (or fail-safe), so we
+                    // do not end the dash overlapping an enemy for KCC to resolve.
+                    if (!this.TryDeferDashEnd(context.DeltaTime))
+                    {
+                        this.EndDash();
+                    }
+                    else
+                    {
+                        this.timeRemaining = 0f;
+                    }
                 }
             }
 
@@ -110,7 +152,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.dashDirection = ResolveDirection(context);
             this.IsDashing = true;
             this.timeRemaining = this.Duration;
+            this.clearanceTimeRemaining = -1f;
             this.audioService?.Play(this.dashCue);
+            this.BeginPassThrough();
             this.BeginInvulnerabilityWindow();
 
             if (!context.Motor.IsStableOnGround)
@@ -123,6 +167,110 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.IsDashing = false;
             this.cooldownRemaining = this.Cooldown;
+            this.clearanceTimeRemaining = -1f;
+        }
+
+        private bool TryDeferDashEnd(float deltaTime)
+        {
+            if (!this.IsOverlappingForeignDamageable())
+            {
+                this.clearanceTimeRemaining = -1f;
+                return false;
+            }
+
+            if (this.clearanceTimeRemaining < 0f)
+            {
+                this.clearanceTimeRemaining = Mathf.Max(0.01f, this.exitClearanceFailSafe);
+            }
+
+            this.clearanceTimeRemaining -= Mathf.Max(0f, deltaTime);
+            if (this.clearanceTimeRemaining <= 0f)
+            {
+                this.clearanceTimeRemaining = -1f;
+                return false;
+            }
+
+            return true;
+        }
+
+        private void BeginPassThrough()
+        {
+            if (this.movement == null || this.holdsPassThrough)
+            {
+                return;
+            }
+
+            this.movement.IgnoreDamageableColliders = true;
+            this.holdsPassThrough = true;
+        }
+
+        private void ClearPassThrough()
+        {
+            if (!this.holdsPassThrough || this.movement == null)
+            {
+                this.holdsPassThrough = false;
+                return;
+            }
+
+            this.movement.IgnoreDamageableColliders = false;
+            this.holdsPassThrough = false;
+        }
+
+        private bool IsOverlappingForeignDamageable()
+        {
+            var count = this.OverlapBody(OverlapBuffer);
+            for (var i = 0; i < count; i++)
+            {
+                var hit = OverlapBuffer[i];
+                if (hit == null || hit.transform.root == this.transform.root)
+                {
+                    continue;
+                }
+
+                var target = hit.GetComponentInParent<IHasHealth>();
+                if (target == null
+                    || target.Health == null
+                    || target.Health.Current.Value <= 0f
+                    || ReferenceEquals(target, this.selfHealth))
+                {
+                    continue;
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+
+        private int OverlapBody(Collider[] buffer)
+        {
+            if (this.bodyCapsule == null)
+            {
+                return 0;
+            }
+
+            var transform = this.bodyCapsule.transform;
+            var center = transform.TransformPoint(this.bodyCapsule.center);
+            var lossy = transform.lossyScale;
+            var radiusScale = Mathf.Max(Mathf.Abs(lossy.x), Mathf.Abs(lossy.z));
+            var radius = this.bodyCapsule.radius * radiusScale;
+            var height = Mathf.Max(
+                this.bodyCapsule.height * Mathf.Abs(lossy.y),
+                radius * 2f);
+            var axis = this.bodyCapsule.direction switch
+            {
+                0 => transform.right,
+                2 => transform.forward,
+                _ => transform.up,
+            };
+            var half = axis * ((height * 0.5f) - radius);
+            return Physics.OverlapCapsuleNonAlloc(
+                center - half,
+                center + half,
+                radius,
+                buffer,
+                this.exitClearanceMask,
+                QueryTriggerInteraction.Ignore);
         }
 
         private void BeginInvulnerabilityWindow()

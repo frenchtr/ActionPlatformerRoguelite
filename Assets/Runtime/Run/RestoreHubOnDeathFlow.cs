@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private readonly Action resolveDependencies;
         private readonly Func<Task> ensureChainPreparedAndWiredAsync;
         private readonly Action<bool> setRunActive;
+        private readonly Action prepareNextRunChain;
 
         public RestoreHubOnDeathFlow(
             EncounterChainNavigator navigator,
@@ -32,7 +33,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Func<RunHubChromePublisher> ensureHubChrome,
             Action resolveDependencies,
             Func<Task> ensureChainPreparedAndWiredAsync,
-            Action<bool> setRunActive)
+            Action<bool> setRunActive,
+            Action prepareNextRunChain = null)
         {
             this.navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
             this.window = window ?? throw new ArgumentNullException(nameof(window));
@@ -48,6 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.ensureChainPreparedAndWiredAsync = ensureChainPreparedAndWiredAsync
                 ?? throw new ArgumentNullException(nameof(ensureChainPreparedAndWiredAsync));
             this.setRunActive = setRunActive ?? throw new ArgumentNullException(nameof(setRunActive));
+            this.prepareNextRunChain = prepareNextRunChain;
         }
 
         public async Task ExecuteAsync()
@@ -64,6 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             // Keep Gameplay alive; reload Hub additively under it.
             await RunSceneLoader.LoadHubAsync();
+            this.prepareNextRunChain?.Invoke();
             await this.ensureChainPreparedAndWiredAsync();
 
             // Player stayed at the death pose under Gameplay — snap to Hub spawn and revive.

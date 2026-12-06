@@ -50,7 +50,7 @@ public static class PlayModeSmokeTeachingHorde
         {
             var hubModule = Object.FindObjectsByType<LevelModule>(FindObjectsSortMode.None)
                 .FirstOrDefault(m => m != null
-                    && m.GetComponent<RoomModule>() is { RoomType: RoomType.Hub });
+                    && m.GetComponent<RoomModule>() is { RoomType: RoomType.Home });
 
             var gate = runController.RoomLoader != null
                 && runController.RoomLoader.TryGet(1, out var gateModule)

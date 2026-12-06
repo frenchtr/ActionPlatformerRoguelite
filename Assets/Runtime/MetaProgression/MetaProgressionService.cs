@@ -123,6 +123,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             return true;
         }
 
+        public bool TryGrant(MetaUpgradeDefinition upgrade)
+        {
+            if (upgrade == null || this.Owns(upgrade.Id))
+            {
+                return false;
+            }
+
+            this.ownedUpgradeIds.Add(upgrade.Id);
+            this.Save();
+            return true;
+        }
+
         public void ClearOwnedUpgrades()
         {
             if (this.ownedUpgradeIds.Count == 0)

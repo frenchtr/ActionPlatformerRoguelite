@@ -39,9 +39,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         public bool IsOpen => this.isOpen;
 
+        public int ChoiceCountOpen => this.isOpen ? this.currentChoices.Count : 0;
+
         public void Initialize()
         {
             this.view.OfferingChosen += this.OnOfferingChosen;
+        }
+
+        public string DescribeChoices()
+        {
+            if (!this.isOpen || this.currentChoices.Count == 0)
+            {
+                return "No offering choices open.";
+            }
+
+            var parts = new string[this.currentChoices.Count];
+            for (var i = 0; i < this.currentChoices.Count; i++)
+            {
+                parts[i] = $"{i}:{this.currentChoices[i]?.DisplayName ?? "(null)"}";
+            }
+
+            return string.Join(" | ", parts);
+        }
+
+        public bool TryPick(int index)
+        {
+            if (!this.isOpen)
+            {
+                return false;
+            }
+
+            if (index < 0 || index >= this.currentChoices.Count)
+            {
+                return false;
+            }
+
+            this.OnOfferingChosen(index);
+            return true;
         }
 
         public void Dispose()

@@ -160,7 +160,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         }
 
         [ContextMenu("Reset Cooldown")]
-        private void ResetCooldown()
+        public void ResetCooldown()
         {
             this.ability?.CooldownCost?.ResetCooldown();
         }

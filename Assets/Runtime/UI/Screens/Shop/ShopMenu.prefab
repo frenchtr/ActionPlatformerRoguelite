@@ -2925,7 +2925,7 @@ MonoBehaviour:
   pausesGameplay: 1
   recipientHost: {fileID: 0}
   view: {fileID: 4851242882554716130}
-  stockPool: {fileID: 0}
+  stockPool: {fileID: 11400000, guid: 48fa57eb9bed4282919e39ef52b60065, type: 2}
   stockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}
   runMetaBootstrap: {fileID: 0}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
@@ -2944,7 +2944,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd7288932f9847c488ea3653770f4e62, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop.ShopMenuView
-  root: {fileID: 6876566885504861319}
+  root: {fileID: 4299417433498842644}
   cards:
   - button: {fileID: 2660121601177536368}
     iconImage: {fileID: 490136877382992995}

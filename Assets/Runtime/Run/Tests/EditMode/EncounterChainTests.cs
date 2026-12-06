@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
             definition.SetEntries(new[]
             {
-                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Hub", RoomType.Home),
                 new EncounterChainEntry("Gate", RoomType.Gate),
                 new EncounterChainEntry("TeachingHorde", RoomType.Horde),
                 new EncounterChainEntry("Gate", RoomType.Gate),
@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 new EncounterChainEntry("Gate", RoomType.Gate),
                 new EncounterChainEntry("Boss", RoomType.Boss),
                 new EncounterChainEntry("Gate", RoomType.Gate),
-                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Hub", RoomType.Home),
             });
 
             var chain = new EncounterChain(definition);
@@ -44,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(chain.GetSceneName(8), Is.EqualTo("Elite"));
             Assert.That(chain.GetRoomType(8), Is.EqualTo(RoomType.Elite));
             Assert.That(chain.FindFirstIndex(RoomType.Boss), Is.EqualTo(14));
-            Assert.That(chain.FindLastIndex(RoomType.Hub), Is.EqualTo(16));
+            Assert.That(chain.FindLastIndex(RoomType.Home), Is.EqualTo(16));
         }
 
         [Test]
@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
             definition.SetEntries(new[]
             {
-                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Hub", RoomType.Home),
                 new EncounterChainEntry("Boss", RoomType.Boss),
             });
 
@@ -67,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
             definition.SetEntries(new[]
             {
-                new EncounterChainEntry("Hub", RoomType.Hub),
+                new EncounterChainEntry("Hub", RoomType.Home),
             });
 
             Assert.Throws<System.ArgumentException>(() => _ = new EncounterChain(definition));

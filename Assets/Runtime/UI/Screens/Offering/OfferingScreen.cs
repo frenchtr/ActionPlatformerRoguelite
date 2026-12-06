@@ -36,6 +36,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         public bool IsShowingChoices => this.presenter != null && this.presenter.IsOpen;
 
+        public string DescribeOpenChoices() =>
+            this.presenter != null ? this.presenter.DescribeChoices() : "Offering presenter not ready.";
+
+        public bool TryPickChoice(int index) =>
+            this.presenter != null && this.presenter.TryPick(index);
+
+        public void CloseOpenChoices() => this.presenter?.CloseChoices();
+
         private void Awake()
         {
             // Defer presenter creation until OnShown so the player host is bound.

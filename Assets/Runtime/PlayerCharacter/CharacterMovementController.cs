@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -19,6 +20,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private bool ignoreOtherCharacterMotors;
         [SerializeField]
+        private bool ignoreDamageableColliders;
+        [SerializeField]
         private CharacterModule[] modules;
 
         private int facingSign = 1;
@@ -37,6 +40,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             get => this.ignoreOtherCharacterMotors;
             set => this.ignoreOtherCharacterMotors = value;
+        }
+
+        /// <summary>
+        /// When true, skip collisions with other <see cref="IHasHealth"/> colliders
+        /// (pass through enemies) while still hitting world geometry.
+        /// </summary>
+        public bool IgnoreDamageableColliders
+        {
+            get => this.ignoreDamageableColliders;
+            set => this.ignoreDamageableColliders = value;
         }
 
         public void SetFacingSign(int sign)
@@ -174,9 +187,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public bool IsColliderValidForCollisions(Collider coll)
         {
-            if (this.ignoreOtherCharacterMotors && coll != null && coll.GetComponentInParent<KinematicCharacterMotor>() != null)
+            if (coll == null)
+            {
+                return true;
+            }
+
+            if (this.ignoreOtherCharacterMotors
+                && coll.GetComponentInParent<KinematicCharacterMotor>() != null)
             {
                 return false;
+            }
+
+            if (this.ignoreDamageableColliders)
+            {
+                var hasHealth = coll.GetComponentInParent<IHasHealth>();
+                if (hasHealth?.Health != null)
+                {
+                    return false;
+                }
             }
 
             return true;

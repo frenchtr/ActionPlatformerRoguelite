@@ -38,6 +38,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.publishedCleared = false;
         }
 
+        /// <summary>Drops tracked living ids without resetting the cleared publish latch.</summary>
+        public void ClearAlive()
+        {
+            this.aliveEntityIds.Clear();
+        }
+
         public void Register(EntityId entityId)
         {
             this.aliveEntityIds.Add(entityId);

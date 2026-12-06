@@ -71,5 +71,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.IsFalse(this.screen.gameObject.activeSelf);
             Assert.AreEqual(1f, Time.timeScale);
         }
+
+        [Test]
+        public void PushShop_WhenShopSelfCloses_ReturnsFalse()
+        {
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(@"\[ShopScreen\] Cannot open shop"));
+
+            typeof(UIRoot)
+                .GetField("shopScreen", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(this.root, this.screen);
+
+            Assert.IsFalse(this.service.PushShop("Shop"));
+            Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.IsFalse(this.screen.IsShowingShop);
+        }
     }
 }

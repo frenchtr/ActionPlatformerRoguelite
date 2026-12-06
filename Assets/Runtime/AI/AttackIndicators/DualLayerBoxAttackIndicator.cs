@@ -65,6 +65,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             this.baseColor = color;
             this.origin = origin;
             this.outer.gameObject.SetActive(true);
+            if (this.inner != null)
+            {
+                this.inner.gameObject.SetActive(true);
+            }
+
             this.ApplyLayout(worldCenter, size);
             this.isShowing = true;
 
@@ -79,6 +84,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             {
                 this.ApplyProgressVisuals();
             }
+        }
+
+        /// <summary>
+        /// Shows the outer hitbox only. No inner fill, so a path preview does not read as an imminent impact.
+        /// </summary>
+        public void ShowOuterPreview(Vector3 worldCenter, Vector3 size, Color color)
+        {
+            this.EnsureHierarchy();
+            if (this.outer == null)
+            {
+                return;
+            }
+
+            this.StopAllTweens();
+            this.baseColor = color;
+            this.progress = 0f;
+            this.isShowing = true;
+            this.outer.gameObject.SetActive(true);
+            if (this.inner != null)
+            {
+                this.inner.gameObject.SetActive(false);
+            }
+
+            this.ApplyLayout(worldCenter, size);
+            this.ApplyColorTo(this.outerRenderer, WithAlpha(color, this.settings.OuterAlpha));
         }
 
         public void UpdateLayout(Vector3 worldCenter, Vector3 size)

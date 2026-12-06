@@ -139,7 +139,7 @@ public static class BuildTeachingHorde
 
         chain.SetEntries(new[]
         {
-            new EncounterChainEntry("Hub", RoomType.Hub),
+            new EncounterChainEntry("Hub", RoomType.Home),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry(TeachingWaveConfig.SceneName, RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
@@ -155,7 +155,7 @@ public static class BuildTeachingHorde
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Boss", RoomType.Boss),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Hub", RoomType.Hub),
+            new EncounterChainEntry("Hub", RoomType.Home),
         });
 
         EditorUtility.SetDirty(chain);
