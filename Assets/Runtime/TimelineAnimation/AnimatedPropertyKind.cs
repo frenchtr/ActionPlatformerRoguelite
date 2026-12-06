@@ -14,6 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation
         RectSizeDelta = 12,
         GraphicColor = 13,
         ImageFillAmount = 14,
+        RendererColor = 15,
     }
 
     public static class AnimatedPropertyKindUtil

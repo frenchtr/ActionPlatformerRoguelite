@@ -21,6 +21,7 @@ Feature code lives in `Assets/Runtime/TimelineAnimation/`.
 | `RectTransformTweenTrack` | `RectTransform` | Anchored Position, Size Delta |
 | `GraphicColorTweenTrack` | `Graphic` (Image, Text, …) | Color |
 | `ImageFillTweenTrack` | `Image` | Fill Amount |
+| `RendererColorTweenTrack` | `Renderer` (MeshRenderer, …) | MaterialPropertyBlock color (`_BaseColor` by default) |
 
 All clips share:
 
@@ -89,10 +90,21 @@ Reuse `TweenMixerUtility` for normalized time, behaviour lookup, and flush/resto
 
 HUD feedback, door motion, and other non-orchestrated motion should keep using `Tween.*` / `Sequence` directly. This Timeline system does not replace those call sites.
 
+## Renderer / telegraph color
+
+`RendererColorTweenTrack` writes through a `MaterialPropertyBlock`, matching `DualLayerBoxAttackIndicator` / telegraph meshes:
+
+- Default property: `_BaseColor` (URP Lit)
+- Optionally also writes `_Color` when the material exposes it
+- Material slot is configurable on the track
+- Shared materials are not mutated
+
+Preview restore relies on rest-value capture (MPB state is not a serialized Renderer field).
+
 ## Known limitations
 
 - Transform tracks use local space only (no world-space channels yet)
-- No material property or AudioSource tracks yet
+- No arbitrary material float tracks or AudioSource tracks yet
 - No parametric PrimeTween eases (`Easing.Overshoot` / `Bounce` / `Elastic` strength APIs)
 - No clip cycles/yoyo — sequence those with Timeline clips
 - `Ease.Default` maps to `Linear` (does not read `PrimeTweenManager.defaultEase`)

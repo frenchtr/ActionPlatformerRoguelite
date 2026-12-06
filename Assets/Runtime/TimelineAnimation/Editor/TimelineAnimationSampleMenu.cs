@@ -120,6 +120,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.TimelineAnimation
                 $"Created sample Timeline at {UiSamplePath}. Bind CanvasGroup, RectTransform, Graphic, and Image tracks on a PlayableDirector.");
         }
 
+        [MenuItem("Tools/Timeline Animation/Create Renderer Color Sample Timeline")]
+        public static void CreateRendererColorSampleTimeline()
+        {
+            EnsureFolder(SampleFolder);
+
+            var timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+            var track = timeline.CreateTrack<RendererColorTweenTrack>(null, "Renderer Color");
+            track.ConfigureForTests();
+
+            var clip = track.CreateDefaultClip();
+            clip.start = 0.0;
+            clip.duration = 1.0;
+            clip.displayName = "Telegraph pulse";
+            ((RendererColorTweenClip)clip.asset).ConfigureForTests(
+                new Color(1f, 0.72f, 0.12f, 0.2f),
+                new Color(1f, 0.72f, 0.12f, 0.7f),
+                Ease.InOutSine);
+
+            var path = SampleFolder + "/RendererColorTweenSample.playable";
+            SaveTimeline(timeline, path);
+            Debug.Log($"Created sample Timeline at {path}. Bind the track to a MeshRenderer (e.g. telegraph mesh).");
+        }
+
         private static void SaveTimeline(TimelineAsset timeline, string assetPath)
         {
             if (AssetDatabase.LoadAssetAtPath<TimelineAsset>(assetPath) != null)
