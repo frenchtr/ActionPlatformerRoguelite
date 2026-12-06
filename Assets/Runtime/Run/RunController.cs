@@ -113,6 +113,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return this.EnsureDriver().RecoverFromDeathAsync();
         }
 
+        public Task ReturnHomeAsync()
+        {
+            return this.EnsureDriver().ReturnHomeAsync();
+        }
+
         private RunDriver EnsureDriver()
         {
             if (this.driver != null)

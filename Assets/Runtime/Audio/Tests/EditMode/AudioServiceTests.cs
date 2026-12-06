@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -158,6 +160,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             this.service.Stop(cue);
             Assert.AreEqual(0, this.service.CountActiveVoices(cue));
             Object.DestroyImmediate(cue);
+        }
+
+        [Test]
+        public void Initialize_RunsMixerInUnscaledTime_SoPauseCanReachThePausedSnapshot()
+        {
+            const string MixerPath = "Assets/Runtime/Audio/DefaultAudioMixer.mixer";
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
+            Assert.IsNotNull(mixer);
+
+            var snapshots = new Dictionary<AudioSnapshotId, AudioMixerSnapshot>();
+            var assets = AssetDatabase.LoadAllAssetsAtPath(MixerPath);
+            for (var i = 0; i < assets.Length; i++)
+            {
+                if (assets[i] is not AudioMixerSnapshot snapshot)
+                {
+                    continue;
+                }
+
+                if (snapshot.name == DefaultAudioMixerContract.GetSnapshotName(AudioSnapshotId.Gameplay))
+                {
+                    snapshots[AudioSnapshotId.Gameplay] = snapshot;
+                }
+                else if (snapshot.name == DefaultAudioMixerContract.GetSnapshotName(AudioSnapshotId.Paused))
+                {
+                    snapshots[AudioSnapshotId.Paused] = snapshot;
+                }
+            }
+
+            Assert.IsTrue(snapshots.ContainsKey(AudioSnapshotId.Gameplay));
+            Assert.IsTrue(snapshots.ContainsKey(AudioSnapshotId.Paused));
+
+            var previousMode = mixer.updateMode;
+            var previousScale = Time.timeScale;
+            this.service.Dispose();
+            this.service = new AudioService(mixer, snapshots);
+            try
+            {
+                Time.timeScale = 0f;
+                this.service.Initialize();
+
+                Assert.AreEqual(AudioMixerUpdateMode.UnscaledTime, mixer.updateMode);
+
+                this.service.TransitionTo(AudioSnapshotId.Paused);
+                Assert.AreEqual(AudioSnapshotId.Paused, this.service.CurrentSnapshot);
+            }
+            finally
+            {
+                snapshots[AudioSnapshotId.Gameplay].TransitionTo(0f);
+                mixer.updateMode = previousMode;
+                Time.timeScale = previousScale;
+            }
         }
 
         [Test]

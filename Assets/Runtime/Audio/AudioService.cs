@@ -64,6 +64,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.BuildPool(AudioBus.Sfx, SfxVoiceCount);
             this.BuildPool(AudioBus.Ui, UiVoiceCount);
             this.ResetExposedVolumes();
+            // Snapshot transitions follow this clock. Pause sets timeScale to 0, and the
+            // Paused snapshot's levels and effects only arrive if the mixer keeps updating.
+            if (this.mixer != null)
+            {
+                this.mixer.updateMode = AudioMixerUpdateMode.UnscaledTime;
+            }
+
             this.isInitialized = true;
         }
 
@@ -262,8 +269,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
+            if (snapshot == this.currentSnapshot)
+            {
+                return;
+            }
+
             var seconds = DefaultAudioMixerContract.GetTransitionSeconds(this.currentSnapshot, snapshot);
-            this.mixer.TransitionToSnapshots(new[] { target }, new[] { 1f }, seconds);
+            target.TransitionTo(seconds);
             this.currentSnapshot = snapshot;
         }
 

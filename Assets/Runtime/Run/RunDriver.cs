@@ -49,7 +49,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.navigator,
                 () => this.window.Streamer,
                 () => this.beginInProgress,
-                () => this.reanchorInProgress);
+                () => this.reanchorInProgress,
+                () => this.window.StreamingEpoch);
 
             this.seam.GatePassedAfterUnlock = this.OnGatePassedAfterUnlock;
             this.seam.RoomEnteredAfterUnlock = this.OnRoomEnteredAfterUnlock;
@@ -200,6 +201,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            var epoch = this.window.StreamingEpoch;
+
             if (this.NeedsGeneratedChainRebuild())
             {
                 this.PrepareNextRunChain();
@@ -232,9 +235,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.ApplyMetaUpgradesForNewRun();
 
                 await RunSceneLoader.EnsureHubLoadedAdditive();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
 
                 await this.window.EnsurePreparedAsync();
-                if (this.window.Streamer == null || this.navigator.Chain == null)
+                if (!this.window.IsStreamingCurrent(epoch)
+                    || this.window.Streamer == null
+                    || this.navigator.Chain == null)
                 {
                     return;
                 }
@@ -244,9 +253,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.EnsureHubChrome().Publish(isAvailable: false);
 
                 await this.window.EnsurePreloadWindowAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
                 await this.window.EnsureTrailingHubAfterBossIfNeededAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
                 await this.window.EnsureTrailingHubEastCapAsync();
-                await this.seam.WireAdvanceListenerAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
+                await this.seam.WireAdvanceListenerAsync(epoch);
 
                 Debug.Log(
                     $"[RunDriver] Run began at chain index {this.navigator.CurrentChainIndex} " +
@@ -264,10 +288,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return this.restoreOnDeath.ExecuteAsync();
         }
 
+        /// <summary>
+        /// Clears the in-run session and experience, unloads the generated rooms, then restores the Hub.
+        /// Skips <see cref="RunEndedSignal"/> so the run summary stays closed, and skips the meta payout.
+        /// </summary>
+        public Task ReturnHomeAsync()
+        {
+            this.resolveDependencies();
+            RunAbandonment.ClearWithoutPayout(this.runSession, this.runEndTracker?.Tracker);
+            return this.restoreOnDeath.ExecuteAsync();
+        }
+
         private async Task EnsureChainPreparedAndWiredAsync()
         {
+            var epoch = this.window.StreamingEpoch;
             await this.window.EnsurePreparedAsync();
-            await this.seam.WireAdvanceListenerAsync();
+            if (!this.window.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
+            await this.seam.WireAdvanceListenerAsync(epoch);
         }
 
         private void PrepareNextRunChain()
@@ -347,6 +388,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            var epoch = this.window.StreamingEpoch;
             this.beginInProgress = true;
             try
             {
@@ -360,6 +402,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
                 this.navigator.ClearBossEncounterReached();
                 this.runActive = true;
                 this.EnsureHubChrome().Publish(isAvailable: false);
@@ -395,9 +442,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async Task AdvanceToIndexAsync(int newIndex)
         {
+            var epoch = this.window.StreamingEpoch;
             var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
             var trackerHasEnded = tracker != null && tracker.HasEnded;
-            if (!this.navigator.TryValidateAdvance(newIndex, this.runActive, trackerHasEnded))
+            if (!this.navigator.TryValidateAdvance(newIndex, this.runActive, trackerHasEnded)
+                || !this.window.IsStreamingCurrent(epoch))
             {
                 return;
             }
@@ -406,9 +455,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.navigator.CommitAdvance(newIndex);
 
             await this.window.EnsureTrailingHubAfterBossIfNeededAsync();
+            if (!this.window.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
             await this.window.EnsurePreloadWindowAsync();
+            if (!this.window.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
             await this.window.EnsureTrailingHubEastCapAsync();
-            await this.seam.WireAdvanceListenerAsync();
+            if (!this.window.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
+            await this.seam.WireAdvanceListenerAsync(epoch);
 
             Debug.Log(
                 $"[RunDriver] Advanced to chain index {newIndex} ({this.navigator.Chain.GetRoomType(newIndex)}).");

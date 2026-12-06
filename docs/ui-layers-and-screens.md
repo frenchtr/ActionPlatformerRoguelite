@@ -78,6 +78,7 @@ Assets/Runtime/UI/
   HUD/                HealthBar, OnScreenControls (widgets)
   Screens/
     Offering/         OfferingScreen + View/Presenter + prefab + Tests/
+    Pause/            PauseScreen + View/Presenter + prefab + Tests/
 docs/
   ui-layers-and-screens.md
 ```
@@ -106,4 +107,4 @@ docs/
 4. Slim HUD to widgets only
 5. Migrate Offering → Overlay `UIScreen`
 6. Nested Canvas collapse for HealthBar
-7. First exclusive Screen (Pause / Game Over) when needed
+7. Pause exclusive screen is `Assets/Runtime/UI/Screens/Pause/`. Game Over remains the run summary.

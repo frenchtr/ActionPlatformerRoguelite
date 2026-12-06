@@ -117,11 +117,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            var epoch = this.window.StreamingEpoch;
             this.setReanchorInProgress(true);
             try
             {
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
                 this.seam.UnwireAdvanceListener();
                 await streamer.ReanchorKeepingModuleAsStartAsync(hub);
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
 
                 var playerRoot = this.getPlayerRoot();
                 if (playerRoot == null)
@@ -146,8 +156,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.window.MarkPrepared();
 
                 await this.window.EnsureWestCapAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
                 await this.window.EnsurePreloadWindowAsync();
-                await this.seam.WireAdvanceListenerAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
+                await this.seam.WireAdvanceListenerAsync(epoch);
 
                 Debug.Log(
                     $"[RebaseChainOnHubFlow] Re-anchored encounter chain on Hub as index 0 " +
