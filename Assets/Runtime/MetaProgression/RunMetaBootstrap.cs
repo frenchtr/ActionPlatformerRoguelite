@@ -129,7 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Clears run-scoped relics, evolutions, and offering-mutated loadouts on the player host.
+        /// Clears run-scoped relics, taken unique offerings, evolutions, and offering-mutated loadouts on the player host.
         /// </summary>
         public void ClearOfferingBuild()
         {
@@ -143,8 +143,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Clears run-scoped offering build state on an offering host. Order: inventories,
-        /// relic-owned rules such as mana barrier, then loadouts.
+        /// Clears run-scoped offering build state on an offering host. Order: inventories
+        /// (relics and taken unique offerings), relic-owned rules such as mana barrier, then loadouts.
         /// </summary>
         public static void ClearOfferingBuild(IOfferingHost host)
         {
@@ -156,6 +156,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             if (host.TryGet<IRelicInventory>(out var relics))
             {
                 relics.Clear();
+            }
+
+            if (host.TryGet<ITakenOfferings>(out var takenOfferings))
+            {
+                takenOfferings.Clear();
             }
 
             if (host.TryGet<IManaBarrier>(out var manaBarrier))
