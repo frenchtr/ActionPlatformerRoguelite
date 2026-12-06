@@ -173,6 +173,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void NoteSpawned_LowersAliveCount_SoTheWaveCanClear()
+        {
+            var state = new WaveEncounterState(new[]
+            {
+                new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f },
+            });
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            Assert.That(state.AliveCount, Is.EqualTo(3));
+
+            state.NoteSpawned(0);
+            Assert.That(state.AliveCount, Is.EqualTo(3));
+
+            state.NoteSpawned(1);
+            Assert.That(state.AliveCount, Is.EqualTo(1));
+
+            state.NotifyEnemyDied();
+            Assert.That(state.IsCleared, Is.True);
+        }
+
+        [Test]
         public void SingleWave_ClearsAfterLastDeath()
         {
             var state = new WaveEncounterState(new[]

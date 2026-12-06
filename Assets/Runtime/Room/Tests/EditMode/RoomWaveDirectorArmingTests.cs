@@ -81,10 +81,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             var spawn0 = new GameObject("Spawn_0");
             spawn0.transform.SetParent(root.transform, false);
             spawn0.transform.position = new Vector3(142f, 0f, 0f);
+            spawn0.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
             var spawn1 = new GameObject("Spawn_1");
             spawn1.transform.SetParent(root.transform, false);
-            spawn1.transform.position = new Vector3(148f, 0f, 0f);
+            spawn1.transform.position = new Vector3(148f, 1f, 0f);
+            spawn1.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
 
             try
             {
@@ -132,6 +134,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 
                 AssertMotorInitialTickMatchesTransform(spawned0);
                 AssertMotorInitialTickMatchesTransform(spawned1);
+                AssertOnSpawnPoint(spawned0, spawn0.transform, spawn1.transform);
+                AssertOnSpawnPoint(spawned1, spawn0.transform, spawn1.transform);
+                Assert.That(spawned0.transform.position, Is.Not.EqualTo(spawned1.transform.position));
             }
             finally
             {
@@ -143,6 +148,97 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     }
                 }
             }
+        }
+
+        [Test]
+        public void SpawnWave_WhenWaveExceedsPoints_SpawnsOnePerPoint()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("WaveSpawnShortfall");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            enemyTemplate.AddComponent<HealthBehaviour>();
+
+            var spawn = new GameObject("Spawn_Only");
+            spawn.transform.SetParent(root.transform, false);
+            spawn.transform.position = new Vector3(4f, 1f, 2f);
+            spawn.transform.rotation = Quaternion.Euler(0f, 45f, 0f);
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "telegraphSeconds", 0f);
+                SetPrivate(director, "enemyPrefab", enemyTemplate);
+                SetPrivate(director, "spawnPoints", new[] { spawn.transform });
+                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f } });
+
+                director.BeginEncounter();
+                InvokeTick(director, 0f);
+
+                Assert.That(director.AliveCount, Is.EqualTo(1));
+                var spawned = FindSpawned(root.scene, "EnemyTemplate_W0_0");
+                Assert.That(spawned, Is.Not.Null);
+                cleanup.Add(spawned);
+                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W0_1"), Is.Null);
+                AssertOnSpawnPoint(spawned, spawn.transform);
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
+        private static void AssertOnSpawnPoint(GameObject enemy, params Transform[] points)
+        {
+            Transform match = null;
+            for (var i = 0; i < points.Length; i++)
+            {
+                var expected = points[i].position;
+                expected.y += WaveSpawnLayout.DefaultSpawnLift;
+                if (Vector3.Distance(enemy.transform.position, expected) < 0.001f)
+                {
+                    match = points[i];
+                    break;
+                }
+            }
+
+            Assert.That(match, Is.Not.Null, $"Enemy at {enemy.transform.position} did not land on a spawn point.");
+            Assert.That(Quaternion.Angle(enemy.transform.rotation, match.rotation), Is.LessThan(0.01f));
+        }
+
+        private static GameObject FindSpawned(UnityEngine.SceneManagement.Scene scene, string objectName)
+        {
+            var roots = scene.GetRootGameObjects();
+            for (var i = 0; i < roots.Length; i++)
+            {
+                if (roots[i].name == objectName)
+                {
+                    return roots[i];
+                }
+            }
+
+            return null;
+        }
+
+        private static void InvokeTick(RoomWaveDirector director, float deltaTime)
+        {
+            var method = typeof(RoomWaveDirector).GetMethod(
+                "TickEncounter",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+            method.Invoke(director, new object[] { deltaTime });
         }
 
         private static void AssertMotorInitialTickMatchesTransform(GameObject enemy)
