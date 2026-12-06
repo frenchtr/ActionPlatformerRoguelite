@@ -18,4 +18,22 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
   target: 0
   requiredRelicId: keen-blade
-  transformAmount: 25
+  effects:
+  - {fileID: 2000000001}
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Crimson Arc Weapon Damage
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
+  statTarget: 2
+  mode: 0
+  value: 25
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0

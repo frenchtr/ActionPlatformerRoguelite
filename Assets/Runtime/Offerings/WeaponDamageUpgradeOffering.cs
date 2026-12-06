@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
@@ -16,6 +18,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private Sprite icon;
         [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
         private float amount = 10f;
         [SerializeField]
         private bool isUnique;
@@ -26,6 +30,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         public string Description => this.description;
 
         public Sprite Icon => this.icon;
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public OfferingKind Kind => OfferingKind.WeaponUpgrade;
 
@@ -46,7 +53,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return;
             }
 
-            loadout.AddDamageBonus(this.amount);
+            if (this.effects != null && this.effects.Length > 0)
+            {
+                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            }
+            else
+            {
+                loadout.AddDamageBonus(this.amount);
+            }
+
             UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
         }
     }

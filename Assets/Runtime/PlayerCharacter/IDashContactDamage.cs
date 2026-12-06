@@ -11,5 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         float Damage { get; }
 
         void Enable(float damage);
+
+        void Disable();
     }
 }

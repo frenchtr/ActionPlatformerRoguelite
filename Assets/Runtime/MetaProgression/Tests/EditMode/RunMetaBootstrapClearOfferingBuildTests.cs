@@ -103,8 +103,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             SetField(relic, "id", id);
             SetField(relic, "displayName", id);
             SetField(relic, "description", $"{id} description");
-            SetField(relic, "effectType", RelicEffectType.IncreaseMaximumHealth);
-            SetField(relic, "amount", 10f);
             return relic;
         }
 
@@ -190,6 +188,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             }
 
             public void ConvertManaCostToHealthCost()
+            {
+            }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
             {
             }
         }

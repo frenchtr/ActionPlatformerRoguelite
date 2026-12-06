@@ -24,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private LoadedChunk? westCap;
         private LoadedChunk? eastCap;
         private int eastCapHubIndex = -1;
+        private int activeLoads;
 
         private struct LoadedChunk
         {
@@ -290,8 +291,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public async Task<LevelModule> EnsureLoadedAsync(
             int chainIndex,
             string sceneName,
-            LevelModule alignToPrevious)
+            LevelModule alignToPrevious,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.TryGet(chainIndex, out var existing) && existing != null)
             {
                 return existing;
@@ -307,6 +314,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 $"index {chainIndex}",
+                acceptLoad,
                 loaded =>
                 {
                     var room = loaded.GetComponent<RoomModule>()
@@ -341,8 +349,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>
         /// Loads a Cap (Gate scene) west of the Hub: moving.next onto hub.previous. Throat never armed.
         /// </summary>
-        public async Task<LevelModule> EnsureWestCapAsync(string sceneName, LevelModule hub)
+        public async Task<LevelModule> EnsureWestCapAsync(
+            string sceneName,
+            LevelModule hub,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.HasWestCap)
             {
                 return this.westCap.Value.Module;
@@ -357,6 +373,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 "west Cap",
+                acceptLoad,
                 loaded =>
                 {
                     LevelModuleAlign.SnapAndLinkNextOntoPrevious(loaded, hub);
@@ -382,8 +399,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>
         /// Loads a Cap east of a Hub as a dead-end seal until the real next-run Gate is linked.
         /// </summary>
-        public async Task<LevelModule> EnsureEastCapAsync(string sceneName, LevelModule hub, int hubChainIndex)
+        public async Task<LevelModule> EnsureEastCapAsync(
+            string sceneName,
+            LevelModule hub,
+            int hubChainIndex,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.HasEastCap && this.eastCapHubIndex == hubChainIndex)
             {
                 return this.eastCap.Value.Module;
@@ -403,6 +429,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 "east Cap",
+                acceptLoad,
                 loaded =>
                 {
                     LevelModuleAlign.SnapAndLinkPreviousOntoNext(loaded, hub);
@@ -467,6 +494,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 && (this.eastCapHubIndex < minIndex || this.eastCapHubIndex > maxIndex))
             {
                 await this.UnloadEastCapAsync();
+            }
+        }
+
+        /// <summary>
+        /// Waits until scene loads started by this streamer have registered or discarded.
+        /// A run reset has to do this before unloading, or a combat-room preload finishes
+        /// afterwards and leaves the previous gate in the world.
+        /// </summary>
+        public async Task WaitForLoadsIdleAsync()
+        {
+            while (this.activeLoads > 0)
+            {
+                await Task.Yield();
             }
         }
 
@@ -757,117 +797,105 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Debug.Log($"[ModuleStreamer] Unloaded {label} scene='{chunk.Scene.name}'");
         }
 
-        private Task<LevelModule> LoadAndFindModuleAsync(
+        private async Task<LevelModule> LoadAndFindModuleAsync(
             string sceneName,
             string contextLabel,
+            Func<bool> acceptLoad,
             Action<LevelModule> onLoaded = null)
         {
             if (string.IsNullOrEmpty(sceneName))
             {
                 Debug.LogError($"[ModuleStreamer] Missing scene name for {contextLabel}.");
-                return Task.FromResult<LevelModule>(null);
+                return null;
             }
 
             if (!UnityEngine.Application.CanStreamedLevelBeLoaded(sceneName))
             {
                 Debug.LogError(
                     $"[ModuleStreamer] Scene '{sceneName}' is not in the build settings ({contextLabel}).");
-                return Task.FromResult<LevelModule>(null);
+                return null;
             }
 
-            // Capture handles (not indices): unloading during an additive load can reshuffle
-            // SceneManager indices, and duplicate scene names (e.g. second Elite) must not bind
-            // to an already-tracked instance.
-            var handlesBefore = CaptureLoadedSceneHandles();
-            var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-            if (loadOperation == null)
+            this.activeLoads++;
+            try
             {
-                Debug.LogError($"[ModuleStreamer] Failed to start load for '{sceneName}' ({contextLabel}).");
-                return Task.FromResult<LevelModule>(null);
-            }
-
-            var tcs = new TaskCompletionSource<LevelModule>();
-
-            void CompleteLoad()
-            {
-                try
+                var handlesBefore = CaptureSceneHandles();
+                var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+                if (loadOperation == null)
                 {
-                    if (!TryFindNewlyLoadedScene(sceneName, handlesBefore, out var scene))
-                    {
-                        Debug.LogError(
-                            $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
-                        tcs.TrySetResult(null);
-                        return;
-                    }
-
-                    var module = FindLevelModuleInScene(scene);
-                    if (module == null)
-                    {
-                        Debug.LogError($"[ModuleStreamer] No LevelModule in scene '{scene.name}' ({contextLabel}).");
-                        tcs.TrySetResult(null);
-                        return;
-                    }
-
-                    onLoaded?.Invoke(module);
-                    tcs.TrySetResult(module);
+                    Debug.LogError($"[ModuleStreamer] Failed to start load for '{sceneName}' ({contextLabel}).");
+                    return null;
                 }
-                catch (Exception ex)
+
+                if (!loadOperation.isDone)
                 {
-                    tcs.TrySetException(ex);
+                    await AwaitAsyncOperation(loadOperation);
                 }
-            }
 
-            if (loadOperation.isDone)
-            {
-                CompleteLoad();
-            }
-            else
-            {
-                loadOperation.completed += _ => CompleteLoad();
-            }
+                if (!TryFindNewlyLoadedScene(sceneName, handlesBefore, out var scene))
+                {
+                    Debug.LogError(
+                        $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
+                    return null;
+                }
 
-            return tcs.Task;
+                if (acceptLoad != null && !acceptLoad())
+                {
+                    Debug.Log(
+                        $"[ModuleStreamer] Discarding stale load of '{sceneName}' ({contextLabel}).");
+                    await AwaitAsyncOperation(SceneManager.UnloadSceneAsync(scene));
+                    return null;
+                }
+
+                var module = FindLevelModuleInScene(scene);
+                if (module == null)
+                {
+                    Debug.LogError($"[ModuleStreamer] No LevelModule in scene '{scene.name}' ({contextLabel}).");
+                    return null;
+                }
+
+                onLoaded?.Invoke(module);
+                return module;
+            }
+            finally
+            {
+                this.activeLoads--;
+            }
         }
 
-        private static HashSet<ulong> CaptureLoadedSceneHandles()
+        private static ulong[] CaptureSceneHandles()
         {
-            var handles = new HashSet<ulong>();
-            for (var i = 0; i < SceneManager.sceneCount; i++)
+            var handles = new ulong[SceneManager.sceneCount];
+            for (var i = 0; i < handles.Length; i++)
             {
-                var scene = SceneManager.GetSceneAt(i);
-                if (scene.IsValid())
-                {
-                    handles.Add(scene.handle.GetRawData());
-                }
+                handles[i] = SceneManager.GetSceneAt(i).handle.GetRawData();
             }
 
             return handles;
         }
 
-        private static bool TryFindNewlyLoadedScene(
-            string sceneName,
-            HashSet<ulong> handlesBefore,
-            out Scene scene)
+        private static bool TryFindNewlyLoadedScene(string sceneName, ulong[] handlesBefore, out Scene scene)
         {
+            scene = default;
+            var found = false;
             for (var i = 0; i < SceneManager.sceneCount; i++)
             {
                 var candidate = SceneManager.GetSceneAt(i);
-                if (!candidate.IsValid() || !candidate.isLoaded || candidate.name != sceneName)
-                {
-                    continue;
-                }
-
-                if (handlesBefore != null && handlesBefore.Contains(candidate.handle.GetRawData()))
+                if (!SceneLoadIdentity.BelongsToThisLoad(
+                        candidate.handle.GetRawData(),
+                        candidate.name,
+                        candidate.isLoaded,
+                        sceneName,
+                        handlesBefore))
                 {
                     continue;
                 }
 
                 scene = candidate;
-                return true;
+                found = true;
             }
 
-            scene = default;
-            return false;
+            return found;
         }
 
         private static LevelModule FindLevelModuleInScene(Scene scene)

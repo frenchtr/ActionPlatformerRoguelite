@@ -23,24 +23,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             var bank = go.AddComponent<ConditionBank>();
             var condition = new FakeCondition();
-            var context = new EffectContext
-            {
-                Source = go,
-                Target = bank,
-                Condition = condition,
-            };
 
             var modifyTemplate = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
             SetField(modifyTemplate, "statTarget", EffectStatTarget.MoveSpeed);
             SetField(modifyTemplate, "mode", ModifierStackingMode.Additive);
             SetField(modifyTemplate, "value", 2f);
 
-            modifyTemplate.Create().Apply(context);
+            var situation = new EffectSituation(bank, condition);
+            var first = modifyTemplate.Create(situation);
+            var second = modifyTemplate.Create(situation);
+            Assert.AreNotSame(first, second);
+            first.Invoke();
             Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
 
             var removeTemplate = ScriptableObject.CreateInstance<RemoveStatModifiersEffectTemplate>();
             SetField(removeTemplate, "statTarget", EffectStatTarget.MoveSpeed);
-            removeTemplate.Create().Apply(context);
+            removeTemplate.Create(situation).Invoke();
             Assert.AreEqual(8f, move.MoveSpeed.Value, 0.001f);
 
             Object.DestroyImmediate(modifyTemplate);
@@ -62,11 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var applyTemplate = ScriptableObject.CreateInstance<ApplyConditionEffectTemplate>();
             SetField(applyTemplate, "conditionTemplate", conditionTemplate);
 
-            applyTemplate.Create().Apply(new EffectContext
-            {
-                Source = go,
-                Target = bank,
-            });
+            applyTemplate.Create(new EffectSituation(bank, go)).Invoke();
 
             Assert.AreEqual(1, bank.CountByTemplateId("test-condition"));
 

@@ -37,6 +37,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public bool SystemContentActive => this.systemContentActive;
 
         /// <summary>
+        /// Gameplay speed to restore when a pausing screen closes.
+        /// While a screen has paused the game, this is the saved scale rather than <see cref="Time.timeScale"/>.
+        /// </summary>
+        public float UnpausedTimeScale => this.isPausedByUi ? this.timeScaleBeforePause : Time.timeScale;
+
+        /// <summary>
+        /// Sets the speed used while gameplay is running. A pausing screen keeps the world at 0
+        /// and restores this value when it closes.
+        /// </summary>
+        public void SetUnpausedTimeScale(float scale)
+        {
+            if (scale < 0f)
+            {
+                scale = 0f;
+            }
+
+            if (this.isPausedByUi)
+            {
+                this.timeScaleBeforePause = scale;
+                return;
+            }
+
+            Time.timeScale = scale;
+        }
+
+        /// <summary>
         /// Enables the System layer raycaster while always-on-top content (e.g. developer console) is interactive.
         /// Does not pause gameplay or push the UI input lock — callers own those policies.
         /// </summary>

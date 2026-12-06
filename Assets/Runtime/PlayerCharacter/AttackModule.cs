@@ -108,13 +108,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public void Evolve(float damageBonus)
         {
-            if (this.isEvolved)
-            {
-                return;
-            }
-
+            // Damage lives on the evolution's Effect. This call only latches the form.
             this.isEvolved = true;
-            this.AddDamageBonus(Mathf.Max(0f, damageBonus));
         }
 
         public void Reset()
@@ -129,6 +124,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
+            this.damageStat.ClearModifiers();
             this.damageStat.Base = this.damage;
         }
 

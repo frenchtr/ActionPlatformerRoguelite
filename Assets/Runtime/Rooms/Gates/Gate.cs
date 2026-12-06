@@ -133,6 +133,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         }
 
         /// <summary>
+        /// Puts this gate back to its pre-passage airlock: west door open, east door sealed,
+        /// and <see cref="AirlockEngaged"/> clear. <see cref="EngageAirlock"/> ignores later
+        /// calls, so a door the room sealed after the player walked through stays shut
+        /// until the gate is armed for another run.
+        /// </summary>
+        public void RearmAirlock()
+        {
+            if (this.isCap)
+            {
+                return;
+            }
+
+            this.airlockEngaged = false;
+            this.ResolveDoors();
+            this.westDoor?.Unlock();
+            this.PrepareAirlock();
+        }
+
+        /// <summary>
         /// True when a player collider is currently inside the throat.
         /// Catches the case where the player is already past the throat when the run arms it.
         /// </summary>

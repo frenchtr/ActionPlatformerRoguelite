@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -33,8 +34,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 
             evolution.Apply(host);
             Assert.IsTrue(weapon.IsEvolved);
+            Assert.AreEqual(20f, weapon.Damage.Base, 0.001f);
             Assert.AreEqual(45f, weapon.Damage.Value, 0.001f);
+            Assert.AreEqual(1, weapon.Damage.Modifiers.Count);
+            Assert.AreSame(evolution, weapon.Damage.Modifiers[0].Source);
             Assert.IsFalse(evolution.IsEligible(host));
+
+            evolution.Apply(host);
+            Assert.AreEqual(45f, weapon.Damage.Value, 0.001f);
         }
 
         [Test]
@@ -97,6 +104,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 
             Assert.IsTrue(ability.IsEvolved);
             Assert.AreEqual(2f, ability.CooldownDuration, 0.001f);
+
+            evolution.Apply(host);
+            Assert.AreEqual(2f, ability.CooldownDuration, 0.001f);
         }
 
         private static EvolutionDefinition CreateEvolution(
@@ -112,8 +122,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             SetField(evolution, "description", $"{id} description");
             SetField(evolution, "target", target);
             SetField(evolution, "requiredRelicId", requiredRelicId);
-            SetField(evolution, "transformAmount", amount);
+            SetField(evolution, "effects", new EffectTemplate[] { CreateEffect(target, amount) });
             return evolution;
+        }
+
+        private static EffectTemplate CreateEffect(EvolutionTarget target, float amount)
+        {
+            if (target == EvolutionTarget.Ability)
+            {
+                var cooldown = ScriptableObject.CreateInstance<ReduceAbilityCooldownEffectTemplate>();
+                SetField(cooldown, "amount", amount);
+                return cooldown;
+            }
+
+            var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(modify, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(modify, "mode", ModifierStackingMode.Additive);
+            SetField(modify, "value", amount);
+            return modify;
         }
 
         private static IRelic CreateOwnedRelic(string id)
@@ -171,13 +197,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             public void Evolve(float damageBonus)
             {
                 this.IsEvolved = true;
-                this.AddDamageBonus(damageBonus);
             }
 
             public void Reset()
             {
                 this.IsEvolved = false;
-                ((Stat)this.Damage).Base = this.baselineDamage;
+                var damage = (Stat)this.Damage;
+                damage.ClearModifiers();
+                damage.Base = this.baselineDamage;
             }
         }
 
@@ -204,7 +231,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             public void Evolve(float cooldownReduction)
             {
                 this.IsEvolved = true;
-                this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
             }
 
             public void Reset()
@@ -214,6 +240,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             }
 
             public void ConvertManaCostToHealthCost()
+            {
+            }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
             {
             }
         }

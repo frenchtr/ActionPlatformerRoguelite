@@ -77,14 +77,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public void Evolve(float cooldownReduction)
         {
-            if (this.isEvolved)
-            {
-                return;
-            }
-
+            // Cooldown lives on the evolution's Effect. This call only latches the form.
             this.isEvolved = true;
-            var next = Mathf.Max(0.5f, this.CooldownDuration - Mathf.Max(0f, cooldownReduction));
-            this.SetCooldownDuration(next);
         }
 
         public void SetCooldownDuration(float duration)
@@ -107,6 +101,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         {
             this.ResolveAbility();
             this.ability?.ConvertManaCostToHealthCost();
+        }
+
+        public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+        {
+            this.ResolveAbility();
+            this.ability?.SetSpendsHealthInsteadOfMana(spendHealth);
         }
 
         private void CaptureBaselineCooldown()
