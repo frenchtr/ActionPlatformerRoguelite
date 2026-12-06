@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -158,6 +160,84 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             this.service.Stop(cue);
             Assert.AreEqual(0, this.service.CountActiveVoices(cue));
             Object.DestroyImmediate(cue);
+        }
+
+        [Test]
+        public void SnapshotBlend_ReachesPaused_OnUnscaledTime()
+        {
+            var blend = new SnapshotBlend
+            {
+                Duration = DefaultAudioMixerContract.GetTransitionSeconds(
+                    AudioSnapshotId.Gameplay,
+                    AudioSnapshotId.Paused),
+            };
+
+            Assert.AreEqual(0.2f, blend.Duration);
+            Assert.AreEqual(0f, blend.Weight);
+            blend.Advance(0.1f);
+            Assert.AreEqual(0.5f, blend.Weight, 0.0001f);
+            Assert.IsFalse(blend.IsComplete);
+
+            blend.Advance(0.1f);
+            Assert.IsTrue(blend.IsComplete);
+            Assert.AreEqual(1f, blend.Weight, 0.0001f);
+        }
+
+        [Test]
+        public void TransitionToPaused_BlendsWhileScaledTimeIsFrozen()
+        {
+            const string MixerPath = "Assets/Runtime/Audio/DefaultAudioMixer.mixer";
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
+            Assert.IsNotNull(mixer);
+
+            var snapshots = new Dictionary<AudioSnapshotId, AudioMixerSnapshot>();
+            var assets = AssetDatabase.LoadAllAssetsAtPath(MixerPath);
+            for (var i = 0; i < assets.Length; i++)
+            {
+                if (assets[i] is not AudioMixerSnapshot snapshot)
+                {
+                    continue;
+                }
+
+                if (snapshot.name == DefaultAudioMixerContract.GetSnapshotName(AudioSnapshotId.Gameplay))
+                {
+                    snapshots[AudioSnapshotId.Gameplay] = snapshot;
+                }
+                else if (snapshot.name == DefaultAudioMixerContract.GetSnapshotName(AudioSnapshotId.Paused))
+                {
+                    snapshots[AudioSnapshotId.Paused] = snapshot;
+                }
+            }
+
+            Assert.IsTrue(snapshots.ContainsKey(AudioSnapshotId.Gameplay));
+            Assert.IsTrue(snapshots.ContainsKey(AudioSnapshotId.Paused));
+
+            this.service.Dispose();
+            this.service = new AudioService(mixer, snapshots);
+            this.service.Initialize();
+
+            var previousScale = Time.timeScale;
+            Time.timeScale = 0f;
+            try
+            {
+                this.service.TransitionTo(AudioSnapshotId.Paused);
+
+                Assert.AreEqual(AudioSnapshotId.Paused, this.service.CurrentSnapshot);
+                Assert.IsTrue(this.service.SnapshotBlendActive);
+                Assert.AreEqual(0f, this.service.SnapshotBlendWeight, 0.0001f);
+
+                this.service.TickFades(0.1f);
+                Assert.AreEqual(0.5f, this.service.SnapshotBlendWeight, 0.0001f);
+                Assert.IsTrue(this.service.SnapshotBlendActive);
+
+                this.service.TickFades(0.1f);
+                Assert.IsFalse(this.service.SnapshotBlendActive);
+                Assert.AreEqual(1f, this.service.SnapshotBlendWeight, 0.0001f);
+            }
+            finally
+            {
+                Time.timeScale = previousScale;
+            }
         }
 
         [Test]
