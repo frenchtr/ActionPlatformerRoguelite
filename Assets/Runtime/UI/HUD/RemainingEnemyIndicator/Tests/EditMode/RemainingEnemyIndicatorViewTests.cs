@@ -22,8 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Is.LessThan(0.01f));
             Assert.That(Quaternion.Angle(fixture.Badge.localRotation, Quaternion.identity), Is.LessThan(0.01f));
             Assert.That(Quaternion.Angle(fixture.CountLabel.rectTransform.localRotation, Quaternion.identity), Is.LessThan(0.01f));
-            Assert.AreEqual(40f, fixture.Badge.anchoredPosition.x, 0.001f);
-            Assert.AreEqual(0f, fixture.Badge.anchoredPosition.y, 0.001f);
+            Assert.AreEqual(52f, fixture.Badge.anchoredPosition.x, 0.001f);
+            Assert.AreEqual(4f, fixture.Badge.anchoredPosition.y, 0.001f);
 
             fixture.Destroy();
         }
@@ -38,7 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(Quaternion.Angle(fixture.Badge.localRotation, Quaternion.identity), Is.LessThan(0.01f));
             Assert.That(Quaternion.Angle(fixture.CountLabel.rectTransform.localRotation, Quaternion.identity), Is.LessThan(0.01f));
             Assert.AreEqual(0f, fixture.Badge.anchoredPosition.x, 0.001f);
-            Assert.AreEqual(40f, fixture.Badge.anchoredPosition.y, 0.001f);
+            Assert.AreEqual(56f, fixture.Badge.anchoredPosition.y, 0.001f);
 
             fixture.Destroy();
         }
@@ -70,11 +70,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 var arrowGo = new GameObject("Arrow", typeof(RectTransform));
                 arrowGo.transform.SetParent(markerGo.transform, false);
                 fixture.Arrow = arrowGo.GetComponent<RectTransform>();
+                fixture.Arrow.pivot = new Vector2(0.5f, 1f);
+                fixture.Arrow.sizeDelta = new Vector2(32f, 32f);
+                fixture.Arrow.anchoredPosition = new Vector2(0f, 4f);
 
                 var badgeGo = new GameObject("Badge", typeof(RectTransform));
                 badgeGo.transform.SetParent(markerGo.transform, false);
                 fixture.Badge = badgeGo.GetComponent<RectTransform>();
-                fixture.Badge.anchoredPosition = new Vector2(0f, -40f);
+                fixture.Badge.anchoredPosition = new Vector2(0f, -48f);
 
                 var countGo = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI));
                 countGo.transform.SetParent(badgeGo.transform, false);

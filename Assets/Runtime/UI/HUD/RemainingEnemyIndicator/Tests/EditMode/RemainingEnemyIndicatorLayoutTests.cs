@@ -75,5 +75,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.AreEqual(-40f, offset.x, 0.001f);
             Assert.AreEqual(0f, offset.y, 0.001f);
         }
+
+        [Test]
+        public void BadgeAnchoredPosition_Up_KeepsTheAuthoredPose()
+        {
+            var position = RemainingEnemyIndicatorLayout.BadgeAnchoredPosition(
+                new Vector2(0f, 4f),
+                new Vector2(0f, -32f),
+                0f,
+                20f);
+
+            Assert.AreEqual(0f, position.x, 0.001f);
+            Assert.AreEqual(-48f, position.y, 0.001f);
+        }
+
+        [Test]
+        public void BadgeAnchoredPosition_Left_MatchesTheBaseCenterHeight()
+        {
+            var position = RemainingEnemyIndicatorLayout.BadgeAnchoredPosition(
+                new Vector2(0f, 4f),
+                new Vector2(0f, -32f),
+                90f,
+                20f);
+
+            Assert.AreEqual(52f, position.x, 0.001f);
+            Assert.AreEqual(4f, position.y, 0.001f);
+        }
+
+        [Test]
+        public void BadgeAnchoredPosition_Right_MatchesTheBaseCenterHeight()
+        {
+            var position = RemainingEnemyIndicatorLayout.BadgeAnchoredPosition(
+                new Vector2(0f, 4f),
+                new Vector2(0f, -32f),
+                -90f,
+                20f);
+
+            Assert.AreEqual(-52f, position.x, 0.001f);
+            Assert.AreEqual(4f, position.y, 0.001f);
+        }
     }
 }
