@@ -56,26 +56,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void Select_CountAbovePointCount_UsesEachPointOnce()
+        public void ResolveCount_KeepsASmallWave_AndCapsALargeOneAtSixtyPercent()
+        {
+            const int points = 10;
+            var low = (points * WaveSpawnLayout.MinUsePercent) / 100;
+
+            Assert.That(WaveSpawnLayout.ResolveCount(low - 1, points), Is.EqualTo(low - 1));
+            Assert.That(WaveSpawnLayout.ResolveCount(4, points), Is.EqualTo(4));
+            Assert.That(
+                WaveSpawnLayout.ResolveCount(points, points),
+                Is.EqualTo((points * WaveSpawnLayout.MaxUsePercent) / 100));
+            Assert.That(WaveSpawnLayout.ResolveCount(100, points), Is.EqualTo(6));
+            Assert.That(WaveSpawnLayout.ResolveCount(13, 9), Is.EqualTo(5));
+            Assert.That(WaveSpawnLayout.ResolveCount(3, 1), Is.EqualTo(1));
+            Assert.That(WaveSpawnLayout.ResolveCount(0, points), Is.EqualTo(0));
+            Assert.That(WaveSpawnLayout.ResolveCount(4, 0), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Select_CountAboveTheUseCap_LeavesPointsEmpty()
         {
             var points = this.CreatePoints();
             try
             {
                 var poses = WaveSpawnLayout.Select(points, 10, new Random(3));
+                var expected = WaveSpawnLayout.ResolveCount(10, points.Length);
 
-                Assert.That(poses.Length, Is.EqualTo(points.Length));
-                for (var i = 0; i < points.Length; i++)
+                Assert.That(poses.Length, Is.EqualTo(expected));
+                Assert.That(poses.Length, Is.LessThan(points.Length));
+                for (var i = 0; i < poses.Length; i++)
                 {
-                    var matched = 0;
-                    for (var p = 0; p < poses.Length; p++)
+                    AssertMatchesAPoint(poses[i], points);
+                    for (var j = i + 1; j < poses.Length; j++)
                     {
-                        if (Matches(poses[p], points[i]))
-                        {
-                            matched++;
-                        }
+                        Assert.That(poses[i].Position, Is.Not.EqualTo(poses[j].Position));
                     }
-
-                    Assert.That(matched, Is.EqualTo(1), points[i].name);
                 }
             }
             finally
@@ -95,7 +110,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     5,
                     new Random(1));
 
-                Assert.That(poses.Length, Is.EqualTo(2));
+                Assert.That(poses.Length, Is.EqualTo(1));
+                AssertMatchesAPoint(poses[0], new[] { points[0], points[1] });
+
+                var wide = WaveSpawnLayout.Select(
+                    new[] { points[0], null, points[1], points[2], points[3], points[4] },
+                    3,
+                    new Random(1));
+                Assert.That(wide.Length, Is.EqualTo(3));
+
                 Assert.That(WaveSpawnLayout.Select(null, 2, new Random(1)), Is.Empty);
                 Assert.That(WaveSpawnLayout.Select(points, 0, new Random(1)), Is.Empty);
             }

@@ -88,13 +88,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             spawn1.transform.position = new Vector3(148f, 1f, 0f);
             spawn1.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
 
+            var spawn2 = new GameObject("Spawn_2");
+            spawn2.transform.SetParent(root.transform, false);
+            spawn2.transform.position = new Vector3(154f, 0f, 0f);
+
+            var spawn3 = new GameObject("Spawn_3");
+            spawn3.transform.SetParent(root.transform, false);
+            spawn3.transform.position = new Vector3(160f, 2f, 0f);
+            spawn3.transform.rotation = Quaternion.Euler(0f, 15f, 0f);
+
             try
             {
                 var director = root.AddComponent<RoomWaveDirector>();
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "enemyPrefab", enemyTemplate);
-                SetPrivate(director, "spawnPoints", new[] { spawn0.transform, spawn1.transform });
+                SetPrivate(
+                    director,
+                    "spawnPoints",
+                    new[] { spawn0.transform, spawn1.transform, spawn2.transform, spawn3.transform });
                 SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f } });
 
                 director.BeginEncounter();
@@ -134,8 +146,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 
                 AssertMotorInitialTickMatchesTransform(spawned0);
                 AssertMotorInitialTickMatchesTransform(spawned1);
-                AssertOnSpawnPoint(spawned0, spawn0.transform, spawn1.transform);
-                AssertOnSpawnPoint(spawned1, spawn0.transform, spawn1.transform);
+                AssertOnSpawnPoint(
+                    spawned0,
+                    spawn0.transform,
+                    spawn1.transform,
+                    spawn2.transform,
+                    spawn3.transform);
+                AssertOnSpawnPoint(
+                    spawned1,
+                    spawn0.transform,
+                    spawn1.transform,
+                    spawn2.transform,
+                    spawn3.transform);
                 Assert.That(spawned0.transform.position, Is.Not.EqualTo(spawned1.transform.position));
             }
             finally
@@ -145,6 +167,79 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     if (cleanup[i] != null)
                     {
                         Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void SpawnWave_WhenWaveExceedsUseRatio_SpawnsAtMostSixtyPercent()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("WaveSpawnUseRatio");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            enemyTemplate.AddComponent<HealthBehaviour>();
+
+            const int pointCount = 10;
+            var points = new Transform[pointCount];
+            for (var i = 0; i < pointCount; i++)
+            {
+                var spawn = new GameObject($"Spawn_{i}");
+                spawn.transform.SetParent(root.transform, false);
+                spawn.transform.position = new Vector3(i * 3f, 0f, 0f);
+                points[i] = spawn.transform;
+            }
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "telegraphSeconds", 0f);
+                SetPrivate(director, "enemyPrefab", enemyTemplate);
+                SetPrivate(director, "spawnPoints", points);
+                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 10, DelayBeforeSpawn = 0f } });
+
+                director.BeginEncounter();
+                InvokeTick(director, 0f);
+
+                var expected = WaveSpawnLayout.ResolveCount(10, pointCount);
+                Assert.That(expected, Is.EqualTo(6));
+                Assert.That(director.AliveCount, Is.EqualTo(expected));
+                var seen = new List<Vector3>();
+                for (var i = 0; i < pointCount; i++)
+                {
+                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
+                    if (i < expected)
+                    {
+                        Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W0_{i}");
+                        cleanup.Add(spawned);
+                        AssertOnSpawnPoint(spawned, points);
+                        for (var s = 0; s < seen.Count; s++)
+                        {
+                            Assert.That(spawned.transform.position, Is.Not.EqualTo(seen[s]));
+                        }
+
+                        seen.Add(spawned.transform.position);
+                    }
+                    else
+                    {
+                        Assert.That(spawned, Is.Null, $"EnemyTemplate_W0_{i}");
+                    }
+                }
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(cleanup[i]);
                     }
                 }
             }
