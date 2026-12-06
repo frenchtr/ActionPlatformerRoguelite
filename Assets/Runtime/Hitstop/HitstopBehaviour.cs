@@ -1,9 +1,7 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.Signals;
@@ -13,8 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 {
     /// <summary>
     /// Applies a short composed <see cref="TimeClock"/> scope when hits land.
-    /// Hard near-zero hold freezes gameplay for a readable impact photograph while
-    /// unscaled juice (flashes, impulses) keeps playing. UI pause/running scopes stay independent.
+    /// Subtle for chip / normal enemy hits; dramatic for timed block, parry, and heavy incoming verbs.
+    /// Unscaled juice keeps playing. UI pause/running scopes stay independent.
     /// </summary>
     public sealed class HitstopBehaviour : MonoBehaviour
     {
@@ -27,29 +25,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
         [SerializeField]
         private ScriptableTimeService timeService;
 
-        [Header("Player damaged")]
+        [Header("Subtle — normal enemies / small contacts")]
         [Range(0f, 1f)]
         [SerializeField]
-        private float playerScale = 0.02f;
+        private float subtleScale = 0.2f;
 
         [SerializeField]
-        private float playerHold = 0.09f;
+        private float subtleHold = 0.016f;
 
-        [Header("Elite / boss damaged")]
+        [Header("Notable — light player hits / elite-boss outgoing")]
         [Range(0f, 1f)]
         [SerializeField]
-        private float eliteOrBossScale = 0.02f;
+        private float notableScale = 0.05f;
 
         [SerializeField]
-        private float eliteOrBossHold = 0.1f;
+        private float notableHold = 0.055f;
 
-        [Header("Normal enemy damaged")]
+        [Header("Dramatic — timed block, parry, charge/slam/heavy")]
         [Range(0f, 1f)]
         [SerializeField]
-        private float normalScale = 0.05f;
+        private float dramaticScale = 0.015f;
 
         [SerializeField]
-        private float normalHold = 0.035f;
+        private float dramaticHold = 0.16f;
 
         private readonly Hitstop hitstop = new();
 
@@ -62,6 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
         {
             this.Bus?.Subscribe<DamagedSignal>(this.OnDamaged);
             this.Bus?.Subscribe<CombatImpactSignal>(this.OnCombatImpact);
+            this.Bus?.Subscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
             this.Bus?.Subscribe<UiPauseChangedSignal>(this.OnUiPauseChanged);
         }
 
@@ -69,6 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
         {
             this.Bus?.Unsubscribe<DamagedSignal>(this.OnDamaged);
             this.Bus?.Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
+            this.Bus?.Unsubscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
             this.Bus?.Unsubscribe<UiPauseChangedSignal>(this.OnUiPauseChanged);
             this.CancelHitstop();
         }
@@ -111,33 +111,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 
         private void OnDamaged(DamagedSignal signal)
         {
-            this.RequestForTarget(signal.Target);
+            this.Request(HitstopClassifier.Classify(signal, this.playerService));
         }
 
         private void OnCombatImpact(CombatImpactSignal signal)
         {
-            if (signal.Kind == CombatImpactKind.None)
-            {
-                return;
-            }
-
-            this.RequestForTarget(signal.Target);
+            this.Request(HitstopClassifier.Classify(signal, this.playerService));
         }
 
-        private void RequestForTarget(IHasHealth target)
+        private void OnAttackDeflected(AttackDeflectedSignal signal)
         {
-            if (this.uiPaused || this.ResolveClock() == null)
+            this.Request(HitstopClassifier.Classify(signal));
+        }
+
+        private void Request(HitstopProfile profile)
+        {
+            if (profile == HitstopProfile.None || this.uiPaused || this.ResolveClock() == null)
             {
                 return;
             }
 
-            var tier = Classify(target, this.playerService);
-            if (tier == HitstopTier.None)
-            {
-                return;
-            }
-
-            this.GetProfile(tier, out var scale, out var hold);
+            this.GetProfile(profile, out var scale, out var hold);
             this.hitstop.Request(scale, hold);
             if (!this.hitstop.IsActive)
             {
@@ -147,21 +141,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
             this.ApplyHitstopScope(this.hitstop.CurrentScale);
         }
 
-        private void GetProfile(HitstopTier tier, out float scale, out float hold)
+        private void GetProfile(HitstopProfile profile, out float scale, out float hold)
         {
-            switch (tier)
+            switch (profile)
             {
-                case HitstopTier.Player:
-                    scale = this.playerScale;
-                    hold = this.playerHold;
+                case HitstopProfile.Dramatic:
+                    scale = this.dramaticScale;
+                    hold = this.dramaticHold;
                     break;
-                case HitstopTier.EliteOrBoss:
-                    scale = this.eliteOrBossScale;
-                    hold = this.eliteOrBossHold;
+                case HitstopProfile.Notable:
+                    scale = this.notableScale;
+                    hold = this.notableHold;
                     break;
                 default:
-                    scale = this.normalScale;
-                    hold = this.normalHold;
+                    scale = this.subtleScale;
+                    hold = this.subtleHold;
                     break;
             }
         }
@@ -204,38 +198,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 
             this.timeService.Initialize();
             return this.timeService.Gameplay;
-        }
-
-        internal static HitstopTier Classify(IHasHealth target, IPlayerService playerService)
-        {
-            if (target == null)
-            {
-                return HitstopTier.None;
-            }
-
-            var playerHealth = playerService?.Player?.Health;
-            if (playerHealth != null && ReferenceEquals(target, playerHealth))
-            {
-                return HitstopTier.Player;
-            }
-
-            if (target is not Component component)
-            {
-                return HitstopTier.Normal;
-            }
-
-            if (component.GetComponentInParent<BossMarker>() != null
-                || component.GetComponentInParent<IBoss>() != null)
-            {
-                return HitstopTier.EliteOrBoss;
-            }
-
-            if (component.GetComponentInParent<EliteMarker>() != null)
-            {
-                return HitstopTier.EliteOrBoss;
-            }
-
-            return HitstopTier.Normal;
         }
     }
 }
