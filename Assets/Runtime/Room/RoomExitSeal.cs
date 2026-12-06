@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -10,7 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
     /// Locks the east exit door of combat rooms until the room is cleared
-    /// (<see cref="RoomClearedSignal"/>).
+    /// (<see cref="RoomClearedSignal"/>). If that door is unlocked early
+    /// (the next gate's airlock rearm), the seal goes back on.
     /// </summary>
     public sealed class RoomExitSeal : IDisposable
     {
@@ -28,6 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.signalBus.Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
             this.signalBus.Subscribe<RoomLinksChangedSignal>(this.OnRoomLinksChanged);
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
+            this.signalBus.Subscribe<DoorUnlockedSignal>(this.OnDoorUnlocked);
 
             var activeRooms = RoomShell.ActiveRooms;
             for (var i = 0; i < activeRooms.Count; i++)
@@ -56,6 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.signalBus.Unsubscribe<RoomEnteredSignal>(this.OnRoomEntered);
             this.signalBus.Unsubscribe<RoomLinksChangedSignal>(this.OnRoomLinksChanged);
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
+            this.signalBus.Unsubscribe<DoorUnlockedSignal>(this.OnDoorUnlocked);
         }
 
         private void OnRoomLoaded(RoomLoadedSignal signal)
@@ -100,6 +104,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             this.trackedRooms.Add(signal.Room);
             this.SyncSeal(signal.Room, animate: false);
+        }
+
+        /// <summary>
+        /// Arming the next gate calls <c>RearmAirlock</c>, which unlocks this exit.
+        /// Put the seal back unless the room is already cleared.
+        /// </summary>
+        private void OnDoorUnlocked(DoorUnlockedSignal signal)
+        {
+            if (signal.Target == null)
+            {
+                return;
+            }
+
+            foreach (var room in this.trackedRooms)
+            {
+                if (room == null)
+                {
+                    continue;
+                }
+
+                var exitDoor = room.GetEastGate()?.WestLockable;
+                if (!ReferenceEquals(exitDoor, signal.Target))
+                {
+                    continue;
+                }
+
+                this.SyncSeal(room, animate: false);
+            }
         }
 
         private void OnRoomCleared(RoomClearedSignal signal)
