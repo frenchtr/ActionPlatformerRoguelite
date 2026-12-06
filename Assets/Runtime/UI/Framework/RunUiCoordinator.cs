@@ -34,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private readonly List<OfferingQueueKind> queue = new();
         private ISignalBus bus;
         private bool isOfferingOpen;
+        private bool isOpening;
         private OfferingQueueKind? openKind;
 
         public event Action PendingLevelUpCountChanged;
@@ -187,7 +188,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private void TryDrainForcedOfferings()
         {
-            if (this.isOfferingOpen || this.uiRoot == null)
+            if (this.isOfferingOpen || this.isOpening || this.uiRoot == null)
             {
                 return;
             }
@@ -202,7 +203,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private bool TryOpenKind(OfferingQueueKind kind)
         {
-            if (this.isOfferingOpen || this.uiRoot == null)
+            if (this.isOfferingOpen || this.isOpening || this.uiRoot == null)
             {
                 return false;
             }
@@ -213,7 +214,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return false;
             }
 
-            if (!this.uiRoot.TryPushQueuedOffering(kind))
+            // An empty draw self-closes during the push and notifies the coordinator
+            // before this item leaves the queue. Ignore that nested drain so the same
+            // kind is not opened again on the way down.
+            this.isOpening = true;
+            bool opened;
+            try
+            {
+                opened = this.uiRoot.TryPushQueuedOffering(kind);
+            }
+            finally
+            {
+                this.isOpening = false;
+            }
+
+            if (!opened)
             {
                 // Elite/boss with missing pools or empty draws are dropped.
                 // Level-ups stay queued so the XP badge can retry once the host/pool is ready.
