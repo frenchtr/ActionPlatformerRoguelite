@@ -128,8 +128,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
                 .With<IRelicInventory>(inventory)
                 .With<IHasHealth>(owner);
             var relic = CreateRelic("iron-heart");
-            SetField(relic, "effectType", RelicEffectType.IncreaseMaximumHealth);
-            SetField(relic, "amount", 25f);
             var template = CreateMaxHealthModifier(10f);
             SetField(relic, "effects", new EffectTemplate[] { template });
 

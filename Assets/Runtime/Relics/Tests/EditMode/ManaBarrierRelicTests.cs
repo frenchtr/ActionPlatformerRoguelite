@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         private ConditionBank bank;
         private ScriptableSignalBus signalBus;
         private ConditionTemplate template;
+        private readonly System.Collections.Generic.List<Object> created = new();
         private int damagedCount;
         private float damagedAmount;
         private int spentCount;
@@ -75,6 +76,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             if (this.template != null)
             {
                 Object.DestroyImmediate(this.template);
+            }
+
+            for (var i = 0; i < this.created.Count; i++)
+            {
+                if (this.created[i] != null)
+                {
+                    Object.DestroyImmediate(this.created[i]);
+                }
             }
 
             if (this.signalBus != null)
@@ -301,13 +310,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 relic,
                 "description",
                 "While you have mana, incoming damage drains mana instead of health.");
-            SetField(relic, "effectType", RelicEffectType.ManaBarrier);
-            SetField(relic, "amount", 0f);
+            var effect = ScriptableObject.CreateInstance<EnableManaBarrierEffectTemplate>();
+            this.created.Add(effect);
             if (assignAcquired)
             {
-                SetField(relic, "acquiredCondition", acquired != null ? acquired : this.template);
+                SetField(effect, "conditionTemplate", acquired != null ? acquired : this.template);
             }
 
+            SetField(relic, "effects", new EffectTemplate[] { effect });
             return relic;
         }
 

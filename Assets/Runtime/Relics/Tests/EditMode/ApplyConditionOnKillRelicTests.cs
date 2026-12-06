@@ -62,8 +62,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 relic,
                 "description",
                 "Kills grant short-lived move speed. Keep killing to keep the momentum.");
-            SetField(relic, "effectType", RelicEffectType.ApplyConditionOnKill);
-            SetField(relic, "conditionOnKill", condition);
+            var register = ScriptableObject.CreateInstance<RegisterConditionOnKillEffectTemplate>();
+            SetField(register, "conditionTemplate", condition);
+            SetField(relic, "effects", new EffectTemplate[] { register });
 
             relic.Apply(host);
             Assert.IsTrue(inventory.Owns(relic));
@@ -88,6 +89,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 
             Assert.AreEqual(1, bank.CountByTemplateId("kill-momentum"));
 
+            Object.DestroyImmediate(register);
             Object.DestroyImmediate(relic);
             Object.DestroyImmediate(condition);
             Object.DestroyImmediate(modify);

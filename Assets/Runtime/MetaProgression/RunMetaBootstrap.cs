@@ -146,7 +146,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         /// <summary>
         /// Clears run-scoped offering build state on an offering host. Order: inventories
         /// (relics and taken unique offerings), conditions (so a persistent rule unregisters
-        /// without counting as a dispel), then loadouts.
+        /// without counting as a dispel), dash contact, on-kill registrations, then loadouts.
+        /// The ability loadout also restores a mana cost that Blood Price toggled off.
         /// </summary>
         public static void ClearOfferingBuild(IOfferingHost host)
         {
@@ -170,6 +171,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 conditions.Clear();
             }
 
+            if (host.TryGet<IDashContactDamage>(out var dashContact))
+            {
+                dashContact.Disable();
+            }
+
+            if (host.TryGet<IConditionOnKillRelay>(out var onKill))
+            {
+                onKill.Clear();
+            }
+
             if (host.TryGet<IEvolutionState>(out var evolutions))
             {
                 evolutions.Clear();
@@ -182,6 +193,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             if (host.TryGet<IAbilityLoadout>(out var ability))
             {
+                ability.SetSpendsHealthInsteadOfMana(false);
                 ability.Reset();
             }
         }

@@ -129,6 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
+            this.damageStat.ClearModifiers();
             this.damageStat.Base = this.damage;
         }
 
