@@ -332,7 +332,8 @@ AudioMixerSnapshotController:
   m_Name: Gameplay
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: e1d634c079a720d4780d2fda1359b04e
-  m_FloatValues: {}
+  m_FloatValues:
+    b23faae3fd7e24e4081041ccf8cff1f9: -10.345207
   m_TransitionOverrides: {}
 --- !u!243 &232685910396782497
 AudioMixerGroupController:

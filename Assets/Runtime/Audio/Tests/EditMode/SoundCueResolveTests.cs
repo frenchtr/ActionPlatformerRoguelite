@@ -113,15 +113,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         public void CombatSfxPools_PlayerAndEnemyPaths_AreDisjoint()
         {
             var player = new HashSet<string>(CombatSfxPools.PlayerSwing);
-            foreach (var path in CombatSfxPools.PlayerDashSwing)
-            {
-                player.Add(path);
-            }
-
-            foreach (var path in CombatSfxPools.PlayerDash)
-            {
-                player.Add(path);
-            }
+            AddAll(player, CombatSfxPools.PlayerDashSwing);
+            AddAll(player, CombatSfxPools.PlayerDash);
+            AddAll(player, CombatSfxPools.PlayerBlock);
+            AddAll(player, CombatSfxPools.PlayerTimedBlock);
+            AddAll(player, CombatSfxPools.PlayerParry);
+            AddAll(player, CombatSfxPools.PlayerRiposte);
 
             foreach (var enemyPath in CombatSfxPools.EnemySlashFamily)
             {
@@ -131,11 +128,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             }
         }
 
+        private static void AddAll(HashSet<string> set, string[] paths)
+        {
+            foreach (var path in paths)
+            {
+                Assert.IsTrue(set.Add(path), "Sword take listed twice: " + path);
+            }
+        }
+
         [Test]
-        public void CombatSfxPools_PlayerSwingAndDash_HaveMultipleTakes()
+        public void CombatSfxPools_KeepMultipleSwingTakes_AndASingleDashWhoosh()
         {
             Assert.GreaterOrEqual(CombatSfxPools.PlayerSwing.Length, 2);
-            Assert.GreaterOrEqual(CombatSfxPools.PlayerDash.Length, 2);
+            Assert.AreEqual(1, CombatSfxPools.PlayerDash.Length);
             Assert.GreaterOrEqual(CombatSfxPools.EnemyMeleeSlash.Length, 2);
         }
 
