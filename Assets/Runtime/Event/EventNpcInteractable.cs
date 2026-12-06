@@ -94,7 +94,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         }
 
         /// <summary>
-        /// Publishes one suppressed <see cref="RoomClearedSignal"/> for the parent room.
+        /// Publishes one <see cref="RoomClearedSignal"/> for the parent room, the same
+        /// clear combat rooms publish, so the banner, stinger, and gold grant run.
         /// A second call does nothing.
         /// </summary>
         public bool TryClear()
@@ -116,8 +117,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
             bus.Publish(new RoomClearedSignal
             {
                 RoomId = roomId,
-                SuppressGoldReward = true,
-                SuppressClearFanfare = true,
             });
             bus.Publish(new InteractAcceptedSignal { Source = this });
             return true;
