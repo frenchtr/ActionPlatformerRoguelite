@@ -16,25 +16,49 @@ MonoBehaviour:
   midRoomPools:
   - roomType: 0
     weight: 52
-    sceneNames:
-    - TeachingHorde
-    - Horde_01
-    - Horde_02
-    - Horde_03
+    scenes:
+    - sceneName: TeachingHorde
+      assetGuid: 
+    - sceneName: Combat_01
+      assetGuid: 
+    - sceneName: Combat_02
+      assetGuid: 
+    - sceneName: Combat_03
+      assetGuid: 
+    - sceneName: Combat_04
+      assetGuid: 
+    - sceneName: Combat_05
+      assetGuid: 
+    sceneNames: []
   - roomType: 1
     weight: 10
-    sceneNames:
-    - Elite
+    scenes:
+    - sceneName: Elite
+      assetGuid: 
+    sceneNames: []
   - roomType: 2
     weight: 14
-    sceneNames:
-    - Shop
+    scenes:
+    - sceneName: Shop
+      assetGuid: 
+    sceneNames: []
   - roomType: 5
     weight: 24
-    sceneNames:
-    - Rest
-  homeSceneName: Hub
-  gateSceneName: Gate
-  bossSceneName: Boss
+    scenes:
+    - sceneName: Rest
+      assetGuid: 
+    sceneNames: []
+  homeScene:
+    sceneName: Hub
+    assetGuid: 
+  homeSceneName: 
+  gateScene:
+    sceneName: Gate
+    assetGuid: 
+  gateSceneName: 
+  bossScene:
+    sceneName: Boss
+    assetGuid: 
+  bossSceneName: 
   useSeed: 0
   seed: 0

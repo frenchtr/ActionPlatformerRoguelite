@@ -7,16 +7,18 @@ using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 /// <summary>
-/// Validates Horde_01/02/03 have enter-gated RoomWaveDirector wiring under Room.
+/// Validates Combat_01–05 have enter-gated RoomWaveDirector wiring under Room.
 /// unity command script run --file AgentScripts/VerifyHordeRoomWiring.cs --entry VerifyHordeRoomWiring.Run
 /// </summary>
 public static class VerifyHordeRoomWiring
 {
     private static readonly string[] HordeScenes =
     {
-        "Assets/Scenes/Gameplay/Rooms/Horde_01.unity",
-        "Assets/Scenes/Gameplay/Rooms/Horde_02.unity",
-        "Assets/Scenes/Gameplay/Rooms/Horde_03.unity",
+        "Assets/Scenes/Gameplay/Rooms/Combat_01.unity",
+        "Assets/Scenes/Gameplay/Rooms/Combat_02.unity",
+        "Assets/Scenes/Gameplay/Rooms/Combat_03.unity",
+        "Assets/Scenes/Gameplay/Rooms/Combat_04.unity",
+        "Assets/Scenes/Gameplay/Rooms/Combat_05.unity",
     };
 
     public static string Run()
