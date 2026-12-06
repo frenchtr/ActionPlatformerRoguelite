@@ -37,6 +37,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 return Finish(command, snapshot);
             }
 
+            if (TryDescend(snapshot, ref command))
+            {
+                return Finish(command, snapshot);
+            }
+
             if (snapshot.ShopInRange || snapshot.RestInRange)
             {
                 command.InteractDown = true;
@@ -130,6 +135,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             return true;
         }
 
+        private static bool TryDescend(BotSnapshot snapshot, ref CharacterCommand command)
+        {
+            if (!TryEnemyBelow(snapshot, out var dx))
+            {
+                return false;
+            }
+
+            command.MoveX = DescendDirection(snapshot, dx);
+            return true;
+        }
+
+        private static float DescendDirection(BotSnapshot snapshot, float enemyOffsetX)
+        {
+            var east = snapshot.DropEast;
+            var west = snapshot.DropWest;
+            if (enemyOffsetX > 1f && east >= 0f)
+            {
+                return 1f;
+            }
+
+            if (enemyOffsetX < -1f && west >= 0f)
+            {
+                return -1f;
+            }
+
+            if (east < 0f)
+            {
+                return west < 0f ? 1f : -1f;
+            }
+
+            if (west < 0f || east <= west)
+            {
+                return 1f;
+            }
+
+            return -1f;
+        }
+
         private static void Navigate(BotSnapshot snapshot, ref CharacterCommand command)
         {
             var deltaX = snapshot.HasEastTarget
@@ -152,7 +195,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 command.MoveX = deltaX < 1.5f ? 1f : Mathf.Sign(deltaX);
             }
 
-            if (!snapshot.HeadroomBlocked
+            var walkingOffLedge = (command.MoveX > 0f && snapshot.DropEast >= 0f && snapshot.DropEast <= 1.6f)
+                || (command.MoveX < 0f && snapshot.DropWest >= 0f && snapshot.DropWest <= 1.6f);
+            if (!walkingOffLedge
+                && !snapshot.HeadroomBlocked
                 && snapshot.Grounded
                 && command.MoveX != 0f
                 && (snapshot.StepAhead || snapshot.FloorAheadMissing))
@@ -160,7 +206,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 command.JumpDown = true;
             }
 
-            if (doorAhead || snapshot.WallAhead || snapshot.HeadroomBlocked)
+            if (walkingOffLedge || doorAhead || snapshot.WallAhead || snapshot.HeadroomBlocked)
             {
                 return;
             }
@@ -198,7 +244,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             for (var i = 0; i < snapshot.EnemyPositions.Count; i++)
             {
                 var candidate = snapshot.EnemyPositions[i];
-                if (candidate.y - snapshot.PlayerPosition.y > ReachableHeight)
+                if (Mathf.Abs(candidate.y - snapshot.PlayerPosition.y) > ReachableHeight)
                 {
                     continue;
                 }
@@ -219,6 +265,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 {
                     moveX = 1f;
                 }
+            }
+
+            return found;
+        }
+
+        private static bool TryEnemyBelow(BotSnapshot snapshot, out float enemyOffsetX)
+        {
+            enemyOffsetX = 0f;
+            var best = float.MaxValue;
+            var found = false;
+            for (var i = 0; i < snapshot.EnemyPositions.Count; i++)
+            {
+                var candidate = snapshot.EnemyPositions[i];
+                var dy = candidate.y - snapshot.PlayerPosition.y;
+                if (dy >= -ReachableHeight)
+                {
+                    continue;
+                }
+
+                var dx = candidate.x - snapshot.PlayerPosition.x;
+                var horizontal = Mathf.Abs(dx);
+                if (horizontal >= best)
+                {
+                    continue;
+                }
+
+                best = horizontal;
+                enemyOffsetX = dx;
+                found = true;
             }
 
             return found;

@@ -73,6 +73,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
         }
 
         [Test]
+        public void EnemyDirectlyBelow_WalksOffTheNearLedgeWithoutJumping()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                FloorAheadMissing = true,
+                SecondsWithoutProgress = 4f,
+                DashReady = true,
+                DropEast = 3f,
+                DropWest = 1.2f,
+                HasEastTarget = true,
+                EastTarget = new Vector3(10f, 0f, 0f),
+            };
+            snapshot.EnemyPositions.Add(new Vector3(0.15f, -3f, 0f));
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.MoveX, Is.LessThan(0f));
+            Assert.That(command.JumpDown, Is.False);
+            Assert.That(command.DashDown, Is.False);
+            Assert.That(command.AttackDown, Is.False);
+        }
+
+        [Test]
         public void EnemyOnLedgeAbove_WalksToTheStairsInsteadOfStandingUnderIt()
         {
             var snapshot = new BotSnapshot

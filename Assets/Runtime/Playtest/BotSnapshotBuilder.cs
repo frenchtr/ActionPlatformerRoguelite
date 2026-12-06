@@ -82,6 +82,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             snapshot.WallAhead = ProbeWallAhead(position);
             snapshot.HeadroomBlocked = ProbeHeadroomBlocked(position);
             snapshot.StepAhead = ProbeStepAhead(position);
+            snapshot.DropEast = ProbeDropDistance(position, 1f);
+            snapshot.DropWest = ProbeDropDistance(position, -1f);
         }
 
         private static RoomShell FindCurrentRoom(Vector3 position, out float minX, out float maxX)
@@ -316,6 +318,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 
             var rise = hit.point.y - position.y;
             return rise >= 0.45f && rise <= 2.25f;
+        }
+
+        private static float ProbeDropDistance(Vector3 position, float direction)
+        {
+            const float step = 0.5f;
+            const int samples = 12;
+            for (var i = 1; i <= samples; i++)
+            {
+                var ahead = step * i;
+                var origin = position + new Vector3(direction * ahead, 0.35f, 0f);
+                if (!Physics.Raycast(origin, Vector3.down, out var hit, 8f, ~0, QueryTriggerInteraction.Ignore)
+                    || position.y - hit.point.y >= 0.7f)
+                {
+                    return ahead;
+                }
+            }
+
+            return -1f;
         }
     }
 }
