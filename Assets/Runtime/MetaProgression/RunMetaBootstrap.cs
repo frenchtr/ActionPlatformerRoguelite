@@ -143,7 +143,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Clears run-scoped offering build state on an offering host. Order: inventories, then loadouts.
+        /// Clears run-scoped offering build state on an offering host. Order: inventories,
+        /// relic-owned rules such as mana barrier, then loadouts.
         /// </summary>
         public static void ClearOfferingBuild(IOfferingHost host)
         {
@@ -155,6 +156,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             if (host.TryGet<IRelicInventory>(out var relics))
             {
                 relics.Clear();
+            }
+
+            if (host.TryGet<IManaBarrier>(out var manaBarrier))
+            {
+                manaBarrier.Disable();
             }
 
             if (host.TryGet<IEvolutionState>(out var evolutions))
