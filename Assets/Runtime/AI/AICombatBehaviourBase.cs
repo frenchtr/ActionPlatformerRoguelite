@@ -117,13 +117,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.motionModule?.CancelMotion();
                 this.commandBridge?.Stop();
             };
-            host.OnTelegraphTick = (deltaTime, canTrackPlayer) => this.OnTelegraphTick(deltaTime, canTrackPlayer);
-            host.OnActiveEnter = () => this.OnActiveEnter();
-            host.OnActiveTick = deltaTime => this.OnActiveTick(deltaTime);
-            host.OnRecoveryEnter = () => this.OnRecoveryEnter();
-            host.OnCompleted = () => this.OnCompleted();
-            host.OnCancelled = () => this.OnCancelled();
-            host.OnDeflected = signal => this.OnDeflected(signal);
         }
 
         /// <summary>
@@ -167,7 +160,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         /// <summary>
         /// When true, the telegraph flashes and hides as the attack becomes Active.
-        /// LeapSlam overrides this so the landing marker stays visible through flight.
         /// </summary>
         protected virtual bool HideTelegraphOnActiveEnter => true;
 
@@ -292,14 +284,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return true;
         }
 
-        /// <summary>
-        /// Hook for subclasses after a successful deflect.
-        /// APR-146 also arms riposte via <see cref="AttackDeflectedSignal"/> on the signal bus.
-        /// </summary>
-        protected virtual void OnDeflected(AttackDeflectedSignal signal)
-        {
-        }
-
         protected void BeginScheduledAttack(float telegraphDuration, float activeDuration, float recoveryDuration)
         {
             this.timeline.BeginScheduledAttack(telegraphDuration, activeDuration, recoveryDuration);
@@ -360,30 +344,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 damage,
                 this.hitMask,
                 this.hitTargetsThisSwing);
-        }
-
-        protected virtual void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
-        {
-        }
-
-        protected virtual void OnActiveEnter()
-        {
-        }
-
-        protected virtual void OnActiveTick(float deltaTime)
-        {
-        }
-
-        protected virtual void OnRecoveryEnter()
-        {
-        }
-
-        protected virtual void OnCompleted()
-        {
-        }
-
-        protected virtual void OnCancelled()
-        {
         }
 
         private bool IsDead()
