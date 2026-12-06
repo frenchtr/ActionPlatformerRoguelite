@@ -19,9 +19,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
         [SerializeField]
         private Image deniedFlashImage;
         [SerializeField]
-        private TweenSettings deniedFlashInSettings = new(0.05f, Ease.OutQuad);
+        private TweenSettings deniedFlashInSettings = new(0.08f, Ease.OutQuad);
         [SerializeField]
-        private TweenSettings deniedFlashOutSettings = new(0.05f, Ease.InQuad);
+        private TweenSettings deniedFlashOutSettings = new(0.08f, Ease.InQuad);
         [SerializeField]
         [Range(0f, 1f)]
         private float minDeniedFlashFill = 0.04f;
