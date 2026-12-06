@@ -98,13 +98,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.slamColor);
         }
 
-        public ChargeAttackIndicator AcquireCharge()
+        public ChargeAttackIndicator AcquireCharge(bool trackActive = true)
         {
             return this.AcquireFromPool(
                 this.chargePool,
                 ref this.chargeCursor,
                 color => new ChargeAttackIndicator(this.CreateIndicator(), color),
-                this.chargeColor);
+                this.chargeColor,
+                trackActive);
         }
 
         public BeamAttackIndicator AcquireBeam()
@@ -169,7 +170,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             List<T> pool,
             ref int cursor,
             System.Func<Color, T> factory,
-            Color color)
+            Color color,
+            bool trackActive = true)
             where T : BoxAttackIndicator
         {
             this.EnsureContainer();
@@ -187,7 +189,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             cursor++;
-            this.TrackActive(indicator);
+            if (trackActive)
+            {
+                this.TrackActive(indicator);
+            }
+
             return indicator;
         }
 

@@ -31,6 +31,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             this.indicator.Show(worldCenter, size, this.color, telegraphDuration, origin);
         }
 
+        public void ShowOuterPreview(Vector3 worldCenter, Vector3 size)
+        {
+            this.indicator.ShowOuterPreview(worldCenter, size, this.color);
+        }
+
         public void UpdateLayout(Vector3 worldCenter, Vector3 size)
         {
             this.indicator.UpdateLayout(worldCenter, size);
