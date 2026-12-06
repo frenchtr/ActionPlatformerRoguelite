@@ -12,6 +12,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
         private RectTransform marker;
 
         [SerializeField]
+        private RectTransform badge;
+
+        [SerializeField]
         private TMP_Text countLabel;
 
         private void Awake()
@@ -44,6 +47,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
             {
                 this.marker.anchoredPosition = anchoredPosition;
                 this.marker.localRotation = Quaternion.Euler(0f, 0f, rotationZ);
+            }
+
+            if (this.badge != null)
+            {
+                this.badge.localRotation = Quaternion.Euler(0f, 0f, -rotationZ);
             }
 
             if (this.countLabel != null)

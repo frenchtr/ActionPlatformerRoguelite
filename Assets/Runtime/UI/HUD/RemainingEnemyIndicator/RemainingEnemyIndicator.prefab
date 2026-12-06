@@ -80,6 +80,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyIndicator.RemainingEnemyIndicatorView
   canvasGroup: {fileID: 731162003}
   marker: {fileID: 731162012}
+  badge: {fileID: 731162032}
   countLabel: {fileID: 731162044}
 --- !u!1 &731162011
 GameObject:
