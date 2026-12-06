@@ -59,6 +59,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 
         public void Begin()
         {
+            if (this.watching)
+            {
+                return;
+            }
+
             this.player = this.GetComponent<PlayerRoot>() ?? this.GetComponentInParent<PlayerRoot>();
             this.movement = this.GetComponent<CharacterMovementController>()
                 ?? this.GetComponentInChildren<CharacterMovementController>();
@@ -191,6 +196,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         {
             if (this.panel != null)
             {
+                this.panel.StartChosen -= this.Begin;
                 this.panel.ScaleChosen -= this.OnScaleChosen;
                 this.panel.GodChanged -= this.SetGodMode;
                 this.panel.RunAgainChanged -= this.OnRunAgainChanged;
@@ -375,17 +381,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 return;
             }
 
-            var parent = this.FindSystemLayer();
-            if (parent == null)
+            this.panel = Object.FindFirstObjectByType<PlaytestWatchPanel>();
+            if (this.panel == null)
             {
-                parent = this.CreateOverlayCanvas();
+                var parent = this.FindSystemLayer();
+                if (parent == null)
+                {
+                    parent = this.CreateOverlayCanvas();
+                }
+                else
+                {
+                    this.ClaimSystemLayer();
+                }
+
+                this.panel = PlaytestWatchPanel.Create(parent);
             }
             else
             {
                 this.ClaimSystemLayer();
             }
-
-            this.panel = PlaytestWatchPanel.Create(parent);
+            this.panel.StartChosen += this.Begin;
             this.panel.ScaleChosen += this.OnScaleChosen;
             this.panel.GodChanged += this.SetGodMode;
             this.panel.RunAgainChanged += this.OnRunAgainChanged;

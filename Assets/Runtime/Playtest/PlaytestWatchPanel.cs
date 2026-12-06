@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 {
     /// <summary>
-    /// Always-on watch controls: pause, 1x, 2x, 4x, 10x, god mode, and run again.
+    /// Always-on watch controls: start, pause, 1x, 2x, 4x, 10x, god mode, and run again.
     /// Built in code so a play session does not need a scene prefab.
     /// </summary>
     public sealed class PlaytestWatchPanel : MonoBehaviour
@@ -22,6 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         private bool godMode;
         private bool runAgain;
 
+        public event Action StartChosen;
         public event Action<float> ScaleChosen;
         public event Action<bool> GodChanged;
         public event Action<bool> RunAgainChanged;
@@ -36,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(12f, -12f);
-            rect.sizeDelta = new Vector2(862f, 40f);
+            rect.sizeDelta = new Vector2(942f, 40f);
 
             var background = root.AddComponent<Image>();
             background.color = new Color(0.05f, 0.06f, 0.08f, 0.88f);
@@ -128,25 +129,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         private void Build(RectTransform rect)
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var start = CreateButton(rect, "Start", font, new Vector2(8f, -6f), new Vector2(72f, 28f));
+            start.onClick.AddListener(() => this.StartChosen?.Invoke());
+
             this.scaleImages = new Image[Scales.Length];
             var labels = new[] { "Pause", "1x", "2x", "4x", "10x" };
             for (var i = 0; i < Scales.Length; i++)
             {
                 var scale = Scales[i];
-                var button = CreateButton(rect, labels[i], font, new Vector2(8f + (i * 78f), -6f), new Vector2(72f, 28f));
+                var button = CreateButton(rect, labels[i], font, new Vector2(88f + (i * 78f), -6f), new Vector2(72f, 28f));
                 this.scaleImages[i] = button.GetComponent<Image>();
                 button.onClick.AddListener(() => this.ScaleChosen?.Invoke(scale));
             }
 
-            var god = CreateButton(rect, "God", font, new Vector2(400f, -6f), new Vector2(84f, 28f));
+            var god = CreateButton(rect, "God", font, new Vector2(480f, -6f), new Vector2(84f, 28f));
             this.godText = god.GetComponentInChildren<Text>();
             god.onClick.AddListener(this.OnGodClicked);
 
-            var again = CreateButton(rect, "Again", font, new Vector2(492f, -6f), new Vector2(92f, 28f));
+            var again = CreateButton(rect, "Again", font, new Vector2(572f, -6f), new Vector2(92f, 28f));
             this.againText = again.GetComponentInChildren<Text>();
             again.onClick.AddListener(this.OnAgainClicked);
 
-            var stop = CreateButton(rect, "Stop", font, new Vector2(592f, -6f), new Vector2(72f, 28f));
+            var stop = CreateButton(rect, "Stop", font, new Vector2(672f, -6f), new Vector2(72f, 28f));
             stop.onClick.AddListener(() => this.StopChosen?.Invoke());
 
             var statusGo = new GameObject("Status", typeof(RectTransform), typeof(Text));
@@ -155,7 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             statusRect.anchorMin = new Vector2(0f, 1f);
             statusRect.anchorMax = new Vector2(0f, 1f);
             statusRect.pivot = new Vector2(0f, 1f);
-            statusRect.anchoredPosition = new Vector2(672f, -6f);
+            statusRect.anchoredPosition = new Vector2(752f, -6f);
             statusRect.sizeDelta = new Vector2(180f, 28f);
             this.statusText = statusGo.GetComponent<Text>();
             this.statusText.font = font;
