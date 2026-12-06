@@ -4,7 +4,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
 {
