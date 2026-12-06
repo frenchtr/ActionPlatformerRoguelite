@@ -91,8 +91,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public async Task<LevelModule> EnsureLoadedAsync(
             int chainIndex,
             string sceneName,
-            LevelModule alignToPrevious)
+            LevelModule alignToPrevious,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.TryGet(chainIndex, out var existing) && existing != null)
             {
                 return existing;
@@ -101,6 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 $"index {chainIndex}",
+                acceptLoad,
                 loaded =>
                 {
                     var room = loaded.GetComponent<RoomModule>()
@@ -135,8 +142,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>
         /// Loads a Cap (Gate scene) west of the Hub: moving.next onto hub.previous. Throat never armed.
         /// </summary>
-        public async Task<LevelModule> EnsureWestCapAsync(string sceneName, LevelModule hub)
+        public async Task<LevelModule> EnsureWestCapAsync(
+            string sceneName,
+            LevelModule hub,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.HasWestCap)
             {
                 return this.westCap.Value.Module;
@@ -151,6 +166,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 "west Cap",
+                acceptLoad,
                 loaded =>
                 {
                     LevelModuleAlign.SnapAndLinkNextOntoPrevious(loaded, hub);
@@ -176,8 +192,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>
         /// Loads a Cap east of a Hub as a dead-end seal until the real next-run Gate is linked.
         /// </summary>
-        public async Task<LevelModule> EnsureEastCapAsync(string sceneName, LevelModule hub, int hubChainIndex)
+        public async Task<LevelModule> EnsureEastCapAsync(
+            string sceneName,
+            LevelModule hub,
+            int hubChainIndex,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.HasEastCap && this.eastCapHubIndex == hubChainIndex)
             {
                 return this.eastCap.Value.Module;
@@ -197,6 +222,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 "east Cap",
+                acceptLoad,
                 loaded =>
                 {
                     LevelModuleAlign.SnapAndLinkPreviousOntoNext(loaded, hub);
@@ -552,6 +578,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private Task<LevelModule> LoadAndFindModuleAsync(
             string sceneName,
             string contextLabel,
+            Func<bool> acceptLoad,
             Action<LevelModule> onLoaded = null)
         {
             if (string.IsNullOrEmpty(sceneName))
@@ -585,6 +612,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     {
                         Debug.LogError(
                             $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
+                        tcs.TrySetResult(null);
+                        return;
+                    }
+
+                    if (acceptLoad != null && !acceptLoad())
+                    {
+                        Debug.Log(
+                            $"[ModuleStreamer] Discarding stale load of '{sceneName}' ({contextLabel}).");
+                        SceneManager.UnloadSceneAsync(scene);
                         tcs.TrySetResult(null);
                         return;
                     }

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Unloads the encounter chain after death, reloads Hub, and places + revives the player.
+    /// Drops the in-flight chain, unloads generated rooms, reloads Hub, and places + revives the player.
     /// </summary>
     public sealed class RestoreHubOnDeathFlow
     {
@@ -55,11 +55,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public async Task ExecuteAsync()
         {
+            // Bump first so a combat-room advance still loading the next modules cannot
+            // unwire or unload the chain this reset is about to build.
+            this.window.InvalidateStreaming();
             this.seam.UnwireAdvanceListener();
             if (this.window.Streamer != null)
             {
                 await this.window.Streamer.UnloadAllAsync();
             }
+
+            await RunSceneLoader.UnloadGeneratedRunScenesAsync();
 
             this.setRunActive(false);
             this.navigator.ResetForDeathRecovery();

@@ -16,6 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private ModuleStreamer streamer;
         private Task prepareTask;
+        private int streamingEpoch;
 
         public EncounterWindowCoordinator(EncounterChainNavigator navigator)
         {
@@ -35,6 +36,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public string HubWestGateSceneName { get; set; } = "Gate";
 
         public ModuleStreamer Streamer => this.streamer;
+
+        /// <summary>
+        /// Bumped when a run reset discards in-flight loads. Callers captured the previous value
+        /// must stop before they unwire or unload the chain that replaced them.
+        /// </summary>
+        public int StreamingEpoch => this.streamingEpoch;
+
+        public void InvalidateStreaming()
+        {
+            this.streamingEpoch++;
+            this.prepareTask = null;
+        }
+
+        public bool IsStreamingCurrent(int capturedEpoch)
+        {
+            return capturedEpoch == this.streamingEpoch;
+        }
 
         public Task EnsurePreparedAsync()
         {
@@ -60,6 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public async Task PrepareChainAndPreloadAsync()
         {
+            var epoch = this.streamingEpoch;
             if (this.EncounterChainDefinition == null)
             {
                 Debug.LogError("[EncounterWindowCoordinator] EncounterChainDefinition is not assigned.");
@@ -68,17 +87,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             await RunSceneLoader.EnsureHubLoadedAdditive();
+            if (!this.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
 
             if (this.streamer == null || this.navigator.Chain == null)
             {
                 this.navigator.Bind(new EncounterChain(this.EncounterChainDefinition));
                 this.streamer = new ModuleStreamer();
-                await this.RegisterStartHubIfPresentAsync();
+                await this.RegisterStartHubIfPresentAsync(epoch);
+                if (!this.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
             }
 
             await this.EnsureWestCapAsync();
+            if (!this.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
             await this.EnsurePreloadWindowAsync();
+            if (!this.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
             await this.EnsureTrailingHubEastCapAsync();
+            if (!this.IsStreamingCurrent(epoch) || this.streamer == null)
+            {
+                return;
+            }
+
             Debug.Log(
                 $"[EncounterWindowCoordinator] Preload ready at hub index {this.navigator.CurrentChainIndex} " +
                 $"(ahead={this.PreloadAhead}, westCap={this.streamer.HasWestCap}, " +
@@ -87,36 +129,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public async Task EnsureWestCapAsync()
         {
-            if (!this.PreloadHubWestGate || this.streamer == null)
+            var epoch = this.streamingEpoch;
+            var streamer = this.streamer;
+            if (!this.PreloadHubWestGate || streamer == null)
             {
                 return;
             }
 
             var chain = this.navigator.Chain;
-            if (chain == null)
+            if (chain == null || !this.IsStreamingCurrent(epoch))
             {
                 return;
             }
 
-            if (!this.streamer.TryGet(chain.StartHubIndex, out var hub) || hub == null)
+            if (!streamer.TryGet(chain.StartHubIndex, out var hub) || hub == null)
             {
                 return;
             }
 
             var sceneName = string.IsNullOrEmpty(this.HubWestGateSceneName) ? "Gate" : this.HubWestGateSceneName;
-            await this.streamer.EnsureWestCapAsync(sceneName, hub);
+            await streamer.EnsureWestCapAsync(sceneName, hub, () => this.IsStreamingCurrent(epoch));
         }
 
         public async Task EnsurePreloadWindowAsync()
         {
+            var epoch = this.streamingEpoch;
+            var streamer = this.streamer;
             var chain = this.navigator.Chain;
-            if (this.streamer == null || chain == null)
+            if (streamer == null || chain == null || !this.IsStreamingCurrent(epoch))
             {
                 return;
             }
 
             var currentChainIndex = this.navigator.CurrentChainIndex;
-            var previous = this.streamer.TryGet(currentChainIndex, out var currentModule)
+            var previous = streamer.TryGet(currentChainIndex, out var currentModule)
                 ? currentModule
                 : null;
 
@@ -124,9 +170,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                  index <= currentChainIndex + this.PreloadAhead && index < chain.Count;
                  index++)
             {
-                if (this.streamer.TryGet(index, out _))
+                if (!this.IsStreamingCurrent(epoch))
                 {
-                    if (this.streamer.TryGet(index, out var loaded))
+                    return;
+                }
+
+                if (streamer.TryGet(index, out _))
+                {
+                    if (streamer.TryGet(index, out var loaded))
                     {
                         previous = loaded;
                     }
@@ -137,30 +188,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 var sceneName = chain.GetSceneName(index);
                 var alignTo = index == currentChainIndex + 1
                     ? previous
-                    : this.streamer.TryGet(index - 1, out var prior)
+                    : streamer.TryGet(index - 1, out var prior)
                         ? prior
                         : previous;
-                var loadedModule = await this.streamer.EnsureLoadedAsync(index, sceneName, alignTo);
+                var loadedModule = await streamer.EnsureLoadedAsync(
+                    index,
+                    sceneName,
+                    alignTo,
+                    () => this.IsStreamingCurrent(epoch));
+                if (!this.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
                 if (loadedModule != null)
                 {
                     previous = loadedModule;
                 }
             }
 
-            await this.streamer.UnloadOutsideWindowAsync(currentChainIndex, this.KeepBehind, this.PreloadAhead);
+            if (!this.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
+            await streamer.UnloadOutsideWindowAsync(currentChainIndex, this.KeepBehind, this.PreloadAhead);
 
             // Start Hub with a real east Gate no longer needs an east Cap.
-            if (currentChainIndex == chain.StartHubIndex
-                && this.streamer.TryGet(chain.StartHubIndex + 1, out _))
+            if (!this.IsStreamingCurrent(epoch))
             {
-                await this.streamer.UnloadEastCapAsync();
+                return;
+            }
+
+            if (currentChainIndex == chain.StartHubIndex
+                && streamer.TryGet(chain.StartHubIndex + 1, out _))
+            {
+                await streamer.UnloadEastCapAsync();
             }
         }
 
         public async Task EnsureTrailingHubAfterBossIfNeededAsync()
         {
+            var epoch = this.streamingEpoch;
+            var streamer = this.streamer;
             var chain = this.navigator.Chain;
-            if (this.streamer == null || chain == null)
+            if (streamer == null || chain == null || !this.IsStreamingCurrent(epoch))
             {
                 return;
             }
@@ -177,22 +249,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (!this.streamer.TryGet(bossIndex, out var previous) || previous == null)
+            if (!streamer.TryGet(bossIndex, out var previous) || previous == null)
             {
                 return;
             }
 
             for (var index = bossIndex + 1; index <= trailingHub; index++)
             {
-                if (this.streamer.TryGet(index, out var existing) && existing != null)
+                if (!this.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
+                if (streamer.TryGet(index, out var existing) && existing != null)
                 {
                     previous = existing;
                     continue;
                 }
 
                 var sceneName = chain.GetSceneName(index);
-                var loaded = await this.streamer.EnsureLoadedAsync(index, sceneName, previous);
-                if (loaded == null)
+                var loaded = await streamer.EnsureLoadedAsync(
+                    index,
+                    sceneName,
+                    previous,
+                    () => this.IsStreamingCurrent(epoch));
+                if (!this.IsStreamingCurrent(epoch) || loaded == null)
                 {
                     return;
                 }
@@ -203,46 +284,67 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public async Task EnsureTrailingHubEastCapAsync()
         {
+            var epoch = this.streamingEpoch;
+            var streamer = this.streamer;
             var chain = this.navigator.Chain;
-            if (!this.PreloadTrailingHubEastGate || this.streamer == null || chain == null)
+            if (!this.PreloadTrailingHubEastGate || streamer == null || chain == null)
+            {
+                return;
+            }
+
+            if (!this.IsStreamingCurrent(epoch))
             {
                 return;
             }
 
             // Between-run start Hub seals east via the real chain Gate at index 1.
             if (this.navigator.CurrentChainIndex == chain.StartHubIndex
-                && this.streamer.TryGet(chain.StartHubIndex + 1, out _))
+                && streamer.TryGet(chain.StartHubIndex + 1, out _))
             {
-                await this.streamer.UnloadEastCapAsync();
+                await streamer.UnloadEastCapAsync();
                 return;
             }
 
             var trailingHubIndex = chain.TrailingHubIndex;
-            if (!this.streamer.TryGet(trailingHubIndex, out var hub) || hub == null)
+            if (!streamer.TryGet(trailingHubIndex, out var hub) || hub == null)
             {
                 return;
             }
 
             var sceneName = string.IsNullOrEmpty(this.HubWestGateSceneName) ? "Gate" : this.HubWestGateSceneName;
-            await this.streamer.EnsureEastCapAsync(sceneName, hub, trailingHubIndex);
+            await streamer.EnsureEastCapAsync(
+                sceneName,
+                hub,
+                trailingHubIndex,
+                () => this.IsStreamingCurrent(epoch));
         }
 
-        public async Task RegisterStartHubIfPresentAsync()
+        public Task RegisterStartHubIfPresentAsync()
         {
+            return this.RegisterStartHubIfPresentAsync(this.streamingEpoch);
+        }
+
+        public async Task RegisterStartHubIfPresentAsync(int capturedEpoch)
+        {
+            var streamer = this.streamer;
             var chain = this.navigator.Chain;
-            if (this.streamer == null || chain == null)
+            if (streamer == null || chain == null || !this.IsStreamingCurrent(capturedEpoch))
             {
                 return;
             }
 
             if (TryFindStartHubLevelModule(out var hubModule, out var hubScene))
             {
-                this.streamer.RegisterExisting(chain.StartHubIndex, hubScene, hubModule);
+                streamer.RegisterExisting(chain.StartHubIndex, hubScene, hubModule);
                 return;
             }
 
             var entry = chain.GetSceneName(chain.StartHubIndex);
-            await this.streamer.EnsureLoadedAsync(chain.StartHubIndex, entry, null);
+            await streamer.EnsureLoadedAsync(
+                chain.StartHubIndex,
+                entry,
+                null,
+                () => this.IsStreamingCurrent(capturedEpoch));
         }
 
         public static bool TryFindStartHubLevelModule(out LevelModule module, out Scene scene)
