@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Player Timed Block
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 8300000, guid: 8ac434458f2e47c39906cba04ba04321, type: 3}
-  variants:
-  - {fileID: 8300000, guid: 847b8f3ec2414af0a4c60aafc0601cde, type: 3}
+  resource: {fileID: 6418180475301049370, guid: 6de6a72226412ff40ae300e125a0cfaa, type: 2}
+  variants: []
   voiceCap: 2
   minInterval: 0.1

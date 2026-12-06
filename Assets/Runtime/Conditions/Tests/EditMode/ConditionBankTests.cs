@@ -1,9 +1,11 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
@@ -65,6 +67,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             Assert.AreEqual(8f, fixture.Move.MoveSpeed.Value, 0.001f);
             Assert.AreEqual(1, fixture.ExpiredCalls);
             Assert.AreEqual(1, fixture.RemovedCalls);
+        }
+
+        [Test]
+        public void Apply_PublishesOneSignalForThatBank()
+        {
+            using var fixture = new Fixture();
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            SetField(fixture.Bank, "signalBus", bus);
+
+            var count = 0;
+            IConditionBank seen = null;
+            ((ISignalBus)bus).Subscribe<ConditionBankChangedSignal>(signal =>
+            {
+                count++;
+                seen = signal.Bank;
+            });
+
+            fixture.Bank.Apply(fixture.Template, fixture.Root);
+
+            Assert.AreEqual(1, count);
+            Assert.AreSame(fixture.Bank, seen);
+            Object.DestroyImmediate(bus);
         }
 
         [Test]
