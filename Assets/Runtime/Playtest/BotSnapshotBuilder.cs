@@ -84,7 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             maxX = 0f;
             RoomShell best = null;
             var bestDistance = float.MaxValue;
-            var rooms = Room.ActiveRooms;
+            var rooms = RoomShell.ActiveRooms;
             for (var i = 0; i < rooms.Count; i++)
             {
                 var room = rooms[i];
