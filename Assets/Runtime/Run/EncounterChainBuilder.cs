@@ -22,6 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             RoomType.Elite,
             RoomType.Shop,
             RoomType.Rest,
+            RoomType.Event,
         };
 
         public static EncounterChainEntry[] Build(
@@ -127,10 +128,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return PickMidRoomType(effective, chosen, random);
         }
 
+        /// <summary>
+        /// Relief rooms (Shop, Rest, Event) may repeat, but two different relief types
+        /// may not sit next to each other.
+        /// </summary>
         public static bool AreAdjacentForbidden(RoomType a, RoomType b)
         {
-            return (a == RoomType.Shop && b == RoomType.Rest)
-                   || (a == RoomType.Rest && b == RoomType.Shop);
+            if (a == b)
+            {
+                return false;
+            }
+
+            return IsReliefRoom(a) && IsReliefRoom(b);
+        }
+
+        private static bool IsReliefRoom(RoomType type)
+        {
+            return type == RoomType.Shop || type == RoomType.Rest || type == RoomType.Event;
         }
 
         public static bool WouldBreakStreak(IReadOnlyList<RoomType> chosenSoFar, RoomType candidate)
@@ -252,7 +266,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return picked;
             }
 
-            // Prefer keeping Shop↔Rest adjacency; relax streak if the two rules deadlock
+            // Prefer keeping relief rooms apart; relax streak if the two rules deadlock
             // (e.g. only Shop+Rest weighted after three Shops).
             if (enforceStreak
                 && TryPick(weights, chosenSoFar, random, enforceStreak: false, enforceAdjacency: true, out picked))
