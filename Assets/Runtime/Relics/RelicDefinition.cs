@@ -29,6 +29,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         [SerializeField]
         private ConditionTemplate conditionOnKill;
         [SerializeField]
+        private ConditionTemplate acquiredCondition;
+        [SerializeField]
         private bool requiresMetaUnlock;
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
@@ -47,6 +49,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         public float Amount => this.amount;
 
         public ConditionTemplate ConditionOnKill => this.conditionOnKill;
+
+        public ConditionTemplate AcquiredCondition => this.acquiredCondition;
 
         public bool RequiresMetaUnlock => this.requiresMetaUnlock;
 
@@ -182,12 +186,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
         private void ApplyManaBarrier(IOfferingHost host)
         {
-            if (!host.TryGet<IManaBarrier>(out var barrier))
+            if (this.acquiredCondition == null || !host.TryGet<IConditionBank>(out var bank))
             {
                 return;
             }
 
-            barrier.Enable();
+            var source = bank is Component component ? component.gameObject : null;
+            bank.Apply(this.acquiredCondition, source);
         }
     }
 }

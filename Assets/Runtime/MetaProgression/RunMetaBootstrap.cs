@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
@@ -144,7 +145,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         /// <summary>
         /// Clears run-scoped offering build state on an offering host. Order: inventories,
-        /// relic-owned rules such as mana barrier, then loadouts.
+        /// conditions (so a persistent rule unregisters without counting as a dispel), then loadouts.
         /// </summary>
         public static void ClearOfferingBuild(IOfferingHost host)
         {
@@ -158,9 +159,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 relics.Clear();
             }
 
-            if (host.TryGet<IManaBarrier>(out var manaBarrier))
+            if (host.TryGet<IConditionBank>(out var conditions))
             {
-                manaBarrier.Disable();
+                conditions.Clear();
             }
 
             if (host.TryGet<IEvolutionState>(out var evolutions))
