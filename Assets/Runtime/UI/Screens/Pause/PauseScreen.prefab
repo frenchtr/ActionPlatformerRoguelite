@@ -18,7 +18,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000102
 RectTransform:
   m_ObjectHideFlags: 0
@@ -39,7 +38,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!114 &7100000000000000103
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57,7 +55,6 @@ MonoBehaviour:
   view: {fileID: 7100000000000000104}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   runController: {fileID: 0}
-
 --- !u!114 &7100000000000000104
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73,7 +70,6 @@ MonoBehaviour:
   root: {fileID: 7100000000000000111}
   resumeButton: {fileID: 7100000000000000505}
   returnHomeButton: {fileID: 7100000000000000605}
-
 --- !u!1 &7100000000000000111
 GameObject:
   m_ObjectHideFlags: 0
@@ -90,7 +86,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000112
 RectTransform:
   m_ObjectHideFlags: 0
@@ -112,7 +107,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!1 &7100000000000000201
 GameObject:
   m_ObjectHideFlags: 0
@@ -131,7 +125,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000202
 RectTransform:
   m_ObjectHideFlags: 0
@@ -151,7 +144,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!222 &7100000000000000203
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -160,7 +152,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7100000000000000201}
   m_CullTransparentMesh: 1
-
 --- !u!114 &7100000000000000204
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -191,7 +182,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
-
 --- !u!1 &7100000000000000301
 GameObject:
   m_ObjectHideFlags: 0
@@ -211,7 +201,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000302
 RectTransform:
   m_ObjectHideFlags: 0
@@ -234,7 +223,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 480, y: 340}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!222 &7100000000000000303
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -243,7 +231,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7100000000000000301}
   m_CullTransparentMesh: 1
-
 --- !u!114 &7100000000000000304
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -274,7 +261,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
-
 --- !u!114 &7100000000000000305
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -292,7 +278,7 @@ MonoBehaviour:
     m_Right: 28
     m_Top: 28
     m_Bottom: 28
-  m_ChildAlignment: 4
+  m_ChildAlignment: 1
   m_Spacing: 16
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
@@ -301,7 +287,6 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
-
 --- !u!1 &7100000000000000401
 GameObject:
   m_ObjectHideFlags: 0
@@ -321,7 +306,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000402
 RectTransform:
   m_ObjectHideFlags: 0
@@ -337,11 +321,10 @@ RectTransform:
   m_Father: {fileID: 7100000000000000302}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!222 &7100000000000000403
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -350,7 +333,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7100000000000000401}
   m_CullTransparentMesh: 1
-
 --- !u!114 &7100000000000000404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -406,7 +388,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -443,7 +425,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
-
 --- !u!114 &7100000000000000405
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -462,9 +443,10 @@ MonoBehaviour:
   m_PreferredWidth: -1
   m_PreferredHeight: 64
   m_FlexibleWidth: -1
-  m_FlexibleHeight: -1
+  m_FlexibleHeight: 1
   m_LayoutPriority: 1
-
+  m_MaxWidth: -1
+  m_MaxHeight: -1
 --- !u!1 &7100000000000000501
 GameObject:
   m_ObjectHideFlags: 0
@@ -485,7 +467,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000502
 RectTransform:
   m_ObjectHideFlags: 0
@@ -506,7 +487,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!222 &7100000000000000503
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -515,7 +495,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7100000000000000501}
   m_CullTransparentMesh: 1
-
 --- !u!114 &7100000000000000504
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -546,7 +525,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
-
 --- !u!114 &7100000000000000505
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -591,7 +569,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-
 --- !u!114 &7100000000000000506
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -610,9 +587,10 @@ MonoBehaviour:
   m_PreferredWidth: -1
   m_PreferredHeight: 72
   m_FlexibleWidth: -1
-  m_FlexibleHeight: -1
+  m_FlexibleHeight: 0
   m_LayoutPriority: 1
-
+  m_MaxWidth: -1
+  m_MaxHeight: -1
 --- !u!1 &7100000000000000511
 GameObject:
   m_ObjectHideFlags: 0
@@ -631,7 +609,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000512
 RectTransform:
   m_ObjectHideFlags: 0
@@ -651,7 +628,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!222 &7100000000000000513
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -660,7 +636,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7100000000000000511}
   m_CullTransparentMesh: 1
-
 --- !u!114 &7100000000000000514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -753,7 +728,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
-
 --- !u!1 &7100000000000000601
 GameObject:
   m_ObjectHideFlags: 0
@@ -774,7 +748,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000602
 RectTransform:
   m_ObjectHideFlags: 0
@@ -795,7 +768,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!222 &7100000000000000603
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -804,7 +776,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7100000000000000601}
   m_CullTransparentMesh: 1
-
 --- !u!114 &7100000000000000604
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -835,7 +806,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
-
 --- !u!114 &7100000000000000605
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -880,7 +850,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-
 --- !u!114 &7100000000000000606
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -899,9 +868,10 @@ MonoBehaviour:
   m_PreferredWidth: -1
   m_PreferredHeight: 72
   m_FlexibleWidth: -1
-  m_FlexibleHeight: -1
+  m_FlexibleHeight: 0
   m_LayoutPriority: 1
-
+  m_MaxWidth: -1
+  m_MaxHeight: -1
 --- !u!1 &7100000000000000611
 GameObject:
   m_ObjectHideFlags: 0
@@ -920,7 +890,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
-
 --- !u!224 &7100000000000000612
 RectTransform:
   m_ObjectHideFlags: 0
@@ -940,7 +909,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
-
 --- !u!222 &7100000000000000613
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -949,7 +917,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7100000000000000611}
   m_CullTransparentMesh: 1
-
 --- !u!114 &7100000000000000614
 MonoBehaviour:
   m_ObjectHideFlags: 0
