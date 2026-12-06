@@ -42,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public bool TryPickChoice(int index) =>
             this.presenter != null && this.presenter.TryPick(index);
 
+        public int OpenChoiceCount => this.presenter != null ? this.presenter.ChoiceCountOpen : 0;
+
         public void CloseOpenChoices() => this.presenter?.CloseChoices();
 
         private void Awake()

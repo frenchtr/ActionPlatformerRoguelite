@@ -51,7 +51,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         public bool TryBuyItem(int index) =>
             this.presenter != null && this.presenter.TryBuy(index);
 
-        public void CloseOpenShop() => this.presenter?.Close();
+        public void CloseOpenShop()
+        {
+            this.RequestClose();
+        }
+
+        public int OpenStockCount => this.presenter != null ? this.presenter.StockCount : 0;
+
+        public int OpenGold => this.presenter != null ? this.presenter.GoldOnHand : 0;
+
+        public bool TryGetOpenStock(int index, out int price, out bool sold)
+        {
+            price = 0;
+            sold = false;
+            return this.presenter != null && this.presenter.TryGetStock(index, out price, out sold);
+        }
 
         private void Awake()
         {

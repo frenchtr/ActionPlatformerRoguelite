@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
@@ -129,7 +130,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Clears run-scoped relics, evolutions, and offering-mutated loadouts on the player host.
+        /// Clears run-scoped relics, taken unique offerings, evolutions, and offering-mutated loadouts on the player host.
         /// </summary>
         public void ClearOfferingBuild()
         {
@@ -143,7 +144,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Clears run-scoped offering build state on an offering host. Order: inventories, then loadouts.
+        /// Clears run-scoped offering build state on an offering host. Order: inventories
+        /// (relics and taken unique offerings), conditions (so a persistent rule unregisters
+        /// without counting as a dispel), dash contact, on-kill registrations, then loadouts.
+        /// The ability loadout also restores a mana cost that Blood Price toggled off.
         /// </summary>
         public static void ClearOfferingBuild(IOfferingHost host)
         {
@@ -155,6 +159,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             if (host.TryGet<IRelicInventory>(out var relics))
             {
                 relics.Clear();
+            }
+
+            if (host.TryGet<ITakenOfferings>(out var takenOfferings))
+            {
+                takenOfferings.Clear();
+            }
+
+            if (host.TryGet<IConditionBank>(out var conditions))
+            {
+                conditions.Clear();
+            }
+
+            if (host.TryGet<IDashContactDamage>(out var dashContact))
+            {
+                dashContact.Disable();
+            }
+
+            if (host.TryGet<IConditionOnKillRelay>(out var onKill))
+            {
+                onKill.Clear();
             }
 
             if (host.TryGet<IEvolutionState>(out var evolutions))
@@ -169,6 +193,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             if (host.TryGet<IAbilityLoadout>(out var ability))
             {
+                ability.SetSpendsHealthInsteadOfMana(false);
                 ability.Reset();
             }
         }

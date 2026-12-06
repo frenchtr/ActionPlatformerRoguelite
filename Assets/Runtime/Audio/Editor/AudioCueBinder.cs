@@ -10,6 +10,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
     /// Reimports hand-dropped CC0 clips and rewrites SoundCue.resource / variants with
     /// Editor-correct fileIDs so playback works in Play Mode. First path is primary;
     /// additional paths become the code-side take pool until an ARC is authored.
+    /// Cues whose resource is already a non-clip AudioResource, including the sword
+    /// Audio Random Containers, Player Dash, Hit Confirm, and Player Hurt, are left alone.
     /// </summary>
     public static class AudioCueBinder
     {
@@ -23,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
         {
             ["Player Swing"] = CombatSfxPools.PlayerSwing,
             ["Player Dash Swing"] = CombatSfxPools.PlayerDashSwing,
-            ["Player Dash"] = CombatSfxPools.PlayerDash,
+            // Player Dash is an Audio Random Container. Do not rebind it onto a clip pool.
             ["Player Block"] = CombatSfxPools.PlayerBlock,
             ["Player Timed Block"] = CombatSfxPools.PlayerTimedBlock,
             ["Player Parry"] = CombatSfxPools.PlayerParry,
@@ -43,17 +45,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
                 "Assets/Runtime/Audio/Clips/Player/footstep_04.ogg",
                 "Assets/Runtime/Audio/Clips/Player/footstep_05.ogg",
             },
-            ["Hit Confirm"] = new[]
-            {
-                "Assets/Runtime/Audio/Clips/Combat/hit_confirm_01.ogg",
-                "Assets/Runtime/Audio/Clips/Combat/hit_confirm_02.ogg",
-                "Assets/Runtime/Audio/Clips/Combat/hit_confirm_03.ogg",
-            },
-            ["Player Hurt"] = new[]
-            {
-                "Assets/Runtime/Audio/Clips/Combat/player_hurt_01.ogg",
-                "Assets/Runtime/Audio/Clips/Combat/player_hurt_02.ogg",
-            },
+            ["Hit Confirm"] = CombatSfxPools.BodyHit,
+            ["Player Hurt"] = CombatSfxPools.BodyHit,
             ["Player Death"] = new[]
             {
                 "Assets/Runtime/Audio/Clips/Combat/player_death_01.ogg",
@@ -175,6 +168,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
                 if (pathsMissing || clips.Count == 0)
                 {
                     missing++;
+                    continue;
+                }
+
+                if (cue.Resource != null && cue.Resource is not AudioClip)
+                {
+                    Debug.Log($"Skipped {pair.Key}: resource is an Audio Random Container");
                     continue;
                 }
 

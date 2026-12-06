@@ -53,5 +53,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Tests.EditMode
             health.Spend(null, 5f);
             Assert.That(diedCount, Is.EqualTo(1));
         }
+
+        [Test]
+        public void NotifySpendRejected_PublishesDenialWithoutChangingCurrent()
+        {
+            var bus = new SignalBus();
+            HealthDeniedSignal? received = null;
+            bus.Subscribe<HealthDeniedSignal>(signal => received = signal);
+
+            var entity = new DummyEntity();
+            var health = new Health(entity, bus, 100f);
+            entity.Health = health;
+            health.Spend(null, 40f);
+            health.NotifySpendRejected(null);
+
+            Assert.That(health.Current.Value, Is.EqualTo(60f));
+            Assert.That(health.IsDead, Is.False);
+            Assert.That(received, Is.Not.Null);
+            Assert.That(received.Value.Target, Is.SameAs(entity));
+        }
     }
 }

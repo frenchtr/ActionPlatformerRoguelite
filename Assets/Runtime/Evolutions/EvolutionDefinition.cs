@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
@@ -25,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         [SerializeField]
         private string requiredRelicId;
         [SerializeField]
-        private float transformAmount = 20f;
+        private EffectTemplate[] effects;
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -42,7 +44,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
 
         public string RequiredRelicId => this.requiredRelicId;
 
-        public float TransformAmount => this.transformAmount;
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public bool CanOffer(IOfferingHost host)
         {
@@ -100,12 +103,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
                 return;
             }
 
+            EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+
             switch (this.target)
             {
                 case EvolutionTarget.Weapon:
                     if (host.TryGet<IWeaponLoadout>(out var weapon))
                     {
-                        weapon.Evolve(this.transformAmount);
+                        weapon.Evolve(0f);
                     }
 
                     break;
@@ -113,7 +118,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
                 case EvolutionTarget.Ability:
                     if (host.TryGet<IAbilityLoadout>(out var ability))
                     {
-                        ability.Evolve(this.transformAmount);
+                        ability.Evolve(0f);
                     }
 
                     break;

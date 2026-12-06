@@ -113,7 +113,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AgentScripts
             recipe.SetBookendScenes("Hub", "Gate", "Boss");
             recipe.SetMidRoomPools(new[]
             {
-                new RunRoomTypePool(RoomType.Horde, 52f, "TeachingHorde", "Horde_01", "Horde_02", "Horde_03"),
+                new RunRoomTypePool(
+                    RoomType.Horde,
+                    52f,
+                    "TeachingHorde",
+                    "Combat_01",
+                    "Combat_02",
+                    "Combat_03",
+                    "Combat_04",
+                    "Combat_05"),
                 new RunRoomTypePool(RoomType.Elite, 10f, "Elite"),
                 new RunRoomTypePool(RoomType.Shop, 14f, "Shop"),
                 new RunRoomTypePool(RoomType.Rest, 24f, "Rest"),
@@ -129,12 +137,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AgentScripts
             EnsureBuildScene(scenes, HubScenePath);
             EnsureBuildScene(scenes, $"{RoomsDir}/Gate.unity");
             EnsureBuildScene(scenes, $"{RoomsDir}/TeachingHorde.unity");
-            EnsureBuildScene(scenes, $"{RoomsDir}/Horde_01.unity");
-            EnsureBuildScene(scenes, $"{RoomsDir}/Horde_02.unity");
+            EnsureBuildScene(scenes, $"{RoomsDir}/Combat_01.unity");
+            EnsureBuildScene(scenes, $"{RoomsDir}/Combat_02.unity");
             EnsureBuildScene(scenes, $"{RoomsDir}/Elite.unity");
             EnsureBuildScene(scenes, $"{RoomsDir}/Shop.unity");
             EnsureBuildScene(scenes, RestScenePath);
-            EnsureBuildScene(scenes, $"{RoomsDir}/Horde_03.unity");
+            EnsureBuildScene(scenes, $"{RoomsDir}/Combat_03.unity");
+            EnsureBuildScene(scenes, $"{RoomsDir}/Combat_04.unity");
+            EnsureBuildScene(scenes, $"{RoomsDir}/Combat_05.unity");
             EnsureBuildScene(scenes, $"{RoomsDir}/Boss.unity");
             EditorBuildSettings.scenes = scenes.ToArray();
             log.AppendLine("EditorBuildSettings includes Rest.unity");

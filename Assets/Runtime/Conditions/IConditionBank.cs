@@ -11,6 +11,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 
         bool Remove(ICondition condition);
 
+        /// <summary>
+        /// Strips <paramref name="condition"/> as a game effect:
+        /// <see cref="ICondition.OnDispelled"/>, then <see cref="ICondition.OnRemoved"/>.
+        /// </summary>
+        bool Dispel(ICondition condition);
+
         void Clear();
 
         void Tick(float deltaTime);

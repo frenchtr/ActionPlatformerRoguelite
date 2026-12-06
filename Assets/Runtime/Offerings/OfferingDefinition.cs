@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -16,9 +18,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private Sprite icon;
         [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
         private OfferingEffectType effectType;
         [SerializeField]
         private float amount = 25f;
+        [SerializeField]
+        private bool isUnique;
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -29,13 +35,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
         public OfferingKind Kind => OfferingKind.Sustain;
 
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
+
         public OfferingEffectType EffectType => this.effectType;
 
         public float Amount => this.amount;
 
         public bool CanOffer(IOfferingHost host)
         {
-            return host != null && host.TryGet<IHasHealth>(out _);
+            if (host == null || !host.TryGet<IHasHealth>(out _))
+            {
+                return false;
+            }
+
+            return UniqueOfferingRules.Allows(this.isUnique, this, host);
         }
 
         public void Apply(IOfferingHost host)
@@ -45,28 +59,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return;
             }
 
+            if (this.effects != null && this.effects.Length > 0)
+            {
+                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+                UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
+                return;
+            }
+
             switch (this.effectType)
             {
                 case OfferingEffectType.Heal:
                     recipient.Health.Heal(this, this.amount);
+                    UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
                     break;
 
                 case OfferingEffectType.IncreaseMaximumHealth:
-                    this.IncreaseMaximumHealth(recipient);
+                    if (this.IncreaseMaximumHealth(recipient))
+                    {
+                        UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
+                    }
+
                     break;
             }
         }
 
-        private void IncreaseMaximumHealth(IHasHealth recipient)
+        private bool IncreaseMaximumHealth(IHasHealth recipient)
         {
             // Fully qualify: Runtime.Health is both a namespace and a type name.
             if (recipient.Health is not Runtime.Health.Health health)
             {
-                return;
+                return false;
             }
 
             health.Maximum.Base += this.amount;
             health.Heal(this, this.amount);
+            return true;
         }
     }
 }

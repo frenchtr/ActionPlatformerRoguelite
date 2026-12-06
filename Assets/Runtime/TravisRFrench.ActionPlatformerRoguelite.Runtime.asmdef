@@ -13,7 +13,8 @@
         "QFSW.QC",
         "Unity.Behavior",
         "Unity.Behavior.GraphFramework",
-        "Unity.Behavior.SerializableGUID"
+        "Unity.Behavior.SerializableGUID",
+        "Unity.Timeline"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

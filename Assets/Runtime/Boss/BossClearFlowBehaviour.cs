@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
@@ -19,9 +20,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [SerializeField]
         private UIService uiService;
 
+        [SerializeField]
+        private string roomId = BossClearFlow.DefaultRoomId;
+
         private BossClearFlow flow;
 
         public BossClearFlow Flow => this.flow;
+
+        private void Awake()
+        {
+            var identity = this.GetComponentInParent<IRoomIdentity>(true);
+            if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
+            {
+                this.roomId = identity.RoomId;
+            }
+        }
 
         private void Start()
         {
@@ -34,7 +47,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow = new BossClearFlow(
                 this.signalBus,
                 this.runEndTracker.Tracker,
-                this.TryPushBossOffering);
+                this.TryPushBossOffering,
+                this.roomId,
+                waitForDeathCelebration: true);
         }
 
         private void OnDestroy()

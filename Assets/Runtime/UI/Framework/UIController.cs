@@ -11,26 +11,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public const string UiInputLockReason = "ui";
 
         private readonly IReadOnlyDictionary<UILayerId, UILayer> layers;
+        private readonly TimeClock clock;
         private readonly IGameplayInputGate inputGate;
-        private readonly ITimeService timeService;
         private readonly Action<bool> onUiPauseChanged;
         private readonly Stack<UIScreen> overlayStack = new();
         private UIScreen activeScreen;
-        private TimeScopeHandle pauseScope;
-        private bool isPausedByUi;
+        private ITimeScope runningScope;
+        private ITimeScope pauseScope;
         private bool isInputLockedByUi;
         private bool systemContentActive;
 
         public UIController(
             IReadOnlyDictionary<UILayerId, UILayer> layers,
+            TimeClock clock,
             IGameplayInputGate inputGate = null,
-            Action<bool> onUiPauseChanged = null,
-            ITimeService timeService = null)
+            Action<bool> onUiPauseChanged = null)
         {
             this.layers = layers ?? throw new ArgumentNullException(nameof(layers));
+            this.clock = clock;
             this.inputGate = inputGate;
             this.onUiPauseChanged = onUiPauseChanged;
-            this.timeService = timeService ?? new TimeService();
             this.RefreshLayerRaycasters();
         }
 
@@ -39,6 +39,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public int OverlayCount => this.overlayStack.Count;
 
         public bool SystemContentActive => this.systemContentActive;
+
+        /// <summary>
+        /// Gameplay speed while no pausing screen is up, or the product of every composed scope
+        /// except the pause scope while one is. A pause scale of 0 cannot be divided out of the live product.
+        /// </summary>
+        public float UnpausedTimeScale
+        {
+            get
+            {
+                if (this.clock == null)
+                {
+                    return UnityEngine.Time.timeScale;
+                }
+
+                return this.pauseScope != null
+                    ? this.clock.ScaleWithout(this.pauseScope)
+                    : this.clock.Scale;
+            }
+        }
+
+        /// <summary>
+        /// Sets the running-speed scope. A pausing screen keeps the world at 0
+        /// and the running speed remains when that screen closes.
+        /// </summary>
+        public void SetUnpausedTimeScale(float scale)
+        {
+            if (this.clock == null)
+            {
+                return;
+            }
+
+            if (scale < 0f)
+            {
+                scale = 0f;
+            }
+
+            this.runningScope ??= this.clock.CreateScope(scale);
+            this.runningScope.SetScale(scale);
+        }
 
         /// <summary>
         /// Enables the System layer raycaster while always-on-top content (e.g. developer console) is interactive.
@@ -188,23 +227,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 }
             }
 
-            if (shouldPause && !this.isPausedByUi)
+            if (this.clock != null)
             {
-                this.pauseScope?.Dispose();
-                this.pauseScope = this.timeService.BeginScope(
-                    TimeScopeIds.UiPause,
-                    0f,
-                    TimeScopePriorities.Pause);
-                this.isPausedByUi = true;
-                this.onUiPauseChanged?.Invoke(true);
-            }
-            else if (!shouldPause && this.isPausedByUi)
-            {
-                this.pauseScope?.Dispose();
-                this.pauseScope = null;
-                this.timeService.ClearScope(TimeScopeIds.UiPause);
-                this.isPausedByUi = false;
-                this.onUiPauseChanged?.Invoke(false);
+                if (shouldPause && this.pauseScope == null)
+                {
+                    this.pauseScope = this.clock.CreateScope(0f);
+                    this.onUiPauseChanged?.Invoke(true);
+                }
+                else if (!shouldPause && this.pauseScope != null)
+                {
+                    this.pauseScope.Dispose();
+                    this.pauseScope = null;
+                    this.onUiPauseChanged?.Invoke(false);
+                }
             }
 
             if (this.inputGate == null)

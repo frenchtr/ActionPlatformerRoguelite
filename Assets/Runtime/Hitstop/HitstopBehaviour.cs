@@ -1,17 +1,20 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 {
     /// <summary>
-    /// Applies a short global hitstop scope when damage lands.
-    /// Hard near-zero hold freezes the contact pose for a readable impact photograph.
+    /// Applies a short composed <see cref="TimeClock"/> scope when hits land.
+    /// Hard near-zero hold freezes gameplay for a readable impact photograph while
+    /// unscaled juice (flashes, impulses) keeps playing. UI pause/running scopes stay independent.
     /// </summary>
     public sealed class HitstopBehaviour : MonoBehaviour
     {
@@ -50,30 +53,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 
         private readonly Hitstop hitstop = new();
 
-        private ISignalBus Bus => this.signalBus;
+        private ITimeScope hitstopScope;
+        private bool uiPaused;
 
-        private ITimeService TimeService => this.timeService;
+        private ISignalBus Bus => this.signalBus;
 
         private void OnEnable()
         {
             this.Bus?.Subscribe<DamagedSignal>(this.OnDamaged);
+            this.Bus?.Subscribe<CombatImpactSignal>(this.OnCombatImpact);
+            this.Bus?.Subscribe<UiPauseChangedSignal>(this.OnUiPauseChanged);
         }
 
         private void OnDisable()
         {
             this.Bus?.Unsubscribe<DamagedSignal>(this.OnDamaged);
+            this.Bus?.Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
+            this.Bus?.Unsubscribe<UiPauseChangedSignal>(this.OnUiPauseChanged);
             this.CancelHitstop();
         }
 
         private void Update()
         {
-            var time = this.TimeService;
-            if (time == null)
-            {
-                return;
-            }
-
-            if (time.IsPaused)
+            if (this.uiPaused)
             {
                 if (this.hitstop.IsActive)
                 {
@@ -98,15 +100,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
             this.ApplyHitstopScope(this.hitstop.CurrentScale);
         }
 
+        private void OnUiPauseChanged(UiPauseChangedSignal signal)
+        {
+            this.uiPaused = signal.IsPaused;
+            if (this.uiPaused)
+            {
+                this.CancelHitstop();
+            }
+        }
+
         private void OnDamaged(DamagedSignal signal)
         {
-            var time = this.TimeService;
-            if (time == null || time.IsPaused)
+            this.RequestForTarget(signal.Target);
+        }
+
+        private void OnCombatImpact(CombatImpactSignal signal)
+        {
+            if (signal.Kind == CombatImpactKind.None)
             {
                 return;
             }
 
-            var tier = Classify(signal.Target, this.playerService);
+            this.RequestForTarget(signal.Target);
+        }
+
+        private void RequestForTarget(IHasHealth target)
+        {
+            if (this.uiPaused || this.ResolveClock() == null)
+            {
+                return;
+            }
+
+            var tier = Classify(target, this.playerService);
             if (tier == HitstopTier.None)
             {
                 return;
@@ -143,24 +168,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 
         private void ApplyHitstopScope(float scale)
         {
-            var time = this.TimeService;
-            if (time == null || time.IsPaused)
+            var clock = this.ResolveClock();
+            if (clock == null || this.uiPaused)
             {
                 return;
             }
 
-            time.BeginScope(TimeScopeIds.Hitstop, scale, TimeScopePriorities.Hitstop);
+            if (this.hitstopScope == null)
+            {
+                this.hitstopScope = clock.CreateScope(scale);
+                return;
+            }
+
+            this.hitstopScope.SetScale(scale);
         }
 
         private void ClearHitstopScope()
         {
-            this.TimeService?.ClearScope(TimeScopeIds.Hitstop);
+            this.hitstopScope?.Dispose();
+            this.hitstopScope = null;
         }
 
         private void CancelHitstop()
         {
             this.hitstop.Cancel();
             this.ClearHitstopScope();
+        }
+
+        private TimeClock ResolveClock()
+        {
+            if (this.timeService == null)
+            {
+                return null;
+            }
+
+            this.timeService.Initialize();
+            return this.timeService.Gameplay;
         }
 
         internal static HitstopTier Classify(IHasHealth target, IPlayerService playerService)

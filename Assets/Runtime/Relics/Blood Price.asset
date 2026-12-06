@@ -16,7 +16,18 @@ MonoBehaviour:
   displayName: Blood Price
   description: Abilities cost health instead of mana. Power traded for your own blood.
   icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
-  effectType: 4
-  amount: 0
-  conditionOnKill: {fileID: 0}
+  effects:
+  - {fileID: 2000000001}
   requiresMetaUnlock: 0
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55eb5ca8bca54e6297f591d86b36029e, type: 3}
+  m_Name: Blood Price Health Cost
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ConvertAbilityCostToHealthEffectTemplate

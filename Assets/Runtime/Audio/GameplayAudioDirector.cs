@@ -223,6 +223,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
+            if (signal.SuppressClearFanfare)
+            {
+                return;
+            }
+
             this.Play(this.roomCleared);
         }
 

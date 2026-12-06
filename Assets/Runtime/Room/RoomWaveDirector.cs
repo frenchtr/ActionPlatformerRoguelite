@@ -1,5 +1,4 @@
 using System.Collections;
-using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
@@ -8,7 +7,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.Signals;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
@@ -19,11 +17,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// Folder note: <c>Assets/Runtime/Rooms</c> = place/shell; <c>Assets/Runtime/Room</c> = encounter/waves.
     /// Prefer <see cref="IRoomIdentity"/> from the parent shell for <see cref="RoomId"/>.
     /// </para>
-        /// Prefetch may load Horde scenes early. Encounters stay <see cref="IDormantEncounter">dormant</see>
-        /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
-        /// </summary>
+    /// Prefetch may load Horde scenes early. Encounters stay <see cref="IDormantEncounter">dormant</see>
+    /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
+    /// </summary>
     public class RoomWaveDirector : MonoBehaviour, IDormantEncounter
     {
+        private const int HordeSettleFrames = 2;
+
         [SerializeField]
         private string roomId = "FirstArena";
 
@@ -34,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private GameObject enemyPrefab;
 
         [SerializeField]
+        [Tooltip("Candidate places one enemy can spawn. A wave uses at most 60% of these, one enemy per chosen point. Keep points about 1.25 apart, and place enough that the largest wave still leaves points empty.")]
         private Transform[] spawnPoints;
 
         [SerializeField]
@@ -61,11 +62,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool endlessMode;
 
         [SerializeField]
+        [Min(0f)]
+        private float telegraphSeconds = SpawnTelegraphTiming.WarningSeconds;
+
+        [SerializeField]
         private SquadCoordinator squadCoordinator;
 
         private WaveEncounterState state;
-        private readonly EncounterClearTracker clearTracker = new();
-        private bool hasBegun;
+        private EncounterSession session;
+        private WaveScript waveScript;
+        private RoomArmingView armingView;
 
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
@@ -73,7 +79,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public string RoomId => this.roomId;
 
-        public bool IsCleared => this.state != null && this.state.IsCleared;
+        public bool IsCleared => this.waveScript != null && this.waveScript.IsCleared;
 
         public bool EndlessMode => this.endlessMode;
 
@@ -81,9 +87,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public int WaveIndex => this.state?.WaveIndex ?? -1;
 
-        public bool HasBegun => this.hasBegun;
+        public bool HasBegun => this.session != null && this.session.HasBegun;
 
-        public bool IsDormant => !this.hasBegun;
+        public bool IsDormant => this.session == null || this.session.IsDormant;
 
         private void Awake()
         {
@@ -98,8 +104,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     ?? this.GetComponentInParent<SquadCoordinator>();
             }
 
+            this.waveScript = new WaveScript(this);
+            this.session = new EncounterSession(this.waveScript);
+            this.waveScript.AttachTracker(this.session.Tracker);
+            this.session.ClearedPublished += this.OnClearedPublished;
+            this.session.SetRoomIdSource(this.ReadClearRoomId);
             this.SyncRoomIdFromIdentity();
-            this.clearTracker.Configure(this.Bus, this.roomId);
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
         }
 
         public void Wake()
@@ -121,116 +132,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
                 this.roomId = identity.RoomId;
-                this.clearTracker.SetRoomId(this.roomId);
+                this.session?.SetRoomId(this.roomId);
             }
         }
 
-        private void OnEnable()
-        {
-            this.Bus?.Subscribe<DiedSignal>(this.OnDied);
-
-            if (this.startOnEnable)
-            {
-                this.room?.UnlockInhabitants();
-                this.BeginEncounter();
-                return;
-            }
-
-            if (this.room != null && this.beginOnRoomEnter)
-            {
-                this.room.PlayerEntered += this.OnRoomPlayerEntered;
-            }
-        }
-
-        private IEnumerator Start()
-        {
-            if (this.hasBegun || this.startOnEnable || !this.beginOnRoomEnter)
-            {
-                yield break;
-            }
-
-            // Additive loads place the module at the origin before ModuleStreamer snaps
-            // it onto the chain. Checking IsPlayerInside that same frame false-triggers
-            // against the Hub player — wait for align to settle first.
-            yield return null;
-            yield return null;
-
-            if (!this.hasBegun
-                && this.room != null
-                && this.room.InhabitantsUnlocked
-                && this.room.IsPlayerInside())
-            {
-                this.BeginEncounter();
-            }
-        }
-
-        private void OnDisable()
-        {
-            this.Bus?.Unsubscribe<DiedSignal>(this.OnDied);
-
-            if (this.room != null)
-            {
-                this.room.PlayerEntered -= this.OnRoomPlayerEntered;
-            }
-        }
-
-        private void Update()
-        {
-            if (this.state == null || this.state.IsCleared)
-            {
-                this.PublishClearedIfNeeded();
-                return;
-            }
-
-            this.state.Tick(Time.deltaTime);
-            if (this.state.TryConsumeSpawn(out var wave))
-            {
-                this.SpawnWave(wave);
-            }
-
-            this.PublishClearedIfNeeded();
-        }
-
+        /// <summary>
+        /// Starts the wave encounter. Safe to call more than once.
+        /// </summary>
         public void BeginEncounter()
         {
-            if (this.hasBegun)
-            {
-                return;
-            }
-
-            this.hasBegun = true;
-            this.clearTracker.Configure(this.Bus, this.roomId);
-            this.clearTracker.Reset();
-            this.state = new WaveEncounterState(this.waves, this.endlessMode);
-            this.state.Start();
-            Debug.Log(
-                $"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves, endless={this.endlessMode})",
-                this);
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
+            this.session.Wake();
         }
 
         /// <summary>Debug: kill every non-player <see cref="KillableBehaviour"/> in this director's scene.</summary>
         public int DebugKillEnemies()
         {
-            var killed = 0;
-            var killables = FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
-            for (var i = 0; i < killables.Length; i++)
-            {
-                var killable = killables[i];
-                if (!this.IsDirectorSceneEnemy(killable))
-                {
-                    continue;
-                }
-
-                if (killable.Killable == null || killable.IsKilled)
-                {
-                    continue;
-                }
-
-                killable.Killable.Kill();
-                killed++;
-            }
-
-            return killed;
+            return this.waveScript.DebugKillEnemies();
         }
 
         /// <summary>
@@ -238,167 +156,111 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// </summary>
         public string DebugSkipWave()
         {
-            if (this.state == null || this.state.IsCleared)
-            {
-                return $"{this.roomId}: no active wave to skip.";
-            }
-
-            // Destroy silently so OnDied does not also advance the wave state.
-            var removed = this.DestroyEnemiesSilent();
-            this.clearTracker.ClearAlive();
-            this.state.ForceAdvanceWave();
-            this.PublishClearedIfNeeded();
-            return $"{this.roomId}: skipped wave (removed={removed}, waveIndex={this.state.WaveIndex}, cleared={this.state.IsCleared}).";
+            var message = this.waveScript.DebugSkipWave();
+            this.session.PublishIfCleared();
+            return message;
         }
 
-        private int DestroyEnemiesSilent()
+        private void OnEnable()
         {
-            var removed = 0;
-            var killables = FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
-            for (var i = 0; i < killables.Length; i++)
-            {
-                var killable = killables[i];
-                if (!this.IsDirectorSceneEnemy(killable))
-                {
-                    continue;
-                }
-
-                Destroy(killable.gameObject);
-                removed++;
-            }
-
-            return removed;
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
+            this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
         }
 
-        private bool IsDirectorSceneEnemy(KillableBehaviour killable)
+        private IEnumerator Start()
         {
-            if (killable == null || killable.gameObject.scene != this.gameObject.scene)
-            {
-                return false;
-            }
+            return this.session.RunStart(this.BuildPolicy(), this.CurrentView());
+        }
 
-            return killable.GetComponentInParent<PlayerCharacter.PlayerCharacter>() == null;
+        private void OnDisable()
+        {
+            this.session.OnHostDisabled();
+            this.waveScript.ClearTelegraph();
+        }
+
+        private void Update()
+        {
+            this.session.Tick(Time.deltaTime);
         }
 
         private void OnRoomPlayerEntered(RoomModule entered)
         {
-            // Room enter alone must not wake prefetch-loaded rooms before the preceding Gate.
-            if (this.room != null && !this.room.InhabitantsUnlocked)
-            {
-                return;
-            }
-
-            this.BeginEncounter();
+            _ = entered;
+            this.session.NotifyPlayerEntered();
         }
 
         private void SpawnWave(WaveDefinition wave)
         {
-            if (this.enemyPrefab == null || this.spawnPoints == null || this.spawnPoints.Length == 0)
-            {
-                Debug.LogError($"[RoomWaveDirector] {this.roomId} missing prefab or spawn points", this);
-                return;
-            }
-
-            // Even spacing prevents overlapping KCC capsules from ejecting through the floor.
-            var positions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
-            var absoluteWave = this.state.AbsoluteWaveIndex;
-            Debug.Log(
-                $"[RoomWaveDirector] {this.roomId} spawning wave {absoluteWave + 1}" +
-                (this.endlessMode ? $" (loop {this.state.LoopsCompleted + 1})" : $"/{this.waves.Length}") +
-                $" count={wave.Count}",
-                this);
-
-            var activeCoordinator = this.squadCoordinator;
-            if (activeCoordinator == null && positions.Length > 1)
-            {
-                activeCoordinator = this.GetComponent<SquadCoordinator>()
-                    ?? this.gameObject.AddComponent<SquadCoordinator>();
-                this.squadCoordinator = activeCoordinator;
-            }
-
-            for (var i = 0; i < positions.Length; i++)
-            {
-                var rotation = this.spawnPoints[i % this.spawnPoints.Length].rotation;
-                var instance = Instantiate(this.enemyPrefab, positions[i], rotation);
-                instance.name = $"{this.enemyPrefab.name}_W{absoluteWave}_{i}";
-
-                // Additive chain unloads rooms by scene — keep spawns in the director scene
-                // so Horde enemies do not leak into Gameplay/active and survive unload.
-                if (instance.scene != this.gameObject.scene)
-                {
-                    SceneManager.MoveGameObjectToScene(instance, this.gameObject.scene);
-                }
-
-                SyncSpawnedMotor(instance, positions[i], rotation);
-
-                if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
-                {
-                    this.clearTracker.Register(healthBehaviour.GetEntityId());
-                }
-                else
-                {
-                    Debug.LogError(
-                        $"[RoomWaveDirector] {instance.name} spawned without HealthBehaviour — wave clear will stall",
-                        instance);
-                }
-
-                var playerRoot = this.playerService?.Player?.Root;
-                if (playerRoot != null && instance.TryGetComponent<IPlayerTargetContext>(out var targetContext))
-                {
-                    targetContext.SetPlayerTarget(playerRoot);
-                }
-
-                if (activeCoordinator != null && instance.TryGetComponent<SquadMemberSensor>(out var squadMember))
-                {
-                    activeCoordinator.Register(squadMember);
-                }
-            }
+            this.waveScript.SpawnWave(wave);
         }
 
-        private void OnDied(DiedSignal signal)
+        private void TickEncounter(float deltaTime)
         {
-            if (this.state == null || !this.clearTracker.TryConsumeDeath(signal))
-            {
-                return;
-            }
-
-            this.state.NotifyEnemyDied();
-            Debug.Log(
-                $"[RoomWaveDirector] {this.roomId} enemy died; alive={this.state.AliveCount} wave={this.state.WaveIndex} waitingSpawn={this.state.IsWaitingToSpawn} cleared={this.state.IsCleared}",
-                this);
-            this.PublishClearedIfNeeded();
+            this.session.Tick(deltaTime);
         }
 
-        private void PublishClearedIfNeeded()
+        private EncounterArmingPolicy BuildPolicy()
         {
-            if (!this.clearTracker.TryPublishCleared(
-                    isCleared: this.state != null && this.state.IsCleared,
-                    suppressPublish: this.endlessMode))
+            return new EncounterArmingPolicy
             {
-                return;
-            }
-
-            Debug.Log($"[RoomWaveDirector] {this.roomId} CLEARED", this);
+                StartOnEnable = this.startOnEnable,
+                ListenForEnter = this.beginOnRoomEnter,
+                UnlockOnImmediateStart = this.startOnEnable,
+                SettleFramesBeforeInsideCheck = HordeSettleFrames,
+                ArmWhenRoomMissing = false,
+            };
         }
 
-        private static void SyncSpawnedMotor(GameObject instance, Vector3 position, Quaternion rotation)
+        private IRoomArmingView CurrentView()
         {
-            var motor = instance.GetComponent<KinematicCharacterMotor>()
-                        ?? instance.GetComponentInChildren<KinematicCharacterMotor>(true);
-            if (motor == null)
+            if (this.room == null)
             {
-                return;
+                return null;
             }
 
-            if (motor.Transform != null)
+            if (this.armingView == null || this.armingView.Source != this.room)
             {
-                motor.SetPositionAndRotation(position, rotation, bypassInterpolation: true);
+                this.armingView = new RoomArmingView(this.room);
             }
-            else
+
+            return this.armingView;
+        }
+
+        private void OnClearedPublished()
+        {
+            Debug.Log($"[RoomWaveDirector] {this.ReadClearRoomId()} CLEARED", this);
+        }
+
+        private string ReadClearRoomId()
+        {
+            if (this.room != null && !string.IsNullOrEmpty(this.room.RoomId))
             {
-                motor.InitialTickPosition = position;
-                motor.InitialTickRotation = rotation;
+                return this.room.RoomId;
             }
+
+            return this.roomId;
+        }
+
+        internal GameObject WaveEnemyPrefab => this.enemyPrefab;
+
+        internal Transform[] WaveSpawnPoints => this.spawnPoints;
+
+        internal WaveDefinition[] WaveDefinitions => this.waves;
+
+        internal float WaveTelegraphSeconds => this.telegraphSeconds;
+
+        internal ScriptablePlayerService WavePlayerService => this.playerService;
+
+        internal SquadCoordinator WaveSquad
+        {
+            get => this.squadCoordinator;
+            set => this.squadCoordinator = value;
+        }
+
+        internal WaveEncounterState WaveState
+        {
+            get => this.state;
+            set => this.state = value;
         }
     }
 }

@@ -43,6 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private RunUiCoordinator runUiCoordinator;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
         [SerializeField]
         private ScriptableTimeService timeService;
 
@@ -63,11 +64,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 [UILayerId.System] = this.systemLayer,
             };
 
+            this.timeService?.Initialize();
             this.controller = new UIController(
                 layers,
+                this.timeService != null ? this.timeService.Gameplay : null,
                 this.inputGate,
-                this.PublishUiPauseChanged,
-                this.timeService != null ? this.timeService : ScriptableTimeService.Active);
+                this.PublishUiPauseChanged);
             this.uiService?.Initialize(this);
 
             if (this.offeringScreen != null)
