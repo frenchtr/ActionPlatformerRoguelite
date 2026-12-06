@@ -624,6 +624,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 this.committed = true;
                 await this.EnsureExitGateEastOfSelectionAsync();
 
+                // PortalGate seam advance often races promote while this slot was suspended,
+                // leaving the exit Gate east of Shop/Elite/Horde disarmed and permanently locked.
+                var runController = FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+                if (runController != null)
+                {
+                    await runController.RewireSeamAsync();
+                }
+
                 Debug.Log(
                     $"[CrossroadsBranchController] Committed {this.selectedType} at chain index {this.nextCombatIndex}.");
             }

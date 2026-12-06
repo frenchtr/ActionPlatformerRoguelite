@@ -418,6 +418,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 $"[RunDriver] Advanced to chain index {newIndex} ({this.navigator.Chain.GetRoomType(newIndex)}).");
         }
 
+        /// <summary>
+        /// Re-arms the next seam after Crossroads promotes a suspended branch candidate.
+        /// PortalGate advance can miss the Shop/Elite/Horde slot while it was still suspended.
+        /// </summary>
+        public async Task RewireSeamAsync()
+        {
+            await this.window.EnsurePreloadWindowAsync();
+            await this.window.EnsureTrailingHubEastCapAsync();
+            await this.seam.WireAdvanceListenerAsync();
+            Debug.Log(
+                $"[RunDriver] Seam rewired after branch commit " +
+                $"(current={this.navigator.CurrentChainIndex}, wire={this.navigator.WiredAdvanceTargetIndex}).");
+        }
+
         private RunHubChromePublisher EnsureHubChrome()
         {
             if (this.hubChrome == null)

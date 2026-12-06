@@ -108,6 +108,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return true;
             }
 
+            // Crossroads suspends the chosen room until PortalGate commit promotes it.
+            // Portal throat advance can race that promote — wait briefly for the slot.
+            if (streamer.IsChainIndexSuspended(targetIndex))
+            {
+                const int maxYields = 120;
+                for (var i = 0; i < maxYields; i++)
+                {
+                    await Task.Yield();
+                    if (streamer.TryGet(targetIndex, out existing) && existing != null)
+                    {
+                        return true;
+                    }
+
+                    if (!streamer.IsChainIndexSuspended(targetIndex))
+                    {
+                        break;
+                    }
+                }
+
+                if (streamer.TryGet(targetIndex, out existing) && existing != null)
+                {
+                    return true;
+                }
+            }
+
             LevelModule previous = null;
             if (targetIndex > 0)
             {

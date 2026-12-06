@@ -121,6 +121,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return this.EnsureDriver().RecoverFromDeathAsync();
         }
 
+        /// <summary>
+        /// Re-arms the advance seam after Crossroads promotes a branch candidate into the chain.
+        /// </summary>
+        public Task RewireSeamAsync()
+        {
+            return this.EnsureDriver().RewireSeamAsync();
+        }
+
         private RunDriver EnsureDriver()
         {
             if (this.driver != null)
