@@ -34,7 +34,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow = new BossClearFlow(
                 this.signalBus,
                 this.runEndTracker.Tracker,
-                this.TryPushBossOffering);
+                this.TryPushBossOffering,
+                waitForDeathCelebration: true);
         }
 
         private void OnDestroy()
