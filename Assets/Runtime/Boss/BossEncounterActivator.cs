@@ -52,6 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.session = new EncounterSession(this.armScript);
             this.armScript.AttachTracker(this.session.Tracker);
             this.session.SuppressClearFanfare = true;
+            this.session.SetRoomIdSource(this.ResolveRoomId);
             this.ResolveReferences();
 
             if (this.room == null)
@@ -140,12 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         internal string ResolveRoomId()
         {
-            if (this.room != null && !string.IsNullOrEmpty(this.room.RoomId))
-            {
-                return this.room.RoomId;
-            }
-
-            return BossClearFlow.DefaultRoomId;
+            return this.room != null ? this.room.RoomId : null;
         }
 
         internal void InjectPlayerIntoTargetContext()

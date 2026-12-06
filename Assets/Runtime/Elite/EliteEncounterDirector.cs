@@ -18,9 +18,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         public const string DefaultRoomId = "Elite";
 
         [SerializeField]
-        private string roomId = DefaultRoomId;
-
-        [SerializeField]
         private RoomModule room;
 
         [SerializeField]
@@ -57,7 +54,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private ISignalBus Bus => this.signalBus;
 
-        public string RoomId => this.roomId;
+        public string RoomId
+        {
+            get
+            {
+                var shellId = this.ReadShellRoomId();
+                return string.IsNullOrEmpty(shellId) ? DefaultRoomId : shellId;
+            }
+        }
 
         public bool IsCleared => this.squadScript != null && this.squadScript.IsCleared;
 
@@ -78,7 +82,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.session = new EncounterSession(this.squadScript);
             this.squadScript.AttachTracker(this.session.Tracker);
             this.session.ClearedPublished += this.OnClearedPublished;
-            this.session.Configure(this.Bus, this.roomId);
+            this.session.SetRoomIdSource(this.ReadShellRoomId);
+            this.session.Configure(this.Bus, this.ReadShellRoomId());
         }
 
         public void Wake()
@@ -88,13 +93,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void BeginEncounter()
         {
-            this.session.Configure(this.Bus, this.roomId);
+            this.session.Configure(this.Bus, this.ReadShellRoomId());
             this.session.Wake();
         }
 
         private void OnEnable()
         {
-            this.session.Configure(this.Bus, this.roomId);
+            this.session.Configure(this.Bus, this.ReadShellRoomId());
             this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
         }
 
@@ -149,7 +154,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void OnClearedPublished()
         {
-            Debug.Log($"[EliteEncounterDirector] {this.roomId} CLEARED", this);
+            Debug.Log($"[EliteEncounterDirector] {this.RoomId} CLEARED", this);
+        }
+
+        private string ReadShellRoomId()
+        {
+            return this.room != null ? this.room.RoomId : null;
         }
 
         internal GameObject ElitePrefab => this.elitePrefab;

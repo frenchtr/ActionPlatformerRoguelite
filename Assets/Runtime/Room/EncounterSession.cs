@@ -18,6 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private ISignalBus subscribedBus;
         private bool deathSubscribed;
         private bool enterListening;
+        private System.Func<string> roomIdSource;
 
         public EncounterSession(IEncounterScript script, EncounterClearTracker tracker = null)
         {
@@ -50,6 +51,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public void SetRoomId(string nextRoomId)
         {
             this.tracker.SetRoomId(nextRoomId);
+        }
+
+        /// <summary>
+        /// Publish reads this at send time so <see cref="RoomClearedSignal.RoomId"/> is the shell id.
+        /// </summary>
+        public void SetRoomIdSource(System.Func<string> source)
+        {
+            this.roomIdSource = source;
         }
 
         /// <summary>
@@ -152,6 +161,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void PublishIfCleared()
         {
+            this.RefreshRoomId();
             if (this.Phase == EncounterSessionPhase.Cleared || this.IsDormant)
             {
                 return;
@@ -173,6 +183,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             this.UnsubscribeDeath();
             this.StopListeningForEnter();
+        }
+
+        private void RefreshRoomId()
+        {
+            if (this.roomIdSource == null)
+            {
+                return;
+            }
+
+            this.tracker.SetRoomId(this.roomIdSource());
         }
 
         private void Arm()

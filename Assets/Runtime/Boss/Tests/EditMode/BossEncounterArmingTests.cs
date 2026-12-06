@@ -3,6 +3,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -101,6 +102,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Tests.EditMode
             finally
             {
                 Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void MissingRoom_DoesNotInventARoomId_AndStaysArmedAfterClear()
+        {
+            LogAssert.Expect(
+                LogType.Warning,
+                "[BossEncounterActivator] No Room found in scene — arming immediately so the boss is not permanently dormant.");
+            LogAssert.Expect(
+                LogType.Warning,
+                "[BossEncounterActivator] Encounter started but no signal bus or HealthBehaviour; HUD will not show.");
+
+            var go = new GameObject("BossNoRoom");
+            go.SetActive(false);
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var cleared = new List<RoomClearedSignal>();
+            ((ISignalBus)bus).Subscribe<RoomClearedSignal>(cleared.Add);
+            try
+            {
+                var health = go.AddComponent<HealthBehaviour>();
+                var activator = go.AddComponent<BossEncounterActivator>();
+                SetField(activator, "signalBus", bus);
+                Invoke(activator, "OnEnable");
+
+                ((ISignalBus)bus).Publish(new DiedSignal { Target = health });
+
+                Assert.That(activator.IsArmed, Is.True);
+                Assert.That(activator.IsDormant, Is.False);
+                Assert.That(cleared, Has.Count.EqualTo(1));
+                Assert.That(string.IsNullOrEmpty(cleared[0].RoomId), Is.True);
+                Assert.That(cleared[0].SuppressClearFanfare, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
                 Object.DestroyImmediate(bus);
             }
         }

@@ -108,8 +108,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.session = new EncounterSession(this.waveScript);
             this.waveScript.AttachTracker(this.session.Tracker);
             this.session.ClearedPublished += this.OnClearedPublished;
+            this.session.SetRoomIdSource(this.ReadClearRoomId);
             this.SyncRoomIdFromIdentity();
-            this.session.Configure(this.Bus, this.roomId);
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
         }
 
         public void Wake()
@@ -140,7 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// </summary>
         public void BeginEncounter()
         {
-            this.session.Configure(this.Bus, this.roomId);
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
             this.session.Wake();
         }
 
@@ -162,7 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void OnEnable()
         {
-            this.session.Configure(this.Bus, this.roomId);
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
             this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
         }
 
@@ -227,7 +228,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void OnClearedPublished()
         {
-            Debug.Log($"[RoomWaveDirector] {this.roomId} CLEARED", this);
+            Debug.Log($"[RoomWaveDirector] {this.ReadClearRoomId()} CLEARED", this);
+        }
+
+        private string ReadClearRoomId()
+        {
+            if (this.room != null && !string.IsNullOrEmpty(this.room.RoomId))
+            {
+                return this.room.RoomId;
+            }
+
+            return this.roomId;
         }
 
         internal GameObject WaveEnemyPrefab => this.enemyPrefab;
