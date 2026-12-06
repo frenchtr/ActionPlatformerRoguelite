@@ -6,6 +6,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
     {
         string Id { get; }
 
+        ConditionPolarity Polarity { get; }
+
+        Sprite Icon { get; }
+
         float Duration { get; }
 
         int MaxStacks { get; }
