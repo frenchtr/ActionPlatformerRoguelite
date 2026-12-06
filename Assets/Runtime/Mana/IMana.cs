@@ -9,6 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana
 
         void Spend(IManaSpendSource source, float amount);
         void Restore(IManaRestoreSource source, float amount);
+        void NotifySpendRejected(IManaSpendSource source);
         void Reset();
 
         float GetPercentage()

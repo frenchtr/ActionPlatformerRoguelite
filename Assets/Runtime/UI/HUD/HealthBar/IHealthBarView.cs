@@ -4,5 +4,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
     {
         void AnimateTo(float percentage);
         void SetTo(float percentage);
+        void FlashDenied(float percentage);
     }
 }

@@ -188,18 +188,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public bool CanActivate()
         {
-            this.EnsureWired();
-            this.context.ResetForCast(this, this.caster, this.caster != null ? this.caster.gameObject : this.transform.root.gameObject);
-            this.context.Phase = AbilityPhase.CheckingConditions;
-            for (var i = 0; i < this.conditions.Count; i++)
-            {
-                if (!this.conditions[i].Evaluate(this.context))
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return this.PassesConditions(reportDenial: false);
         }
 
         public bool TryActivate()
@@ -209,7 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 return false;
             }
 
-            if (!this.CanActivate())
+            if (!this.PassesConditions(reportDenial: true))
             {
                 return false;
             }
@@ -338,6 +327,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             {
                 if (!this.channelTickConditions[i].Evaluate(this.context))
                 {
+                    this.ReportDenial(this.channelTickConditions[i]);
                     this.context.WasCancelled = true;
                     this.context.CancelReason = "channel_tick_condition";
                     return;
@@ -445,6 +435,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
 
             return max;
+        }
+
+        private bool PassesConditions(bool reportDenial)
+        {
+            this.EnsureWired();
+            this.context.ResetForCast(this, this.caster, this.caster != null ? this.caster.gameObject : this.transform.root.gameObject);
+            this.context.Phase = AbilityPhase.CheckingConditions;
+            for (var i = 0; i < this.conditions.Count; i++)
+            {
+                if (!this.conditions[i].Evaluate(this.context))
+                {
+                    if (reportDenial)
+                    {
+                        this.ReportDenial(this.conditions[i]);
+                    }
+
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private void ReportDenial(IAbilityCondition condition)
+        {
+            if (condition is IAbilityDenialReporter reporter)
+            {
+                reporter.ReportDenied(this.context);
+            }
         }
 
         private void OnTriggered()

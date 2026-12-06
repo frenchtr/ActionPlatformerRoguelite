@@ -204,6 +204,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             });
         }
 
+        /// <summary>
+        /// Publishes <see cref="HealthDeniedSignal"/> without changing current health.
+        /// </summary>
+        public void NotifySpendRejected(IHealthSpendSource source)
+        {
+            this.signalBus?.Publish(new HealthDeniedSignal
+            {
+                Source = source,
+                Target = this.entity,
+            });
+        }
+
         private float ApplyMitigation(IDamageSource source, float amount, IDamageType type)
         {
             if (amount <= 0f || this.mitigators.Count == 0)
