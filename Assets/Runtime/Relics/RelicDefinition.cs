@@ -102,6 +102,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
                 case RelicEffectType.EnableDashContactDamage:
                     this.ApplyDashContactDamage(host);
                     break;
+                case RelicEffectType.ManaBarrier:
+                    this.ApplyManaBarrier(host);
+                    break;
             }
         }
 
@@ -175,6 +178,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             }
 
             dashContact.Enable(this.amount);
+        }
+
+        private void ApplyManaBarrier(IOfferingHost host)
+        {
+            if (!host.TryGet<IManaBarrier>(out var barrier))
+            {
+                return;
+            }
+
+            barrier.Enable();
         }
     }
 }
