@@ -9,5 +9,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// Kitbash Shop never publishes a clear; set this if a beat later does.
         /// </summary>
         public bool SuppressGoldReward { get; init; }
+
+        /// <summary>
+        /// When true, the room-cleared banner and sting stay silent.
+        /// Boss death plays its own Timeline instead of the generic clear fanfare.
+        /// </summary>
+        public bool SuppressClearFanfare { get; init; }
     }
 }

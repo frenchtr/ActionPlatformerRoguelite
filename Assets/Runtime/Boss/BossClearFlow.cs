@@ -7,7 +7,7 @@ using TravisRFrench.Signals;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
-    /// After the boss room clears: show a boss offering draft, then end the run as Victory.
+    /// After the boss room clears: optional death-celebration beat, then a boss offering, then Victory.
     /// </summary>
     public sealed class BossClearFlow : IDisposable
     {
@@ -17,30 +17,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private readonly RunEndTracker tracker;
         private readonly Func<bool> pushBossOffering;
         private readonly string roomId;
+        private readonly bool waitForDeathCelebration;
         private bool wasDisposed;
         private bool waitingForOffering;
+        private bool waitingForCelebration;
+        private bool celebrationFinished;
 
         public bool IsWaitingForOffering => this.waitingForOffering;
+
+        public bool IsWaitingForCelebration => this.waitingForCelebration;
 
         public BossClearFlow(
             ISignalBus signalBus,
             RunEndTracker tracker,
             Func<bool> pushBossOffering,
-            string roomId = DefaultRoomId)
+            string roomId = DefaultRoomId,
+            bool waitForDeathCelebration = false)
         {
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
             this.tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
             this.pushBossOffering = pushBossOffering;
             this.roomId = string.IsNullOrEmpty(roomId) ? DefaultRoomId : roomId;
+            this.waitForDeathCelebration = waitForDeathCelebration;
 
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.signalBus.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Subscribe<BossDeathCelebratedSignal>(this.OnCelebrationFinished);
             this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
         }
 
         public void ResetForNewRun()
         {
             this.waitingForOffering = false;
+            this.waitingForCelebration = false;
+            this.celebrationFinished = false;
         }
 
         public void Dispose()
@@ -53,6 +63,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.wasDisposed = true;
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.signalBus.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Unsubscribe<BossDeathCelebratedSignal>(this.OnCelebrationFinished);
             this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
         }
 
@@ -63,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
-            if (this.tracker.HasEnded || this.waitingForOffering)
+            if (this.tracker.HasEnded || this.waitingForOffering || this.waitingForCelebration)
             {
                 return;
             }
@@ -74,8 +85,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             this.tracker.NotifyBossCleared();
-            this.waitingForOffering = true;
+            if (this.waitForDeathCelebration && !this.celebrationFinished)
+            {
+                this.waitingForCelebration = true;
+                return;
+            }
 
+            this.OpenOfferingOrEnd();
+        }
+
+        private void OnCelebrationFinished(BossDeathCelebratedSignal signal)
+        {
+            this.celebrationFinished = true;
+            if (!this.waitForDeathCelebration || !this.waitingForCelebration || this.tracker.HasEnded)
+            {
+                return;
+            }
+
+            this.OpenOfferingOrEnd();
+        }
+
+        private void OpenOfferingOrEnd()
+        {
+            if (this.tracker.HasEnded)
+            {
+                return;
+            }
+
+            this.waitingForCelebration = false;
+            this.waitingForOffering = true;
             if (this.pushBossOffering == null || !this.pushBossOffering.Invoke())
             {
                 this.CompleteVictory();
