@@ -1,0 +1,51 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
+{
+    public struct BotHazard
+    {
+        public Vector3 Center;
+        public Vector3 Size;
+        public bool ParryWindowOpen;
+    }
+
+    /// <summary>
+    /// One tick of what the playtest bot can see. Lists are reused by the builder.
+    /// </summary>
+    public sealed class BotSnapshot
+    {
+        public Vector3 PlayerPosition;
+        public Vector3 PlayerVelocity;
+        public int FacingSign = 1;
+        public bool Grounded;
+        public bool FloorAheadMissing;
+        public bool AbilityReady;
+        public bool DashReady;
+        public bool HasEastTarget;
+        public Vector3 EastTarget;
+        public bool EastDoorLocked;
+        public bool HasRoom;
+        public RoomType RoomType;
+        public bool ShopInRange;
+        public bool RestInRange;
+        public float SecondsWithoutProgress;
+        public readonly List<Vector3> EnemyPositions = new();
+        public readonly List<BotHazard> Hazards = new();
+
+        public void ClearFrame()
+        {
+            this.EnemyPositions.Clear();
+            this.Hazards.Clear();
+            this.HasEastTarget = false;
+            this.EastDoorLocked = false;
+            this.HasRoom = false;
+            this.ShopInRange = false;
+            this.RestInRange = false;
+            this.FloorAheadMissing = false;
+            this.AbilityReady = false;
+            this.DashReady = false;
+        }
+    }
+}

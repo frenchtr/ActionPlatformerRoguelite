@@ -35,6 +35,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public bool IsDashing { get; private set; }
 
+        public bool IsReady => !this.IsDashing && this.cooldownRemaining <= 0f;
+
         private float timeRemaining;
 
         private float cooldownRemaining;

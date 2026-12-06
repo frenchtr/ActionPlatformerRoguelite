@@ -13,5 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool BlockDown;
         /// <summary>Level: Block held. Hold-block chip mitigation (APR-144) keys off this.</summary>
         public bool BlockHeld;
+        /// <summary>Edge: Interact pressed this consume. Shop and rest read it from the command source.</summary>
+        public bool InteractDown;
     }
 }

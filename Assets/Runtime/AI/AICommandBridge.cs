@@ -86,7 +86,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
         }
 
-        public override CharacterCommand Consume()
+        protected override CharacterCommand OnConsume()
         {
             var jumpDown = this.jumpDownPending;
             this.jumpDownPending = false;

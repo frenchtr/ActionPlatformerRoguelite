@@ -47,6 +47,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         public string OpenShopId => this.openShopId;
 
+        public int StockCount => this.isOpen && this.shop != null ? this.shop.Stock.Count : 0;
+
+        public int GoldOnHand => this.isOpen && this.shop != null ? this.shop.GoldBalance : 0;
+
+        public bool TryGetStock(int index, out int price, out bool sold)
+        {
+            price = 0;
+            sold = false;
+            if (!this.isOpen || this.shop == null || index < 0 || index >= this.shop.Stock.Count)
+            {
+                return false;
+            }
+
+            var item = this.shop.Stock[index];
+            if (item == null)
+            {
+                return false;
+            }
+
+            price = item.Price;
+            sold = item.IsSold;
+            return true;
+        }
+
         public void Initialize()
         {
             this.view.ItemChosen += this.OnItemChosen;

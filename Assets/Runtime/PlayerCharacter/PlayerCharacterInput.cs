@@ -25,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private InputAction block;
 
+        private InputAction interact;
+
         private bool jumpDown;
 
         private bool dashDown;
@@ -34,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool abilityDown;
 
         private bool blockDown;
+
+        private bool interactDown;
 
         public CharacterCommand Current { get; private set; }
 
@@ -61,6 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.attackDown = false;
                 this.abilityDown = false;
                 this.blockDown = false;
+                this.interactDown = false;
                 return;
             }
 
@@ -88,9 +93,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.blockDown = true;
             }
+
+            if (this.interact != null && this.interact.WasPressedThisFrame())
+            {
+                this.interactDown = true;
+            }
         }
 
-        public override CharacterCommand Consume()
+        protected override CharacterCommand OnConsume()
         {
             if (this.IsInputLocked())
             {
@@ -99,6 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.attackDown = false;
                 this.abilityDown = false;
                 this.blockDown = false;
+                this.interactDown = false;
                 this.Current = default;
                 return default;
             }
@@ -114,6 +125,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 AbilityHeld = this.ability != null && this.ability.IsPressed(),
                 BlockDown = this.blockDown,
                 BlockHeld = this.block != null && this.block.IsPressed(),
+                InteractDown = this.interactDown,
             };
 
             this.jumpDown = false;
@@ -121,6 +133,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.attackDown = false;
             this.abilityDown = false;
             this.blockDown = false;
+            this.interactDown = false;
             this.Current = command;
             return command;
         }
@@ -154,6 +167,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.attack = map.FindAction("Attack", throwIfNotFound: false);
             this.ability = map.FindAction("Ability", throwIfNotFound: false);
             this.block = map.FindAction("Block", throwIfNotFound: false);
+            this.interact = map.FindAction("Interact", throwIfNotFound: false);
 
             if (this.block == null)
             {
@@ -179,6 +193,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.attack = null;
             this.ability = null;
             this.block = null;
+            this.interact = null;
         }
 
         private bool IsInputLocked()
