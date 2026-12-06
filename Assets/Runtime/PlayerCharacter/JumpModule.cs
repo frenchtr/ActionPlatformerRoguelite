@@ -13,6 +13,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float CoyoteTime = 0.1f;
         public float BufferTime = 0.1f;
         public float JumpCutMultiplier = 0.5f;
+        public bool AllowAirJump = true;
+        public bool AllowWallJump = true;
+
+        /// <summary>
+        /// While set, a jump press in the air is an air jump even if the body is touching a wall.
+        /// Double-jump escapes use this so a tall face does not kick the enemy back off the wall.
+        /// </summary>
+        public bool SuppressWallJump { get; set; }
 
         [SerializeField]
         private ScriptableAudioService audioService;
@@ -64,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (!context.SuppressLocomotion && this.jumpRequested)
             {
-                if (context.Motor.CanWallJump)
+                if (this.AllowWallJump && !this.SuppressWallJump && context.Motor.CanWallJump)
                 {
                     this.PerformWallJump(context, ref velocity);
                 }
@@ -72,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 {
                     this.PerformGroundJump(context, ref velocity);
                 }
-                else if (this.airJumpsRemaining > 0)
+                else if (this.AllowAirJump && this.airJumpsRemaining > 0)
                 {
                     this.PerformAirJump(context, ref velocity);
                 }

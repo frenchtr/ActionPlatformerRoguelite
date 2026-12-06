@@ -12,6 +12,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private CharacterMovementController movementController;
 
         private float moveX;
+        private bool jumpDownPending;
+        private bool jumpHeld;
 
         public int FacingSign => this.movementController != null ? this.movementController.FacingSign : 1;
 
@@ -28,6 +30,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private void OnDisable()
         {
             this.moveX = 0f;
+            this.jumpDownPending = false;
+            this.jumpHeld = false;
+        }
+
+        public void RequestJump()
+        {
+            this.jumpDownPending = true;
+            this.jumpHeld = true;
+        }
+
+        public void ReleaseJump()
+        {
+            this.jumpDownPending = false;
+            this.jumpHeld = false;
         }
 
         public void SetMoveX(float x)
@@ -72,9 +88,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public override CharacterCommand Consume()
         {
+            var jumpDown = this.jumpDownPending;
+            this.jumpDownPending = false;
             return new CharacterCommand
             {
                 MoveX = this.moveX,
+                JumpDown = jumpDown,
+                JumpHeld = this.jumpHeld,
             };
         }
     }

@@ -126,6 +126,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.chargeColor);
         }
 
+        internal bool Tracks(IAttackIndicator indicator)
+        {
+            return indicator != null && this.activeIndicators.Contains(indicator);
+        }
+
         public void TrackActive(IAttackIndicator indicator)
         {
             if (indicator == null || this.activeIndicators.Contains(indicator))
