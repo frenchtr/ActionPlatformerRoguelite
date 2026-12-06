@@ -19,9 +19,11 @@ public static class WireHordeRooms
 
     private static readonly string[] HordeScenes =
     {
-        "Horde_01",
-        "Horde_02",
-        "Horde_03",
+        "Combat_01",
+        "Combat_02",
+        "Combat_03",
+        "Combat_04",
+        "Combat_05",
     };
 
     // East half of the arena, facing west toward the entrance. WaveSpawnLayout

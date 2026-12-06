@@ -17,6 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         private Sprite icon;
         [SerializeField]
         private float amount = 10f;
+        [SerializeField]
+        private bool isUnique;
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -29,7 +31,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
         public bool CanOffer(IOfferingHost host)
         {
-            return host != null && host.TryGet<IWeaponLoadout>(out _);
+            if (host == null || !host.TryGet<IWeaponLoadout>(out _))
+            {
+                return false;
+            }
+
+            return UniqueOfferingRules.Allows(this.isUnique, this, host);
         }
 
         public void Apply(IOfferingHost host)
@@ -40,6 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             }
 
             loadout.AddDamageBonus(this.amount);
+            UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
         }
     }
 }

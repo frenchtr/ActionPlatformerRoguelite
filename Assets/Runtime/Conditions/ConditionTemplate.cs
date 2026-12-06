@@ -15,6 +15,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         private string displayName;
 
         [SerializeField]
+        private ConditionPolarity polarity = ConditionPolarity.Positive;
+
+        [SerializeField]
+        private Sprite icon;
+
+        [SerializeField]
         private float duration = 3f;
 
         [SerializeField]
@@ -48,6 +54,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public ConditionPolarity Polarity => this.polarity;
+
+        public Sprite Icon => this.icon;
 
         public float Duration => this.duration;
 

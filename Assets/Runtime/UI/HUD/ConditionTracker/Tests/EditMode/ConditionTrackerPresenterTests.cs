@@ -1,0 +1,299 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracker;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
+{
+    public class ConditionTrackerPresenterTests
+    {
+        [Test]
+        public void Initialize_EmptyBank_ShowsNoIcons()
+        {
+            var bank = new FakeBank();
+            var view = new FakeView();
+            var presenter = new ConditionTrackerPresenter(view, new SignalBus(), bank);
+
+            presenter.Initialize();
+
+            Assert.AreEqual(0, view.Positive.Count);
+            Assert.AreEqual(0, view.Negative.Count);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Changed_SplitsPositiveAndNegative()
+        {
+            var bank = new FakeBank();
+            bank.Items.Add(Condition("haste", ConditionPolarity.Positive, 2f));
+            bank.Items.Add(Condition("burn", ConditionPolarity.Negative, 1f));
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ConditionTrackerPresenter(view, bus, bank);
+            presenter.Initialize();
+
+            bus.Publish(new ConditionBankChangedSignal { Bank = bank });
+
+            Assert.AreEqual("haste", view.Positive[0].Id);
+            Assert.AreEqual("burn", view.Negative[0].Id);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Changed_GroupsSameId_UsingSoonestRemaining()
+        {
+            var bank = new FakeBank();
+            bank.Items.Add(Condition("haste", ConditionPolarity.Positive, 2.5f));
+            bank.Items.Add(Condition("haste", ConditionPolarity.Positive, 0.4f));
+            var view = new FakeView();
+            var presenter = new ConditionTrackerPresenter(view, new SignalBus(), bank);
+
+            presenter.Initialize();
+
+            Assert.AreEqual(1, view.Positive.Count);
+            Assert.AreEqual(2, view.Positive[0].StackCount);
+            Assert.AreEqual(0.4f, view.Positive[0].RemainingDuration, 0.0001f);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Changed_KeepsFirstSeenOrder_AfterEarliestInstanceEnds()
+        {
+            var haste = Template("haste", ConditionPolarity.Positive);
+            var ward = Template("ward", ConditionPolarity.Positive);
+            var firstHaste = new FakeCondition { Template = haste, RemainingDuration = 2f };
+            var wardCondition = new FakeCondition { Template = ward, RemainingDuration = 2f };
+            var laterHaste = new FakeCondition { Template = haste, RemainingDuration = 0.4f };
+            var bank = new FakeBank();
+            bank.Items.Add(firstHaste);
+            bank.Items.Add(wardCondition);
+            bank.Items.Add(laterHaste);
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ConditionTrackerPresenter(view, bus, bank);
+            presenter.Initialize();
+
+            bank.Items.Remove(firstHaste);
+            bus.Publish(new ConditionBankChangedSignal { Bank = bank });
+
+            Assert.AreEqual(2, view.Positive.Count);
+            Assert.AreEqual("haste", view.Positive[0].Id);
+            Assert.AreEqual(1, view.Positive[0].StackCount);
+            Assert.AreEqual(0.4f, view.Positive[0].RemainingDuration, 0.0001f);
+            Assert.AreEqual("ward", view.Positive[1].Id);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Changed_RefreshUpdatesRemaining()
+        {
+            var condition = Condition("haste", ConditionPolarity.Positive, 0.2f);
+            var bank = new FakeBank();
+            bank.Items.Add(condition);
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ConditionTrackerPresenter(view, bus, bank);
+            presenter.Initialize();
+
+            condition.RemainingDuration = 3f;
+            bus.Publish(new ConditionBankChangedSignal { Bank = bank });
+
+            Assert.AreEqual(3f, view.Positive[0].RemainingDuration, 0.0001f);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Changed_OneExpiry_DropsStackCount()
+        {
+            var bank = new FakeBank();
+            var first = Condition("haste", ConditionPolarity.Positive, 1f);
+            var second = Condition("haste", ConditionPolarity.Positive, 2f);
+            bank.Items.Add(first);
+            bank.Items.Add(second);
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ConditionTrackerPresenter(view, bus, bank);
+            presenter.Initialize();
+
+            bank.Items.Remove(first);
+            bus.Publish(new ConditionBankChangedSignal { Bank = bank });
+
+            Assert.AreEqual(1, view.Positive.Count);
+            Assert.AreEqual(1, view.Positive[0].StackCount);
+            Assert.AreEqual(2f, view.Positive[0].RemainingDuration, 0.0001f);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Changed_LastExpiry_RemovesIcon()
+        {
+            var condition = Condition("haste", ConditionPolarity.Positive, 1f);
+            var bank = new FakeBank();
+            bank.Items.Add(condition);
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ConditionTrackerPresenter(view, bus, bank);
+            presenter.Initialize();
+
+            bank.Items.Remove(condition);
+            bus.Publish(new ConditionBankChangedSignal { Bank = bank });
+
+            Assert.AreEqual(0, view.Positive.Count);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Changed_IgnoresADifferentBank()
+        {
+            var bank = new FakeBank();
+            bank.Items.Add(Condition("haste", ConditionPolarity.Positive, 2f));
+            var other = new FakeBank();
+            other.Items.Add(Condition("burn", ConditionPolarity.Negative, 1f));
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ConditionTrackerPresenter(view, bus, bank);
+            presenter.Initialize();
+            var showsAfterInitialize = view.ShowCount;
+
+            bus.Publish(new ConditionBankChangedSignal { Bank = other });
+
+            Assert.AreEqual(showsAfterInitialize, view.ShowCount);
+            Assert.AreEqual(1, view.Positive.Count);
+            Assert.AreEqual(0, view.Negative.Count);
+            presenter.Dispose();
+        }
+
+        private static FakeCondition Condition(string id, ConditionPolarity polarity, float remaining)
+        {
+            return new FakeCondition
+            {
+                Template = Template(id, polarity),
+                RemainingDuration = remaining,
+            };
+        }
+
+        private static FakeTemplate Template(string id, ConditionPolarity polarity)
+        {
+            return new FakeTemplate
+            {
+                Id = id,
+                Polarity = polarity,
+                Duration = 3f,
+            };
+        }
+
+        private sealed class FakeTemplate : IConditionTemplate
+        {
+            public string Id { get; set; }
+
+            public ConditionPolarity Polarity { get; set; }
+
+            public Sprite Icon => null;
+
+            public float Duration { get; set; }
+
+            public int MaxStacks => 5;
+
+            public ConditionStackRefreshMode StackRefreshMode => ConditionStackRefreshMode.RefreshAll;
+
+            public ICondition Create(GameObject source, IConditionBank bank)
+            {
+                return null;
+            }
+        }
+
+        private sealed class FakeCondition : ICondition
+        {
+            public string TemplateId => this.Template != null ? this.Template.Id : string.Empty;
+
+            public IConditionTemplate Template { get; set; }
+
+            public float RemainingDuration { get; set; }
+
+            public void OnApplied(EffectContext context)
+            {
+            }
+
+            public void OnTicked(EffectContext context)
+            {
+            }
+
+            public void OnExpired(EffectContext context)
+            {
+            }
+
+            public void OnDispelled(EffectContext context)
+            {
+            }
+
+            public void OnRemoved(EffectContext context)
+            {
+            }
+        }
+
+        private sealed class FakeBank : IConditionBank
+        {
+            public List<ICondition> Items { get; } = new();
+
+            public IReadOnlyList<ICondition> Conditions => this.Items;
+
+            public void Apply(IConditionTemplate template, GameObject source)
+            {
+            }
+
+            public bool Remove(ICondition condition)
+            {
+                return this.Items.Remove(condition);
+            }
+
+            public bool Dispel(ICondition condition)
+            {
+                return this.Remove(condition);
+            }
+
+            public void Clear()
+            {
+                this.Items.Clear();
+            }
+
+            public void Tick(float deltaTime)
+            {
+            }
+
+            public int CountByTemplateId(string templateId)
+            {
+                var count = 0;
+                for (var i = 0; i < this.Items.Count; i++)
+                {
+                    if (this.Items[i].TemplateId == templateId)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        private sealed class FakeView : IConditionTrackerView
+        {
+            public IReadOnlyList<ConditionIconState> Positive { get; private set; } =
+                new List<ConditionIconState>();
+
+            public IReadOnlyList<ConditionIconState> Negative { get; private set; } =
+                new List<ConditionIconState>();
+
+            public int ShowCount { get; private set; }
+
+            public void Show(IReadOnlyList<ConditionIconState> positive, IReadOnlyList<ConditionIconState> negative)
+            {
+                this.Positive = positive;
+                this.Negative = negative;
+                this.ShowCount++;
+            }
+        }
+    }
+}

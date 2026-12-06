@@ -18,15 +18,37 @@ See `Clips/Music/TEMP_MUSIC_BEDS.md`. Drop paths:
 
 | Path | Cue(s) | Notes |
 | --- | --- | --- |
-| `Player/swing_blade_*.ogg` (extra takes) | `Player Swing` | Pool already has blade + 2 cloth takes. Add true blade whooshes if cloth reads too soft. |
-| `Combat/enemy_slash_*.ogg` (heavier takes) | `Impact Slash` | Currently OGA swish-3/5. Optional heavier dirty steel for blind player-vs-enemy ID. |
-| `Combat/impact_slash_01.ogg` / `_02.ogg` | unbound | Were duplicates of player blade takes. Safe to delete or overwrite with unique enemy content, then re-point binder if desired. |
+| `Combat/impact_slash_01.ogg` / `_02.ogg` | unbound | Were duplicates of player blade takes. Safe to delete. Enemy melee now uses the sword pack. |
+
+## Landed — SwordSoundPack containers
+
+| Container | Cue | Takes |
+| --- | --- | --- |
+| `Containers/Player Swing.asset` | Player Swing | `SWORD_05`, `18`, `19`, `24` |
+| `Containers/Player Dash Swing.asset` | Player Dash Swing | `SWORD_06`, `10`, `22`, `23` |
+| `Containers/Impact Slash.asset` | Impact Slash | `SWORD_15`, `16`, `21`, `27` |
+| `Containers/Enemy Telegraph.asset` | Enemy Telegraph | `SWORD_09`, `12`, `17`, `20` |
+| `Containers/Player Parry.asset` | Player Parry | `SWORD_01`, `03`, `08` |
+| `Containers/Player Timed Block.asset` | Player Timed Block | `SWORD_04`, `07`, `25` |
+| `Containers/Player Block.asset` | Player Block | `SWORD_02`, `13`, `14` |
+| `Containers/Player Riposte.asset` | Player Riposte | `SWORD_11`, `26`, `28` |
+
+Manual trigger, random playback, pitch and volume scatter, last-take avoidance. No sword take is shared. Rebind skips these cues.
+
+## Landed — body hits
+
+| Container | Cue | Takes |
+| --- | --- | --- |
+| `Containers/Hit Confirm.asset` | Hit Confirm (player hits an enemy) | `body_hit_small_11`, `20`, `23`, `79` |
+| `Containers/Player Hurt.asset` | Player Hurt (player takes a hit) | same four takes |
+
+Deadly Kombat small body hits, shared on purpose. Manual trigger, random playback, pitch ±100 cents, volume scatter, avoid the last two takes. Rebind skips these cues.
 
 ## Landed (APR-116)
 
 | Path | Cue(s) | Notes |
 | --- | --- | --- |
-| `Player/dash_whoosh_01.ogg` (+ `_02`) | `Player Dash` | Air / displacement whoosh family with ~4ms attack. Distinct from swing blade (mid/low vs HF scrape). Keep out of enemy swish pack. Optional further Travis polish can overwrite in place. |
+| `Containers/Player Dash.asset` | `Player Dash` | Audio Random Container. One-shot manual trigger, random playback, one cycle. Clip is Dustyroom `DM-CGS-39.wav`. Pitch ±120 cents and volume ±2 dB. Do not rebind this cue onto a clip pool. |
 
 ## Landed (APR-140)
 
@@ -36,10 +58,10 @@ See `Clips/Music/TEMP_MUSIC_BEDS.md`. Drop paths:
 
 ## Do not share across pools
 
-- Player: `Player/swing_*`, `Player/dash_swing_*`, `Player/dash_whoosh_*`
-- Enemy: `Combat/enemy_slash_*`, `Combat/enemy_telegraph_*`
+- Player blade: `SWORD_05/18/19/24`, `SWORD_06/10/22/23`, plus defense `SWORD_01/02/03/04/07/08/11/13/14/25/26/28`
+- Player dash whoosh: `ThirdParty/.../DM-CGS-39.wav` (not a sword take)
+- Enemy blade: `SWORD_15/16/21/27` and telegraph `SWORD_09/12/17/20`
 
-## ARC optional upgrade
+## ARC
 
-When authoring Audio Random Containers in Editor, assign the ARC to the cue `resource`
-and clear `variants`. Playback prefers ARC over the code-side pool.
+Weapon cues and Player Dash assign an Audio Random Container to `resource` and leave `variants` empty. Playback prefers that container over the code-side pool. `Tools → Audio → Rebind SoundCue Resources` skips a cue whose resource is already a container.

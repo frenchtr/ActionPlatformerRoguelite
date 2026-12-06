@@ -1399,3 +1399,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5281973564045057819, guid: 19f8f4a072fc38847b0124ead55569b3, type: 3}
   m_PrefabInstance: {fileID: 7585171347662065889}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8123456789012340201 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8123456789012340103, guid: 19f8f4a072fc38847b0124ead55569b3, type: 3}
+  m_PrefabInstance: {fileID: 7585171347662065889}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e3c1a4d9f0b4c85d7a2e3f4c5b6d7e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracker.ConditionTracker
