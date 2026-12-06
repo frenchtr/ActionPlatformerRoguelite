@@ -83,6 +83,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>Alias for agent scripts / older call sites.</summary>
         public ModuleStreamer RoomLoader => this.Streamer;
 
+        public EncounterChainNavigator Navigator => this.driver?.Navigator;
+
+        public EncounterChainDefinition EncounterChainDefinition =>
+            this.driver?.EncounterChainDefinition ?? this.encounterChainDefinition;
+
+        public RunRoomSequenceRecipe RoomSequenceRecipe =>
+            this.driver?.RoomSequenceRecipe ?? this.roomSequenceRecipe;
+
         private void Awake()
         {
             this.EnsureDriver();

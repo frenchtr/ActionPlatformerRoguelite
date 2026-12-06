@@ -32,6 +32,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         [SerializeField]
         private bool sealExitUntilPassed = true;
 
+        [SerializeField]
+        private GateKind gateKind = GateKind.Normal;
+
         private bool throatArmed;
         private bool airlockEngaged;
         private bool isCap;
@@ -50,7 +53,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         public bool AirlockEngaged => this.airlockEngaged;
 
+        public GateKind Kind => this.gateKind;
+
+        public bool IsPortal => this.gateKind == GateKind.Portal;
+
         public event Action<Gate> PlayerPassedThroat;
+
+        public void SetGateKind(GateKind kind)
+        {
+            this.gateKind = kind;
+        }
 
         public void SetThroatArmed(bool armed)
         {

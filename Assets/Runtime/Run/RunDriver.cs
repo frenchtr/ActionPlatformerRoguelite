@@ -98,6 +98,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public EncounterChainNavigator Navigator => this.navigator;
 
+        public EncounterChainDefinition EncounterChainDefinition => this.window.EncounterChainDefinition;
+
+        public RunRoomSequenceRecipe RoomSequenceRecipe => this.chainGenerator.Recipe;
+
         public EncounterWindowCoordinator Window => this.window;
 
         public void Configure(

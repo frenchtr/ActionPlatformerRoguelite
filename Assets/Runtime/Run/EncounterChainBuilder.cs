@@ -42,30 +42,89 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var sceneByType = BuildSceneLookup(recipe);
             var baseWeights = BuildBaseWeights(recipe);
 
-            for (var midIndex = 0; midIndex < midCount; midIndex++)
+            // First mid is always a normal combat/economy beat (tutorial / linear teach).
+            chosen.Add(PickWeightedMid(recipe, director, runState, baseWeights, chosen, midIndex: 0, random));
+
+            while (chosen.Count < midCount)
             {
-                var effective = CopyWeights(baseWeights);
-                if (director != null)
+                var remaining = midCount - chosen.Count;
+                var minStretch = recipe.MinPathStretch;
+                var maxStretch = recipe.MaxPathStretch;
+
+                // Crossroads + at least minStretch combat/economy rooms, else fill pre-boss window.
+                if (remaining >= 1 + minStretch)
                 {
-                    var context = new RoomSequenceWeightContext(
-                        recipe,
-                        midIndex,
-                        midCount,
-                        chosen,
-                        runState);
-                    director.ModifyWeights(in context, effective);
-                    ClampNonNegative(effective);
-                    if (!HasPositiveWeight(effective))
+                    var stretchCap = Mathf.Min(maxStretch, remaining - 1);
+                    var stretch = random.Next(minStretch, stretchCap + 1);
+                    chosen.Add(RoomType.Crossroads);
+                    for (var s = 0; s < stretch && chosen.Count < midCount; s++)
                     {
-                        effective = CopyWeights(baseWeights);
+                        chosen.Add(
+                            PickWeightedMid(
+                                recipe,
+                                director,
+                                runState,
+                                baseWeights,
+                                chosen,
+                                midIndex: chosen.Count,
+                                random));
                     }
                 }
-
-                var picked = PickMidRoomType(effective, chosen, random);
-                chosen.Add(picked);
+                else
+                {
+                    while (chosen.Count < midCount)
+                    {
+                        chosen.Add(
+                            PickWeightedMid(
+                                recipe,
+                                director,
+                                runState,
+                                baseWeights,
+                                chosen,
+                                midIndex: chosen.Count,
+                                random));
+                    }
+                }
             }
 
             return AssembleChain(recipe, chosen, sceneByType, random);
+        }
+
+        /// <summary>Room types offered as Crossroads destinations (room-type telegraph only).</summary>
+        public static readonly RoomType[] CrossroadsDestinationTypes =
+        {
+            RoomType.Horde,
+            RoomType.Elite,
+            RoomType.Shop,
+        };
+
+        private static RoomType PickWeightedMid(
+            RunRoomSequenceRecipe recipe,
+            IRoomSequenceWeightDirector director,
+            object runState,
+            float[] baseWeights,
+            List<RoomType> chosen,
+            int midIndex,
+            Random random)
+        {
+            var effective = CopyWeights(baseWeights);
+            if (director != null)
+            {
+                var context = new RoomSequenceWeightContext(
+                    recipe,
+                    midIndex,
+                    recipe.MidRoomCount,
+                    chosen,
+                    runState);
+                director.ModifyWeights(in context, effective);
+                ClampNonNegative(effective);
+                if (!HasPositiveWeight(effective))
+                {
+                    effective = CopyWeights(baseWeights);
+                }
+            }
+
+            return PickMidRoomType(effective, chosen, random);
         }
 
         public static bool AreAdjacentForbidden(RoomType a, RoomType b)
@@ -76,20 +135,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public static bool WouldBreakStreak(IReadOnlyList<RoomType> chosenSoFar, RoomType candidate)
         {
-            if (chosenSoFar == null || chosenSoFar.Count < MaxConsecutiveSameType)
+            if (chosenSoFar == null || candidate == RoomType.Crossroads)
             {
                 return false;
             }
 
-            for (var i = 0; i < MaxConsecutiveSameType; i++)
+            var streak = 0;
+            for (var i = chosenSoFar.Count - 1; i >= 0; i--)
             {
-                if (chosenSoFar[chosenSoFar.Count - 1 - i] != candidate)
+                var type = chosenSoFar[i];
+                if (type == RoomType.Crossroads)
                 {
-                    return false;
+                    continue;
+                }
+
+                if (type != candidate)
+                {
+                    break;
+                }
+
+                streak++;
+                if (streak >= MaxConsecutiveSameType)
+                {
+                    return true;
                 }
             }
 
-            return true;
+            return false;
         }
 
         private static EncounterChainEntry[] AssembleChain(
@@ -100,6 +172,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             var homeScene = string.IsNullOrEmpty(recipe.HomeSceneName) ? "Hub" : recipe.HomeSceneName;
             var gateScene = string.IsNullOrEmpty(recipe.GateSceneName) ? "Gate" : recipe.GateSceneName;
+            var portalGateScene = string.IsNullOrEmpty(recipe.PortalGateSceneName)
+                ? "PortalGate"
+                : recipe.PortalGateSceneName;
+            var crossroadsScene = string.IsNullOrEmpty(recipe.CrossroadsSceneName)
+                ? "Crossroads"
+                : recipe.CrossroadsSceneName;
             var bossScene = string.IsNullOrEmpty(recipe.BossSceneName) ? "Boss" : recipe.BossSceneName;
 
             // Home + (Gate, Room)×N + Gate + Boss + Gate + Home
@@ -109,11 +187,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             for (var i = 0; i < midRooms.Count; i++)
             {
-                entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
+                var gateForThis = i > 0 && midRooms[i - 1] == RoomType.Crossroads
+                    ? portalGateScene
+                    : gateScene;
+                entries[write++] = new EncounterChainEntry(gateForThis, RoomType.Gate);
+
                 var type = midRooms[i];
-                entries[write++] = new EncounterChainEntry(
-                    PickSceneName(type, sceneByType, random, midIndex: i),
-                    type);
+                if (type == RoomType.Crossroads)
+                {
+                    entries[write++] = new EncounterChainEntry(crossroadsScene, RoomType.Crossroads);
+                }
+                else
+                {
+                    entries[write++] = new EncounterChainEntry(
+                        PickSceneName(type, sceneByType, random, midIndex: i),
+                        type);
+                }
             }
 
             entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
@@ -121,6 +210,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
             entries[write++] = new EncounterChainEntry(homeScene, RoomType.Home);
             return entries;
+        }
+
+        /// <summary>
+        /// Picks two distinct destination room types for a Crossroads slate.
+        /// </summary>
+        public static void PickCrossroadsDestinations(
+            RunRoomSequenceRecipe recipe,
+            Random random,
+            out RoomType first,
+            out RoomType second,
+            out string firstScene,
+            out string secondScene)
+        {
+            random ??= new Random();
+            var sceneByType = BuildSceneLookup(recipe);
+            var types = CrossroadsDestinationTypes;
+            var a = random.Next(0, types.Length);
+            var b = random.Next(0, types.Length - 1);
+            if (b >= a)
+            {
+                b++;
+            }
+
+            first = types[a];
+            second = types[b];
+            firstScene = PickSceneName(first, sceneByType, random, midIndex: 1);
+            secondScene = PickSceneName(second, sceneByType, random, midIndex: 1);
         }
 
         private static RoomType PickMidRoomType(
@@ -204,8 +320,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 && chosenSoFar != null
                 && chosenSoFar.Count > 0)
             {
-                var previous = chosenSoFar[chosenSoFar.Count - 1];
-                if (AreAdjacentForbidden(previous, candidate))
+                var previous = LastNonCrossroads(chosenSoFar);
+                if (previous.HasValue && AreAdjacentForbidden(previous.Value, candidate))
                 {
                     return false;
                 }
@@ -217,6 +333,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             return true;
+        }
+
+        private static RoomType? LastNonCrossroads(IReadOnlyList<RoomType> chosenSoFar)
+        {
+            for (var i = chosenSoFar.Count - 1; i >= 0; i--)
+            {
+                if (chosenSoFar[i] != RoomType.Crossroads)
+                {
+                    return chosenSoFar[i];
+                }
+            }
+
+            return null;
         }
 
         private static bool TryWeightedSample(float[] weights, Random random, out RoomType picked)
