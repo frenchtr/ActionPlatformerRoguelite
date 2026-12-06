@@ -71,10 +71,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (roomType == RoomType.Gate && streamer.TryGetGate(targetIndex, out var gate))
             {
                 this.wiredGate = gate;
-                gate.SetThroatArmed(true);
+                // Subscribe before arming so SetThroatArmed catch-up (player already past throat
+                // after a late Crossroads promote) still advances the chain.
                 gate.PlayerPassedThroat += this.OnGatePlayerPassedThroat;
+                gate.SetThroatArmed(true);
 
-                if (gate.IsPlayerInThroat())
+                if (!gate.AirlockEngaged
+                    && (gate.IsPlayerInThroat() || gate.IsPlayerPastThroat()))
                 {
                     this.OnGatePlayerPassedThroat(gate);
                 }

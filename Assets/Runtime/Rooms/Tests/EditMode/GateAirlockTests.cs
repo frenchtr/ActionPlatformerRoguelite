@@ -198,6 +198,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
         }
 
         [Test]
+        public void SetThroatArmed_Engages_WhenPlayerCrossedThroatWhileDisarmed()
+        {
+            var gateGo = CreateGate("GateLateArm", new Vector3(200f, 0f, 0f), this.bus, out var gate, out var throatTrigger);
+            var passedCount = 0;
+            gate.PlayerPassedThroat += _ => passedCount++;
+
+            try
+            {
+                gate.PrepareAirlock();
+
+                // Player crosses throat before the seam arms it (Crossroads → Shop race).
+                this.playerGo.transform.position = new Vector3(200f, 0f, 0f);
+                Physics.SyncTransforms();
+                InvokePrivate(throatTrigger, "FixedUpdate");
+
+                Assert.That(gate.AirlockEngaged, Is.False);
+                Assert.That(gate.EastLockable.IsLocked, Is.True);
+
+                // Walk to the locked east door, then late-arm the throat.
+                this.playerGo.transform.position = new Vector3(208f, 0f, 0f);
+                Physics.SyncTransforms();
+                gate.SetThroatArmed(true);
+
+                Assert.That(passedCount, Is.EqualTo(1));
+                Assert.That(gate.AirlockEngaged, Is.True);
+                Assert.That(gate.EastLockable.IsLocked, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        [Test]
         public void EnemyWithCharacterMovementController_DoesNotTriggerGateThroatOrDoorProximity()
         {
             var gateGo = CreateGate("Gate (1)", new Vector3(40f, 0f, 0f), this.bus, out var gate, out var throatTrigger);
