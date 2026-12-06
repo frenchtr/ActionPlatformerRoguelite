@@ -705,6 +705,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var over = g.CreateAction(typeof(JumpOverObstacleAction), new Vector2(720f, 380f), GetDefaultOutputPort(overGuard));
             g.LinkField(over, "Self", AIBlackboardVariableNames.Self);
 
+            var doubleGuard = g.CreateConditionalGuard(new Vector2(1080f, 200f), selOut, "None", requiresAll: true);
+            AddEnumCondition(g, doubleGuard, AIBlackboardVariableNames.StuckEscape, StuckEscape.DoubleJump);
+            var doubleJump = g.CreateAction(typeof(DoubleJumpEscapeAction), new Vector2(1080f, 380f), GetDefaultOutputPort(doubleGuard));
+            g.LinkField(doubleJump, "Self", AIBlackboardVariableNames.Self);
+
+            var climbGuard = g.CreateConditionalGuard(new Vector2(1440f, 200f), selOut, "None", requiresAll: true);
+            AddEnumCondition(g, climbGuard, AIBlackboardVariableNames.StuckEscape, StuckEscape.WallClimb);
+            var climb = g.CreateAction(typeof(WallClimbEscapeAction), new Vector2(1440f, 380f), GetDefaultOutputPort(climbGuard));
+            g.LinkField(climb, "Self", AIBlackboardVariableNames.Self);
+
             return g.FinalizeGraph();
         }
 

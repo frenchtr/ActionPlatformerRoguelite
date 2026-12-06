@@ -946,12 +946,12 @@ MonoBehaviour:
   AirJumpSpeed: 12
   WallJumpUpSpeed: 12
   WallJumpPushSpeed: 10
-  MaxAirJumps: 0
+  MaxAirJumps: 1
   CoyoteTime: 0.1
   BufferTime: 0.1
   JumpCutMultiplier: 0.5
-  AllowAirJump: 0
-  AllowWallJump: 0
+  AllowAirJump: 1
+  AllowWallJump: 1
   audioService: {fileID: 0}
   jumpCue: {fileID: 0}
   wallJumpCue: {fileID: 0}

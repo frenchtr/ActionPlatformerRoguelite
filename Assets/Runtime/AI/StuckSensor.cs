@@ -39,6 +39,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public int EscapeMoveSign { get; private set; } = 1;
 
+        public float EscapeRise { get; private set; }
+
+        public float EscapeCeiling { get; private set; } = 99f;
+
+        public float BodyHeight
+        {
+            get
+            {
+                if (this.motor != null && this.motor.Capsule != null)
+                {
+                    return this.motor.Capsule.height;
+                }
+
+                var capsule = this.GetComponent<CapsuleCollider>();
+                return capsule != null ? capsule.height : StuckEscapePlanner.DefaultBodyHeight;
+            }
+        }
+
         private void Awake()
         {
             this.behaviorAgent = this.GetComponent<BehaviorGraphAgent>();
@@ -114,6 +132,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 HasJumpableLip = geometry.HasJumpableLip,
                 LipTopAboveFeet = geometry.LipTopAboveFeet,
                 CeilingClearance = geometry.CeilingClearance,
+                LandingRise = geometry.LandingRise,
+                BodyHeight = this.BodyHeight,
                 SuppressedEscape = suppressed,
             };
         }
@@ -164,33 +184,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             var feet = this.motor.TransientPosition;
             result.CeilingClearance = this.MeasureCeiling(feet);
             var sign = moveSign != 0 ? moveSign : (this.movement != null ? this.movement.FacingSign : 1);
-            this.ProbeDirection(feet, sign, playerHeight, reach, ref result);
-            if (!result.HasJumpableLip && playerHeight >= StuckEscapePlanner.ElevatedHeight)
+            this.ProbeDirection(feet, sign, playerHeight, reach, result.CeilingClearance, ref result);
+            if (!result.HasJumpableLip
+                && !result.HasLowObstacle
+                && !result.ObstacleHasLanding
+                && playerHeight >= StuckEscapePlanner.ElevatedHeight)
             {
-                this.ProbeDirection(feet, -sign, playerHeight, reach, ref result);
+                this.ProbeDirection(feet, -sign, playerHeight, reach, result.CeilingClearance, ref result);
             }
 
+            this.EscapeCeiling = result.CeilingClearance;
             if (result.HasJumpableLip)
             {
                 this.EscapeMoveSign = result.LipSign;
+                this.EscapeRise = result.LipTopAboveFeet;
             }
-            else if (result.HasGap && result.GapLandingInReach)
+            else if (result.HasGap && result.GapLandingInReach && result.LandingRise <= StuckEscapePlanner.MaxJumpUp)
             {
                 this.EscapeMoveSign = result.GapSign;
+                this.EscapeRise = result.LandingRise;
             }
-            else if (result.HasLowObstacle)
+            else if (result.ObstacleHasLanding || result.HasLowObstacle)
             {
                 this.EscapeMoveSign = result.ObstacleSign;
+                this.EscapeRise = result.ObstacleTopAboveFeet;
             }
             else
             {
                 this.EscapeMoveSign = sign;
+                this.EscapeRise = 0f;
             }
 
             return result;
         }
 
-        private void ProbeDirection(Vector3 feet, int sign, float playerHeight, float reach, ref ProbeResult result)
+        private void ProbeDirection(Vector3 feet, int sign, float playerHeight, float reach, float ceiling, ref ProbeResult result)
         {
             var radius = this.BodyRadius;
             var forward = new Vector3(sign, 0f, 0f);
@@ -203,6 +231,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 if (this.TryFindLanding(feet, sign, ahead, reach, out var landingDistance, out var landingRise))
                 {
                     result.LandingDistance = landingDistance;
+                    result.LandingRise = landingRise;
                     result.GapLandingInReach = landingDistance <= reach;
                     if (playerHeight >= StuckEscapePlanner.ElevatedHeight
                         && landingRise > StuckEscapePlanner.StepHeight
@@ -211,6 +240,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                         result.HasJumpableLip = true;
                         result.LipTopAboveFeet = landingRise;
                         result.LipSign = sign;
+                    }
+                    else if (landingRise > StuckEscapePlanner.MaxJumpUp
+                        && landingRise <= StuckEscapePlanner.DoubleJumpUp
+                        && !result.ObstacleHasLanding)
+                    {
+                        result.ObstacleHasLanding = true;
+                        result.ObstacleTopAboveFeet = landingRise;
+                        result.ObstacleTooTall = true;
+                        result.ObstacleSign = sign;
                     }
                 }
             }
@@ -221,10 +259,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return;
             }
 
-            var topOrigin = new Vector3(face.point.x + (sign * 0.2f), feet.y + 3.2f, feet.z);
-            if (!this.TryRay(topOrigin, Vector3.down, 3.6f, out var top) || top.normal.y < 0.5f)
+            var probeUp = Mathf.Min(8f, Mathf.Max(0.6f, ceiling - 0.3f));
+            var topOrigin = new Vector3(face.point.x + (sign * 0.2f), feet.y + probeUp, feet.z);
+            if (!this.TryRay(topOrigin, Vector3.down, probeUp + 0.5f, out var top) || top.normal.y < 0.5f)
             {
                 result.ObstacleTooTall = true;
+                result.ObstacleHasLanding = false;
+                result.ObstacleTopAboveFeet = 0f;
                 result.ObstacleSign = sign;
                 return;
             }
@@ -233,6 +274,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (rise > StuckEscapePlanner.MaxJumpUp)
             {
                 result.ObstacleTooTall = true;
+                result.ObstacleHasLanding = true;
+                result.ObstacleTopAboveFeet = rise;
                 result.ObstacleSign = sign;
                 return;
             }
@@ -284,7 +327,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private float MeasureCeiling(Vector3 feet)
         {
             var origin = feet + new Vector3(0f, 0.2f, 0f);
-            if (this.TryRay(origin, Vector3.up, 4f, out var hit))
+            if (this.TryRay(origin, Vector3.up, 8f, out var hit))
             {
                 return hit.distance;
             }
@@ -296,6 +339,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         {
             get
             {
+                if (this.motor != null && this.motor.Capsule != null)
+                {
+                    return this.motor.Capsule.radius;
+                }
+
                 var capsule = this.GetComponent<CapsuleCollider>();
                 return capsule != null ? capsule.radius : 0.35f;
             }
@@ -383,6 +431,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             public bool HasGap;
             public bool GapLandingInReach;
             public float LandingDistance;
+            public float LandingRise;
             public int GapSign;
             public bool HasJumpableLip;
             public float LipTopAboveFeet;

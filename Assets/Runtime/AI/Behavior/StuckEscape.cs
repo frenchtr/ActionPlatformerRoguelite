@@ -4,7 +4,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
 {
     /// <summary>
     /// How a stuck enemy can leave the geometry that stopped it.
-    /// <see cref="None"/> means the enemy knows it is blocked and no ground jump will clear it.
+    /// <see cref="None"/> means the enemy knows it is blocked and no jump or climb will clear it.
     /// </summary>
     [BlackboardEnum]
     public enum StuckEscape
@@ -13,5 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
         JumpOver = 1,
         JumpOnto = 2,
         JumpAcross = 3,
+        DoubleJump = 4,
+        WallClimb = 5,
     }
 }

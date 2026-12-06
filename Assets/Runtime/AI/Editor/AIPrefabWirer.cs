@@ -612,9 +612,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var so = new SerializedObject(jumpModule);
             so.FindProperty("JumpSpeed").floatValue = 12f;
             so.FindProperty("AirJumpSpeed").floatValue = 12f;
-            so.FindProperty("MaxAirJumps").intValue = 0;
-            so.FindProperty("AllowAirJump").boolValue = false;
-            so.FindProperty("AllowWallJump").boolValue = false;
+            so.FindProperty("MaxAirJumps").intValue = 1;
+            so.FindProperty("AllowAirJump").boolValue = true;
+            so.FindProperty("AllowWallJump").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

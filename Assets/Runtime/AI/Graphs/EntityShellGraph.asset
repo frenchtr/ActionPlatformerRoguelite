@@ -3796,6 +3796,8 @@ MonoBehaviour:
         - rid: 7632098483613729338
         - rid: 7632098483613729339
         - rid: 7632098483613729340
+        - rid: 7632098483613729405
+        - rid: 7632098483613729408
         m_RegisteredObservers: []
     - rid: 7632098483613729307
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
@@ -4246,6 +4248,116 @@ MonoBehaviour:
           rid: 7632098483613729238
         ComparisonValue:
           rid: 7632098483613729239
+    - rid: 7632098483613729401
+      type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 7632098483613729402
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.StuckEscape, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 4
+    - rid: 7632098483613729403
+      type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 7632098483613729404
+      type: {class: 'BlackboardVariable`1[[TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior.StuckEscape, TravisRFrench.ActionPlatformerRoguelite.Runtime]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 5
+    - rid: 7632098483613729405
+      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 7106698182409056168
+          m_Value1: 8661407693865509844
+        Graph:
+          rid: 7632098483613729295
+        m_Parent:
+          rid: 7632098483613729306
+        m_Child:
+          rid: 7632098483613729406
+        m_Conditions:
+        - rid: 7632098483613729407
+        m_RequiresAllConditions: 1
+        m_ObserverType: 0
+    - rid: 7632098483613729406
+      type: {class: DoubleJumpEscapeAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 12477518241557661367
+          m_Value1: 5349050364976377782
+        Graph:
+          rid: 7632098483613729295
+        m_Parent:
+          rid: 7632098483613729405
+        Self:
+          rid: 7632098483613728875
+    - rid: 7632098483613729407
+      type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        Graph:
+          rid: 7632098483613729295
+        Variable:
+          rid: 7632098483613729313
+        Operator:
+          rid: 7632098483613729401
+        ComparisonValue:
+          rid: 7632098483613729402
+    - rid: 7632098483613729408
+      type: {class: ConditionalGuardModifier, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 8106698182409056168
+          m_Value1: 9661407693865509844
+        Graph:
+          rid: 7632098483613729295
+        m_Parent:
+          rid: 7632098483613729306
+        m_Child:
+          rid: 7632098483613729409
+        m_Conditions:
+        - rid: 7632098483613729410
+        m_RequiresAllConditions: 1
+        m_ObserverType: 0
+    - rid: 7632098483613729409
+      type: {class: WallClimbEscapeAction, ns: TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior, asm: TravisRFrench.ActionPlatformerRoguelite.Runtime}
+      data:
+        ID:
+          m_Value0: 13477518241557661367
+          m_Value1: 6349050364976377782
+        Graph:
+          rid: 7632098483613729295
+        m_Parent:
+          rid: 7632098483613729408
+        Self:
+          rid: 7632098483613728875
+    - rid: 7632098483613729410
+      type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        Graph:
+          rid: 7632098483613729295
+        Variable:
+          rid: 7632098483613729313
+        Operator:
+          rid: 7632098483613729403
+        ComparisonValue:
+          rid: 7632098483613729404
     - rid: 7632098483613729351
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
