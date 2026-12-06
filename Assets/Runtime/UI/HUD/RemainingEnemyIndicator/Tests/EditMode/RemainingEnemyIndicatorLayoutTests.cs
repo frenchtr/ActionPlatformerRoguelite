@@ -48,5 +48,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.IsFalse(placement.HasPlacement);
         }
+
+        [Test]
+        public void InwardOffset_Up_SitsBelowTheArrow()
+        {
+            var offset = RemainingEnemyIndicatorLayout.InwardOffset(0f, 40f);
+
+            Assert.AreEqual(0f, offset.x, 0.001f);
+            Assert.AreEqual(-40f, offset.y, 0.001f);
+        }
+
+        [Test]
+        public void InwardOffset_Left_SitsToTheRightOfTheArrow()
+        {
+            var offset = RemainingEnemyIndicatorLayout.InwardOffset(90f, 40f);
+
+            Assert.AreEqual(40f, offset.x, 0.001f);
+            Assert.AreEqual(0f, offset.y, 0.001f);
+        }
+
+        [Test]
+        public void InwardOffset_Right_SitsToTheLeftOfTheArrow()
+        {
+            var offset = RemainingEnemyIndicatorLayout.InwardOffset(-90f, 40f);
+
+            Assert.AreEqual(-40f, offset.x, 0.001f);
+            Assert.AreEqual(0f, offset.y, 0.001f);
+        }
     }
 }
