@@ -86,23 +86,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         private CrossroadsDestinationInteractable CreateDestination(string name, Vector3 localPosition)
         {
             var go = new GameObject(name);
-            go.transform.SetParent(this.transform, false);
+            // Parent to the Room (not the leftover Rest cube) so scale stays 1×1×1.
+            var parent = this.room != null ? this.room.transform : this.transform.root;
+            go.transform.SetParent(parent, false);
             go.transform.localPosition = localPosition;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+
+            // Visible pedestal so the interact pad reads in whitebox.
+            var pedestal = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pedestal.name = "Pedestal";
+            pedestal.transform.SetParent(go.transform, false);
+            pedestal.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+            pedestal.transform.localScale = new Vector3(1.5f, 1f, 1.5f);
+            var pedestalCollider = pedestal.GetComponent<Collider>();
+            if (pedestalCollider != null)
+            {
+                Destroy(pedestalCollider);
+            }
+
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true;
-            box.size = new Vector3(2f, 2f, 2f);
+            box.center = new Vector3(0f, 1f, 0f);
+            box.size = new Vector3(2.5f, 2.5f, 2.5f);
             var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
             interactable.Wire(this.actions, this.signalBus, this.inputGate);
 
             var labelGo = new GameObject("Label");
             labelGo.transform.SetParent(go.transform, false);
-            labelGo.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            labelGo.transform.localPosition = new Vector3(0f, 2f, 0f);
             var mesh = labelGo.AddComponent<TextMesh>();
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
-            mesh.characterSize = 0.15f;
-            mesh.fontSize = 48;
+            mesh.characterSize = 0.12f;
+            mesh.fontSize = 64;
             mesh.color = Color.white;
+            mesh.text = "…";
             interactable.SetLabel(mesh);
             return interactable;
         }

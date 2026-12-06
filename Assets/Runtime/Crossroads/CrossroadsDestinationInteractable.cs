@@ -80,7 +80,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
 
             _ = sceneLabel;
+
+            // Prompt may already be visible from an early overlap — refresh the room-type label.
+            if (this.promptPublished && this.playerInRange && !this.locked)
+            {
+                this.ForcePublishPrompt(visible: true);
+            }
         }
+
+        public bool IsConfigured => !string.IsNullOrEmpty(this.displayName);
 
         public void SetLocked(bool value)
         {
@@ -121,7 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
         private void Update()
         {
-            if (this.locked || this.IsInputLocked())
+            if (this.locked || this.IsInputLocked() || !this.IsConfigured)
             {
                 this.PublishPrompt(false);
                 return;
@@ -204,6 +212,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 return;
             }
 
+            this.ForcePublishPrompt(visible);
+        }
+
+        private void ForcePublishPrompt(bool visible)
+        {
             this.promptPublished = visible;
             ISignalBus bus = this.signalBus;
             bus?.Publish(

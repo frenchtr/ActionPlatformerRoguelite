@@ -16,8 +16,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
             try
             {
                 var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
+                Assert.That(interactable.IsConfigured, Is.False);
+
                 interactable.Configure(CrossroadsBranchController.CandidateIdB, RoomType.Elite, "Elite");
 
+                Assert.That(interactable.IsConfigured, Is.True);
                 Assert.That(interactable.CandidateId, Is.EqualTo(CrossroadsBranchController.CandidateIdB));
                 Assert.That(interactable.RoomType, Is.EqualTo(RoomType.Elite));
             }
