@@ -61,10 +61,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool endlessMode;
 
         [SerializeField]
+        [Min(0f)]
+        private float telegraphSeconds = SpawnTelegraphTiming.WarningSeconds;
+
+        [SerializeField]
         private SquadCoordinator squadCoordinator;
 
         private WaveEncounterState state;
         private readonly EncounterClearTracker clearTracker = new();
+        private SpawnTelegraphView telegraphView;
+        private Vector3[] pendingPositions;
+        private bool telegraphShown;
         private bool hasBegun;
 
         private ISignalBus Bus => this.signalBus != null
@@ -172,6 +179,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             {
                 this.room.PlayerEntered -= this.OnRoomPlayerEntered;
             }
+
+            this.ClearTelegraph();
         }
 
         private void Update()
@@ -182,10 +191,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            this.state.Tick(Time.deltaTime);
+            this.TickEncounter(Time.deltaTime);
+        }
+
+        private void TickEncounter(float deltaTime)
+        {
+            if (this.state == null || this.state.IsCleared)
+            {
+                this.PublishClearedIfNeeded();
+                return;
+            }
+
+            this.EnsureTelegraphShown();
+            this.state.Tick(deltaTime);
+            if (this.telegraphShown && this.state.IsWaitingToSpawn)
+            {
+                this.telegraphView.SetGrowth(this.state.PreSpawnProgress);
+            }
+
+            var startedFade = false;
             if (this.state.TryConsumeSpawn(out var wave))
             {
+                if (this.telegraphView != null && this.pendingPositions != null)
+                {
+                    this.telegraphView.CopyMarkerPositions(this.pendingPositions);
+                }
+
                 this.SpawnWave(wave);
+                if (this.telegraphShown && this.telegraphView != null)
+                {
+                    this.telegraphView.BeginFade(SpawnTelegraphTiming.FadeSeconds);
+                    startedFade = true;
+                }
+
+                this.telegraphShown = false;
+                this.pendingPositions = null;
+            }
+
+            if (!startedFade)
+            {
+                this.telegraphView?.Tick(deltaTime);
             }
 
             this.PublishClearedIfNeeded();
@@ -201,7 +246,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.hasBegun = true;
             this.clearTracker.Configure(this.Bus, this.roomId);
             this.clearTracker.Reset();
-            this.state = new WaveEncounterState(this.waves, this.endlessMode);
+            this.ClearTelegraph();
+            this.state = new WaveEncounterState(this.waves, this.endlessMode, this.telegraphSeconds);
             this.state.Start();
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves, endless={this.endlessMode})",
@@ -246,6 +292,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             // Destroy silently so OnDied does not also advance the wave state.
             var removed = this.DestroyEnemiesSilent();
             this.clearTracker.ClearAlive();
+            this.ClearTelegraph();
             this.state.ForceAdvanceWave();
             this.PublishClearedIfNeeded();
             return $"{this.roomId}: skipped wave (removed={removed}, waveIndex={this.state.WaveIndex}, cleared={this.state.IsCleared}).";
@@ -300,7 +347,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             // Even spacing prevents overlapping KCC capsules from ejecting through the floor.
-            var positions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
+            // Reuse the positions the rune circles already marked when this wave telegraphed.
+            var positions = this.pendingPositions != null && this.pendingPositions.Length == wave.Count
+                ? this.pendingPositions
+                : WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
             var absoluteWave = this.state.AbsoluteWaveIndex;
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} spawning wave {absoluteWave + 1}" +
@@ -353,6 +403,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     activeCoordinator.Register(squadMember);
                 }
             }
+        }
+
+        private void EnsureTelegraphShown()
+        {
+            if (this.telegraphShown
+                || this.state == null
+                || !this.state.IsWaitingToSpawn
+                || this.telegraphSeconds <= 0f)
+            {
+                return;
+            }
+
+            if (!this.state.TryPeekPendingWave(out var wave))
+            {
+                return;
+            }
+
+            this.pendingPositions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
+            if (this.pendingPositions.Length == 0)
+            {
+                return;
+            }
+
+            var coverRadius = SpawnTelegraphTiming.MeasureCoverRadius(this.enemyPrefab);
+            this.EnsureView().Begin(
+                this.pendingPositions,
+                coverRadius,
+                SpawnTelegraphTiming.CircleDiameter,
+                SpawnTelegraphTiming.PillarHeight);
+            this.telegraphView.SetGrowth(this.state.PreSpawnProgress);
+            this.telegraphShown = true;
+        }
+
+        private SpawnTelegraphView EnsureView()
+        {
+            if (this.telegraphView != null)
+            {
+                return this.telegraphView;
+            }
+
+            var viewObject = new GameObject("SpawnTelegraph");
+            viewObject.transform.SetParent(this.transform, false);
+            this.telegraphView = viewObject.AddComponent<SpawnTelegraphView>();
+            return this.telegraphView;
+        }
+
+        private void ClearTelegraph()
+        {
+            this.telegraphView?.Clear();
+            this.telegraphShown = false;
+            this.pendingPositions = null;
         }
 
         private void OnDied(DiedSignal signal)

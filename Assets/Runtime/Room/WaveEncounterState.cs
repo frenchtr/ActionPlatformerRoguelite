@@ -9,14 +9,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     {
         private readonly WaveDefinition[] waves;
         private readonly bool endless;
+        private readonly bool useUniformPreSpawnDelay;
+        private readonly float uniformPreSpawnDelay;
         private int waveIndex = -1;
         private int aliveCount;
+        private float delayDuration;
         private float delayRemaining;
         private bool waitingToSpawn;
         private bool cleared;
         private int loopsCompleted;
 
-        public WaveEncounterState(WaveDefinition[] waves, bool endless = false)
+        public WaveEncounterState(WaveDefinition[] waves, bool endless = false, float? uniformPreSpawnDelay = null)
         {
             if (waves == null || waves.Length == 0)
             {
@@ -25,6 +28,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             this.waves = waves;
             this.endless = endless;
+            this.useUniformPreSpawnDelay = uniformPreSpawnDelay.HasValue;
+            this.uniformPreSpawnDelay = uniformPreSpawnDelay.HasValue
+                ? Math.Max(0f, uniformPreSpawnDelay.Value)
+                : 0f;
         }
 
         public int WaveIndex => this.waveIndex;
@@ -34,6 +41,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public bool IsEndless => this.endless;
         public int LoopsCompleted => this.loopsCompleted;
         public bool HasMoreWaves => this.endless || this.waveIndex + 1 < this.waves.Length;
+
+        /// <summary>
+        /// 0 when a pre-spawn wait begins, 1 when that wait has elapsed.
+        /// </summary>
+        public float PreSpawnProgress
+        {
+            get
+            {
+                if (!this.waitingToSpawn || this.delayDuration <= 0f)
+                {
+                    return 1f;
+                }
+
+                var progress = 1f - (this.delayRemaining / this.delayDuration);
+                if (progress < 0f)
+                {
+                    return 0f;
+                }
+
+                if (progress > 1f)
+                {
+                    return 1f;
+                }
+
+                return progress;
+            }
+        }
 
         /// <summary>Zero-based index across all spawned waves, including endless loops.</summary>
         public int AbsoluteWaveIndex => (this.loopsCompleted * this.waves.Length) + Math.Max(0, this.waveIndex);
@@ -60,7 +94,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
+            this.delayRemaining = 0f;
             this.waitingToSpawn = false;
+        }
+
+        public bool TryPeekPendingWave(out WaveDefinition wave)
+        {
+            wave = default;
+            if (!this.waitingToSpawn || this.waveIndex < 0 || this.waveIndex >= this.waves.Length)
+            {
+                return false;
+            }
+
+            wave = this.waves[this.waveIndex];
+            return true;
         }
 
         public bool TryConsumeSpawn(out WaveDefinition wave)
@@ -129,8 +176,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             this.waveIndex++;
             this.aliveCount = 0;
-            this.delayRemaining = this.waves[this.waveIndex].DelayBeforeSpawn;
-            this.waitingToSpawn = this.delayRemaining > 0f;
+            var delay = this.useUniformPreSpawnDelay
+                ? this.uniformPreSpawnDelay
+                : this.waves[this.waveIndex].DelayBeforeSpawn;
+            this.delayDuration = delay;
+            this.delayRemaining = delay;
+            this.waitingToSpawn = delay > 0f;
         }
     }
 }
