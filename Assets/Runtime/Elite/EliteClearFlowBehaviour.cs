@@ -29,13 +29,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void Awake()
         {
-            if (string.IsNullOrEmpty(this.roomId) || this.roomId == EliteEncounterDirector.DefaultRoomId)
+            var identity = this.GetComponentInParent<IRoomIdentity>(true);
+            if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
-                var identity = this.GetComponentInParent<IRoomIdentity>(true);
-                if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
-                {
-                    this.roomId = identity.RoomId;
-                }
+                this.roomId = identity.RoomId;
             }
         }
 

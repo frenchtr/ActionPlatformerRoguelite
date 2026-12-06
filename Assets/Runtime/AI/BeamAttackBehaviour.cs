@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -37,13 +38,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private float chainScale = 0.4f;
 
-        private int currentSweepIndex;
-        private int totalSweeps;
+        private ArenaBeamShape shape;
+        private SingleIndicatorDriver indicators;
+        private BoxOverlapDelivery delivery;
+        private AttackChain chain;
 
         protected override CombatMoveId MoveId => CombatMoveId.BeamAttack;
 
         protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
             AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
+
+        internal AttackExecutionPhase Phase => this.scheduler.Phase;
+
+        internal float ScheduledTelegraphDuration => this.scheduler.TelegraphDuration;
+
+        internal float Remaining => this.scheduler.Remaining;
+
+        internal Vector3 BeamCenter
+        {
+            get
+            {
+                this.shape.CopyDamageZone(0, out var center, out _);
+                return center;
+            }
+        }
+
+        internal Vector3 BeamSize
+        {
+            get
+            {
+                this.shape.CopyDamageZone(0, out _, out var size);
+                return size;
+            }
+        }
+
+        protected override void Awake()
+        {
+            base.Awake();
+            this.chain = new AttackChain();
+            this.shape = new ArenaBeamShape(
+                () => this.ReadAttackSpace(),
+                this.beamHeight,
+                this.beamThickness,
+                this.beamDepth,
+                () => this.FaceTarget());
+            this.indicators = new SingleIndicatorDriver(
+                () => this.telegraphVisual,
+                () => this.MoveId,
+                IndicatorTracking.LayoutRefresh);
+            this.delivery = new BoxOverlapDelivery(
+                () => this.damage * this.DamageScale,
+                () => this.hitMask,
+                this,
+                () => this.transform.root,
+                () => this.attackFeedback,
+                CombatMoveId.BeamAttack,
+                showFeedbackOnEnter: true,
+                refreshFeedbackEachTick: false);
+            this.shape.ApplyTuning(this.beamHeight, this.beamThickness, this.beamDepth);
+            this.Timeline.SetParts(this.shape, this.indicators, null, this.delivery);
+            this.Timeline.Host.OnCompleted = this.OnChainCompleted;
+            this.Timeline.Host.OnCancelled = this.chain.Reset;
+        }
 
         public override bool Begin()
         {
@@ -52,11 +108,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return false;
             }
 
-            this.totalSweeps = this.usePhaseSweepCount && this.phaseProfile != null
-                ? this.phaseProfile.BeamSweeps
-                : 1;
-            this.currentSweepIndex = 0;
-
+            var count = PhaseCounts.Resolve(
+                PhaseCountSource.BeamSweeps,
+                this.usePhaseSweepCount,
+                this.phaseProfile,
+                1);
+            this.chain.Start(count);
             this.StartCurrentSweep();
             return true;
         }
@@ -64,81 +121,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private void StartCurrentSweep()
         {
             this.FaceTarget();
-
-            var scale = this.currentSweepIndex == 0 ? 1f : this.chainScale;
+            this.shape.ApplyTuning(this.beamHeight, this.beamThickness, this.beamDepth);
+            var scale = this.chain.IsFirst ? 1f : this.chainScale;
             this.BeginScheduledAttack(
                 this.telegraphDuration * scale * this.TempoScale,
                 this.activeDuration,
                 this.recoveryDuration * scale * this.TempoScale);
-
-            this.ShowBeamTelegraph(isInitial: true);
         }
 
-        protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
+        private void OnChainCompleted()
         {
-            if (canTrackPlayer && this.FaceTarget())
-            {
-                this.ShowBeamTelegraph(isInitial: false);
-            }
-        }
-
-        protected override void OnActiveEnter()
-        {
-            this.attackFeedback?.ShowActive(this.ComputeBeamCenter(), this.ComputeBeamSize(), CombatMoveId.BeamAttack);
-        }
-
-        protected override void OnActiveTick(float deltaTime)
-        {
-            this.ApplyDamageBox(this.ComputeBeamCenter(), this.ComputeBeamSize(), this.damage * this.DamageScale);
-        }
-
-        protected override void OnCompleted()
-        {
-            this.currentSweepIndex++;
-            if (this.currentSweepIndex < this.totalSweeps)
+            if (this.chain.TryAdvance())
             {
                 this.StartCurrentSweep();
             }
-        }
-
-        protected override void OnCancelled()
-        {
-            this.currentSweepIndex = 0;
-            this.totalSweeps = 0;
-        }
-
-        private void ShowBeamTelegraph(bool isInitial)
-        {
-            var center = this.ComputeBeamCenter();
-            var size = this.ComputeBeamSize();
-            if (isInitial)
-            {
-                this.ShowTelegraph(center, size);
-            }
-            else
-            {
-                this.UpdateTelegraphLayout(center, size);
-            }
-        }
-
-        private Vector3 ComputeBeamSize()
-        {
-            var length = 14f;
-            if (this.arenaBoundsSensor != null)
-            {
-                var wallX = this.FacingSign > 0 ? this.arenaBoundsSensor.ArenaMaxX : this.arenaBoundsSensor.ArenaMinX;
-                length = Mathf.Abs(wallX - this.transform.position.x) + this.arenaBoundsSensor.ArenaEdgeMargin;
-            }
-
-            return new Vector3(Mathf.Max(4f, length), this.beamThickness, this.beamDepth);
-        }
-
-        private Vector3 ComputeBeamCenter()
-        {
-            var size = this.ComputeBeamSize();
-            return this.transform.position
-                + (Vector3.right * this.FacingSign * (size.x * 0.5f))
-                + (Vector3.up * this.beamHeight);
         }
     }
 }

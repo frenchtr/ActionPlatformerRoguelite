@@ -53,6 +53,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
 
             var root = new GameObject("EliteEncounter");
             root.SetActive(false);
+            var shell = root.AddComponent<TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room>();
+            shell.Configure(
+                TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.RoomType.Elite,
+                EliteEncounterDirector.DefaultRoomId);
             var eliteSpawn = new GameObject("EliteSpawn").transform;
             eliteSpawn.SetParent(root.transform);
             var escort0 = new GameObject("Escort0").transform;
@@ -63,7 +67,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             escort1.localPosition = new Vector3(2f, 0f, 0f);
 
             var director = root.AddComponent<EliteEncounterDirector>();
-            SetField(director, "roomId", EliteEncounterDirector.DefaultRoomId);
             SetField(director, "elitePrefab", elitePrefab);
             SetField(director, "eliteSpawnPoint", eliteSpawn);
             SetField(director, "escortPrefab", escortPrefab);
