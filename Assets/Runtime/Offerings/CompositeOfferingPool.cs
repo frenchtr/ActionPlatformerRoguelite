@@ -12,7 +12,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private ScriptableObject[] providers = Array.Empty<ScriptableObject>();
 
-        public IReadOnlyList<IOffering> Draw(int count, IOfferingHost host, System.Random random = null)
+        public IReadOnlyList<IOffering> Draw(
+            int count,
+            IOfferingHost host,
+            System.Random random = null,
+            IReadOnlyCollection<IOffering> exclude = null)
         {
             if (count < 0)
             {
@@ -38,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             for (var i = candidates.Count - 1; i >= 0; i--)
             {
                 var offering = candidates[i];
-                if (offering == null || !offering.CanOffer(host))
+                if (offering == null || !offering.CanOffer(host) || IsExcluded(offering, exclude))
                 {
                     candidates.RemoveAt(i);
                 }
@@ -65,6 +69,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             }
 
             return result;
+        }
+
+        private static bool IsExcluded(IOffering offering, IReadOnlyCollection<IOffering> exclude)
+        {
+            if (exclude == null)
+            {
+                return false;
+            }
+
+            foreach (var item in exclude)
+            {
+                if (ReferenceEquals(item, offering))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

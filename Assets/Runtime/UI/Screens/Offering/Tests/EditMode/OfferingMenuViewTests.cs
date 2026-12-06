@@ -40,10 +40,77 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             Object.DestroyImmediate(root);
         }
 
-        private static OfferingCardView CreateCard(Button button)
+        [Test]
+        public void SetRerollAvailable_False_KeepsRerollInactive()
+        {
+            var root = new GameObject("OfferingRoot");
+            root.SetActive(false);
+            var panel = new GameObject("Panel", typeof(RectTransform));
+            panel.transform.SetParent(root.transform, false);
+            var buttonGo = new GameObject("Card0", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonGo.transform.SetParent(panel.transform, false);
+            var rerollGo = new GameObject("Reroll", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            rerollGo.transform.SetParent(buttonGo.transform, false);
+
+            var view = root.AddComponent<OfferingMenuView>();
+            SetField(view, "root", panel);
+            SetField(view, "cards", new[]
+            {
+                CreateCard(buttonGo.GetComponent<Button>(), rerollGo.GetComponent<Button>()),
+            });
+            root.SetActive(true);
+
+            view.Show(new[]
+            {
+                new OfferingPresentation { Title = "A", Description = "Desc" },
+            });
+            view.SetRerollAvailable(new[] { false });
+
+            Assert.IsFalse(rerollGo.activeSelf);
+            Assert.IsTrue(view.AreChoicesInteractable);
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void SetRerollAvailable_True_WithoutEntrance_EnablesWithChoice()
+        {
+            var root = new GameObject("OfferingRoot");
+            root.SetActive(false);
+            var panel = new GameObject("Panel", typeof(RectTransform));
+            panel.transform.SetParent(root.transform, false);
+            var buttonGo = new GameObject("Card0", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonGo.transform.SetParent(panel.transform, false);
+            var rerollGo = new GameObject("Reroll", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            rerollGo.transform.SetParent(buttonGo.transform, false);
+            var rerollButton = rerollGo.GetComponent<Button>();
+
+            var view = root.AddComponent<OfferingMenuView>();
+            SetField(view, "root", panel);
+            SetField(view, "cards", new[]
+            {
+                CreateCard(buttonGo.GetComponent<Button>(), rerollButton),
+            });
+            root.SetActive(true);
+
+            view.Show(new[]
+            {
+                new OfferingPresentation { Title = "A", Description = "Desc" },
+            });
+            view.SetRerollAvailable(new[] { true });
+
+            Assert.IsTrue(view.AreChoicesInteractable);
+            Assert.IsTrue(rerollGo.activeSelf);
+            Assert.IsTrue(rerollButton.interactable);
+
+            Object.DestroyImmediate(root);
+        }
+
+        private static OfferingCardView CreateCard(Button button, Button rerollButton = null)
         {
             var card = new OfferingCardView();
             SetField(card, "button", button);
+            SetField(card, "rerollButton", rerollButton);
             return card;
         }
 
