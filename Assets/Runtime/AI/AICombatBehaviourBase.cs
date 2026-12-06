@@ -88,6 +88,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         /// </summary>
         protected AttackTimeline Timeline => this.timeline;
 
+        public int ActiveDamageZoneCount => this.timeline.ActiveDamageZoneCount;
+
+        public bool TryCopyActiveDamageZone(int index, out Vector3 center, out Vector3 size)
+        {
+            return this.timeline.TryCopyActiveDamageZone(index, out center, out size);
+        }
+
         protected AICombatBehaviourBase()
         {
             this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;

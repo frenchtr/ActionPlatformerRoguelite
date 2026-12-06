@@ -20,6 +20,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         private RunSummaryPresenter presenter;
         private RunOutcome pendingOutcome;
 
+        public RunOutcome ShownOutcome => this.pendingOutcome;
+
+        public void RequestReturn()
+        {
+            if (!this.IsVisible)
+            {
+                return;
+            }
+
+            this.OnReturnClicked();
+        }
+
         private void Awake()
         {
             this.presenter = new RunSummaryPresenter(

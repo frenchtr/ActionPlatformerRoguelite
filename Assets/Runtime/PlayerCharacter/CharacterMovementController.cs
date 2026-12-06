@@ -34,6 +34,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public int FacingSign => this.facingSign;
 
+        public CharacterCommandSource CommandSource => this.input;
+
+        public void SetCommandSource(CharacterCommandSource source)
+        {
+            this.input = source;
+        }
+
+        public CharacterMotorSnapshot CaptureMotorSnapshot()
+        {
+            if (this.motor == null)
+            {
+                return default;
+            }
+
+            return this.ReadMotor();
+        }
+
         public KinematicCharacterMotor Motor => this.motor;
 
         public Vector3 Gravity => this.gravity;
