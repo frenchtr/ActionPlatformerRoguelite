@@ -1,4 +1,5 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -36,39 +37,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private bool usePhaseZoneCount = true;
 
-        private BarrageShape shape;
-        private BarrageIndicatorDriver indicators;
-        private BoxOverlapDelivery delivery;
+        private readonly List<SlamAttackIndicator> barrageZones = new();
+        private float[] zoneXs = System.Array.Empty<float>();
 
         protected override CombatMoveId MoveId => CombatMoveId.SlamBarrage;
-
-        internal int ZoneCount => this.shape.ZoneCount;
-
-        internal float ZoneX(int index) => this.shape.ZoneX(index);
-
-        internal AttackExecutionPhase Phase => this.scheduler.Phase;
-
-        protected override void Awake()
-        {
-            base.Awake();
-            this.shape = new BarrageShape(
-                () => this.ReadAttackSpace(),
-                this.zoneSize,
-                this.slamHeight,
-                () => Random.value);
-            this.indicators = new BarrageIndicatorDriver(() => this.telegraphVisual);
-            this.delivery = new BoxOverlapDelivery(
-                () => this.damage * this.DamageScale,
-                () => this.hitMask,
-                this,
-                () => this.transform.root,
-                () => this.attackFeedback,
-                CombatMoveId.SlamBarrage,
-                showFeedbackOnEnter: true,
-                refreshFeedbackEachTick: false);
-            this.CopyTuning();
-            this.Timeline.SetParts(this.shape, this.indicators, null, this.delivery);
-        }
 
         public override bool Begin()
         {
@@ -78,22 +50,96 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             this.FaceTarget();
-            this.CopyTuning();
+            var count = this.usePhaseZoneCount && this.phaseProfile != null
+                ? this.phaseProfile.BarrageZones
+                : this.defaultZoneCount;
+
+            var minX = this.arenaBoundsSensor != null ? this.arenaBoundsSensor.ArenaMinX : this.transform.position.x - 12f;
+            var maxX = this.arenaBoundsSensor != null ? this.arenaBoundsSensor.ArenaMaxX : this.transform.position.x + 12f;
+            var target = this.PlayerTarget;
+            var playerX = target != null ? target.position.x : this.transform.position.x;
+
+            this.zoneXs = BarrageLayout.Build(minX, maxX, count, playerX, () => Random.value);
+
             this.BeginScheduledAttack(
                 this.telegraphDuration * this.TempoScale,
                 this.activeDuration,
                 this.recoveryDuration * this.TempoScale);
+
+            this.barrageZones.Clear();
+            this.ActiveAttackIndicator = null;
+            if (this.zoneXs.Length > 0 && this.telegraphVisual != null)
+            {
+                var duration = this.scheduler.TelegraphDuration;
+                for (var i = 0; i < this.zoneXs.Length; i++)
+                {
+                    var slam = this.telegraphVisual.AcquireSlam();
+                    slam.Show(this.ZoneCenter(i), this.zoneSize, duration, AttackIndicatorOrigin.Center);
+                    this.barrageZones.Add(slam);
+                }
+
+                this.ActiveAttackIndicator = this.barrageZones[0];
+            }
+
             return true;
         }
 
-        private void CopyTuning()
+        protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
         {
-            var count = PhaseCounts.Resolve(
-                PhaseCountSource.BarrageZones,
-                this.usePhaseZoneCount,
-                this.phaseProfile,
-                this.defaultZoneCount);
-            this.shape.ApplyTuning(this.zoneSize, this.slamHeight, count);
+            if (!canTrackPlayer || this.zoneXs.Length == 0)
+            {
+                return;
+            }
+
+            var target = this.PlayerTarget;
+            if (target == null)
+            {
+                return;
+            }
+
+            var minX = this.arenaBoundsSensor != null ? this.arenaBoundsSensor.ArenaMinX : this.transform.position.x - 12f;
+            var maxX = this.arenaBoundsSensor != null ? this.arenaBoundsSensor.ArenaMaxX : this.transform.position.x + 12f;
+            this.zoneXs[0] = Mathf.Clamp(target.position.x, minX, maxX);
+            if (this.barrageZones.Count > 0)
+            {
+                this.barrageZones[0].MoveTo(this.ZoneCenter(0));
+            }
+            else
+            {
+                this.ActiveAttackIndicator?.MoveTo(this.ZoneCenter(0));
+            }
+        }
+
+        protected override void OnActiveEnter()
+        {
+            if (this.zoneXs.Length == 0)
+            {
+                return;
+            }
+
+            this.attackFeedback?.ShowActive(this.ZoneCenter(0), this.zoneSize, CombatMoveId.SlamBarrage);
+        }
+
+        protected override void OnActiveTick(float deltaTime)
+        {
+            var scaledDamage = this.damage * this.DamageScale;
+            for (var i = 0; i < this.zoneXs.Length; i++)
+            {
+                this.ApplyDamageBox(this.ZoneCenter(i), this.zoneSize, scaledDamage);
+            }
+        }
+
+        protected override void OnCancelled()
+        {
+            this.barrageZones.Clear();
+        }
+
+        private Vector3 ZoneCenter(int index)
+        {
+            return new Vector3(
+                this.zoneXs[index],
+                this.transform.position.y + this.slamHeight,
+                this.transform.position.z);
         }
     }
 }

@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -29,34 +28,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private float slamHeight = 0.6f;
 
-        private AnchoredBoxShape shape;
-        private SingleIndicatorDriver indicators;
-        private BoxOverlapDelivery delivery;
+        private Vector3 slamCenter;
 
         protected override CombatMoveId MoveId => CombatMoveId.GroundSlam;
-
-        internal Vector3 LockedCenter => this.shape.Center;
-
-        protected override void Awake()
-        {
-            base.Awake();
-            this.shape = new AnchoredBoxShape(() => this.ReadAttackSpace(), this.hitboxSize, this.slamHeight);
-            this.indicators = new SingleIndicatorDriver(
-                () => this.telegraphVisual,
-                () => this.MoveId,
-                IndicatorTracking.MoveTo);
-            this.delivery = new BoxOverlapDelivery(
-                () => this.damage * this.DamageScale,
-                () => this.hitMask,
-                this,
-                () => this.transform.root,
-                () => this.attackFeedback,
-                CombatMoveId.GroundSlam,
-                showFeedbackOnEnter: true,
-                refreshFeedbackEachTick: false);
-            this.CopyTuning();
-            this.Timeline.SetParts(this.shape, this.indicators, null, this.delivery);
-        }
 
         public override bool Begin()
         {
@@ -66,17 +40,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             this.FaceTarget();
-            this.CopyTuning();
+            var target = this.PlayerTarget;
+            var targetX = target != null ? target.position.x : this.transform.position.x;
+            this.slamCenter = this.ComputeCenter(targetX);
+
             this.BeginScheduledAttack(
                 this.telegraphDuration * this.TempoScale,
                 this.activeDuration,
                 this.recoveryDuration * this.TempoScale);
+
+            this.ShowTelegraph(this.slamCenter, this.hitboxSize);
             return true;
         }
 
-        private void CopyTuning()
+        protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
         {
-            this.shape.ApplyTuning(this.hitboxSize, this.slamHeight);
+            if (!canTrackPlayer)
+            {
+                return;
+            }
+
+            var target = this.PlayerTarget;
+            if (target != null)
+            {
+                this.slamCenter = this.ComputeCenter(target.position.x);
+                this.ActiveAttackIndicator?.MoveTo(this.slamCenter);
+            }
+        }
+
+        protected override void OnActiveEnter()
+        {
+            this.attackFeedback?.ShowActive(this.slamCenter, this.hitboxSize, CombatMoveId.GroundSlam);
+        }
+
+        protected override void OnActiveTick(float deltaTime)
+        {
+            this.ApplyDamageBox(this.slamCenter, this.hitboxSize, this.damage * this.DamageScale);
+        }
+
+        private Vector3 ComputeCenter(float x)
+        {
+            if (this.arenaBoundsSensor != null)
+            {
+                x = Mathf.Clamp(x, this.arenaBoundsSensor.ArenaMinX, this.arenaBoundsSensor.ArenaMaxX);
+            }
+
+            return new Vector3(x, this.transform.position.y + this.slamHeight, this.transform.position.z);
         }
     }
 }

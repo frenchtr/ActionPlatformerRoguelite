@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -44,54 +43,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         /// </summary>
         internal const float LandingActiveDuration = 0.2f;
 
-        private AnchoredBoxShape shape;
-        private SingleIndicatorDriver indicators;
-        private LeapArcMotion leap;
-        private ImpactOnceDelivery delivery;
-        private AttackChain chain;
+        private Vector3 slamCenter;
+        private int currentJumpIndex;
+        private int totalJumps;
+        private bool arcStarted;
+        private float scheduledArcDuration;
 
         protected override CombatMoveId MoveId => CombatMoveId.LeapSlam;
 
-        internal bool ArcLaunched => this.leap != null && this.leap.ArcLaunched;
+        internal bool ArcLaunched => this.arcStarted;
 
-        internal float ScheduledArcDuration => this.leap.ScheduledArcDuration;
+        internal float ScheduledArcDuration => this.scheduledArcDuration;
 
-        internal float LaunchedArcDuration => this.leap.LaunchedArcDuration;
+        internal float LaunchedArcDuration { get; private set; }
 
         internal float ScheduledTelegraphDuration => this.scheduler.TelegraphDuration;
 
-        internal int LandingHits => this.delivery.DetonationCount;
+        internal int LandingHits { get; private set; }
 
-        internal Vector3 LandingCenter => this.shape.Center;
+        internal Vector3 LandingCenter => this.slamCenter;
 
         internal AttackExecutionPhase Phase => this.scheduler.Phase;
-
-        protected override void Awake()
-        {
-            base.Awake();
-            this.chain = new AttackChain();
-            this.leap = new LeapArcMotion(() => this.motionModule, () => this.jumpHeight);
-            this.shape = new AnchoredBoxShape(
-                () => this.ReadAttackSpace(),
-                this.landingHitboxSize,
-                this.slamHeight,
-                () => this.leap.ArcLaunched);
-            this.indicators = new SingleIndicatorDriver(
-                () => this.telegraphVisual,
-                () => this.MoveId,
-                IndicatorTracking.MoveTo);
-            this.delivery = new ImpactOnceDelivery(
-                () => this.damage * this.DamageScale,
-                () => this.hitMask,
-                this,
-                () => this.transform.root,
-                () => this.attackFeedback,
-                CombatMoveId.LeapSlam);
-            this.shape.ApplyTuning(this.landingHitboxSize, this.slamHeight);
-            this.Timeline.SetParts(this.shape, this.indicators, this.leap, this.delivery);
-            this.Timeline.Host.OnCompleted = this.OnChainCompleted;
-            this.Timeline.Host.OnCancelled = this.chain.Reset;
-        }
 
         public override bool Begin()
         {
@@ -100,12 +72,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return false;
             }
 
-            var count = PhaseCounts.Resolve(
-                PhaseCountSource.JumpSlams,
-                this.usePhaseJumpCount,
-                this.phaseProfile,
-                1);
-            this.chain.Start(count);
+            this.totalJumps = this.usePhaseJumpCount && this.phaseProfile != null
+                ? this.phaseProfile.JumpSlams
+                : 1;
+            this.currentJumpIndex = 0;
+
             this.StartCurrentJump();
             return true;
         }
@@ -113,15 +84,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private void StartCurrentJump()
         {
             this.FaceTarget();
-            this.shape.ApplyTuning(this.landingHitboxSize, this.slamHeight);
-            this.leap.PrepareSwing();
-            var telegraphScale = this.chain.IsFirst ? 1f : 0.65f;
-            var recoveryScale = this.chain.IsLast ? 1f : this.chainRecoveryScale;
+            var target = this.PlayerTarget;
+            var targetX = target != null ? target.position.x : this.transform.position.x;
+            this.slamCenter = this.ComputeLandingCenter(targetX);
+
+            var isLast = this.currentJumpIndex >= this.totalJumps - 1;
+            var telegraphScale = this.currentJumpIndex == 0 ? 1f : 0.65f;
+            var recoveryScale = isLast ? 1f : this.chainRecoveryScale;
+
+            this.arcStarted = false;
+            this.LaunchedArcDuration = 0f;
+
             this.BeginScheduledAttack(
                 this.telegraphDuration * telegraphScale * this.TempoScale,
                 LandingActiveDuration,
                 this.recoveryDuration * recoveryScale * this.TempoScale);
-            this.leap.ScheduledArcDuration = LeapSlamTiming.ArcDuration(this.airDuration, this.scheduler.TelegraphDuration);
+
+            this.scheduledArcDuration = LeapSlamTiming.ArcDuration(this.airDuration, this.scheduler.TelegraphDuration);
+            this.ShowTelegraph(this.slamCenter, this.landingHitboxSize);
         }
 
         private void LateUpdate()
@@ -129,14 +109,72 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.PinLandingMarker();
         }
 
-        internal void PinLandingMarker()
+        protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
         {
-            if (this.leap == null || this.shape == null)
+            if (LeapSlamTiming.ShouldLaunch(this.arcStarted, this.scheduler.Remaining, this.scheduledArcDuration))
+            {
+                this.LaunchArc();
+            }
+
+            if (!LeapSlamTiming.ShouldTrackLanding(this.arcStarted, canTrackPlayer))
             {
                 return;
             }
 
-            this.leap.Pin(this.ActiveAttackIndicator, this.shape.Center);
+            var target = this.PlayerTarget;
+            if (target != null)
+            {
+                this.slamCenter = this.ComputeLandingCenter(target.position.x);
+                this.ActiveAttackIndicator?.MoveTo(this.slamCenter);
+            }
+        }
+
+        protected override void OnActiveEnter()
+        {
+            this.motionModule?.CancelMotion();
+            this.hitTargetsThisSwing.Clear();
+            this.ApplyDamageBox(this.slamCenter, this.landingHitboxSize, this.damage * this.DamageScale);
+            this.LandingHits++;
+            this.attackFeedback?.ShowActive(this.slamCenter, this.landingHitboxSize, CombatMoveId.LeapSlam);
+        }
+
+        protected override void OnCompleted()
+        {
+            this.currentJumpIndex++;
+            if (this.currentJumpIndex < this.totalJumps)
+            {
+                this.StartCurrentJump();
+            }
+        }
+
+        protected override void OnCancelled()
+        {
+            this.arcStarted = false;
+            this.LaunchedArcDuration = 0f;
+            this.scheduledArcDuration = 0f;
+            this.currentJumpIndex = 0;
+            this.totalJumps = 0;
+        }
+
+        private void LaunchArc()
+        {
+            this.arcStarted = true;
+            this.LaunchedArcDuration = Mathf.Max(0.05f, this.scheduler.Remaining);
+            this.motionModule?.StartLeapArc(this.slamCenter.x, this.jumpHeight, this.LaunchedArcDuration);
+            this.PinLandingMarker();
+        }
+
+        /// <summary>
+        /// The marker is parented to the body, so a leap would carry it. Put it back on the frozen landing point.
+        /// </summary>
+        internal void PinLandingMarker()
+        {
+            if (!this.arcStarted || this.ActiveAttackIndicator == null || !this.ActiveAttackIndicator.IsShowing)
+            {
+                return;
+            }
+
+            this.ActiveAttackIndicator.MoveTo(this.slamCenter);
         }
 
         internal void AssignIndicator(IAttackIndicator indicator)
@@ -144,12 +182,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.ActiveAttackIndicator = indicator;
         }
 
-        private void OnChainCompleted()
+        private Vector3 ComputeLandingCenter(float x)
         {
-            if (this.chain.TryAdvance())
+            if (this.arenaBoundsSensor != null)
             {
-                this.StartCurrentJump();
+                x = Mathf.Clamp(x, this.arenaBoundsSensor.ArenaMinX, this.arenaBoundsSensor.ArenaMaxX);
             }
+
+            return new Vector3(x, this.transform.position.y + this.slamHeight, this.transform.position.z);
         }
     }
 

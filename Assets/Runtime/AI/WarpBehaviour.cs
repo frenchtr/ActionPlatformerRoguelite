@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -26,34 +25,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private Vector3 markerSize = new(1.4f, 2.2f, 1.2f);
 
-        private WarpMarkerShape shape;
-        private SingleIndicatorDriver indicators;
-        private WarpMotion warp;
+        private float destinationX;
 
         protected override CombatMoveId MoveId => CombatMoveId.Warp;
-
-        internal float DestinationX => this.shape.DestinationX;
-
-        internal Vector3 BodyPosition => this.transform.position;
-
-        protected override void Awake()
-        {
-            base.Awake();
-            this.shape = new WarpMarkerShape(() => this.ReadAttackSpace(), this.markerSize, this.warpBehindOffset);
-            this.indicators = new SingleIndicatorDriver(
-                () => this.telegraphVisual,
-                () => this.MoveId,
-                IndicatorTracking.MoveTo);
-            this.warp = new WarpMotion(
-                () => this.motionModule,
-                () => this.commandBridge,
-                () => this.attackFeedback,
-                () => this.ReadAttackSpace(),
-                () => this.transform,
-                this.shape);
-            this.shape.ApplyTuning(this.markerSize, this.warpBehindOffset);
-            this.Timeline.SetParts(this.shape, this.indicators, this.warp, null);
-        }
 
         public override bool Begin()
         {
@@ -63,12 +37,77 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             this.FaceTarget();
-            this.shape.ApplyTuning(this.markerSize, this.warpBehindOffset);
+            this.destinationX = this.ComputeDestinationX();
+
             this.BeginScheduledAttack(
                 this.telegraphDuration * this.TempoScale,
                 this.activeDuration,
                 this.recoveryDuration * this.TempoScale);
+
+            this.ShowTelegraph(this.MarkerCenter(), this.markerSize);
             return true;
+        }
+
+        protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
+        {
+            if (!canTrackPlayer)
+            {
+                return;
+            }
+
+            this.destinationX = this.ComputeDestinationX();
+            this.ActiveAttackIndicator?.MoveTo(this.MarkerCenter());
+        }
+
+        protected override void OnActiveEnter()
+        {
+            var dest = new Vector3(this.destinationX, this.transform.position.y, this.transform.position.z);
+            if (this.motionModule != null)
+            {
+                this.motionModule.RequestTeleport(dest);
+            }
+            else
+            {
+                this.transform.position = dest;
+            }
+
+            var target = this.PlayerTarget;
+            if (target != null)
+            {
+                var facingAfterWarp = target.position.x >= dest.x ? 1 : -1;
+                this.commandBridge?.FaceDirection(facingAfterWarp);
+            }
+
+            var ghostCenter = dest + (Vector3.up * (this.markerSize.y * 0.5f));
+            this.attackFeedback?.ShowActive(ghostCenter, this.markerSize, CombatMoveId.Warp);
+            this.attackFeedback?.TickChargeTrail(ghostCenter, this.markerSize);
+        }
+
+        private float ComputeDestinationX()
+        {
+            var target = this.PlayerTarget;
+            var currentX = this.transform.position.x;
+            if (target == null)
+            {
+                return currentX;
+            }
+
+            var direction = target.position.x >= currentX ? 1f : -1f;
+            var raw = target.position.x + (direction * this.warpBehindOffset);
+            if (this.arenaBoundsSensor != null)
+            {
+                return Mathf.Clamp(raw, this.arenaBoundsSensor.ArenaMinX, this.arenaBoundsSensor.ArenaMaxX);
+            }
+
+            return raw;
+        }
+
+        private Vector3 MarkerCenter()
+        {
+            return new Vector3(
+                this.destinationX,
+                this.transform.position.y + (this.markerSize.y * 0.5f),
+                this.transform.position.z);
         }
     }
 }

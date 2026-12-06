@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -50,62 +49,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private float comboRecoveryScale = 0.4f;
 
-        private FacingBoxShape shape;
-        private SingleIndicatorDriver indicators;
-        private LungeMotion lunge;
-        private BoxOverlapDelivery delivery;
-        private AttackChain chain;
+        private int currentSwipeIndex;
+        private int totalSwipes;
 
         protected override CombatMoveId MoveId => CombatMoveId.MeleeSlash;
 
         protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
             AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
 
-        internal AttackExecutionPhase Phase => this.scheduler.Phase;
-
-        internal float ScheduledTelegraphDuration => this.scheduler.TelegraphDuration;
-
-        internal int SwipeIndex => this.chain.Index;
-
         protected override void Reset()
         {
             base.Reset();
             this.isParryable = true;
-        }
-
-        protected override void Awake()
-        {
-            base.Awake();
-            this.chain = new AttackChain();
-            this.shape = new FacingBoxShape(
-                () => this.ReadAttackSpace(),
-                this.hitboxSize,
-                this.hitboxOffset,
-                () => this.FaceTarget());
-            this.indicators = new SingleIndicatorDriver(
-                () => this.telegraphVisual,
-                () => this.MoveId,
-                IndicatorTracking.LayoutRefresh);
-            this.lunge = new LungeMotion(
-                () => this.motionModule,
-                this.chain,
-                () => this.ReadAttackSpace(),
-                () => this.lungeDistance,
-                () => this.lungeOnFirstSwipe,
-                () => this.activeDuration);
-            this.delivery = new BoxOverlapDelivery(
-                () => this.damage * this.DamageScale,
-                () => this.hitMask,
-                this,
-                () => this.transform.root,
-                () => this.attackFeedback,
-                CombatMoveId.MeleeSlash,
-                showFeedbackOnEnter: true,
-                refreshFeedbackEachTick: true);
-            this.shape.ApplyTuning(this.hitboxSize, this.hitboxOffset);
-            this.Timeline.SetParts(this.shape, this.indicators, this.lunge, this.delivery);
-            this.Timeline.Host.OnCompleted = this.OnChainCompleted;
-            this.Timeline.Host.OnCancelled = this.chain.Reset;
         }
 
         public override bool Begin()
@@ -115,12 +70,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return false;
             }
 
-            var count = PhaseCounts.Resolve(
-                PhaseCountSource.ComboSwipes,
-                this.usePhaseSwipeCount,
-                this.phaseProfile,
-                this.baseSwipeCount);
-            this.chain.Start(count);
+            this.totalSwipes = this.usePhaseSwipeCount && this.phaseProfile != null
+                ? this.phaseProfile.ComboSwipes
+                : this.baseSwipeCount;
+            this.currentSwipeIndex = 0;
+
             this.StartCurrentSwipe();
             return true;
         }
@@ -128,27 +82,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private void StartCurrentSwipe()
         {
             this.FaceTarget();
-            this.shape.ApplyTuning(this.hitboxSize, this.hitboxOffset);
-            var telegraphScale = this.chain.IsFirst ? 1f : this.comboTelegraphScale;
-            var recoveryScale = this.chain.IsLast ? 1f : this.comboRecoveryScale;
+
+            var isFirst = this.currentSwipeIndex == 0;
+            var isLast = this.currentSwipeIndex >= this.totalSwipes - 1;
+            var telegraphScale = isFirst ? 1f : this.comboTelegraphScale;
+            var recoveryScale = isLast ? 1f : this.comboRecoveryScale;
+
             this.BeginScheduledAttack(
                 this.telegraphDuration * telegraphScale * this.TempoScale,
                 this.activeDuration,
                 this.recoveryDuration * recoveryScale * this.TempoScale);
+
+            this.ShowTelegraph(this.GetSlashCenter(), this.hitboxSize);
         }
 
-        private void OnChainCompleted()
+        protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
         {
-            if (this.chain.TryAdvance())
+            if (canTrackPlayer && this.FaceTarget())
+            {
+                this.UpdateTelegraphLayout(this.GetSlashCenter(), this.hitboxSize);
+            }
+        }
+
+        protected override void OnActiveEnter()
+        {
+            var shouldLunge = this.lungeDistance > 0f && (this.currentSwipeIndex > 0 || this.lungeOnFirstSwipe);
+            if (shouldLunge && this.motionModule != null)
+            {
+                var target = this.PlayerTarget;
+                var gap = target != null ? Mathf.Abs(target.position.x - this.transform.position.x) - 1.2f : 0f;
+                var dist = Mathf.Clamp(gap, 0f, this.lungeDistance);
+                if (dist > 0.05f)
+                {
+                    var speed = dist / Mathf.Max(0.01f, this.activeDuration);
+                    this.motionModule.StartHorizontalBurst(this.FacingSign, speed, this.activeDuration, stopOnWall: true);
+                }
+            }
+
+            this.attackFeedback?.ShowActive(this.GetSlashCenter(), this.hitboxSize, CombatMoveId.MeleeSlash);
+        }
+
+        protected override void OnActiveTick(float deltaTime)
+        {
+            var center = this.GetSlashCenter();
+            this.attackFeedback?.ShowActive(center, this.hitboxSize, CombatMoveId.MeleeSlash);
+            this.ApplyDamageBox(center, this.hitboxSize, this.damage * this.DamageScale);
+        }
+
+        protected override void OnRecoveryEnter()
+        {
+            this.motionModule?.CancelMotion();
+        }
+
+        protected override void OnCompleted()
+        {
+            this.currentSwipeIndex++;
+            if (this.currentSwipeIndex < this.totalSwipes)
             {
                 this.StartCurrentSwipe();
             }
         }
 
-        private void OnDrawGizmosSelected()
+        protected override void OnCancelled()
         {
-            Gizmos.color = new Color(1f, 0.7f, 0.15f, 0.35f);
-            Gizmos.DrawWireCube(this.GetSlashCenter(), this.hitboxSize);
+            this.currentSwipeIndex = 0;
+            this.totalSwipes = 0;
         }
 
         private Vector3 GetSlashCenter()
@@ -156,6 +154,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return this.transform.position
                 + (Vector3.up * this.hitboxOffset.y)
                 + (Vector3.right * this.FacingSign * this.hitboxOffset.x);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = new Color(1f, 0.7f, 0.15f, 0.35f);
+            Gizmos.DrawWireCube(this.GetSlashCenter(), this.hitboxSize);
         }
     }
 }

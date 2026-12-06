@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
@@ -72,51 +71,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
-        private readonly AttackTimeline timeline;
+        private bool registeredAsParryable;
 
         /// <summary>
         /// Primary attack indicator for the current attack (typed indicator from the host pool).
         /// </summary>
-        protected IAttackIndicator ActiveAttackIndicator
-        {
-            get => this.timeline.ActiveAttackIndicator;
-            set => this.timeline.ActiveAttackIndicator = value;
-        }
-
-        /// <summary>
-        /// Clock host for this verb. Shells assign shape, indicator, motion, and delivery onto it.
-        /// </summary>
-        protected AttackTimeline Timeline => this.timeline;
+        protected IAttackIndicator ActiveAttackIndicator { get; set; }
 
         protected AICombatBehaviourBase()
         {
             this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
-            this.timeline = new AttackTimeline(this.scheduler, this.hitTargetsThisSwing);
-            this.BindTimelineHost(this.timeline.Host);
-        }
-
-        private void BindTimelineHost(AttackTimelineHost host)
-        {
-            host.IsParryable = () => this.isParryable;
-            host.MinTelegraphDuration = () => this.minTelegraphDuration;
-            host.TrackingLockWindow = () => this.trackingLockWindow;
-            host.PreImpactDefenseWindow = () => this.preImpactDefenseWindow;
-            host.HideTelegraphOnActiveEnter = () => this.HideTelegraphOnActiveEnter;
-            host.IndicatorGrowthOrigin = () => this.IndicatorGrowthOrigin;
-            host.MoveId = () => this.MoveId;
-            host.WorldPosition = () => this.transform.position;
-            host.Bus = () => this.Bus;
-            host.TelegraphVisual = () => this.telegraphVisual;
-            host.AttackFeedback = () => this.attackFeedback;
-            host.ParryWindowIndicator = () => this.parryWindowIndicator;
-            host.Parryable = () => this;
-            host.ParryableRegistry = ActiveParryables;
-            host.StopLocomotion = () => this.commandBridge?.Stop();
-            host.CancelExternalMotion = () =>
-            {
-                this.motionModule?.CancelMotion();
-                this.commandBridge?.Stop();
-            };
         }
 
         /// <summary>
@@ -160,6 +124,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         /// <summary>
         /// When true, the telegraph flashes and hides as the attack becomes Active.
+        /// LeapSlam overrides this so the landing marker stays visible through flight.
         /// </summary>
         protected virtual bool HideTelegraphOnActiveEnter => true;
 
@@ -237,7 +202,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.Cancel();
             }
 
-            this.timeline.EnsureUnregistered();
+            this.UnregisterParryable();
         }
 
         protected virtual void Update()
@@ -250,14 +215,92 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         /// </summary>
         public void Tick(float deltaTime)
         {
-            this.timeline.Tick(deltaTime);
+            if (!this.scheduler.IsBusy)
+            {
+                return;
+            }
+
+            this.scheduler.Tick(deltaTime);
+
+            if (this.scheduler.Phase == AttackExecutionPhase.Telegraph)
+            {
+                this.OnTelegraphTick(deltaTime, this.scheduler.Remaining > this.trackingLockWindow);
+                this.UpdateParryWindowIndicator();
+            }
+
+            if (this.scheduler.JustEnteredActive)
+            {
+                this.UnregisterParryable();
+                this.parryWindowIndicator?.Hide();
+                if (this.HideTelegraphOnActiveEnter)
+                {
+                    this.telegraphVisual?.PlayImpactAndHide();
+                    this.ActiveAttackIndicator = null;
+                }
+                else
+                {
+                    this.telegraphVisual?.HoldAtFullSize();
+                }
+
+                this.hitTargetsThisSwing.Clear();
+                this.PublishAttackPhase(AttackExecutionPhase.Active);
+                this.OnActiveEnter();
+            }
+
+            if (this.scheduler.Phase == AttackExecutionPhase.Active)
+            {
+                this.OnActiveTick(deltaTime);
+            }
+
+            if (this.scheduler.JustEnteredRecovery)
+            {
+                this.attackFeedback?.HideActive();
+                this.OnRecoveryEnter();
+            }
+
+            if (this.scheduler.JustCompleted)
+            {
+                this.UnregisterParryable();
+                this.parryWindowIndicator?.Hide();
+                this.telegraphVisual?.HideAll();
+                this.ActiveAttackIndicator = null;
+                this.attackFeedback?.HideActive();
+                this.OnCompleted();
+            }
         }
 
         public abstract bool Begin();
 
         public override void Cancel()
         {
-            this.timeline.Cancel();
+            this.UnregisterParryable();
+            this.parryWindowIndicator?.Hide();
+            this.scheduler.Cancel();
+            this.hitTargetsThisSwing.Clear();
+            this.telegraphVisual?.HideAll();
+            this.ActiveAttackIndicator = null;
+            this.attackFeedback?.HideActive();
+            this.motionModule?.CancelMotion();
+            this.commandBridge?.Stop();
+            this.OnCancelled();
+        }
+
+        private void UpdateParryWindowIndicator()
+        {
+            if (this.parryWindowIndicator == null)
+            {
+                return;
+            }
+
+            if (!this.isParryable || !this.scheduler.IsInPreImpactDefenseWindow)
+            {
+                this.parryWindowIndicator.Hide();
+                return;
+            }
+
+            this.parryWindowIndicator.Show(
+                this.scheduler.RemainingPreImpactDefenseWindow,
+                this.preImpactDefenseWindow);
         }
 
         /// <inheritdoc />
@@ -280,45 +323,98 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 WorldPosition = worldPosition,
             };
             this.Bus?.Publish(signal);
-            this.timeline.Host.OnDeflected(signal);
+            this.OnDeflected(signal);
             return true;
+        }
+
+        /// <summary>
+        /// Hook for subclasses after a successful deflect.
+        /// APR-146 also arms riposte via <see cref="AttackDeflectedSignal"/> on the signal bus.
+        /// </summary>
+        protected virtual void OnDeflected(AttackDeflectedSignal signal)
+        {
         }
 
         protected void BeginScheduledAttack(float telegraphDuration, float activeDuration, float recoveryDuration)
         {
-            this.timeline.BeginScheduledAttack(telegraphDuration, activeDuration, recoveryDuration);
+            this.commandBridge?.Stop();
+            this.hitTargetsThisSwing.Clear();
+            this.scheduler.Begin(
+                Mathf.Max(this.minTelegraphDuration, telegraphDuration),
+                Mathf.Max(0.01f, activeDuration),
+                Mathf.Max(0f, recoveryDuration),
+                Mathf.Max(0f, this.preImpactDefenseWindow));
+            this.RegisterParryable();
+            this.PublishAttackPhase(AttackExecutionPhase.Telegraph);
+        }
+
+        private void RegisterParryable()
+        {
+            if (!this.isParryable || this.registeredAsParryable)
+            {
+                return;
+            }
+
+            ActiveParryables.Add(this);
+            this.registeredAsParryable = true;
+        }
+
+        private void UnregisterParryable()
+        {
+            if (!this.registeredAsParryable)
+            {
+                return;
+            }
+
+            ActiveParryables.Remove(this);
+            this.registeredAsParryable = false;
         }
 
         protected void ShowTelegraph(Vector3 worldCenter, Vector3 size)
         {
-            this.timeline.ShowTelegraph(worldCenter, size);
+            if (this.telegraphVisual == null)
+            {
+                this.ActiveAttackIndicator = null;
+                return;
+            }
+
+            if (this.ActiveAttackIndicator == null || !this.ActiveAttackIndicator.IsShowing)
+            {
+                this.ActiveAttackIndicator = this.telegraphVisual.Acquire(this.MoveId);
+            }
+
+            this.ActiveAttackIndicator.Show(
+                worldCenter,
+                size,
+                this.scheduler.TelegraphDuration,
+                this.IndicatorGrowthOrigin);
         }
 
         protected void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
         {
-            this.timeline.UpdateTelegraphLayout(worldCenter, size);
+            if (this.ActiveAttackIndicator != null && this.ActiveAttackIndicator.IsShowing)
+            {
+                // Show while already visible preserves progress and can retarget growth origin on face flips.
+                this.ActiveAttackIndicator.Show(
+                    worldCenter,
+                    size,
+                    this.scheduler.TelegraphDuration,
+                    this.IndicatorGrowthOrigin);
+            }
+            else
+            {
+                this.ShowTelegraph(worldCenter, size);
+            }
         }
 
-        protected AttackSpace ReadAttackSpace()
+        private void PublishAttackPhase(AttackExecutionPhase phase)
         {
-            var target = this.PlayerTarget;
-            var space = new AttackSpace
+            this.Bus?.Publish(new EnemyAttackPhaseSignal
             {
-                BodyPosition = this.transform.position,
-                FacingSign = this.FacingSign,
-                HasTarget = target != null,
-                TargetPosition = target != null ? target.position : this.transform.position,
-            };
-
-            if (this.arenaBoundsSensor != null)
-            {
-                space.HasArena = true;
-                space.ArenaMinX = this.arenaBoundsSensor.ArenaMinX;
-                space.ArenaMaxX = this.arenaBoundsSensor.ArenaMaxX;
-                space.ArenaEdgeMargin = this.arenaBoundsSensor.ArenaEdgeMargin;
-            }
-
-            return space;
+                MoveId = this.MoveId,
+                Phase = phase,
+                WorldPosition = this.transform.position,
+            });
         }
 
         protected bool FaceTarget()
@@ -344,6 +440,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 damage,
                 this.hitMask,
                 this.hitTargetsThisSwing);
+        }
+
+        protected virtual void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
+        {
+        }
+
+        protected virtual void OnActiveEnter()
+        {
+        }
+
+        protected virtual void OnActiveTick(float deltaTime)
+        {
+        }
+
+        protected virtual void OnRecoveryEnter()
+        {
+        }
+
+        protected virtual void OnCompleted()
+        {
+        }
+
+        protected virtual void OnCancelled()
+        {
         }
 
         private bool IsDead()
