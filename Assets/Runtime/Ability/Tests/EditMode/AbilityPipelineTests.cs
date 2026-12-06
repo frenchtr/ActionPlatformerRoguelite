@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -143,6 +144,159 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void ManaCost_InsufficientMana_PublishesDenialWithoutSpending()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            mana.Spend(null, 90f);
+
+            ManaDeniedSignal? denied = null;
+            var spentDuringAttempt = 0;
+            bus.Subscribe<ManaDeniedSignal>(signal => denied = signal);
+            bus.Subscribe<SpentSignal>(_ => spentDuringAttempt++);
+
+            var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 0f);
+
+            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(mana.Current.Value, Is.EqualTo(10f));
+            Assert.That(spentDuringAttempt, Is.EqualTo(0));
+            Assert.That(denied, Is.Not.Null);
+            Assert.That(denied.Value.Target, Is.SameAs((IHasMana)manaHost));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void CanActivate_WhenManaIsShort_DoesNotPublishDenial()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            mana.Spend(null, 90f);
+
+            var deniedCount = 0;
+            bus.Subscribe<ManaDeniedSignal>(_ => deniedCount++);
+
+            var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 0f);
+
+            Assert.That(ability.CanActivate(), Is.False);
+            Assert.That(deniedCount, Is.EqualTo(0));
+            Assert.That(mana.Current.Value, Is.EqualTo(10f));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void ManaCost_AffordableCast_DoesNotPublishDenial()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+
+            var deniedCount = 0;
+            bus.Subscribe<ManaDeniedSignal>(_ => deniedCount++);
+
+            var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 0f);
+
+            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(deniedCount, Is.EqualTo(0));
+            Assert.That(mana.Current.Value, Is.EqualTo(75f));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void CooldownRejectsBeforeMana_DoesNotPublishDenial()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            mana.Spend(null, 90f);
+
+            var deniedCount = 0;
+            bus.Subscribe<ManaDeniedSignal>(_ => deniedCount++);
+
+            var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 3f);
+            Assert.That(ability.CooldownCost.TryBeginCooldown(), Is.True);
+            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(deniedCount, Is.EqualTo(0));
+            Assert.That(mana.Current.Value, Is.EqualTo(10f));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void HealthCost_InsufficientHealth_PublishesHealthDenialOnly()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var healthHost = root.AddComponent<PipelineHealthHost>();
+            var health = healthHost.Init(bus, 100f);
+            health.Spend(null, 90f);
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+
+            HealthDeniedSignal? healthDenied = null;
+            var manaDeniedCount = 0;
+            bus.Subscribe<HealthDeniedSignal>(signal => healthDenied = signal);
+            bus.Subscribe<ManaDeniedSignal>(_ => manaDeniedCount++);
+
+            var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 0f);
+            ability.ConvertManaCostToHealthCost();
+
+            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(health.Current.Value, Is.EqualTo(10f));
+            Assert.That(mana.Current.Value, Is.EqualTo(100f));
+            Assert.That(manaDeniedCount, Is.EqualTo(0));
+            Assert.That(healthDenied, Is.Not.Null);
+            Assert.That(healthDenied.Value.Target, Is.SameAs((IHasHealth)healthHost));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void ChannelTick_InsufficientMana_PublishesDenial()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            mana.Spend(null, 100f);
+            var caster = root.AddComponent<AbilityCasterModule>();
+            var abilityGo = new GameObject("Channel");
+            abilityGo.transform.SetParent(root.transform);
+
+            var ability = abilityGo.AddComponent<Ability>();
+            abilityGo.AddComponent<PressTrigger>();
+            var cooldown = abilityGo.AddComponent<CooldownCost>();
+            var manaCost = abilityGo.AddComponent<ManaCost>();
+            manaCost.Amount = 25f;
+            abilityGo.AddComponent<ChannelDelivery>();
+            cooldown.Configure(caster, bus, 0f);
+
+            SetField(ability, "conditionComponents", new MonoBehaviour[] { cooldown });
+            SetField(ability, "costComponents", new MonoBehaviour[] { cooldown });
+            SetField(ability, "channelTickConditionComponents", new MonoBehaviour[] { manaCost });
+            ability.AutoBindFromSiblings();
+            ability.BindCaster(caster);
+
+            var deniedCount = 0;
+            bus.Subscribe<ManaDeniedSignal>(_ => deniedCount++);
+
+            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(deniedCount, Is.EqualTo(1));
+            Assert.That(mana.Current.Value, Is.EqualTo(0f));
+            Assert.That(ability.State, Is.EqualTo(AbilityState.Idle));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
         public void ChargeCost_SpendsAndRecharges()
         {
             var go = new GameObject("Charges");
@@ -232,6 +386,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(stopped, Is.EqualTo(1));
 
             Object.DestroyImmediate(go);
+        }
+
+        private static Ability CreateSignaturePulse(
+            GameObject root,
+            ISignalBus bus,
+            float manaCostAmount,
+            float cooldownDuration)
+        {
+            var caster = root.AddComponent<AbilityCasterModule>();
+            var abilityGo = new GameObject("SignaturePulse");
+            abilityGo.transform.SetParent(root.transform);
+
+            var ability = abilityGo.AddComponent<Ability>();
+            abilityGo.AddComponent<PressTrigger>();
+            var cooldown = abilityGo.AddComponent<CooldownCost>();
+            var manaCost = abilityGo.AddComponent<ManaCost>();
+            manaCost.Amount = manaCostAmount;
+            abilityGo.AddComponent<SelfAim>();
+            abilityGo.AddComponent<SphereAoEResolver>();
+            abilityGo.AddComponent<InstantDelivery>();
+            abilityGo.AddComponent<DamageEffect>();
+
+            cooldown.Configure(caster, bus, cooldownDuration);
+            ability.AutoBindFromSiblings();
+            ability.BindCaster(caster);
+            return ability;
+        }
+
+        private static void SetField(object target, string name, object value)
+        {
+            var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, name);
+            field.SetValue(target, value);
         }
 
         private static IHasHealth CreateHealth(ISignalBus bus, float max, float current)
