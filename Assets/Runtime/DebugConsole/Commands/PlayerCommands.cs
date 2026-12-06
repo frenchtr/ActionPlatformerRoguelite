@@ -302,7 +302,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
                 return "Ability already evolved.";
             }
 
-            caster.Evolve(cooldownReduction);
+            caster.Evolve(0f);
+            var next = Mathf.Max(0.5f, caster.CooldownDuration - Mathf.Max(0f, cooldownReduction));
+            caster.SetCooldownDuration(next);
             return $"Ability evolved. duration={caster.CooldownDuration:0.##}.";
         }
 
