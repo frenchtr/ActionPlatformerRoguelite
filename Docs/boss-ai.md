@@ -6,14 +6,14 @@ All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **B
 
 | Layer | Responsibility | Key Components / Assets |
 | --- | --- | --- |
-| **1. Universal Entity Shell** | Single root graph for every AI entity: phase-transition interrupts, aggro gate, dynamic `BrainGraph` dispatch (`RunSubgraphDynamic`), recovery rest, and `IdleVerb` fallback | `Assets/Runtime/AI/Graphs/EntityShellGraph.asset` |
+| **1. Universal Entity Shell** | Single root graph for every AI entity: phase-transition interrupts, stuck-jump interrupt, aggro gate, dynamic `BrainGraph` dispatch (`RunSubgraphDynamic`), recovery rest, and `IdleVerb` fallback | `Assets/Runtime/AI/Graphs/EntityShellGraph.asset` |
 | **2. Co-located Entity Brains** | Optional enemy-specific overrides (phase gates, low-health pressure, signature tactics) delegating to reusable Archetypes | `Assets/Runtime/Elite/EliteBrain.asset`, `Assets/Runtime/Boss/BossBrain.asset` |
 | **3. Archetype Playbooks** | Reusable `Situation -> Tactic` playbooks defining combat personality (`Aggressive`, `Defensive`, `Supportive`, `Balanced`) | `Assets/Runtime/AI/Graphs/Archetypes/*.asset` |
-| **4. Situation Predicates** | Pure Blackboard conditions gating which Tactic runs (`DistanceInRangeCondition`, `FloatAtMostCondition`, `VariableComparisonCondition`) | `Assets/Runtime/AI/Behavior/DistanceInRangeCondition.cs`, `FloatAtMostCondition.cs` |
+| **4. Situation Predicates** | Pure Blackboard conditions gating which Tactic runs (`DistanceInRangeCondition`, `FloatAtMostCondition`, `VariableComparisonCondition`, `IsStuck` + `StuckEscape`) | `Assets/Runtime/AI/Behavior/DistanceInRangeCondition.cs`, `FloatAtMostCondition.cs`, `Assets/Runtime/AI/StuckEscapePlanner.cs` |
 | **5. Goal-Oriented Tactics** | Reusable "Do X" subgraphs with **no macro entry range guard**; compose movement and explicit verb Action fallbacks | `Assets/Runtime/AI/Graphs/Tactics/*.asset` |
 | **6. Polymorphic Verb Seam** | `IAIVerb` + abstract `AIVerbBase` (`MonoBehaviour`) inherited by `AICombatBehaviourBase`, `PatrolBehaviour`, and `AbilityVerbAdapter`, driven by explicit direct-`GetComponent` Action nodes (`ExecuteVerbActionBase<TVerb>`) and Blackboard-slot `ExecuteVerbAction` | `IAIVerb`, `AIVerbBase`, `AbilityVerbAdapter`, `ExecuteVerbActionBase<TVerb>`, `ExecuteMeleeSlashAction`, `ExecuteChargeAttackAction`, `ExecuteGroundSlamAction`, `ExecuteLeapSlamAction`, `ExecuteSlamBarrageAction`, `ExecuteBeamAttackAction`, `ExecuteWarpAction`, `ExecuteVerbAction` |
-| **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
-| **8. KCC Locomotion & Combat Feedback** | Physics-safe movement, gravity, wall clamping, leap arcs, teleports, telegraphs, contact damage, and hit flashes | `CharacterMovementController`, `MoveModule`, `AICommandBridge`, `AIMotionModule`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
+| **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `StuckSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
+| **8. KCC Locomotion & Combat Feedback** | Physics-safe movement, gravity, wall clamping, leap arcs, teleports, a committed enemy ground jump (launch `12`, no air or wall jump, will not clear a rise above `2`), telegraphs, contact damage, and hit flashes | `CharacterMovementController`, `MoveModule`, `JumpModule`, `AICommandBridge`, `AIMotionModule`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
 
 ### Attack indicators (telegraph timing)
 
@@ -62,6 +62,7 @@ Tactics contain **no macro entry range guard**; Situations in Archetypes/Brains 
 - **`HoldPerimeterTactic`**: Holds horizontal standoff offset (`AssignedSlotOffset` + standoff distance outside melee pocket) via `ChasePlayerAction`, then faces the player.
 - **`SupportAlliesTactic`**: Runs `ExecuteVerbAction` on the prefab's polymorphic `SupportVerb` slot (e.g. a heal, summon, or buff `AIVerbBase` / `AbilityVerbAdapter`).
 - **`KamikazeTactic`**: Closes to tight range via `ChasePlayerAction`, then runs `ExecuteVerbAction` on `DetonateVerb` -> `ExecuteGroundSlamAction` -> `ExecuteLeapSlamAction`.
+- **`UnstuckTactic`**: Shell interrupt while `IsStuck` and `StuckEscape` is not `None`. Selector: `JumpOnto` -> `[Self] jumps onto the platform`, `JumpAcross` -> `[Self] jumps across the gap`, `JumpOver` -> `[Self] jumps over the obstacle`. One full ground hop. A repeat of that same escape waits `0.5s`. Arena walls taller than `2` and ceiling-clipped arcs stay `None`, so the brain keeps running.
 
 ### Archetypes (`Assets/Runtime/AI/Graphs/Archetypes/`)
 

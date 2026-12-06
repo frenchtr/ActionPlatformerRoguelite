@@ -13,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
         public const string DistanceToPlayer = "DistanceToPlayer";
         public const string VerticalOffsetToPlayer = "VerticalOffsetToPlayer";
         public const string IsPlayerElevated = "IsPlayerElevated";
+        public const string IsStuck = "IsStuck";
+        public const string StuckEscape = "StuckEscape";
         public const string DistanceToFacingWall = "DistanceToFacingWall";
         public const string PlayerCornerednessRatio = "PlayerCornerednessRatio";
 

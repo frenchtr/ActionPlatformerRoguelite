@@ -37,6 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         public const string HoldPerimeterTacticPath = "Assets/Runtime/AI/Graphs/Tactics/HoldPerimeterTactic.asset";
         public const string SupportAlliesTacticPath = "Assets/Runtime/AI/Graphs/Tactics/SupportAlliesTactic.asset";
         public const string KamikazeTacticPath = "Assets/Runtime/AI/Graphs/Tactics/KamikazeTactic.asset";
+        public const string UnstuckTacticPath = "Assets/Runtime/AI/Graphs/Tactics/UnstuckTactic.asset";
 
         // Archetype subgraph asset paths
         public const string AggressiveArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/AggressiveArchetype.asset";
@@ -95,6 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var holdPerimeter = BuildHoldPerimeterTactic(sharedBlackboard);
             var supportAllies = BuildSupportAlliesTactic(sharedBlackboard);
             var kamikaze = BuildKamikazeTactic(sharedBlackboard);
+            var unstuck = BuildUnstuckTactic(sharedBlackboard);
 
             // Layer 4: Archetype subgraphs (Situation -> Tactic)
             var aggressive = BuildAggressiveArchetype(sharedBlackboard, punishPocket, closeGap, closeToMelee, holdPerimeter);
@@ -107,13 +109,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var bossBrain = BuildBossBrain(sharedBlackboard, rangedPressure, aggressive);
 
             // Layer 1: Universal Root Shell
-            var shell = BuildEntityShellGraph(sharedBlackboard);
+            var shell = BuildEntityShellGraph(sharedBlackboard, unstuck);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             return
-                $"Built AICombatBlackboard + 8 Tactics + 4 Archetypes + 2 Entity Brains + EntityShellGraph: " +
+                $"Built AICombatBlackboard + 9 Tactics + 4 Archetypes + 2 Entity Brains + EntityShellGraph: " +
                 $"Shell={shell.Runtime.name}, " +
                 $"Brains=[{eliteBrain.Runtime.name}, {bossBrain.Runtime.name}], " +
                 $"Archetypes=[{aggressive.Runtime.name}, {defensive.Runtime.name}, {supportive.Runtime.name}, {balanced.Runtime.name}]";
@@ -161,6 +163,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AddSharedVariable(blackboard, AIBlackboardVariableNames.DistanceToPlayer, 999f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.VerticalOffsetToPlayer, 0f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.IsPlayerElevated, false);
+            AddSharedVariable(blackboard, AIBlackboardVariableNames.IsStuck, false);
+            AddSharedVariable(blackboard, AIBlackboardVariableNames.StuckEscape, StuckEscape.None);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.DistanceToFacingWall, 999f);
             AddSharedVariable(blackboard, AIBlackboardVariableNames.PlayerCornerednessRatio, 0f);
 
@@ -669,7 +673,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         // Layer 1: Universal Root Shell (EntityShellGraph)
         // =====================================================================
 
-        private static BuiltGraph BuildEntityShellGraph(ScriptableObject sharedBlackboard)
+        private static BuiltGraph BuildUnstuckTactic(ScriptableObject sharedBlackboard)
+        {
+            var g = BeginGraph(
+                UnstuckTacticPath,
+                "UnstuckTactic",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] executes Unstuck tactic");
+
+            var selector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var selOut = GetDefaultOutputPort(selector);
+
+            var ontoGuard = g.CreateConditionalGuard(new Vector2(0f, 200f), selOut, "None", requiresAll: true);
+            AddEnumCondition(g, ontoGuard, AIBlackboardVariableNames.StuckEscape, StuckEscape.JumpOnto);
+            var onto = g.CreateAction(typeof(JumpOntoPlatformAction), new Vector2(0f, 380f), GetDefaultOutputPort(ontoGuard));
+            g.LinkField(onto, "Self", AIBlackboardVariableNames.Self);
+
+            var acrossGuard = g.CreateConditionalGuard(new Vector2(360f, 200f), selOut, "None", requiresAll: true);
+            AddEnumCondition(g, acrossGuard, AIBlackboardVariableNames.StuckEscape, StuckEscape.JumpAcross);
+            var across = g.CreateAction(typeof(JumpAcrossGapAction), new Vector2(360f, 380f), GetDefaultOutputPort(acrossGuard));
+            g.LinkField(across, "Self", AIBlackboardVariableNames.Self);
+
+            var overGuard = g.CreateConditionalGuard(new Vector2(720f, 200f), selOut, "None", requiresAll: true);
+            AddEnumCondition(g, overGuard, AIBlackboardVariableNames.StuckEscape, StuckEscape.JumpOver);
+            var over = g.CreateAction(typeof(JumpOverObstacleAction), new Vector2(720f, 380f), GetDefaultOutputPort(overGuard));
+            g.LinkField(over, "Self", AIBlackboardVariableNames.Self);
+
+            return g.FinalizeGraph();
+        }
+
+        private static BuiltGraph BuildEntityShellGraph(ScriptableObject sharedBlackboard, BuiltGraph unstuckTactic)
         {
             var g = BeginGraph(
                 EntityShellGraphPath,
@@ -709,7 +744,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var phaseRest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(360f, 560f), phaseSeqOut);
             g.LinkField(phaseRest, "Duration", AIBlackboardVariableNames.RecoveryRestDuration);
 
-            // Branch 1 (LowerPriority, HasPlayerTarget == true && DistanceToPlayer <= AggroDetectionRange): Dynamic BrainGraph -> RecoveryRest
+            // Branch 1 (LowerPriority, stuck with a jump escape): abort the brain and hop out
+            var unstuckGuard = g.CreateConditionalGuard(new Vector2(340f, 200f), rootSelOut, "LowerPriority", requiresAll: true);
+            AddBoolCondition(g, unstuckGuard, AIBlackboardVariableNames.IsStuck, true);
+            AddEnumCondition(g, unstuckGuard, AIBlackboardVariableNames.StuckEscape, StuckEscape.None, ConditionOperator.NotEqual);
+            g.CreateStaticSubgraphNode(new Vector2(340f, 400f), GetDefaultOutputPort(unstuckGuard), unstuckTactic);
+
+            // Branch 2 (LowerPriority, HasPlayerTarget == true && DistanceToPlayer <= AggroDetectionRange): Dynamic BrainGraph -> RecoveryRest
             var combatGuard = g.CreateConditionalGuard(new Vector2(680f, 200f), rootSelOut, "LowerPriority", requiresAll: true);
             AddBoolCondition(g, combatGuard, AIBlackboardVariableNames.HasPlayerTarget, true);
             AddDistanceRangeCondition(g, combatGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.AggroDetectionRange);
@@ -721,7 +762,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var combatRest = g.CreateAction(typeof(WaitForRecoveryRestAction), new Vector2(860f, 560f), combatSeqOut);
             g.LinkField(combatRest, "Duration", AIBlackboardVariableNames.RecoveryRestDuration);
 
-            // Branch 2 (Idle Fallback): Selector -> ExecuteVerb(IdleVerb) -> Wait(0.1f)
+            // Branch 3 (Idle Fallback): Selector -> ExecuteVerb(IdleVerb) -> Wait(0.1f)
             var idleSelector = g.CreateComposite(FindRequiredType("Unity.Behavior.SelectorComposite"), new Vector2(1260f, 200f), rootSelOut);
             var idleSelOut = GetDefaultOutputPort(idleSelector);
             g.CreateExecuteVerbFromVariableAction(
@@ -739,6 +780,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         // =====================================================================
         // Shared Condition Composition Helpers
         // =====================================================================
+
+        private static void AddEnumCondition<TEnum>(
+            GraphContext g,
+            object guardNode,
+            string variableName,
+            TEnum expected,
+            ConditionOperator op = ConditionOperator.Equal) where TEnum : Enum
+        {
+            g.AddCondition(guardNode, FindRequiredType("Unity.Behavior.VariableComparisonCondition"), c =>
+            {
+                g.LinkConditionVariableComparisonEnum(c, variableName, op, expected);
+            });
+        }
 
         private static void AddBoolCondition(GraphContext g, object guardNode, string variableName, bool expected)
         {

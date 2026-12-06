@@ -43,6 +43,8 @@ GameObject:
   - component: {fileID: 447201470000000002}
   - component: {fileID: 447201470000000003}
   - component: {fileID: 447201470000000004}
+  - component: {fileID: 7100000000000000005}
+  - component: {fileID: 7100000000000000006}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -335,6 +337,7 @@ MonoBehaviour:
   modules:
   - {fileID: 6381725235973580475}
   - {fileID: 2897619804808883807}
+  - {fileID: 7100000000000000005}
 --- !u!114 &6381725235973580475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1358,3 +1361,42 @@ MonoBehaviour:
     FrequencyGain: 1
     Duration: 1
     m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &7100000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e0359025ecd8f7439bd21662d446e3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.JumpModule
+  JumpSpeed: 12
+  AirJumpSpeed: 12
+  WallJumpUpSpeed: 12
+  WallJumpPushSpeed: 10
+  MaxAirJumps: 0
+  CoyoteTime: 0.1
+  BufferTime: 0.1
+  JumpCutMultiplier: 0.5
+  AllowAirJump: 0
+  AllowWallJump: 0
+  audioService: {fileID: 0}
+  jumpCue: {fileID: 0}
+  wallJumpCue: {fileID: 0}
+  landCue: {fileID: 0}
+--- !u!114 &7100000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c1a15800034f6a9b2c3d4e5f607183, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.StuckSensor
+
