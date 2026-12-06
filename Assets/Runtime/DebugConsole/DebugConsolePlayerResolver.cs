@@ -23,7 +23,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
 using TravisRFrench.Signals;
 using UnityEngine;
-using Object = UnityEngine.Object;
 using ExperienceState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.Experience;
 using HealthState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health;
 using ManaState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana.Mana;
