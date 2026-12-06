@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
     public sealed class EventNpcInteractableTests
     {
         [Test]
-        public void TryClear_PublishesOneSuppressedClear_ForThatRoom()
+        public void TryClear_PublishesOneClear_ForThatRoom()
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var roomObject = new GameObject("EventRoom");
@@ -46,8 +46,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(npc.IsCleared, Is.True);
                 Assert.That(clears, Is.EqualTo(1));
                 Assert.That(roomId, Is.EqualTo("Event_8"));
-                Assert.That(suppressGold, Is.True);
-                Assert.That(suppressFanfare, Is.True);
+                Assert.That(suppressGold, Is.False);
+                Assert.That(suppressFanfare, Is.False);
 
                 Assert.That(npc.TryClear(), Is.False);
                 Assert.That(clears, Is.EqualTo(1));
