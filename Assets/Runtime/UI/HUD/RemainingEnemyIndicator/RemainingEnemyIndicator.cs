@@ -129,7 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
 
         private static RoomModule FindPlayerRoom()
         {
-            var rooms = Room.ActiveRooms;
+            var rooms = RoomModule.ActiveRooms;
             for (var i = 0; i < rooms.Count; i++)
             {
                 var room = rooms[i];
