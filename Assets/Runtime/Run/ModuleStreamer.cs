@@ -829,15 +829,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return tcs.Task;
         }
 
-        private static HashSet<int> CaptureLoadedSceneHandles()
+        private static HashSet<ulong> CaptureLoadedSceneHandles()
         {
-            var handles = new HashSet<int>();
+            var handles = new HashSet<ulong>();
             for (var i = 0; i < SceneManager.sceneCount; i++)
             {
                 var scene = SceneManager.GetSceneAt(i);
                 if (scene.IsValid())
                 {
-                    handles.Add(scene.handle);
+                    handles.Add(scene.handle.GetRawData());
                 }
             }
 
@@ -846,7 +846,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private static bool TryFindNewlyLoadedScene(
             string sceneName,
-            HashSet<int> handlesBefore,
+            HashSet<ulong> handlesBefore,
             out Scene scene)
         {
             for (var i = 0; i < SceneManager.sceneCount; i++)
@@ -857,7 +857,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     continue;
                 }
 
-                if (handlesBefore != null && handlesBefore.Contains(candidate.handle))
+                if (handlesBefore != null && handlesBefore.Contains(candidate.handle.GetRawData()))
                 {
                     continue;
                 }
