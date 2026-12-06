@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
@@ -114,6 +115,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     var room = loaded.GetComponent<RoomModule>()
                         ?? loaded.GetComponentInChildren<RoomModule>(true);
                     ShopRoomIds.Assign(room, chainIndex);
+                    EventRoomIds.Assign(room, chainIndex);
 
                     if (alignToPrevious != null)
                     {

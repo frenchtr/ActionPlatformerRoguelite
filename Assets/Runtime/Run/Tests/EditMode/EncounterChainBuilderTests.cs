@@ -103,6 +103,100 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
+        public void AreAdjacentForbidden_SeparatesDifferentReliefRooms()
+        {
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Shop, RoomType.Rest),
+                Is.True);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Event, RoomType.Shop),
+                Is.True);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Rest, RoomType.Event),
+                Is.True);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Event, RoomType.Event),
+                Is.False);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Event, RoomType.Horde),
+                Is.False);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Elite, RoomType.Event),
+                Is.False);
+        }
+
+        [Test]
+        public void Build_EventPool_PlacesEventScenes()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 6,
+                seed: 1,
+                new RunRoomTypePool(RoomType.Event, 100f, "Event"));
+            try
+            {
+                var entries = EncounterChainBuilder.Build(recipe, new Random(1));
+                var mids = ExtractMidTypes(entries);
+                Assert.That(mids, Has.Count.EqualTo(6));
+                Assert.That(mids, Is.All.EqualTo(RoomType.Event));
+                Assert.That(ExtractMidScenes(entries), Is.All.EqualTo("Event"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_ZeroWeightEvent_IsExcluded()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 12,
+                seed: 4,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Event, 0f, "Event"));
+            try
+            {
+                var mids = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(4)));
+                Assert.That(mids, Has.None.EqualTo(RoomType.Event));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_NeverPlacesEventNextToShopOrRest()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 11,
+                new RunRoomTypePool(RoomType.Event, 40f, "Event"),
+                new RunRoomTypePool(RoomType.Shop, 30f, "Shop"),
+                new RunRoomTypePool(RoomType.Rest, 30f, "Rest"));
+            try
+            {
+                for (var seed = 0; seed < 40; seed++)
+                {
+                    var mids = ExtractMidTypes(
+                        EncounterChainBuilder.Build(recipe, new Random(seed)));
+                    for (var i = 0; i < mids.Count - 1; i++)
+                    {
+                        Assert.That(
+                            EncounterChainBuilder.AreAdjacentForbidden(mids[i], mids[i + 1]),
+                            Is.False,
+                            $"relief adjacency at mid {i} seed {seed}: {mids[i]}/{mids[i + 1]}");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
         public void Build_NeverPlacesShopNextToRest()
         {
             var recipe = this.CreateRecipe(
