@@ -2,6 +2,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -66,6 +67,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             Assert.IsTrue(relic.CanOffer(host));
             Assert.IsTrue(evolutions.TryAcquire("crimson-arc"));
             Assert.IsFalse(weapon.IsEvolved);
+        }
+
+        [Test]
+        public void ClearOfferingBuild_ClearsTakenUniqueOfferings()
+        {
+            var taken = new TakenOfferingSet();
+            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            offering.name = "Second Wind";
+            SetField(offering, "displayName", "Second Wind");
+            SetField(offering, "unique", true);
+
+            var host = new FakeHost(
+                new RelicInventory(),
+                new EvolutionState(),
+                new FakeWeapon(20f),
+                new FakeAbility(4f),
+                taken,
+                new FakeHasHealth());
+
+            taken.Mark(offering);
+            Assert.IsTrue(taken.Contains(offering));
+            Assert.IsFalse(offering.CanOffer(host));
+
+            RunMetaBootstrap.ClearOfferingBuild(host);
+
+            Assert.IsFalse(taken.Contains(offering));
+            Assert.IsTrue(offering.CanOffer(host));
         }
 
         private static RelicDefinition CreateRelic(string id)
@@ -166,23 +194,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             }
         }
 
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public IHealth Health => null;
+        }
+
         private sealed class FakeHost : IOfferingHost
         {
             private readonly IRelicInventory inventory;
             private readonly IEvolutionState evolutions;
             private readonly IWeaponLoadout weapon;
             private readonly IAbilityLoadout ability;
+            private readonly ITakenOfferings taken;
+            private readonly IHasHealth health;
 
             public FakeHost(
                 IRelicInventory inventory,
                 IEvolutionState evolutions,
                 IWeaponLoadout weapon,
-                IAbilityLoadout ability)
+                IAbilityLoadout ability,
+                ITakenOfferings taken = null,
+                IHasHealth health = null)
             {
                 this.inventory = inventory;
                 this.evolutions = evolutions;
                 this.weapon = weapon;
                 this.ability = ability;
+                this.taken = taken;
+                this.health = health;
             }
 
             public bool TryGet<T>(out T capability) where T : class
@@ -208,6 +247,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 if (this.ability is T ab)
                 {
                     capability = ab;
+                    return true;
+                }
+
+                if (this.taken is T takenCapability)
+                {
+                    capability = takenCapability;
+                    return true;
+                }
+
+                if (this.health is T healthCapability)
+                {
+                    capability = healthCapability;
                     return true;
                 }
 
