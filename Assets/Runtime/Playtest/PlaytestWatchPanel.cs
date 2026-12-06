@@ -6,14 +6,14 @@ using UnityEngine.UI;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 {
     /// <summary>
-    /// Always-on watch controls: pause, 1x, 2x, 4x, god mode, and run again.
+    /// Always-on watch controls: pause, 1x, 2x, 4x, 10x, god mode, and run again.
     /// Built in code so a play session does not need a scene prefab.
     /// </summary>
     public sealed class PlaytestWatchPanel : MonoBehaviour
     {
         private static readonly Color IdleColor = new(0.16f, 0.17f, 0.2f, 0.94f);
         private static readonly Color ActiveColor = new(0.86f, 0.55f, 0.16f, 1f);
-        private static readonly float[] Scales = { 0f, 1f, 2f, 4f };
+        private static readonly float[] Scales = { 0f, 1f, 2f, 4f, 10f };
 
         private Image[] scaleImages = Array.Empty<Image>();
         private Text statusText;
@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(12f, -12f);
-            rect.sizeDelta = new Vector2(760f, 40f);
+            rect.sizeDelta = new Vector2(862f, 40f);
 
             var background = root.AddComponent<Image>();
             background.color = new Color(0.05f, 0.06f, 0.08f, 0.88f);
@@ -107,6 +107,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             {
                 this.ScaleChosen?.Invoke(4f);
             }
+            else if (keyboard.digit9Key.wasPressedThisFrame || keyboard.numpad9Key.wasPressedThisFrame)
+            {
+                this.ScaleChosen?.Invoke(10f);
+            }
             else if (keyboard.digit0Key.wasPressedThisFrame
                 || keyboard.numpad0Key.wasPressedThisFrame
                 || keyboard.pKey.wasPressedThisFrame)
@@ -125,7 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             this.scaleImages = new Image[Scales.Length];
-            var labels = new[] { "Pause", "1x", "2x", "4x" };
+            var labels = new[] { "Pause", "1x", "2x", "4x", "10x" };
             for (var i = 0; i < Scales.Length; i++)
             {
                 var scale = Scales[i];
@@ -134,15 +138,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 button.onClick.AddListener(() => this.ScaleChosen?.Invoke(scale));
             }
 
-            var god = CreateButton(rect, "God", font, new Vector2(328f, -6f), new Vector2(84f, 28f));
+            var god = CreateButton(rect, "God", font, new Vector2(400f, -6f), new Vector2(84f, 28f));
             this.godText = god.GetComponentInChildren<Text>();
             god.onClick.AddListener(this.OnGodClicked);
 
-            var again = CreateButton(rect, "Again", font, new Vector2(418f, -6f), new Vector2(92f, 28f));
+            var again = CreateButton(rect, "Again", font, new Vector2(492f, -6f), new Vector2(92f, 28f));
             this.againText = again.GetComponentInChildren<Text>();
             again.onClick.AddListener(this.OnAgainClicked);
 
-            var stop = CreateButton(rect, "Stop", font, new Vector2(516f, -6f), new Vector2(72f, 28f));
+            var stop = CreateButton(rect, "Stop", font, new Vector2(592f, -6f), new Vector2(72f, 28f));
             stop.onClick.AddListener(() => this.StopChosen?.Invoke());
 
             var statusGo = new GameObject("Status", typeof(RectTransform), typeof(Text));
@@ -151,8 +155,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             statusRect.anchorMin = new Vector2(0f, 1f);
             statusRect.anchorMax = new Vector2(0f, 1f);
             statusRect.pivot = new Vector2(0f, 1f);
-            statusRect.anchoredPosition = new Vector2(596f, -6f);
-            statusRect.sizeDelta = new Vector2(156f, 28f);
+            statusRect.anchoredPosition = new Vector2(672f, -6f);
+            statusRect.sizeDelta = new Vector2(180f, 28f);
             this.statusText = statusGo.GetComponent<Text>();
             this.statusText.font = font;
             this.statusText.fontSize = 13;

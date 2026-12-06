@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             this.lastProgressTime = Time.time;
             this.EnsurePanel();
             this.ApplyScale(this.requestedScale);
-            Debug.Log("[Playtest] Watching. Keys: 1, 2, 4 speed, 0 or P pause, G god.", this);
+            Debug.Log("[Playtest] Watching. Keys: 1, 2, 4, 9 speed, 0 or P pause, G god.", this);
         }
 
         public void Stop()
