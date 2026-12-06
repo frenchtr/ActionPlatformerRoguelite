@@ -219,7 +219,10 @@ MonoBehaviour:
   preloadAhead: 2
   preloadHubWestGate: 1
   preloadTrailingHubEastGate: 1
-  hubWestGateSceneName: Gate
+  hubWestGateScene:
+    sceneName: Gate
+    assetGuid: 
+  hubWestGateSceneName: 
   beginOnStart: 0
   runSession: {fileID: 11400000, guid: 2f18af52b57f46dcae601737ddb690ff, type: 2}
   defaultStarterKit: {fileID: 11400000, guid: 75a23d5c453d4e47a1d5ed03fa4241de, type: 2}
@@ -258,6 +261,8 @@ MonoBehaviour:
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
   player: {fileID: 271990495}
   goldWallet: {fileID: 0}
+  playerExperience: {fileID: 0}
+  playerMana: {fileID: 0}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   runController: {fileID: 202200868}
   shopStockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}
@@ -370,6 +375,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
+--- !u!4 &271990496 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6861730630016510851, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
+  m_PrefabInstance: {fileID: 271990491}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &271990497 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8844221100112233445, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -381,11 +391,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 932ad70dea984a3191727d6ab3e37d23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions.ConditionBank
---- !u!4 &271990496 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6861730630016510851, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
-  m_PrefabInstance: {fileID: 271990491}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &362484885
 GameObject:
   m_ObjectHideFlags: 0
@@ -873,6 +878,10 @@ PrefabInstance:
       propertyPath: entity
       value: 
       objectReference: {fileID: 271990494}
+    - target: {fileID: 8123456789012340201, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
+      propertyPath: bank
+      value: 
+      objectReference: {fileID: 271990497}
     - target: {fileID: 8368388710688872432, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279900698
@@ -913,10 +922,6 @@ PrefabInstance:
       propertyPath: entity
       value: 
       objectReference: {fileID: 271990495}
-    - target: {fileID: 8123456789012340201, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
-      propertyPath: bank
-      value: 
-      objectReference: {fileID: 271990497}
     - target: {fileID: 9149444530595639320, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
