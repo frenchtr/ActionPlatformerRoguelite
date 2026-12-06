@@ -1,11 +1,14 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 {
-    public sealed class Condition : ICondition
+    public sealed class Condition : ICondition, IIncomingDamageMitigator, IManaSpendSource
     {
         private readonly ConditionTemplate template;
+        private Health registeredHealth;
 
         public Condition(ConditionTemplate template, GameObject source, IConditionBank bank)
         {
@@ -28,6 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         public void OnApplied(EffectContext context)
         {
             this.RunEffects(this.template?.OnAppliedEffects, context);
+            this.TryRegisterMitigator();
         }
 
         public void OnTicked(EffectContext context)
@@ -40,9 +44,88 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             this.RunEffects(this.template?.OnExpiredEffects, context);
         }
 
+        public void OnDispelled(EffectContext context)
+        {
+            this.RunEffects(this.template?.OnDispelledEffects, context);
+        }
+
         public void OnRemoved(EffectContext context)
         {
+            this.UnregisterMitigator();
             this.RunEffects(this.template?.OnRemovedEffects, context);
+        }
+
+        public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
+        {
+            if (this.template == null
+                || this.template.IncomingMitigation != ConditionIncomingMitigation.SpendManaBeforeHealth
+                || amount <= 0f)
+            {
+                return amount;
+            }
+
+            var pool = this.ResolveMana();
+            if (pool == null || pool.Current.Value <= 0f)
+            {
+                return amount;
+            }
+
+            var spent = Mathf.Min(amount, pool.Current.Value);
+            pool.Spend(this, spent);
+            return amount - spent;
+        }
+
+        private void TryRegisterMitigator()
+        {
+            if (this.registeredHealth != null
+                || this.template == null
+                || this.template.IncomingMitigation == ConditionIncomingMitigation.None)
+            {
+                return;
+            }
+
+            var healthBehaviour = this.ResolveHealthBehaviour();
+            if (healthBehaviour?.Health == null)
+            {
+                return;
+            }
+
+            healthBehaviour.Health.AddDamageMitigator(this);
+            this.registeredHealth = healthBehaviour.Health;
+        }
+
+        private void UnregisterMitigator()
+        {
+            if (this.registeredHealth == null)
+            {
+                return;
+            }
+
+            this.registeredHealth.RemoveDamageMitigator(this);
+            this.registeredHealth = null;
+        }
+
+        private HealthBehaviour ResolveHealthBehaviour()
+        {
+            if (this.Bank is not Component component)
+            {
+                return null;
+            }
+
+            return component.GetComponent<HealthBehaviour>()
+                ?? component.GetComponentInParent<HealthBehaviour>();
+        }
+
+        private IMana ResolveMana()
+        {
+            if (this.Bank is not Component component)
+            {
+                return null;
+            }
+
+            var hasMana = component.GetComponent<IHasMana>()
+                ?? component.GetComponentInParent<IHasMana>();
+            return hasMana?.Mana;
         }
 
         private void RunEffects(EffectTemplate[] templates, EffectContext context)
