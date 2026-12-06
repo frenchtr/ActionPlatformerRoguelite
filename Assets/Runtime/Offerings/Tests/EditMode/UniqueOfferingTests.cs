@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void UniqueSustain_CanOfferOnce_ThenDropsOut()
         {
-            var offering = CreateSustain("Second Wind", unique: true, amount: 15f);
+            var offering = CreateSustain("Second Wind", isUnique: true, amount: 15f);
             var host = new SustainHost();
             host.Health.Current.Base = 20f;
 
@@ -33,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void RepeatableSustain_StaysOfferableAfterApply()
         {
-            var offering = CreateSustain("Mending", unique: false, amount: 15f);
+            var offering = CreateSustain("Mending", isUnique: false, amount: 15f);
             var host = new SustainHost();
             host.Health.Current.Base = 20f;
 
@@ -51,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void UniqueWeaponUpgrade_CanOfferOnce_ThenDropsOut()
         {
-            var offering = CreateWeaponUpgrade(unique: true, amount: 10f);
+            var offering = CreateWeaponUpgrade(isUnique: true, amount: 10f);
             var damage = new Stat { Base = 20f };
             var taken = new TakenOfferingSet();
             var host = new CapabilityHost()
@@ -70,17 +70,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void Draw_OmitsTakenUniqueOffering_AndKeepsTheOthers()
         {
-            var unique = CreateSustain("Iron Skin", unique: true, amount: 10f);
-            var repeatable = CreateSustain("Mending", unique: false, amount: 10f);
+            var uniqueOffering = CreateSustain("Iron Skin", isUnique: true, amount: 10f);
+            var repeatable = CreateSustain("Mending", isUnique: false, amount: 10f);
             var host = new SustainHost();
             host.Health.Current.Base = 40f;
 
-            unique.Apply(host);
-            Assert.IsFalse(unique.CanOffer(host));
+            uniqueOffering.Apply(host);
+            Assert.IsFalse(uniqueOffering.CanOffer(host));
 
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
             var sustainPool = ScriptableObject.CreateInstance<OfferingPool>();
-            SetField(sustainPool, "offerings", new[] { unique, repeatable });
+            SetField(sustainPool, "offerings", new[] { uniqueOffering, repeatable });
             SetField(pool, "providers", new ScriptableObject[] { sustainPool });
 
             var drawn = pool.Draw(2, host, new System.Random(1));
@@ -98,24 +98,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.IsNotNull(prefab.GetComponent<TakenOfferingBehaviour>());
         }
 
-        private static OfferingDefinition CreateSustain(string name, bool unique, float amount)
+        private static OfferingDefinition CreateSustain(string name, bool isUnique, float amount)
         {
             var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
             offering.name = name;
             SetField(offering, "displayName", name);
             SetField(offering, "effectType", OfferingEffectType.Heal);
             SetField(offering, "amount", amount);
-            SetField(offering, "unique", unique);
+            SetField(offering, "isUnique", isUnique);
             return offering;
         }
 
-        private static WeaponDamageUpgradeOffering CreateWeaponUpgrade(bool unique, float amount)
+        private static WeaponDamageUpgradeOffering CreateWeaponUpgrade(bool isUnique, float amount)
         {
             var offering = ScriptableObject.CreateInstance<WeaponDamageUpgradeOffering>();
             offering.name = "Sharpened Edge";
             SetField(offering, "displayName", "Sharpened Edge");
             SetField(offering, "amount", amount);
-            SetField(offering, "unique", unique);
+            SetField(offering, "isUnique", isUnique);
             return offering;
         }
 

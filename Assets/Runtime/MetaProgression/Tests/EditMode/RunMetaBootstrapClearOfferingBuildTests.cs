@@ -76,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
             offering.name = "Second Wind";
             SetField(offering, "displayName", "Second Wind");
-            SetField(offering, "unique", true);
+            SetField(offering, "isUnique", true);
 
             var host = new FakeHost(
                 new RelicInventory(),
