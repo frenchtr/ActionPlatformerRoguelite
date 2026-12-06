@@ -20,17 +20,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
         [SerializeField]
         private TMP_Text countLabel;
 
-        private float badgeDistance = 40f;
+        private float badgeGap = 20f;
 
         private void Awake()
         {
-            if (this.badge != null)
+            if (this.arrow != null && this.badge != null)
             {
-                var distance = this.badge.anchoredPosition.magnitude;
-                if (distance > 0.01f)
-                {
-                    this.badgeDistance = distance;
-                }
+                var baseCenter = this.arrow.anchoredPosition + BaseFromPivot(this.arrow);
+                var inwardWhenUp = new Vector2(0f, -1f);
+                this.badgeGap = Vector2.Dot(this.badge.anchoredPosition - baseCenter, inwardWhenUp);
             }
 
             this.Hide();
@@ -70,7 +68,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
 
             if (this.badge != null)
             {
-                this.badge.anchoredPosition = RemainingEnemyIndicatorLayout.InwardOffset(rotationZ, this.badgeDistance);
+                var pivot = this.arrow != null ? this.arrow.anchoredPosition : Vector2.zero;
+                var baseFromPivot = this.arrow != null ? BaseFromPivot(this.arrow) : Vector2.zero;
+                this.badge.anchoredPosition = RemainingEnemyIndicatorLayout.BadgeAnchoredPosition(
+                    pivot,
+                    baseFromPivot,
+                    rotationZ,
+                    this.badgeGap);
                 this.badge.localRotation = Quaternion.identity;
             }
 
@@ -79,6 +83,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
                 this.countLabel.rectTransform.localRotation = Quaternion.identity;
                 this.countLabel.text = Mathf.Max(0, count).ToString();
             }
+        }
+
+        private static Vector2 BaseFromPivot(RectTransform arrow)
+        {
+            var rect = arrow.rect;
+            return new Vector2(rect.center.x, rect.yMin);
         }
     }
 }

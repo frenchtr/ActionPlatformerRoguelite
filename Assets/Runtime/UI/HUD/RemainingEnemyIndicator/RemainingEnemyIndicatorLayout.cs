@@ -71,11 +71,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
             return new IndicatorPlacement(true, targetFromCenter * t, rotationZ);
         }
 
-        public static Vector2 InwardOffset(float rotationZ, float distance)
+        public static Vector2 InwardDirection(float rotationZ)
         {
             var radians = rotationZ * Mathf.Deg2Rad;
-            var outward = new Vector2(-Mathf.Sin(radians), Mathf.Cos(radians));
-            return -outward * distance;
+            return new Vector2(Mathf.Sin(radians), -Mathf.Cos(radians));
+        }
+
+        public static Vector2 InwardOffset(float rotationZ, float distance)
+        {
+            return InwardDirection(rotationZ) * distance;
+        }
+
+        /// <summary>
+        /// Badge center in the marker's anchor space. The arrow pivot and the unrotated
+        /// base-center offset are in that same space. <paramref name="gap"/> is how far
+        /// the badge sits inward of the base center, along the aim.
+        /// </summary>
+        public static Vector2 BadgeAnchoredPosition(
+            Vector2 arrowPivot,
+            Vector2 baseFromPivot,
+            float rotationZ,
+            float gap)
+        {
+            var radians = rotationZ * Mathf.Deg2Rad;
+            var cos = Mathf.Cos(radians);
+            var sin = Mathf.Sin(radians);
+            var rotatedBase = new Vector2(
+                baseFromPivot.x * cos - baseFromPivot.y * sin,
+                baseFromPivot.x * sin + baseFromPivot.y * cos);
+            return arrowPivot + rotatedBase + InwardDirection(rotationZ) * gap;
         }
     }
 }
