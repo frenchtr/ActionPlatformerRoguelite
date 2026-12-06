@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
@@ -98,6 +99,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
         }
 
         [Test]
+        public void LandingMarker_StaysWhereTheBodyWillLand()
+        {
+            var leap = CreateLeap();
+            var marker = new RecordingIndicator();
+            try
+            {
+                Assert.That(leap.Begin(), Is.True);
+                leap.AssignIndicator(marker);
+
+                var guard = 0;
+                while (!leap.ArcLaunched && guard++ < 200)
+                {
+                    leap.Tick(0.01f);
+                }
+
+                var landing = leap.LandingCenter;
+                Assert.That(marker.LastMove, Is.EqualTo(landing));
+
+                leap.transform.position += new Vector3(4f, 3f, 0f);
+                leap.Tick(0.01f);
+                leap.PinLandingMarker();
+
+                Assert.That(leap.LandingCenter, Is.EqualTo(landing));
+                Assert.That(marker.LastMove, Is.EqualTo(landing));
+                Assert.That(marker.MoveCount, Is.GreaterThan(1));
+            }
+            finally
+            {
+                DestroyLeap(leap);
+            }
+        }
+
+        [Test]
         public void DeflectDuringTheTelegraphTail_SkipsTheLandingHit()
         {
             var leap = CreateLeap();
@@ -142,6 +176,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
             if (leap != null)
             {
                 Object.DestroyImmediate(leap.gameObject);
+            }
+        }
+
+        private sealed class RecordingIndicator : IAttackIndicator
+        {
+            public Vector3 LastMove;
+
+            public int MoveCount;
+
+            public bool IsShowing => true;
+
+            public float Progress => 0f;
+
+            public void Show(Vector3 worldCenter, Vector3 size, float telegraphDuration, AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center)
+            {
+            }
+
+            public void UpdateLayout(Vector3 worldCenter, Vector3 size)
+            {
+            }
+
+            public void MoveTo(Vector3 worldCenter)
+            {
+                this.LastMove = worldCenter;
+                this.MoveCount++;
+            }
+
+            public void HoldAtFullSize()
+            {
+            }
+
+            public void PlayImpactAndHide()
+            {
+            }
+
+            public void Hide()
+            {
             }
         }
     }
