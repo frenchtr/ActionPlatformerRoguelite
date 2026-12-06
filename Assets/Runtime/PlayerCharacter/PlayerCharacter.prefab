@@ -170,7 +170,6 @@ GameObject:
   - component: {fileID: 6928574285142783058}
   - component: {fileID: 8844221100112233501}
   - component: {fileID: 7418293056184729301}
-  - component: {fileID: 6611550441550155001}
   - component: {fileID: 8349923958030291135}
   - component: {fileID: 4789971507031764044}
   - component: {fileID: 4262198056626182989}
@@ -379,18 +378,6 @@ MonoBehaviour:
   blockStartCue: {fileID: 11400000, guid: c4a8e1f29b6d4f0a9e7c3d5b1a0f8e62, type: 2}
   timedBlockCue: {fileID: 11400000, guid: 93024a8520b74e0cb7481d0ccce1470a, type: 2}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
---- !u!114 &6611550441550155001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9203573358294875747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b7e4c1a95d3f4e2a8c6b0f19d4a15501, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.ManaBarrierModule
 --- !u!114 &8349923958030291135
 MonoBehaviour:
   m_ObjectHideFlags: 0
