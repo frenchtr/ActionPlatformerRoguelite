@@ -2,13 +2,14 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using UnityEngine;
+using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 {
     public sealed class Condition : ICondition, IIncomingDamageMitigator, IManaSpendSource
     {
         private readonly ConditionTemplate template;
-        private Health registeredHealth;
+        private HealthModel registeredHealth;
 
         public Condition(ConditionTemplate template, GameObject source, IConditionBank bank)
         {
