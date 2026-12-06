@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private float amount = 25f;
         [SerializeField]
-        private bool unique;
+        private bool isUnique;
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return false;
             }
 
-            return UniqueOfferingRules.Allows(this.unique, this, host);
+            return UniqueOfferingRules.Allows(this.isUnique, this, host);
         }
 
         public void Apply(IOfferingHost host)
@@ -56,13 +56,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             {
                 case OfferingEffectType.Heal:
                     recipient.Health.Heal(this, this.amount);
-                    UniqueOfferingRules.MarkTaken(this.unique, this, host);
+                    UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
                     break;
 
                 case OfferingEffectType.IncreaseMaximumHealth:
                     if (this.IncreaseMaximumHealth(recipient))
                     {
-                        UniqueOfferingRules.MarkTaken(this.unique, this, host);
+                        UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
                     }
 
                     break;

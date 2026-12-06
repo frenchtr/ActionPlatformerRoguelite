@@ -2,9 +2,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 {
     public static class UniqueOfferingRules
     {
-        public static bool Allows(bool unique, IOffering offering, IOfferingHost host)
+        public static bool Allows(bool isUnique, IOffering offering, IOfferingHost host)
         {
-            if (!unique || offering == null)
+            if (!isUnique || offering == null)
             {
                 return true;
             }
@@ -17,9 +17,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             return !taken.Contains(offering);
         }
 
-        public static void MarkTaken(bool unique, IOffering offering, IOfferingHost host)
+        public static void MarkTaken(bool isUnique, IOffering offering, IOfferingHost host)
         {
-            if (!unique || offering == null || host == null)
+            if (!isUnique || offering == null || host == null)
             {
                 return;
             }

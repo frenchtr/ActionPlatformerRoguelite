@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private float amount = 0.5f;
         [SerializeField]
-        private bool unique;
+        private bool isUnique;
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return false;
             }
 
-            return UniqueOfferingRules.Allows(this.unique, this, host);
+            return UniqueOfferingRules.Allows(this.isUnique, this, host);
         }
 
         public void Apply(IOfferingHost host)
@@ -48,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
             var next = Mathf.Max(0.5f, loadout.CooldownDuration - this.amount);
             loadout.SetCooldownDuration(next);
-            UniqueOfferingRules.MarkTaken(this.unique, this, host);
+            UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
         }
     }
 }
