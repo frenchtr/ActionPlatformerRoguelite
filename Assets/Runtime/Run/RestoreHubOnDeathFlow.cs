@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -61,6 +62,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.seam.UnwireAdvanceListener();
             if (this.window.Streamer != null)
             {
+                // Those loads have to finish discarding before the sweep. Otherwise the
+                // next Gate / TeachingHorde appears after the new chain is armed, with
+                // the previous airlock still shut.
+                await this.window.Streamer.WaitForLoadsIdleAsync();
                 await this.window.Streamer.UnloadAllAsync();
             }
 
@@ -72,11 +77,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             // Keep Gameplay alive; reload Hub additively under it.
             await RunSceneLoader.LoadHubAsync();
+
+            // Stand on Hub spawn before the next rooms snap in. Reloading TeachingHorde
+            // on top of the combat pose seals that entrance and can pass the Hub exit throat.
+            this.PlacePlayerInHubAndRevive();
+
             this.prepareNextRunChain?.Invoke();
             await this.ensureChainPreparedAndWiredAsync();
-
-            // Player stayed at the death pose under Gameplay — snap to Hub spawn and revive.
-            this.PlacePlayerInHubAndRevive();
             this.ensureHubChrome().Publish(isAvailable: true);
         }
 
@@ -91,12 +98,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.setPlayerRoot(playerRoot);
             }
 
-            var streamer = this.window.Streamer;
-            var chain = this.navigator.Chain;
-            if (streamer != null
-                && chain != null
-                && streamer.TryGet(chain.StartHubIndex, out var hub)
-                && hub != null)
+            var hub = this.ResolveHubModule();
+            if (hub != null)
             {
                 HubPlayerPlacement.TryPlacePlayerAtHub(hub, playerRoot);
             }
@@ -115,6 +118,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             playerHealth?.Health?.Reset();
             this.getRunEndTracker()?.Tracker?.ResetForNewRun();
+        }
+
+        private LevelModule ResolveHubModule()
+        {
+            var streamer = this.window.Streamer;
+            var chain = this.navigator.Chain;
+            if (streamer != null
+                && chain != null
+                && streamer.TryGet(chain.StartHubIndex, out var streamed)
+                && streamed != null)
+            {
+                return streamed;
+            }
+
+            return EncounterWindowCoordinator.TryFindStartHubLevelModule(out var hub, out _)
+                ? hub
+                : null;
         }
 
         private static Transform FindPlayerRoot()

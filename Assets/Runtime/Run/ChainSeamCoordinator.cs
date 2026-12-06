@@ -93,6 +93,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (roomType == RoomType.Gate && streamer.TryGetGate(targetIndex, out var gate))
             {
                 this.wiredGate = gate;
+                // A gate already passed this run keeps its west door shut. Arming it for
+                // the next Hub exit has to open that side again.
+                gate.RearmAirlock();
                 gate.SetThroatArmed(true);
                 gate.PlayerPassedThroat += this.OnGatePlayerPassedThroat;
 

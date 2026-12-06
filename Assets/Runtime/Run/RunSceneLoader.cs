@@ -125,11 +125,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             for (var i = SceneManager.sceneCount - 1; i >= 0; i--)
             {
                 var scene = SceneManager.GetSceneAt(i);
-                if (!scene.isLoaded || !RunSceneRetention.ShouldUnloadOnRunReset(scene.name, shell))
+                if (!scene.IsValid() || !RunSceneRetention.ShouldUnloadOnRunReset(scene.name, shell))
                 {
                     continue;
                 }
 
+                // Also cancel a module whose additive load has not flipped isLoaded yet.
                 var unload = SceneManager.UnloadSceneAsync(scene);
                 if (unload != null)
                 {

@@ -53,6 +53,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void SceneLoad_IgnoresScenesAlreadyPresentWhenEarlierScenesUnload()
+        {
+            // Handles 10 and 20 were already loaded. Unloading 10 shifts 20 down the
+            // scene list; that must not look like the load that just finished.
+            var before = new ulong[] { 10, 20 };
+
+            Assert.That(
+                SceneLoadIdentity.BelongsToThisLoad(20, "Gate", true, "Gate", before),
+                Is.False);
+            Assert.That(
+                SceneLoadIdentity.BelongsToThisLoad(30, "Gate", true, "Gate", before),
+                Is.True);
+            Assert.That(
+                SceneLoadIdentity.BelongsToThisLoad(30, "Gate", false, "Gate", before),
+                Is.False);
+            Assert.That(
+                SceneLoadIdentity.BelongsToThisLoad(30, "Hub", true, "Gate", before),
+                Is.False);
+            Assert.That(
+                SceneLoadIdentity.BelongsToThisLoad(30, "TeachingHorde", true, "TeachingHorde", before),
+                Is.True);
+        }
+
+        [Test]
         public void GeneratedRooms_UnloadOnRunReset_ShellStays()
         {
             Assert.That(RunSceneRetention.ShouldUnloadOnRunReset("Combat_01", "Gameplay"), Is.True);
