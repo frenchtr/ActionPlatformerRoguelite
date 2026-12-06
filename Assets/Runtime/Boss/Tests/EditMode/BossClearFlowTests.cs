@@ -201,6 +201,101 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void BossRoomCleared_WithCelebration_HoldsOfferingUntilCelebrated()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                () =>
+                {
+                    offered++;
+                    return true;
+                },
+                waitForDeathCelebration: true);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+
+            Assert.That(offered, Is.EqualTo(0));
+            Assert.That(flow.IsWaitingForCelebration, Is.True);
+            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(0));
+
+            bus.Publish(new BossDeathCelebratedSignal());
+
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(flow.IsWaitingForCelebration, Is.False);
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift" });
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+        }
+
+        [Test]
+        public void BossRoomCleared_WithCelebration_FailedOfferingEndsOnlyAfterTheBeat()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(bus, tracker, () => false, waitForDeathCelebration: true);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+
+            Assert.That(flow.IsWaitingForCelebration, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+
+            bus.Publish(new BossDeathCelebratedSignal());
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+        }
+
+        [Test]
+        public void DeathDuringCelebration_DoesNotEndAsVictory()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(bus, tracker, () => true, waitForDeathCelebration: true);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+            Assert.That(flow.IsWaitingForCelebration, Is.True);
+
+            tracker.EndRun(RunOutcome.Death);
+
+            Assert.That(flow.IsWaitingForCelebration, Is.False);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
+
+            bus.Publish(new BossDeathCelebratedSignal());
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Late Gift", Source = RunChoiceSource.Offering });
+
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
+        }
+
+        [Test]
         public void RunEndTracker_IgnoresBossKill_WithoutNotify()
         {
             var bus = new SignalBus();
