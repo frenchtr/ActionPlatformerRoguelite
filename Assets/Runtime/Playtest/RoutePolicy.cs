@@ -19,41 +19,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         private static readonly Vector3 BodyHalfExtents = new(0.4f, 0.9f, 0.7f);
         private const float BodyCenterHeight = 0.9f;
 
-        public static CharacterCommand Decide(BotSnapshot snapshot)
+        public static BotDecision Decide(BotSnapshot snapshot)
         {
             var command = new CharacterCommand();
             if (snapshot == null)
             {
-                return command;
+                return new BotDecision(BotDecisionKind.None, "no snapshot", command);
             }
 
-            if (TryDodge(snapshot, ref command))
+            if (TryDodge(snapshot, ref command, out var reason))
             {
-                return Finish(command, snapshot);
+                return Finish(BotDecisionKind.Dodge, reason, command, snapshot);
             }
 
-            if (TryFight(snapshot, ref command))
+            if (TryFight(snapshot, ref command, out reason))
             {
-                return Finish(command, snapshot);
+                return Finish(BotDecisionKind.Fight, reason, command, snapshot);
             }
 
-            if (TryDescend(snapshot, ref command))
+            if (TryDescend(snapshot, ref command, out reason))
             {
-                return Finish(command, snapshot);
+                return Finish(BotDecisionKind.Descend, reason, command, snapshot);
             }
 
             if (snapshot.ShopInRange || snapshot.RestInRange)
             {
                 command.InteractDown = true;
-                return Finish(command, snapshot);
+                reason = snapshot.ShopInRange ? "shop counter in range" : "rest site in range";
+                return Finish(BotDecisionKind.Interact, reason, command, snapshot);
             }
 
-            Navigate(snapshot, ref command);
-            return Finish(command, snapshot);
+            reason = Navigate(snapshot, ref command);
+            return Finish(BotDecisionKind.Navigate, reason, command, snapshot);
         }
 
-        private static bool TryDodge(BotSnapshot snapshot, ref CharacterCommand command)
+        private static bool TryDodge(BotSnapshot snapshot, ref CharacterCommand command, out string reason)
         {
+            reason = string.Empty;
             var found = false;
             var parry = false;
             var away = 0f;
@@ -101,12 +103,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 command.BlockHeld = true;
             }
 
+            reason = DodgeReason(command, parry);
             return true;
         }
 
-        private static bool TryFight(BotSnapshot snapshot, ref CharacterCommand command)
+        private static string DodgeReason(CharacterCommand command, bool parry)
         {
-            if (!TryNearestEnemy(snapshot, out var enemy, out var distance, out var moveX))
+            var step = command.MoveX < 0f ? "step west" : "step east";
+            var buttons = command.JumpDown ? "dash and jump" : "dash";
+            if (parry)
+            {
+                return "overlapping telegraph, parry open, " + step + ", " + buttons;
+            }
+
+            return "overlapping telegraph, " + step + ", " + buttons;
+        }
+
+        private static bool TryFight(BotSnapshot snapshot, ref CharacterCommand command, out string reason)
+        {
+            reason = string.Empty;
+            if (!TryNearestEnemy(snapshot, out _, out var distance, out var moveX))
             {
                 return false;
             }
@@ -132,17 +148,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 command.DashDown = snapshot.DashReady;
             }
 
+            reason = FightReason(snapshot, distance, command);
             return true;
         }
 
-        private static bool TryDescend(BotSnapshot snapshot, ref CharacterCommand command)
+        private static string FightReason(BotSnapshot snapshot, float distance, CharacterCommand command)
         {
+            if (distance <= AttackRange)
+            {
+                var gap = command.JumpDown ? ", jump the gap" : string.Empty;
+                if (command.AbilityDown)
+                {
+                    return "enemy in attack range and ability ready" + gap;
+                }
+
+                return "enemy in attack range" + gap;
+            }
+
+            if (snapshot.SecondsWithoutProgress >= StuckSeconds)
+            {
+                return command.DashDown ? "no progress so jump and dash" : "no progress so jump";
+            }
+
+            if (command.JumpDown)
+            {
+                return "closing on an enemy, jump the gap";
+            }
+
+            return "closing on an enemy";
+        }
+
+        private static bool TryDescend(BotSnapshot snapshot, ref CharacterCommand command, out string reason)
+        {
+            reason = string.Empty;
             if (!TryEnemyBelow(snapshot, out var dx))
             {
                 return false;
             }
 
             command.MoveX = DescendDirection(snapshot, dx);
+            reason = command.MoveX < 0f
+                ? "enemy below, drop west off the near ledge"
+                : "enemy below, drop east off the near ledge";
             return true;
         }
 
@@ -173,26 +220,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             return -1f;
         }
 
-        private static void Navigate(BotSnapshot snapshot, ref CharacterCommand command)
+        private static string Navigate(BotSnapshot snapshot, ref CharacterCommand command)
         {
             var deltaX = snapshot.HasEastTarget
                 ? snapshot.EastTarget.x - snapshot.PlayerPosition.x
                 : 1f;
             var doorAhead = DoorLeafAhead(snapshot);
             var waitingAtLockedDoor = snapshot.EastDoorLocked && Mathf.Abs(deltaX) <= DoorWaitDistance;
+            string reason;
             if (doorAhead && snapshot.EastDoorX - snapshot.PlayerPosition.x < DoorBackoffDistance)
             {
                 command.MoveX = -1f;
+                reason = "too close to a closed door, back off";
             }
-            else if (doorAhead || waitingAtLockedDoor)
+            else if (doorAhead)
             {
                 command.MoveX = 0f;
+                reason = "closed door leaf ahead, hold";
+            }
+            else if (waitingAtLockedDoor)
+            {
+                command.MoveX = 0f;
+                reason = "locked door in range, wait";
             }
             else
             {
                 // The coupler sits in the doorway. Crossing it is the goal, so being on
                 // the seam or just past it still means walk east, not stand there.
                 command.MoveX = deltaX < 1.5f ? 1f : Mathf.Sign(deltaX);
+                reason = command.MoveX < 0f
+                    ? "walk west toward the exit"
+                    : "walk east toward the exit";
             }
 
             var walkingOffLedge = (command.MoveX > 0f && snapshot.DropEast >= 0f && snapshot.DropEast <= 1.6f)
@@ -204,11 +262,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 && (snapshot.StepAhead || snapshot.FloorAheadMissing))
             {
                 command.JumpDown = true;
+                reason += snapshot.StepAhead ? ", jump the step" : ", jump the gap";
             }
 
             if (walkingOffLedge || doorAhead || snapshot.WallAhead || snapshot.HeadroomBlocked)
             {
-                return;
+                if (walkingOffLedge && !doorAhead)
+                {
+                    return command.MoveX < 0f
+                        ? "walk west off a short ledge"
+                        : "walk east off a short ledge";
+                }
+
+                return reason;
             }
 
             if (!waitingAtLockedDoor
@@ -217,7 +283,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             {
                 command.JumpDown = true;
                 command.DashDown = snapshot.DashReady;
+                return command.DashDown ? "no progress so jump and dash" : "no progress so jump";
             }
+
+            return reason;
         }
 
         private static bool DoorLeafAhead(BotSnapshot snapshot)
@@ -307,10 +376,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 && Mathf.Abs(bodyCenter.z - hazardCenter.z) <= bodyHalf.z + hazardHalf.z;
         }
 
-        private static CharacterCommand Finish(CharacterCommand command, BotSnapshot snapshot)
+        private static BotDecision Finish(
+            BotDecisionKind kind,
+            string reason,
+            CharacterCommand command,
+            BotSnapshot snapshot)
         {
             command.JumpHeld = command.JumpDown || !snapshot.Grounded;
-            return command;
+            return new BotDecision(kind, reason, command);
         }
     }
 }
