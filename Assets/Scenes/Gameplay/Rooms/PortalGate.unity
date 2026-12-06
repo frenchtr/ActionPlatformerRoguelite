@@ -1402,8 +1402,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 823629138551687449, guid: 9660ce7eb5cb468b8378fd515343c907, type: 3}
       propertyPath: m_Name
-PLACEHOLDER
-      value: Gate
+      value: PortalGate
       objectReference: {fileID: 0}
     - target: {fileID: 1695191488547484628, guid: 9660ce7eb5cb468b8378fd515343c907, type: 3}
       propertyPath: m_Mesh

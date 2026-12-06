@@ -53,6 +53,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         private string sceneB;
         private bool committed;
         private bool bootstrapped;
+        private bool bootstrapInFlight;
+        private bool bootstrapRequested;
 
         private void Awake()
         {
@@ -68,6 +70,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 ?? this.GetComponentInChildren<LevelModule>(true);
 
             this.EnsureDestinationInteractables();
+        }
+
+        private void Update()
+        {
+            // PlayerEntered can race ahead of streamer registration / navigator commit.
+            if (!this.bootstrapped
+                && this.bootstrapRequested
+                && !this.bootstrapInFlight
+                && this.room != null
+                && this.room.IsPlayerInside())
+            {
+                _ = this.BootstrapAsync();
+            }
         }
 
         private void EnsureDestinationInteractables()
@@ -175,10 +190,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 return;
             }
 
+            this.bootstrapRequested = true;
             _ = this.BootstrapAsync();
         }
 
         private async Task BootstrapAsync()
+        {
+            if (this.bootstrapped || this.bootstrapInFlight)
+            {
+                return;
+            }
+
+            this.bootstrapInFlight = true;
+            try
+            {
+                await this.BootstrapBodyAsync();
+            }
+            finally
+            {
+                this.bootstrapInFlight = false;
+            }
+        }
+
+        private async Task BootstrapBodyAsync()
         {
             if (this.bootstrapped)
             {
@@ -191,14 +225,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 return;
             }
 
-            this.bootstrapped = true;
+            // PlayerEntered can fire before the navigator advances onto Crossroads (seam still
+            // on the west Gate). Resolve this module's chain index instead of CurrentChainIndex.
+            if (!this.TryResolveCrossroadsChainIndex(out var crossroadsIndex))
+            {
+                Debug.LogWarning(
+                    "[CrossroadsBranchController] Crossroads chain index not ready yet — will retry.");
+                return;
+            }
 
-            var current = this.navigator.CurrentChainIndex;
-            this.portalGateIndex = current + 1;
-            this.nextCombatIndex = current + 2;
+            this.portalGateIndex = crossroadsIndex + 1;
+            this.nextCombatIndex = crossroadsIndex + 2;
 
-            if (this.definition == null
-                || this.nextCombatIndex >= this.definition.Count
+            if (this.nextCombatIndex >= this.definition.Count
                 || this.portalGateIndex >= this.definition.Count)
             {
                 Debug.LogError(
@@ -206,23 +245,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 return;
             }
 
+            var portalEntry = this.definition.GetEntry(this.portalGateIndex);
+            if (portalEntry.RoomType != RoomType.Gate)
+            {
+                Debug.LogError(
+                    "[CrossroadsBranchController] Expected PortalGate at index " +
+                    $"{this.portalGateIndex}, found {portalEntry.RoomType} '{portalEntry.SceneName}'.");
+                return;
+            }
+
+            // Only lock bootstrap once indices are validated — earlier failure must allow retry
+            // after the navigator catches up.
+            this.bootstrapped = true;
+
             this.streamer.SuspendChainIndex(this.nextCombatIndex);
             await this.streamer.UnloadChainIndexIfLoadedAsync(this.nextCombatIndex);
 
-            if (this.crossroadsModule == null && this.streamer.TryGet(current, out var module))
+            if (this.crossroadsModule == null)
             {
-                this.crossroadsModule = module;
+                this.streamer.TryGet(crossroadsIndex, out this.crossroadsModule);
             }
 
             await this.streamer.EnsureLoadedAsync(
                 this.portalGateIndex,
-                this.definition.GetEntry(this.portalGateIndex).SceneName,
+                portalEntry.SceneName,
                 this.crossroadsModule);
 
             if (!this.streamer.TryGetGate(this.portalGateIndex, out this.portalGate) || this.portalGate == null)
             {
                 Debug.LogError(
                     "[CrossroadsBranchController] PortalGate missing at index " + this.portalGateIndex);
+                this.bootstrapped = false;
+                this.streamer.ClearChainIndexSuspend(this.nextCombatIndex);
                 return;
             }
 
@@ -248,6 +302,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             {
                 this.ApplySelection(this.destinationA, this.sceneA);
             }
+
+            Debug.Log(
+                $"[CrossroadsBranchController] Bootstrapped at chain {crossroadsIndex}; " +
+                $"PortalGate={this.portalGateIndex} ('{portalEntry.SceneName}'), " +
+                $"next combat suspended at {this.nextCombatIndex}.");
+        }
+
+        private bool TryResolveCrossroadsChainIndex(out int crossroadsIndex)
+        {
+            crossroadsIndex = -1;
+            if (this.streamer == null || this.definition == null)
+            {
+                return false;
+            }
+
+            if (this.crossroadsModule == null && this.room != null)
+            {
+                this.crossroadsModule = this.room.LevelModule
+                    ?? this.room.GetComponentInParent<LevelModule>()
+                    ?? this.room.GetComponentInChildren<LevelModule>(true);
+            }
+
+            if (this.crossroadsModule != null
+                && this.streamer.TryFindIndex(this.crossroadsModule, out var found)
+                && found >= 0
+                && found < this.definition.Count
+                && this.definition.GetEntry(found).RoomType == RoomType.Crossroads)
+            {
+                crossroadsIndex = found;
+                return true;
+            }
+
+            // Fallback once the navigator has committed onto this Crossroads slot.
+            var current = this.navigator.CurrentChainIndex;
+            if (current >= 0
+                && current < this.definition.Count
+                && this.definition.GetEntry(current).RoomType == RoomType.Crossroads)
+            {
+                crossroadsIndex = current;
+                return true;
+            }
+
+            return false;
         }
 
         private void OnDestinationSelected(CrossroadsDestinationInteractable destination)

@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
 {
@@ -93,6 +94,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
                 TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.RoomExitClearPolicy.RequiresClear(
                     RoomType.Crossroads),
                 Is.False);
+        }
+
+        [Test]
+        public void ModuleStreamer_TryFindIndex_ReturnsRegisteredModuleIndex()
+        {
+            var go = new GameObject("Module");
+            try
+            {
+                var module = go.AddComponent<LevelModule>();
+                var streamer = new ModuleStreamer();
+                streamer.RegisterExisting(7, default, module);
+
+                Assert.That(streamer.TryFindIndex(module, out var index), Is.True);
+                Assert.That(index, Is.EqualTo(7));
+                Assert.That(streamer.TryFindIndex(null, out _), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
     }
 }

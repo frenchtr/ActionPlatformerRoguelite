@@ -66,6 +66,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return false;
         }
 
+        /// <summary>Finds the chain index currently holding <paramref name="module"/>, if any.</summary>
+        public bool TryFindIndex(LevelModule module, out int chainIndex)
+        {
+            chainIndex = -1;
+            if (module == null)
+            {
+                return false;
+            }
+
+            foreach (var pair in this.loadedByIndex)
+            {
+                if (pair.Value.Module == module)
+                {
+                    chainIndex = pair.Key;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool TryGetRoom(int chainIndex, out RoomModule room)
         {
             room = null;
