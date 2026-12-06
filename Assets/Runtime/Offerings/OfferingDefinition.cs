@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -16,6 +18,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private Sprite icon;
         [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
         private OfferingEffectType effectType;
         [SerializeField]
         private float amount = 25f;
@@ -30,6 +34,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         public Sprite Icon => this.icon;
 
         public OfferingKind Kind => OfferingKind.Sustain;
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public OfferingEffectType EffectType => this.effectType;
 
@@ -49,6 +56,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         {
             if (host == null || !host.TryGet<IHasHealth>(out var recipient) || recipient.Health == null)
             {
+                return;
+            }
+
+            if (this.effects != null && this.effects.Length > 0)
+            {
+                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+                UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
                 return;
             }
 
