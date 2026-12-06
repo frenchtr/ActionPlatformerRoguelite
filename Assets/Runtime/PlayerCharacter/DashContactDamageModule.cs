@@ -52,9 +52,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.damage = Mathf.Max(0f, amount);
         }
 
+        public void AddDamage(float amount)
+        {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            if (!this.isEnabled)
+            {
+                this.isEnabled = true;
+                this.damage = 0f;
+            }
+
+            this.damage += amount;
+        }
+
         public void Disable()
         {
             this.isEnabled = false;
+            this.damage = 0f;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)

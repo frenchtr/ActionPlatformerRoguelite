@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
@@ -44,7 +45,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
         public bool CanOffer(IOfferingHost host)
         {
-            if (host == null || !host.TryGet<IHasHealth>(out _))
+            if (host == null
+                || (!host.TryGet<IHasHealth>(out _) && !host.TryGet<IHasMana>(out _)))
             {
                 return false;
             }
@@ -54,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
         public void Apply(IOfferingHost host)
         {
-            if (host == null || !host.TryGet<IHasHealth>(out var recipient) || recipient.Health == null)
+            if (host == null)
             {
                 return;
             }
@@ -63,6 +65,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             {
                 EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
                 UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
+                return;
+            }
+
+            if (!host.TryGet<IHasHealth>(out var recipient) || recipient.Health == null)
+            {
                 return;
             }
 

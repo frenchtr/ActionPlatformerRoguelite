@@ -209,6 +209,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.AddDamageBonus(damageBonus);
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
             }

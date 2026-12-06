@@ -147,6 +147,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.AddDamageBonus(damageBonus);
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;
@@ -171,6 +191,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             public IAbilityCooldown Cooldown { get; } = null;
             public float CooldownDuration => this.duration;
 
+            
+            public IStat Damage { get; } = null;
+
+            public IStat Radius { get; } = null;
+
+            public void ReduceCost(float amount)
+            {
+            }
+
+            public float GetAbilityCostAmount()
+            {
+                return 0f;
+            }
+
             public bool IsEvolved { get; private set; }
 
             public void SetCooldownDuration(float value)
@@ -184,6 +218,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;

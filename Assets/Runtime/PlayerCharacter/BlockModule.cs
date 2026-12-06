@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// held through impact for 100% mitigation of that armed attack.
     /// </para>
     /// </summary>
-    public class BlockModule : CharacterModule, IIncomingDamageMitigator
+    public class BlockModule : CharacterModule, IIncomingDamageMitigator, IBlockTuning
     {
         [SerializeField]
         [Range(0f, 1f)]
@@ -53,6 +53,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private Func<IPreImpactDefenseWindowSource[]> windowSourcesFinder;
 
+        private bool chipBaselineCaptured;
+        private float baselineChipDamageFraction;
+
         public override int Priority => 15;
 
         /// <summary>
@@ -73,6 +76,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             get => this.chipDamageFraction;
             set => this.chipDamageFraction = Mathf.Clamp01(value);
+        }
+
+        public void CaptureBaseline()
+        {
+            if (this.chipBaselineCaptured)
+            {
+                return;
+            }
+
+            this.baselineChipDamageFraction = this.chipDamageFraction;
+            this.chipBaselineCaptured = true;
+        }
+
+        public void ResetTuning()
+        {
+            this.CaptureBaseline();
+            if (!this.chipBaselineCaptured)
+            {
+                return;
+            }
+
+            this.chipDamageFraction = this.baselineChipDamageFraction;
         }
 
         /// <summary>
@@ -101,6 +126,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.successFlash = this.GetComponent<DefenseSuccessFlash>()
                     ?? this.GetComponentInChildren<DefenseSuccessFlash>(true);
             }
+
+            this.CaptureBaseline();
         }
 
         private void OnEnable()

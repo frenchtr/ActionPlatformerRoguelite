@@ -199,6 +199,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
                 this.IsEvolved = true;
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;
@@ -221,6 +241,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 
             public IAbilityCooldown Cooldown => null;
             public float CooldownDuration => this.duration;
+            
+            public IStat Damage { get; } = null;
+
+            public IStat Radius { get; } = null;
+
+            public void ReduceCost(float amount)
+            {
+            }
+
+            public float GetAbilityCostAmount()
+            {
+                return 0f;
+            }
             public bool IsEvolved { get; private set; }
 
             public void SetCooldownDuration(float value)
@@ -233,6 +266,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
                 this.IsEvolved = true;
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;

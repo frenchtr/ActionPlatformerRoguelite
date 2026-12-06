@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 {
@@ -36,6 +37,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
         public int GoldBalance => this.wallet.Balance;
 
+        public int GetPrice(int index)
+        {
+            if (index < 0 || index >= this.stock.Count)
+            {
+                return 0;
+            }
+
+            var item = this.stock[index];
+            if (item == null)
+            {
+                return 0;
+            }
+
+            return ShopPricing.Apply(item.Price, this.ResolveShopPriceMultiplier());
+        }
+
         public bool TryBuy(int index)
         {
             if (index < 0 || index >= this.stock.Count)
@@ -54,7 +71,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return false;
             }
 
-            if (!this.wallet.TrySpend(item.Price))
+            var price = this.GetPrice(index);
+            if (!this.wallet.TrySpend(price))
             {
                 return false;
             }
@@ -62,6 +80,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             item.Offering.Apply(this.host);
             item.MarkSold();
             return true;
+        }
+
+        private float ResolveShopPriceMultiplier()
+        {
+            if (this.host.TryGet<IRunRewardScalars>(out var scalars) && scalars.ShopPrice != null)
+            {
+                return scalars.ShopPrice.Value;
+            }
+
+            return 1f;
         }
     }
 }
