@@ -477,6 +477,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void RoomCleared_WhenFanfareSuppressed_DoesNotPlay()
+        {
+            var clear = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "roomCleared", clear);
+
+            this.bus.Publish(new RoomClearedSignal
+            {
+                RoomId = "Boss",
+                SuppressClearFanfare = true,
+            });
+
+            Assert.IsEmpty(this.audio.Played);
+            Object.DestroyImmediate(clear);
+        }
+
+        [Test]
         public void Damaged_PrefersPlayerHurtOverHitConfirm()
         {
             var hurt = ScriptableObject.CreateInstance<SoundCue>();

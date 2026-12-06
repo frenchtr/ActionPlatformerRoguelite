@@ -181,7 +181,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
-            this.clearTracker.TryPublishCleared(isCleared: this.clearTracker.TrackedAliveCount == 0);
+            this.clearTracker.TryPublishCleared(
+                isCleared: this.clearTracker.TrackedAliveCount == 0,
+                suppressClearFanfare: true);
         }
 
         private string ResolveRoomId()

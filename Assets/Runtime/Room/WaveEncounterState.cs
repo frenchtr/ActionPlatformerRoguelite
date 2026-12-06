@@ -134,6 +134,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return true;
         }
 
+        /// <summary>
+        /// The wave spawned fewer enemies than it asked for. The room only occupies part of its
+        /// spawn points, so deaths clear against the number that actually spawned. Zero is ignored
+        /// so a failed spawn does not immediately ask for the same wave again.
+        /// </summary>
+        public void NoteSpawned(int spawned)
+        {
+            if (this.cleared || spawned <= 0)
+            {
+                return;
+            }
+
+            this.aliveCount = spawned;
+        }
+
         public void NotifyEnemyDied()
         {
             if (this.cleared || this.aliveCount <= 0)

@@ -10,6 +10,7 @@
         "UnityEngine.UI",
         "Unity.Timeline",
         "Unity.Timeline.Editor",
+        "Unity.Cinemachine",
         "PrimeTween.Runtime"
     ],
     "includePlatforms": [

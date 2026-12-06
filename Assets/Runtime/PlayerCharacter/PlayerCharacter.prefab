@@ -417,6 +417,8 @@ MonoBehaviour:
   CoyoteTime: 0.1
   BufferTime: 0.1
   JumpCutMultiplier: 0.5
+  AllowAirJump: 1
+  AllowWallJump: 1
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   jumpCue: {fileID: 11400000, guid: c718828936ed4562910e3216f48265c6, type: 2}
   wallJumpCue: {fileID: 11400000, guid: 8bc501eb1fc54e738646dc3fc66eabbd, type: 2}
