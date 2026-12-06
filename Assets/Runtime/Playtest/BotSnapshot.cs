@@ -21,11 +21,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         public int FacingSign = 1;
         public bool Grounded;
         public bool FloorAheadMissing;
+        public bool WallAhead;
         public bool AbilityReady;
         public bool DashReady;
         public bool HasEastTarget;
         public Vector3 EastTarget;
         public bool EastDoorLocked;
+        public bool EastDoorClosed;
+        public float EastDoorX;
         public bool HasRoom;
         public RoomType RoomType;
         public bool ShopInRange;
@@ -40,10 +43,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             this.Hazards.Clear();
             this.HasEastTarget = false;
             this.EastDoorLocked = false;
+            this.EastDoorClosed = false;
+            this.EastDoorX = 0f;
             this.HasRoom = false;
             this.ShopInRange = false;
             this.RestInRange = false;
             this.FloorAheadMissing = false;
+            this.WallAhead = false;
             this.AbilityReady = false;
             this.DashReady = false;
         }

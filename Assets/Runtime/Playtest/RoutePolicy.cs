@@ -12,6 +12,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         public const float AbilityRange = 2.8f;
         public const float StuckSeconds = 1.5f;
         public const float DoorWaitDistance = 1.5f;
+        public const float DoorHoldDistance = 2f;
+        public const float DoorBackoffDistance = 1.1f;
 
         private static readonly Vector3 BodyHalfExtents = new(0.4f, 0.9f, 0.7f);
         private const float BodyCenterHeight = 0.9f;
@@ -132,8 +134,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             var deltaX = snapshot.HasEastTarget
                 ? snapshot.EastTarget.x - snapshot.PlayerPosition.x
                 : 1f;
+            var doorAhead = DoorLeafAhead(snapshot);
             var waitingAtLockedDoor = snapshot.EastDoorLocked && Mathf.Abs(deltaX) <= DoorWaitDistance;
-            command.MoveX = waitingAtLockedDoor || Mathf.Abs(deltaX) < 0.4f ? 0f : Mathf.Sign(deltaX);
+            if (doorAhead && snapshot.EastDoorX - snapshot.PlayerPosition.x < DoorBackoffDistance)
+            {
+                command.MoveX = -1f;
+            }
+            else if (doorAhead || waitingAtLockedDoor)
+            {
+                command.MoveX = 0f;
+            }
+            else
+            {
+                // The coupler sits in the doorway. Crossing it is the goal, so being on
+                // the seam or just past it still means walk east, not stand there.
+                command.MoveX = deltaX < 1.5f ? 1f : Mathf.Sign(deltaX);
+            }
+
+            if (doorAhead || snapshot.WallAhead)
+            {
+                return;
+            }
 
             if (snapshot.FloorAheadMissing && snapshot.Grounded && command.MoveX != 0f)
             {
@@ -147,6 +168,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 command.JumpDown = true;
                 command.DashDown = snapshot.DashReady;
             }
+        }
+
+        private static bool DoorLeafAhead(BotSnapshot snapshot)
+        {
+            if (!snapshot.EastDoorClosed)
+            {
+                return false;
+            }
+
+            var ahead = snapshot.EastDoorX - snapshot.PlayerPosition.x;
+            return ahead <= DoorHoldDistance && ahead > -0.75f;
         }
 
         private static bool TryNearestEnemy(

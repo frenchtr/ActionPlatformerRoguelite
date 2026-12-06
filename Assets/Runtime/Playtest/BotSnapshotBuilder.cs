@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
 using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter;
@@ -21,6 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         private const float ProbeAhead = 1.15f;
         private const float ProbeHeight = 1.2f;
         private const float ProbeDown = 3f;
+        private const float DoorLookAhead = 8f;
 
         public void Build(
             PlayerRoot player,
@@ -71,11 +73,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 snapshot.EastDoorLocked = exit != null && exit.IsLocked;
             }
 
+            NoteDoorAhead(position, snapshot);
             CollectEnemies(position, snapshot.HasRoom, minX, maxX, snapshot);
             CollectHazards(snapshot);
             snapshot.ShopInRange = AnyShopInRange();
             snapshot.RestInRange = AnyRestReady();
             snapshot.FloorAheadMissing = ProbeFloorMissing(position, snapshot);
+            snapshot.WallAhead = ProbeWallAhead(position);
         }
 
         private static RoomShell FindCurrentRoom(Vector3 position, out float minX, out float maxX)
@@ -139,6 +143,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             }
 
             return maxX > minX;
+        }
+
+        private static void NoteDoorAhead(Vector3 position, BotSnapshot snapshot)
+        {
+            var doors = Object.FindObjectsByType<Door>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            var bestAhead = float.MaxValue;
+            var doorX = 0f;
+            for (var i = 0; i < doors.Length; i++)
+            {
+                var door = doors[i];
+                if (door == null || door.IsOpen)
+                {
+                    continue;
+                }
+
+                var ahead = door.transform.position.x - position.x;
+                if (ahead < -0.5f || ahead > DoorLookAhead || ahead >= bestAhead)
+                {
+                    continue;
+                }
+
+                bestAhead = ahead;
+                doorX = door.transform.position.x;
+            }
+
+            if (bestAhead < float.MaxValue)
+            {
+                snapshot.EastDoorClosed = true;
+                snapshot.EastDoorX = doorX;
+            }
         }
 
         private static void CollectEnemies(
@@ -256,6 +290,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 
             var origin = position + (Vector3.up * ProbeHeight) + (Vector3.right * direction * ProbeAhead);
             return !Physics.Raycast(origin, Vector3.down, ProbeDown, ~0, QueryTriggerInteraction.Ignore);
+        }
+
+        private static bool ProbeWallAhead(Vector3 position)
+        {
+            var origin = position + (Vector3.up * 1f);
+            return Physics.Raycast(origin, Vector3.right, 0.8f, ~0, QueryTriggerInteraction.Ignore);
         }
     }
 }

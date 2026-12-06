@@ -71,5 +71,85 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
             Assert.That(command.AbilityDown, Is.True);
             Assert.That(command.MoveX, Is.GreaterThan(0f));
         }
+
+        [Test]
+        public void OpenDoorwaySeam_KeepsWalkingEast()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(0.1f, 0f, 0f),
+            };
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(command.JumpDown, Is.False);
+            Assert.That(command.DashDown, Is.False);
+        }
+
+        [Test]
+        public void JustPastDoorwaySeam_DoesNotWalkBack()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(-0.3f, 0f, 0f),
+            };
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void ClosedDoorLeaf_HoldsInsteadOfDashingIntoIt()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                DashReady = true,
+                FloorAheadMissing = true,
+                SecondsWithoutProgress = 4f,
+                HasEastTarget = true,
+                EastTarget = new Vector3(10f, 0f, 0f),
+                EastDoorClosed = true,
+                EastDoorX = 1.2f,
+            };
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.MoveX, Is.LessThanOrEqualTo(0f));
+            Assert.That(command.JumpDown, Is.False);
+            Assert.That(command.DashDown, Is.False);
+        }
+
+        [Test]
+        public void ClosedDoorStillFar_KeepsWalkingTowardIt()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(12f, 0f, 0f),
+                EastDoorClosed = true,
+                EastDoorX = 6f,
+            };
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(command.DashDown, Is.False);
+        }
     }
 }
