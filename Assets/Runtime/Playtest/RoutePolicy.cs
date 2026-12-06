@@ -14,6 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         public const float DoorWaitDistance = 1.5f;
         public const float DoorHoldDistance = 2f;
         public const float DoorBackoffDistance = 1.1f;
+        public const float ReachableHeight = 1.25f;
 
         private static readonly Vector3 BodyHalfExtents = new(0.4f, 0.9f, 0.7f);
         private const float BodyCenterHeight = 0.9f;
@@ -151,14 +152,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 command.MoveX = deltaX < 1.5f ? 1f : Mathf.Sign(deltaX);
             }
 
-            if (doorAhead || snapshot.WallAhead)
-            {
-                return;
-            }
-
-            if (snapshot.FloorAheadMissing && snapshot.Grounded && command.MoveX != 0f)
+            if (!snapshot.HeadroomBlocked
+                && snapshot.Grounded
+                && command.MoveX != 0f
+                && (snapshot.StepAhead || snapshot.FloorAheadMissing))
             {
                 command.JumpDown = true;
+            }
+
+            if (doorAhead || snapshot.WallAhead || snapshot.HeadroomBlocked)
+            {
+                return;
             }
 
             if (!waitingAtLockedDoor
@@ -194,6 +198,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             for (var i = 0; i < snapshot.EnemyPositions.Count; i++)
             {
                 var candidate = snapshot.EnemyPositions[i];
+                if (candidate.y - snapshot.PlayerPosition.y > ReachableHeight)
+                {
+                    continue;
+                }
+
                 var offset = candidate - snapshot.PlayerPosition;
                 offset.z = 0f;
                 var candidateDistance = offset.magnitude;

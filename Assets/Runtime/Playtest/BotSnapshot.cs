@@ -22,6 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         public bool Grounded;
         public bool FloorAheadMissing;
         public bool WallAhead;
+        public bool HeadroomBlocked;
+        public bool StepAhead;
         public bool AbilityReady;
         public bool DashReady;
         public bool HasEastTarget;
@@ -50,6 +52,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             this.RestInRange = false;
             this.FloorAheadMissing = false;
             this.WallAhead = false;
+            this.HeadroomBlocked = false;
+            this.StepAhead = false;
             this.AbilityReady = false;
             this.DashReady = false;
         }

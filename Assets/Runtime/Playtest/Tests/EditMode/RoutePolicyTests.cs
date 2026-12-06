@@ -73,6 +73,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
         }
 
         [Test]
+        public void EnemyOnLedgeAbove_WalksToTheStairsInsteadOfStandingUnderIt()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                HeadroomBlocked = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(14f, 0f, 0f),
+            };
+            snapshot.EnemyPositions.Add(new Vector3(0.2f, 3f, 0f));
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(command.AttackDown, Is.False);
+            Assert.That(command.JumpDown, Is.False);
+            Assert.That(command.DashDown, Is.False);
+        }
+
+        [Test]
+        public void StepAhead_JumpsEvenWhenAWallFaceIsClose()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = Vector3.zero,
+                FacingSign = 1,
+                Grounded = true,
+                StepAhead = true,
+                WallAhead = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(12f, 0f, 0f),
+            };
+
+            var command = RoutePolicy.Decide(snapshot);
+
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(command.JumpDown, Is.True);
+            Assert.That(command.DashDown, Is.False);
+        }
+
+        [Test]
         public void OpenDoorwaySeam_KeepsWalkingEast()
         {
             var snapshot = new BotSnapshot
