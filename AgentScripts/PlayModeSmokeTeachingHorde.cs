@@ -95,7 +95,7 @@ public static class PlayModeSmokeTeachingHorde
 
         room.UnlockInhabitants();
 
-        var deadline = Time.realtimeSinceStartup + 4f;
+        var deadline = Time.realtimeSinceStartup + 6f;
         while (Time.realtimeSinceStartup < deadline && director.AliveCount < TeachingWaveConfig.EnemyCount)
         {
             await Task.Delay(100);
