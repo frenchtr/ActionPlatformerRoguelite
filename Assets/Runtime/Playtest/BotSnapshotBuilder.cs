@@ -1,3 +1,4 @@
+using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -84,6 +85,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             snapshot.StepAhead = ProbeStepAhead(position);
             snapshot.DropEast = ProbeDropDistance(position, 1f);
             snapshot.DropWest = ProbeDropDistance(position, -1f);
+            snapshot.LandingEast = ProbeLandingDistance(position, 1f);
+            snapshot.LandingWest = ProbeLandingDistance(position, -1f);
         }
 
         private static RoomShell FindCurrentRoom(Vector3 position, out float minX, out float maxX)
@@ -320,6 +323,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             return rise >= 0.45f && rise <= 2.25f;
         }
 
+        private static readonly RaycastHit[] floorHits = new RaycastHit[8];
+
         private static float ProbeDropDistance(Vector3 position, float direction)
         {
             const float step = 0.5f;
@@ -328,14 +333,73 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             {
                 var ahead = step * i;
                 var origin = position + new Vector3(direction * ahead, 0.35f, 0f);
-                if (!Physics.Raycast(origin, Vector3.down, out var hit, 8f, ~0, QueryTriggerInteraction.Ignore)
-                    || position.y - hit.point.y >= 0.7f)
+                if (!TryFloorTop(origin, 8f, out var surfaceY) || position.y - surfaceY >= 0.7f)
                 {
                     return ahead;
                 }
             }
 
             return -1f;
+        }
+
+        /// <summary>
+        /// A block across the gap, close enough to jump to, and not the pit floor.
+        /// </summary>
+        private static float ProbeLandingDistance(Vector3 position, float direction)
+        {
+            var drop = ProbeDropDistance(position, direction);
+            if (drop < 0f)
+            {
+                return -1f;
+            }
+
+            const float step = 0.5f;
+            const float reach = 5.5f;
+            for (var ahead = drop + 0.75f; ahead <= reach; ahead += step)
+            {
+                var origin = position + new Vector3(direction * ahead, 0.55f, 0f);
+                if (!TryFloorTop(origin, 1.7f, out var surfaceY))
+                {
+                    continue;
+                }
+
+                if (surfaceY <= position.y + 0.45f && surfaceY >= position.y - 1.15f)
+                {
+                    return ahead;
+                }
+            }
+
+            return -1f;
+        }
+
+        private static bool TryFloorTop(Vector3 origin, float distance, out float surfaceY)
+        {
+            surfaceY = 0f;
+            var count = Physics.RaycastNonAlloc(
+                origin,
+                Vector3.down,
+                floorHits,
+                distance,
+                ~0,
+                QueryTriggerInteraction.Ignore);
+            var best = float.PositiveInfinity;
+            var found = false;
+            for (var i = 0; i < count; i++)
+            {
+                var hit = floorHits[i];
+                if (hit.collider == null
+                    || hit.distance >= best
+                    || hit.collider.GetComponentInParent<KinematicCharacterMotor>() != null)
+                {
+                    continue;
+                }
+
+                best = hit.distance;
+                surfaceY = hit.point.y;
+                found = true;
+            }
+
+            return found;
         }
     }
 }
