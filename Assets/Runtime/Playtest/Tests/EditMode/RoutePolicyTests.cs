@@ -113,6 +113,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
         }
 
         [Test]
+        public void JumpAboveASameFloorEnemy_KeepsClosingInsteadOfDropping()
+        {
+            var snapshot = new BotSnapshot
+            {
+                PlayerPosition = new Vector3(0f, 1.6f, 0f),
+                FacingSign = 1,
+                Grounded = false,
+                DropEast = 0.5f,
+                DropWest = 0.5f,
+                SecondsWithoutProgress = 2f,
+                DashReady = true,
+                HasEastTarget = true,
+                EastTarget = new Vector3(12f, 0f, 0f),
+            };
+            snapshot.EnemyPositions.Add(new Vector3(3f, 0f, 0f));
+
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
+
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Fight));
+            Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(decision.Reason, Is.EqualTo("no progress so jump and dash"));
+        }
+
+        [Test]
         public void EnemyOnLedgeAbove_WalksToTheStairsInsteadOfStandingUnderIt()
         {
             var snapshot = new BotSnapshot
