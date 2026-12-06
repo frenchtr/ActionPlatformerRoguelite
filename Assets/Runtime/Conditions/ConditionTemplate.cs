@@ -78,5 +78,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         {
             return new Condition(this, source, bank);
         }
+
+        /// <summary>
+        /// In-memory template for a relic whose asset reference is missing.
+        /// Not saved with the project.
+        /// </summary>
+        public static ConditionTemplate CreateRuntime(
+            string id,
+            string displayName,
+            float duration,
+            int maxStacks,
+            bool persistsUntilRemoved,
+            ConditionIncomingMitigation incomingMitigation)
+        {
+            var template = CreateInstance<ConditionTemplate>();
+            template.hideFlags = HideFlags.HideAndDontSave;
+            template.id = id;
+            template.displayName = displayName;
+            template.duration = duration;
+            template.maxStacks = maxStacks;
+            template.persistsUntilRemoved = persistsUntilRemoved;
+            template.incomingMitigation = incomingMitigation;
+            return template;
+        }
     }
 }

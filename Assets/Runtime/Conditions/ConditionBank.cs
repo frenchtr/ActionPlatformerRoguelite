@@ -163,6 +163,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 
         private static bool PersistsUntilRemoved(ICondition condition)
         {
+            if (condition is Condition concrete)
+            {
+                return concrete.StaysUntilRemoved;
+            }
+
             return condition?.Template is ConditionTemplate template && template.PersistsUntilRemoved;
         }
 

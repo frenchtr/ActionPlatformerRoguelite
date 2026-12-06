@@ -105,6 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         public void FullSoak_SpendsMana_LeavesHealth_AndSkipsDamagedSignal()
         {
             this.ApplyBarrier();
+            this.bank.Tick(30f);
 
             this.health.Health.TakeDamage(null, 30f, null);
 
@@ -232,6 +233,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         }
 
         [Test]
+        public void UnconfiguredTemplate_StillSoaksAfterTicks()
+        {
+            var blank = ScriptableObject.CreateInstance<ConditionTemplate>();
+            SetField(blank, "id", "mana-barrier");
+            SetField(blank, "duration", 0f);
+            SetField(blank, "maxStacks", 1);
+
+            var inventory = new RelicInventory();
+            var relic = this.CreateRelic(blank);
+            relic.Apply(new FakeHost(inventory, this.bank));
+            this.bank.Tick(30f);
+            this.health.Health.TakeDamage(null, 30f, null);
+
+            Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(70f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(100f));
+            Assert.That(this.spentCount, Is.EqualTo(1));
+            Assert.That(this.spentAmount, Is.EqualTo(30f));
+            Assert.That(this.damagedCount, Is.EqualTo(0));
+
+            Object.DestroyImmediate(relic);
+            Object.DestroyImmediate(blank);
+        }
+
+        [Test]
+        public void MissingTemplate_StillSoaksAfterTicks()
+        {
+            var inventory = new RelicInventory();
+            var relic = this.CreateRelic(null, false);
+            relic.Apply(new FakeHost(inventory, this.bank));
+            this.bank.Tick(30f);
+            this.health.Health.TakeDamage(null, 30f, null);
+
+            Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(70f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(100f));
+            Assert.That(this.spentCount, Is.EqualTo(1));
+            Assert.That(this.damagedCount, Is.EqualTo(0));
+
+            Object.DestroyImmediate(relic);
+        }
+
+        [Test]
         public void WithoutCondition_HitDoesNotSpendMana()
         {
             this.health.Health.TakeDamage(null, 15f, null);
@@ -247,7 +291,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             this.bank.Apply(this.template, this.player);
         }
 
-        private RelicDefinition CreateRelic()
+        private RelicDefinition CreateRelic(ConditionTemplate acquired = null, bool assignAcquired = true)
         {
             var relic = ScriptableObject.CreateInstance<RelicDefinition>();
             relic.name = "mana-barrier";
@@ -259,7 +303,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 "While you have mana, incoming damage drains mana instead of health.");
             SetField(relic, "effectType", RelicEffectType.ManaBarrier);
             SetField(relic, "amount", 0f);
-            SetField(relic, "acquiredCondition", this.template);
+            if (assignAcquired)
+            {
+                SetField(relic, "acquiredCondition", acquired != null ? acquired : this.template);
+            }
+
             return relic;
         }
 

@@ -10,6 +10,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
     {
         private readonly ConditionTemplate template;
         private HealthModel registeredHealth;
+        private ManaBehaviour manaBehaviour;
+        private ConditionIncomingMitigation mitigation;
+        private bool staysUntilRemoved;
 
         public Condition(ConditionTemplate template, GameObject source, IConditionBank bank)
         {
@@ -17,7 +20,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             this.Source = source;
             this.Bank = bank;
             this.RemainingDuration = template != null ? template.Duration : 0f;
+            this.mitigation = template != null
+                ? template.IncomingMitigation
+                : ConditionIncomingMitigation.None;
+            this.staysUntilRemoved = template != null
+                && (template.PersistsUntilRemoved
+                    || template.IncomingMitigation != ConditionIncomingMitigation.None);
         }
+
+        /// <summary>
+        /// True when <see cref="ConditionBank.Tick"/> must not expire this condition.
+        /// </summary>
+        public bool StaysUntilRemoved => this.staysUntilRemoved;
 
         public string TemplateId => this.template != null ? this.template.Id : string.Empty;
 
@@ -38,6 +52,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         public void OnTicked(EffectContext context)
         {
             this.RunEffects(this.template?.OnTickedEffects, context);
+            this.TryRegisterMitigator();
+        }
+
+        /// <summary>
+        /// Relic apply arms the live condition so a duration of 0, or a template whose
+        /// new fields did not load, still spends mana until the bank removes it.
+        /// </summary>
+        internal void ArmSpendManaUntilRemoved()
+        {
+            this.mitigation = ConditionIncomingMitigation.SpendManaBeforeHealth;
+            this.staysUntilRemoved = true;
+            this.TryRegisterMitigator();
         }
 
         public void OnExpired(EffectContext context)
@@ -58,9 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 
         public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
         {
-            if (this.template == null
-                || this.template.IncomingMitigation != ConditionIncomingMitigation.SpendManaBeforeHealth
-                || amount <= 0f)
+            if (this.mitigation != ConditionIncomingMitigation.SpendManaBeforeHealth || amount <= 0f)
             {
                 return amount;
             }
@@ -79,13 +103,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         private void TryRegisterMitigator()
         {
             if (this.registeredHealth != null
-                || this.template == null
-                || this.template.IncomingMitigation == ConditionIncomingMitigation.None)
+                || this.mitigation == ConditionIncomingMitigation.None)
             {
                 return;
             }
 
-            var healthBehaviour = this.ResolveHealthBehaviour();
+            var healthBehaviour = this.FindBehaviour<HealthBehaviour>();
             if (healthBehaviour?.Health == null)
             {
                 return;
@@ -106,27 +129,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             this.registeredHealth = null;
         }
 
-        private HealthBehaviour ResolveHealthBehaviour()
-        {
-            if (this.Bank is not Component component)
-            {
-                return null;
-            }
-
-            return component.GetComponent<HealthBehaviour>()
-                ?? component.GetComponentInParent<HealthBehaviour>();
-        }
-
         private IMana ResolveMana()
         {
+            if (this.manaBehaviour == null)
+            {
+                this.manaBehaviour = this.FindBehaviour<ManaBehaviour>();
+            }
+
+            return this.manaBehaviour != null ? this.manaBehaviour.Mana : null;
+        }
+
+        private T FindBehaviour<T>() where T : Component
+        {
             if (this.Bank is not Component component)
             {
                 return null;
             }
 
-            var hasMana = component.GetComponent<IHasMana>()
-                ?? component.GetComponentInParent<IHasMana>();
-            return hasMana?.Mana;
+            return component.GetComponent<T>()
+                ?? component.GetComponentInParent<T>(true)
+                ?? component.GetComponentInChildren<T>(true);
         }
 
         private void RunEffects(EffectTemplate[] templates, EffectContext context)
