@@ -1,0 +1,15 @@
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
+{
+    /// <summary>
+    /// Drops an in-progress run without the death or victory summary and without a meta payout.
+    /// Hub placement stays with <see cref="RestoreHubOnDeathFlow"/>.
+    /// </summary>
+    public static class RunAbandonment
+    {
+        public static void ClearWithoutPayout(IRunSession session, RunEndTracker tracker)
+        {
+            session?.EndRun();
+            tracker?.ClearExperienceForAbandon();
+        }
+    }
+}

@@ -14,5 +14,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         Task BeginRunAsync(StarterKitDefinition starterKit);
 
         Task RecoverFromDeathAsync();
+
+        /// <summary>
+        /// Leaves the current run and restores the Hub. Does not open the run summary
+        /// and does not grant meta currency.
+        /// </summary>
+        Task ReturnHomeAsync();
     }
 }

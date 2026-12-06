@@ -264,6 +264,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return this.restoreOnDeath.ExecuteAsync();
         }
 
+        /// <summary>
+        /// Clears the in-run session and experience, then uses the same Hub restore as death.
+        /// Skips <see cref="RunEndedSignal"/> so the run summary stays closed, and skips the meta payout.
+        /// </summary>
+        public Task ReturnHomeAsync()
+        {
+            this.resolveDependencies();
+            RunAbandonment.ClearWithoutPayout(this.runSession, this.runEndTracker?.Tracker);
+            return this.restoreOnDeath.ExecuteAsync();
+        }
+
         private async Task EnsureChainPreparedAndWiredAsync()
         {
             await this.window.EnsurePreparedAsync();

@@ -109,6 +109,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.startTime = startTimeOverride ?? Time.time;
         }
 
+        /// <summary>
+        /// Drops in-run experience without ending the run, paying meta currency,
+        /// or publishing <see cref="RunEndedSignal"/>.
+        /// </summary>
+        public void ClearExperienceForAbandon()
+        {
+            this.playerExperience?.Experience?.Reset();
+        }
+
         public void Dispose()
         {
             if (this.wasDisposed)
