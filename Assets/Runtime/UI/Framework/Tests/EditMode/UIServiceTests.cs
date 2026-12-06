@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
@@ -13,16 +14,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
     public class UIServiceTests
     {
         private UIService service;
+        private TimeClock clock;
 
         [SetUp]
         public void SetUp()
         {
             this.service = ScriptableObject.CreateInstance<UIService>();
+            this.clock = new TimeClock();
         }
 
         [TearDown]
         public void TearDown()
         {
+            this.clock.Dispose();
             Time.timeScale = 1f;
             if (this.service != null)
             {
@@ -258,7 +262,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         {
             var go = new GameObject("UIRoot", typeof(UIRoot));
             var root = go.GetComponent<UIRoot>();
-            var controller = new UIController(layers);
+            var controller = new UIController(layers, this.clock);
             typeof(UIRoot)
                 .GetField("controller", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.SetValue(root, controller);

@@ -181,6 +181,7 @@ MonoBehaviour:
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   runUiCoordinator: {fileID: 0}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  timeService: {fileID: 11400000, guid: 8d5f2bac3e904f7b8d1c2e3f4a5b6c7d, type: 2}
 --- !u!114 &7100000000000000801
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using UnityEditor;
 using UnityEngine;
@@ -13,15 +14,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.UI.Screens.Offe
     {
         private const string PrefabPath = "Assets/Runtime/UI/Screens/Offering/OfferingMenu.prefab";
 
+        private const string TimeServicePath = "Assets/Runtime/Time/Time Service.asset";
+
         private GameObject canvasGo;
         private OfferingMenuView view;
         private CanvasGroup panelGroup;
-        private float previousTimeScale;
+        private ITimeScope pauseScope;
 
         [SetUp]
         public void SetUp()
         {
-            this.previousTimeScale = Time.timeScale;
+            var timeService = AssetDatabase.LoadAssetAtPath<ScriptableTimeService>(TimeServicePath);
+            Assert.That(timeService, Is.Not.Null);
+            timeService.Initialize();
+            this.pauseScope = timeService.Gameplay.CreateScope(0f);
             this.canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(GraphicRaycaster));
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             Assert.That(prefab, Is.Not.Null);
@@ -39,14 +45,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.UI.Screens.Offe
         [TearDown]
         public void TearDown()
         {
-            Time.timeScale = this.previousTimeScale;
+            this.pauseScope?.Dispose();
+            this.pauseScope = null;
             Object.Destroy(this.canvasGo);
         }
 
         [UnityTest]
         public IEnumerator Show_KeepsChoicesLocked_UntilEntranceCompletes_WhenPaused()
         {
-            Time.timeScale = 0f;
+            Assert.That(Time.timeScale, Is.EqualTo(0f));
             yield return null;
 
             this.view.Show(CreatePresentations(3));
@@ -73,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.UI.Screens.Offe
         [UnityTest]
         public IEnumerator Hide_DuringEntrance_LeavesChoicesLocked()
         {
-            Time.timeScale = 0f;
+            Assert.That(Time.timeScale, Is.EqualTo(0f));
             yield return null;
 
             this.view.Show(CreatePresentations(3));
