@@ -163,28 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
-        public void SnapshotBlend_ReachesPaused_OnUnscaledTime()
-        {
-            var blend = new SnapshotBlend
-            {
-                Duration = DefaultAudioMixerContract.GetTransitionSeconds(
-                    AudioSnapshotId.Gameplay,
-                    AudioSnapshotId.Paused),
-            };
-
-            Assert.AreEqual(0.2f, blend.Duration);
-            Assert.AreEqual(0f, blend.Weight);
-            blend.Advance(0.1f);
-            Assert.AreEqual(0.5f, blend.Weight, 0.0001f);
-            Assert.IsFalse(blend.IsComplete);
-
-            blend.Advance(0.1f);
-            Assert.IsTrue(blend.IsComplete);
-            Assert.AreEqual(1f, blend.Weight, 0.0001f);
-        }
-
-        [Test]
-        public void TransitionToPaused_BlendsWhileScaledTimeIsFrozen()
+        public void Initialize_RunsMixerInUnscaledTime_SoPauseCanReachThePausedSnapshot()
         {
             const string MixerPath = "Assets/Runtime/Audio/DefaultAudioMixer.mixer";
             var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
@@ -212,30 +191,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             Assert.IsTrue(snapshots.ContainsKey(AudioSnapshotId.Gameplay));
             Assert.IsTrue(snapshots.ContainsKey(AudioSnapshotId.Paused));
 
+            var previousMode = mixer.updateMode;
+            var previousScale = Time.timeScale;
             this.service.Dispose();
             this.service = new AudioService(mixer, snapshots);
-            this.service.Initialize();
-
-            var previousScale = Time.timeScale;
-            Time.timeScale = 0f;
             try
             {
+                Time.timeScale = 0f;
+                this.service.Initialize();
+
+                Assert.AreEqual(AudioMixerUpdateMode.UnscaledTime, mixer.updateMode);
+
                 this.service.TransitionTo(AudioSnapshotId.Paused);
-
                 Assert.AreEqual(AudioSnapshotId.Paused, this.service.CurrentSnapshot);
-                Assert.IsTrue(this.service.SnapshotBlendActive);
-                Assert.AreEqual(0f, this.service.SnapshotBlendWeight, 0.0001f);
-
-                this.service.TickFades(0.1f);
-                Assert.AreEqual(0.5f, this.service.SnapshotBlendWeight, 0.0001f);
-                Assert.IsTrue(this.service.SnapshotBlendActive);
-
-                this.service.TickFades(0.1f);
-                Assert.IsFalse(this.service.SnapshotBlendActive);
-                Assert.AreEqual(1f, this.service.SnapshotBlendWeight, 0.0001f);
             }
             finally
             {
+                snapshots[AudioSnapshotId.Gameplay].TransitionTo(0f);
+                mixer.updateMode = previousMode;
                 Time.timeScale = previousScale;
             }
         }

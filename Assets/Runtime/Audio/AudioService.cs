@@ -29,10 +29,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private MusicFade musicFade;
         private bool isInitialized;
         private AudioSnapshotId currentSnapshot = AudioSnapshotId.Gameplay;
-        private bool snapshotBlendActive;
-        private AudioMixerSnapshot snapshotBlendFrom;
-        private AudioMixerSnapshot snapshotBlendTo;
-        private SnapshotBlend snapshotBlend;
 
         public AudioService(
             AudioMixer mixer,
@@ -45,10 +41,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         public bool IsInitialized => this.isInitialized;
 
         public AudioSnapshotId CurrentSnapshot => this.currentSnapshot;
-
-        internal bool SnapshotBlendActive => this.snapshotBlendActive;
-
-        internal float SnapshotBlendWeight => this.snapshotBlend.Weight;
 
         public void Initialize()
         {
@@ -72,6 +64,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.BuildPool(AudioBus.Sfx, SfxVoiceCount);
             this.BuildPool(AudioBus.Ui, UiVoiceCount);
             this.ResetExposedVolumes();
+            // Snapshot transitions follow this clock. Pause sets timeScale to 0, and the
+            // Paused snapshot's levels and effects only arrive if the mixer keeps updating.
+            if (this.mixer != null)
+            {
+                this.mixer.updateMode = AudioMixerUpdateMode.UnscaledTime;
+            }
+
             this.isInitialized = true;
         }
 
@@ -83,7 +82,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             }
 
             this.musicFade = default;
-            this.ClearSnapshotBlend();
             if (this.fadeDriver != null)
             {
                 this.fadeDriver.Bind(null);
@@ -271,30 +269,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
-            if (snapshot == this.currentSnapshot && !this.snapshotBlendActive)
+            if (snapshot == this.currentSnapshot)
             {
                 return;
             }
 
-            var fromId = this.currentSnapshot;
-            this.snapshotAssets.TryGetValue(fromId, out var from);
-            var seconds = DefaultAudioMixerContract.GetTransitionSeconds(fromId, snapshot);
+            var seconds = DefaultAudioMixerContract.GetTransitionSeconds(this.currentSnapshot, snapshot);
+            target.TransitionTo(seconds);
             this.currentSnapshot = snapshot;
-
-            if (from == null || ReferenceEquals(from, target) || seconds <= 0f)
-            {
-                this.ClearSnapshotBlend();
-                this.mixer.TransitionToSnapshots(new[] { target }, new[] { 1f }, 0f);
-                return;
-            }
-
-            // Apply weights ourselves. The mixer's own transition clock stops when pause
-            // sets timeScale to 0, so a 0.2s Paused blend would never arrive.
-            this.snapshotBlendActive = true;
-            this.snapshotBlendFrom = from;
-            this.snapshotBlendTo = target;
-            this.snapshotBlend = new SnapshotBlend { Duration = seconds };
-            this.ApplySnapshotBlend();
         }
 
         public void SetBusVolume(AudioBus bus, float linear01)
@@ -362,25 +344,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         }
 
         /// <summary>
-        /// Advances Music crossfades and snapshot blends. Called by <see cref="AudioFadeDriver"/>
-        /// with unscaled delta time, and by Edit Mode tests.
+        /// Advances active Music crossfades. Called by <see cref="AudioFadeDriver"/> and Edit Mode tests.
         /// </summary>
         internal void TickFades(float deltaTime)
         {
-            if (!this.isInitialized)
+            if (!this.isInitialized || !this.musicFade.Active)
             {
                 return;
             }
 
-            var delta = Mathf.Max(0f, deltaTime);
-            this.TickSnapshotBlend(delta);
-
-            if (!this.musicFade.Active)
-            {
-                return;
-            }
-
-            this.musicFade.Elapsed += delta;
+            this.musicFade.Elapsed += Mathf.Max(0f, deltaTime);
             var t = Mathf.Clamp01(this.musicFade.Elapsed / this.musicFade.Duration);
 
             if (this.musicFade.Outgoing != null)
@@ -397,38 +370,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             {
                 this.FinishMusicFade();
             }
-        }
-
-        private void TickSnapshotBlend(float delta)
-        {
-            if (!this.snapshotBlendActive)
-            {
-                return;
-            }
-
-            this.snapshotBlend.Advance(delta);
-            this.ApplySnapshotBlend();
-            if (this.snapshotBlend.IsComplete)
-            {
-                this.snapshotBlendActive = false;
-            }
-        }
-
-        private void ApplySnapshotBlend()
-        {
-            var weight = this.snapshotBlend.Weight;
-            this.mixer.TransitionToSnapshots(
-                new[] { this.snapshotBlendFrom, this.snapshotBlendTo },
-                new[] { 1f - weight, weight },
-                0f);
-        }
-
-        private void ClearSnapshotBlend()
-        {
-            this.snapshotBlendActive = false;
-            this.snapshotBlendFrom = null;
-            this.snapshotBlendTo = null;
-            this.snapshotBlend = default;
         }
 
         private void HardCutMusic(SoundCue cue)
