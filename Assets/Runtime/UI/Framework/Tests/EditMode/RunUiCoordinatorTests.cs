@@ -4,6 +4,7 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using UnityEngine;
@@ -205,16 +206,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 harness.Root = rootGo.GetComponent<UIRoot>();
                 harness.Coordinator = rootGo.GetComponent<RunUiCoordinator>();
 
-                var controller = new UIController(harness.Layers);
+                harness.Clock = new TimeClock();
+                var controller = new UIController(harness.Layers, harness.Clock);
                 SetField(harness.Root, "controller", controller);
                 SetField(harness.Root, "runUiCoordinator", harness.Coordinator);
                 SetField(harness.Coordinator, "uiRoot", harness.Root);
 
                 var offeringGo = new GameObject("OfferingScreen", typeof(RectTransform));
-                offeringGo.SetActive(false);
                 harness.owned.Add(offeringGo);
                 var view = offeringGo.AddComponent<OfferingMenuView>();
                 var offeringScreen = offeringGo.AddComponent<OfferingScreen>();
+                offeringGo.SetActive(false);
+                // Edit Mode does not run Awake on a component added to an inactive object,
+                // and Awake is what points an unwired view at its own GameObject.
+                SetField(view, "root", offeringGo);
                 var signalBus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
                 signalBus.Initialize();
                 harness.owned.Add(signalBus);
@@ -259,8 +264,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 return harness;
             }
 
+            public TimeClock Clock { get; set; }
+
             public void Destroy()
             {
+                this.Clock?.Dispose();
                 for (var i = this.owned.Count - 1; i >= 0; i--)
                 {
                     if (this.owned[i] != null)

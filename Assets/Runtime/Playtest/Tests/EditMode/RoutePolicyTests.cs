@@ -23,12 +23,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
                 ParryWindowOpen = true,
             });
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.DashDown, Is.True);
             Assert.That(command.JumpDown, Is.True);
             Assert.That(command.BlockHeld, Is.True);
             Assert.That(command.MoveX, Is.Not.EqualTo(0f));
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Dodge));
+            Assert.That(
+                decision.Reason,
+                Is.EqualTo("overlapping telegraph, parry open, step west, dash and jump"));
         }
 
         [Test]
@@ -44,11 +49,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
                 DashReady = true,
             };
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
             Assert.That(command.AttackDown, Is.False);
             Assert.That(command.InteractDown, Is.False);
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Navigate));
+            Assert.That(decision.Reason, Is.EqualTo("walk east toward the exit"));
         }
 
         [Test]
@@ -65,11 +73,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
             };
             snapshot.EnemyPositions.Add(new Vector3(1.2f, 0f, 0f));
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.AttackDown, Is.True);
             Assert.That(command.AbilityDown, Is.True);
             Assert.That(command.MoveX, Is.GreaterThan(0f));
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Fight));
+            Assert.That(decision.Reason, Is.EqualTo("enemy in attack range and ability ready"));
         }
 
         [Test]
@@ -90,12 +101,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
             };
             snapshot.EnemyPositions.Add(new Vector3(0.15f, -3f, 0f));
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.MoveX, Is.LessThan(0f));
             Assert.That(command.JumpDown, Is.False);
             Assert.That(command.DashDown, Is.False);
             Assert.That(command.AttackDown, Is.False);
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Descend));
+            Assert.That(decision.Reason, Is.EqualTo("enemy below, drop west off the near ledge"));
         }
 
         [Test]
@@ -112,7 +126,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
             };
             snapshot.EnemyPositions.Add(new Vector3(0.2f, 3f, 0f));
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
             Assert.That(command.AttackDown, Is.False);
@@ -134,7 +149,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
                 EastTarget = new Vector3(12f, 0f, 0f),
             };
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
             Assert.That(command.JumpDown, Is.True);
@@ -153,7 +169,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
                 EastTarget = new Vector3(0.1f, 0f, 0f),
             };
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
             Assert.That(command.JumpDown, Is.False);
@@ -172,7 +189,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
                 EastTarget = new Vector3(-0.3f, 0f, 0f),
             };
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
         }
@@ -194,11 +212,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
                 EastDoorX = 1.2f,
             };
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.MoveX, Is.LessThanOrEqualTo(0f));
             Assert.That(command.JumpDown, Is.False);
             Assert.That(command.DashDown, Is.False);
+            Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Navigate));
+            Assert.That(decision.Reason, Is.EqualTo("closed door leaf ahead, hold"));
         }
 
         [Test]
@@ -215,7 +236,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
                 EastDoorX = 6f,
             };
 
-            var command = RoutePolicy.Decide(snapshot);
+            var decision = RoutePolicy.Decide(snapshot);
+            var command = decision.Command;
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
             Assert.That(command.DashDown, Is.False);

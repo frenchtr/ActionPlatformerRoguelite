@@ -64,6 +64,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void Draw_SkipsExcludedOfferings_WithoutDuplicates()
+        {
+            var a = CreateSustain("A");
+            var b = CreateSustain("B");
+            var c = CreateSustain("C");
+            var d = CreateSustain("D");
+            var e = CreateSustain("E");
+            var pool = CreateComposite(CreateSustainPool(a, b, c, d, e));
+
+            var drawn = pool.Draw(3, CreateFullHost(), new System.Random(1), new[] { a, b, c });
+
+            Assert.AreEqual(2, drawn.Count);
+            var drawnSet = new HashSet<IOffering>(drawn);
+            Assert.IsFalse(drawnSet.Contains(a));
+            Assert.IsFalse(drawnSet.Contains(b));
+            Assert.IsFalse(drawnSet.Contains(c));
+            Assert.AreEqual(2, drawnSet.Count);
+        }
+
+        [Test]
         public void Draw_MixesKindsFromProviders()
         {
             var sustain = CreateSustain("Mending");
