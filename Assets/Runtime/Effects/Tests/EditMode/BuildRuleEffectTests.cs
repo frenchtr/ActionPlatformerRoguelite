@@ -271,6 +271,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public float CooldownDuration => this.duration;
 
+            
+            public IStat Damage { get; } = null;
+
+            public IStat Radius { get; } = null;
+
+            public void ReduceCost(float amount)
+            {
+            }
+
+            public float GetAbilityCostAmount()
+            {
+                return 0f;
+            }
+
             public bool IsEvolved { get; private set; }
 
             public void SetCooldownDuration(float value)
