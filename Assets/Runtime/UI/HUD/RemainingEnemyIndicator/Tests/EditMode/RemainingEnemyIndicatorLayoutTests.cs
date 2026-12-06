@@ -1,0 +1,52 @@
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyIndicator;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
+{
+    public class RemainingEnemyIndicatorLayoutTests
+    {
+        private static readonly Vector2 CanvasSize = new(200f, 100f);
+
+        [Test]
+        public void Place_RightwardRay_HitsTheRightInsetAndPointsRight()
+        {
+            var placement = RemainingEnemyIndicatorLayout.Place(new Vector2(400f, 0f), CanvasSize, 24f);
+
+            Assert.IsTrue(placement.HasPlacement);
+            Assert.AreEqual(76f, placement.AnchoredPosition.x, 0.001f);
+            Assert.AreEqual(0f, placement.AnchoredPosition.y, 0.001f);
+            Assert.AreEqual(-90f, placement.RotationZ, 0.001f);
+        }
+
+        [Test]
+        public void Place_UpwardRay_HitsTheTopInsetAndKeepsLocalUp()
+        {
+            var placement = RemainingEnemyIndicatorLayout.Place(new Vector2(0f, 400f), CanvasSize, 24f);
+
+            Assert.IsTrue(placement.HasPlacement);
+            Assert.AreEqual(0f, placement.AnchoredPosition.x, 0.001f);
+            Assert.AreEqual(26f, placement.AnchoredPosition.y, 0.001f);
+            Assert.AreEqual(0f, placement.RotationZ, 0.001f);
+        }
+
+        [Test]
+        public void Place_DiagonalRay_HitsTheFirstInsetEdge()
+        {
+            var placement = RemainingEnemyIndicatorLayout.Place(new Vector2(90f, 80f), CanvasSize, 10f);
+
+            Assert.IsTrue(placement.HasPlacement);
+            Assert.AreEqual(45f, placement.AnchoredPosition.x, 0.001f);
+            Assert.AreEqual(40f, placement.AnchoredPosition.y, 0.001f);
+            Assert.AreEqual(-Mathf.Atan2(90f, 80f) * Mathf.Rad2Deg, placement.RotationZ, 0.001f);
+        }
+
+        [Test]
+        public void Place_ZeroDirection_DoesNotPlace()
+        {
+            var placement = RemainingEnemyIndicatorLayout.Place(Vector2.zero, CanvasSize, 24f);
+
+            Assert.IsFalse(placement.HasPlacement);
+        }
+    }
+}
