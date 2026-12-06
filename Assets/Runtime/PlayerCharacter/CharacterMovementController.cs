@@ -43,8 +43,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// When true, skip collisions with other <see cref="IHasHealth"/> colliders
-        /// (pass through enemies) while still hitting world geometry.
+        /// Dash sets this for the duration of a dash. Movement already ignores other
+        /// <see cref="IHasHealth"/> colliders, so clearing it leaves body blocking off.
         /// </summary>
         public bool IgnoreDamageableColliders
         {
@@ -192,19 +192,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return true;
             }
 
-            if (this.ignoreOtherCharacterMotors
-                && coll.GetComponentInParent<KinematicCharacterMotor>() != null)
+            // KCC already drops this motor's own capsule. Other character bodies,
+            // including health colliders with no motor, never block movement.
+            if (coll.GetComponentInParent<KinematicCharacterMotor>() != null)
             {
                 return false;
             }
 
-            if (this.ignoreDamageableColliders)
+            if (coll.GetComponentInParent<IHasHealth>() != null)
             {
-                var hasHealth = coll.GetComponentInParent<IHasHealth>();
-                if (hasHealth?.Health != null)
-                {
-                    return false;
-                }
+                return false;
             }
 
             return true;
