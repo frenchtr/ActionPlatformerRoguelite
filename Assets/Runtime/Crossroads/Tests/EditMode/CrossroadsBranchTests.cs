@@ -1,0 +1,95 @@
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
+{
+    public sealed class CrossroadsBranchTests
+    {
+        [Test]
+        public void DestinationInteractable_Configure_SetsRoomTypeAndCandidateId()
+        {
+            var go = new GameObject("Destination");
+            try
+            {
+                var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
+                interactable.Configure(CrossroadsBranchController.CandidateIdB, RoomType.Elite, "Elite");
+
+                Assert.That(interactable.CandidateId, Is.EqualTo(CrossroadsBranchController.CandidateIdB));
+                Assert.That(interactable.RoomType, Is.EqualTo(RoomType.Elite));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void Gate_SetGateKind_Portal_IsPortal()
+        {
+            var go = new GameObject("PortalGate");
+            try
+            {
+                var gate = go.AddComponent<Gate>();
+                Assert.That(gate.IsPortal, Is.False);
+
+                gate.SetGateKind(GateKind.Portal);
+
+                Assert.That(gate.Kind, Is.EqualTo(GateKind.Portal));
+                Assert.That(gate.IsPortal, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void EncounterChainDefinition_TrySetEntry_PatchesNextCombatSlot()
+        {
+            var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
+            try
+            {
+                definition.SetEntries(
+                    new[]
+                    {
+                        new EncounterChainEntry("Hub", RoomType.Home),
+                        new EncounterChainEntry("Gate", RoomType.Gate),
+                        new EncounterChainEntry("Crossroads", RoomType.Crossroads),
+                        new EncounterChainEntry("PortalGate", RoomType.Gate),
+                        new EncounterChainEntry("Combat_01", RoomType.Horde),
+                        new EncounterChainEntry("Gate", RoomType.Gate),
+                        new EncounterChainEntry("Boss", RoomType.Boss),
+                        new EncounterChainEntry("Gate", RoomType.Gate),
+                        new EncounterChainEntry("Hub", RoomType.Home),
+                    });
+
+                Assert.That(
+                    definition.TrySetEntry(4, new EncounterChainEntry("Elite", RoomType.Elite)),
+                    Is.True);
+                Assert.That(definition.GetEntry(4).SceneName, Is.EqualTo("Elite"));
+                Assert.That(definition.GetEntry(4).RoomType, Is.EqualTo(RoomType.Elite));
+
+                var chain = new EncounterChain(definition);
+                Assert.That(chain.GetSceneName(4), Is.EqualTo("Elite"));
+                Assert.That(chain.GetRoomType(4), Is.EqualTo(RoomType.Elite));
+            }
+            finally
+            {
+                Object.DestroyImmediate(definition);
+            }
+        }
+
+        [Test]
+        public void RoomExitClearPolicy_Crossroads_DoesNotRequireClear()
+        {
+            Assert.That(
+                TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.RoomExitClearPolicy.RequiresClear(
+                    RoomType.Crossroads),
+                Is.False);
+        }
+    }
+}
