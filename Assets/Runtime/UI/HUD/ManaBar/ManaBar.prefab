@@ -185,7 +185,7 @@ MonoBehaviour:
     _updateType: 0
   deniedFlashImage: {fileID: 7319045827163049104}
   deniedFlashInSettings:
-    duration: 0.08
+    duration: 0.05
     ease: 6
     customEase:
       serializedVersion: 2
@@ -201,7 +201,7 @@ MonoBehaviour:
     _useFixedUpdate: 0
     _updateType: 0
   deniedFlashOutSettings:
-    duration: 0.2
+    duration: 0.05
     ease: 5
     customEase:
       serializedVersion: 2

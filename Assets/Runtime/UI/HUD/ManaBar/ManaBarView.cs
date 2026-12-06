@@ -19,12 +19,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
         [SerializeField]
         private Image deniedFlashImage;
         [SerializeField]
-        private TweenSettings deniedFlashInSettings = new(0.08f, Ease.OutQuad);
+        private TweenSettings deniedFlashInSettings = new(0.05f, Ease.OutQuad);
         [SerializeField]
-        private TweenSettings deniedFlashOutSettings = new(0.2f, Ease.InQuad);
+        private TweenSettings deniedFlashOutSettings = new(0.05f, Ease.InQuad);
         [SerializeField]
         [Range(0f, 1f)]
         private float minDeniedFlashFill = 0.04f;
+
+        private const int DeniedFlashCount = 3;
 
         private Sequence deniedFlash;
 
@@ -93,9 +95,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
             this.StopDeniedFlash();
             this.deniedFlashImage.fillAmount = ResolveDeniedFlashFill(percentage, this.minDeniedFlashFill);
             this.deniedFlashImage.color = new Color(1f, 1f, 1f, 0f);
-            this.deniedFlash = Sequence.Create()
-                .Chain(Tween.Alpha(this.deniedFlashImage, 1f, this.deniedFlashInSettings))
-                .Chain(Tween.Alpha(this.deniedFlashImage, 0f, this.deniedFlashOutSettings));
+            var sequence = Sequence.Create();
+            for (var i = 0; i < DeniedFlashCount; i++)
+            {
+                sequence = sequence
+                    .Chain(Tween.Alpha(this.deniedFlashImage, 1f, this.deniedFlashInSettings))
+                    .Chain(Tween.Alpha(this.deniedFlashImage, 0f, this.deniedFlashOutSettings));
+            }
+
+            this.deniedFlash = sequence;
         }
 
         private void OnDisable()
