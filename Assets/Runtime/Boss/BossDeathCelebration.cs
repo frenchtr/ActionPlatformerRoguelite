@@ -15,8 +15,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
     /// Plays the boss-death Timeline when this boss dies and holds the corpse until the
-    /// Timeline's completion signal fires. Signal reactions on this component drive
-    /// impulse, stingers, and the handoff into <see cref="BossClearFlow"/>.
+    /// Timeline's completion signal fires. The body switches to a transparent material
+    /// so the Timeline can turn it red and fade it out. Signal reactions on this
+    /// component drive impulse, stingers, and the handoff into <see cref="BossClearFlow"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BossDeathCelebration : MonoBehaviour
@@ -47,6 +48,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         [SerializeField]
         private SoundCue deathStingCue;
+
+        [SerializeField]
+        private Renderer bodyRenderer;
+
+        [SerializeField]
+        private Material deathFadeMaterial;
 
         [SerializeField]
         private Vector3 killingBlowVelocity = new(0.35f, 1.15f, 0f);
@@ -231,10 +238,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
+            this.ApplyDeathFade();
             this.BindCinemachineBrain();
             this.playing = true;
             this.director.time = 0d;
             this.director.Play();
+        }
+
+        private void ApplyDeathFade()
+        {
+            if (this.bodyRenderer == null)
+            {
+                var gfx = this.transform.Find("GFX");
+                if (gfx != null)
+                {
+                    this.bodyRenderer = gfx.GetComponent<Renderer>();
+                }
+            }
+
+            if (this.bodyRenderer == null)
+            {
+                return;
+            }
+
+            if (this.deathFadeMaterial == null)
+            {
+                Debug.LogWarning(
+                    "[BossDeathCelebration] No death fade material. Opaque Lit ignores alpha, so the body will tint and not fade.",
+                    this);
+                return;
+            }
+
+            this.bodyRenderer.sharedMaterial = this.deathFadeMaterial;
         }
 
         private void BindCinemachineBrain()

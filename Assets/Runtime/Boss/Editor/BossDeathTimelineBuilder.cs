@@ -6,7 +6,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Tracks;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -20,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
 {
     /// <summary>
     /// Authors the boss-death Timeline and wires it onto <c>Boss.prefab</c>.
-    /// The playable is the beat: PrimeTween body motion, a Cinemachine shot,
+    /// The playable is the beat: a red fade on the body, a Cinemachine shot,
     /// and signals for impulse, audio, and the offering handoff.
     /// </summary>
     public static class BossDeathTimelineBuilder
@@ -31,16 +30,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
         public const string ImpactCuePath = "Assets/Runtime/Audio/Cues/Impact Slam.asset";
         public const string StingClipPath = "Assets/Runtime/Audio/Clips/Combat/boss_sting_01.ogg";
         public const string BossPrefabPath = "Assets/Runtime/Boss/Boss.prefab";
+        public const string FadeMaterialPath = "Assets/Runtime/Boss/BossDeathFade.mat";
         public const string GameplayCameraPath = "Assets/Runtime/PlayerCharacter/DefaultVirtualCamera.prefab";
         public const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
         public const string AudioServiceGuid = "fd6913b31ad449bdaedb2e2719c1d08a";
 
         private const double Duration = 2.6d;
-        private static readonly Vector3 SlumpScale = new(0.18f, -0.62f, 0.18f);
-        private static readonly Vector3 SlumpEuler = new(12f, 0f, -14f);
-        private static readonly Vector3 SlumpDrop = new(0f, -0.28f, 0f);
-        private static readonly Color FlashColor = new(1f, 0.94f, 0.86f, 1f);
-        private static readonly Color DeathColor = new(0.42f, 0.16f, 0.12f, 1f);
+        private static readonly Color LivingColor = new(0.55f, 0.18f, 0.22f, 1f);
+        private static readonly Color DeathRed = new(1f, 0.08f, 0.05f, 1f);
+        private static readonly Color FadedRed = new(1f, 0.08f, 0.05f, 0f);
 
         [MenuItem("Tools/Boss/Build Death Timeline")]
         public static void Build()
@@ -75,23 +73,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
             SignalAsset complete)
         {
 
-            var scale = timeline.CreateTrack<TransformTweenTrack>(null, "GFX Scale");
-            AddScale(scale, 0d, 0.2d, Vector3.zero, new Vector3(0.1f, 0.16f, 0.1f), Ease.OutQuad, "Hit punch");
-            AddScale(scale, 0.2d, 1.15d, new Vector3(0.1f, 0.16f, 0.1f), SlumpScale, Ease.InCubic, "Slump");
-            AddScale(scale, 1.35d, Duration - 1.35d, SlumpScale, SlumpScale, Ease.Linear, "Hold slump");
-
-            var rotation = timeline.CreateTrack<TransformTweenTrack>(null, "GFX Rotation");
-            AddRotation(rotation, 0.15d, 1.25d, Vector3.zero, SlumpEuler, Ease.InOutSine, "Tilt");
-            AddRotation(rotation, 1.4d, Duration - 1.4d, SlumpEuler, SlumpEuler, Ease.Linear, "Hold tilt");
-
-            var drop = timeline.CreateTrack<TransformTweenTrack>(null, "GFX Drop");
-            AddPosition(drop, 0.12d, 1.33d, Vector3.zero, SlumpDrop, Ease.InQuad, "Drop");
-            AddPosition(drop, 1.45d, Duration - 1.45d, SlumpDrop, SlumpDrop, Ease.Linear, "Hold drop");
-
             var color = timeline.CreateTrack<RendererColorTweenTrack>(null, "GFX Color");
-            AddColor(color, 0d, 0.16d, Color.white, FlashColor, Ease.OutQuad, "Flash");
-            AddColor(color, 0.16d, 1.09d, FlashColor, DeathColor, Ease.InOutSine, "Cool to ember");
-            AddColor(color, 1.25d, Duration - 1.25d, DeathColor, DeathColor, Ease.Linear, "Hold color");
+            AddColor(color, 0d, 0.3d, LivingColor, DeathRed, Ease.OutQuad, "Colorize");
+            AddColor(color, 0.3d, 0.4d, DeathRed, DeathRed, Ease.Linear, "Hold red");
+            AddColor(color, 0.7d, Duration - 0.7d, DeathRed, FadedRed, Ease.InOutSine, "Fade out");
 
             var shotTrack = timeline.CreateTrack<CinemachineTrack>(null, "Death Shot");
             var shotClip = shotTrack.CreateClip<CinemachineShot>();
@@ -156,6 +141,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
                 celebrationObject.FindProperty("killingBlowCue").objectReferenceValue = impactCue;
                 celebrationObject.FindProperty("bodyFallCue").objectReferenceValue = impactCue;
                 celebrationObject.FindProperty("deathStingCue").objectReferenceValue = stingCue;
+                celebrationObject.FindProperty("bodyRenderer").objectReferenceValue = gfx.GetComponent<Renderer>();
+                celebrationObject.FindProperty("deathFadeMaterial").objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<Material>(FadeMaterialPath);
                 celebrationObject.ApplyModifiedPropertiesWithoutUndo();
 
                 var receiver = root.AddComponent<SignalReceiver>();
@@ -289,64 +277,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
             {
                 Object.DestroyImmediate(component);
             }
-        }
-
-        private static void AddScale(
-            TransformTweenTrack track,
-            double start,
-            double duration,
-            Vector3 from,
-            Vector3 to,
-            Ease ease,
-            string label)
-        {
-            AddTransform(track, TransformChannel.Scale, start, duration, from, to, ease, label);
-        }
-
-        private static void AddRotation(
-            TransformTweenTrack track,
-            double start,
-            double duration,
-            Vector3 from,
-            Vector3 to,
-            Ease ease,
-            string label)
-        {
-            AddTransform(track, TransformChannel.Rotation, start, duration, from, to, ease, label);
-        }
-
-        private static void AddPosition(
-            TransformTweenTrack track,
-            double start,
-            double duration,
-            Vector3 from,
-            Vector3 to,
-            Ease ease,
-            string label)
-        {
-            AddTransform(track, TransformChannel.Position, start, duration, from, to, ease, label);
-        }
-
-        private static void AddTransform(
-            TransformTweenTrack track,
-            TransformChannel channel,
-            double start,
-            double duration,
-            Vector3 from,
-            Vector3 to,
-            Ease ease,
-            string label)
-        {
-            var clip = track.CreateDefaultClip();
-            clip.start = start;
-            clip.duration = duration;
-            clip.displayName = label;
-            ((TransformTweenClip)clip.asset).ConfigureForTests(
-                channel,
-                from,
-                to,
-                ease,
-                ValueMode.Relative);
         }
 
         private static void AddColor(

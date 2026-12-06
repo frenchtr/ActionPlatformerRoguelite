@@ -1056,12 +1056,6 @@ PlayableDirector:
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
   m_SceneBindings:
-  - key: {fileID: 810147000000000101, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
-    value: {fileID: 2323034272055763818}
-  - key: {fileID: 810147000000000102, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
-    value: {fileID: 2323034272055763818}
-  - key: {fileID: 810147000000000103, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
-    value: {fileID: 2323034272055763818}
   - key: {fileID: 810147000000000104, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
     value: {fileID: 80840135410104982}
   - key: {fileID: 810147000000000106, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
@@ -1145,6 +1139,8 @@ MonoBehaviour:
   killingBlowCue: {fileID: 11400000, guid: d3c692672429448fa936e0891234cc05, type: 2}
   bodyFallCue: {fileID: 11400000, guid: d3c692672429448fa936e0891234cc05, type: 2}
   deathStingCue: {fileID: 11400000, guid: a1470006b0554e6f9c0e1b2d3e4f5061, type: 2}
+  bodyRenderer: {fileID: 80840135410104982}
+  deathFadeMaterial: {fileID: 2100000, guid: a1470007b0554e6f9c0e1b2d3e4f5061, type: 2}
   killingBlowVelocity: {x: 0.35, y: 1.15, z: 0}
   bodyFallVelocity: {x: 0.05, y: -0.55, z: 0}
 --- !u!114 &447201470000000004
