@@ -34,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private GameObject enemyPrefab;
 
         [SerializeField]
+        [Tooltip("Candidate places one enemy can spawn. A wave picks a random subset, one enemy per point. Keep points about 1.25 apart, and place more points than the largest wave.")]
         private Transform[] spawnPoints;
 
         [SerializeField]
@@ -70,7 +71,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private WaveEncounterState state;
         private readonly EncounterClearTracker clearTracker = new();
         private SpawnTelegraphView telegraphView;
-        private Vector3[] pendingPositions;
+        private WaveSpawnLayout.SpawnPose[] pendingPoses;
+        private System.Random random;
         private bool telegraphShown;
         private bool releasing;
         private WaveDefinition releasingWave;
@@ -348,11 +350,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            var positions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
-            this.LogWave(wave);
-            for (var i = 0; i < positions.Length; i++)
+            var poses = this.SelectPoses(wave.Count);
+            if (poses.Length == 0)
             {
-                this.SpawnOne(wave, i, positions[i]);
+                Debug.LogError($"[RoomWaveDirector] {this.roomId} missing prefab or spawn points", this);
+                return;
+            }
+
+            this.ReconcileSpawnedCount(wave, poses.Length);
+            this.LogWave(poses.Length);
+            for (var i = 0; i < poses.Length; i++)
+            {
+                this.SpawnOne(wave, i, poses[i]);
             }
         }
 
@@ -375,32 +384,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 indices[i] = ready[i];
             }
 
+            var planned = this.pendingPoses != null ? this.pendingPoses.Length : wave.Count;
             if (this.spawnedThisRelease == 0)
             {
-                this.LogWave(wave);
+                this.ReconcileSpawnedCount(wave, planned);
+                this.LogWave(planned);
             }
 
             for (var i = 0; i < indices.Length; i++)
             {
                 var index = indices[i];
-                var position = this.pendingPositions != null && index < this.pendingPositions.Length
-                    ? this.pendingPositions[index]
-                    : this.spawnPoints[index % this.spawnPoints.Length].position;
+                var pose = this.PoseAt(index);
                 if (this.telegraphView.TryCopyPosition(index, out var marked))
                 {
-                    position = marked;
+                    pose = new WaveSpawnLayout.SpawnPose(marked, pose.Rotation);
                 }
 
-                this.SpawnOne(wave, index, position);
+                this.SpawnOne(wave, index, pose);
                 this.telegraphView.BeginFade(index, SpawnTelegraphTiming.FadeSeconds, deferTick: true);
                 this.spawnedThisRelease++;
             }
 
-            if (this.spawnedThisRelease >= wave.Count)
+            if (this.spawnedThisRelease >= planned)
             {
                 this.releasing = false;
                 this.telegraphShown = false;
-                this.pendingPositions = null;
+                this.pendingPoses = null;
             }
         }
 
@@ -415,19 +424,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return true;
         }
 
-        private void LogWave(WaveDefinition wave)
+        private void LogWave(int spawned)
         {
             var absoluteWave = this.state.AbsoluteWaveIndex;
             Debug.Log(
                 $"[RoomWaveDirector] {this.roomId} spawning wave {absoluteWave + 1}" +
                 (this.endlessMode ? $" (loop {this.state.LoopsCompleted + 1})" : $"/{this.waves.Length}") +
-                $" count={wave.Count}",
+                $" count={spawned}",
                 this);
         }
 
-        private void SpawnOne(WaveDefinition wave, int index, Vector3 position)
+        private WaveSpawnLayout.SpawnPose[] SelectPoses(int count)
         {
-            var rotation = this.spawnPoints[index % this.spawnPoints.Length].rotation;
+            this.random ??= new System.Random();
+            return WaveSpawnLayout.Select(this.spawnPoints, count, this.random);
+        }
+
+        private WaveSpawnLayout.SpawnPose PoseAt(int index)
+        {
+            if (this.pendingPoses != null && index >= 0 && index < this.pendingPoses.Length)
+            {
+                return this.pendingPoses[index];
+            }
+
+            var point = this.spawnPoints[index % this.spawnPoints.Length];
+            var position = point.position;
+            position.y += WaveSpawnLayout.DefaultSpawnLift;
+            return new WaveSpawnLayout.SpawnPose(position, point.rotation);
+        }
+
+        private void ReconcileSpawnedCount(WaveDefinition wave, int spawned)
+        {
+            if (this.state == null || spawned <= 0 || spawned >= wave.Count)
+            {
+                return;
+            }
+
+            Debug.LogError(
+                $"[RoomWaveDirector] {this.roomId} wave asked for {wave.Count} enemies but only {spawned} spawn points are available. Spawning one per point.",
+                this);
+            this.state.NoteSpawned(spawned);
+        }
+
+        private void SpawnOne(WaveDefinition wave, int index, WaveSpawnLayout.SpawnPose pose)
+        {
+            var position = pose.Position;
+            var rotation = pose.Rotation;
             var instance = Instantiate(this.enemyPrefab, position, rotation);
             var absoluteWave = this.state.AbsoluteWaveIndex;
             instance.name = $"{this.enemyPrefab.name}_W{absoluteWave}_{index}";
@@ -490,17 +532,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            this.pendingPositions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
-            if (this.pendingPositions.Length == 0)
+            this.pendingPoses = this.SelectPoses(wave.Count);
+            if (this.pendingPoses.Length == 0)
             {
                 return;
+            }
+
+            var positions = new Vector3[this.pendingPoses.Length];
+            for (var i = 0; i < this.pendingPoses.Length; i++)
+            {
+                positions[i] = this.pendingPoses[i].Position;
             }
 
             var coverRadius = SpawnTelegraphTiming.MeasureCoverRadius(this.enemyPrefab);
             this.spawnedThisRelease = 0;
             this.releasing = false;
             this.EnsureView().Begin(
-                this.pendingPositions,
+                positions,
                 coverRadius,
                 SpawnTelegraphTiming.CircleDiameter,
                 SpawnTelegraphTiming.PillarHeight,
@@ -528,7 +576,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.telegraphShown = false;
             this.releasing = false;
             this.spawnedThisRelease = 0;
-            this.pendingPositions = null;
+            this.pendingPoses = null;
         }
 
         private void OnDied(DiedSignal signal)

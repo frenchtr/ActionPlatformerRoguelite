@@ -1,57 +1,88 @@
+using System;
 using UnityEngine;
+using Random = System.Random;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
-    /// Evenly spaces wave spawns across a band so KCC capsules do not overlap and eject through the floor.
+    /// Picks a random subset of designer-placed spawn points. Each point is used at most once in a wave.
     /// </summary>
     public static class WaveSpawnLayout
     {
+        /// <summary>
+        /// How far apart spawn points should sit so KCC capsules do not overlap. Selection does not move
+        /// an enemy off its point; the level keeps this spacing.
+        /// </summary>
         public const float DefaultMinSpacing = 1.25f;
+
         public const float DefaultSpawnLift = 0.05f;
 
-        public static Vector3[] BuildPositions(Transform[] spawnPoints, int count, float minSpacing = DefaultMinSpacing, float spawnLift = DefaultSpawnLift)
+        public readonly struct SpawnPose
+        {
+            public SpawnPose(Vector3 position, Quaternion rotation)
+            {
+                this.Position = position;
+                this.Rotation = rotation;
+            }
+
+            public Vector3 Position { get; }
+
+            public Quaternion Rotation { get; }
+        }
+
+        /// <summary>
+        /// Chooses up to <paramref name="count"/> distinct points. Extra requests are dropped.
+        /// </summary>
+        public static SpawnPose[] Select(
+            Transform[] spawnPoints,
+            int count,
+            Random random,
+            float spawnLift = DefaultSpawnLift)
         {
             if (spawnPoints == null || spawnPoints.Length == 0 || count <= 0)
             {
-                return System.Array.Empty<Vector3>();
+                return Array.Empty<SpawnPose>();
             }
 
-            var minX = spawnPoints[0].position.x;
-            var maxX = minX;
-            var y = spawnPoints[0].position.y + spawnLift;
-            var z = spawnPoints[0].position.z;
+            random ??= new Random();
 
-            for (var i = 1; i < spawnPoints.Length; i++)
+            var valid = new int[spawnPoints.Length];
+            var validCount = 0;
+            for (var i = 0; i < spawnPoints.Length; i++)
             {
-                var p = spawnPoints[i].position;
-                if (p.x < minX)
+                if (spawnPoints[i] == null)
                 {
-                    minX = p.x;
+                    continue;
                 }
 
-                if (p.x > maxX)
-                {
-                    maxX = p.x;
-                }
+                valid[validCount] = i;
+                validCount++;
             }
 
-            var neededWidth = (count - 1) * minSpacing;
-            if (maxX - minX < neededWidth)
+            if (validCount == 0)
             {
-                var center = (minX + maxX) * 0.5f;
-                minX = center - neededWidth * 0.5f;
-                maxX = center + neededWidth * 0.5f;
+                return Array.Empty<SpawnPose>();
             }
 
-            var positions = new Vector3[count];
-            for (var i = 0; i < count; i++)
+            var take = Math.Min(count, validCount);
+            for (var i = 0; i < take; i++)
             {
-                var t = count == 1 ? 0.5f : i / (float)(count - 1);
-                positions[i] = new Vector3(Mathf.Lerp(minX, maxX, t), y, z);
+                var swap = i + random.Next(validCount - i);
+                var hold = valid[i];
+                valid[i] = valid[swap];
+                valid[swap] = hold;
             }
 
-            return positions;
+            var poses = new SpawnPose[take];
+            for (var i = 0; i < take; i++)
+            {
+                var point = spawnPoints[valid[i]];
+                var position = point.position;
+                position.y += spawnLift;
+                poses[i] = new SpawnPose(position, point.rotation);
+            }
+
+            return poses;
         }
     }
 }
