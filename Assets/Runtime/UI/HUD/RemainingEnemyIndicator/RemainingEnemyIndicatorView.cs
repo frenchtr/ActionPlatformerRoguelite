@@ -12,13 +12,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
         private RectTransform marker;
 
         [SerializeField]
+        private RectTransform arrow;
+
+        [SerializeField]
         private RectTransform badge;
 
         [SerializeField]
         private TMP_Text countLabel;
 
+        private float badgeDistance = 40f;
+
         private void Awake()
         {
+            if (this.badge != null)
+            {
+                var distance = this.badge.anchoredPosition.magnitude;
+                if (distance > 0.01f)
+                {
+                    this.badgeDistance = distance;
+                }
+            }
+
             this.Hide();
         }
 
@@ -46,16 +60,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
             if (this.marker != null)
             {
                 this.marker.anchoredPosition = anchoredPosition;
-                this.marker.localRotation = Quaternion.Euler(0f, 0f, rotationZ);
+                this.marker.localRotation = Quaternion.identity;
+            }
+
+            if (this.arrow != null)
+            {
+                this.arrow.localRotation = Quaternion.Euler(0f, 0f, rotationZ);
             }
 
             if (this.badge != null)
             {
-                this.badge.localRotation = Quaternion.Euler(0f, 0f, -rotationZ);
+                this.badge.anchoredPosition = RemainingEnemyIndicatorLayout.InwardOffset(rotationZ, this.badgeDistance);
+                this.badge.localRotation = Quaternion.identity;
             }
 
             if (this.countLabel != null)
             {
+                this.countLabel.rectTransform.localRotation = Quaternion.identity;
                 this.countLabel.text = Mathf.Max(0, count).ToString();
             }
         }

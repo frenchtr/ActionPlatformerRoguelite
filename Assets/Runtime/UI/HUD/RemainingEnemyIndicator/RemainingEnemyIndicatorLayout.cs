@@ -25,7 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
 
     /// <summary>
     /// Clamps a canvas-center ray onto the screen edge, inset by padding.
-    /// Local +Y on the marker is outward. Rotation is <c>-Atan2(dir.x, dir.y)</c> degrees.
+    /// The arrow's local +Y is outward. Rotation is <c>-Atan2(dir.x, dir.y)</c> degrees.
+    /// The count badge stays on the inward side of that arrow and is not rotated.
     /// </summary>
     public static class RemainingEnemyIndicatorLayout
     {
@@ -68,6 +69,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
 
             var rotationZ = -Mathf.Atan2(targetFromCenter.x, targetFromCenter.y) * Mathf.Rad2Deg;
             return new IndicatorPlacement(true, targetFromCenter * t, rotationZ);
+        }
+
+        public static Vector2 InwardOffset(float rotationZ, float distance)
+        {
+            var radians = rotationZ * Mathf.Deg2Rad;
+            var outward = new Vector2(-Mathf.Sin(radians), Mathf.Cos(radians));
+            return -outward * distance;
         }
     }
 }
