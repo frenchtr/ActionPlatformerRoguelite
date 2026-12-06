@@ -3,8 +3,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using UnityEngine;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyIndicator
 {
@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
             return new Vector2(cameraPosition.x, cameraPosition.y);
         }
 
-        private void CollectSightings(Room room, Vector2 canvasSize)
+        private void CollectSightings(RoomModule room, Vector2 canvasSize)
         {
             var camera = Camera.main;
             if (camera == null || room == null)
@@ -127,7 +127,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingEnemyI
             }
         }
 
-        private static Room FindPlayerRoom()
+        private static RoomModule FindPlayerRoom()
         {
             var rooms = Room.ActiveRooms;
             for (var i = 0; i < rooms.Count; i++)
