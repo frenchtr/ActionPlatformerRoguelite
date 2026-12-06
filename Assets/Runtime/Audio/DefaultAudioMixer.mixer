@@ -43,6 +43,7 @@ AudioMixerSnapshotController:
   m_SnapshotID: c7a126c90b441c74e9ef72f213f721c9
   m_FloatValues:
     b23faae3fd7e24e4081041ccf8cff1f9: -8.048958
+    ad467f7e6dd2b074babd8e92f985b83d: 22000
   m_TransitionOverrides: {}
 --- !u!245 &-7300194497956099222
 AudioMixerSnapshotController:
@@ -59,7 +60,7 @@ AudioMixerSnapshotController:
     b23faae3fd7e24e4081041ccf8cff1f9: -12.128015
     14cab6d4ade31584397d29faae5e0eee: 2000
     74c4fcc64f036cc4cbed1cdce1a83a23: -80
-    ad467f7e6dd2b074babd8e92f985b83d: 2500
+    ad467f7e6dd2b074babd8e92f985b83d: 540
   m_TransitionOverrides: {}
 --- !u!244 &-6268633652461784560
 AudioMixerEffectController:
@@ -107,6 +108,7 @@ AudioMixerSnapshotController:
   m_FloatValues:
     4ad7f161ad9e23842bb47c8dcea33a99: -8.048955
     b23faae3fd7e24e4081041ccf8cff1f9: -16.451183
+    ad467f7e6dd2b074babd8e92f985b83d: 22000
   m_TransitionOverrides: {}
 --- !u!244 &-3190324002473879683
 AudioMixerEffectController:
@@ -284,7 +286,7 @@ AudioMixerController:
     - 9885c06aecb80c6438e2a1303563e366
     name: SFX Routing
   m_CurrentViewIndex: 1
-  m_TargetSnapshot: {fileID: 24500006}
+  m_TargetSnapshot: {fileID: -7300194497956099222}
 --- !u!243 &24300002
 AudioMixerGroupController:
   m_ObjectHideFlags: 0
@@ -334,6 +336,7 @@ AudioMixerSnapshotController:
   m_SnapshotID: e1d634c079a720d4780d2fda1359b04e
   m_FloatValues:
     b23faae3fd7e24e4081041ccf8cff1f9: -10.345207
+    ad467f7e6dd2b074babd8e92f985b83d: 22000
   m_TransitionOverrides: {}
 --- !u!243 &232685910396782497
 AudioMixerGroupController:
