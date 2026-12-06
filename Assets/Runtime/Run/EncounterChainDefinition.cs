@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     [CreateAssetMenu(
         fileName = "EncounterChain",
         menuName = "Action Platformer/Run/Encounter Chain Definition")]
-    public sealed class EncounterChainDefinition : ScriptableObject
+    public sealed class EncounterChainDefinition : ScriptableObject, ISerializationCallbackReceiver
     {
         [SerializeField]
         private EncounterChainEntry[] entries = System.Array.Empty<EncounterChainEntry>();
@@ -26,6 +26,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public void SetEntries(EncounterChainEntry[] newEntries)
         {
             this.entries = newEntries ?? System.Array.Empty<EncounterChainEntry>();
+        }
+
+        public void OnBeforeSerialize()
+        {
+            this.MigrateEntries();
+        }
+
+        public void OnAfterDeserialize()
+        {
+            this.MigrateEntries();
+        }
+
+        private void MigrateEntries()
+        {
+            if (this.entries == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.entries.Length; i++)
+            {
+                this.entries[i] = this.entries[i].Migrated();
+            }
         }
     }
 }

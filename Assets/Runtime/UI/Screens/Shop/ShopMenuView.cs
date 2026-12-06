@@ -45,16 +45,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 this.leaveButton.onClick.AddListener(() => this.LeaveChosen?.Invoke());
             }
 
-            if (this.root == null)
+            if (this.root == null || this.root == this.gameObject)
             {
-                this.root = this.gameObject;
+                // Prefer a child panel so Hide never deactivates the UIScreen host mid-Show.
+                this.root = this.ResolveContentRoot();
             }
         }
 
         public void Show(IReadOnlyList<ShopPresentation> stock, int goldBalance)
         {
             this.Apply(stock, goldBalance);
-            this.root.SetActive(true);
+            if (this.root != null)
+            {
+                this.root.SetActive(true);
+            }
         }
 
         public void Refresh(IReadOnlyList<ShopPresentation> stock, int goldBalance)
@@ -64,7 +68,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         public void Hide()
         {
-            if (this.root != null)
+            // Never deactivate this GameObject — it hosts ShopScreen / UIScreen.
+            if (this.root != null && this.root != this.gameObject)
             {
                 this.root.SetActive(false);
             }
@@ -73,6 +78,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             {
                 this.cards[i]?.SetInteractable(false);
             }
+        }
+
+        private GameObject ResolveContentRoot()
+        {
+            var panel = this.transform.Find("Panel");
+            return panel != null ? panel.gameObject : this.gameObject;
         }
 
         private void Apply(IReadOnlyList<ShopPresentation> stock, int goldBalance)

@@ -95,6 +95,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         }
 
         [Test]
+        public void GetOrCreate_EmptyDraw_IsNotCached()
+        {
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var drawCount = 0;
+            try
+            {
+                IReadOnlyList<ShopStockItem> Draw()
+                {
+                    drawCount++;
+                    if (drawCount == 1)
+                    {
+                        return System.Array.Empty<ShopStockItem>();
+                    }
+
+                    return new List<ShopStockItem> { new(FakeOffering("Recovered"), 5) };
+                }
+
+                var first = ledger.GetOrCreate("Shop", Draw);
+                Assert.AreEqual(0, first.Count);
+                Assert.AreEqual(1, drawCount);
+
+                var second = ledger.GetOrCreate("Shop", Draw);
+                Assert.AreEqual(1, second.Count);
+                Assert.AreEqual(2, drawCount);
+                Assert.AreEqual("Recovered", second[0].Offering.DisplayName);
+            }
+            finally
+            {
+                Object.DestroyImmediate(ledger);
+            }
+        }
+
+        [Test]
         public void ClearByShopId_OnlyRemovesThatEntry()
         {
             var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();

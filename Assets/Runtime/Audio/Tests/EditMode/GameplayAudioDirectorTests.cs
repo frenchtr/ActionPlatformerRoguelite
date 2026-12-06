@@ -254,7 +254,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             var roomGo = new GameObject("HubRoom");
             var room = roomGo.AddComponent<Rooms.Room>();
-            room.Configure(RoomType.Hub, "Hub");
+            room.Configure(RoomType.Home, "Hub");
             try
             {
                 this.bus.Publish(new RoomEnteredSignal { Room = room });
@@ -283,7 +283,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             var roomGo = new GameObject("HubRoom");
             var room = roomGo.AddComponent<Rooms.Room>();
-            room.Configure(RoomType.Hub, "Hub");
+            room.Configure(RoomType.Home, "Hub");
             try
             {
                 this.bus.Publish(new RoomEnteredSignal { Room = room });

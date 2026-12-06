@@ -425,7 +425,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void ApplyRoomBeds(RoomType roomType, bool allowMusicCrossfade)
         {
-            if (roomType == RoomType.Hub)
+            if (roomType == RoomType.Home)
             {
                 this.ApplyHubBeds();
                 return;
@@ -449,7 +449,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
-            this.PlayBed(this.ResolveBed(RoomType.Hub));
+            this.PlayBed(this.ResolveBed(RoomType.Home));
             this.ApplyMusic(null, allowCrossfade: false);
         }
 
@@ -472,8 +472,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         {
             return roomType switch
             {
-                RoomType.Hub => this.hubBed ?? this.dungeonBed,
+                RoomType.Home => this.hubBed ?? this.dungeonBed,
                 RoomType.Shop => this.shopBed ?? this.hubBed ?? this.dungeonBed,
+                RoomType.Rest => this.shopBed ?? this.hubBed ?? this.dungeonBed,
                 RoomType.Boss => this.bossBed ?? this.dungeonBed,
                 RoomType.Gate => this.dungeonBed,
                 _ => this.dungeonBed,
@@ -488,9 +489,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         {
             return roomType switch
             {
-                RoomType.Hub => this.hubMusic,
+                RoomType.Home => this.hubMusic,
                 RoomType.Boss => this.bossMusic,
                 RoomType.Shop => this.calmMusic,
+                RoomType.Rest => this.calmMusic,
                 RoomType.Event => this.calmMusic,
                 RoomType.Gate => this.encounterMusic,
                 RoomType.Horde => this.encounterMusic,

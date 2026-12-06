@@ -36,6 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private float activeChargeDistance;
         private float activeChargeDuration;
+        private ChargeAttackIndicator lanePreview;
 
         protected override CombatMoveId MoveId => CombatMoveId.ChargeAttack;
 
@@ -76,6 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override void OnActiveEnter()
         {
+            this.HideLanePreview();
             this.motionModule?.StartHorizontalBurst(
                 this.FacingSign,
                 this.chargeSpeed,
@@ -108,20 +110,90 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.motionModule?.CancelMotion();
         }
 
+        protected override void OnCancelled()
+        {
+            this.HideLanePreview();
+        }
+
         private void ShowChargeTelegraph(bool isInitial)
         {
-            var mid = this.transform.position
-                + (Vector3.right * this.FacingSign * (this.activeChargeDistance * 0.5f))
-                + this.hitboxOffset;
-            var size = new Vector3(this.activeChargeDistance, this.hitboxSize.y, this.hitboxSize.z);
+            var bodyPosition = this.transform.position;
+            ChargeTelegraphLayout.FillingVolume(
+                bodyPosition,
+                this.hitboxSize,
+                this.hitboxOffset,
+                out var fillCenter,
+                out var fillSize);
+            ChargeTelegraphLayout.LanePreview(
+                bodyPosition,
+                this.FacingSign,
+                this.activeChargeDistance,
+                this.hitboxSize,
+                this.hitboxOffset,
+                out var laneCenter,
+                out var laneSize);
+
             if (isInitial)
             {
-                this.ShowTelegraph(mid, size);
+                this.ShowTelegraph(fillCenter, fillSize);
+                this.ShowLanePreview(laneCenter, laneSize);
             }
             else
             {
-                this.UpdateTelegraphLayout(mid, size);
+                this.UpdateTelegraphLayout(fillCenter, fillSize);
+                this.lanePreview?.ShowOuterPreview(laneCenter, laneSize);
             }
+        }
+
+        private void ShowLanePreview(Vector3 center, Vector3 size)
+        {
+            this.HideLanePreview();
+            if (this.telegraphVisual == null)
+            {
+                return;
+            }
+
+            this.lanePreview = this.telegraphVisual.AcquireCharge(trackActive: false);
+            this.lanePreview.ShowOuterPreview(center, size);
+        }
+
+        private void HideLanePreview()
+        {
+            this.lanePreview?.Hide();
+            this.lanePreview = null;
+        }
+    }
+
+    /// <summary>
+    /// Charge telegraph volumes. The fill is the body that becomes dangerous when the tell ends.
+    /// The lane is the path, not that impact.
+    /// </summary>
+    internal static class ChargeTelegraphLayout
+    {
+        public static void FillingVolume(
+            Vector3 bodyPosition,
+            Vector3 hitboxSize,
+            Vector3 hitboxOffset,
+            out Vector3 center,
+            out Vector3 size)
+        {
+            center = bodyPosition + hitboxOffset;
+            size = hitboxSize;
+        }
+
+        public static void LanePreview(
+            Vector3 bodyPosition,
+            int facingSign,
+            float chargeDistance,
+            Vector3 hitboxSize,
+            Vector3 hitboxOffset,
+            out Vector3 center,
+            out Vector3 size)
+        {
+            var sign = facingSign >= 0 ? 1f : -1f;
+            var distance = Mathf.Max(0f, chargeDistance);
+            center = bodyPosition + (Vector3.right * sign * (distance * 0.5f)) + hitboxOffset;
+            size = new Vector3(distance, hitboxSize.y, hitboxSize.z);
         }
     }
 }

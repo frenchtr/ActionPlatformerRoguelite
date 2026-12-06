@@ -1,7 +1,10 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -36,6 +39,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         [SerializeField]
         private SoundCue timedBlockCue;
+
+        [SerializeField]
+        private ScriptableSignalBus signalBus;
 
         private HealthBehaviour health;
 
@@ -172,7 +178,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.FullBlockArmed && this.MatchesArmedSource(source))
             {
-                this.PlayTimedBlockSuccess(source);
+                this.PlayTimedBlockSuccess(source, amount);
                 this.ClearTimedBlockArm();
                 return 0f;
             }
@@ -180,7 +186,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return amount * Mathf.Clamp01(this.chipDamageFraction);
         }
 
-        private void PlayTimedBlockSuccess(IDamageSource source)
+        private void PlayTimedBlockSuccess(IDamageSource source, float preMitigationAmount)
         {
             this.audioService?.Play(this.timedBlockCue);
             var pos = this.transform.position + Vector3.up;
@@ -190,6 +196,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.successFlash?.PlayTimedBlock(pos);
+
+            ISignalBus bus = this.signalBus;
+            bus?.Publish(new CombatImpactSignal
+            {
+                Kind = CombatImpactKind.TimedBlock,
+                Source = source,
+                Target = this.health,
+                Amount = preMitigationAmount,
+                WorldPosition = pos,
+            });
         }
 
         private void TryArmTimedBlockFromWindows()
