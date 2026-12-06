@@ -5,7 +5,10 @@ using Random = System.Random;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
-    /// Picks a random subset of designer-placed spawn points. Each point is used at most once in a wave.
+    /// Picks a random subset of designer-placed spawn points. Each point is used at most once.
+    /// A wave occupies at most <see cref="MaxUsePercent"/> of the points. A smaller wave keeps its
+    /// authored count, so the low end of the 30–60% band is a layout target, not a fill-in.
+    /// Points that are not chosen stay empty.
     /// </summary>
     public static class WaveSpawnLayout
     {
@@ -16,6 +19,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public const float DefaultMinSpacing = 1.25f;
 
         public const float DefaultSpawnLift = 0.05f;
+
+        /// <summary>Design target for the spare points a wave leaves empty. Smaller waves are not padded up.</summary>
+        public const int MinUsePercent = 30;
+
+        /// <summary>Largest share of the placed points one wave may occupy.</summary>
+        public const int MaxUsePercent = 60;
 
         public readonly struct SpawnPose
         {
@@ -31,7 +40,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         }
 
         /// <summary>
-        /// Chooses up to <paramref name="count"/> distinct points. Extra requests are dropped.
+        /// How many enemies to spawn from <paramref name="pointCount"/> points when the wave asked
+        /// for <paramref name="requested"/>. Never more than <see cref="MaxUsePercent"/> of the points.
+        /// A lone point still yields one enemy, because that is the only place anything can appear.
+        /// </summary>
+        public static int ResolveCount(int requested, int pointCount)
+        {
+            if (requested <= 0 || pointCount <= 0)
+            {
+                return 0;
+            }
+
+            var cap = (pointCount * MaxUsePercent) / 100;
+            if (cap < 1)
+            {
+                cap = 1;
+            }
+
+            if (cap > pointCount)
+            {
+                cap = pointCount;
+            }
+
+            return Math.Min(requested, cap);
+        }
+
+        /// <summary>
+        /// Chooses a distinct subset of the points. The subset is <paramref name="count"/>, or the
+        /// <see cref="MaxUsePercent"/> cap when the wave is larger than that.
         /// </summary>
         public static SpawnPose[] Select(
             Transform[] spawnPoints,
@@ -64,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return Array.Empty<SpawnPose>();
             }
 
-            var take = Math.Min(count, validCount);
+            var take = ResolveCount(count, validCount);
             for (var i = 0; i < take; i++)
             {
                 var swap = i + random.Next(validCount - i);

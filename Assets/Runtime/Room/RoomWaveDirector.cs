@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private GameObject enemyPrefab;
 
         [SerializeField]
-        [Tooltip("Candidate places one enemy can spawn. A wave picks a random subset, one enemy per point. Keep points about 1.25 apart, and place more points than the largest wave.")]
+        [Tooltip("Candidate places one enemy can spawn. A wave uses at most 60% of these, one enemy per chosen point. Keep points about 1.25 apart, and place enough that the largest wave still leaves points empty.")]
         private Transform[] spawnPoints;
 
         [SerializeField]
@@ -460,8 +460,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            Debug.LogError(
-                $"[RoomWaveDirector] {this.roomId} wave asked for {wave.Count} enemies but only {spawned} spawn points are available. Spawning one per point.",
+            Debug.Log(
+                $"[RoomWaveDirector] {this.roomId} wave asked for {wave.Count} enemies. Spawning {spawned} so at most {WaveSpawnLayout.MaxUsePercent}% of the spawn points are used.",
                 this);
             this.state.NoteSpawned(spawned);
         }
@@ -532,6 +532,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
+            // Markers exist only for the points this wave will use. Empty points stay dark.
             this.pendingPoses = this.SelectPoses(wave.Count);
             if (this.pendingPoses.Length == 0)
             {

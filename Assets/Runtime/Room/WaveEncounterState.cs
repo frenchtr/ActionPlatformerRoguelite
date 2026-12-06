@@ -135,9 +135,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         }
 
         /// <summary>
-        /// The wave spawned fewer enemies than it asked for, because there were fewer spawn points.
-        /// Deaths clear against the number that actually spawned. Zero is ignored so a failed spawn
-        /// does not immediately ask for the same wave again.
+        /// The wave spawned fewer enemies than it asked for. The room only occupies part of its
+        /// spawn points, so deaths clear against the number that actually spawned. Zero is ignored
+        /// so a failed spawn does not immediately ask for the same wave again.
         /// </summary>
         public void NoteSpawned(int spawned)
         {
