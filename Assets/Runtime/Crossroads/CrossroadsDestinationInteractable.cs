@@ -58,6 +58,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             this.actions = inputActions;
             this.signalBus = bus;
             this.inputGate = gate;
+            // AddComponent enables the behaviour before Wire runs — bind Interact here too.
+            this.BindInteractAction();
         }
 
         public void SetLabel(TextMesh mesh)
@@ -110,14 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
         private void OnEnable()
         {
-            if (this.actions == null)
-            {
-                return;
-            }
-
-            var map = this.actions.FindActionMap("Player", throwIfNotFound: false);
-            this.interact = map?.FindAction("Interact", throwIfNotFound: false);
-            this.interact?.Enable();
+            this.BindInteractAction();
         }
 
         private void OnDisable()
@@ -125,6 +120,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             this.interact = null;
             this.playerInRange = false;
             this.PublishPrompt(false);
+        }
+
+        private void BindInteractAction()
+        {
+            if (this.actions == null)
+            {
+                this.interact = null;
+                return;
+            }
+
+            var map = this.actions.FindActionMap("Player", throwIfNotFound: false);
+            this.interact = map?.FindAction("Interact", throwIfNotFound: false);
+            this.interact?.Enable();
         }
 
         private void Update()

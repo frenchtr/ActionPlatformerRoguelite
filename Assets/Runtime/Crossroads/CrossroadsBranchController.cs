@@ -107,6 +107,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             go.transform.localPosition = localPosition;
             go.transform.localRotation = Quaternion.identity;
             go.transform.localScale = Vector3.one;
+            // Keep inactive until Wire so OnEnable sees input actions.
+            go.SetActive(false);
 
             // Visible pedestal so the interact pad reads in whitebox.
             var pedestal = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -129,15 +131,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
             var labelGo = new GameObject("Label");
             labelGo.transform.SetParent(go.transform, false);
-            labelGo.transform.localPosition = new Vector3(0f, 2f, 0f);
+            labelGo.transform.localPosition = new Vector3(0f, 2.25f, 0f);
             var mesh = labelGo.AddComponent<TextMesh>();
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
-            mesh.characterSize = 0.12f;
+            mesh.characterSize = 0.2f;
             mesh.fontSize = 64;
             mesh.color = Color.white;
             mesh.text = "…";
             interactable.SetLabel(mesh);
+
+            go.SetActive(true);
             return interactable;
         }
 
@@ -266,6 +270,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 this.streamer.TryGet(crossroadsIndex, out this.crossroadsModule);
             }
 
+            // A bad preload may have linked the next mid directly onto Crossroads — detach it
+            // unless that neighbor is already the PortalGate module.
+            this.streamer.TryGet(this.portalGateIndex, out var existingPortalModule);
+            if (this.crossroadsModule != null
+                && this.crossroadsModule.LinkedNext != null
+                && !ReferenceEquals(this.crossroadsModule.LinkedNext, existingPortalModule))
+            {
+                this.crossroadsModule.LinkedNext.ClearLinks();
+            }
+
             await this.streamer.EnsureLoadedAsync(
                 this.portalGateIndex,
                 portalEntry.SceneName,
@@ -274,10 +288,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             if (!this.streamer.TryGetGate(this.portalGateIndex, out this.portalGate) || this.portalGate == null)
             {
                 Debug.LogError(
-                    "[CrossroadsBranchController] PortalGate missing at index " + this.portalGateIndex);
+                    "[CrossroadsBranchController] PortalGate missing at index " + this.portalGateIndex +
+                    $" (scene '{portalEntry.SceneName}'). Is it in Editor Build Settings?");
                 this.bootstrapped = false;
                 this.streamer.ClearChainIndexSuspend(this.nextCombatIndex);
                 return;
+            }
+
+            // Ensure Crossroads east is the PortalGate even if a prior snap went elsewhere.
+            if (this.crossroadsModule != null
+                && this.portalGate.LevelModule != null
+                && !ReferenceEquals(this.crossroadsModule.LinkedNext, this.portalGate.LevelModule))
+            {
+                LevelModuleAlign.SnapAndLinkPreviousOntoNext(
+                    this.portalGate.LevelModule,
+                    this.crossroadsModule);
             }
 
             this.portalGate.SetGateKind(GateKind.Portal);
