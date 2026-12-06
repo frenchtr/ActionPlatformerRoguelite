@@ -114,6 +114,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
+            // Rebuild deletes and recreates graph sub-assets, so prefab fileIDs and
+            // blackboard override GUIDs from the previous build no longer resolve.
+            AIPrefabWirer.RelinkBehaviorGraphs();
+
             return
                 $"Built AICombatBlackboard + 9 Tactics + 4 Archetypes + 2 Entity Brains + EntityShellGraph: " +
                 $"Shell={shell.Runtime.name}, " +

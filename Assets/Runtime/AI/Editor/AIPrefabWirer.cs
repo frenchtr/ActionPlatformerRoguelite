@@ -773,6 +773,67 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             SetSerializedObjectRef(behaviour, "parryWindowIndicator", windowIndicator);
         }
 
+        /// <summary>
+        /// Point the enemy prefabs at the runtime graphs from the latest rebuild
+        /// and rewrite blackboard overrides onto the new variable ids.
+        /// Keeps each prefab's existing verb slots and combat ranges.
+        /// </summary>
+        public static void RelinkBehaviorGraphs()
+        {
+            var shell = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
+            var aggressive = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.AggressiveArchetypePath);
+            var eliteBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EliteBrainPath);
+            var bossBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.BossBrainPath);
+            if (shell == null || aggressive == null || eliteBrain == null || bossBrain == null)
+            {
+                Debug.LogError(
+                    "[AIPrefabWirer] Relink skipped. A runtime behavior graph failed to load " +
+                    $"(shell={shell != null}, aggressive={aggressive != null}, elite={eliteBrain != null}, boss={bossBrain != null}).");
+                return;
+            }
+
+            RelinkPrefab(PatrolEnemyPrefabPath, shell, aggressive);
+            RelinkPrefab(ElitePrefabPath, shell, eliteBrain);
+            RelinkPrefab(BossPrefabPath, shell, bossBrain);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void RelinkPrefab(string prefabPath, BehaviorGraph shellGraph, BehaviorGraph brainGraph)
+        {
+            var root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                var agent = root.GetComponent<BehaviorGraphAgent>();
+                var instanceConfig = root.GetComponent<AIEntityInstanceConfig>();
+                if (agent == null || instanceConfig == null)
+                {
+                    Debug.LogError($"[AIPrefabWirer] {prefabPath} is missing its behavior agent or instance config.");
+                    return;
+                }
+
+                ConfigureInstanceAndAgent(
+                    instanceConfig,
+                    agent,
+                    root,
+                    shellGraph,
+                    brainGraph,
+                    instanceConfig.PhaseTransitionVerb,
+                    instanceConfig.IdleVerb,
+                    instanceConfig.AggroDetectionRange,
+                    instanceConfig.MeleeAttackRange,
+                    instanceConfig.LongAttackRange,
+                    instanceConfig.LowHealthThreshold,
+                    instanceConfig.RecoveryRestDuration,
+                    instanceConfig.SupportVerb,
+                    instanceConfig.DetonateVerb);
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
         private static void ConfigureInstanceAndAgent(
             AIEntityInstanceConfig instanceConfig,
             BehaviorGraphAgent agent,
