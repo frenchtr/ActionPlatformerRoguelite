@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Tracks;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -19,8 +20,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
 {
     /// <summary>
     /// Authors the boss-death Timeline and wires it onto <c>Boss.prefab</c>.
-    /// The playable is the beat: a red fade on the body, a Cinemachine shot,
-    /// and signals for impulse, audio, and the offering handoff.
+    /// The playable is the beat: the body shakes and sinks through the floor while it
+    /// turns red and fades, plus a Cinemachine shot and signals for impulse, audio,
+    /// and the offering handoff.
     /// </summary>
     public static class BossDeathTimelineBuilder
     {
@@ -72,6 +74,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
             SignalAsset bodyFall,
             SignalAsset complete)
         {
+            var slide = timeline.CreateTrack<TransformTweenTrack>(null, "GFX Slide");
+            AddTransform(
+                slide,
+                TransformChannel.Position,
+                0.2d,
+                Duration - 0.2d,
+                Vector3.zero,
+                new Vector3(0f, -2.1f, 0f),
+                Ease.InQuad,
+                "Sink");
+
+            var shake = timeline.CreateTrack<TransformTweenTrack>(null, "GFX Shake");
+            var shudder = ShakeCurve(cycles: 20);
+            AddTransform(
+                shake,
+                TransformChannel.Position,
+                0d,
+                2.5d,
+                new Vector3(-0.18f, -0.055f, 0f),
+                new Vector3(0.18f, 0.055f, 0f),
+                Ease.Custom,
+                "Shake",
+                BlendMode.Additive,
+                shudder);
+            AddTransform(
+                shake,
+                TransformChannel.Rotation,
+                0d,
+                2.5d,
+                new Vector3(0f, 0f, -8f),
+                new Vector3(0f, 0f, 8f),
+                Ease.Custom,
+                "Rock",
+                BlendMode.Additive,
+                shudder);
 
             var color = timeline.CreateTrack<RendererColorTweenTrack>(null, "GFX Color");
             AddColor(color, 0d, 0.3d, LivingColor, DeathRed, Ease.OutQuad, "Colorize");
@@ -277,6 +314,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
             {
                 Object.DestroyImmediate(component);
             }
+        }
+
+        private static void AddTransform(
+            TransformTweenTrack track,
+            TransformChannel channel,
+            double start,
+            double duration,
+            Vector3 from,
+            Vector3 to,
+            Ease ease,
+            string label,
+            BlendMode blendMode = BlendMode.Override,
+            AnimationCurve curve = null)
+        {
+            var clip = track.CreateDefaultClip();
+            clip.start = start;
+            clip.duration = duration;
+            clip.displayName = label;
+            ((TransformTweenClip)clip.asset).ConfigureForTests(
+                channel,
+                from,
+                to,
+                ease,
+                ValueMode.Relative,
+                blendMode,
+                curve);
+        }
+
+        /// <summary>
+        /// Normalized 0–1 shake. Value 0.5 is the rest offset so the clip does not pop at the ends.
+        /// </summary>
+        private static AnimationCurve ShakeCurve(int cycles)
+        {
+            var samples = cycles * 4;
+            var keys = new Keyframe[samples + 1];
+            for (var i = 0; i <= samples; i++)
+            {
+                var t = i / (float)samples;
+                var wave = Mathf.Sin(t * cycles * Mathf.PI * 2f);
+                keys[i] = new Keyframe(t, 0.5f + (0.5f * wave));
+            }
+
+            return new AnimationCurve(keys);
         }
 
         private static void AddColor(

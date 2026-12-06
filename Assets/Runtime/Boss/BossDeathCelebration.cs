@@ -16,8 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
     /// <summary>
     /// Plays the boss-death Timeline when this boss dies and holds the corpse until the
     /// Timeline's completion signal fires. The body switches to a transparent material
-    /// so the Timeline can turn it red and fade it out. Signal reactions on this
-    /// component drive impulse, stingers, and the handoff into <see cref="BossClearFlow"/>.
+    /// so the Timeline can turn it red and fade it out while it shakes and sinks through
+    /// the floor. Signal reactions on this component drive impulse, stingers, and the
+    /// handoff into <see cref="BossClearFlow"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BossDeathCelebration : MonoBehaviour

@@ -1056,6 +1056,10 @@ PlayableDirector:
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
   m_SceneBindings:
+  - key: {fileID: 810147000000000101, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
+    value: {fileID: 2323034272055763818}
+  - key: {fileID: 810147000000000102, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
+    value: {fileID: 2323034272055763818}
   - key: {fileID: 810147000000000104, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
     value: {fileID: 80840135410104982}
   - key: {fileID: 810147000000000106, guid: a1470001b0554e6f9c0e1b2d3e4f5061, type: 2}
