@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.OfferingDefinition
   displayName: Vital Surge
   description: Restore 25 health.
-  icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
+  icon: {fileID: 21300000, guid: a361928576d9d5442a5c06f298fcd53c, type: 3}
   effects:
   - {fileID: 2000000001}
   effectType: 0

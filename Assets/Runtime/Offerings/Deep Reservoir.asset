@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StatUpgradeOffering
   displayName: Deep Reservoir
   description: Increase maximum mana by 20 and restore 20 mana.
-  icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
+  icon: {fileID: 21300000, guid: 82b132a1ea27d4a49bb007722b1e7bd6, type: 3}
   effects:
   - {fileID: 2000000001}
   - {fileID: 2000000002}
