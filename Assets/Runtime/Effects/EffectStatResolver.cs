@@ -31,7 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 
         public static IHealth ResolveHealth(object subject)
         {
-            if (subject is Health health)
+            if (subject is Health.Health health)
             {
                 return health;
             }
@@ -41,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 
         private static IStat ResolveMaximum(object subject)
         {
-            if (subject is Health health)
+            if (subject is Health.Health health)
             {
                 return health.Maximum;
             }
