@@ -122,6 +122,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 Destroy(pedestalCollider);
             }
 
+            var pedestalRenderer = pedestal.GetComponent<MeshRenderer>();
+            if (pedestalRenderer != null)
+            {
+                pedestalRenderer.material.color = new Color(0.25f, 0.55f, 0.85f, 1f);
+            }
+
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true;
             box.center = new Vector3(0f, 1f, 0f);
@@ -135,11 +141,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             var mesh = labelGo.AddComponent<TextMesh>();
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
-            mesh.characterSize = 0.2f;
+            mesh.characterSize = 0.25f;
             mesh.fontSize = 64;
             mesh.color = Color.white;
             mesh.text = "…";
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font != null)
+            {
+                mesh.font = font;
+                var renderer = labelGo.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    renderer.sharedMaterial = font.material;
+                }
+            }
+
+            labelGo.AddComponent<CrossroadsPathLabelBillboard>();
             interactable.SetLabel(mesh);
+
+            if (this.actions == null)
+            {
+                Debug.LogWarning(
+                    "[CrossroadsBranchController] Path pad created without InputActionAsset — Interact will not fire.",
+                    this);
+            }
 
             go.SetActive(true);
             return interactable;
@@ -390,9 +415,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             this.selectedScene = sceneName;
             var portalModule = this.portalGate != null ? this.portalGate.LevelModule : null;
             this.streamer.SnapBranchCandidateToPortalEast(destination.CandidateId, portalModule);
+            _ = this.EnsureExitGateEastOfSelectionAsync();
             Debug.Log(
                 $"[CrossroadsBranchController] Selected {this.selectedType} ('{this.selectedScene}') " +
                 $"candidate={this.selectedCandidateId}.");
+        }
+
+        /// <summary>
+        /// Preload the normal Gate east of the chosen mid so the preview/commit strip is not an open void.
+        /// Chain: Crossroads → PortalGate → chosen → Gate → …
+        /// </summary>
+        private async Task EnsureExitGateEastOfSelectionAsync()
+        {
+            var exitGateIndex = this.nextCombatIndex + 1;
+            if (this.streamer == null
+                || this.definition == null
+                || exitGateIndex >= this.definition.Count
+                || string.IsNullOrEmpty(this.selectedCandidateId))
+            {
+                return;
+            }
+
+            var entry = this.definition.GetEntry(exitGateIndex);
+            if (entry.RoomType != RoomType.Gate)
+            {
+                return;
+            }
+
+            LevelModule selectedModule = null;
+            if (!this.streamer.TryGetBranchCandidate(this.selectedCandidateId, out selectedModule)
+                || selectedModule == null)
+            {
+                this.streamer.TryGet(this.nextCombatIndex, out selectedModule);
+            }
+
+            if (selectedModule == null)
+            {
+                return;
+            }
+
+            if (this.streamer.TryGet(exitGateIndex, out var existingGate) && existingGate != null)
+            {
+                LevelModuleAlign.SnapAndLinkPreviousOntoNext(existingGate, selectedModule);
+                return;
+            }
+
+            await this.streamer.EnsureLoadedAsync(exitGateIndex, entry.SceneName, selectedModule);
         }
 
         private void OnPortalGatePassed(Gate gate)
@@ -432,10 +500,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 ? this.portalGate.LevelModule
                 : (this.streamer.TryGet(this.portalGateIndex, out var m) ? m : null);
 
-            _ = this.streamer.PromoteBranchCandidateAsync(
+            _ = this.FinalizeCommitAsync(portalModule);
+        }
+
+        private async Task FinalizeCommitAsync(LevelModule portalModule)
+        {
+            await this.streamer.PromoteBranchCandidateAsync(
                 this.selectedCandidateId,
                 this.nextCombatIndex,
                 portalModule);
+            await this.EnsureExitGateEastOfSelectionAsync();
 
             Debug.Log(
                 $"[CrossroadsBranchController] Committed {this.selectedType} at chain index {this.nextCombatIndex}.");
