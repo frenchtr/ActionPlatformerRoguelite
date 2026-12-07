@@ -1,7 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
@@ -16,9 +15,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         [SerializeField]
         private RunEndTrackerBehaviour runEndTracker;
-
-        [SerializeField]
-        private UIService uiService;
 
         [SerializeField]
         private string roomId = BossClearFlow.DefaultRoomId;
@@ -47,7 +43,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow = new BossClearFlow(
                 this.signalBus,
                 this.runEndTracker.Tracker,
-                this.TryPushBossOffering,
                 this.roomId,
                 waitForDeathCelebration: true,
                 waitForVictoryFanfare: true);
@@ -56,17 +51,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private void OnDestroy()
         {
             this.flow?.Dispose();
-        }
-
-        private bool TryPushBossOffering()
-        {
-            if (this.uiService != null && this.uiService.PushBossOffering())
-            {
-                return true;
-            }
-
-            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; ending as Victory.", this);
-            return false;
         }
     }
 }

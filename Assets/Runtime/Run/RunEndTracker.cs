@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Tracks in-run stats and publishes <see cref="RunEndedSignal"/> on death
-    /// or boss clear (after boss reward draft). Mid-run room clears (including elite)
+    /// or boss clear. Boss victory banks meta currency. Mid-run room clears (including elite)
     /// do not end the run.
     /// Separate from the ScriptableObject <see cref="RunSession"/> that holds starter-kit state.
     /// </summary>
@@ -146,7 +146,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            // Boss clear is owned by BossClearFlow (reward draft, then Victory).
+            // Boss clear is owned by BossClearFlow (celebration and fanfare, then Victory).
             if (signal.Target is Component component && component.GetComponent<BossMarker>() != null)
             {
                 return;
@@ -185,7 +185,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Ends the run as Victory after the boss reward draft completes.
+        /// Ends the run as Victory and banks meta currency. The boss does not grant an offering.
         /// </summary>
         public void CompleteBossVictory()
         {
