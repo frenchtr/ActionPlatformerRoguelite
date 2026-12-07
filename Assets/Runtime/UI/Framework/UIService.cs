@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
@@ -100,10 +101,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             string optionA,
             string optionB,
             string optionC,
-            Action<int> onChosen)
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null)
         {
             return this.boundRoot != null
-                && this.boundRoot.PushEventDialog(line, optionA, optionB, optionC, onChosen);
+                && this.boundRoot.PushEventDialog(line, optionA, optionB, optionC, onChosen, replies);
         }
 
         public bool ShowMetaShop()

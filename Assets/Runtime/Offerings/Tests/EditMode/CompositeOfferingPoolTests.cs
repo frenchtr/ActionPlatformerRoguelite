@@ -109,6 +109,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(kinds, Does.Contain(OfferingKind.AbilityUpgrade));
         }
 
+        [Test]
+        public void DrawOfKind_ReturnsOnlyThatKind()
+        {
+            var sustain = CreateSustain("Mending");
+            var weapon = CreateWeaponUpgrade("Sharpened Edge");
+            var ability = CreateAbilityUpgrade("Quickened Focus");
+            var pool = CreateComposite(
+                CreateSustainPool(sustain),
+                CreateStaticProvider(OfferingKind.WeaponUpgrade, weapon),
+                CreateStaticProvider(OfferingKind.AbilityUpgrade, ability));
+            var host = CreateFullHost();
+
+            Assert.AreSame(weapon, pool.DrawOfKind(OfferingKind.WeaponUpgrade, host, new System.Random(1)));
+            Assert.AreSame(sustain, pool.DrawOfKind(OfferingKind.Sustain, host, new System.Random(1)));
+            Assert.AreSame(ability, pool.DrawOfKind(OfferingKind.AbilityUpgrade, host, new System.Random(1)));
+            Assert.IsNull(pool.DrawOfKind(OfferingKind.Relic, host, new System.Random(1)));
+        }
+
+        [Test]
+        public void DrawOfKind_WhenNoneCanOffer_ReturnsNull()
+        {
+            var weapon = CreateWeaponUpgrade("Sharpened Edge");
+            var pool = CreateComposite(CreateStaticProvider(OfferingKind.WeaponUpgrade, weapon));
+
+            Assert.IsNull(pool.DrawOfKind(OfferingKind.WeaponUpgrade, new MultiHost(), new System.Random(1)));
+        }
+
         private static CompositeOfferingPool CreateComposite(params ScriptableObject[] providers)
         {
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();

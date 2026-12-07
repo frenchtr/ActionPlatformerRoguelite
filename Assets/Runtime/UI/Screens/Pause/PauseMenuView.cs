@@ -1,4 +1,5 @@
 using System;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -62,10 +63,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
 
             this.SetInteractable(true);
 
+            // Activate the panel before reading activeInHierarchy / wiring nav.
             if (this.root != null)
             {
                 this.root.SetActive(true);
             }
+
+            this.WireControllerNavigation(showReturnHome);
+            UIScreenFocus.SelectFirst(this);
         }
 
         public void Hide()
@@ -89,6 +94,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
             {
                 this.returnHomeButton.interactable = interactable;
             }
+        }
+
+        private void WireControllerNavigation(bool showReturnHome)
+        {
+            if (this.resumeButton == null)
+            {
+                return;
+            }
+
+            var homeSelectable = showReturnHome
+                && this.returnHomeButton != null
+                && this.returnHomeButton.gameObject.activeSelf
+                    ? this.returnHomeButton
+                    : null;
+
+            this.resumeButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnDown = homeSelectable,
+                selectOnRight = homeSelectable,
+            };
+
+            if (this.returnHomeButton == null)
+            {
+                return;
+            }
+
+            this.returnHomeButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = this.resumeButton,
+                selectOnLeft = this.resumeButton,
+            };
         }
 
         private void OnResumeClicked()

@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -39,10 +40,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
         private Graphic attackGraphic;
 
         [SerializeField]
-        private Color idleColor = new Color(1f, 1f, 1f, 0.45f);
+        private Color idleColor = WithAlpha(DialogChromePalette.InkDim, 0.55f);
 
         [SerializeField]
-        private Color pressedColor = new Color(1f, 0.85f, 0.35f, 0.85f);
+        private Color pressedColor = WithAlpha(DialogChromePalette.Ember, 0.92f);
 
         private InputAction move;
 
@@ -53,6 +54,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
         private InputAction attack;
 
         private Vector2 stickOrigin;
+
+        private static Color WithAlpha(Color color, float alpha)
+        {
+            return new Color(color.r, color.g, color.b, alpha);
+        }
 
         private void Awake()
         {

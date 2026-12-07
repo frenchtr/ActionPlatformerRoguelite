@@ -41,6 +41,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
             presenter.Dispose();
         }
 
+        [Test]
+        public void Open_WithReplies_ShowsTheReplyBeforeReportingTheChoice()
+        {
+            var view = new FakeView();
+            int? chosen = null;
+            var presenter = new EventDialogPresenter(view, index => chosen = index);
+            presenter.Initialize();
+            presenter.Open(
+                new EventDialogContent(Line, "I carry a grudge.", "I carry a wound.", "I carry nothing at all."),
+                new[]
+                {
+                    "A sharp thing to carry. Let it sharpen what you swing.",
+                    "Then let the lantern lick it clean.",
+                    "Ah. Then you have room for something borrowed. Do not ask who it belongs to.",
+                });
+
+            view.Raise(2);
+
+            Assert.That(chosen.HasValue, Is.False);
+            Assert.That(presenter.IsOpen, Is.True);
+            Assert.That(view.IsVisible, Is.True);
+            Assert.That(
+                presenter.Line,
+                Is.EqualTo("Ah. Then you have room for something borrowed. Do not ask who it belongs to."));
+            Assert.That(presenter.Options.Count, Is.EqualTo(1));
+            Assert.That(presenter.Options[0], Is.EqualTo(EventDialogPresenter.ContinueLabel));
+            Assert.That(presenter.TryChoose(1), Is.False);
+            Assert.That(chosen.HasValue, Is.False);
+
+            Assert.That(presenter.TryChoose(0), Is.True);
+            Assert.That(chosen, Is.EqualTo(2));
+            Assert.That(presenter.IsOpen, Is.False);
+            Assert.That(view.IsVisible, Is.False);
+            presenter.Dispose();
+        }
+
         private sealed class FakeView : IEventDialogView
         {
             public event System.Action<int> OptionChosen;

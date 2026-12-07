@@ -28,26 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return Array.Empty<IOffering>();
             }
 
-            var candidates = new List<IOffering>();
-            for (var i = 0; i < this.providers.Length; i++)
-            {
-                if (this.providers[i] is not IOfferingProvider provider)
-                {
-                    continue;
-                }
-
-                provider.CollectCandidates(host, candidates);
-            }
-
-            for (var i = candidates.Count - 1; i >= 0; i--)
-            {
-                var offering = candidates[i];
-                if (offering == null || !offering.CanOffer(host) || IsExcluded(offering, exclude))
-                {
-                    candidates.RemoveAt(i);
-                }
-            }
-
+            var candidates = this.Collect(host, exclude);
             if (candidates.Count == 0)
             {
                 return Array.Empty<IOffering>();
@@ -69,6 +50,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Draws one offerable candidate of <paramref name="kind"/> from the same providers a room reward uses.
+        /// </summary>
+        public IOffering DrawOfKind(OfferingKind kind, IOfferingHost host, System.Random random = null)
+        {
+            var candidates = this.Collect(host, null);
+            for (var i = candidates.Count - 1; i >= 0; i--)
+            {
+                if (candidates[i] == null || candidates[i].Kind != kind)
+                {
+                    candidates.RemoveAt(i);
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                return null;
+            }
+
+            random ??= new System.Random();
+            return candidates[random.Next(candidates.Count)];
+        }
+
+        private List<IOffering> Collect(IOfferingHost host, IReadOnlyCollection<IOffering> exclude)
+        {
+            var candidates = new List<IOffering>();
+            if (this.providers == null)
+            {
+                return candidates;
+            }
+
+            for (var i = 0; i < this.providers.Length; i++)
+            {
+                if (this.providers[i] is not IOfferingProvider provider)
+                {
+                    continue;
+                }
+
+                provider.CollectCandidates(host, candidates);
+            }
+
+            for (var i = candidates.Count - 1; i >= 0; i--)
+            {
+                var offering = candidates[i];
+                if (offering == null || !offering.CanOffer(host) || IsExcluded(offering, exclude))
+                {
+                    candidates.RemoveAt(i);
+                }
+            }
+
+            return candidates;
         }
 
         private static bool IsExcluded(IOffering offering, IReadOnlyCollection<IOffering> exclude)

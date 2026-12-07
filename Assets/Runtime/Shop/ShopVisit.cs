@@ -13,12 +13,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
     {
         private readonly IGoldWallet wallet;
         private readonly IOfferingHost host;
+        private readonly Action<ShopStockItem> restockSlot;
         private readonly List<ShopStockItem> stock = new();
 
-        public ShopVisit(IGoldWallet wallet, IOfferingHost host, IReadOnlyList<ShopStockItem> stockItems)
+        public ShopVisit(
+            IGoldWallet wallet,
+            IOfferingHost host,
+            IReadOnlyList<ShopStockItem> stockItems,
+            Action<ShopStockItem> restockSlot = null)
         {
             this.wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             this.host = host ?? throw new ArgumentNullException(nameof(host));
+            this.restockSlot = restockSlot;
             if (stockItems == null)
             {
                 throw new ArgumentNullException(nameof(stockItems));
@@ -79,7 +85,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
             item.Offering.Apply(this.host);
             item.MarkSold();
+            if (item.CanRestock)
+            {
+                this.restockSlot?.Invoke(item);
+            }
+
             return true;
+        }
+
+        /// <summary>
+        /// Fills sold slots that still have a restock charge. A purchase already tries once;
+        /// call this on open when that draw came back empty.
+        /// </summary>
+        public void RestockSoldSlots()
+        {
+            if (this.restockSlot == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.stock.Count; i++)
+            {
+                var item = this.stock[i];
+                if (item != null && item.IsSold && item.CanRestock)
+                {
+                    this.restockSlot(item);
+                }
+            }
         }
 
         private float ResolveShopPriceMultiplier()
