@@ -42,12 +42,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool hasQueuedTeleport;
         private Vector3 queuedTeleportPosition;
         private float ledgeAssistMoveX;
+        private bool ledgeEscapeConsumedThisAirborne;
 
         /// <summary>
-        /// Player bodies commit a cleared lip instead of falling back into a narrow slot.
-        /// Scripted AI motion turns this off so leap landings stay on their telegraph.
+        /// Optional player assist: commit onto a cleared lip instead of falling back into a
+        /// narrow floor slot. Defaults off — mid-air <c>SetPosition</c> reads as teleporting
+        /// in combat arenas. Opt in from tests or tooling; AI always leaves this disabled.
         /// </summary>
-        public bool LedgeSlotAssistEnabled { get; set; } = true;
+        public bool LedgeSlotAssistEnabled { get; set; }
 
         public int FacingSign => this.facingSign;
 
@@ -234,6 +236,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.motor.GroundingStatus.IsStableOnGround && !this.motor.MustUnground())
             {
+                this.ledgeEscapeConsumedThisAirborne = false;
+                return;
+            }
+
+            // One commit per hop — repeated SetPosition beside arena lips reads as teleport skipping.
+            if (this.ledgeEscapeConsumedThisAirborne)
+            {
                 return;
             }
 
@@ -277,6 +286,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.motor.SetPosition(target);
+            this.ledgeEscapeConsumedThisAirborne = true;
         }
 
         private bool TryFindLedge(

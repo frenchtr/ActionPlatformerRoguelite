@@ -15,6 +15,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void MidJumpHighAboveACombatPlatform_IsNotMountable()
+        {
+            var center = Floor(0f);
+            var side = Floor(2f);
+
+            Assert.That(
+                LedgeSlotAssist.IsMountableLedge(4.5f, center, side),
+                Is.False,
+                "Airborne far above a platform must not lateral-teleport onto it.");
+        }
+
+        [Test]
         public void ArenaWall_TallerThanAJumpUp_IsNotMountable()
         {
             var center = Floor(0f);
