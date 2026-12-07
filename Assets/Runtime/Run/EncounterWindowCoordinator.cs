@@ -245,6 +245,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
+        public bool CanReplaceModule(int chainIndex)
+        {
+            var streamer = this.streamer;
+            if (streamer == null)
+            {
+                return true;
+            }
+
+            return streamer.CanReplaceLoaded(chainIndex);
+        }
+
+        public Task ReplaceLoadedModuleAsync(int chainIndex, string sceneName)
+        {
+            var epoch = this.streamingEpoch;
+            var streamer = this.streamer;
+            if (streamer == null)
+            {
+                return Task.CompletedTask;
+            }
+
+            return streamer.ReplaceLoadedAsync(
+                chainIndex,
+                sceneName,
+                () => this.IsStreamingCurrent(epoch));
+        }
+
         public async Task EnsureTrailingHubAfterBossIfNeededAsync()
         {
             var epoch = this.streamingEpoch;

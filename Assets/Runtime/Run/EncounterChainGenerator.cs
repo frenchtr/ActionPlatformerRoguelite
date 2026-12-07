@@ -21,6 +21,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public EncounterChainDefinition RuntimeDefinition => this.runtimeDefinition;
 
+        /// <summary>Seed actually used by the last <see cref="Regenerate"/>, including an unseeded tick count.</summary>
+        public int RunSeed { get; private set; }
+
+        public bool HasRunSeed { get; private set; }
+
         public EncounterChainDefinition Regenerate()
         {
             if (this.Recipe == null)
@@ -30,6 +35,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             var seed = this.Recipe.UseSeed ? this.Recipe.Seed : Environment.TickCount;
+            this.RunSeed = seed;
+            this.HasRunSeed = true;
             var random = new Random(seed);
 
             var entries = EncounterChainBuilder.Build(

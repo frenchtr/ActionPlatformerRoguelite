@@ -253,6 +253,125 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             secondScene = PickSceneName(second, sceneByType, random, midIndex: 1);
         }
 
+        public static float[] CopyBaseWeights(RunRoomSequenceRecipe recipe)
+        {
+            if (recipe == null)
+            {
+                throw new ArgumentNullException(nameof(recipe));
+            }
+
+            return BuildBaseWeights(recipe);
+        }
+
+        public static bool TrySampleMidType(float[] weights, Random random, out RoomType picked)
+        {
+            if (weights == null)
+            {
+                picked = default;
+                return false;
+            }
+
+            return TryWeightedSample(weights, random ?? new Random(), out picked);
+        }
+
+        public static string PickSceneNameFor(
+            RunRoomSequenceRecipe recipe,
+            RoomType type,
+            int midIndex,
+            Random random)
+        {
+            if (recipe == null)
+            {
+                throw new ArgumentNullException(nameof(recipe));
+            }
+
+            return PickSceneName(type, BuildSceneLookup(recipe), random ?? new Random(), midIndex);
+        }
+
+        /// <summary>
+        /// True when substituting <paramref name="candidate"/> at <paramref name="index"/>
+        /// would make more than <see cref="MaxConsecutiveSameType"/> of that type in a row.
+        /// Crossroads does not count toward the run.
+        /// </summary>
+        public static bool WouldExceedStreak(IReadOnlyList<RoomType> midRooms, int index, RoomType candidate)
+        {
+            if (midRooms == null || candidate == RoomType.Crossroads)
+            {
+                return false;
+            }
+
+            var streak = 0;
+            for (var i = index - 1; i >= 0; i--)
+            {
+                if (midRooms[i] == RoomType.Crossroads)
+                {
+                    continue;
+                }
+
+                if (midRooms[i] != candidate)
+                {
+                    break;
+                }
+
+                streak++;
+            }
+
+            for (var i = index + 1; i < midRooms.Count; i++)
+            {
+                if (midRooms[i] == RoomType.Crossroads)
+                {
+                    continue;
+                }
+
+                if (midRooms[i] != candidate)
+                {
+                    break;
+                }
+
+                streak++;
+            }
+
+            return streak + 1 > MaxConsecutiveSameType;
+        }
+
+        /// <summary>
+        /// Shop, Rest, and Event still never sit beside a different relief type, in either direction.
+        /// </summary>
+        public static bool IsReplacementLegal(IReadOnlyList<RoomType> midRooms, int index, RoomType candidate)
+        {
+            if (midRooms == null || index < 0 || index >= midRooms.Count)
+            {
+                return false;
+            }
+
+            var previous = NeighborSkippingCrossroads(midRooms, index, step: -1);
+            if (previous.HasValue && AreAdjacentForbidden(previous.Value, candidate))
+            {
+                return false;
+            }
+
+            var following = NeighborSkippingCrossroads(midRooms, index, step: 1);
+            if (following.HasValue && AreAdjacentForbidden(candidate, following.Value))
+            {
+                return false;
+            }
+
+            return !WouldExceedStreak(midRooms, index, candidate);
+        }
+
+        private static RoomType? NeighborSkippingCrossroads(IReadOnlyList<RoomType> midRooms, int index, int step)
+        {
+            for (var i = index + step; i >= 0 && i < midRooms.Count; i += step)
+            {
+                if (midRooms[i] != RoomType.Crossroads)
+                {
+                    return midRooms[i];
+                }
+            }
+
+            return null;
+        }
+
         private static RoomType PickMidRoomType(
             float[] weights,
             IReadOnlyList<RoomType> chosenSoFar,
