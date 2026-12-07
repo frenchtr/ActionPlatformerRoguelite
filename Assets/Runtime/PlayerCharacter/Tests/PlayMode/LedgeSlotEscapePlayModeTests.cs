@@ -116,6 +116,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.PlayerCharacter
             this.body.AddComponent<MoveModule>();
             this.body.AddComponent<JumpModule>();
             var controller = this.body.AddComponent<CharacterMovementController>();
+            // These fixtures exercise the optional slot assist; production defaults it off.
+            controller.LedgeSlotAssistEnabled = true;
             this.body.transform.position = new Vector3(0f, 0.02f, 0f);
             this.body.SetActive(true);
             controller.SetCommandSource(this.input);

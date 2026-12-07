@@ -268,7 +268,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 var mids = ExtractMidTypes(
                     EncounterChainBuilder.Build(recipe, new Random(1)));
                 Assert.That(mids, Has.Count.EqualTo(10));
-                Assert.That(mids, Is.All.EqualTo(RoomType.Horde));
+                Assert.That(mids, Has.Some.EqualTo(RoomType.Crossroads));
+                Assert.That(
+                    mids.FindAll(type => type != RoomType.Crossroads),
+                    Is.All.EqualTo(RoomType.Horde));
             }
             finally
             {
@@ -365,7 +368,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             {
                 var mids = ExtractMidTypes(
                     EncounterChainBuilder.Build(recipe, new Random(2), new OnlyRestDirector()));
-                Assert.That(mids, Is.All.EqualTo(RoomType.Rest));
+                Assert.That(
+                    mids.FindAll(type => type != RoomType.Crossroads),
+                    Is.All.EqualTo(RoomType.Rest));
             }
             finally
             {
@@ -443,6 +448,125 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(
                 EncounterChainBuilder.FilterScenesForMidIndex(scenes, 1),
                 Is.EqualTo(new[] { "Horde_01", "Horde_02" }));
+        }
+
+        [Test]
+        public void Build_InsertsCrossroadsWithPathStretchBetween_AndNoPreBossCrossroads()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 7,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"));
+            recipe.SetPathStretch(3, 5);
+            try
+            {
+                for (var seed = 0; seed < 40; seed++)
+                {
+                    var mids = ExtractMidTypes(
+                        EncounterChainBuilder.Build(recipe, new Random(seed)));
+                    Assert.That(mids[0], Is.Not.EqualTo(RoomType.Crossroads));
+                    Assert.That(mids[1], Is.EqualTo(RoomType.Crossroads));
+
+                    var crossroadIndices = new List<int>();
+                    for (var i = 0; i < mids.Count; i++)
+                    {
+                        if (mids[i] == RoomType.Crossroads)
+                        {
+                            crossroadIndices.Add(i);
+                        }
+                    }
+
+                    Assert.That(crossroadIndices, Is.Not.Empty);
+                    for (var c = 0; c < crossroadIndices.Count - 1; c++)
+                    {
+                        var gap = crossroadIndices[c + 1] - crossroadIndices[c] - 1;
+                        Assert.That(gap, Is.InRange(3, 5), $"stretch seed {seed} between {c}/{c + 1}");
+                    }
+
+                    var lastCrossroads = crossroadIndices[^1];
+                    var roomsAfterLast = mids.Count - lastCrossroads - 1;
+                    Assert.That(mids[^1], Is.Not.EqualTo(RoomType.Crossroads));
+                    Assert.That(
+                        roomsAfterLast,
+                        Is.GreaterThanOrEqualTo(3),
+                        $"last Crossroads should keep a stretch before boss (seed {seed})");
+                    // After the last Crossroads: a stretch [min,max], then optionally a short
+                    // pre-boss fill with remaining < 1+min (so at most min more rooms).
+                    Assert.That(roomsAfterLast, Is.LessThanOrEqualTo(5 + 3), $"seed {seed}");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_PlacesPortalGateAfterCrossroads()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 12,
+                seed: 4,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"));
+            recipe.SetBookendScenes("Hub", "Gate", "Boss", "PortalGate", "Crossroads");
+            recipe.SetPathStretch(3, 5);
+            try
+            {
+                var entries = EncounterChainBuilder.Build(recipe, new Random(4));
+                for (var i = 0; i < entries.Length - 1; i++)
+                {
+                    if (entries[i].RoomType != RoomType.Crossroads)
+                    {
+                        continue;
+                    }
+
+                    Assert.That(i + 1 < entries.Length - 1, Is.True);
+                    Assert.That(entries[i + 1].RoomType, Is.EqualTo(RoomType.Gate));
+                    Assert.That(entries[i + 1].SceneName, Is.EqualTo("PortalGate"));
+                    Assert.That(entries[i + 2].RoomType, Is.Not.EqualTo(RoomType.Gate));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void PickCrossroadsDestinations_ReturnsTwoDistinctSlateTypes()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 8,
+                seed: 1,
+                new RunRoomTypePool(RoomType.Horde, 40f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Elite, 30f, "Elite"),
+                new RunRoomTypePool(RoomType.Shop, 30f, "Shop"));
+            try
+            {
+                for (var seed = 0; seed < 30; seed++)
+                {
+                    EncounterChainBuilder.PickCrossroadsDestinations(
+                        recipe,
+                        new Random(seed),
+                        out var first,
+                        out var second,
+                        out var firstScene,
+                        out var secondScene);
+                    Assert.That(first, Is.Not.EqualTo(second));
+                    Assert.That(
+                        EncounterChainBuilder.CrossroadsDestinationTypes,
+                        Does.Contain(first));
+                    Assert.That(
+                        EncounterChainBuilder.CrossroadsDestinationTypes,
+                        Does.Contain(second));
+                    Assert.That(firstScene, Is.Not.Null.And.Not.Empty);
+                    Assert.That(secondScene, Is.Not.Null.And.Not.Empty);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
         }
 
         private static List<string> ExtractMidScenes(EncounterChainEntry[] entries)
