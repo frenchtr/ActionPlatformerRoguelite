@@ -92,7 +92,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// (Gate, encounter room) × <paramref name="roomCount"/> + Gate + Boss.
+        /// (Gate, encounter room) × <paramref name="roomCount"/> + Gate + Boss + Gate.
+        /// The trailing gate is the boss's east exit, so it can load during the fight.
         /// Rooms use the recipe weights and do not insert Crossroads. Scene index starts
         /// after the scripted run so TeachingHorde stays first-mid only.
         /// </summary>
@@ -128,9 +129,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Entry count for (Gate, Room)×N + Gate + Boss.
+        /// Entry count for (Gate, Room)×N + Gate + Boss + Gate.
         /// </summary>
         public static int EndlessSegmentEntryCount(int roomCount)
+        {
+            var rooms = Mathf.Max(1, roomCount);
+            return (rooms * 2) + 3;
+        }
+
+        /// <summary>
+        /// (Room, Gate)×N + Boss + Gate. Used when the previous boss's exit gate
+        /// is already in the chain and must stay loaded.
+        /// </summary>
+        public static EncounterChainEntry[] BuildEndlessContinuation(
+            RunRoomSequenceRecipe recipe,
+            Random random,
+            int roomCount,
+            IRoomSequenceWeightDirector director = null,
+            object runState = null)
+        {
+            if (recipe == null)
+            {
+                throw new ArgumentNullException(nameof(recipe));
+            }
+
+            random ??= new Random();
+
+            var count = Mathf.Max(1, roomCount);
+            var midIndexOffset = Mathf.Max(1, recipe.MidRoomCount);
+            var chosen = ChooseEndlessRooms(
+                recipe,
+                random,
+                count,
+                midIndexOffset,
+                director,
+                runState);
+            return AssembleEndlessContinuation(
+                recipe,
+                chosen,
+                BuildSceneLookup(recipe),
+                random,
+                midIndexOffset);
+        }
+
+        /// <summary>
+        /// Entry count for (Room, Gate)×N + Boss + Gate.
+        /// </summary>
+        public static int EndlessContinuationEntryCount(int roomCount)
         {
             var rooms = Mathf.Max(1, roomCount);
             return (rooms * 2) + 2;
@@ -332,6 +377,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
             entries[write++] = new EncounterChainEntry(bossScene, RoomType.Boss);
+            entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
+            return entries;
+        }
+
+        private static EncounterChainEntry[] AssembleEndlessContinuation(
+            RunRoomSequenceRecipe recipe,
+            IReadOnlyList<RoomType> midRooms,
+            Dictionary<RoomType, string[]> sceneByType,
+            Random random,
+            int midIndexOffset)
+        {
+            var gateScene = string.IsNullOrEmpty(recipe.GateSceneName) ? "Gate" : recipe.GateSceneName;
+            var bossScene = string.IsNullOrEmpty(recipe.BossSceneName) ? "Boss" : recipe.BossSceneName;
+
+            var entries = new EncounterChainEntry[EndlessContinuationEntryCount(midRooms.Count)];
+            var write = 0;
+            for (var i = 0; i < midRooms.Count; i++)
+            {
+                var type = midRooms[i];
+                entries[write++] = new EncounterChainEntry(
+                    PickSceneName(type, sceneByType, random, midIndex: midIndexOffset + i),
+                    type);
+                entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
+            }
+
+            entries[write++] = new EncounterChainEntry(bossScene, RoomType.Boss);
+            entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
             return entries;
         }
 

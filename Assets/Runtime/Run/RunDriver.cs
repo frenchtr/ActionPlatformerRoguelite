@@ -548,12 +548,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            var keepThrough = this.BossIndexAtOrBeforeCursor();
-            if (keepThrough < 0)
+            var bossIndex = this.BossIndexAtOrBeforeCursor();
+            if (bossIndex < 0)
             {
                 Debug.LogError("[RunDriver] Cannot continue endless — no boss at or behind the cursor.");
                 return;
             }
+
+            // The exit gate is already in the chain for the scripted boss and for
+            // every endless boss. Keep it loaded and continue with a room, so the
+            // gate the player is looking at does not unload and pop back in.
+            var keepExitGate = bossIndex + 1 < chain.Count
+                && chain.GetRoomType(bossIndex + 1) == RoomType.Gate;
+            var keepThrough = keepExitGate ? bossIndex + 1 : bossIndex;
 
             var epoch = this.window.StreamingEpoch;
             this.EndlessActive = true;
@@ -571,6 +578,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Debug.LogError("[RunDriver] Failed to append an endless segment.");
                 return;
             }
+
+            // The first new room and the gate on its east side. That gate has to
+            // be linked before the player can walk into the room, or an event
+            // (and any other first room) dead-ends at the open edge.
+            this.window.HoldPreloadThroughIndex = keepThrough + (keepExitGate ? 2 : 3);
 
             await this.window.EnsurePreloadWindowAsync();
             if (!this.window.IsStreamingCurrent(epoch))
@@ -615,6 +627,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             this.EndlessActive = false;
             this.window.SuppressTrailingHubPreload = false;
+            this.window.HoldPreloadThroughIndex = -1;
             if (this.signalBus != null)
             {
                 ((ISignalBus)this.signalBus).Publish(new RunCycleResetSignal());

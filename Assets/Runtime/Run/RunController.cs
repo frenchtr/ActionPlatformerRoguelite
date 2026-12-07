@@ -94,6 +94,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void Awake()
         {
             this.EnsureDriver();
+            PlayableBoundsKillShell.EnsureExists(this.transform);
         }
 
         private void OnEnable()

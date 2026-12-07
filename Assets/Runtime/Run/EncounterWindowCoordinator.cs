@@ -29,6 +29,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public int PreloadAhead { get; set; } = 2;
 
+        /// <summary>
+        /// While the cursor is still behind this index, the preload window extends
+        /// through it. Used after an endless splice so the first new room's east
+        /// gate is loaded before the player can walk into that room.
+        /// </summary>
+        public int HoldPreloadThroughIndex { get; set; } = -1;
+
         public bool PreloadHubWestGate { get; set; } = true;
 
         public bool PreloadTrailingHubEastGate { get; set; } = true;
@@ -157,6 +164,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             await streamer.EnsureWestCapAsync(sceneName, hub, () => this.IsStreamingCurrent(epoch));
         }
 
+        private int EffectiveKeepAhead(int currentChainIndex)
+        {
+            var ahead = this.PreloadAhead;
+            if (this.HoldPreloadThroughIndex > currentChainIndex)
+            {
+                var needed = this.HoldPreloadThroughIndex - currentChainIndex;
+                if (needed > ahead)
+                {
+                    ahead = needed;
+                }
+            }
+
+            // A boss's exit gate has to load with the arena. The normal window can
+            // reach the boss one step before that gate, which leaves the east side open.
+            var chain = this.navigator?.Chain;
+            if (chain == null)
+            {
+                return ahead;
+            }
+
+            var last = chain.Count - 1;
+            var windowEnd = Mathf.Min(currentChainIndex + ahead, last);
+            for (var i = Mathf.Max(0, currentChainIndex); i <= windowEnd; i++)
+            {
+                if (chain.GetRoomType(i) != RoomType.Boss
+                    || i + 1 > last
+                    || chain.GetRoomType(i + 1) != RoomType.Gate)
+                {
+                    continue;
+                }
+
+                var needed = i + 1 - currentChainIndex;
+                if (needed <= ahead)
+                {
+                    continue;
+                }
+
+                ahead = needed;
+                windowEnd = Mathf.Min(currentChainIndex + ahead, last);
+            }
+
+            return ahead;
+        }
+
         public async Task EnsurePreloadWindowAsync()
         {
             var epoch = this.streamingEpoch;
@@ -168,12 +219,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             var currentChainIndex = this.navigator.CurrentChainIndex;
+            var keepAhead = this.EffectiveKeepAhead(currentChainIndex);
             var previous = streamer.TryGet(currentChainIndex, out var currentModule)
                 ? currentModule
                 : null;
 
             for (var index = currentChainIndex + 1;
-                 index <= currentChainIndex + this.PreloadAhead && index < chain.Count;
+                 index <= currentChainIndex + keepAhead && index < chain.Count;
                  index++)
             {
                 if (!this.IsStreamingCurrent(epoch))
@@ -236,7 +288,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            await streamer.UnloadOutsideWindowAsync(currentChainIndex, this.KeepBehind, this.PreloadAhead);
+            await streamer.UnloadOutsideWindowAsync(currentChainIndex, this.KeepBehind, keepAhead);
 
             // Start Hub with a real east Gate no longer needs an east Cap.
             if (!this.IsStreamingCurrent(epoch))

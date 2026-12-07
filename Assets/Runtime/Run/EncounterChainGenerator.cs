@@ -68,12 +68,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.random ??= new Random(this.Recipe.UseSeed ? this.Recipe.Seed : Environment.TickCount);
 
-            var segment = EncounterChainBuilder.BuildEndlessSegment(
-                this.Recipe,
-                this.random,
-                this.Recipe.EndlessRoomsBetweenBosses,
-                this.Director,
-                this.RunState);
+            var prefixEndsOnGate = this.runtimeDefinition.GetEntry(keepThroughIndex).RoomType == RoomType.Gate;
+            var segment = prefixEndsOnGate
+                ? EncounterChainBuilder.BuildEndlessContinuation(
+                    this.Recipe,
+                    this.random,
+                    this.Recipe.EndlessRoomsBetweenBosses,
+                    this.Director,
+                    this.RunState)
+                : EncounterChainBuilder.BuildEndlessSegment(
+                    this.Recipe,
+                    this.random,
+                    this.Recipe.EndlessRoomsBetweenBosses,
+                    this.Director,
+                    this.RunState);
 
             var prefixCount = keepThroughIndex + 1;
             var combined = new EncounterChainEntry[prefixCount + segment.Length];

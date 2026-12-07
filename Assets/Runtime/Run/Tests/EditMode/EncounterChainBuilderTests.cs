@@ -575,7 +575,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void BuildEndlessSegment_HasTwentyEncounterRooms_GatesBetween_EndsOnBoss()
+        public void BuildEndlessSegment_HasTwentyEncounterRooms_AndAnExitGateAfterTheBoss()
         {
             var recipe = this.CreateRecipe(
                 midCount: 30,
@@ -590,7 +590,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 var entries = EncounterChainBuilder.BuildEndlessSegment(recipe, new Random(4), 20);
 
                 Assert.That(entries.Length, Is.EqualTo(EncounterChainBuilder.EndlessSegmentEntryCount(20)));
-                Assert.That(entries[^1].RoomType, Is.EqualTo(RoomType.Boss));
+                Assert.That(entries[^1].RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(entries[^2].RoomType, Is.EqualTo(RoomType.Boss));
                 Assert.That(entries, Has.None.Matches<EncounterChainEntry>(entry => entry.RoomType == RoomType.Home));
                 Assert.That(entries, Has.None.Matches<EncounterChainEntry>(entry => entry.RoomType == RoomType.Crossroads));
 
@@ -658,7 +659,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                     Assert.That(definition.GetEntry(i).RoomType, Is.EqualTo(prefix[i].RoomType));
                 }
 
-                Assert.That(definition.GetEntry(definition.Count - 1).RoomType, Is.EqualTo(RoomType.Boss));
+                Assert.That(definition.GetEntry(definition.Count - 1).RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(definition.Count - 2).RoomType, Is.EqualTo(RoomType.Boss));
                 Assert.That(
                     definition.GetEntry(bossIndex + 1).RoomType,
                     Is.EqualTo(RoomType.Gate));
@@ -674,6 +676,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 }
 
                 Assert.That(addedEncounters, Is.EqualTo(20));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void AppendEndlessSegment_KeepsExistingExitGate_AndContinuesWithARoom()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 4,
+                seed: 11,
+                new RunRoomTypePool(RoomType.Horde, 1f, "Horde_01"));
+            try
+            {
+                var generator = new EncounterChainGenerator { Recipe = recipe };
+                var definition = generator.Regenerate();
+                var bossIndex = -1;
+                for (var i = 0; i < definition.Count; i++)
+                {
+                    if (definition.GetEntry(i).RoomType == RoomType.Boss)
+                    {
+                        bossIndex = i;
+                    }
+                }
+
+                var gateIndex = bossIndex + 1;
+                Assert.That(definition.GetEntry(gateIndex).RoomType, Is.EqualTo(RoomType.Gate));
+                var keptGate = definition.GetEntry(gateIndex);
+
+                Assert.That(generator.AppendEndlessSegment(gateIndex), Is.True);
+
+                Assert.That(definition.GetEntry(gateIndex).SceneName, Is.EqualTo(keptGate.SceneName));
+                Assert.That(definition.GetEntry(gateIndex).RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(gateIndex + 1).RoomType, Is.Not.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(gateIndex + 2).RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(definition.Count - 1).RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(definition.Count - 2).RoomType, Is.EqualTo(RoomType.Boss));
+                Assert.That(
+                    definition.Count,
+                    Is.EqualTo(gateIndex + 1 + EncounterChainBuilder.EndlessContinuationEntryCount(recipe.EndlessRoomsBetweenBosses)));
             }
             finally
             {
