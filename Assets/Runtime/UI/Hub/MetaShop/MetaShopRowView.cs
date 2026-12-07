@@ -23,6 +23,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
         public event Action PurchaseClicked;
 
+        public Button BuyButton => this.buyButton;
+
         private void OnEnable()
         {
             if (this.buyButton != null)
@@ -78,7 +80,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
             if (this.buyButton != null)
             {
-                this.buyButton.interactable = !presentation.IsOwned && presentation.CanAfford;
+                // Keep unowned Buys in the controller nav graph even when unaffordable.
+                // Presenter still rejects purchases the player cannot pay for.
+                this.buyButton.interactable = !presentation.IsOwned;
             }
         }
 
