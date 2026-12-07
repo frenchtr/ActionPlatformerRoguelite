@@ -170,6 +170,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
             var rect = (RectTransform)root.transform;
             rect.SetParent(this.transform, false);
 
+            // Always-on badge. The elapsed sweep starts empty, so without this the icon
+            // is the only pixel and a transparent sprite reads as no condition.
+            var backing = CreateImage(root.transform, "Backing", Image.Type.Simple, 1f);
+            backing.sprite = this.cooldownOverlaySprite != null ? this.cooldownOverlaySprite : this.plateSprite;
+            backing.color = new Color(0.05f, 0.05f, 0.05f, 0.92f);
+
             var icon = CreateImage(root.transform, "Icon", Image.Type.Simple, 1f);
             icon.preserveAspect = true;
 
