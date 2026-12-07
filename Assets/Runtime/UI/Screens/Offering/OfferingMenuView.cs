@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using PrimeTween;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 {
@@ -23,12 +26,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private float slideOffset = 28f;
 
+        [SerializeField]
+        private InputActionAsset actions;
+
         private Vector2 restPosition;
         private bool hasRestPosition;
         private Sequence entrance;
         private int activeChoiceCount;
         private bool choicesInteractable;
         private bool[] rerollAvailable = Array.Empty<bool>();
+
+        private InputActionAsset runtimeActions;
+        private InputAction secondaryAction;
 
         public event Action<int> OfferingChosen;
 
@@ -86,7 +95,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void OnDestroy()
         {
+            this.UnbindSecondary();
             this.StopEntrance();
+        }
+
+        private void Update()
+        {
+            if (!this.IsVisible
+                || !this.choicesInteractable
+                || this.secondaryAction == null
+                || !this.secondaryAction.WasPressedThisFrame())
+            {
+                return;
+            }
+
+            this.TryRerollFocusedCard();
         }
 
         public void Show(IReadOnlyList<OfferingPresentation> offerings)
@@ -102,6 +125,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.BindOfferings(offerings, interactable: false);
             this.ApplyRerollButtons();
             this.root.SetActive(true);
+            this.BindSecondary();
 
             if (!this.TryPlayEntrance())
             {
@@ -147,6 +171,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void Hide()
         {
             this.StopEntrance();
+            this.UnbindSecondary();
             this.choicesInteractable = false;
             this.rerollAvailable = Array.Empty<bool>();
             this.SetChoicesInteractable(false);
@@ -157,6 +182,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.root.SetActive(false);
             }
+        }
+
+        /// <summary>
+        /// Rerolls the focused offering card when Secondary (West / R) is pressed.
+        /// </summary>
+        public bool TryRerollFocusedCard()
+        {
+            if (!this.choicesInteractable)
+            {
+                return false;
+            }
+
+            var index = this.FindFocusedCardIndex();
+            if (index < 0)
+            {
+                return false;
+            }
+
+            if (index >= this.rerollAvailable.Length || !this.rerollAvailable[index])
+            {
+                return false;
+            }
+
+            var reroll = this.cards[index]?.RerollButton;
+            if (reroll == null || !reroll.gameObject.activeInHierarchy || !reroll.interactable)
+            {
+                return false;
+            }
+
+            this.RerollChosen?.Invoke(index);
+            return true;
         }
 
         private void BindOfferings(IReadOnlyList<OfferingPresentation> offerings, bool interactable)
@@ -242,6 +298,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                     && this.rerollAvailable[i];
                 card.SetRerollAvailable(available, this.choicesInteractable);
             }
+
+            this.WireControllerNavigation();
         }
 
         private void SetChoicesInteractable(bool interactable)
@@ -269,6 +327,135 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             if (interactable && this.activeChoiceCount > 0)
             {
                 UIScreenFocus.SelectFirst(this);
+            }
+        }
+
+        private void WireControllerNavigation()
+        {
+            for (var i = 0; i < this.cards.Length; i++)
+            {
+                var card = this.cards[i];
+                if (card?.Button == null || i >= this.activeChoiceCount)
+                {
+                    continue;
+                }
+
+                var left = i > 0 ? this.cards[i - 1]?.Button : null;
+                var right = i < this.activeChoiceCount - 1 ? this.cards[i + 1]?.Button : null;
+                var reroll = IsRerollNavigable(card) ? card.RerollButton : null;
+
+                card.Button.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = left,
+                    selectOnRight = right,
+                    selectOnDown = reroll,
+                };
+
+                if (card.RerollButton == null)
+                {
+                    continue;
+                }
+
+                if (reroll == null)
+                {
+                    card.RerollButton.navigation = new Navigation { mode = Navigation.Mode.None };
+                    continue;
+                }
+
+                var leftReroll = i > 0 && IsRerollNavigable(this.cards[i - 1])
+                    ? this.cards[i - 1].RerollButton
+                    : null;
+                var rightReroll = i < this.activeChoiceCount - 1 && IsRerollNavigable(this.cards[i + 1])
+                    ? this.cards[i + 1].RerollButton
+                    : null;
+
+                card.RerollButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = card.Button,
+                    selectOnLeft = leftReroll,
+                    selectOnRight = rightReroll,
+                };
+            }
+        }
+
+        private static bool IsRerollNavigable(OfferingCardView card)
+        {
+            var reroll = card?.RerollButton;
+            return reroll != null
+                && reroll.gameObject.activeInHierarchy
+                && reroll.interactable;
+        }
+
+        private int FindFocusedCardIndex()
+        {
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                eventSystem = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+            }
+
+            var selected = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+            if (selected == null)
+            {
+                return -1;
+            }
+
+            for (var i = 0; i < this.activeChoiceCount && i < this.cards.Length; i++)
+            {
+                var card = this.cards[i];
+                if (card?.Button != null && selected == card.Button.gameObject)
+                {
+                    return i;
+                }
+
+                if (card?.RerollButton != null && selected == card.RerollButton.gameObject)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private void BindSecondary()
+        {
+            this.UnbindSecondary();
+
+            if (this.actions == null)
+            {
+                return;
+            }
+
+            this.runtimeActions = Instantiate(this.actions);
+            this.runtimeActions.name = this.actions.name + " (Offering Secondary)";
+            var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
+            this.secondaryAction = map?.FindAction("Secondary", throwIfNotFound: false);
+            if (this.secondaryAction == null)
+            {
+                Debug.LogWarning(
+                    "[OfferingMenuView] Missing UI/Secondary action; gamepad West / R will not reroll.",
+                    this);
+                this.UnbindSecondary();
+                return;
+            }
+
+            this.secondaryAction.Enable();
+        }
+
+        private void UnbindSecondary()
+        {
+            if (this.secondaryAction != null)
+            {
+                this.secondaryAction.Disable();
+                this.secondaryAction = null;
+            }
+
+            if (this.runtimeActions != null)
+            {
+                Destroy(this.runtimeActions);
+                this.runtimeActions = null;
             }
         }
 

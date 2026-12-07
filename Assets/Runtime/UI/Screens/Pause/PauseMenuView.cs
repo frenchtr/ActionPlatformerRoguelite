@@ -25,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
             {
                 this.root = this.gameObject;
             }
+
+            this.WireControllerNavigation();
         }
 
         private void OnEnable()
@@ -61,11 +63,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
             }
 
             this.SetInteractable(true);
+            this.WireControllerNavigation();
 
             if (this.root != null)
             {
                 this.root.SetActive(true);
             }
+        }
+
+        private void WireControllerNavigation()
+        {
+            if (this.resumeButton == null)
+            {
+                return;
+            }
+
+            var homeVisible = this.returnHomeButton != null
+                && this.returnHomeButton.gameObject.activeInHierarchy;
+
+            this.resumeButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnDown = homeVisible ? this.returnHomeButton : null,
+            };
+
+            if (this.returnHomeButton == null)
+            {
+                return;
+            }
+
+            this.returnHomeButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = this.resumeButton,
+            };
         }
 
         public void Hide()

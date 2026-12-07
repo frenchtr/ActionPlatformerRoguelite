@@ -1189,6 +1189,7 @@ MonoBehaviour:
     _useFixedUpdate: 0
     _updateType: 0
   slideOffset: 28
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &171906571987490237
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2208,6 +2209,8 @@ GameObject:
   - component: {fileID: 910100000000000004}
   - component: {fileID: 910100000000000005}
   - component: {fileID: 910100000000000006}
+  - component: {fileID: 22890907744961738}
+  - component: {fileID: 257998559034192950}
   m_Layer: 0
   m_Name: Reroll
   m_TagString: Untagged
@@ -2292,7 +2295,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1.35, g: 1.45, b: 1.6, a: 1}
@@ -2402,7 +2405,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Reroll
+  m_text: Reroll (X)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -2488,6 +2491,8 @@ GameObject:
   - component: {fileID: 910200000000000004}
   - component: {fileID: 910200000000000005}
   - component: {fileID: 910200000000000006}
+  - component: {fileID: 125312305072878758}
+  - component: {fileID: 725244106338116839}
   m_Layer: 0
   m_Name: Reroll
   m_TagString: Untagged
@@ -2572,7 +2577,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1.35, g: 1.45, b: 1.6, a: 1}
@@ -2682,7 +2687,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Reroll
+  m_text: Reroll (X)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -2768,6 +2773,8 @@ GameObject:
   - component: {fileID: 910300000000000004}
   - component: {fileID: 910300000000000005}
   - component: {fileID: 910300000000000006}
+  - component: {fileID: 196338836141126714}
+  - component: {fileID: 633238109291316425}
   m_Layer: 0
   m_Name: Reroll
   m_TagString: Untagged
@@ -2852,7 +2859,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1.35, g: 1.45, b: 1.6, a: 1}
@@ -2962,7 +2969,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Reroll
+  m_text: Reroll (X)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -3142,3 +3149,111 @@ MonoBehaviour:
   selectedOutline: {r: 1, g: 0.86, b: 0.28, a: 1}
   hoveredOutlineDistance: {x: 3, y: -3}
   selectedOutlineDistance: {x: 5, y: -5}
+--- !u!114 &22890907744961738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910100000000000001}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.86, b: 0.28, a: 1}
+  m_EffectDistance: {x: 4, y: -4}
+  m_UseGraphicAlpha: 1
+--- !u!114 &257998559034192950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910100000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22d9feebc003419a9096c6ca29baf25a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework.SelectableFocusChrome
+  fill: {fileID: 910100000000000004}
+  outline: {fileID: 22890907744961738}
+  normalFillTint: {r: 1, g: 1, b: 1, a: 1}
+  hoveredFillTint: {r: 1.35, g: 1.4, b: 1.55, a: 1}
+  selectedFillTint: {r: 1.7, g: 1.75, b: 2, a: 1}
+  hoveredOutline: {r: 0.78, g: 0.82, b: 0.92, a: 0.95}
+  selectedOutline: {r: 1, g: 0.86, b: 0.28, a: 1}
+  hoveredOutlineDistance: {x: 3, y: -3}
+  selectedOutlineDistance: {x: 4, y: -4}
+--- !u!114 &125312305072878758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910200000000000001}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.86, b: 0.28, a: 1}
+  m_EffectDistance: {x: 4, y: -4}
+  m_UseGraphicAlpha: 1
+--- !u!114 &725244106338116839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910200000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22d9feebc003419a9096c6ca29baf25a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework.SelectableFocusChrome
+  fill: {fileID: 910200000000000004}
+  outline: {fileID: 125312305072878758}
+  normalFillTint: {r: 1, g: 1, b: 1, a: 1}
+  hoveredFillTint: {r: 1.35, g: 1.4, b: 1.55, a: 1}
+  selectedFillTint: {r: 1.7, g: 1.75, b: 2, a: 1}
+  hoveredOutline: {r: 0.78, g: 0.82, b: 0.92, a: 0.95}
+  selectedOutline: {r: 1, g: 0.86, b: 0.28, a: 1}
+  hoveredOutlineDistance: {x: 3, y: -3}
+  selectedOutlineDistance: {x: 4, y: -4}
+--- !u!114 &196338836141126714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910300000000000001}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.86, b: 0.28, a: 1}
+  m_EffectDistance: {x: 4, y: -4}
+  m_UseGraphicAlpha: 1
+--- !u!114 &633238109291316425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910300000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22d9feebc003419a9096c6ca29baf25a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework.SelectableFocusChrome
+  fill: {fileID: 910300000000000004}
+  outline: {fileID: 196338836141126714}
+  normalFillTint: {r: 1, g: 1, b: 1, a: 1}
+  hoveredFillTint: {r: 1.35, g: 1.4, b: 1.55, a: 1}
+  selectedFillTint: {r: 1.7, g: 1.75, b: 2, a: 1}
+  hoveredOutline: {r: 0.78, g: 0.82, b: 0.92, a: 0.95}
+  selectedOutline: {r: 1, g: 0.86, b: 0.28, a: 1}
+  hoveredOutlineDistance: {x: 3, y: -3}
+  selectedOutlineDistance: {x: 4, y: -4}
