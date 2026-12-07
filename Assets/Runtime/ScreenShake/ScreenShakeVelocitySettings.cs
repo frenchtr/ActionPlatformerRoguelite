@@ -19,6 +19,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         [Tooltip("Random Z velocity range (min, max).")]
         public Vector2 Z = new(-0.05f, 0.05f);
 
+        [Tooltip("Speed of a directional kick, before force scaling. Zero keeps the random sample.")]
+        [Min(0f)]
+        public float DirectionalSpeed = 1.25f;
+
         /// <summary>
         /// Samples a random velocity using Unity's <see cref="Random.Range(float, float)"/>.
         /// </summary>
@@ -43,8 +47,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                 randomRange(Min(this.Z), Max(this.Z)));
         }
 
+        /// <summary>
+        /// Magnitude of the sample in this box closest to the origin.
+        /// </summary>
+        public float NearestMagnitude()
+        {
+            return new Vector3(ClosestToZero(this.X), ClosestToZero(this.Y), ClosestToZero(this.Z)).magnitude;
+        }
+
+        /// <summary>
+        /// Magnitude of the sample in this box farthest from the origin.
+        /// </summary>
+        public float FarthestMagnitude()
+        {
+            return new Vector3(FarthestFromZero(this.X), FarthestFromZero(this.Y), FarthestFromZero(this.Z)).magnitude;
+        }
+
         private static float Min(Vector2 range) => Mathf.Min(range.x, range.y);
 
         private static float Max(Vector2 range) => Mathf.Max(range.x, range.y);
+
+        private static float ClosestToZero(Vector2 range)
+        {
+            var min = Min(range);
+            var max = Max(range);
+            if (min > 0f)
+            {
+                return min;
+            }
+
+            if (max < 0f)
+            {
+                return max;
+            }
+
+            return 0f;
+        }
+
+        private static float FarthestFromZero(Vector2 range)
+        {
+            var min = Min(range);
+            var max = Max(range);
+            return Mathf.Abs(min) >= Mathf.Abs(max) ? min : max;
+        }
     }
 }

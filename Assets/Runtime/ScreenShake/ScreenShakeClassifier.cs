@@ -16,10 +16,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         public readonly struct Result
         {
             public Result(ScreenShakeAttackKind kind, ScreenShakeEnemyTier tier, float amount)
+                : this(kind, tier, amount, Vector3.zero)
+            {
+            }
+
+            public Result(
+                ScreenShakeAttackKind kind,
+                ScreenShakeEnemyTier tier,
+                float amount,
+                Vector3 direction)
             {
                 this.Kind = kind;
                 this.Tier = tier;
                 this.Amount = amount;
+                this.Direction = direction;
             }
 
             public ScreenShakeAttackKind Kind { get; }
@@ -27,6 +37,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             public ScreenShakeEnemyTier Tier { get; }
 
             public float Amount { get; }
+
+            /// <summary>
+            /// Unit axis the hit travels along, or zero when the kick stays a random sample.
+            /// </summary>
+            public Vector3 Direction { get; }
 
             public bool ShouldShake =>
                 this.Kind != ScreenShakeAttackKind.None
@@ -50,7 +65,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                     fromSource != ScreenShakeEnemyTier.None
                         ? fromSource
                         : ScreenShakeEnemyTier.Normal,
-                    signal.Amount);
+                    signal.Amount,
+                    ScreenShakeDirection.ForHit(signal.Source, signal.Target as Component));
             }
 
             if (!IsPlayerAuthored(signal.Source, playerService))
@@ -64,7 +80,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                 return default;
             }
 
-            return new Result(ScreenShakeAttackKind.OutgoingHit, targetTier, signal.Amount);
+            return new Result(
+                ScreenShakeAttackKind.OutgoingHit,
+                targetTier,
+                signal.Amount,
+                ScreenShakeDirection.ForHit(signal.Source, signal.Target as Component));
         }
 
         public static Result Classify(
@@ -91,16 +111,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                 tier = ScreenShakeEnemyTier.Normal;
             }
 
+            var target = (signal.Target as Component) ?? playerHealth;
+            var direction = ScreenShakeDirection.ForHit(signal.Source, target);
             return signal.Kind switch
             {
                 CombatImpactKind.TimedBlock => new Result(
                     ScreenShakeAttackKind.TimedBlock,
                     tier,
-                    signal.Amount),
+                    signal.Amount,
+                    direction),
                 CombatImpactKind.ParryDeflect => new Result(
                     ScreenShakeAttackKind.ParryDeflect,
                     tier,
-                    signal.Amount > 0f ? signal.Amount : Mathf.Max(0f, parryReferenceAmount)),
+                    signal.Amount > 0f ? signal.Amount : Mathf.Max(0f, parryReferenceAmount),
+                    direction),
                 _ => default,
             };
         }
@@ -123,7 +147,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             return new Result(
                 ScreenShakeAttackKind.ParryDeflect,
                 tier,
-                parryReferenceAmount);
+                parryReferenceAmount,
+                ScreenShakeDirection.ForDeflect(signal));
         }
 
         internal static ScreenShakeAttackKind ResolveIncomingKind(IDamageSource source)
