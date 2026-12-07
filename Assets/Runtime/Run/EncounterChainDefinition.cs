@@ -28,6 +28,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.entries = newEntries ?? System.Array.Empty<EncounterChainEntry>();
         }
 
+        /// <summary>Patch a single chain slot (e.g. Crossroads commit of the next combat room).</summary>
+        public bool TrySetEntry(int index, EncounterChainEntry entry)
+        {
+            if (this.entries == null || index < 0 || index >= this.entries.Length)
+            {
+                return false;
+            }
+
+            this.entries[index] = entry;
+            return true;
+        }
+
         public void OnBeforeSerialize()
         {
             this.MigrateEntries();

@@ -62,9 +62,19 @@ MonoBehaviour:
     sceneName: Gate
     assetGuid: 
   gateSceneName: 
+  portalGateScene:
+    sceneName: PortalGate
+    assetGuid: 
+  portalGateSceneName: 
+  crossroadsScene:
+    sceneName: Crossroads
+    assetGuid: 
+  crossroadsSceneName: 
   bossScene:
     sceneName: Boss
     assetGuid: 
   bossSceneName: 
+  minPathStretch: 3
+  maxPathStretch: 5
   useSeed: 0
   seed: 0
