@@ -261,7 +261,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             if (this.bodyRenderer != null)
             {
-                this.bodyRenderer.SetPropertyBlock(null);
+                // The color track writes _BaseColor on material slot 0. The player lit
+                // shader is opaque, so a leftover red block shows as a solid red capsule
+                // after the shared material is restored. Clearing the unindexed block
+                // does not clear that slot.
+                ClearColorOverrides(this.bodyRenderer);
                 if (this.originalMaterial != null)
                 {
                     this.bodyRenderer.sharedMaterial = this.originalMaterial;
@@ -283,6 +287,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.hasCaptured = false;
             this.motorFrozen = false;
             this.originalMaterial = null;
+        }
+
+        private static void ClearColorOverrides(Renderer renderer)
+        {
+            renderer.SetPropertyBlock(null);
+            var materialCount = renderer.sharedMaterials != null ? renderer.sharedMaterials.Length : 0;
+            var slots = Mathf.Max(1, materialCount);
+            for (var i = 0; i < slots; i++)
+            {
+                renderer.SetPropertyBlock(null, i);
+            }
         }
 
         private void StopDirector()

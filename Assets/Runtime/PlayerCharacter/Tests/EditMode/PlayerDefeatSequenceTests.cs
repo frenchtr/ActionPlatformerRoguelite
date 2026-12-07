@@ -35,12 +35,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Assert.That(rig.Motor.enabled, Is.False);
                 Assert.That(rig.Renderer.sharedMaterial, Is.EqualTo(rig.FadeMaterial));
 
+                // The color track writes this on material slot 0. The opaque body shader
+                // ignores alpha, so a leftover block reads as a solid red capsule.
+                var deathTint = new MaterialPropertyBlock();
+                deathTint.SetColor("_BaseColor", new Color(1f, 0.08f, 0.05f, 0f));
+                rig.Renderer.SetPropertyBlock(deathTint, 0);
+
                 ((TravisRFrench.Signals.ISignalBus)rig.Bus).Publish(new HealthResetSignal { Target = rig.Health });
 
                 Assert.That(rig.Sequence.IsPlaying, Is.False);
                 Assert.That(rig.Motor.enabled, Is.True);
                 Assert.That(rig.Renderer.sharedMaterial, Is.EqualTo(rig.OriginalMaterial));
                 Assert.That(rig.Gfx.localPosition, Is.EqualTo(gfxPosition));
+                var cleared = new MaterialPropertyBlock();
+                rig.Renderer.GetPropertyBlock(cleared, 0);
+                Assert.That(cleared.isEmpty, Is.True);
             }
             finally
             {
