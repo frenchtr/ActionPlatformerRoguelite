@@ -2,8 +2,11 @@ using System.IO;
 using PrimeTween;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.TimelineAnimation.Tracks;
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEngine;
@@ -23,6 +26,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
         public const string SignalPath = "Assets/Runtime/Boss/Timeline/Signals/BossBuildUpComplete.signal";
         public const string BossPrefabPath = "Assets/Runtime/Boss/Boss.prefab";
         public const string ChildName = "BossBuildUp";
+        public const string ShotName = "BuildUpShot";
+        public const int ShotPriority = 100;
+        public const string GameplayCameraPath = "Assets/Runtime/PlayerCharacter/DefaultVirtualCamera.prefab";
+        public const string InputGatePath = "Assets/Runtime/PlayerCharacter/Gameplay Input Gate.asset";
 
         private const double Duration = 6d;
         private const double CompleteTime = 5.95d;
@@ -108,11 +115,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
                 director.extrapolationMode = DirectorWrapMode.None;
                 BindTracks(director, timeline, gfx);
 
+                var shot = CreateLookShot(child.transform, root.transform, gfx);
+
                 var buildUp = child.AddComponent<BossEncounterBuildUp>();
                 var buildUpObject = new SerializedObject(buildUp);
                 buildUpObject.FindProperty("director").objectReferenceValue = director;
                 buildUpObject.FindProperty("healthBehaviour").objectReferenceValue =
                     root.GetComponent<HealthBehaviour>();
+                buildUpObject.FindProperty("lookCamera").objectReferenceValue = shot;
+                buildUpObject.FindProperty("inputGate").objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<GameplayInputGate>(InputGatePath);
                 buildUpObject.ApplyModifiedPropertiesWithoutUndo();
 
                 var receiver = child.AddComponent<SignalReceiver>();
@@ -124,6 +136,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boss
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        private static GameObject CreateLookShot(Transform parent, Transform boss, Transform gfx)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayCameraPath);
+            var shot = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            shot.name = ShotName;
+            shot.transform.SetParent(parent, false);
+            PrefabUtility.UnpackPrefabInstance(shot, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            shot.transform.localPosition = new Vector3(0f, 4.41f, -13.91f);
+            shot.transform.localRotation = Quaternion.Euler(2f, 0f, 0f);
+            shot.transform.localScale = Vector3.one;
+
+            var camera = shot.GetComponent<CinemachineCamera>();
+            camera.Follow = boss;
+            camera.LookAt = gfx;
+            camera.Priority = ShotPriority;
+
+            var composer = shot.GetComponent<CinemachinePositionComposer>();
+            composer.CameraDistance = 14f;
+            composer.Damping = new Vector3(0.15f, 0.15f, 0.15f);
+            composer.TargetOffset = new Vector3(0f, 1.5f, 0f);
+            composer.CenterOnActivate = true;
+
+            // The gameplay camera prefab broadcasts combat shakes. A second
+            // ScreenShakeBehaviour would double those impulses for the whole fight.
+            var shake = shot.GetComponent<ScreenShakeBehaviour>();
+            if (shake != null)
+            {
+                Object.DestroyImmediate(shake);
+            }
+
+            var cameraImpulse = shot.GetComponent<CinemachineImpulseSource>();
+            if (cameraImpulse != null)
+            {
+                Object.DestroyImmediate(cameraImpulse);
+            }
+
+            shot.SetActive(false);
+            return shot;
         }
 
         private static void BindTracks(PlayableDirector director, TimelineAsset timeline, Transform gfx)

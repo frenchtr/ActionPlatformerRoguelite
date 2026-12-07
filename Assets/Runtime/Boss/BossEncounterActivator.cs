@@ -97,6 +97,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
             this.combatBegun = true;
             this.SetCombatEnabled(true);
+
+            // Disabled from Awake, so the graph has not been ticking. Restart
+            // initialises it when Awake was skipped and starts it before the
+            // sensors write the player into the blackboard.
+            this.GetComponent<BehaviorGraphAgent>()?.Restart();
             this.RefreshCombatSensors();
         }
 
