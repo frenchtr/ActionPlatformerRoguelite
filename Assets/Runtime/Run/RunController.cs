@@ -45,6 +45,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [HideInInspector]
         private string hubWestGateSceneName;
 
+        [Header("Hard stretch relief")]
+        [SerializeField]
+        [Tooltip(
+            "After this many combat rooms in a row, missing health leans the next Horde toward Rest or Shop.")]
+        private HardStretchReliefSettings hardStretchRelief = HardStretchReliefSettings.Default;
+
         [Header("Run")]
         [SerializeField]
         private bool beginOnStart;
@@ -167,6 +173,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.runEndTracker,
                 this.runMetaBootstrap,
                 this.signalBus);
+            this.driver.ReliefSettings = this.hardStretchRelief.ResolveUnset();
         }
 
         private void ResolveDependencies()
