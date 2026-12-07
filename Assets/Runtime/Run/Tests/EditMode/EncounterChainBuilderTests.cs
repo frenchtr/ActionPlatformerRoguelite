@@ -445,6 +445,112 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 Is.EqualTo(new[] { "Horde_01", "Horde_02" }));
         }
 
+        [Test]
+        public void BuildEndlessSegment_HasTwentyEncounterRooms_GatesBetween_EndsOnBoss()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 4,
+                new RunRoomTypePool(RoomType.Horde, 10f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Elite, 5f, "Elite_01"),
+                new RunRoomTypePool(RoomType.Shop, 5f, "Shop"),
+                new RunRoomTypePool(RoomType.Rest, 5f, "Rest"),
+                new RunRoomTypePool(RoomType.Horde, 10f, "TeachingHorde", "Horde_01"));
+            try
+            {
+                var entries = EncounterChainBuilder.BuildEndlessSegment(recipe, new Random(4), 20);
+
+                Assert.That(entries.Length, Is.EqualTo(EncounterChainBuilder.EndlessSegmentEntryCount(20)));
+                Assert.That(entries[^1].RoomType, Is.EqualTo(RoomType.Boss));
+                Assert.That(entries, Has.None.Matches<EncounterChainEntry>(entry => entry.RoomType == RoomType.Home));
+
+                var encounters = 0;
+                for (var i = 0; i < entries.Length; i++)
+                {
+                    if (entries[i].RoomType == RoomType.Gate)
+                    {
+                        continue;
+                    }
+
+                    encounters++;
+                    if (i + 1 < entries.Length)
+                    {
+                        Assert.That(entries[i + 1].RoomType, Is.EqualTo(RoomType.Gate));
+                    }
+
+                    Assert.That(entries[i].SceneName, Is.Not.EqualTo("TeachingHorde"));
+                }
+
+                Assert.That(encounters, Is.EqualTo(21));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void AppendEndlessSegment_KeepsPrefix_AndDropsTrailingHub()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 4,
+                seed: 11,
+                new RunRoomTypePool(RoomType.Horde, 1f, "Horde_01"));
+            try
+            {
+                var generator = new EncounterChainGenerator { Recipe = recipe };
+                var definition = generator.Regenerate();
+                var bossIndex = -1;
+                for (var i = 0; i < definition.Count; i++)
+                {
+                    if (definition.GetEntry(i).RoomType == RoomType.Boss)
+                    {
+                        bossIndex = i;
+                    }
+                }
+
+                Assert.That(bossIndex, Is.GreaterThan(0));
+                Assert.That(definition.GetEntry(definition.Count - 1).RoomType, Is.EqualTo(RoomType.Home));
+
+                var prefix = new EncounterChainEntry[bossIndex + 1];
+                for (var i = 0; i <= bossIndex; i++)
+                {
+                    prefix[i] = definition.GetEntry(i);
+                }
+
+                Assert.That(generator.AppendEndlessSegment(bossIndex), Is.True);
+
+                var segmentLength = EncounterChainBuilder.EndlessSegmentEntryCount(recipe.EndlessRoomsBetweenBosses);
+                Assert.That(definition.Count, Is.EqualTo(prefix.Length + segmentLength));
+                for (var i = 0; i < prefix.Length; i++)
+                {
+                    Assert.That(definition.GetEntry(i).SceneName, Is.EqualTo(prefix[i].SceneName));
+                    Assert.That(definition.GetEntry(i).RoomType, Is.EqualTo(prefix[i].RoomType));
+                }
+
+                Assert.That(definition.GetEntry(definition.Count - 1).RoomType, Is.EqualTo(RoomType.Boss));
+                Assert.That(
+                    definition.GetEntry(bossIndex + 1).RoomType,
+                    Is.EqualTo(RoomType.Gate));
+
+                var addedEncounters = 0;
+                for (var i = bossIndex + 1; i < definition.Count; i++)
+                {
+                    var type = definition.GetEntry(i).RoomType;
+                    if (type is not RoomType.Gate and not RoomType.Boss)
+                    {
+                        addedEncounters++;
+                    }
+                }
+
+                Assert.That(addedEncounters, Is.EqualTo(20));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
         private static List<string> ExtractMidScenes(EncounterChainEntry[] entries)
         {
             var mids = new List<string>();

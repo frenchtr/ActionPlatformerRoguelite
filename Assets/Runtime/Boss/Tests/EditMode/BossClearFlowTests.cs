@@ -319,6 +319,142 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Object.DestroyImmediate(bossGo);
         }
 
+        [Test]
+        public void Continue_DoesNotEndTheRun_AndClearsPendingVictory()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+            var continued = 0;
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                () => true,
+                pushEndlessPrompt: () => true,
+                onEndlessContinued: () => continued++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Gift", Source = RunChoiceSource.Offering });
+
+            Assert.That(flow.IsWaitingForEndlessChoice, Is.True);
+            Assert.That(tracker.PendingBossVictory, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+
+            bus.Publish(new EndlessContinueChoiceSignal(continueRun: true));
+
+            Assert.That(continued, Is.EqualTo(1));
+            Assert.That(flow.IsEndless, Is.True);
+            Assert.That(flow.IsWaitingForEndlessChoice, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.False);
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(ended, Is.Empty);
+        }
+
+        [Test]
+        public void Decline_StillCompletesBossVictory()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+            var continued = 0;
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                () => true,
+                pushEndlessPrompt: () => true,
+                onEndlessContinued: () => continued++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Gift", Source = RunChoiceSource.Offering });
+            bus.Publish(new EndlessContinueChoiceSignal(continueRun: false));
+
+            Assert.That(continued, Is.EqualTo(0));
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+        }
+
+        [Test]
+        public void LaterBoss_OffersAgain_ThenContinuesWithoutASecondPrompt()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+            var offered = 0;
+            var prompted = 0;
+            var continued = 0;
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                () =>
+                {
+                    offered++;
+                    return true;
+                },
+                pushEndlessPrompt: () =>
+                {
+                    prompted++;
+                    return true;
+                },
+                onEndlessContinued: () => continued++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Gift", Source = RunChoiceSource.Offering });
+            bus.Publish(new EndlessContinueChoiceSignal(continueRun: true));
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+            Assert.That(offered, Is.EqualTo(2));
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Gift", Source = RunChoiceSource.Offering });
+
+            Assert.That(prompted, Is.EqualTo(1));
+            Assert.That(continued, Is.EqualTo(2));
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.False);
+            Assert.That(ended, Is.Empty);
+        }
+
+        [Test]
+        public void OfferingUnavailable_SkipsThePrompt_AndEndsTheRun()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+            var prompted = 0;
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                () => false,
+                pushEndlessPrompt: () =>
+                {
+                    prompted++;
+                    return true;
+                });
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+
+            Assert.That(prompted, Is.EqualTo(0));
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+        }
+
         private sealed class FakeHasHealth : IHasHealth
         {
             public FakeHasHealth(ISignalBus bus, float maximum)
