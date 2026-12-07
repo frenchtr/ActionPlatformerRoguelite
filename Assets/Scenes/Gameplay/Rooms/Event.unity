@@ -1738,6 +1738,11 @@ MonoBehaviour:
   optionGrudge: I carry a grudge.
   optionWound: I carry a wound.
   optionNothing: I carry nothing at all.
+  replyGrudge: A sharp thing to carry. Let it sharpen what you swing.
+  replyWound: Then let the lantern lick it clean.
+  replyNothing: Ah. Then you have room for something borrowed. Do not ask who it belongs to.
+  offeringPool: {fileID: 11400000, guid: 047bd6be76e943df81fd522eb62cafcf, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
 --- !u!65 &2063883664
 BoxCollider:
   m_ObjectHideFlags: 0
