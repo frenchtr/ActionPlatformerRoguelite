@@ -59,7 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             }
             else
             {
-                var next = Mathf.Max(0.5f, loadout.CooldownDuration - this.amount);
+                var next = Mathf.Max(AbilityCasterModule.MinimumCooldownDuration, loadout.CooldownDuration - this.amount);
                 loadout.SetCooldownDuration(next);
             }
 

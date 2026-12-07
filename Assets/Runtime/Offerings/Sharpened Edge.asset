@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Sharpened Edge
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.WeaponDamageUpgradeOffering
   displayName: Sharpened Edge
-  description: Increase weapon damage by 10.
+  description: Increase weapon damage by 12.
   icon: {fileID: 21300000, guid: 12f0f21eb7e6e544dab3072b4ecc075e, type: 3}
   effects:
   - {fileID: 2000000001}
-  amount: 10
+  amount: 12
+  isUnique: 1
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32,6 +33,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
   statTarget: 2
   mode: 0
-  value: 10
+  value: 12
   modifierGroup: {fileID: 0}
   fallbackGroupPriority: 0

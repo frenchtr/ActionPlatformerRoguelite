@@ -177,6 +177,7 @@ GameObject:
   - component: {fileID: 447201470000000004}
   - component: {fileID: 7100000000000000005}
   - component: {fileID: 7100000000000000006}
+  - component: {fileID: 7342001122334455003}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -238,7 +239,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 400
+  baseMaximum: 640
   isInvulnerable: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &2930436803020605589
@@ -1254,6 +1255,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7c1a15800034f6a9b2c3d4e5f607183, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.StuckSensor
+--- !u!114 &7342001122334455003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e5a3d46f8b4c209dae3f4a5b6c7d8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunThreatScale
+  scaleHealth: 0
+
 --- !u!1 &4477986079289388326
 GameObject:
   m_ObjectHideFlags: 0
