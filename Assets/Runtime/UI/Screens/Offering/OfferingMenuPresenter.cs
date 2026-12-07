@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             var drawPool = poolOverride ?? this.pool;
-            var drawn = drawPool.Draw(ChoiceCount, this.host, this.random);
+            var drawn = this.DrawChoices(drawPool);
             if (drawn == null || drawn.Count == 0)
             {
                 var hostHint = this.host == null ? " (offering host is null)" : string.Empty;
@@ -198,6 +198,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.currentChoices[index] = drawn[0];
             this.remainingRerolls[index]--;
             this.view.ReplaceCard(index, ToPresentation(drawn[0]), this.remainingRerolls[index] > 0);
+        }
+
+        private IReadOnlyList<IOffering> DrawChoices(IOfferingPool drawPool)
+        {
+            if (drawPool is CompositeOfferingPool composite
+                && this.host != null
+                && this.host.TryGet<IDraftSympathy>(out var sympathy)
+                && sympathy.IsArmed)
+            {
+                var candidates = composite.CollectCandidates(this.host);
+                if (DraftLean.TryDraw(
+                        candidates,
+                        sympathy.LeanToward,
+                        sympathy.Drop,
+                        ChoiceCount,
+                        this.random,
+                        out var leaned))
+                {
+                    sympathy.Disarm();
+                    return leaned;
+                }
+            }
+
+            return drawPool.Draw(ChoiceCount, this.host, this.random);
         }
 
         private static OfferingPresentation ToPresentation(IOffering offering)

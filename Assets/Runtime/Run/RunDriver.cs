@@ -1,7 +1,9 @@
 using System;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.Signals;
@@ -28,6 +30,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool beginInProgress;
         private bool reanchorInProgress;
         private bool subscribedToRunEnded;
+        private bool subscribedToRoomCleared;
+        private HardStretchReliefSettings reliefSettings = HardStretchReliefSettings.Default;
 
         private EncounterChainDefinition fallbackEncounterChainDefinition;
         private RunSession runSession;
@@ -123,6 +127,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public EncounterWindowCoordinator Window => this.window;
 
+        public HardStretchReliefSettings ReliefSettings
+        {
+            get => this.reliefSettings;
+            set => this.reliefSettings = value;
+        }
+
         public void Configure(
             EncounterChainDefinition encounterChainDefinition,
             RunRoomSequenceRecipe roomSequenceRecipe,
@@ -185,17 +195,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public void OnEnable()
         {
             this.TrySubscribeRunEnded();
+            this.TrySubscribeRoomCleared();
         }
 
         public void OnDisable()
         {
             this.UnsubscribeRunEnded();
+            this.UnsubscribeRoomCleared();
         }
 
         public async Task StartAsync()
         {
             this.resolveDependencies();
             this.TrySubscribeRunEnded();
+            this.TrySubscribeRoomCleared();
 
             // Gameplay owns boot — ensure Hub is present before preparing the chain.
             await RunSceneLoader.EnsureHubLoadedAdditive();
@@ -690,6 +703,143 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 _ = this.rebaseOnHub.OnTrailingHubEnteredAsync();
             }
+        }
+
+        private void OnRoomCleared(RoomClearedSignal signal)
+        {
+            if (!this.runActive || !this.ClearMatchesCurrentRoom(signal))
+            {
+                return;
+            }
+
+            if (!this.TryPlanRelief(out var chainIndex, out var roomType, out var sceneName))
+            {
+                return;
+            }
+
+            if (!this.window.CanReplaceModule(chainIndex))
+            {
+                return;
+            }
+
+            var definition = this.window.EncounterChainDefinition;
+            if (definition == null
+                || !ReferenceEquals(definition, this.chainGenerator.RuntimeDefinition)
+                || !definition.TrySetEntry(chainIndex, new EncounterChainEntry(sceneName, roomType)))
+            {
+                return;
+            }
+
+            Debug.Log(
+                $"[RunDriver] Hard stretch relief retargeted chain index {chainIndex} to {roomType} ({sceneName}).");
+            _ = this.window.ReplaceLoadedModuleAsync(chainIndex, sceneName);
+        }
+
+        private bool TryPlanRelief(out int chainIndex, out RoomType roomType, out string sceneName)
+        {
+            chainIndex = -1;
+            roomType = default;
+            sceneName = null;
+
+            if (this.chainGenerator.Recipe == null || !this.chainGenerator.HasRunSeed)
+            {
+                return false;
+            }
+
+            var chain = this.navigator.Chain;
+            if (chain == null)
+            {
+                return false;
+            }
+
+            if (!this.TryReadHealthFraction(out var healthFraction))
+            {
+                return false;
+            }
+
+            return NextRoomReliefPlanner.TryPlanFromChain(
+                chain,
+                this.navigator.CurrentChainIndex,
+                healthFraction,
+                this.reliefSettings,
+                this.chainGenerator.Recipe,
+                this.chainGenerator.RunSeed,
+                out chainIndex,
+                out roomType,
+                out sceneName);
+        }
+
+        private bool ClearMatchesCurrentRoom(RoomClearedSignal signal)
+        {
+            if (string.IsNullOrEmpty(signal.RoomId))
+            {
+                return true;
+            }
+
+            var index = this.navigator.CurrentChainIndex;
+            if (this.window.Streamer != null
+                && this.window.Streamer.TryGetRoom(index, out var room)
+                && room != null
+                && !string.IsNullOrEmpty(room.RoomId))
+            {
+                return string.Equals(room.RoomId, signal.RoomId, StringComparison.Ordinal);
+            }
+
+            var chain = this.navigator.Chain;
+            if (chain == null || index < 0 || index >= chain.Count)
+            {
+                return false;
+            }
+
+            return string.Equals(chain.GetSceneName(index), signal.RoomId, StringComparison.Ordinal);
+        }
+
+        private bool TryReadHealthFraction(out float fraction)
+        {
+            fraction = 1f;
+            if (this.playerRoot == null)
+            {
+                return false;
+            }
+
+            var hasHealth = this.playerRoot.GetComponent<IHasHealth>()
+                ?? this.playerRoot.GetComponentInChildren<IHasHealth>(true);
+            var health = hasHealth?.Health;
+            if (health?.Maximum == null || health.Maximum.Value <= 0f)
+            {
+                return false;
+            }
+
+            fraction = Mathf.Clamp01(health.GetPercentage());
+            return true;
+        }
+
+        private void TrySubscribeRoomCleared()
+        {
+            if (this.subscribedToRoomCleared)
+            {
+                return;
+            }
+
+            this.resolveDependencies();
+            if (this.signalBus == null)
+            {
+                return;
+            }
+
+            ((ISignalBus)this.signalBus).Subscribe<RoomClearedSignal>(this.OnRoomCleared);
+            this.subscribedToRoomCleared = true;
+        }
+
+        private void UnsubscribeRoomCleared()
+        {
+            if (!this.subscribedToRoomCleared || this.signalBus == null)
+            {
+                return;
+            }
+
+            ((ISignalBus)this.signalBus).Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
+            this.subscribedToRoomCleared = false;
         }
 
         private void TrySubscribeRunEnded()

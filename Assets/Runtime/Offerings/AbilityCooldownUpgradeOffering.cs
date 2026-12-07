@@ -23,6 +23,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         private float amount = 0.5f;
         [SerializeField]
         private bool isUnique;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -35,6 +37,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public OfferingKind Kind => OfferingKind.AbilityUpgrade;
+
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
 
         public bool CanOffer(IOfferingHost host)
         {
