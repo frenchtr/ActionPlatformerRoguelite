@@ -33,6 +33,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public bool PreloadTrailingHubEastGate { get; set; } = true;
 
+        /// <summary>
+        /// When set, the post-boss Gate and trailing Hub are not force-loaded.
+        /// Endless segments stream through the normal preload window instead.
+        /// </summary>
+        public bool SuppressTrailingHubPreload { get; set; }
+
         public string HubWestGateSceneName { get; set; } = "Gate";
 
         public ModuleStreamer Streamer => this.streamer;
@@ -227,8 +233,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
+        public async Task UnloadAfterIndexAsync(int keepThroughIndex)
+        {
+            if (this.streamer == null)
+            {
+                return;
+            }
+
+            await this.streamer.UnloadEastCapAsync();
+            await this.streamer.UnloadIndicesAfterAsync(keepThroughIndex);
+        }
+
         public async Task EnsureTrailingHubAfterBossIfNeededAsync()
         {
+            if (this.SuppressTrailingHubPreload)
+            {
+                return;
+            }
+
             var epoch = this.streamingEpoch;
             var streamer = this.streamer;
             var chain = this.navigator.Chain;
@@ -284,6 +306,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public async Task EnsureTrailingHubEastCapAsync()
         {
+            if (this.SuppressTrailingHubPreload)
+            {
+                return;
+            }
+
             var epoch = this.streamingEpoch;
             var streamer = this.streamer;
             var chain = this.navigator.Chain;

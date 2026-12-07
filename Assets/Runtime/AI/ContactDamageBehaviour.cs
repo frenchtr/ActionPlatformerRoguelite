@@ -86,7 +86,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 }
 
                 this.cooldowns.MarkHit(id, this.cooldown);
-                hasHealth.Health.TakeDamage(this, this.damage, null);
+                hasHealth.Health.TakeDamage(this, this.damage * EncounterDamageScale.Of(this), null);
             }
         }
 

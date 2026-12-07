@@ -249,6 +249,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return module;
         }
 
+        public async Task UnloadIndicesAfterAsync(int keepThroughIndex)
+        {
+            var toUnload = new List<int>();
+            foreach (var index in this.loadedByIndex.Keys)
+            {
+                if (index > keepThroughIndex)
+                {
+                    toUnload.Add(index);
+                }
+            }
+
+            for (var i = 0; i < toUnload.Count; i++)
+            {
+                await this.UnloadIndexAsync(toUnload[i]);
+            }
+        }
+
         public async Task UnloadEastCapAsync()
         {
             if (!this.eastCap.HasValue)

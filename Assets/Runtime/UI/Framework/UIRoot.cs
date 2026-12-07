@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EndlessContinue;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
 using TravisRFrench.Signals;
@@ -47,6 +48,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private ScriptableTimeService timeService;
 
+        [SerializeField]
+        private EndlessContinueScreen endlessContinueScreen;
+
         private UIController controller;
 
         public UIController Controller => this.controller;
@@ -85,6 +89,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.metaShopScreen != null)
             {
                 this.metaShopScreen.gameObject.SetActive(false);
+            }
+
+            if (this.endlessContinueScreen != null)
+            {
+                this.endlessContinueScreen.gameObject.SetActive(false);
             }
         }
 
@@ -172,6 +181,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             return coordinator.EnqueueAndOpen(OfferingQueueKind.Boss);
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.PushEndlessContinue"/>. Prefer the service facade.
+        /// </summary>
+        public bool PushEndlessContinue()
+        {
+            if (this.controller == null || this.endlessContinueScreen == null)
+            {
+                return false;
+            }
+
+            this.controller.PushOverlay(this.endlessContinueScreen);
+            return true;
         }
 
         /// <summary>

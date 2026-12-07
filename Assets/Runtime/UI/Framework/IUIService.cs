@@ -27,6 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         bool PushBossOffering();
 
+        bool PushEndlessContinue();
+
         bool PushEliteOffering();
 
         bool TryOpenPendingLevelUpOffering();

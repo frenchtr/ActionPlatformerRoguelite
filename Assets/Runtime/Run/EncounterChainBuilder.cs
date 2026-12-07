@@ -39,19 +39,83 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             random ??= new Random();
 
             var midCount = Mathf.Max(1, recipe.MidRoomCount);
-            var chosen = new List<RoomType>(midCount);
-            var sceneByType = BuildSceneLookup(recipe);
-            var baseWeights = BuildBaseWeights(recipe);
+            var chosen = ChooseMidRooms(
+                recipe,
+                random,
+                midCount,
+                midIndexOffset: 0,
+                director,
+                runState);
+            return AssembleChain(recipe, chosen, BuildSceneLookup(recipe), random);
+        }
 
-            for (var midIndex = 0; midIndex < midCount; midIndex++)
+        /// <summary>
+        /// (Gate, encounter room) × <paramref name="roomCount"/> + Gate + Boss.
+        /// Rooms use the recipe weights. Scene index starts after the scripted run so
+        /// TeachingHorde stays first-mid only.
+        /// </summary>
+        public static EncounterChainEntry[] BuildEndlessSegment(
+            RunRoomSequenceRecipe recipe,
+            Random random,
+            int roomCount,
+            IRoomSequenceWeightDirector director = null,
+            object runState = null)
+        {
+            if (recipe == null)
             {
+                throw new ArgumentNullException(nameof(recipe));
+            }
+
+            random ??= new Random();
+
+            var count = Mathf.Max(1, roomCount);
+            var midIndexOffset = Mathf.Max(1, recipe.MidRoomCount);
+            var chosen = ChooseMidRooms(
+                recipe,
+                random,
+                count,
+                midIndexOffset,
+                director,
+                runState);
+            return AssembleEndlessSegment(
+                recipe,
+                chosen,
+                BuildSceneLookup(recipe),
+                random,
+                midIndexOffset);
+        }
+
+        /// <summary>
+        /// Entry count for (Gate, Room)×N + Gate + Boss.
+        /// </summary>
+        public static int EndlessSegmentEntryCount(int roomCount)
+        {
+            var rooms = Mathf.Max(1, roomCount);
+            return (rooms * 2) + 2;
+        }
+
+        private static List<RoomType> ChooseMidRooms(
+            RunRoomSequenceRecipe recipe,
+            Random random,
+            int count,
+            int midIndexOffset,
+            IRoomSequenceWeightDirector director,
+            object runState)
+        {
+            var chosen = new List<RoomType>(count);
+            var baseWeights = BuildBaseWeights(recipe);
+            var sequenceLength = midIndexOffset + count;
+
+            for (var i = 0; i < count; i++)
+            {
+                var midIndex = midIndexOffset + i;
                 var effective = CopyWeights(baseWeights);
                 if (director != null)
                 {
                     var context = new RoomSequenceWeightContext(
                         recipe,
                         midIndex,
-                        midCount,
+                        sequenceLength,
                         chosen,
                         runState);
                     director.ModifyWeights(in context, effective);
@@ -66,7 +130,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 chosen.Add(picked);
             }
 
-            return AssembleChain(recipe, chosen, sceneByType, random);
+            return chosen;
         }
 
         /// <summary>
@@ -134,6 +198,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             entries[write++] = new EncounterChainEntry(bossScene, RoomType.Boss);
             entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
             entries[write++] = new EncounterChainEntry(homeScene, RoomType.Home);
+            return entries;
+        }
+
+        private static EncounterChainEntry[] AssembleEndlessSegment(
+            RunRoomSequenceRecipe recipe,
+            IReadOnlyList<RoomType> midRooms,
+            Dictionary<RoomType, string[]> sceneByType,
+            Random random,
+            int midIndexOffset)
+        {
+            var gateScene = string.IsNullOrEmpty(recipe.GateSceneName) ? "Gate" : recipe.GateSceneName;
+            var bossScene = string.IsNullOrEmpty(recipe.BossSceneName) ? "Boss" : recipe.BossSceneName;
+
+            var entries = new EncounterChainEntry[EndlessSegmentEntryCount(midRooms.Count)];
+            var write = 0;
+            for (var i = 0; i < midRooms.Count; i++)
+            {
+                entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
+                var type = midRooms[i];
+                entries[write++] = new EncounterChainEntry(
+                    PickSceneName(type, sceneByType, random, midIndex: midIndexOffset + i),
+                    type);
+            }
+
+            entries[write++] = new EncounterChainEntry(gateScene, RoomType.Gate);
+            entries[write++] = new EncounterChainEntry(bossScene, RoomType.Boss);
             return entries;
         }
 

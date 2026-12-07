@@ -1,6 +1,7 @@
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -77,6 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             var instance = UnityEngine.Object.Instantiate(prefab, spawn.position, spawn.rotation);
+            EncounterStatScaler.ApplyTo(instance);
             instance.name = $"{prefab.name}_Elite";
             this.InjectPlayerIntoElite(instance);
             instance.SetActive(true);
@@ -129,6 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 }
 
                 var instance = UnityEngine.Object.Instantiate(prefab, point.position, point.rotation);
+                EncounterStatScaler.ApplyTo(instance);
                 instance.name = $"{prefab.name}_Escort_{i}";
                 instance.SetActive(true);
                 this.MoveSpawnToDirectorScene(instance);

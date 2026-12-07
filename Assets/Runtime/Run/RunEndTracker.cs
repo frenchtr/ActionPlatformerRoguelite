@@ -183,6 +183,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
+        /// Drops the pending victory flag without ending the run. The kill counted by
+        /// <see cref="NotifyBossCleared"/> stays.
+        /// </summary>
+        public void CancelPendingBossVictory()
+        {
+            this.pendingBossVictory = false;
+        }
+
+        /// <summary>
         /// Ends the run as Victory after the boss reward draft completes.
         /// </summary>
         public void CompleteBossVictory()

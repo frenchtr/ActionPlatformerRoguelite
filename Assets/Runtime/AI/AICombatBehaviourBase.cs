@@ -182,7 +182,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected float TempoScale => this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
 
-        protected float DamageScale => this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f;
+        protected float DamageScale =>
+            (this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f)
+            * EncounterDamageScale.Of(this);
 
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
 

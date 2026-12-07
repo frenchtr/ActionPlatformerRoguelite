@@ -49,7 +49,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 this.runEndTracker.Tracker,
                 this.TryPushBossOffering,
                 this.roomId,
-                waitForDeathCelebration: true);
+                waitForDeathCelebration: true,
+                pushEndlessPrompt: this.TryPushEndlessPrompt,
+                onEndlessContinued: this.RequestEndlessSegment);
         }
 
         private void OnDestroy()
@@ -64,8 +66,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return true;
             }
 
-            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; ending as Victory.", this);
+            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable.", this);
             return false;
+        }
+
+        private bool TryPushEndlessPrompt()
+        {
+            if (this.uiService != null && this.uiService.PushEndlessContinue())
+            {
+                return true;
+            }
+
+            Debug.LogWarning("[BossClearFlow] Endless prompt unavailable; ending as Victory.", this);
+            return false;
+        }
+
+        private void RequestEndlessSegment()
+        {
+            var controller = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            if (controller == null)
+            {
+                Debug.LogError("[BossClearFlow] RunController missing; endless segment was not appended.", this);
+                return;
+            }
+
+            _ = controller.ContinueEndlessAsync();
         }
     }
 }

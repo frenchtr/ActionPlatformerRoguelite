@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -92,6 +93,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         public bool RunActive => this.runActive;
+
+        public bool EndlessActive { get; private set; }
+
+        public float CurrentEnemyStatMultiplier
+        {
+            get
+            {
+                var scale = this.chainGenerator.Recipe != null
+                    ? this.chainGenerator.Recipe.EnemyStatScalePerRoom
+                    : 0.04f;
+                var rooms = EncounterProgress.CountEncounterRoomsReached(
+                    this.navigator.Chain,
+                    this.navigator.CurrentChainIndex);
+                return EncounterStatScale.ForSpawn(this.EndlessActive, rooms, scale);
+            }
+        }
 
         public int CurrentChainIndex => this.navigator.CurrentChainIndex;
 
@@ -231,6 +248,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     this.runSession.BeginRun(kit);
                 }
 
+                this.ClearEndlessState();
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
 
@@ -295,6 +313,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public Task ReturnHomeAsync()
         {
             this.resolveDependencies();
+            this.ClearEndlessState();
             RunAbandonment.ClearWithoutPayout(this.runSession, this.runEndTracker?.Tracker);
             return this.restoreOnDeath.ExecuteAsync();
         }
@@ -400,6 +419,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     this.runSession.BeginRun(kit);
                 }
 
+                this.ClearEndlessState();
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
                 if (!this.window.IsStreamingCurrent(epoch))
@@ -489,8 +509,92 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return this.hubChrome;
         }
 
+        public async Task ContinueEndlessAsync()
+        {
+            this.resolveDependencies();
+            var chain = this.navigator.Chain;
+            if (chain == null || this.chainGenerator.Recipe == null || this.window.Streamer == null)
+            {
+                Debug.LogError("[RunDriver] Cannot continue endless — chain, recipe, or streamer is missing.");
+                return;
+            }
+
+            var keepThrough = this.BossIndexAtOrBeforeCursor();
+            if (keepThrough < 0)
+            {
+                Debug.LogError("[RunDriver] Cannot continue endless — no boss at or behind the cursor.");
+                return;
+            }
+
+            var epoch = this.window.StreamingEpoch;
+            this.EndlessActive = true;
+            this.window.SuppressTrailingHubPreload = true;
+            this.seam.UnwireAdvanceListener();
+
+            await this.window.UnloadAfterIndexAsync(keepThrough);
+            if (!this.window.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
+            if (!this.chainGenerator.AppendEndlessSegment(keepThrough))
+            {
+                Debug.LogError("[RunDriver] Failed to append an endless segment.");
+                return;
+            }
+
+            await this.window.EnsurePreloadWindowAsync();
+            if (!this.window.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
+            await this.seam.WireAdvanceListenerAsync(epoch);
+            Debug.Log(
+                $"[RunDriver] Endless continued from boss index {keepThrough} " +
+                $"(entries={this.navigator.Chain.Count}).");
+        }
+
+        private int BossIndexAtOrBeforeCursor()
+        {
+            var chain = this.navigator.Chain;
+            if (chain == null)
+            {
+                return -1;
+            }
+
+            var cursor = this.navigator.CurrentChainIndex;
+            if (cursor >= 0
+                && cursor < chain.Count
+                && chain.GetRoomType(cursor) == RoomType.Boss)
+            {
+                return cursor;
+            }
+
+            for (var i = Mathf.Min(cursor, chain.Count - 1); i >= 0; i--)
+            {
+                if (chain.GetRoomType(i) == RoomType.Boss)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private void ClearEndlessState()
+        {
+            this.EndlessActive = false;
+            this.window.SuppressTrailingHubPreload = false;
+            if (this.signalBus != null)
+            {
+                ((ISignalBus)this.signalBus).Publish(new RunCycleResetSignal());
+            }
+        }
+
         private void OnRunEnded(RunEndedSignal signal)
         {
+            this.ClearEndlessState();
             this.runActive = false;
             Debug.Log($"[RunDriver] Run ended ({signal.Outcome}) — walkout/re-chain remains available.");
 
