@@ -26,9 +26,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             Vector3 worldCenter,
             Vector3 size,
             float telegraphDuration,
-            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center)
+            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center,
+            float defenseWindowDuration = 0f)
         {
-            this.indicator.Show(worldCenter, size, this.color, telegraphDuration, origin);
+            this.indicator.Show(worldCenter, size, this.color, telegraphDuration, origin, defenseWindowDuration);
+        }
+
+        public void SetDefenseWindowOpen(bool open)
+        {
+            this.indicator.SetDefenseWindowOpen(open);
         }
 
         public void ShowOuterPreview(Vector3 worldCenter, Vector3 size)

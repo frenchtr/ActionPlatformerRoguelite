@@ -769,8 +769,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             SetSerializedObjectRef(behaviour, "attackFeedback", feedback);
             SetSerializedObjectRef(behaviour, "selfHealth", selfHealth);
             SetSerializedFloat(behaviour, "preImpactDefenseWindow", 0.35f);
-            var windowIndicator = GetOrAdd<ParryWindowIndicator>(behaviour.gameObject);
-            SetSerializedObjectRef(behaviour, "parryWindowIndicator", windowIndicator);
         }
 
         /// <summary>

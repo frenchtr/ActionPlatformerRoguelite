@@ -1,16 +1,21 @@
+using System;
+using System.Collections.Generic;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 {
     /// <summary>
     /// Atomic dual-layer AABB attack indicator: translucent outer (where) + growing inner (when).
+    /// A thin defense mark shows where the fill will be when the shared parry / timed-block window opens.
     /// Plain C# — owns its own cube hierarchy under a parent transform.
     /// </summary>
     public sealed class DualLayerBoxAttackIndicator
     {
         private const string OuterName = "AttackIndicatorOuter";
         private const string InnerName = "AttackIndicatorInner";
+        private const string GateName = "DefenseWindowGate";
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -18,6 +23,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         private readonly Material sharedMaterial;
         private AttackIndicatorPresentationSettings settings;
         private readonly MaterialPropertyBlock propertyBlock = new();
+        private readonly List<Transform> gateEdges = new();
+        private readonly List<Renderer> gateRenderers = new();
 
         private Transform outer;
         private Renderer outerRenderer;
@@ -25,10 +32,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         private Renderer innerRenderer;
         private Tween progressTween;
         private Tween flashTween;
+        private Tween defenseTween;
         private Color baseColor;
         private AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center;
         private float progress;
+        private float windowLinearStart = 1f;
+        private float defenseBlend;
         private bool isShowing;
+        private bool hasDefenseWindow;
+        private bool defenseOpen;
 
         public DualLayerBoxAttackIndicator(
             Transform parent,
@@ -53,7 +65,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             Vector3 size,
             Color color,
             float telegraphDuration,
-            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center)
+            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center,
+            float defenseWindowDuration = 0f)
         {
             this.EnsureHierarchy();
             if (this.outer == null)
@@ -64,6 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             var wasShowing = this.isShowing;
             this.baseColor = color;
             this.origin = origin;
+            this.CaptureDefenseWindow(telegraphDuration, defenseWindowDuration);
             this.outer.gameObject.SetActive(true);
             if (this.inner != null)
             {
@@ -77,17 +91,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             {
                 this.StopAllTweens();
                 this.progress = 0f;
+                this.ResetDefenseBlendForFreshShow();
                 this.ApplyProgressVisuals();
+                this.ApplyGate();
                 this.StartProgressTween(Mathf.Max(0.01f, telegraphDuration));
             }
             else
             {
+                if (!this.hasDefenseWindow)
+                {
+                    this.defenseOpen = false;
+                    this.defenseBlend = 0f;
+                    this.StopDefenseTween();
+                }
+
                 this.ApplyProgressVisuals();
+                this.ApplyGate();
             }
         }
 
         /// <summary>
-        /// Shows the outer hitbox only. No inner fill, so a path preview does not read as an imminent impact.
+        /// Shows the outer hitbox only. No inner fill and no defense mark, so a path preview
+        /// does not read as an imminent impact or a parry window.
         /// </summary>
         public void ShowOuterPreview(Vector3 worldCenter, Vector3 size, Color color)
         {
@@ -101,12 +126,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             this.baseColor = color;
             this.progress = 0f;
             this.isShowing = true;
+            this.hasDefenseWindow = false;
+            this.defenseOpen = false;
+            this.defenseBlend = 0f;
+            this.windowLinearStart = 1f;
             this.outer.gameObject.SetActive(true);
             if (this.inner != null)
             {
                 this.inner.gameObject.SetActive(false);
             }
 
+            this.HideGate();
             this.ApplyLayout(worldCenter, size);
             this.ApplyColorTo(this.outerRenderer, WithAlpha(color, this.settings.OuterAlpha));
         }
@@ -132,6 +162,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             this.outer.position = worldCenter;
         }
 
+        /// <summary>
+        /// Scheduler-driven. True while the pre-impact defense window is open.
+        /// A short color shift runs only on the opening edge.
+        /// </summary>
+        public void SetDefenseWindowOpen(bool open)
+        {
+            if (!this.hasDefenseWindow || !this.isShowing || this.defenseOpen == open)
+            {
+                return;
+            }
+
+            this.defenseOpen = open;
+            this.StopDefenseTween();
+            if (!open)
+            {
+                this.defenseBlend = 0f;
+                this.ApplyProgressVisuals();
+                return;
+            }
+
+            var duration = Mathf.Max(0f, this.settings.DefenseColorShiftDuration);
+            if (duration <= 0f || this.defenseBlend >= 1f)
+            {
+                this.defenseBlend = 1f;
+                this.ApplyProgressVisuals();
+                return;
+            }
+
+            this.defenseTween = Tween.Custom(
+                this,
+                this.defenseBlend,
+                1f,
+                duration,
+                static (target, value) =>
+                {
+                    target.defenseBlend = value;
+                    target.ApplyProgressVisuals();
+                },
+                Ease.OutQuad);
+        }
+
         public void HoldAtFullSize()
         {
             if (!this.isShowing)
@@ -140,7 +211,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             }
 
             this.StopProgressTween();
+            this.StopDefenseTween();
             this.progress = 1f;
+            this.hasDefenseWindow = false;
+            this.defenseOpen = false;
+            this.defenseBlend = 0f;
+            this.HideGate();
             this.ApplyProgressVisuals();
         }
 
@@ -153,7 +229,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             }
 
             this.StopProgressTween();
+            this.StopDefenseTween();
+            this.HideGate();
             this.progress = 1f;
+            this.defenseBlend = 0f;
+            this.defenseOpen = false;
             this.ApplyProgressVisuals();
 
             if (this.settings.ImpactFlashDuration <= 0f)
@@ -171,7 +251,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
                 static (target, t) =>
                 {
                     var flashed = Color.Lerp(target.baseColor, target.settings.ImpactFlashColor, t);
-                    target.ApplyColors(flashed);
+                    target.ApplyFlashColors(flashed);
                 },
                 Ease.OutQuad)
                 .OnComplete(this, static target => target.Hide());
@@ -181,7 +261,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         {
             this.StopAllTweens();
             this.progress = 0f;
+            this.defenseBlend = 0f;
+            this.defenseOpen = false;
+            this.hasDefenseWindow = false;
+            this.windowLinearStart = 1f;
             this.isShowing = false;
+            this.HideGate();
             if (this.outer != null)
             {
                 this.outer.gameObject.SetActive(false);
@@ -193,12 +278,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             this.Hide();
             if (this.outer != null)
             {
-                Object.Destroy(this.outer.gameObject);
+                DestroyObject(this.outer.gameObject);
                 this.outer = null;
                 this.outerRenderer = null;
                 this.inner = null;
                 this.innerRenderer = null;
             }
+
+            this.gateEdges.Clear();
+            this.gateRenderers.Clear();
+        }
+
+        private void CaptureDefenseWindow(float telegraphDuration, float defenseWindowDuration)
+        {
+            this.hasDefenseWindow = DefenseWindowMark.TryGetLinearStart(
+                telegraphDuration,
+                defenseWindowDuration,
+                out this.windowLinearStart);
+        }
+
+        private void ResetDefenseBlendForFreshShow()
+        {
+            this.defenseOpen = this.hasDefenseWindow && this.windowLinearStart <= 0f;
+            this.defenseBlend = this.defenseOpen ? 1f : 0f;
         }
 
         private void EnsureHierarchy()
@@ -290,13 +392,93 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
                 this.inner.localPosition = localPosition;
             }
 
-            this.ApplyColors(this.baseColor);
+            this.ApplyRestingColors();
         }
 
-        private void ApplyColors(Color color)
+        private void ApplyRestingColors()
+        {
+            this.ApplyColorTo(this.outerRenderer, WithAlpha(this.baseColor, this.settings.OuterAlpha));
+            var defense = this.settings.ResolvedDefenseWindowColor;
+            var inner = Color.Lerp(this.baseColor, defense, this.defenseBlend);
+            var innerAlpha = Mathf.Lerp(this.settings.InnerAlpha, 1f, this.defenseBlend);
+            this.ApplyColorTo(this.innerRenderer, WithAlpha(inner, innerAlpha));
+        }
+
+        private void ApplyFlashColors(Color color)
         {
             this.ApplyColorTo(this.outerRenderer, WithAlpha(color, this.settings.OuterAlpha));
             this.ApplyColorTo(this.innerRenderer, WithAlpha(color, this.settings.InnerAlpha));
+        }
+
+        private void ApplyGate()
+        {
+            if (!this.hasDefenseWindow || this.outer == null)
+            {
+                this.HideGate();
+                return;
+            }
+
+            Span<DefenseGateEdge> edges = stackalloc DefenseGateEdge[4];
+            var eased = DefenseWindowMark.EaseInCubic(this.windowLinearStart);
+            var count = DefenseWindowMark.EvaluateEdges(
+                this.origin,
+                eased,
+                this.settings.InnerStartScale,
+                this.settings.ResolvedDefenseGateThickness,
+                edges);
+            this.EnsureGateCount(count);
+            var defense = this.settings.ResolvedDefenseWindowColor;
+            for (var i = 0; i < count; i++)
+            {
+                var edge = this.gateEdges[i];
+                edge.gameObject.SetActive(true);
+                edge.localPosition = edges[i].LocalPosition;
+                edge.localScale = edges[i].LocalScale;
+                edge.localRotation = Quaternion.identity;
+                this.ApplyColorTo(this.gateRenderers[i], defense);
+            }
+
+            for (var i = count; i < this.gateEdges.Count; i++)
+            {
+                this.gateEdges[i].gameObject.SetActive(false);
+            }
+        }
+
+        private void EnsureGateCount(int count)
+        {
+            while (this.gateEdges.Count < count)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                go.name = GateName;
+                DestroyCollider(go);
+                go.transform.SetParent(this.outer, false);
+                go.transform.localRotation = Quaternion.identity;
+                var renderer = go.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    if (this.sharedMaterial != null)
+                    {
+                        renderer.sharedMaterial = this.sharedMaterial;
+                    }
+
+                    renderer.shadowCastingMode = ShadowCastingMode.Off;
+                    renderer.receiveShadows = false;
+                }
+
+                this.gateEdges.Add(go.transform);
+                this.gateRenderers.Add(renderer);
+            }
+        }
+
+        private void HideGate()
+        {
+            for (var i = 0; i < this.gateEdges.Count; i++)
+            {
+                if (this.gateEdges[i] != null)
+                {
+                    this.gateEdges[i].gameObject.SetActive(false);
+                }
+            }
         }
 
         private void ApplyColorTo(Renderer target, Color color)
@@ -322,7 +504,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             var col = go.GetComponent<Collider>();
             if (col != null)
             {
-                Object.Destroy(col);
+                DestroyObject(col);
+            }
+        }
+
+        private static void DestroyObject(UnityEngine.Object target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (UnityEngine.Application.isPlaying)
+            {
+                UnityEngine.Object.Destroy(target);
+            }
+            else
+            {
+                UnityEngine.Object.DestroyImmediate(target);
             }
         }
 
@@ -330,6 +529,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         {
             this.StopProgressTween();
             this.StopFlashTween();
+            this.StopDefenseTween();
         }
 
         private void StopProgressTween()
@@ -345,6 +545,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             if (this.flashTween.isAlive)
             {
                 this.flashTween.Stop();
+            }
+        }
+
+        private void StopDefenseTween()
+        {
+            if (this.defenseTween.isAlive)
+            {
+                this.defenseTween.Stop();
             }
         }
     }

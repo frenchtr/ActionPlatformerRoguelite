@@ -35,8 +35,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public Func<AttackActiveFeedback> AttackFeedback = () => null;
 
-        public Func<ParryWindowIndicator> ParryWindowIndicator = () => null;
-
         public Func<IParryableAttack> Parryable = () => null;
 
         public List<IParryableAttack> ParryableRegistry;
@@ -185,15 +183,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                     this.shape,
                     canTrackPlayer,
                     this.scheduler.TelegraphDuration,
-                    this.Host.IndicatorGrowthOrigin());
+                    this.Host.IndicatorGrowthOrigin(),
+                    this.Host.PreImpactDefenseWindow());
                 this.Host.OnTelegraphTick(deltaTime, canTrackPlayer);
-                this.UpdateParryWindowIndicator();
+                this.UpdateDefenseWindowVisual();
             }
 
             if (this.scheduler.JustEnteredActive)
             {
                 this.UnregisterParryable();
-                this.Host.ParryWindowIndicator()?.Hide();
                 if (this.Host.HideTelegraphOnActiveEnter())
                 {
                     this.Host.TelegraphVisual()?.PlayImpactAndHide();
@@ -250,14 +248,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             this.indicatorDriver?.Show(
                 this.shape,
                 this.scheduler.TelegraphDuration,
-                this.Host.IndicatorGrowthOrigin());
+                this.Host.IndicatorGrowthOrigin(),
+                this.Host.PreImpactDefenseWindow());
         }
 
         public void Cancel()
         {
             this.ClearFallbackVolume();
             this.UnregisterParryable();
-            this.Host.ParryWindowIndicator()?.Hide();
             this.scheduler.Cancel();
             this.hitTargetsThisSwing.Clear();
             this.Host.TelegraphVisual()?.HideAll();
@@ -295,7 +293,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                 worldCenter,
                 size,
                 this.scheduler.TelegraphDuration,
-                this.Host.IndicatorGrowthOrigin());
+                this.Host.IndicatorGrowthOrigin(),
+                this.Host.PreImpactDefenseWindow());
         }
 
         public void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
@@ -309,7 +308,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                     worldCenter,
                     size,
                     this.scheduler.TelegraphDuration,
-                    this.Host.IndicatorGrowthOrigin());
+                    this.Host.IndicatorGrowthOrigin(),
+                    this.Host.PreImpactDefenseWindow());
             }
             else
             {
@@ -331,30 +331,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
         {
             this.ClearFallbackVolume();
             this.UnregisterParryable();
-            this.Host.ParryWindowIndicator()?.Hide();
             this.Host.TelegraphVisual()?.HideAll();
             this.ActiveAttackIndicator = null;
             this.indicatorDriver?.Release();
             this.Host.AttackFeedback()?.HideActive();
         }
 
-        private void UpdateParryWindowIndicator()
+        private void UpdateDefenseWindowVisual()
         {
-            var indicator = this.Host.ParryWindowIndicator();
-            if (indicator == null)
-            {
-                return;
-            }
-
-            if (!this.Host.IsParryable() || !this.scheduler.IsInPreImpactDefenseWindow)
-            {
-                indicator.Hide();
-                return;
-            }
-
-            indicator.Show(
-                this.scheduler.RemainingPreImpactDefenseWindow,
-                this.Host.PreImpactDefenseWindow());
+            this.Host.TelegraphVisual()?.SetDefenseWindowOpen(this.scheduler.IsInPreImpactDefenseWindow);
         }
 
         private void PublishAttackPhase(AttackExecutionPhase phase)

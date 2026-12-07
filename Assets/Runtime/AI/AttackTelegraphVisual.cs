@@ -141,6 +141,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.activeIndicators.Add(indicator);
         }
 
+        public void SetDefenseWindowOpen(bool open)
+        {
+            for (var i = 0; i < this.activeIndicators.Count; i++)
+            {
+                this.activeIndicators[i]?.SetDefenseWindowOpen(open);
+            }
+        }
+
         public void HoldAtFullSize()
         {
             for (var i = 0; i < this.activeIndicators.Count; i++)

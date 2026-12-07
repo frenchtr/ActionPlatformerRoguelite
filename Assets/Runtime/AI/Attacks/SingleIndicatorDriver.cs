@@ -34,7 +34,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public IAttackIndicator Active { get; set; }
 
-        public void Show(IAttackHitShape shape, float telegraphDuration, AttackIndicatorOrigin origin)
+        public void Show(
+            IAttackHitShape shape,
+            float telegraphDuration,
+            AttackIndicatorOrigin origin,
+            float defenseWindowDuration = 0f)
         {
             var pool = this.visual();
             if (pool == null || shape == null || shape.IndicatorZoneCount == 0)
@@ -49,14 +53,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                 this.Active = pool.Acquire(this.moveId());
             }
 
-            this.Active.Show(center, size, telegraphDuration, origin);
+            this.Active.Show(center, size, telegraphDuration, origin, defenseWindowDuration);
         }
 
         public void TickTelegraph(
             IAttackHitShape shape,
             bool canTrackPlayer,
             float telegraphDuration,
-            AttackIndicatorOrigin origin)
+            AttackIndicatorOrigin origin,
+            float defenseWindowDuration = 0f)
         {
             if (!canTrackPlayer || shape == null || !shape.LayoutChanged)
             {
@@ -72,11 +77,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
             if (this.Active != null && this.Active.IsShowing)
             {
-                this.Active.Show(center, size, telegraphDuration, origin);
+                this.Active.Show(center, size, telegraphDuration, origin, defenseWindowDuration);
                 return;
             }
 
-            this.Show(shape, telegraphDuration, origin);
+            this.Show(shape, telegraphDuration, origin, defenseWindowDuration);
         }
 
         public void OnActiveEnter()

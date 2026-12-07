@@ -67,9 +67,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         protected bool isParryable = true;
 
-        [SerializeField]
-        private ParryWindowIndicator parryWindowIndicator;
-
         protected readonly TelegraphAttackScheduler scheduler = new();
         protected readonly HashSet<int> hitTargetsThisSwing = new();
         private readonly AttackTimeline timeline;
@@ -115,7 +112,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             host.Bus = () => this.Bus;
             host.TelegraphVisual = () => this.telegraphVisual;
             host.AttackFeedback = () => this.attackFeedback;
-            host.ParryWindowIndicator = () => this.parryWindowIndicator;
             host.Parryable = () => this;
             host.ParryableRegistry = ActiveParryables;
             host.StopLocomotion = () => this.commandBridge?.Stop();
@@ -228,12 +224,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (this.selfHealth == null)
             {
                 this.selfHealth = this.GetComponent<HealthBehaviour>();
-            }
-
-            if (this.parryWindowIndicator == null)
-            {
-                this.parryWindowIndicator = this.GetComponent<ParryWindowIndicator>()
-                    ?? this.GetComponentInChildren<ParryWindowIndicator>(true);
             }
         }
 
