@@ -49,7 +49,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 this.runEndTracker.Tracker,
                 this.TryPushBossOffering,
                 this.roomId,
-                waitForDeathCelebration: true);
+                waitForDeathCelebration: true,
+                waitForVictoryFanfare: true);
         }
 
         private void OnDestroy()
