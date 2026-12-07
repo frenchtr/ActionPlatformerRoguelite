@@ -256,6 +256,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
                 bus.Publish(new OfferingTakenSignal
                 {
+                    Id = "shop-heal",
                     DisplayName = "Shop Heal",
                     Description = "Bought",
                     Icon = shopIcon,
@@ -263,12 +264,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 });
                 bus.Publish(new OfferingTakenSignal
                 {
+                    Id = "iron-skin",
                     DisplayName = "Iron Skin",
                     Icon = draftIcon,
                     Source = RunChoiceSource.Offering,
                 });
                 bus.Publish(new OfferingTakenSignal
                 {
+                    Id = "iron-skin",
                     DisplayName = "Iron Skin",
                     Icon = draftIcon,
                     Source = RunChoiceSource.Offering,
@@ -283,11 +286,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Assert.That(tracker.Build.Count, Is.EqualTo(3));
                 Assert.That(builds.Count, Is.EqualTo(3));
                 Assert.That(builds[2].Build.Count, Is.EqualTo(3));
+                Assert.That(builds[2].Build[0].Id, Is.EqualTo("shop-heal"));
                 Assert.That(builds[2].Build[0].Title, Is.EqualTo("Shop Heal"));
                 Assert.That(builds[2].Build[0].Source, Is.EqualTo(RunChoiceSource.Shop));
                 Assert.That(builds[2].Build[0].Icon, Is.SameAs(shopIcon));
+                Assert.That(builds[2].Build[1].Id, Is.EqualTo("iron-skin"));
                 Assert.That(builds[2].Build[1].Source, Is.EqualTo(RunChoiceSource.Offering));
                 Assert.That(builds[2].Build[1].Icon, Is.SameAs(draftIcon));
+                Assert.That(builds[2].Build[2].Id, Is.EqualTo("iron-skin"));
                 Assert.That(builds[2].Build[2].Icon, Is.SameAs(draftIcon));
             }
             finally

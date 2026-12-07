@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void BuildChanged_ShowsIconsInOrder_AndRepeatsTheSameSprite()
+        public void BuildChanged_StacksTheSameId_AndKeepsFirstSeenOrder()
         {
             var view = new FakeView();
             var bus = new SignalBus();
@@ -38,21 +38,154 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 {
                     Build = new[]
                     {
-                        Choice("Shop Heal", first, RunChoiceSource.Shop),
-                        Choice("Iron Skin", second, RunChoiceSource.Offering),
-                        Choice("Iron Skin", second, RunChoiceSource.Offering),
+                        Choice("shop-heal", "Shop Heal", first, RunChoiceSource.Shop),
+                        Choice("iron-skin", "Iron Skin", second, RunChoiceSource.Offering),
+                        Choice("shop-heal", "Shop Heal", first, RunChoiceSource.Shop),
+                        Choice("iron-skin", "Iron Skin", second, RunChoiceSource.Offering),
                     },
                 });
 
-                Assert.That(view.Icons.Count, Is.EqualTo(3));
-                Assert.That(view.Icons[0], Is.SameAs(first));
-                Assert.That(view.Icons[1], Is.SameAs(second));
-                Assert.That(view.Icons[2], Is.SameAs(second));
+                Assert.That(view.Icons.Count, Is.EqualTo(2));
+                Assert.That(view.Icons[0].Id, Is.EqualTo("shop-heal"));
+                Assert.That(view.Icons[0].Icon, Is.SameAs(first));
+                Assert.That(view.Icons[0].StackCount, Is.EqualTo(2));
+                Assert.That(view.Icons[1].Id, Is.EqualTo("iron-skin"));
+                Assert.That(view.Icons[1].Icon, Is.SameAs(second));
+                Assert.That(view.Icons[1].StackCount, Is.EqualTo(2));
             }
             finally
             {
                 DestroySprite(first);
                 DestroySprite(second);
+                presenter.Dispose();
+            }
+        }
+
+        [Test]
+        public void BuildChanged_SameSpriteDifferentIds_StaySeparate()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ActiveOfferingsPresenter(view, bus);
+            presenter.Initialize();
+            var icon = CreateSprite();
+
+            try
+            {
+                bus.Publish(new OfferingBuildChangedSignal
+                {
+                    Build = new[]
+                    {
+                        Choice("move-speed", "Haste", icon, RunChoiceSource.Offering),
+                        Choice("attack-speed", "Haste", icon, RunChoiceSource.Offering),
+                    },
+                });
+
+                Assert.That(view.Icons.Count, Is.EqualTo(2));
+                Assert.That(view.Icons[0].Id, Is.EqualTo("move-speed"));
+                Assert.That(view.Icons[0].StackCount, Is.EqualTo(1));
+                Assert.That(view.Icons[1].Id, Is.EqualTo("attack-speed"));
+                Assert.That(view.Icons[1].StackCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                DestroySprite(icon);
+                presenter.Dispose();
+            }
+        }
+
+        [Test]
+        public void BuildChanged_EmptyId_StacksByTitle()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ActiveOfferingsPresenter(view, bus);
+            presenter.Initialize();
+            var icon = CreateSprite();
+
+            try
+            {
+                bus.Publish(new OfferingBuildChangedSignal
+                {
+                    Build = new[]
+                    {
+                        Choice(string.Empty, "Iron Skin", icon, RunChoiceSource.Offering),
+                        Choice(null, "Iron Skin", icon, RunChoiceSource.Offering),
+                    },
+                });
+
+                Assert.That(view.Icons.Count, Is.EqualTo(1));
+                Assert.That(view.Icons[0].Id, Is.EqualTo("Iron Skin"));
+                Assert.That(view.Icons[0].StackCount, Is.EqualTo(2));
+            }
+            finally
+            {
+                DestroySprite(icon);
+                presenter.Dispose();
+            }
+        }
+
+        [Test]
+        public void BuildChanged_SameId_KeepsTheFirstIconAndCountsAMissingSprite()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ActiveOfferingsPresenter(view, bus);
+            presenter.Initialize();
+            var first = CreateSprite();
+            var later = CreateSprite();
+
+            try
+            {
+                bus.Publish(new OfferingBuildChangedSignal
+                {
+                    Build = new[]
+                    {
+                        Choice("iron-skin", "Iron Skin", first, RunChoiceSource.Offering),
+                        Choice("iron-skin", "Iron Skin", null, RunChoiceSource.Offering),
+                        Choice("iron-skin", "Iron Skin", later, RunChoiceSource.Offering),
+                    },
+                });
+
+                Assert.That(view.Icons.Count, Is.EqualTo(1));
+                Assert.That(view.Icons[0].Icon, Is.SameAs(first));
+                Assert.That(view.Icons[0].StackCount, Is.EqualTo(3));
+            }
+            finally
+            {
+                DestroySprite(first);
+                DestroySprite(later);
+                presenter.Dispose();
+            }
+        }
+
+        [Test]
+        public void BuildChanged_SameId_UsesALaterIconWhenTheFirstIsMissing()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new ActiveOfferingsPresenter(view, bus);
+            presenter.Initialize();
+            var icon = CreateSprite();
+
+            try
+            {
+                bus.Publish(new OfferingBuildChangedSignal
+                {
+                    Build = new[]
+                    {
+                        Choice("iron-skin", "Iron Skin", null, RunChoiceSource.Offering),
+                        Choice("iron-skin", "Iron Skin", icon, RunChoiceSource.Offering),
+                    },
+                });
+
+                Assert.That(view.Icons.Count, Is.EqualTo(1));
+                Assert.That(view.Icons[0].Icon, Is.SameAs(icon));
+                Assert.That(view.Icons[0].StackCount, Is.EqualTo(2));
+            }
+            finally
+            {
+                DestroySprite(icon);
                 presenter.Dispose();
             }
         }
@@ -72,13 +205,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 {
                     Build = new[]
                     {
-                        Choice("Visible", icon, RunChoiceSource.Offering),
-                        Choice("Missing", null, RunChoiceSource.Offering),
+                        Choice("visible", "Visible", icon, RunChoiceSource.Offering),
+                        Choice("missing", "Missing", null, RunChoiceSource.Offering),
                     },
                 });
 
                 Assert.That(view.Icons.Count, Is.EqualTo(1));
-                Assert.That(view.Icons[0], Is.SameAs(icon));
+                Assert.That(view.Icons[0].Icon, Is.SameAs(icon));
+                Assert.That(view.Icons[0].StackCount, Is.EqualTo(1));
             }
             finally
             {
@@ -100,7 +234,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             {
                 bus.Publish(new OfferingBuildChangedSignal
                 {
-                    Build = new[] { Choice("Iron Skin", icon, RunChoiceSource.Offering) },
+                    Build = new[] { Choice("iron-skin", "Iron Skin", icon, RunChoiceSource.Offering) },
                 });
                 bus.Publish(new OfferingBuildChangedSignal
                 {
@@ -128,16 +262,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             bus.Publish(new OfferingBuildChangedSignal
             {
-                Build = new[] { Choice("Iron Skin", null, RunChoiceSource.Offering) },
+                Build = new[] { Choice("iron-skin", "Iron Skin", null, RunChoiceSource.Offering) },
             });
 
             Assert.That(view.ShowCount, Is.EqualTo(shown));
         }
 
-        private static RunChoiceSummary Choice(string title, Sprite icon, RunChoiceSource source)
+        private static RunChoiceSummary Choice(string id, string title, Sprite icon, RunChoiceSource source)
         {
             return new RunChoiceSummary
             {
+                Id = id,
                 Title = title,
                 Description = string.Empty,
                 Icon = icon,
@@ -168,11 +303,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
         private sealed class FakeView : IActiveOfferingsView
         {
-            public List<Sprite> Icons { get; } = new();
+            public List<OfferingIconState> Icons { get; } = new();
 
             public int ShowCount { get; private set; }
 
-            public void Show(IReadOnlyList<Sprite> icons)
+            public void Show(IReadOnlyList<OfferingIconState> icons)
             {
                 this.ShowCount++;
                 this.Icons.Clear();
