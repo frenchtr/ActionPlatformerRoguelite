@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return Array.Empty<IOffering>();
             }
 
-            var candidates = this.Collect(host, exclude);
+            var candidates = this.CollectCandidates(host, exclude);
             if (candidates.Count == 0)
             {
                 return Array.Empty<IOffering>();
@@ -57,7 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         /// </summary>
         public IOffering DrawOfKind(OfferingKind kind, IOfferingHost host, System.Random random = null)
         {
-            var candidates = this.Collect(host, null);
+            var candidates = this.CollectCandidates(host, null);
             for (var i = candidates.Count - 1; i >= 0; i--)
             {
                 if (candidates[i] == null || candidates[i].Kind != kind)
@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             return candidates[random.Next(candidates.Count)];
         }
 
-        private List<IOffering> Collect(IOfferingHost host, IReadOnlyCollection<IOffering> exclude)
+        public List<IOffering> CollectCandidates(IOfferingHost host, IReadOnlyCollection<IOffering> exclude = null)
         {
             var candidates = new List<IOffering>();
             if (this.providers == null)
