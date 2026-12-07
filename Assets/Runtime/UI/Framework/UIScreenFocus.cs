@@ -20,6 +20,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             var eventSystem = EventSystem.current;
             if (eventSystem == null)
             {
+                eventSystem = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+            }
+
+            if (eventSystem == null)
+            {
                 return;
             }
 
@@ -45,10 +50,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             var eventSystem = EventSystem.current;
             if (eventSystem == null)
             {
+                eventSystem = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+            }
+
+            if (eventSystem == null)
+            {
                 return;
             }
 
             eventSystem.SetSelectedGameObject(null);
+        }
+
+        /// <summary>
+        /// If the current selection is missing or no longer interactable, select the first usable control.
+        /// </summary>
+        public static void EnsureValid(Component root)
+        {
+            if (root == null)
+            {
+                return;
+            }
+
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                eventSystem = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+            }
+
+            if (eventSystem == null)
+            {
+                return;
+            }
+
+            var selected = eventSystem.currentSelectedGameObject;
+            if (selected != null)
+            {
+                var selectable = selected.GetComponent<Selectable>();
+                if (selectable != null
+                    && selectable.IsInteractable()
+                    && selectable.gameObject.activeInHierarchy
+                    && selected.transform.IsChildOf(root.transform))
+                {
+                    return;
+                }
+            }
+
+            SelectFirst(root);
         }
     }
 }
