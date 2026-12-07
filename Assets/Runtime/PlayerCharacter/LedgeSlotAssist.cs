@@ -13,7 +13,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float InputDeadzone = 0.15f;
         public const float MinDrop = 0.8f;
         public const float MaxDrop = 2.75f;
-        public const float MaxFeetAboveLedge = 3.5f;
+        /// <summary>
+        /// Only commit when the feet are cresting the lip. A large value turned every
+        /// mid-air hop beside a combat platform into a lateral SetPosition teleport.
+        /// </summary>
+        public const float MaxFeetAboveLedge = 0.85f;
         public const float FeetBelowTolerance = 0.05f;
         public const float MinFloorNormalY = 0.65f;
         public const float ProbePastRadiusNear = 0.2f;

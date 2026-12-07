@@ -200,17 +200,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
         private static CharacterCommandSource FindActiveCommandSource(Collider hit)
         {
-            var sources = hit.GetComponentsInParent<CharacterCommandSource>(true);
-            for (var i = 0; i < sources.Length; i++)
-            {
-                var source = sources[i];
-                if (source != null && source.isActiveAndEnabled)
-                {
-                    return source;
-                }
-            }
-
-            return null;
+            return CharacterCommandSource.FindActiveOn(hit);
         }
 
         private bool IsPlayer(Collider other)
