@@ -1,0 +1,61 @@
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
+{
+    public sealed class EncounterStatScaleTests
+    {
+        [Test]
+        public void Multiplier_IsOneAtZeroRooms_AndScalesWithEncounterRooms()
+        {
+            const float scale = 0.04f;
+
+            Assert.That(EncounterStatScale.Multiplier(0, scale), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(EncounterStatScale.Multiplier(31, scale), Is.EqualTo(1f + (scale * 31f)).Within(0.0001f));
+            Assert.That(EncounterStatScale.Multiplier(52, scale), Is.EqualTo(1f + (scale * 52f)).Within(0.0001f));
+        }
+
+        [Test]
+        public void ForSpawn_StaysAtOne_UntilEndlessIsActive()
+        {
+            Assert.That(EncounterStatScale.ForSpawn(false, 31, 0.04f), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(
+                EncounterStatScale.ForSpawn(true, 31, 0.04f),
+                Is.EqualTo(1f + (0.04f * 31f)).Within(0.0001f));
+        }
+
+        [Test]
+        public void EncounterRoomsReached_CountsNonGateNonHome_ThroughTheCursor()
+        {
+            var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
+            try
+            {
+                var entries = new EncounterChainEntry[3 + (30 * 2) + 2];
+                var index = 0;
+                entries[index++] = new EncounterChainEntry("Hub", RoomType.Home);
+                for (var room = 0; room < 30; room++)
+                {
+                    entries[index++] = new EncounterChainEntry("Gate", RoomType.Gate);
+                    entries[index++] = new EncounterChainEntry("Horde", RoomType.Horde);
+                }
+
+                entries[index++] = new EncounterChainEntry("Gate", RoomType.Gate);
+                entries[index++] = new EncounterChainEntry("Boss", RoomType.Boss);
+                definition.SetEntries(entries);
+
+                var chain = new EncounterChain(definition);
+                var bossIndex = chain.FindLastIndex(RoomType.Boss);
+
+                Assert.That(EncounterProgress.CountEncounterRoomsReached(chain, -1), Is.EqualTo(0));
+                Assert.That(EncounterProgress.CountEncounterRoomsReached(chain, 0), Is.EqualTo(0));
+                Assert.That(EncounterProgress.CountEncounterRoomsReached(chain, bossIndex), Is.EqualTo(31));
+            }
+            finally
+            {
+                Object.DestroyImmediate(definition);
+            }
+        }
+    }
+}

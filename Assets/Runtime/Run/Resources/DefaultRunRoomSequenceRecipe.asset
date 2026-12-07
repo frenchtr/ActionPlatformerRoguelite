@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: DefaultRunRoomSequenceRecipe
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunRoomSequenceRecipe
   midRoomCount: 30
+  endlessRoomsBetweenBosses: 20
+  enemyStatScalePerRoom: 0.04
   midRoomPools:
   - roomType: 0
     weight: 52

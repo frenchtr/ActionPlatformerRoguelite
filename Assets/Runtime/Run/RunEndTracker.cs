@@ -26,6 +26,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool wasDisposed;
         private bool hasEnded;
         private bool pendingBossVictory;
+        private bool scriptedBossPursePaid;
+        private int scriptedBossPurseKills;
+        private int scriptedBossPurseLevel;
+        private int scriptedBossPurseAmount;
+        private RunSummaryData scriptedBossSummary;
         private int kills;
 
         public bool HasEnded => this.hasEnded;
@@ -65,24 +70,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.hasEnded = true;
 
             var level = this.playerExperience?.Experience?.Level ?? 1;
-            var duration = Mathf.Max(0f, Time.time - this.startTime);
-            var currency = CalculateCurrency(outcome, level, this.kills);
-            this.wallet?.Add(currency);
+            var fresh = CalculateCurrency(outcome, level, this.kills);
+            int currency;
+            int payable;
+            if (this.scriptedBossPursePaid && outcome == RunOutcome.Victory)
+            {
+                currency = this.scriptedBossPurseAmount;
+                payable = 0;
+            }
+            else if (this.scriptedBossPursePaid)
+            {
+                var covered = CalculateCurrency(
+                    RunOutcome.Death,
+                    this.scriptedBossPurseLevel,
+                    this.scriptedBossPurseKills);
+                currency = Mathf.Max(0, fresh - covered);
+                payable = currency;
+            }
+            else
+            {
+                currency = fresh;
+                payable = fresh;
+            }
+
+            if (payable > 0)
+            {
+                this.wallet?.Add(payable);
+            }
 
             // Capture starter kit before EndRun clears session state.
             // Starter rows are summary-only and must not publish OfferingBuildChangedSignal.
             this.PrependStarterChoices();
             this.runSession?.EndRun();
 
-            var summary = new RunSummaryData
-            {
-                Outcome = outcome,
-                DurationSeconds = duration,
-                Level = level,
-                Kills = this.kills,
-                Build = this.build.ToArray(),
-                CurrencyEarned = currency,
-            };
+            var summary = this.BuildSummary(outcome, level, currency, includeStarters: false);
 
             Debug.Log(
                 $"[RunEndTracker] EndRun outcome={outcome} kills={this.kills} level={level} currency={currency}");
@@ -105,6 +126,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             this.hasEnded = false;
             this.pendingBossVictory = false;
+            this.scriptedBossPursePaid = false;
+            this.scriptedBossPurseKills = 0;
+            this.scriptedBossPurseLevel = 0;
+            this.scriptedBossPurseAmount = 0;
+            this.scriptedBossSummary = default;
             this.kills = 0;
             this.build.Clear();
             this.startTime = startTimeOverride ?? Time.time;
@@ -185,7 +211,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Ends the run as Victory and banks meta currency. The boss does not grant an offering.
+        /// Drops the pending victory flag without ending the run. The kill counted by
+        /// <see cref="NotifyBossCleared"/> stays.
+        /// </summary>
+        public void CancelPendingBossVictory()
+        {
+            this.pendingBossVictory = false;
+        }
+
+        /// <summary>
+        /// Banks the scripted-boss victory purse and builds the summary without
+        /// ending the run. A later <see cref="CompleteBossVictory"/> does not pay it again.
+        /// </summary>
+        public bool TryPresentScriptedBossClear(out RunSummaryData summary)
+        {
+            summary = default;
+            if (this.hasEnded)
+            {
+                return false;
+            }
+
+            if (!this.scriptedBossPursePaid)
+            {
+                var level = this.playerExperience?.Experience?.Level ?? 1;
+                this.scriptedBossPurseLevel = level;
+                this.scriptedBossPurseKills = this.kills;
+                this.scriptedBossPurseAmount = CalculateCurrency(RunOutcome.Victory, level, this.kills);
+                this.wallet?.Add(this.scriptedBossPurseAmount);
+                this.scriptedBossPursePaid = true;
+                this.scriptedBossSummary = this.BuildSummary(
+                    RunOutcome.Victory,
+                    level,
+                    this.scriptedBossPurseAmount,
+                    includeStarters: true);
+            }
+
+            summary = this.scriptedBossSummary;
+            return true;
+        }
+
+        /// <summary>
+        /// Ends the run as Victory. <see cref="EndRun"/> banks any meta currency
+        /// that the scripted-boss summary has not already paid.
         /// </summary>
         public void CompleteBossVictory()
         {
@@ -224,14 +291,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             });
         }
 
+        private RunSummaryData BuildSummary(RunOutcome outcome, int level, int currency, bool includeStarters)
+        {
+            var rows = new List<RunChoiceSummary>();
+            if (includeStarters)
+            {
+                this.AppendStarterChoices(rows);
+            }
+
+            rows.AddRange(this.build);
+            return new RunSummaryData
+            {
+                Outcome = outcome,
+                DurationSeconds = Mathf.Max(0f, Time.time - this.startTime),
+                Level = level,
+                Kills = this.kills,
+                Build = rows.ToArray(),
+                CurrencyEarned = currency,
+            };
+        }
+
         private void PrependStarterChoices()
+        {
+            var starters = new List<RunChoiceSummary>(2);
+            this.AppendStarterChoices(starters);
+            if (starters.Count == 0)
+            {
+                return;
+            }
+
+            this.build.InsertRange(0, starters);
+        }
+
+        private void AppendStarterChoices(List<RunChoiceSummary> destination)
         {
             if (this.runSession == null)
             {
                 return;
             }
 
-            var starters = new List<RunChoiceSummary>(2);
+            var starters = destination;
             if (!string.IsNullOrEmpty(this.runSession.WeaponId))
             {
                 starters.Add(new RunChoiceSummary
@@ -255,13 +354,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     Source = RunChoiceSource.Starter,
                 });
             }
-
-            if (starters.Count == 0)
-            {
-                return;
-            }
-
-            this.build.InsertRange(0, starters);
         }
 
         private static int CalculateCurrency(RunOutcome outcome, int level, int killCount)

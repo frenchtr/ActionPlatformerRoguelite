@@ -43,9 +43,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             this.signalBus.Unsubscribe<PlayerDefeatCompletedSignal>(this.OnDefeatCompleted);
         }
 
-        public void Present(RunSummaryData summary)
+        public void Present(RunSummaryData summary, bool offerEndlessContinue = false)
         {
-            this.view.Show(Map(summary));
+            var presentation = Map(summary);
+            this.view.Show(new RunSummaryPresentation
+            {
+                Title = presentation.Title,
+                DetailsText = presentation.DetailsText,
+                Build = presentation.Build,
+                OfferEndlessContinue = offerEndlessContinue,
+            });
         }
 
         public static RunSummaryPresentation Map(RunSummaryData summary)

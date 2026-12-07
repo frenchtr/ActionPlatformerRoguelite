@@ -371,6 +371,184 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Object.DestroyImmediate(bossGo);
         }
 
+        [Test]
+        public void ScriptedBoss_BanksAndOpensSummary_WithoutAnOffering()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+            var offered = 0;
+            RunSummaryData? shown = null;
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                pushBossOffering: () =>
+                {
+                    offered++;
+                    return true;
+                },
+                pushScriptedSummary: summary =>
+                {
+                    shown = summary;
+                    return true;
+                });
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+
+            Assert.That(offered, Is.EqualTo(0));
+            Assert.That(flow.IsWaitingForEndlessChoice, Is.True);
+            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.True);
+            Assert.That(shown.HasValue, Is.True);
+            Assert.That(shown.Value.Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(shown.Value.CurrencyEarned, Is.EqualTo(VictoryCurrency));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
+            Assert.That(ended, Is.Empty);
+        }
+
+        [Test]
+        public void Continue_DoesNotEndTheRun_AndClearsPendingVictory()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+            var continued = 0;
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                pushScriptedSummary: _ => true,
+                onEndlessContinued: () => continued++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+            bus.Publish(new EndlessContinueChoiceSignal(continueRun: true));
+
+            Assert.That(continued, Is.EqualTo(1));
+            Assert.That(flow.IsEndless, Is.True);
+            Assert.That(flow.IsWaitingForEndlessChoice, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.False);
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
+            Assert.That(ended, Is.Empty);
+
+            tracker.EndRun(RunOutcome.Death);
+
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
+            Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Decline_StillCompletesBossVictory()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+            var continued = 0;
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                pushScriptedSummary: _ => true,
+                onEndlessContinued: () => continued++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+            bus.Publish(new EndlessContinueChoiceSignal(continueRun: false));
+
+            Assert.That(continued, Is.EqualTo(0));
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(VictoryCurrency));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
+        }
+
+        [Test]
+        public void LaterBoss_Offers_AndDoesNotOpenTheSummary()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+            var offered = 0;
+            var summaries = 0;
+            var continued = 0;
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                pushBossOffering: () =>
+                {
+                    offered++;
+                    return true;
+                },
+                pushScriptedSummary: _ =>
+                {
+                    summaries++;
+                    return true;
+                },
+                onEndlessContinued: () => continued++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+            bus.Publish(new EndlessContinueChoiceSignal(continueRun: true));
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+
+            Assert.That(summaries, Is.EqualTo(1));
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+            Assert.That(flow.IsWaitingForEndlessChoice, Is.False);
+            Assert.That(tracker.HasEnded, Is.False);
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Gift", Source = RunChoiceSource.Offering });
+
+            Assert.That(continued, Is.EqualTo(2));
+            Assert.That(summaries, Is.EqualTo(1));
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.False);
+            Assert.That(ended, Is.Empty);
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
+        }
+
+        [Test]
+        public void SummaryUnavailable_EndsTheRun()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(
+                bus,
+                tracker,
+                pushBossOffering: () => true,
+                pushScriptedSummary: _ => false);
+
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+
+            Assert.That(flow.IsWaitingForEndlessChoice, Is.False);
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(VictoryCurrency));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
+        }
+
         private sealed class FakeHasHealth : IHasHealth
         {
             public FakeHasHealth(ISignalBus bus, float maximum)

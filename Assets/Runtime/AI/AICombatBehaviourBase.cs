@@ -200,7 +200,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 }
 
                 var threat = this.threatScale != null ? this.threatScale.DamageMultiplier : 1f;
-                return phase * threat;
+                return phase * threat * EncounterDamageScale.Of(this);
             }
         }
 

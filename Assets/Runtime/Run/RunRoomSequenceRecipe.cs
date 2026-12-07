@@ -17,6 +17,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private int midRoomCount = 30;
 
         [SerializeField]
+        [Min(1)]
+        [Tooltip("Encounter rooms between bosses after the player continues into endless mode.")]
+        private int endlessRoomsBetweenBosses = 20;
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Added to enemy health and damage per encounter room reached, once endless is active.")]
+        private float enemyStatScalePerRoom = 0.04f;
+
+        [SerializeField]
         private RunRoomTypePool[] midRoomPools =
         {
             // TeachingHorde stays in the pool for now but EncounterChainBuilder only allows it as mid[0].
@@ -90,6 +100,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public int MidRoomCount => this.midRoomCount;
 
+        /// <summary>
+        /// Encounter rooms per endless segment. Unset assets (0) use 20.
+        /// </summary>
+        public int EndlessRoomsBetweenBosses =>
+            this.endlessRoomsBetweenBosses < 1 ? 20 : this.endlessRoomsBetweenBosses;
+
+        /// <summary>
+        /// Health and damage added per encounter room reached during endless. Unset assets (0) use 0.04.
+        /// </summary>
+        public float EnemyStatScalePerRoom =>
+            this.enemyStatScalePerRoom <= 0f ? 0.04f : this.enemyStatScalePerRoom;
+
         public RunRoomTypePool[] MidRoomPools => this.midRoomPools;
 
         public string HomeSceneName => NameOf(this.homeScene, this.homeSceneName);
@@ -113,6 +135,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public void SetMidRoomCount(int count)
         {
             this.midRoomCount = Mathf.Max(1, count);
+        }
+
+        public void SetEndlessTuning(int roomsBetweenBosses, float statScalePerRoom)
+        {
+            this.endlessRoomsBetweenBosses = Mathf.Max(1, roomsBetweenBosses);
+            this.enemyStatScalePerRoom = Mathf.Max(0f, statScalePerRoom);
         }
 
         public void SetMidRoomPools(RunRoomTypePool[] pools)

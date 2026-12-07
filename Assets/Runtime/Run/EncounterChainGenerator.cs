@@ -12,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     public sealed class EncounterChainGenerator
     {
         private EncounterChainDefinition runtimeDefinition;
+        private Random random;
 
         public RunRoomSequenceRecipe Recipe { get; set; }
 
@@ -37,11 +38,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var seed = this.Recipe.UseSeed ? this.Recipe.Seed : Environment.TickCount;
             this.RunSeed = seed;
             this.HasRunSeed = true;
-            var random = new Random(seed);
+            this.random = new Random(seed);
 
             var entries = EncounterChainBuilder.Build(
                 this.Recipe,
-                random,
+                this.random,
                 this.Director,
                 this.RunState);
 
@@ -54,6 +55,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.runtimeDefinition.SetEntries(entries);
             Debug.Log(FormatGeneratedSummary(this.Recipe, seed, entries, this.Director != null));
             return this.runtimeDefinition;
+        }
+
+        /// <summary>
+        /// Keeps entries through <paramref name="keepThroughIndex"/> and replaces the rest
+        /// with one endless segment. The generator's random continues from the last build.
+        /// </summary>
+        public bool AppendEndlessSegment(int keepThroughIndex)
+        {
+            if (this.Recipe == null || this.runtimeDefinition == null)
+            {
+                return false;
+            }
+
+            if (keepThroughIndex < 0 || keepThroughIndex >= this.runtimeDefinition.Count)
+            {
+                return false;
+            }
+
+            this.random ??= new Random(this.Recipe.UseSeed ? this.Recipe.Seed : Environment.TickCount);
+
+            var prefixEndsOnGate = this.runtimeDefinition.GetEntry(keepThroughIndex).RoomType == RoomType.Gate;
+            var segment = prefixEndsOnGate
+                ? EncounterChainBuilder.BuildEndlessContinuation(
+                    this.Recipe,
+                    this.random,
+                    this.Recipe.EndlessRoomsBetweenBosses,
+                    this.Director,
+                    this.RunState)
+                : EncounterChainBuilder.BuildEndlessSegment(
+                    this.Recipe,
+                    this.random,
+                    this.Recipe.EndlessRoomsBetweenBosses,
+                    this.Director,
+                    this.RunState);
+
+            var prefixCount = keepThroughIndex + 1;
+            var combined = new EncounterChainEntry[prefixCount + segment.Length];
+            for (var i = 0; i < prefixCount; i++)
+            {
+                combined[i] = this.runtimeDefinition.GetEntry(i);
+            }
+
+            Array.Copy(segment, 0, combined, prefixCount, segment.Length);
+            this.runtimeDefinition.SetEntries(combined);
+            return true;
         }
 
         /// <summary>

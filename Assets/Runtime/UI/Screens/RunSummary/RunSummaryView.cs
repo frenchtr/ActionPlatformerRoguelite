@@ -23,8 +23,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         private Button returnToHubButton;
 
         private readonly List<GameObject> spawnedRows = new();
+        private Button continueEndlessButton;
 
         public event Action ReturnToHubClicked;
+
+        public event Action ContinueEndlessClicked;
 
         private void Awake()
         {
@@ -65,6 +68,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             }
 
             this.RebuildChoiceRows(presentation.Build);
+            this.EnsureContinueButton();
+            this.SetEndlessChoiceVisible(presentation.OfferEndlessContinue);
             this.root.SetActive(true);
         }
 
@@ -77,6 +82,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             }
 
             this.SetReturnInteractable(true);
+            this.SetEndlessChoiceVisible(false);
+        }
+
+        private void EnsureContinueButton()
+        {
+            if (this.continueEndlessButton != null || this.returnToHubButton == null)
+            {
+                return;
+            }
+
+            var clone = UnityEngine.Object.Instantiate(
+                this.returnToHubButton.gameObject,
+                this.returnToHubButton.transform.parent);
+            clone.name = "Continue";
+            clone.transform.SetSiblingIndex(this.returnToHubButton.transform.GetSiblingIndex());
+            var label = clone.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                label.text = "Continue";
+            }
+
+            this.continueEndlessButton = clone.GetComponent<Button>();
+            if (this.continueEndlessButton != null)
+            {
+                this.continueEndlessButton.onClick.RemoveAllListeners();
+                this.continueEndlessButton.onClick.AddListener(this.OnContinueClicked);
+            }
+
+            clone.SetActive(false);
+        }
+
+        private void SetEndlessChoiceVisible(bool visible)
+        {
+            if (this.continueEndlessButton != null)
+            {
+                this.continueEndlessButton.gameObject.SetActive(visible);
+            }
         }
 
         public void SetReturnInteractable(bool interactable)
@@ -160,6 +202,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         private void OnReturnClicked()
         {
             this.ReturnToHubClicked?.Invoke();
+        }
+
+        private void OnContinueClicked()
+        {
+            this.ContinueEndlessClicked?.Invoke();
         }
     }
 }

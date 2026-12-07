@@ -100,6 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void Awake()
         {
             this.EnsureDriver();
+            PlayableBoundsKillShell.EnsureExists(this.transform);
         }
 
         private void OnEnable()
@@ -138,6 +139,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public Task ReturnHomeAsync()
         {
             return this.EnsureDriver().ReturnHomeAsync();
+        }
+
+        public bool EndlessActive => this.driver != null && this.driver.EndlessActive;
+
+        public float CurrentEnemyStatMultiplier =>
+            this.driver != null ? this.driver.CurrentEnemyStatMultiplier : 1f;
+
+        public Task ContinueEndlessAsync()
+        {
+            return this.EnsureDriver().ContinueEndlessAsync();
         }
 
         private RunDriver EnsureDriver()

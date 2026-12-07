@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using Unity.Behavior;
 using UnityEngine;
@@ -81,8 +82,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         /// </summary>
         public void Arm()
         {
+            this.ApplyEncounterScaleOnce();
             this.session.Configure(this.Bus, this.ResolveRoomId());
             this.session.Wake();
+        }
+
+        private bool encounterScaleApplied;
+
+        private void ApplyEncounterScaleOnce()
+        {
+            if (this.encounterScaleApplied)
+            {
+                return;
+            }
+
+            this.encounterScaleApplied = true;
+            EncounterStatScaler.ApplyTo(this.gameObject);
         }
 
         /// <summary>

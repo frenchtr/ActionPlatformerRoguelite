@@ -2,6 +2,7 @@ using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -328,6 +329,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             var position = pose.Position;
             var rotation = pose.Rotation;
             var instance = UnityEngine.Object.Instantiate(prefab, position, rotation);
+            EncounterStatScaler.ApplyTo(instance);
             var absoluteWave = this.host.WaveState.AbsoluteWaveIndex;
             instance.name = $"{prefab.name}_W{absoluteWave}_{index}";
 

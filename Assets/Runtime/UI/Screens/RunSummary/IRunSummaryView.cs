@@ -6,6 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
     {
         event Action ReturnToHubClicked;
 
+        event Action ContinueEndlessClicked;
+
         void Show(RunSummaryPresentation presentation);
         void Hide();
 

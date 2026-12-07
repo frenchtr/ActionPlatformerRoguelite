@@ -172,6 +172,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
             Assert.That(view.LastPresentation.DetailsText, Does.Contain("Level: 3"));
             Assert.That(view.LastPresentation.DetailsText, Does.Contain("Kills: 10"));
             Assert.That(view.LastPresentation.DetailsText, Does.Contain("Currency: +7"));
+            Assert.That(view.LastPresentation.OfferEndlessContinue, Is.False);
+
+            presenter.Present(summary, offerEndlessContinue: true);
+
+            Assert.That(view.LastPresentation.OfferEndlessContinue, Is.True);
         }
 
         [Test]
@@ -196,6 +201,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
         {
             public event Action ReturnToHubClicked;
 
+            public event Action ContinueEndlessClicked;
+
             public RunSummaryPresentation LastPresentation { get; private set; }
 
             public void Show(RunSummaryPresentation presentation)
@@ -214,6 +221,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
             public void ClickReturn()
             {
                 this.ReturnToHubClicked?.Invoke();
+            }
+
+            public void ClickContinue()
+            {
+                this.ContinueEndlessClicked?.Invoke();
             }
         }
     }
