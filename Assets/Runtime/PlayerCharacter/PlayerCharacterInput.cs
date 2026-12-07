@@ -15,6 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private InputAction move;
 
+        private InputAction verticalAim;
+
         private InputAction jump;
 
         private InputAction dash;
@@ -136,6 +138,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             var command = new CharacterCommand
             {
                 MoveX = this.move != null ? this.move.ReadValue<Vector2>().x : 0f,
+                AimY = this.ReadAimY(),
                 JumpDown = this.jumpDown,
                 JumpHeld = this.jump != null && this.jump.IsPressed(),
                 DashDown = this.dashDown,
@@ -182,6 +185,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.playerMap = map;
             this.move = map.FindAction("Move", throwIfNotFound: false);
+            this.verticalAim = map.FindAction("VerticalAim", throwIfNotFound: false);
             this.jump = map.FindAction("Jump", throwIfNotFound: false);
             this.dash = map.FindAction("Dash", throwIfNotFound: false);
             this.attack = map.FindAction("Attack", throwIfNotFound: false);
@@ -192,6 +196,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.block == null)
             {
                 Debug.LogWarning("[PlayerCharacterInput] Missing Block action; hold-block will not arm.", this);
+            }
+
+            if (this.verticalAim == null)
+            {
+                Debug.LogWarning("[PlayerCharacterInput] Missing VerticalAim action; aim tilt will be zero.", this);
             }
 
             this.ApplyPlayerMapEnabled(!this.IsInputLocked());
@@ -208,12 +217,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.playerMap = null;
             this.move = null;
+            this.verticalAim = null;
             this.jump = null;
             this.dash = null;
             this.attack = null;
             this.ability = null;
             this.block = null;
             this.interact = null;
+        }
+
+        private float ReadAimY()
+        {
+            if (this.verticalAim != null)
+            {
+                return this.verticalAim.ReadValue<float>();
+            }
+
+            // Fallback if VerticalAim is missing: left-stick Y still arrives on Move.
+            return this.move != null ? this.move.ReadValue<Vector2>().y : 0f;
         }
 
         private void OnInputLockChanged(bool locked)
