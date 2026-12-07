@@ -19,6 +19,10 @@ MonoBehaviour:
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0
+  leanToward:
+  - 0
+  drop:
+  - 1
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

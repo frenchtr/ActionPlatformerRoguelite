@@ -487,6 +487,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 
         public OfferingKind Kind { get; set; }
 
+        public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
+
         public int ApplyCount { get; private set; }
 
         public bool CanOffer(IOfferingHost host) => true;
