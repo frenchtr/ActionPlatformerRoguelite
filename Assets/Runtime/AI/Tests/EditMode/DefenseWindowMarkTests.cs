@@ -1,4 +1,3 @@
-using System;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using UnityEngine;
@@ -35,53 +34,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
         }
 
         [Test]
-        public void LeftGate_SitsOnLeadingEdgeAtEasedProgress()
+        public void Band_SlashClock_PutsMostOfTheStripeInTheWindow()
         {
-            const float startScale = 0.2f;
-            const float thickness = 0.04f;
-            var eased = DefenseWindowMark.EaseInCubic(0.6f);
-            Span<DefenseGateEdge> edges = stackalloc DefenseGateEdge[4];
-            var count = DefenseWindowMark.EvaluateEdges(
-                AttackIndicatorOrigin.Left,
-                eased,
-                startScale,
-                thickness,
-                edges);
+            var found = DefenseWindowMark.TryGetLinearStart(0.55f, 0.35f, out var start);
+            var band = DefenseWindowMark.Evaluate(0f, start, 0.16f, 1f);
 
-            AttackIndicatorGrowth.Evaluate(
-                AttackIndicatorOrigin.Left,
-                eased,
-                startScale,
-                out var scale,
-                out var position);
-            var leading = position.x + (scale.x * 0.5f);
-
-            Assert.That(count, Is.EqualTo(1));
-            Assert.That(edges[0].LocalPosition.x, Is.EqualTo(leading).Within(0.0001f));
-            Assert.That(edges[0].LocalScale.x, Is.EqualTo(thickness).Within(0.0001f));
-            Assert.That(edges[0].LocalScale.y, Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(found, Is.True);
+            Assert.That(band.HasWindup, Is.True);
+            Assert.That(band.Window.LocalScale.x, Is.EqualTo(0.35f / 0.55f).Within(0.0001f));
+            Assert.That(band.Windup.LocalScale.x + band.Window.LocalScale.x, Is.EqualTo(1f).Within(0.0001f));
         }
 
         [Test]
-        public void CenterGate_IsAnOutlineNotAFilledBox()
+        public void Band_MidWindup_ShrinksFromTheLeft()
         {
-            const float thickness = 0.04f;
-            var eased = DefenseWindowMark.EaseInCubic(0.6f);
-            Span<DefenseGateEdge> edges = stackalloc DefenseGateEdge[4];
-            var count = DefenseWindowMark.EvaluateEdges(
-                AttackIndicatorOrigin.Center,
-                eased,
-                0.2f,
-                thickness,
-                edges);
+            var band = DefenseWindowMark.Evaluate(0.3f, 0.6f, 0.16f, 1f);
 
-            Assert.That(count, Is.EqualTo(4));
-            for (var i = 0; i < count; i++)
-            {
-                var thinOnX = edges[i].LocalScale.x <= thickness + 0.0001f;
-                var thinOnY = edges[i].LocalScale.y <= thickness + 0.0001f;
-                Assert.That(thinOnX ^ thinOnY, Is.True, "Edge {0} should be thin on exactly one axis.", i);
-            }
+            Assert.That(band.HasWindup, Is.True);
+            Assert.That(band.Windup.LocalScale.x, Is.EqualTo(0.3f).Within(0.0001f));
+            Assert.That(band.Windup.LocalPosition.x, Is.EqualTo(-0.05f).Within(0.0001f));
+            Assert.That(band.Window.LocalScale.x, Is.EqualTo(0.4f).Within(0.0001f));
+            Assert.That(band.Window.LocalPosition.x, Is.EqualTo(0.3f).Within(0.0001f));
+        }
+
+        [Test]
+        public void Band_AtWindowOpen_DropsTheWindup()
+        {
+            var band = DefenseWindowMark.Evaluate(0.6f, 0.6f, 0.16f, 1f);
+
+            Assert.That(band.HasWindup, Is.False);
+            Assert.That(band.Window.LocalScale.x, Is.EqualTo(0.4f).Within(0.0001f));
+        }
+
+        [Test]
+        public void Band_WindowCoversTelegraph_IsAFullStripe()
+        {
+            var band = DefenseWindowMark.Evaluate(0f, 0f, 0.16f, 1f);
+
+            Assert.That(band.HasWindup, Is.False);
+            Assert.That(band.Window.LocalScale.x, Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(band.Window.LocalPosition.x, Is.EqualTo(0f).Within(0.0001f));
+        }
+
+        [Test]
+        public void Band_Thickness_StaysConstantInWorldHeight()
+        {
+            var band = DefenseWindowMark.Evaluate(0f, 0.6f, 0.16f, 2f);
+
+            Assert.That(band.Window.LocalScale.y, Is.EqualTo(0.08f).Within(0.0001f));
+            Assert.That(band.Window.LocalPosition.y, Is.EqualTo(0.54f).Within(0.0001f));
+            Assert.That(band.Windup.LocalScale.y, Is.EqualTo(band.Window.LocalScale.y).Within(0.0001f));
         }
     }
 }

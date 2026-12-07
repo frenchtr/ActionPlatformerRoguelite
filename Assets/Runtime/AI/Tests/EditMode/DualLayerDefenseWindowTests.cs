@@ -30,35 +30,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
         }
 
         [Test]
-        public void Show_PlacesLeftGateOnEasedLeadingEdge()
+        public void Show_SplitsTheTopBandByClock_ForEveryOrigin()
         {
-            this.indicator.Show(
-                Vector3.zero,
-                Vector3.one,
-                Color.red,
-                telegraphDuration: 0.5f,
-                AttackIndicatorOrigin.Left,
-                defenseWindowDuration: 0.2f);
+            var expected = DefenseWindowMark.Evaluate(
+                0f,
+                0.6f,
+                this.settings.ResolvedDefenseBandThickness,
+                1f);
+            var origins = new[] { AttackIndicatorOrigin.Left, AttackIndicatorOrigin.Center };
+            for (var i = 0; i < origins.Length; i++)
+            {
+                this.indicator.Hide();
+                this.indicator.Show(
+                    Vector3.zero,
+                    Vector3.one,
+                    Color.red,
+                    telegraphDuration: 0.5f,
+                    origins[i],
+                    defenseWindowDuration: 0.2f);
 
-            var gate = FindNamed(this.host.transform, "DefenseWindowGate");
-            Assert.That(gate, Is.Not.Null);
-            Assert.That(gate.gameObject.activeSelf, Is.True);
-
-            var eased = DefenseWindowMark.EaseInCubic(0.6f);
-            var edges = new DefenseGateEdge[4];
-            DefenseWindowMark.EvaluateEdges(
-                AttackIndicatorOrigin.Left,
-                eased,
-                this.settings.InnerStartScale,
-                this.settings.DefenseGateThickness,
-                edges);
-
-            Assert.That(gate.localPosition.x, Is.EqualTo(edges[0].LocalPosition.x).Within(0.0001f));
-            Assert.That(gate.localScale.x, Is.EqualTo(edges[0].LocalScale.x).Within(0.0001f));
+                var windup = FindNamed(this.host.transform, "DefenseTimerWindup");
+                var window = FindNamed(this.host.transform, "DefenseTimerWindow");
+                Assert.That(windup.gameObject.activeSelf, Is.True);
+                Assert.That(window.gameObject.activeSelf, Is.True);
+                AssertSegment(windup, expected.Windup);
+                AssertSegment(window, expected.Window);
+            }
         }
 
         [Test]
-        public void Show_ZeroWindow_HasNoGate()
+        public void Show_TallZone_KeepsAFixedWorldThickness()
+        {
+            var size = new Vector3(4f, 2f, 1f);
+            this.indicator.Show(
+                Vector3.zero,
+                size,
+                Color.red,
+                telegraphDuration: 0.5f,
+                AttackIndicatorOrigin.Center,
+                defenseWindowDuration: 0.2f);
+
+            var window = FindNamed(this.host.transform, "DefenseTimerWindow");
+            var outer = FindNamed(this.host.transform, "AttackIndicatorOuter");
+            var worldThickness = window.localScale.y * outer.lossyScale.y;
+
+            Assert.That(worldThickness, Is.EqualTo(this.settings.ResolvedDefenseBandThickness).Within(0.0001f));
+            Assert.That(window.localPosition.y, Is.EqualTo(0.5f + (window.localScale.y * 0.5f)).Within(0.0001f));
+        }
+
+        [Test]
+        public void Show_ZeroWindow_HasNoBand()
         {
             this.indicator.Show(
                 Vector3.zero,
@@ -68,11 +89,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
                 AttackIndicatorOrigin.Center,
                 defenseWindowDuration: 0f);
 
-            Assert.That(FindNamed(this.host.transform, "DefenseWindowGate"), Is.Null);
+            Assert.That(FindNamed(this.host.transform, "DefenseTimerWindup"), Is.Null);
+            Assert.That(FindNamed(this.host.transform, "DefenseTimerWindow"), Is.Null);
         }
 
         [Test]
-        public void Show_WindowCoversTelegraph_StartsInDefenseColor()
+        public void Show_WindowCoversTelegraph_StartsAsAFullDefenseStripe()
         {
             var family = new Color(1f, 0.2f, 0.1f, 1f);
             this.indicator.Show(
@@ -84,6 +106,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
                 defenseWindowDuration: 0.35f);
 
             var defense = this.settings.ResolvedDefenseWindowColor;
+            var windup = FindNamed(this.host.transform, "DefenseTimerWindup");
+            var window = FindNamed(this.host.transform, "DefenseTimerWindow");
+            Assert.That(windup.gameObject.activeSelf, Is.False);
+            Assert.That(window.gameObject.activeSelf, Is.True);
+            Assert.That(window.localScale.x, Is.EqualTo(1f).Within(0.0001f));
+            AssertColor(ReadColor(window.GetComponent<Renderer>()), defense);
             AssertColor(ReadColor(FindRenderer(this.host.transform, "AttackIndicatorInner")), defense);
             AssertColor(
                 ReadColor(FindRenderer(this.host.transform, "AttackIndicatorOuter")),
@@ -109,11 +137,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
             AssertColor(
                 ReadColor(FindRenderer(this.host.transform, "AttackIndicatorOuter")),
                 WithAlpha(family, this.settings.OuterAlpha));
-            AssertColor(ReadColor(FindRenderer(this.host.transform, "DefenseWindowGate")), defense);
+            AssertColor(ReadColor(FindRenderer(this.host.transform, "DefenseTimerWindup")), WithAlpha(family, 1f));
+            AssertColor(ReadColor(FindRenderer(this.host.transform, "DefenseTimerWindow")), defense);
         }
 
         [Test]
-        public void ShowOuterPreview_HasNoGate()
+        public void ShowOuterPreview_HasNoBand()
         {
             this.indicator.Show(
                 Vector3.zero,
@@ -124,9 +153,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
                 defenseWindowDuration: 0.2f);
             this.indicator.ShowOuterPreview(Vector3.zero, Vector3.one, Color.cyan);
 
-            var gate = FindNamed(this.host.transform, "DefenseWindowGate");
-            Assert.That(gate == null || !gate.gameObject.activeSelf, Is.True);
+            AssertInactive(FindNamed(this.host.transform, "DefenseTimerWindup"));
+            AssertInactive(FindNamed(this.host.transform, "DefenseTimerWindow"));
             Assert.That(FindNamed(this.host.transform, "AttackIndicatorInner").gameObject.activeSelf, Is.False);
+        }
+
+        private static void AssertSegment(Transform actual, DefenseTimerSegment expected)
+        {
+            Assert.That(actual.localPosition.x, Is.EqualTo(expected.LocalPosition.x).Within(0.0001f));
+            Assert.That(actual.localPosition.y, Is.EqualTo(expected.LocalPosition.y).Within(0.0001f));
+            Assert.That(actual.localScale.x, Is.EqualTo(expected.LocalScale.x).Within(0.0001f));
+            Assert.That(actual.localScale.y, Is.EqualTo(expected.LocalScale.y).Within(0.0001f));
+        }
+
+        private static void AssertInactive(Transform segment)
+        {
+            Assert.That(segment == null || !segment.gameObject.activeSelf, Is.True);
         }
 
         private static Transform FindNamed(Transform root, string name)
