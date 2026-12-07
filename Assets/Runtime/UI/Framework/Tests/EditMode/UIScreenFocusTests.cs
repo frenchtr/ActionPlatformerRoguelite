@@ -74,5 +74,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 
             Assert.IsNull(this.eventSystem.currentSelectedGameObject);
         }
+
+        [Test]
+        public void EnsureValid_WhenSelectionBecomesNonInteractable_SelectsNextUsable()
+        {
+            var boughtGo = new GameObject("Bought", typeof(RectTransform), typeof(Image), typeof(Button));
+            boughtGo.transform.SetParent(this.root.transform, false);
+            var leaveGo = new GameObject("Leave", typeof(RectTransform), typeof(Image), typeof(Button));
+            leaveGo.transform.SetParent(this.root.transform, false);
+
+            this.eventSystem.SetSelectedGameObject(boughtGo);
+            boughtGo.GetComponent<Button>().interactable = false;
+
+            UIScreenFocus.EnsureValid(this.root.transform);
+
+            Assert.AreSame(leaveGo, this.eventSystem.currentSelectedGameObject);
+        }
+
+        [Test]
+        public void EnsureValid_WhenSelectionStillValid_KeepsIt()
+        {
+            var firstGo = new GameObject("First", typeof(RectTransform), typeof(Image), typeof(Button));
+            firstGo.transform.SetParent(this.root.transform, false);
+            var secondGo = new GameObject("Second", typeof(RectTransform), typeof(Image), typeof(Button));
+            secondGo.transform.SetParent(this.root.transform, false);
+
+            this.eventSystem.SetSelectedGameObject(secondGo);
+
+            UIScreenFocus.EnsureValid(this.root.transform);
+
+            Assert.AreSame(secondGo, this.eventSystem.currentSelectedGameObject);
+        }
     }
 }
