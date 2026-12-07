@@ -92,9 +92,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
 
             for (var i = 0; i < this.optionButtons.Length; i++)
             {
-                if (this.optionButtons[i] != null)
+                var button = this.optionButtons[i];
+                if (button == null)
                 {
-                    this.optionButtons[i].interactable = false;
+                    continue;
+                }
+
+                button.interactable = false;
+                var chrome = button.GetComponent<EventDialogOptionChrome>();
+                if (chrome != null)
+                {
+                    chrome.SetSelected(false);
                 }
             }
         }
@@ -133,13 +141,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
                 return;
             }
 
+            this.SetOptionSelected(0);
             var eventSystem = EventSystem.current;
-            if (eventSystem == null)
+            if (eventSystem == null || !button.gameObject.activeInHierarchy)
             {
                 return;
             }
 
             eventSystem.SetSelectedGameObject(button.gameObject);
+        }
+
+        private void SetOptionSelected(int selectedIndex)
+        {
+            if (this.optionButtons == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.optionButtons.Length; i++)
+            {
+                var button = this.optionButtons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+
+                var chrome = button.GetComponent<EventDialogOptionChrome>();
+                if (chrome != null)
+                {
+                    chrome.SetSelected(i == selectedIndex);
+                }
+            }
         }
     }
 }
