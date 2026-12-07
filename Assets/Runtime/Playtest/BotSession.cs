@@ -93,8 +93,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 this.capturedSource = true;
             }
 
+            // Bot-only assists stay off unless this session turns them on.
             if (this.movement != null)
             {
+                this.movement.LedgeSlotAssistEnabled = false;
                 this.movement.SetCommandSource(this.botSource);
             }
 

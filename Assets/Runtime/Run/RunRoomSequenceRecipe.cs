@@ -62,11 +62,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private string gateSceneName;
 
         [SerializeField]
+        private SceneReference portalGateScene = new SceneReference("PortalGate");
+
+        [SerializeField]
+        [HideInInspector]
+        private string portalGateSceneName;
+
+        [SerializeField]
+        private SceneReference crossroadsScene = new SceneReference("Crossroads");
+
+        [SerializeField]
+        [HideInInspector]
+        private string crossroadsSceneName;
+
+        [SerializeField]
         private SceneReference bossScene = new SceneReference("Boss");
 
         [SerializeField]
         [HideInInspector]
         private string bossSceneName;
+
+        [Header("Crossroads spacing")]
+        [SerializeField]
+        [Min(1)]
+        private int minPathStretch = 3;
+
+        [SerializeField]
+        [Min(1)]
+        private int maxPathStretch = 5;
 
         [Header("RNG")]
         [SerializeField]
@@ -95,7 +118,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public string GateSceneName => NameOf(this.gateScene, this.gateSceneName);
 
+        public string PortalGateSceneName => NameOf(this.portalGateScene, this.portalGateSceneName);
+
+        public string CrossroadsSceneName => NameOf(this.crossroadsScene, this.crossroadsSceneName);
+
         public string BossSceneName => NameOf(this.bossScene, this.bossSceneName);
+
+        public int MinPathStretch => Mathf.Max(1, this.minPathStretch);
+
+        public int MaxPathStretch => Mathf.Max(this.MinPathStretch, this.maxPathStretch);
 
         public bool UseSeed => this.useSeed;
 
@@ -125,12 +156,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public void SetBookendScenes(string home, string gate, string boss)
         {
+            this.SetBookendScenes(home, gate, boss, portalGate: null, crossroads: null);
+        }
+
+        public void SetBookendScenes(
+            string home,
+            string gate,
+            string boss,
+            string portalGate,
+            string crossroads)
+        {
             this.homeScene = new SceneReference(string.IsNullOrEmpty(home) ? "Hub" : home);
             this.gateScene = new SceneReference(string.IsNullOrEmpty(gate) ? "Gate" : gate);
             this.bossScene = new SceneReference(string.IsNullOrEmpty(boss) ? "Boss" : boss);
+            this.portalGateScene = new SceneReference(
+                string.IsNullOrEmpty(portalGate) ? "PortalGate" : portalGate);
+            this.crossroadsScene = new SceneReference(
+                string.IsNullOrEmpty(crossroads) ? "Crossroads" : crossroads);
             this.homeSceneName = string.Empty;
             this.gateSceneName = string.Empty;
             this.bossSceneName = string.Empty;
+            this.portalGateSceneName = string.Empty;
+            this.crossroadsSceneName = string.Empty;
+        }
+
+        public void SetPathStretch(int minInclusive, int maxInclusive)
+        {
+            this.minPathStretch = Mathf.Max(1, minInclusive);
+            this.maxPathStretch = Mathf.Max(this.minPathStretch, maxInclusive);
         }
 
         public void OnBeforeSerialize()
@@ -147,6 +200,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             this.homeScene = MigrateBookend(this.homeScene, ref this.homeSceneName);
             this.gateScene = MigrateBookend(this.gateScene, ref this.gateSceneName);
+            this.portalGateScene = MigrateBookend(this.portalGateScene, ref this.portalGateSceneName);
+            this.crossroadsScene = MigrateBookend(this.crossroadsScene, ref this.crossroadsSceneName);
             this.bossScene = MigrateBookend(this.bossScene, ref this.bossSceneName);
 
             if (this.midRoomPools == null)

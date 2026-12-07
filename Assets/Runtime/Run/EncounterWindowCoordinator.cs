@@ -181,6 +181,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     return;
                 }
 
+                // Crossroads suspends the provisional next combat. Do not punch through the hole
+                // and snap later modules onto the wrong west neighbor (e.g. Rest onto Crossroads).
+                if (streamer.IsChainIndexSuspended(index))
+                {
+                    break;
+                }
+
                 if (streamer.TryGet(index, out _))
                 {
                     if (streamer.TryGet(index, out var loaded))
@@ -197,6 +204,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     : streamer.TryGet(index - 1, out var prior)
                         ? prior
                         : previous;
+
+                // Immediate east neighbor must exist before anything further can align correctly.
+                if (index > currentChainIndex + 1 && !streamer.TryGet(index - 1, out _))
+                {
+                    break;
+                }
+
                 var loadedModule = await streamer.EnsureLoadedAsync(
                     index,
                     sceneName,
@@ -210,7 +224,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 if (loadedModule != null)
                 {
                     previous = loadedModule;
+                    continue;
                 }
+
+                // Failed load (missing build entry, etc.) — stop so we don't bridge the gap.
+                break;
             }
 
             if (!this.IsStreamingCurrent(epoch))

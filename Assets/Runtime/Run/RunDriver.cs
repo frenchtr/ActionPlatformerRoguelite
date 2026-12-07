@@ -116,6 +116,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public EncounterChainNavigator Navigator => this.navigator;
 
+        public EncounterChainDefinition EncounterChainDefinition => this.window.EncounterChainDefinition;
+
+        public RunRoomSequenceRecipe RoomSequenceRecipe => this.chainGenerator.Recipe;
+
         public EncounterWindowCoordinator Window => this.window;
 
         public void Configure(
@@ -496,6 +500,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             Debug.Log(
                 $"[RunDriver] Advanced to chain index {newIndex} ({this.navigator.Chain.GetRoomType(newIndex)}).");
+        }
+
+        /// <summary>
+        /// Re-arms the next seam after Crossroads promotes a suspended branch candidate.
+        /// PortalGate advance can miss the Shop/Elite/Horde slot while it was still suspended.
+        /// </summary>
+        public async Task RewireSeamAsync()
+        {
+            var epoch = this.window.StreamingEpoch;
+            await this.window.EnsurePreloadWindowAsync();
+            if (!this.window.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
+            await this.window.EnsureTrailingHubEastCapAsync();
+            if (!this.window.IsStreamingCurrent(epoch))
+            {
+                return;
+            }
+
+            await this.seam.WireAdvanceListenerAsync(epoch);
+            Debug.Log(
+                $"[RunDriver] Seam rewired after branch commit " +
+                $"(current={this.navigator.CurrentChainIndex}, wire={this.navigator.WiredAdvanceTargetIndex}).");
         }
 
         private RunHubChromePublisher EnsureHubChrome()
