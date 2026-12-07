@@ -15,7 +15,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
     /// Keeps boss combat dormant until the run unlocks the boss room (preceding Gate)
     /// or the player enters an already-unlocked room. Prefetch can load Boss early;
     /// without this the Behavior graph would fight off-screen.
-    /// Publishes <see cref="BossEncounterStartedSignal"/> once the boss is armed and the player is in the room.
+    /// The fight itself waits for <see cref="BossEncounterBuildUp"/>: combat stays off
+    /// until that Timeline ends. <see cref="BossEncounterStartedSignal"/> is published
+    /// when the build-up starts (armed and the player is in the room).
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class BossEncounterActivator : MonoBehaviour, IDormantEncounter
@@ -39,6 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private EncounterSession session;
         private BossArmScript armScript;
         private RoomArmingView armingView;
+        private bool combatBegun;
 
         private ISignalBus Bus => this.signalBus;
 
@@ -54,6 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.session.SuppressClearFanfare = true;
             this.session.SetRoomIdSource(this.ResolveRoomId);
             this.ResolveReferences();
+            this.SetCombatEnabled(false);
 
             if (this.room == null)
             {
@@ -64,7 +68,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
-            this.SetCombatEnabled(false);
             this.session.Configure(this.Bus, this.ResolveRoomId());
         }
 
@@ -74,12 +77,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         }
 
         /// <summary>
-        /// Enables boss combat. Safe to call more than once.
+        /// Arms the encounter. Safe to call more than once. Combat stays off until the build-up ends.
         /// </summary>
         public void Arm()
         {
             this.session.Configure(this.Bus, this.ResolveRoomId());
             this.session.Wake();
+        }
+
+        /// <summary>
+        /// Enables boss combat behaviours. Safe to call more than once.
+        /// </summary>
+        public void BeginCombat()
+        {
+            if (this.combatBegun)
+            {
+                return;
+            }
+
+            this.combatBegun = true;
+            this.SetCombatEnabled(true);
+            this.RefreshCombatSensors();
         }
 
         private void OnEnable()
