@@ -22,9 +22,7 @@ public static class Apr69BuildEventDialog
     private const string UiServicePath = "Assets/Runtime/UI/Framework/UI Service.asset";
     private const string EventScenePath = "Assets/Scenes/Gameplay/Rooms/Event.unity";
     private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
-    private const string PlatePath = "Assets/Runtime/UI/Screens/EventDialog/Plate.png";
-    private const string SquarePath = "Assets/Runtime/UI/Screens/EventDialog/Square.png";
-    private const string CirclePath = "Assets/Runtime/UI/Screens/EventDialog/Circle.png";
+    private const string SquarePath = "Assets/Runtime/UI/Square.png";
 
     private const string NpcLine =
         "Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it.";
@@ -42,10 +40,13 @@ public static class Apr69BuildEventDialog
                     "Missing font or UI Service. font=" + (font != null) + " service=" + (uiService != null));
             }
 
-            var plate = SaveSprite(PlatePath, 32, 6);
-            var square = SaveSprite(SquarePath, 8, 0);
-            var circle = SaveSprite(CirclePath, 16, 8);
-            var prefab = BuildPrefab(font, plate, square, circle, uiService, log);
+            var square = AssetDatabase.LoadAssetAtPath<Sprite>(SquarePath);
+            if (square == null)
+            {
+                throw new System.InvalidOperationException("Missing UI square sprite at " + SquarePath);
+            }
+
+            var prefab = BuildPrefab(font, square, uiService, log);
             WireUiRoot(prefab, log);
             WireEventNpc(uiService, log);
             AssetDatabase.SaveAssets();
@@ -65,9 +66,7 @@ public static class Apr69BuildEventDialog
 
     private static GameObject BuildPrefab(
         TMP_FontAsset font,
-        Sprite plate,
         Sprite square,
-        Sprite circle,
         UIService uiService,
         System.Text.StringBuilder log)
     {
@@ -98,8 +97,7 @@ public static class Apr69BuildEventDialog
         windowRect.anchoredPosition = new Vector2(0f, 48f);
         windowRect.sizeDelta = new Vector2(880f, 420f);
         var windowImage = window.AddComponent<Image>();
-        windowImage.sprite = plate;
-        windowImage.type = Image.Type.Sliced;
+        windowImage.sprite = square;
         windowImage.color = EventDialogPalette.Panel;
         windowImage.raycastTarget = true;
         var windowLayout = window.AddComponent<VerticalLayoutGroup>();
@@ -141,7 +139,7 @@ public static class Apr69BuildEventDialog
         speakerLayout.childControlHeight = true;
         speakerLayout.childForceExpandWidth = false;
         speakerLayout.childForceExpandHeight = false;
-        BuildLantern(speaker.transform, square, circle);
+        BuildLantern(speaker.transform, square);
 
         var nameBlock = CreateUiChild(speaker.transform, "Name");
         var nameLayout = nameBlock.AddComponent<VerticalLayoutGroup>();
@@ -179,7 +177,7 @@ public static class Apr69BuildEventDialog
         var labels = new TMP_Text[3];
         for (var i = 0; i < 3; i++)
         {
-            var built = BuildOption(options.transform, plate, square, font, choiceCopy[i]);
+            var built = BuildOption(options.transform, square, font, choiceCopy[i]);
             buttons[i] = built.Button;
             labels[i] = built.Label;
         }
@@ -293,7 +291,7 @@ public static class Apr69BuildEventDialog
         public TMP_Text Label { get; }
     }
 
-    private static BuiltOption BuildOption(Transform parent, Sprite plate, Sprite square, TMP_FontAsset font, string copy)
+    private static BuiltOption BuildOption(Transform parent, Sprite square, TMP_FontAsset font, string copy)
     {
         var buttonObject = CreateUiChild(parent, "Option");
         var element = buttonObject.AddComponent<LayoutElement>();
@@ -314,8 +312,7 @@ public static class Apr69BuildEventDialog
         strokeRect.offsetMin = new Vector2(-1f, -1f);
         strokeRect.offsetMax = new Vector2(1f, 1f);
         var strokeImage = stroke.AddComponent<Image>();
-        strokeImage.sprite = plate;
-        strokeImage.type = Image.Type.Sliced;
+        strokeImage.sprite = square;
         strokeImage.color = EventDialogPalette.Hairline;
         strokeImage.raycastTarget = false;
         stroke.SetActive(false);
@@ -324,8 +321,7 @@ public static class Apr69BuildEventDialog
         IgnoreLayout(fill);
         Stretch(fill.GetComponent<RectTransform>());
         var fillImage = fill.AddComponent<Image>();
-        fillImage.sprite = plate;
-        fillImage.type = Image.Type.Sliced;
+        fillImage.sprite = square;
         fillImage.color = Color.white;
         fillImage.raycastTarget = true;
 
@@ -363,8 +359,7 @@ public static class Apr69BuildEventDialog
         confirmElement.preferredHeight = 26f;
         confirmElement.flexibleWidth = 0f;
         var confirmImage = confirm.AddComponent<Image>();
-        confirmImage.sprite = plate;
-        confirmImage.type = Image.Type.Sliced;
+        confirmImage.sprite = square;
         confirmImage.color = EventDialogPalette.EmberDeep;
         confirmImage.raycastTarget = false;
         var confirmLayout = confirm.AddComponent<HorizontalLayoutGroup>();
@@ -385,7 +380,7 @@ public static class Apr69BuildEventDialog
         return new BuiltOption(button, label);
     }
 
-    private static void BuildLantern(Transform parent, Sprite square, Sprite circle)
+    private static void BuildLantern(Transform parent, Sprite square)
     {
         var lantern = CreateUiChild(parent, "Lantern");
         var layout = lantern.AddComponent<VerticalLayoutGroup>();
@@ -414,7 +409,7 @@ public static class Apr69BuildEventDialog
         glassLayout.childControlHeight = true;
         glassLayout.childForceExpandWidth = false;
         glassLayout.childForceExpandHeight = false;
-        AddSwatch(glass.transform, "Flame", circle, EventDialogPalette.Ember, 8f, 8f);
+        AddSwatch(glass.transform, "Flame", square, EventDialogPalette.Ember, 8f, 8f);
         AddSwatch(lantern.transform, "Base", square, EventDialogPalette.Ink, 12f, 4f);
     }
 
@@ -428,62 +423,6 @@ public static class Apr69BuildEventDialog
         var element = swatch.AddComponent<LayoutElement>();
         element.preferredWidth = width;
         element.preferredHeight = height;
-    }
-
-    private static Sprite SaveSprite(string path, int size, int radius)
-    {
-        var pixels = new Color32[size * size];
-        var radiusSquared = radius * radius;
-        for (var y = 0; y < size; y++)
-        {
-            for (var x = 0; x < size; x++)
-            {
-                var inside = radius <= 0 || InRoundedRect(x, y, size, radius, radiusSquared);
-                pixels[(y * size) + x] = inside
-                    ? new Color32(255, 255, 255, 255)
-                    : new Color32(255, 255, 255, 0);
-            }
-        }
-
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        texture.SetPixels32(pixels);
-        texture.Apply();
-        File.WriteAllBytes(path, texture.EncodeToPNG());
-        Object.DestroyImmediate(texture);
-        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-        importer.textureType = TextureImporterType.Sprite;
-        importer.spritePixelsPerUnit = 100f;
-        importer.mipmapEnabled = false;
-        importer.alphaIsTransparency = true;
-        importer.textureCompression = TextureImporterCompression.Uncompressed;
-        importer.spriteBorder = new Vector4(radius, radius, radius, radius);
-        importer.SaveAndReimport();
-        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        if (sprite == null)
-        {
-            throw new System.InvalidOperationException("Failed to import " + path);
-        }
-
-        return sprite;
-    }
-
-    private static bool InRoundedRect(int x, int y, int size, int radius, int radiusSquared)
-    {
-        var left = x < radius;
-        var right = x >= size - radius;
-        var bottom = y < radius;
-        var top = y >= size - radius;
-        if (!left && !right || !bottom && !top)
-        {
-            return true;
-        }
-
-        var centerX = left ? radius : size - radius - 1;
-        var centerY = bottom ? radius : size - radius - 1;
-        var dx = x - centerX;
-        var dy = y - centerY;
-        return (dx * dx) + (dy * dy) <= radiusSquared;
     }
 
     private static void IgnoreLayout(GameObject child)
