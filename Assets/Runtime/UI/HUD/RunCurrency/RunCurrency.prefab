@@ -72,7 +72,6 @@ MonoBehaviour:
   metaWallet: {fileID: 11400000, guid: b699258370180b04d9c39ad1ba95e9d2, type: 2}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   goldWallet: {fileID: 0}
-  runController: {fileID: 0}
 --- !u!114 &1681000000000000005
 MonoBehaviour:
   m_ObjectHideFlags: 0

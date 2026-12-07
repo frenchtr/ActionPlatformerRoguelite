@@ -2,13 +2,12 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RunCurrency
 {
     /// <summary>
-    /// In-run HUD readout for gold and meta currency. Hidden in the Hub, shown once a run begins.
+    /// HUD readout for gold and meta currency. Stays visible in the Hub and during a run.
     /// </summary>
     public sealed class RunCurrencyHud : MonoBehaviour
     {
@@ -26,9 +25,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RunCurrency
 
         [SerializeField]
         private GoldWalletBehaviour goldWallet;
-
-        [SerializeField]
-        private RunController runController;
 
         private RunCurrencyPresenter presenter;
 
@@ -48,17 +44,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RunCurrency
             if (this.signalBus == null)
             {
                 Debug.LogWarning(
-                    "[RunCurrencyHud] ScriptableSignalBus is not assigned. The readout will not follow run start and hub return.",
+                    "[RunCurrencyHud] ScriptableSignalBus is not assigned. Gold will not rebind when a run starts.",
                     this);
             }
 
-            var inRun = this.runController != null && this.runController.RunActive;
             this.presenter = new RunCurrencyPresenter(
                 this.view,
                 this.signalBus,
                 this.metaWallet,
                 this.ResolveGold);
-            this.presenter.Initialize(inRun);
+            this.presenter.Initialize();
         }
 
         private void OnDestroy()

@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RunCurrency
             this.resolveGold = resolveGold;
         }
 
-        public void Initialize(bool visibleForRun)
+        public void Initialize()
         {
             if (this.signalBus != null)
             {
@@ -40,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RunCurrency
 
             this.BindGold(this.resolveGold?.Invoke());
             this.RefreshMeta();
-            this.view.SetVisible(visibleForRun);
+            this.view.SetVisible(true);
         }
 
         public void Dispose()
@@ -58,16 +58,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RunCurrency
             this.UnbindGold();
         }
 
-        private void OnHubChromeChanged(HubChromeAvailabilityChangedSignal signal)
+        private void OnHubChromeChanged(HubChromeAvailabilityChangedSignal _)
         {
-            var inRun = !signal.IsAvailable;
-            if (inRun)
-            {
-                this.BindGold(this.resolveGold?.Invoke());
-                this.RefreshMeta();
-            }
-
-            this.view.SetVisible(inRun);
+            this.BindGold(this.resolveGold?.Invoke());
+            this.RefreshMeta();
+            this.view.SetVisible(true);
         }
 
         private void BindGold(IGoldBalanceSource next)
