@@ -78,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
             {
                 var entry = this.live[i];
                 var remaining = Mathf.Max(0f, entry.Remaining - elapsed);
-                entry.Fill.fillAmount = Normalized(remaining, entry.Duration);
+                entry.Fill.fillAmount = ElapsedFill(remaining, entry.Duration);
             }
         }
 
@@ -127,7 +127,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
 
                 slot.Icon.sprite = state.Icon != null ? state.Icon : this.plateSprite;
                 slot.Icon.enabled = slot.Icon.sprite != null;
-                slot.Cooldown.fillAmount = Normalized(state.RemainingDuration, state.Duration);
+                slot.Cooldown.fillAmount = ElapsedFill(state.RemainingDuration, state.Duration);
                 slot.Count.text = state.StackCount.ToString();
                 this.live.Add(new LiveIcon(slot.Cooldown, state.RemainingDuration, state.Duration));
             }
@@ -173,7 +173,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
             var icon = CreateImage(root.transform, "Icon", Image.Type.Simple, 1f);
             icon.preserveAspect = true;
 
-            // Same swipe as AbilityCooldown: black radial, origin at the top, counter-clockwise.
+            // Black radial grows with elapsed time. Same swipe as AbilityCooldown: origin at the top, counter-clockwise.
             var cooldown = CreateImage(root.transform, "Cooldown", Image.Type.Filled, 1f);
             cooldown.sprite = this.cooldownOverlaySprite != null ? this.cooldownOverlaySprite : this.plateSprite;
             cooldown.color = new Color(0f, 0f, 0f, 0.9f);
@@ -236,14 +236,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
             return image;
         }
 
-        private static float Normalized(float remaining, float duration)
+        internal static float ElapsedFill(float remaining, float duration)
         {
             if (duration <= 0f)
             {
                 return 0f;
             }
 
-            return Mathf.Clamp01(remaining / duration);
+            return Mathf.Clamp01(1f - (remaining / duration));
         }
 
         private readonly struct LiveIcon
