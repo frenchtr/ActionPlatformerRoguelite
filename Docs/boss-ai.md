@@ -19,7 +19,7 @@ All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **B
 
 Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/AI/AttackIndicators/`:
 
-- **`DualLayerBoxAttackIndicator`** — one danger zone: translucent outer (**where**) + PrimeTween inner grow (**when**) + impact flash. A thin cool-white mark sits where the fill will be when the shared parry / timed-block window opens, and the inner fill shifts to that color while the window is open. The mark is a timing beat on the hit shape, not a second hitbox. Charge lane previews stay outer-only.
+- **`DualLayerBoxAttackIndicator`** — one danger zone: translucent outer (**where**) + PrimeTween inner grow (**when**) + impact flash. A timer band on the top edge splits in real time: the left piece shrinks across the wind-up, and the cool-white right piece is the shared parry / timed-block window. The inner fill shifts to that color while the window is open. The band is a timing beat, not a second hitbox. Charge lane previews stay outer-only.
 - **`AttackIndicatorOrigin`** — inner fill grows from `Left` / `Right` / `Top` / `Bottom` / `Center` (etc.) so the indicator reads where the attack is coming from.
 - **Typed wrappers** — `SlashAttackIndicator`, `SlamAttackIndicator`, `ChargeAttackIndicator`, `BeamAttackIndicator`, `WarpAttackIndicator`.
 - **`AttackTelegraphVisual`** — MonoBehaviour host/factory that pools those indicators; verbs acquire via `Acquire(...)` / `AcquireSlam()` etc.

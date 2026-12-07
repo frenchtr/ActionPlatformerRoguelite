@@ -24,8 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 
         public Color DefenseWindowColor;
 
-        [Range(0.01f, 0.2f)]
-        public float DefenseGateThickness;
+        [Range(0.08f, 0.35f)]
+        public float DefenseBandThickness;
 
         public float DefenseColorShiftDuration;
 
@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             ImpactFlashColor = Color.white,
             ImpactFlashDuration = 0.08f,
             DefenseWindowColor = new Color(0.85f, 0.95f, 1f, 1f),
-            DefenseGateThickness = 0.04f,
+            DefenseBandThickness = 0.16f,
             DefenseColorShiftDuration = 0.06f,
         };
 
@@ -50,9 +50,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
                 : this.DefenseWindowColor;
 
         /// <summary>
-        /// Local thickness of the defense mark. Non-positive values keep the default bar.
+        /// World-space height of the top-edge defense timer. Non-positive values keep the default stripe.
         /// </summary>
-        public float ResolvedDefenseGateThickness =>
-            this.DefenseGateThickness > 0f ? this.DefenseGateThickness : 0.04f;
+        public float ResolvedDefenseBandThickness =>
+            this.DefenseBandThickness > 0f ? this.DefenseBandThickness : 0.16f;
     }
 }

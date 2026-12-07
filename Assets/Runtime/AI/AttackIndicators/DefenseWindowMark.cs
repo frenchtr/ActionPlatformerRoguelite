@@ -1,15 +1,13 @@
-using System;
-using PrimeTween;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 {
     /// <summary>
-    /// One thin edge of the defense-window mark, in the outer indicator's local unit-cube space.
+    /// One piece of the top-edge defense timer, in the outer indicator's local unit-cube space.
     /// </summary>
-    public readonly struct DefenseGateEdge
+    public readonly struct DefenseTimerSegment
     {
-        public DefenseGateEdge(Vector3 localPosition, Vector3 localScale)
+        public DefenseTimerSegment(Vector3 localPosition, Vector3 localScale)
         {
             this.LocalPosition = localPosition;
             this.LocalScale = localScale;
@@ -21,8 +19,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
     }
 
     /// <summary>
-    /// Where the shared parry and timed-block window opens on a dual-layer attack indicator.
-    /// The mark uses the fill's InCubic pose so it meets the fill when the scheduler opens the window.
+    /// Clock-time split of the defense timer. The wind-up is the shrinking left piece.
+    /// The window is the cool-white piece on the right.
+    /// </summary>
+    public readonly struct DefenseTimerBand
+    {
+        public DefenseTimerBand(bool hasWindup, DefenseTimerSegment windup, DefenseTimerSegment window)
+        {
+            this.HasWindup = hasWindup;
+            this.Windup = windup;
+            this.Window = window;
+        }
+
+        public bool HasWindup { get; }
+
+        public DefenseTimerSegment Windup { get; }
+
+        public DefenseTimerSegment Window { get; }
+    }
+
+    /// <summary>
+    /// Shared parry and timed-block timer drawn on the top edge of a dual-layer attack indicator.
+    /// The split follows remaining clock time, so the stripe stays readable on short tells.
     /// </summary>
     public static class DefenseWindowMark
     {
@@ -44,84 +62,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         }
 
         /// <summary>
-        /// Same curve as the inner-fill progress tween.
+        /// Places the timer on the top edge. <paramref name="linearProgress"/> and <paramref name="windowStart"/>
+        /// are clock fractions. <paramref name="worldThickness"/> is converted with
+        /// <paramref name="outerWorldHeight"/> so every zone gets the same stripe.
         /// </summary>
-        public static float EaseInCubic(float linearProgress)
+        public static DefenseTimerBand Evaluate(
+            float linearProgress,
+            float windowStart,
+            float worldThickness,
+            float outerWorldHeight)
         {
-            return Easing.Evaluate(Mathf.Clamp01(linearProgress), Ease.InCubic);
+            var height = Mathf.Max(0.0001f, Mathf.Abs(outerWorldHeight));
+            var yScale = Mathf.Clamp(worldThickness, 0.02f, 0.5f) / height;
+            var y = 0.5f + (yScale * 0.5f);
+            var start = Mathf.Clamp01(windowStart);
+            var time = Mathf.Clamp01(linearProgress);
+            var hasWindup = start - time > 0.001f;
+            var windup = hasWindup
+                ? Segment(time, start, y, yScale)
+                : default;
+            return new DefenseTimerBand(hasWindup, windup, Segment(start, 1f, y, yScale));
         }
 
-        /// <summary>
-        /// Writes the mark's edges. Directional origins produce one leading-edge bar.
-        /// <see cref="AttackIndicatorOrigin.Center"/> produces a four-edge outline.
-        /// <paramref name="destination"/> must hold at least 4 edges.
-        /// </summary>
-        public static int EvaluateEdges(
-            AttackIndicatorOrigin origin,
-            float easedProgress,
-            float innerStartScale,
-            float thickness,
-            Span<DefenseGateEdge> destination)
+        private static DefenseTimerSegment Segment(float from, float to, float y, float yScale)
         {
-            if (destination.Length < 4)
-            {
-                throw new ArgumentException("Destination must hold 4 edges.", nameof(destination));
-            }
-
-            var thin = Mathf.Clamp(thickness, 0.001f, 0.2f);
-            if (origin == AttackIndicatorOrigin.Center)
-            {
-                AttackIndicatorGrowth.Evaluate(
-                    origin,
-                    easedProgress,
-                    innerStartScale,
-                    out var scale,
-                    out _);
-                var span = Mathf.Max(0.001f, scale.x);
-                thin = Mathf.Min(thin, span * 0.45f);
-                var half = span * 0.5f;
-                destination[0] = new DefenseGateEdge(new Vector3(-half, 0f, 0f), new Vector3(thin, span, 1f));
-                destination[1] = new DefenseGateEdge(new Vector3(half, 0f, 0f), new Vector3(thin, span, 1f));
-                destination[2] = new DefenseGateEdge(new Vector3(0f, -half, 0f), new Vector3(span, thin, 1f));
-                destination[3] = new DefenseGateEdge(new Vector3(0f, half, 0f), new Vector3(span, thin, 1f));
-                return 4;
-            }
-
-            AttackIndicatorGrowth.Evaluate(origin, easedProgress, innerStartScale, out var fillScale, out var fillPosition);
-            Vector3 position;
-            Vector3 barScale;
-            switch (origin)
-            {
-                case AttackIndicatorOrigin.Left:
-                    position = new Vector3(fillPosition.x + (fillScale.x * 0.5f), 0f, 0f);
-                    barScale = new Vector3(thin, 1f, 1f);
-                    break;
-                case AttackIndicatorOrigin.Right:
-                    position = new Vector3(fillPosition.x - (fillScale.x * 0.5f), 0f, 0f);
-                    barScale = new Vector3(thin, 1f, 1f);
-                    break;
-                case AttackIndicatorOrigin.Bottom:
-                    position = new Vector3(0f, fillPosition.y + (fillScale.y * 0.5f), 0f);
-                    barScale = new Vector3(1f, thin, 1f);
-                    break;
-                case AttackIndicatorOrigin.Top:
-                    position = new Vector3(0f, fillPosition.y - (fillScale.y * 0.5f), 0f);
-                    barScale = new Vector3(1f, thin, 1f);
-                    break;
-                case AttackIndicatorOrigin.Back:
-                    position = new Vector3(0f, 0f, fillPosition.z + (fillScale.z * 0.5f));
-                    barScale = new Vector3(1f, 1f, thin);
-                    break;
-                case AttackIndicatorOrigin.Forward:
-                    position = new Vector3(0f, 0f, fillPosition.z - (fillScale.z * 0.5f));
-                    barScale = new Vector3(1f, 1f, thin);
-                    break;
-                default:
-                    return 0;
-            }
-
-            destination[0] = new DefenseGateEdge(position, barScale);
-            return 1;
+            var width = Mathf.Max(0f, to - from);
+            var center = ((from + to) * 0.5f) - 0.5f;
+            return new DefenseTimerSegment(new Vector3(center, y, 0f), new Vector3(width, yScale, 1f));
         }
     }
 }
