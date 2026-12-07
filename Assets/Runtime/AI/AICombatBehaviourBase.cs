@@ -111,6 +111,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             host.HideTelegraphOnActiveEnter = () => this.HideTelegraphOnActiveEnter;
             host.IndicatorGrowthOrigin = () => this.IndicatorGrowthOrigin;
             host.MoveId = () => this.MoveId;
+            host.Source = () => this;
             host.WorldPosition = () => this.transform.position;
             host.Bus = () => this.Bus;
             host.TelegraphVisual = () => this.telegraphVisual;

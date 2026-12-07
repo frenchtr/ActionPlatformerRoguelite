@@ -12,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
     /// <summary>
     /// Fires Cinemachine Impulse for combat hits and defense impacts
     /// (timed block, parry deflect), scaled by kind, enemy tier, and amount.
+    /// Boss slam detonations use a second, longer impulse source.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CinemachineImpulseSource))]
@@ -32,6 +33,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         [SerializeField]
         private ScreenShakeVelocitySettings velocity = new();
 
+        [SerializeField]
+        private CinemachineImpulseSource heavyImpulseSource;
+
+        [SerializeField]
+        private ScreenShakeHeavyImpactSettings heavyImpact = new();
+
         private ISignalBus Bus => this.signalBus;
 
         private void Awake()
@@ -40,6 +47,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             {
                 this.impulseSource = this.GetComponent<CinemachineImpulseSource>();
             }
+
+            this.ApplyHeavyEnvelope();
         }
 
         private void OnEnable()
@@ -47,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             this.Bus?.Subscribe<DamagedSignal>(this.OnDamaged);
             this.Bus?.Subscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.Bus?.Subscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
+            this.Bus?.Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
         }
 
         private void OnDisable()
@@ -54,6 +64,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             this.Bus?.Unsubscribe<DamagedSignal>(this.OnDamaged);
             this.Bus?.Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.Bus?.Unsubscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
+            this.Bus?.Unsubscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
+        }
+
+        private void OnEnemyAttackPhase(EnemyAttackPhaseSignal signal)
+        {
+            if (!this.HasDistinctHeavySource() || !ScreenShakeHeavyImpact.ShouldShake(signal))
+            {
+                return;
+            }
+
+            var settings = this.heavyImpact ?? new ScreenShakeHeavyImpactSettings();
+            var velocitySettings = settings.Velocity ?? new ScreenShakeVelocitySettings();
+            this.heavyImpulseSource.GenerateImpulseWithVelocity(velocitySettings.Sample());
+        }
+
+        private void ApplyHeavyEnvelope()
+        {
+            if (!this.HasDistinctHeavySource())
+            {
+                return;
+            }
+
+            var settings = this.heavyImpact ?? new ScreenShakeHeavyImpactSettings();
+            var definition = this.heavyImpulseSource.ImpulseDefinition;
+            definition.ImpulseChannel = 1;
+            definition.ImpulseDuration = Mathf.Max(0.01f, settings.ImpulseDuration);
+        }
+
+        private bool HasDistinctHeavySource()
+        {
+            return this.heavyImpulseSource != null
+                && !ReferenceEquals(this.heavyImpulseSource, this.impulseSource);
         }
 
         private void OnDamaged(DamagedSignal signal)
