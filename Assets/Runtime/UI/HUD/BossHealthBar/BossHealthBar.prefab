@@ -201,7 +201,7 @@ MonoBehaviour:
     _useFixedUpdate: 0
     _updateType: 0
   deniedFlashOutSettings:
-    duration: 0.08
+    duration: 0.2
     ease: 5
     customEase:
       serializedVersion: 2
@@ -314,7 +314,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 1
+  m_PresetInfoIsWorld: 0
 --- !u!114 &4690944632993544923
 MonoBehaviour:
   m_ObjectHideFlags: 0
