@@ -16,8 +16,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private TMP_Text titleText;
         [SerializeField]
         private TMP_Text descriptionText;
+        [SerializeField]
+        private Button rerollButton;
 
         public Button Button => this.button;
+
+        public Button RerollButton => this.rerollButton;
 
         public void Bind(OfferingPresentation presentation)
         {
@@ -44,6 +48,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.button.interactable = interactable;
             }
+        }
+
+        public void SetRerollAvailable(bool available, bool interactable)
+        {
+            if (this.rerollButton == null)
+            {
+                return;
+            }
+
+            this.rerollButton.gameObject.SetActive(available);
+            this.rerollButton.interactable = available && interactable;
         }
     }
 }

@@ -22,7 +22,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         private ScriptableSignalBus signalBus;
 
         private bool isDying;
+        private bool holdDespawn;
+        private bool releaseDespawn;
         private ISignalBus Bus => this.signalBus;
+
+        /// <summary>
+        /// Keeps the corpse in the world until <see cref="ReleaseDespawn"/>.
+        /// Call before the death signal so the despawn coroutine observes the hold.
+        /// </summary>
+        public void HoldDespawn()
+        {
+            this.holdDespawn = true;
+        }
+
+        /// <summary>Allows a held corpse to despawn after the next physics step.</summary>
+        public void ReleaseDespawn()
+        {
+            this.releaseDespawn = true;
+        }
 
         private void Awake()
         {
@@ -107,6 +124,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         private IEnumerator DespawnAfterSimulation()
         {
             yield return new WaitForFixedUpdate();
+            while (this.holdDespawn && !this.releaseDespawn)
+            {
+                yield return null;
+            }
+
+            // Offering pause sets timeScale to 0, and FixedUpdate does not run then.
+            // Destroy is safe in that case: the motor simulation is not iterating.
+            if (this.holdDespawn && Time.timeScale > 0f)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+
             if (this != null && this.gameObject != null)
             {
                 Destroy(this.gameObject);

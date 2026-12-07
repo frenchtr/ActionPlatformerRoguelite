@@ -70,6 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.wallet?.Add(currency);
 
             // Capture starter kit before EndRun clears session state.
+            // Starter rows are summary-only and must not publish OfferingBuildChangedSignal.
             this.PrependStarterChoices();
             this.runSession?.EndRun();
 
@@ -107,6 +108,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.kills = 0;
             this.build.Clear();
             this.startTime = startTimeOverride ?? Time.time;
+            this.PublishBuildChanged();
+        }
+
+        /// <summary>
+        /// Drops in-run experience without ending the run, paying meta currency,
+        /// or publishing <see cref="RunEndedSignal"/>.
+        /// </summary>
+        public void ClearExperienceForAbandon()
+        {
+            this.playerExperience?.Experience?.Reset();
         }
 
         public void Dispose()
@@ -196,10 +207,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.build.Add(new RunChoiceSummary
             {
+                Id = signal.Id,
                 Title = signal.DisplayName,
                 Description = signal.Description ?? string.Empty,
                 Icon = signal.Icon,
                 Source = signal.Source,
+            });
+            this.PublishBuildChanged();
+        }
+
+        private void PublishBuildChanged()
+        {
+            this.signalBus?.Publish(new OfferingBuildChangedSignal
+            {
+                Build = this.build.ToArray(),
             });
         }
 
@@ -215,6 +236,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 starters.Add(new RunChoiceSummary
                 {
+                    Id = this.runSession.WeaponId,
                     Title = this.runSession.WeaponId,
                     Description = string.Empty,
                     Icon = null,
@@ -226,6 +248,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 starters.Add(new RunChoiceSummary
                 {
+                    Id = this.runSession.AbilityId,
                     Title = this.runSession.AbilityId,
                     Description = string.Empty,
                     Icon = null,

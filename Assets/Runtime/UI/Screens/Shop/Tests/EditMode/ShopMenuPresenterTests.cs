@@ -209,6 +209,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             view.RaiseItem(0);
 
             Assert.IsTrue(taken.HasValue);
+            Assert.AreEqual(title, taken.Value.Id);
             Assert.AreEqual(title, taken.Value.DisplayName);
             Assert.AreEqual(RunChoiceSource.Shop, taken.Value.Source);
             presenter.Dispose();

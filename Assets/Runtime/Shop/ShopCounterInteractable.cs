@@ -4,7 +4,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 {
@@ -16,9 +15,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
     public sealed class ShopCounterInteractable : MonoBehaviour
     {
         private static readonly Collider[] OverlapBuffer = new Collider[16];
-
-        [SerializeField]
-        private InputActionAsset actions;
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -40,9 +36,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private string promptLabel = "[E] Shop";
 
         private Collider triggerCollider;
-        private InputAction interact;
         private bool playerInRange;
         private bool promptPublished;
+        private CharacterCommandSource playerSource;
+
+        public bool PlayerInRange => this.playerInRange;
 
         private void Awake()
         {
@@ -53,22 +51,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             }
         }
 
-        private void OnEnable()
-        {
-            if (this.actions == null)
-            {
-                return;
-            }
-
-            var map = this.actions.FindActionMap("Player", throwIfNotFound: false);
-            this.interact = map?.FindAction("Interact", throwIfNotFound: false);
-            this.interact?.Enable();
-        }
-
         private void OnDisable()
         {
-            this.interact = null;
             this.playerInRange = false;
+            this.playerSource = null;
             this.PublishPrompt(false);
         }
 
@@ -89,8 +75,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             }
 
             this.PublishPrompt(true);
+        }
 
-            if (this.interact != null && this.interact.WasPressedThisFrame())
+        private void LateUpdate()
+        {
+            if (this.IsInputLocked() || !this.playerInRange)
+            {
+                return;
+            }
+
+            if (this.playerSource != null
+                && this.playerSource.isActiveAndEnabled
+                && this.playerSource.TryTakeInteract())
             {
                 this.TryOpenShop();
             }
@@ -99,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private void RefreshPlayerInRange()
         {
             this.playerInRange = false;
+            this.playerSource = null;
             if (this.triggerCollider == null)
             {
                 return;
@@ -134,6 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 if (hit != null && this.IsPlayer(hit))
                 {
                     this.playerInRange = true;
+                    this.playerSource = FindActiveCommandSource(hit);
                     return;
                 }
             }
@@ -198,6 +196,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private bool IsInputLocked()
         {
             return this.inputGate != null && this.inputGate.IsLocked;
+        }
+
+        private static CharacterCommandSource FindActiveCommandSource(Collider hit)
+        {
+            return CharacterCommandSource.FindActiveOn(hit);
         }
 
         private bool IsPlayer(Collider other)

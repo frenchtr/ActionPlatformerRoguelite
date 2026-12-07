@@ -27,8 +27,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private bool hasRestPosition;
         private Sequence entrance;
         private int activeChoiceCount;
+        private bool choicesInteractable;
+        private bool[] rerollAvailable = Array.Empty<bool>();
 
         public event Action<int> OfferingChosen;
+
+        public event Action<int> RerollChosen;
 
         public bool IsVisible => this.root != null && this.root.activeSelf;
 
@@ -58,6 +62,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 }
 
                 card.Button.onClick.AddListener(() => this.OfferingChosen?.Invoke(index));
+                if (card.RerollButton != null)
+                {
+                    card.RerollButton.onClick.AddListener(() => this.RerollChosen?.Invoke(index));
+                }
             }
 
             if (this.root == null)
@@ -89,7 +97,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             this.StopEntrance();
+            this.choicesInteractable = false;
+            this.rerollAvailable = Array.Empty<bool>();
             this.BindOfferings(offerings, interactable: false);
+            this.ApplyRerollButtons();
             this.root.SetActive(true);
 
             if (!this.TryPlayEntrance())
@@ -98,10 +109,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
         }
 
+        public void SetRerollAvailable(IReadOnlyList<bool> available)
+        {
+            if (available == null)
+            {
+                this.rerollAvailable = Array.Empty<bool>();
+            }
+            else
+            {
+                this.rerollAvailable = new bool[available.Count];
+                for (var i = 0; i < available.Count; i++)
+                {
+                    this.rerollAvailable[i] = available[i];
+                }
+            }
+
+            this.ApplyRerollButtons();
+        }
+
+        public void ReplaceCard(int index, OfferingPresentation presentation, bool rerollAvailable)
+        {
+            if (index < 0 || index >= this.cards.Length)
+            {
+                return;
+            }
+
+            var card = this.cards[index];
+            card?.Bind(presentation);
+            if (index < this.rerollAvailable.Length)
+            {
+                this.rerollAvailable[index] = rerollAvailable;
+            }
+
+            this.ApplyRerollButtons();
+        }
+
         public void Hide()
         {
             this.StopEntrance();
+            this.choicesInteractable = false;
+            this.rerollAvailable = Array.Empty<bool>();
             this.SetChoicesInteractable(false);
+            this.ApplyRerollButtons();
             this.ResetVisualState();
 
             if (this.root != null)
@@ -178,6 +227,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.SetChoicesInteractable(true);
         }
 
+        private void ApplyRerollButtons()
+        {
+            for (var i = 0; i < this.cards.Length; i++)
+            {
+                var card = this.cards[i];
+                if (card == null)
+                {
+                    continue;
+                }
+
+                var available = i < this.activeChoiceCount
+                    && i < this.rerollAvailable.Length
+                    && this.rerollAvailable[i];
+                card.SetRerollAvailable(available, this.choicesInteractable);
+            }
+        }
+
         private void SetChoicesInteractable(bool interactable)
         {
             for (var i = 0; i < this.cards.Length; i++)
@@ -191,6 +257,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 var shouldEnable = interactable && i < this.activeChoiceCount;
                 card.SetInteractable(shouldEnable);
             }
+
+            this.choicesInteractable = interactable && this.activeChoiceCount > 0;
+            this.ApplyRerollButtons();
 
             if (this.canvasGroup != null)
             {

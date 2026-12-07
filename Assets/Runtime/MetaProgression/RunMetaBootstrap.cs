@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
@@ -7,8 +8,12 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.IncomingDamageReduction;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -129,7 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Clears run-scoped relics, evolutions, and offering-mutated loadouts on the player host.
+        /// Clears run-scoped relics, taken unique offerings, evolutions, and offering-mutated loadouts on the player host.
         /// </summary>
         public void ClearOfferingBuild()
         {
@@ -143,7 +148,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         }
 
         /// <summary>
-        /// Clears run-scoped offering build state on an offering host. Order: inventories, then loadouts.
+        /// Clears run-scoped offering build state on an offering host. Order: inventories
+        /// (relics and taken unique offerings), conditions (so a persistent rule unregisters
+        /// without counting as a dispel), dash contact, on-kill registrations, then loadouts.
+        /// The ability loadout also restores a mana cost that Blood Price toggled off.
         /// </summary>
         public static void ClearOfferingBuild(IOfferingHost host)
         {
@@ -155,6 +163,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             if (host.TryGet<IRelicInventory>(out var relics))
             {
                 relics.Clear();
+            }
+
+            if (host.TryGet<ITakenOfferings>(out var takenOfferings))
+            {
+                takenOfferings.Clear();
+            }
+
+            if (host.TryGet<IConditionBank>(out var conditions))
+            {
+                conditions.Clear();
+            }
+
+            if (host.TryGet<IDashContactDamage>(out var dashContact))
+            {
+                dashContact.Disable();
+            }
+
+            if (host.TryGet<IConditionOnKillRelay>(out var onKill))
+            {
+                onKill.Clear();
+            }
+
+            if (host.TryGet<ISustainOnKillRelay>(out var sustainOnKill))
+            {
+                sustainOnKill.Clear();
+            }
+
+            if (host.TryGet<ISustainOnWeaponHitRelay>(out var sustainOnHit))
+            {
+                sustainOnHit.Clear();
+            }
+
+            if (host.TryGet<IRunRewardScalars>(out var rewardScalars))
+            {
+                rewardScalars.Reset();
+            }
+
+            if (host.TryGet<IVitalRegen>(out var vitalRegen))
+            {
+                vitalRegen.ResetTuning();
+            }
+
+            if (host.TryGet<IIncomingDamageReduction>(out var damageReduction))
+            {
+                damageReduction.ResetTuning();
             }
 
             if (host.TryGet<IEvolutionState>(out var evolutions))
@@ -169,7 +222,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             if (host.TryGet<IAbilityLoadout>(out var ability))
             {
+                ability.SetSpendsHealthInsteadOfMana(false);
                 ability.Reset();
+            }
+
+            if (host.TryGet<IHasMoveSpeed>(out var moveSpeed)
+                && moveSpeed.MoveSpeed is global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats.Stat moveStat)
+            {
+                moveStat.ClearModifiers();
+            }
+
+            if (host.TryGet<IBlockTuning>(out var blockTuning))
+            {
+                blockTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IParryTuning>(out var parryTuning))
+            {
+                parryTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IDashTuning>(out var dashTuning))
+            {
+                dashTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IJumpTuning>(out var jumpTuning))
+            {
+                jumpTuning.ResetTuning();
             }
         }
 

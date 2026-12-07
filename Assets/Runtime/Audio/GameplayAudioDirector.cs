@@ -157,6 +157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private ISignalScope scope;
         private bool bossMixActive;
         private bool runEndMixActive;
+        private bool victoryFanfarePlayed;
         private SoundCue activeBed;
         private SoundCue activeMusic;
 
@@ -197,6 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.scope = this.bus.CreateScope();
             this.scope.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.scope.Subscribe<BossEncounterStartedSignal>(this.OnBossStarted);
+            this.scope.Subscribe<BossVictoryFanfareRequestedSignal>(this.OnVictoryFanfareRequested);
             this.scope.Subscribe<RunEndedSignal>(this.OnRunEnded);
             this.scope.Subscribe<HubChromeAvailabilityChangedSignal>(this.OnHubChromeAvailabilityChanged);
             this.scope.Subscribe<LevelUpSignal>(this.OnLevelUp);
@@ -223,6 +225,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
+            if (signal.SuppressClearFanfare)
+            {
+                return;
+            }
+
             this.Play(this.roomCleared);
         }
 
@@ -235,15 +242,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.ApplyMusic(this.bossMusic, allowCrossfade: false);
         }
 
+        private void OnVictoryFanfareRequested(BossVictoryFanfareRequestedSignal signal)
+        {
+            this.victoryFanfarePlayed = true;
+            this.Play(this.runVictoryStinger);
+        }
+
         private void OnRunEnded(RunEndedSignal signal)
         {
             this.runEndMixActive = true;
             this.audio?.TransitionTo(AudioSnapshotId.RunEnd);
             this.StopBed();
             this.ApplyMusic(null, allowCrossfade: false);
-            this.Play(signal.Outcome == RunOutcome.Victory
-                ? this.runVictoryStinger
-                : this.runDeathStinger);
+            if (signal.Outcome == RunOutcome.Victory)
+            {
+                if (!this.victoryFanfarePlayed)
+                {
+                    this.Play(this.runVictoryStinger);
+                }
+            }
+            else
+            {
+                this.Play(this.runDeathStinger);
+            }
+
+            this.victoryFanfarePlayed = false;
         }
 
         /// <summary>
@@ -425,7 +448,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void ApplyRoomBeds(RoomType roomType, bool allowMusicCrossfade)
         {
-            if (roomType == RoomType.Hub)
+            if (roomType == RoomType.Home)
             {
                 this.ApplyHubBeds();
                 return;
@@ -449,7 +472,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
-            this.PlayBed(this.ResolveBed(RoomType.Hub));
+            this.PlayBed(this.ResolveBed(RoomType.Home));
             this.ApplyMusic(null, allowCrossfade: false);
         }
 
@@ -472,8 +495,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         {
             return roomType switch
             {
-                RoomType.Hub => this.hubBed ?? this.dungeonBed,
+                RoomType.Home => this.hubBed ?? this.dungeonBed,
                 RoomType.Shop => this.shopBed ?? this.hubBed ?? this.dungeonBed,
+                RoomType.Rest => this.shopBed ?? this.hubBed ?? this.dungeonBed,
                 RoomType.Boss => this.bossBed ?? this.dungeonBed,
                 RoomType.Gate => this.dungeonBed,
                 _ => this.dungeonBed,
@@ -488,9 +512,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         {
             return roomType switch
             {
-                RoomType.Hub => this.hubMusic,
+                RoomType.Home => this.hubMusic,
                 RoomType.Boss => this.bossMusic,
                 RoomType.Shop => this.calmMusic,
+                RoomType.Rest => this.calmMusic,
                 RoomType.Event => this.calmMusic,
                 RoomType.Gate => this.encounterMusic,
                 RoomType.Horde => this.encounterMusic,

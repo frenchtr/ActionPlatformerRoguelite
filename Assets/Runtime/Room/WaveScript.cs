@@ -1,0 +1,450 @@
+using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
+{
+    /// <summary>
+    /// Horde wave content: state, spawn, motor sync, scene move, squad register, endless flag.
+    /// Reads the director's serialized fields when a method runs.
+    /// </summary>
+    public sealed class WaveScript : IEncounterScript
+    {
+        private readonly RoomWaveDirector host;
+        private EncounterClearTracker tracker;
+        private SpawnTelegraphView telegraphView;
+        private WaveSpawnLayout.SpawnPose[] pendingPoses;
+        private System.Random random;
+        private bool telegraphShown;
+        private bool releasing;
+        private WaveDefinition releasingWave;
+        private int spawnedThisRelease;
+
+        public WaveScript(RoomWaveDirector host)
+        {
+            this.host = host;
+        }
+
+        public void AttachTracker(EncounterClearTracker clearTracker)
+        {
+            this.tracker = clearTracker;
+        }
+
+        public bool IsCleared
+        {
+            get
+            {
+                var state = this.host.WaveState;
+                return state != null && state.IsCleared;
+            }
+        }
+
+        public bool SuppressClearPublish => this.host.EndlessMode;
+
+        public void OnSessionArmed()
+        {
+            this.ClearTelegraph();
+            var waves = this.host.WaveDefinitions;
+            var telegraphSeconds = this.host.WaveTelegraphSeconds;
+            var state = new WaveEncounterState(
+                waves,
+                this.host.EndlessMode,
+                telegraphSeconds,
+                skipOpeningWaveDelay: telegraphSeconds > 0f);
+            state.Start();
+            this.host.WaveState = state;
+            Debug.Log(
+                $"[RoomWaveDirector] {this.host.RoomId} encounter started ({waves.Length} waves, endless={this.host.EndlessMode})",
+                this.host);
+        }
+
+        public void Tick(float deltaTime)
+        {
+            var state = this.host.WaveState;
+            if (state == null || state.IsCleared)
+            {
+                return;
+            }
+
+            this.EnsureTelegraphShown();
+            state.Tick(deltaTime);
+            if (this.telegraphShown && this.telegraphView != null)
+            {
+                this.telegraphView.Advance(deltaTime);
+            }
+
+            if (state.TryConsumeSpawn(out var wave))
+            {
+                if (this.telegraphShown && this.telegraphView != null)
+                {
+                    this.releasing = true;
+                    this.releasingWave = wave;
+                    this.spawnedThisRelease = 0;
+                    this.SpawnReady(wave);
+                }
+                else
+                {
+                    this.SpawnWave(wave);
+                }
+            }
+            else if (this.releasing)
+            {
+                this.SpawnReady(this.releasingWave);
+            }
+
+            this.telegraphView?.Tick(deltaTime);
+        }
+
+        public void OnCombatantDied()
+        {
+            var state = this.host.WaveState;
+            if (state == null)
+            {
+                return;
+            }
+
+            state.NotifyEnemyDied();
+            Debug.Log(
+                $"[RoomWaveDirector] {this.host.RoomId} enemy died; alive={state.AliveCount} wave={state.WaveIndex} waitingSpawn={state.IsWaitingToSpawn} cleared={state.IsCleared}",
+                this.host);
+        }
+
+        public void OnPlayerEnteredRoom()
+        {
+        }
+
+        public void SpawnWave(WaveDefinition wave)
+        {
+            if (!this.CanSpawn())
+            {
+                return;
+            }
+
+            var poses = this.SelectPoses(wave.Count);
+            if (poses.Length == 0)
+            {
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
+                return;
+            }
+
+            this.ReconcileSpawnedCount(wave, poses.Length);
+            this.LogWave(poses.Length);
+            for (var i = 0; i < poses.Length; i++)
+            {
+                this.SpawnOne(wave, i, poses[i]);
+            }
+        }
+
+        public int DebugKillEnemies()
+        {
+            var killed = 0;
+            var killables = UnityEngine.Object.FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
+            for (var i = 0; i < killables.Length; i++)
+            {
+                var killable = killables[i];
+                if (!this.IsDirectorSceneEnemy(killable))
+                {
+                    continue;
+                }
+
+                if (killable.Killable == null || killable.IsKilled)
+                {
+                    continue;
+                }
+
+                killable.Killable.Kill();
+                killed++;
+            }
+
+            return killed;
+        }
+
+        public string DebugSkipWave()
+        {
+            var state = this.host.WaveState;
+            if (state == null || state.IsCleared)
+            {
+                return $"{this.host.RoomId}: no active wave to skip.";
+            }
+
+            var removed = this.DestroyEnemiesSilent();
+            this.tracker?.ClearAlive();
+            this.ClearTelegraph();
+            state.ForceAdvanceWave();
+            return $"{this.host.RoomId}: skipped wave (removed={removed}, waveIndex={state.WaveIndex}, cleared={state.IsCleared}).";
+        }
+
+        public void ClearTelegraph()
+        {
+            this.telegraphView?.Clear();
+            this.telegraphShown = false;
+            this.releasing = false;
+            this.spawnedThisRelease = 0;
+            this.pendingPoses = null;
+        }
+
+        private int DestroyEnemiesSilent()
+        {
+            var removed = 0;
+            var killables = UnityEngine.Object.FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
+            for (var i = 0; i < killables.Length; i++)
+            {
+                var killable = killables[i];
+                if (!this.IsDirectorSceneEnemy(killable))
+                {
+                    continue;
+                }
+
+                UnityEngine.Object.Destroy(killable.gameObject);
+                removed++;
+            }
+
+            return removed;
+        }
+
+        private bool IsDirectorSceneEnemy(KillableBehaviour killable)
+        {
+            if (killable == null || killable.gameObject.scene != this.host.gameObject.scene)
+            {
+                return false;
+            }
+
+            return killable.GetComponentInParent<PlayerCharacter.PlayerCharacter>() == null;
+        }
+
+        private void SpawnReady(WaveDefinition wave)
+        {
+            if (this.telegraphView == null || !this.CanSpawn())
+            {
+                return;
+            }
+
+            var ready = this.telegraphView.CollectReady();
+            if (ready.Count == 0)
+            {
+                return;
+            }
+
+            var indices = new int[ready.Count];
+            for (var i = 0; i < ready.Count; i++)
+            {
+                indices[i] = ready[i];
+            }
+
+            var planned = this.pendingPoses != null ? this.pendingPoses.Length : wave.Count;
+            if (this.spawnedThisRelease == 0)
+            {
+                this.ReconcileSpawnedCount(wave, planned);
+                this.LogWave(planned);
+            }
+
+            for (var i = 0; i < indices.Length; i++)
+            {
+                var index = indices[i];
+                var pose = this.PoseAt(index);
+                if (this.telegraphView.TryCopyPosition(index, out var marked))
+                {
+                    pose = new WaveSpawnLayout.SpawnPose(marked, pose.Rotation);
+                }
+
+                this.SpawnOne(wave, index, pose);
+                this.telegraphView.BeginFade(index, SpawnTelegraphTiming.FadeSeconds, deferTick: true);
+                this.spawnedThisRelease++;
+            }
+
+            if (this.spawnedThisRelease >= planned)
+            {
+                this.releasing = false;
+                this.telegraphShown = false;
+                this.pendingPoses = null;
+            }
+        }
+
+        private bool CanSpawn()
+        {
+            var prefab = this.host.WaveEnemyPrefab;
+            var points = this.host.WaveSpawnPoints;
+            if (prefab == null || points == null || points.Length == 0)
+            {
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
+                return false;
+            }
+
+            return true;
+        }
+
+        private void LogWave(int spawned)
+        {
+            var state = this.host.WaveState;
+            var absoluteWave = state.AbsoluteWaveIndex;
+            var waves = this.host.WaveDefinitions;
+            Debug.Log(
+                $"[RoomWaveDirector] {this.host.RoomId} spawning wave {absoluteWave + 1}" +
+                (this.host.EndlessMode ? $" (loop {state.LoopsCompleted + 1})" : $"/{waves.Length}") +
+                $" count={spawned}",
+                this.host);
+        }
+
+        private WaveSpawnLayout.SpawnPose[] SelectPoses(int count)
+        {
+            this.random ??= new System.Random();
+            return WaveSpawnLayout.Select(this.host.WaveSpawnPoints, count, this.random);
+        }
+
+        private WaveSpawnLayout.SpawnPose PoseAt(int index)
+        {
+            if (this.pendingPoses != null && index >= 0 && index < this.pendingPoses.Length)
+            {
+                return this.pendingPoses[index];
+            }
+
+            var points = this.host.WaveSpawnPoints;
+            var point = points[index % points.Length];
+            var position = point.position;
+            position.y += WaveSpawnLayout.DefaultSpawnLift;
+            return new WaveSpawnLayout.SpawnPose(position, point.rotation);
+        }
+
+        private void ReconcileSpawnedCount(WaveDefinition wave, int spawned)
+        {
+            var state = this.host.WaveState;
+            if (state == null || spawned <= 0 || spawned >= wave.Count)
+            {
+                return;
+            }
+
+            Debug.Log(
+                $"[RoomWaveDirector] {this.host.RoomId} wave asked for {wave.Count} enemies. Spawning {spawned} so at most {WaveSpawnLayout.MaxUsePercent}% of the spawn points are used.",
+                this.host);
+            state.NoteSpawned(spawned);
+        }
+
+        private void SpawnOne(WaveDefinition wave, int index, WaveSpawnLayout.SpawnPose pose)
+        {
+            var prefab = this.host.WaveEnemyPrefab;
+            var position = pose.Position;
+            var rotation = pose.Rotation;
+            var instance = UnityEngine.Object.Instantiate(prefab, position, rotation);
+            var absoluteWave = this.host.WaveState.AbsoluteWaveIndex;
+            instance.name = $"{prefab.name}_W{absoluteWave}_{index}";
+
+            if (instance.scene != this.host.gameObject.scene)
+            {
+                SceneManager.MoveGameObjectToScene(instance, this.host.gameObject.scene);
+            }
+
+            SyncSpawnedMotor(instance, position, rotation);
+
+            if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
+            {
+                this.tracker?.Register(healthBehaviour.GetEntityId());
+            }
+            else
+            {
+                Debug.LogError(
+                    $"[RoomWaveDirector] {instance.name} spawned without HealthBehaviour — wave clear will stall",
+                    instance);
+            }
+
+            var playerRoot = this.host.WavePlayerService?.Player?.Root;
+            if (playerRoot != null && instance.TryGetComponent<IPlayerTargetContext>(out var targetContext))
+            {
+                targetContext.SetPlayerTarget(playerRoot);
+            }
+
+            if (wave.Count > 1)
+            {
+                var activeCoordinator = this.host.WaveSquad;
+                if (activeCoordinator == null)
+                {
+                    activeCoordinator = this.host.GetComponent<SquadCoordinator>()
+                        ?? this.host.gameObject.AddComponent<SquadCoordinator>();
+                    this.host.WaveSquad = activeCoordinator;
+                }
+
+                if (instance.TryGetComponent<SquadMemberSensor>(out var squadMember))
+                {
+                    activeCoordinator.Register(squadMember);
+                }
+            }
+        }
+
+        private void EnsureTelegraphShown()
+        {
+            var state = this.host.WaveState;
+            var telegraphSeconds = this.host.WaveTelegraphSeconds;
+            if (this.telegraphShown
+                || state == null
+                || !state.IsWaitingToSpawn
+                || telegraphSeconds <= 0f)
+            {
+                return;
+            }
+
+            if (!state.TryPeekPendingWave(out var wave))
+            {
+                return;
+            }
+
+            this.pendingPoses = this.SelectPoses(wave.Count);
+            if (this.pendingPoses.Length == 0)
+            {
+                return;
+            }
+
+            var positions = new Vector3[this.pendingPoses.Length];
+            for (var i = 0; i < this.pendingPoses.Length; i++)
+            {
+                positions[i] = this.pendingPoses[i].Position;
+            }
+
+            var coverRadius = SpawnTelegraphTiming.MeasureCoverRadius(this.host.WaveEnemyPrefab);
+            this.spawnedThisRelease = 0;
+            this.releasing = false;
+            this.EnsureView().Begin(
+                positions,
+                coverRadius,
+                SpawnTelegraphTiming.CircleDiameter,
+                SpawnTelegraphTiming.PillarHeight,
+                telegraphSeconds,
+                SpawnTelegraphTiming.StaggerSeconds);
+            this.telegraphShown = true;
+        }
+
+        private SpawnTelegraphView EnsureView()
+        {
+            if (this.telegraphView != null)
+            {
+                return this.telegraphView;
+            }
+
+            var viewObject = new GameObject("SpawnTelegraph");
+            viewObject.transform.SetParent(this.host.transform, false);
+            this.telegraphView = viewObject.AddComponent<SpawnTelegraphView>();
+            return this.telegraphView;
+        }
+
+        private static void SyncSpawnedMotor(GameObject instance, Vector3 position, Quaternion rotation)
+        {
+            var motor = instance.GetComponent<KinematicCharacterMotor>()
+                        ?? instance.GetComponentInChildren<KinematicCharacterMotor>(true);
+            if (motor == null)
+            {
+                return;
+            }
+
+            if (motor.Transform != null)
+            {
+                motor.SetPositionAndRotation(position, rotation, bypassInterpolation: true);
+            }
+            else
+            {
+                motor.InitialTickPosition = position;
+                motor.InitialTickRotation = rotation;
+            }
+        }
+    }
+}

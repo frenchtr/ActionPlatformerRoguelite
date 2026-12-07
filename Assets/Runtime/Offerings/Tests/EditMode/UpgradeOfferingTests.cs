@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
@@ -14,15 +15,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         public void WeaponDamageUpgrade_AddsToDamageBase()
         {
             var offering = ScriptableObject.CreateInstance<WeaponDamageUpgradeOffering>();
-            SetField(offering, "amount", 10f);
+            var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(modify, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(modify, "mode", ModifierStackingMode.Additive);
+            SetField(modify, "value", 10f);
+            SetField(offering, "effects", new EffectTemplate[] { modify });
             var damage = new Stat { Base = 20f };
             var host = new MultiHost().With<IWeaponLoadout>(new FakeWeaponLoadout(damage));
 
             Assert.IsTrue(offering.CanOffer(host));
             offering.Apply(host);
 
-            Assert.That(damage.Base, Is.EqualTo(30f));
+            Assert.That(damage.Base, Is.EqualTo(20f));
+            Assert.That(damage.Value, Is.EqualTo(30f));
+            Assert.That(damage.Modifiers.Count, Is.EqualTo(1));
+            Assert.That(damage.Modifiers[0].Source, Is.SameAs(offering));
             Assert.That(offering.Kind, Is.EqualTo(OfferingKind.WeaponUpgrade));
+
+            Object.DestroyImmediate(modify);
+            Object.DestroyImmediate(offering);
         }
 
         [Test]
@@ -136,6 +147,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.AddDamageBonus(damageBonus);
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;
@@ -160,6 +191,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             public IAbilityCooldown Cooldown { get; } = null;
             public float CooldownDuration => this.duration;
 
+            
+            public IStat Damage { get; } = null;
+
+            public IStat Radius { get; } = null;
+
+            public void ReduceCost(float amount)
+            {
+            }
+
+            public float GetAbilityCostAmount()
+            {
+                return 0f;
+            }
+
             public bool IsEvolved { get; private set; }
 
             public void SetCooldownDuration(float value)
@@ -173,10 +218,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;
                 this.duration = this.baselineDuration;
+            }
+
+            public void ConvertManaCostToHealthCost()
+            {
+            }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+            {
             }
         }
     }

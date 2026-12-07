@@ -3,14 +3,17 @@
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode",
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "TravisRFrench.ActionPlatformerRoguelite.Editor",
         "TravisRFrench.Signals.Runtime",
         "KinematicCharacterController",
         "Unity.Behavior",
         "Unity.Behavior.SerializableGUID",
         "Unity.TextMeshPro",
+        "Unity.Timeline",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "UniTask"
+        "UniTask",
+        "PrimeTween.Runtime"
     ],
     "includePlatforms": [
         "Editor"

@@ -64,6 +64,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void Draw_SkipsExcludedOfferings_WithoutDuplicates()
+        {
+            var a = CreateSustain("A");
+            var b = CreateSustain("B");
+            var c = CreateSustain("C");
+            var d = CreateSustain("D");
+            var e = CreateSustain("E");
+            var pool = CreateComposite(CreateSustainPool(a, b, c, d, e));
+
+            var drawn = pool.Draw(3, CreateFullHost(), new System.Random(1), new[] { a, b, c });
+
+            Assert.AreEqual(2, drawn.Count);
+            var drawnSet = new HashSet<IOffering>(drawn);
+            Assert.IsFalse(drawnSet.Contains(a));
+            Assert.IsFalse(drawnSet.Contains(b));
+            Assert.IsFalse(drawnSet.Contains(c));
+            Assert.AreEqual(2, drawnSet.Count);
+        }
+
+        [Test]
         public void Draw_MixesKindsFromProviders()
         {
             var sustain = CreateSustain("Mending");
@@ -206,6 +226,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.AddDamageBonus(damageBonus);
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;
@@ -224,6 +264,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             public IAbilityCooldown Cooldown { get; } = null;
             public float CooldownDuration => this.duration;
 
+            
+            public IStat Damage { get; } = null;
+
+            public IStat Radius { get; } = null;
+
+            public void ReduceCost(float amount)
+            {
+            }
+
+            public float GetAbilityCostAmount()
+            {
+                return 0f;
+            }
+
             public bool IsEvolved { get; private set; }
 
             public void SetCooldownDuration(float value)
@@ -237,10 +291,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;
                 this.duration = this.baselineDuration;
+            }
+
+            public void ConvertManaCostToHealthCost()
+            {
+            }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+            {
             }
         }
     }

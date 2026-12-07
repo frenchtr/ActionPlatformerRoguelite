@@ -16,6 +16,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
         private TweenSettings fillTweenSettings = new(0.35f, Ease.OutQuad);
         [SerializeField]
         private TweenSettings spendTrailTweenSettings = new(0.45f, Ease.InOutSine, startDelay: 0.35f);
+        [SerializeField]
+        private Image deniedFlashImage;
+        [SerializeField]
+        private TweenSettings deniedFlashInSettings = new(0.08f, Ease.OutQuad);
+        [SerializeField]
+        private TweenSettings deniedFlashOutSettings = new(0.08f, Ease.InQuad);
+        [SerializeField]
+        [Range(0f, 1f)]
+        private float minDeniedFlashFill = 0.04f;
+
+        private const int DeniedFlashCount = 3;
+
+        private Sequence deniedFlash;
 
         public void AnimateTo(float percentage)
         {
@@ -65,10 +78,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
             Tween.StopAll(this.fillImage);
             Tween.StopAll(this.spendTrailImage);
             Tween.StopAll(this.restoreTrailImage);
+            this.StopDeniedFlash();
 
             this.fillImage.fillAmount = percentage;
             this.spendTrailImage.fillAmount = percentage;
             this.restoreTrailImage.fillAmount = percentage;
+        }
+
+        public void FlashDenied(float percentage)
+        {
+            if (this.deniedFlashImage == null)
+            {
+                return;
+            }
+
+            this.StopDeniedFlash();
+            this.deniedFlashImage.fillAmount = ResolveDeniedFlashFill(percentage, this.minDeniedFlashFill);
+            this.deniedFlashImage.color = new Color(1f, 1f, 1f, 0f);
+            var sequence = Sequence.Create();
+            for (var i = 0; i < DeniedFlashCount; i++)
+            {
+                sequence = sequence
+                    .Chain(Tween.Alpha(this.deniedFlashImage, 1f, this.deniedFlashInSettings))
+                    .Chain(Tween.Alpha(this.deniedFlashImage, 0f, this.deniedFlashOutSettings));
+            }
+
+            this.deniedFlash = sequence;
         }
 
         private void OnDisable()
@@ -76,6 +111,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
             Tween.StopAll(this.fillImage);
             Tween.StopAll(this.spendTrailImage);
             Tween.StopAll(this.restoreTrailImage);
+            this.StopDeniedFlash();
+        }
+
+        private void StopDeniedFlash()
+        {
+            if (this.deniedFlash.isAlive)
+            {
+                this.deniedFlash.Stop();
+            }
+
+            this.deniedFlash = default;
+
+            if (this.deniedFlashImage == null)
+            {
+                return;
+            }
+
+            Tween.StopAll(this.deniedFlashImage);
+            var color = this.deniedFlashImage.color;
+            color.a = 0f;
+            this.deniedFlashImage.color = color;
+        }
+
+        private static float ResolveDeniedFlashFill(float percentage, float minimumWhenEmpty)
+        {
+            percentage = Mathf.Clamp01(percentage);
+            if (percentage <= 0f)
+            {
+                return Mathf.Clamp01(minimumWhenEmpty);
+            }
+
+            return percentage;
         }
     }
 }

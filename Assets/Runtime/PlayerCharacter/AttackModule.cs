@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
@@ -9,9 +10,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// <summary>
     /// Face-aimed primary strike: press Attack for one swing toward <see cref="CharacterSimulationContext.FacingSign"/>.
     /// Edge-triggered only — hold does not autofire. Hits each <see cref="IHasHealth"/> at most once per swing.
+    /// Parry/deflect is owned by <see cref="ParryModule"/>; this module applies riposte damage
+    /// when striking an enemy during post-deflect vulnerability (APR-146).
     /// </summary>
     public class AttackModule : CharacterModule, IDamageSource, IWeaponLoadout
     {
+        public const float MinimumRecoveryDuration = 0.05f;
+
         private static readonly Collider[] HitBuffer = new Collider[16];
 
         [SerializeField]
@@ -50,9 +55,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private SoundCue dashSwingCue;
 
+        [SerializeField]
+        [Tooltip("Played once per confirmed hit that is not a riposte.")]
+        private SoundCue hitCue;
+
+        [SerializeField]
+        [Tooltip("Played once when a riposte hit connects.")]
+        private SoundCue riposteCue;
+
+        [Header("Riposte")]
+        [Tooltip("Damage multiplier applied when Attack hits an enemy during its post-deflect vulnerability.")]
+        [SerializeField]
+        private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
+
         private Stat damageStat;
         private bool isEvolved;
         private DashModule dashModule;
+        private bool attackBaselinesCaptured;
+        private float baselineActiveDuration;
+        private float baselineRecoveryDuration;
+        private Vector3 baselineHitboxSize;
+        private float baselineHitboxForwardOffset;
+        private float baselineRiposteDamageMultiplier;
 
         public override int Priority => 30;
 
@@ -61,6 +85,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public IStat Damage => this.damageStat;
 
         public bool IsEvolved => this.isEvolved;
+
+        public float RiposteDamageMultiplier => this.riposteDamageMultiplier;
 
         private readonly HashSet<IHasHealth> hitThisSwing = new();
         private float activeRemaining;
@@ -76,6 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 Base = this.damage,
             };
+            this.CaptureAttackBaselines();
         }
 
         public void AddDamageBonus(float amount)
@@ -90,28 +117,103 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public void Evolve(float damageBonus)
         {
-            if (this.isEvolved)
+            // Damage lives on the evolution's Effect. This call only latches the form.
+            this.isEvolved = true;
+        }
+
+        public void ReduceRecoveryDuration(float amount)
+        {
+            if (amount <= 0f)
             {
                 return;
             }
 
-            this.isEvolved = true;
-            this.AddDamageBonus(Mathf.Max(0f, damageBonus));
+            this.CaptureAttackBaselines();
+            this.recoveryDuration = Mathf.Max(MinimumRecoveryDuration, this.recoveryDuration - amount);
+        }
+
+        public void AddActiveDuration(float amount)
+        {
+            if (amount == 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.activeDuration = Mathf.Max(0f, this.activeDuration + amount);
+        }
+
+        public void AddHitboxSize(float additive)
+        {
+            if (additive == 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.hitboxSize.x = Mathf.Max(0f, this.hitboxSize.x + additive);
+            this.hitboxSize.y = Mathf.Max(0f, this.hitboxSize.y + additive);
+        }
+
+        public void AddForwardReach(float amount)
+        {
+            if (amount == 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.hitboxForwardOffset = Mathf.Max(0f, this.hitboxForwardOffset + amount);
+        }
+
+        public void AddRiposteMultiplier(float amount)
+        {
+            if (amount == 0f)
+            {
+                return;
+            }
+
+            this.CaptureAttackBaselines();
+            this.riposteDamageMultiplier = Mathf.Max(0f, this.riposteDamageMultiplier + amount);
         }
 
         public void Reset()
         {
             this.isEvolved = false;
+            this.CaptureAttackBaselines();
             if (this.damageStat == null)
             {
                 this.damageStat = new Stat
                 {
                     Base = this.damage,
                 };
+            }
+            else
+            {
+                this.damageStat.ClearModifiers();
+                this.damageStat.Base = this.damage;
+            }
+
+            this.activeDuration = this.baselineActiveDuration;
+            this.recoveryDuration = this.baselineRecoveryDuration;
+            this.hitboxSize = this.baselineHitboxSize;
+            this.hitboxForwardOffset = this.baselineHitboxForwardOffset;
+            this.riposteDamageMultiplier = this.baselineRiposteDamageMultiplier;
+        }
+
+        private void CaptureAttackBaselines()
+        {
+            if (this.attackBaselinesCaptured)
+            {
                 return;
             }
 
-            this.damageStat.Base = this.damage;
+            this.baselineActiveDuration = this.activeDuration;
+            this.baselineRecoveryDuration = this.recoveryDuration;
+            this.baselineHitboxSize = this.hitboxSize;
+            this.baselineHitboxForwardOffset = this.hitboxForwardOffset;
+            this.baselineRiposteDamageMultiplier = this.riposteDamageMultiplier;
+            this.attackBaselinesCaptured = true;
         }
 
         /// <summary>
@@ -138,6 +240,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (!this.IsAttacking
                 && context.Command.AttackDown
+                && !context.SuppressAttack
                 && this.recoveryRemaining <= 0f)
             {
                 this.BeginSwing(context);
@@ -234,7 +337,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     continue;
                 }
 
-                target.Health.TakeDamage(this, this.damageStat.Value, null);
+                var riposteTarget = hit.GetComponentInParent<IRiposteVulnerable>();
+                var amount = RiposteDamage.Resolve(
+                    this.damageStat.Value,
+                    this.riposteDamageMultiplier,
+                    riposteTarget,
+                    out var wasRiposte);
+                target.Health.TakeDamage(this, amount, null);
+                this.audioService?.Play(wasRiposte ? this.riposteCue : this.hitCue);
             }
         }
 

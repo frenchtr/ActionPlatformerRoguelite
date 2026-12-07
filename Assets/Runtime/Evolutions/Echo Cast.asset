@@ -15,7 +15,21 @@ MonoBehaviour:
   id: echo-cast
   displayName: Echo Cast
   description: Evolve your ability into a rapid echo (-2s cooldown). Requires Swift Mind.
-  icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
+  icon: {fileID: 21300000, guid: 10492d3ab5b3c3443ae4c4f89de52caa, type: 3}
   target: 1
   requiredRelicId: swift-mind
-  transformAmount: 2
+  effects:
+  - {fileID: 2000000001}
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ba447c138d14ea6ad84af3e1fd9d498, type: 3}
+  m_Name: Echo Cast Cooldown
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ReduceAbilityCooldownEffectTemplate
+  amount: 2

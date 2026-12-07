@@ -28,6 +28,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
             AIBlackboardVariableNames.DistanceToPlayer,
             AIBlackboardVariableNames.VerticalOffsetToPlayer,
             AIBlackboardVariableNames.IsPlayerElevated,
+            AIBlackboardVariableNames.IsStuck,
+            AIBlackboardVariableNames.StuckEscape,
             AIBlackboardVariableNames.DistanceToFacingWall,
             AIBlackboardVariableNames.PlayerCornerednessRatio,
             AIBlackboardVariableNames.CurrentHealthRatio,

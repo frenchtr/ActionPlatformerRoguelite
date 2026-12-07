@@ -24,3 +24,5 @@ MonoBehaviour:
     price: 35
   - kind: 4
     price: 50
+  - kind: 5
+    price: 30

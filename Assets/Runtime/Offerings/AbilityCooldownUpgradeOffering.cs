@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
@@ -16,7 +18,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private Sprite icon;
         [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
         private float amount = 0.5f;
+        [SerializeField]
+        private bool isUnique;
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -25,11 +31,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
         public Sprite Icon => this.icon;
 
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
+
         public OfferingKind Kind => OfferingKind.AbilityUpgrade;
 
         public bool CanOffer(IOfferingHost host)
         {
-            return host != null && host.TryGet<IAbilityLoadout>(out _);
+            if (host == null || !host.TryGet<IAbilityLoadout>(out _))
+            {
+                return false;
+            }
+
+            return UniqueOfferingRules.Allows(this.isUnique, this, host);
         }
 
         public void Apply(IOfferingHost host)
@@ -39,8 +53,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return;
             }
 
-            var next = Mathf.Max(0.5f, loadout.CooldownDuration - this.amount);
-            loadout.SetCooldownDuration(next);
+            if (this.effects != null && this.effects.Length > 0)
+            {
+                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            }
+            else
+            {
+                var next = Mathf.Max(0.5f, loadout.CooldownDuration - this.amount);
+                loadout.SetCooldownDuration(next);
+            }
+
+            UniqueOfferingRules.MarkTaken(this.isUnique, this, host);
         }
     }
 }

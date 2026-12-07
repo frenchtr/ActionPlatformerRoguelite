@@ -139,23 +139,27 @@ public static class BuildTeachingHorde
 
         chain.SetEntries(new[]
         {
-            new EncounterChainEntry("Hub", RoomType.Hub),
+            new EncounterChainEntry("Hub", RoomType.Home),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry(TeachingWaveConfig.SceneName, RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Horde_01", RoomType.Horde),
+            new EncounterChainEntry("Combat_01", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Horde_02", RoomType.Horde),
+            new EncounterChainEntry("Combat_02", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Elite", RoomType.Elite),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Shop", RoomType.Shop),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Horde_03", RoomType.Horde),
+            new EncounterChainEntry("Combat_03", RoomType.Horde),
+            new EncounterChainEntry("Gate", RoomType.Gate),
+            new EncounterChainEntry("Combat_04", RoomType.Horde),
+            new EncounterChainEntry("Gate", RoomType.Gate),
+            new EncounterChainEntry("Combat_05", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Boss", RoomType.Boss),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Hub", RoomType.Hub),
+            new EncounterChainEntry("Hub", RoomType.Home),
         });
 
         EditorUtility.SetDirty(chain);
@@ -170,11 +174,13 @@ public static class BuildTeachingHorde
             GameplayScenePath,
             $"{RoomsDir}/Gate.unity",
             TeachingScenePath,
-            $"{RoomsDir}/Horde_01.unity",
-            $"{RoomsDir}/Horde_02.unity",
+            $"{RoomsDir}/Combat_01.unity",
+            $"{RoomsDir}/Combat_02.unity",
             $"{RoomsDir}/Elite.unity",
             $"{RoomsDir}/Shop.unity",
-            $"{RoomsDir}/Horde_03.unity",
+            $"{RoomsDir}/Combat_03.unity",
+            $"{RoomsDir}/Combat_04.unity",
+            $"{RoomsDir}/Combat_05.unity",
             $"{RoomsDir}/Boss.unity",
         };
 

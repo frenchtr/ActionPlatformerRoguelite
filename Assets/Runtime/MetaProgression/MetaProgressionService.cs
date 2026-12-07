@@ -101,6 +101,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             return false;
         }
 
+        public int GetAdditionalOfferingRerollsPerOffering()
+        {
+            if (this.upgrades == null)
+            {
+                return 0;
+            }
+
+            var total = 0;
+            for (var i = 0; i < this.upgrades.Length; i++)
+            {
+                var upgrade = this.upgrades[i];
+                if (upgrade == null
+                    || upgrade.EffectType != MetaUpgradeEffectType.AdditionalOfferingRerolls
+                    || !this.Owns(upgrade.Id)
+                    || upgrade.Amount <= 0)
+                {
+                    continue;
+                }
+
+                total += upgrade.Amount;
+            }
+
+            return total;
+        }
+
         public bool TryPurchase(MetaUpgradeDefinition upgrade)
         {
             if (upgrade == null || this.wallet == null)
@@ -114,6 +139,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             }
 
             if (!this.wallet.TrySpend(upgrade.Cost))
+            {
+                return false;
+            }
+
+            this.ownedUpgradeIds.Add(upgrade.Id);
+            this.Save();
+            return true;
+        }
+
+        public bool TryGrant(MetaUpgradeDefinition upgrade)
+        {
+            if (upgrade == null || this.Owns(upgrade.Id))
             {
                 return false;
             }

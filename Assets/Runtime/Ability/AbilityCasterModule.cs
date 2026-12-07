@@ -1,6 +1,7 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -49,6 +50,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         private bool abilityHeld;
         private bool isEvolved;
         private float baselineCooldownDuration = -1f;
+        private float baselineManaCost = -1f;
+        private float baselineHealthCost = -1f;
+        private bool baselinesCostCaptured;
+        private Stat damageStat;
+        private Stat radiusStat;
 
         public override int Priority => 35;
 
@@ -68,23 +74,82 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public bool IsEvolved => this.isEvolved;
 
+        public IStat Damage => this.damageStat;
+
+        public IStat Radius => this.radiusStat;
+
         private void Awake()
         {
+            this.damageStat = new Stat { Base = this.damage };
+            this.radiusStat = new Stat { Base = this.radius };
+            this.damageStat.Changed += this.OnAbilityTuningStatChanged;
+            this.radiusStat.Changed += this.OnAbilityTuningStatChanged;
             this.ResolveAbility();
             this.CaptureBaselineCooldown();
+            this.CaptureBaselineCosts();
             this.ability?.BindCaster(this);
+            this.PushAbilityTuningToAbility();
         }
 
-        public void Evolve(float cooldownReduction)
+        private void OnDestroy()
         {
-            if (this.isEvolved)
+            if (this.damageStat != null)
+            {
+                this.damageStat.Changed -= this.OnAbilityTuningStatChanged;
+            }
+
+            if (this.radiusStat != null)
+            {
+                this.radiusStat.Changed -= this.OnAbilityTuningStatChanged;
+            }
+        }
+
+        public void ReduceCost(float amount)
+        {
+            if (amount <= 0f)
             {
                 return;
             }
 
+            this.ResolveAbility();
+            this.CaptureBaselineCosts();
+
+            var manaCost = this.ability?.ManaCost;
+            if (manaCost != null && manaCost.enabled)
+            {
+                manaCost.Amount = Mathf.Max(0f, manaCost.Amount - amount);
+                return;
+            }
+
+            var healthCost = this.ability?.HealthCost;
+            if (healthCost != null && healthCost.enabled)
+            {
+                healthCost.Amount = Mathf.Max(0f, healthCost.Amount - amount);
+            }
+        }
+
+        public float GetAbilityCostAmount()
+        {
+            this.ResolveAbility();
+            var manaCost = this.ability?.ManaCost;
+            if (manaCost != null && manaCost.enabled)
+            {
+                return manaCost.Amount;
+            }
+
+            var healthCost = this.ability?.HealthCost;
+            if (healthCost != null && healthCost.enabled)
+            {
+                return healthCost.Amount;
+            }
+
+            return 0f;
+        }
+
+        public void Evolve(float cooldownReduction)
+        {
+            // Cooldown lives on the evolution's Effect. This call only latches the form.
             this.isEvolved = true;
-            var next = Mathf.Max(0.5f, this.CooldownDuration - Mathf.Max(0f, cooldownReduction));
-            this.SetCooldownDuration(next);
         }
 
         public void SetCooldownDuration(float duration)
@@ -97,10 +162,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         public void Reset()
         {
             this.CaptureBaselineCooldown();
+            this.CaptureBaselineCosts();
             this.isEvolved = false;
             this.cooldownDuration = Mathf.Max(0f, this.baselineCooldownDuration);
             this.ability?.CooldownCost?.SetDuration(this.cooldownDuration);
             this.ability?.CooldownCost?.ResetCooldown();
+            if (this.damageStat != null)
+            {
+                this.damageStat.ClearModifiers();
+                this.damageStat.Base = this.damage;
+            }
+
+            if (this.radiusStat != null)
+            {
+                this.radiusStat.ClearModifiers();
+                this.radiusStat.Base = this.radius;
+            }
+
+            this.RestoreBaselineCosts();
+            this.PushAbilityTuningToAbility();
+        }
+
+        public void ConvertManaCostToHealthCost()
+        {
+            this.ResolveAbility();
+            this.ability?.ConvertManaCostToHealthCost();
+        }
+
+        public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+        {
+            this.ResolveAbility();
+            this.ability?.SetSpendsHealthInsteadOfMana(spendHealth);
         }
 
         private void CaptureBaselineCooldown()
@@ -111,6 +203,79 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
 
             this.baselineCooldownDuration = this.cooldownDuration;
+        }
+
+        private void CaptureBaselineCosts()
+        {
+            if (this.baselinesCostCaptured)
+            {
+                return;
+            }
+
+            this.ResolveAbility();
+            if (this.ability == null)
+            {
+                return;
+            }
+
+            if (this.ability.ManaCost != null)
+            {
+                this.baselineManaCost = this.ability.ManaCost.Amount;
+            }
+
+            if (this.ability.HealthCost != null)
+            {
+                this.baselineHealthCost = this.ability.HealthCost.Amount;
+            }
+
+            this.baselinesCostCaptured = true;
+        }
+
+        private void RestoreBaselineCosts()
+        {
+            if (!this.baselinesCostCaptured || this.ability == null)
+            {
+                return;
+            }
+
+            if (this.ability.ManaCost != null && this.baselineManaCost >= 0f)
+            {
+                this.ability.ManaCost.Amount = this.baselineManaCost;
+            }
+
+            if (this.ability.HealthCost != null && this.baselineHealthCost >= 0f)
+            {
+                this.ability.HealthCost.Amount = this.baselineHealthCost;
+            }
+        }
+
+        private void OnAbilityTuningStatChanged()
+        {
+            this.PushAbilityTuningToAbility();
+        }
+
+        private void PushAbilityTuningToAbility()
+        {
+            this.ResolveAbility();
+            if (this.ability == null)
+            {
+                return;
+            }
+
+            var abilityRoot = this.ability.gameObject;
+            var damageEffect = abilityRoot.GetComponent<DamageEffect>()
+                ?? abilityRoot.GetComponentInChildren<DamageEffect>(true);
+            if (damageEffect != null && this.damageStat != null)
+            {
+                damageEffect.Damage = this.damageStat.Value;
+            }
+
+            var selfAim = abilityRoot.GetComponent<SelfAim>()
+                ?? abilityRoot.GetComponentInChildren<SelfAim>(true);
+            if (selfAim != null && this.radiusStat != null)
+            {
+                selfAim.Radius = this.radiusStat.Value;
+            }
         }
 
         /// <summary>Attempts to activate the equipped ability pipeline.</summary>
@@ -154,7 +319,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         }
 
         [ContextMenu("Reset Cooldown")]
-        private void ResetCooldown()
+        public void ResetCooldown()
         {
             this.ability?.CooldownCost?.ResetCooldown();
         }
@@ -233,7 +398,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
 
             var damageEffect = pulseGo.GetComponent<DamageEffect>() ?? pulseGo.AddComponent<DamageEffect>();
-            damageEffect.Damage = this.damage;
+            damageEffect.Damage = this.damageStat != null ? this.damageStat.Value : this.damage;
 
             var feedback = pulseGo.GetComponent<PulseFeedbackEffect>() ?? pulseGo.AddComponent<PulseFeedbackEffect>();
             feedback.PulseColor = this.pulseColor;

@@ -61,9 +61,11 @@ public static class Apr20KitbashWhitebox
         RebuildHubScene(log);
         BuildGateScene(log);
         BuildRoomScene(log, "TeachingHorde", RoomType.Horde, 20, false, false);
-        BuildRoomScene(log, "Horde_01", RoomType.Horde, 24, true, false);
-        BuildRoomScene(log, "Horde_02", RoomType.Horde, 20, false, false);
-        BuildRoomScene(log, "Horde_03", RoomType.Horde, 20, false, false);
+        BuildRoomScene(log, "Combat_01", RoomType.Horde, 24, true, false);
+        BuildRoomScene(log, "Combat_02", RoomType.Horde, 20, false, false);
+        BuildRoomScene(log, "Combat_03", RoomType.Horde, 20, false, false);
+        BuildRoomScene(log, "Combat_04", RoomType.Horde, 20, false, false);
+        BuildRoomScene(log, "Combat_05", RoomType.Horde, 20, false, false);
         BuildRoomScene(log, "Elite", RoomType.Elite, 18, false, true);
         BuildRoomScene(log, "Shop", RoomType.Shop, 12, false, false);
         BuildBossScene(log);
@@ -213,7 +215,7 @@ public static class Apr20KitbashWhitebox
 
         var levelModule = hubRoot.AddComponent<LevelModule>();
         var room = hubRoot.AddComponent<Room>();
-        room.Configure(RoomType.Hub, "Hub");
+        room.Configure(RoomType.Home, "Hub");
         var hubRoomSo = new SerializedObject(room);
         hubRoomSo.FindProperty("levelModule").objectReferenceValue = levelModule;
         hubRoomSo.ApplyModifiedPropertiesWithoutUndo();
@@ -378,23 +380,27 @@ public static class Apr20KitbashWhitebox
 
         var entries = new[]
         {
-            new EncounterChainEntry("Hub", RoomType.Hub),
+            new EncounterChainEntry("Hub", RoomType.Home),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("TeachingHorde", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Horde_01", RoomType.Horde),
+            new EncounterChainEntry("Combat_01", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Horde_02", RoomType.Horde),
+            new EncounterChainEntry("Combat_02", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Elite", RoomType.Elite),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Shop", RoomType.Shop),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Horde_03", RoomType.Horde),
+            new EncounterChainEntry("Combat_03", RoomType.Horde),
+            new EncounterChainEntry("Gate", RoomType.Gate),
+            new EncounterChainEntry("Combat_04", RoomType.Horde),
+            new EncounterChainEntry("Gate", RoomType.Gate),
+            new EncounterChainEntry("Combat_05", RoomType.Horde),
             new EncounterChainEntry("Gate", RoomType.Gate),
             new EncounterChainEntry("Boss", RoomType.Boss),
             new EncounterChainEntry("Gate", RoomType.Gate),
-            new EncounterChainEntry("Hub", RoomType.Hub),
+            new EncounterChainEntry("Hub", RoomType.Home),
         };
 
         chain.SetEntries(entries);
@@ -410,11 +416,13 @@ public static class Apr20KitbashWhitebox
             GameplayScenePath,
             $"{RoomsDir}/Gate.unity",
             $"{RoomsDir}/TeachingHorde.unity",
-            $"{RoomsDir}/Horde_01.unity",
-            $"{RoomsDir}/Horde_02.unity",
+            $"{RoomsDir}/Combat_01.unity",
+            $"{RoomsDir}/Combat_02.unity",
             $"{RoomsDir}/Elite.unity",
             $"{RoomsDir}/Shop.unity",
-            $"{RoomsDir}/Horde_03.unity",
+            $"{RoomsDir}/Combat_03.unity",
+            $"{RoomsDir}/Combat_04.unity",
+            $"{RoomsDir}/Combat_05.unity",
             $"{RoomsDir}/Boss.unity",
         };
 

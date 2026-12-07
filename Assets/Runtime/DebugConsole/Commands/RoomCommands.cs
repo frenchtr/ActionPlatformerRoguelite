@@ -1,0 +1,140 @@
+#if UNITY_EDITOR || DEBUG
+using System.Text;
+using QFSW.QC;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using UnityEngine;
+using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter;
+using RoomBehaviour = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
+{
+    public static class RoomCommands
+    {
+        [Command("room.list", "List loaded room ids (* = resolved default).")]
+        private static string List()
+        {
+            DebugConsolePlayerResolver.TryResolveRoomId(null, out var activeId, out _);
+            var rooms = DebugConsolePlayerResolver.ListRooms();
+            if (rooms.Count == 0)
+            {
+                return "rooms: (none loaded)";
+            }
+
+            var sb = new StringBuilder("rooms:");
+            for (var i = 0; i < rooms.Count; i++)
+            {
+                var room = rooms[i];
+                if (room == null || string.IsNullOrEmpty(room.RoomId))
+                {
+                    continue;
+                }
+
+                var marker = string.Equals(room.RoomId, activeId, System.StringComparison.OrdinalIgnoreCase)
+                    ? "*"
+                    : string.Empty;
+                sb.Append(' ').Append(marker).Append(room.RoomId);
+            }
+
+            return sb.ToString();
+        }
+
+        [Command("room.status", "Print room / wave director status. Optional room id.")]
+        private static string Status(string roomId = null)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRoomId(roomId, out var resolved, out var source))
+            {
+                return "No room context. Use room.list or select room <id>.";
+            }
+
+            if (DebugConsolePlayerResolver.TryResolveWaveDirector(resolved, out var director))
+            {
+                return
+                    $"room={resolved} via={source} begun={director.HasBegun} dormant={director.IsDormant} " +
+                    $"wave={director.WaveIndex} alive={director.AliveCount} cleared={director.IsCleared} " +
+                    $"endless={director.EndlessMode}.";
+            }
+
+            return $"room={resolved} via={source} (no RoomWaveDirector).";
+        }
+
+        [Command("room.clear", "Publish RoomClearedSignal for the resolved room.")]
+        private static string Clear(string roomId = null)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRoomId(roomId, out var resolved, out var source))
+            {
+                return "No room context. Use room.list or select room <id>.";
+            }
+
+            if (!DebugConsolePlayerResolver.TryResolveSignalBus(out var bus))
+            {
+                return "Signal bus not available.";
+            }
+
+            bus.Publish(new RoomClearedSignal { RoomId = resolved });
+            return $"Published RoomClearedSignal for '{resolved}' (via={source}).";
+        }
+
+        [Command("room.enemies.kill", "Kill non-player killables in the resolved room scene.")]
+        [Command("killall", "Alias for room.enemies.kill (player room / selection).")]
+        private static string EnemiesKill(string roomId = null)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRoomId(roomId, out var resolved, out var source))
+            {
+                return "No room context. Use room.list or select room <id>.";
+            }
+
+            if (DebugConsolePlayerResolver.TryResolveWaveDirector(resolved, out var director))
+            {
+                var killed = director.DebugKillEnemies();
+                return $"Killed {killed} enemies in '{resolved}' (via={source}).";
+            }
+
+            // Fallback: kill by matching room parent id across loaded killables.
+            var killedFallback = 0;
+            var killables = Object.FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
+            for (var i = 0; i < killables.Length; i++)
+            {
+                var killable = killables[i];
+                if (killable == null || killable.Killable == null || killable.IsKilled)
+                {
+                    continue;
+                }
+
+                if (killable.GetComponentInParent<PlayerRoot>() != null)
+                {
+                    continue;
+                }
+
+                var room = killable.GetComponentInParent<RoomBehaviour>();
+                if (room == null
+                    || !string.Equals(room.RoomId, resolved, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                killable.Killable.Kill();
+                killedFallback++;
+            }
+
+            return $"Killed {killedFallback} enemies in '{resolved}' (via={source}, no wave director).";
+        }
+
+        [Command("room.wave.skip", "Skip the current wave for the resolved room.")]
+        private static string WaveSkip(string roomId = null)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRoomId(roomId, out var resolved, out var source))
+            {
+                return "No room context. Use room.list or select room <id>.";
+            }
+
+            if (!DebugConsolePlayerResolver.TryResolveWaveDirector(resolved, out var director))
+            {
+                return $"No RoomWaveDirector for '{resolved}'.";
+            }
+
+            return $"{director.DebugSkipWave()} (via={source})";
+        }
+    }
+}
+#endif

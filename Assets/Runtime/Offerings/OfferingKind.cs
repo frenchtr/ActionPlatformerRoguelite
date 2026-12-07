@@ -7,5 +7,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         AbilityUpgrade = 2,
         WeaponUpgrade = 3,
         Evolve = 4,
+        StatUpgrade = 5,
     }
 }

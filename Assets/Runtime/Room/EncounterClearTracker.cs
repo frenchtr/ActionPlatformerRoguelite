@@ -38,6 +38,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.publishedCleared = false;
         }
 
+        /// <summary>Drops tracked living ids without resetting the cleared publish latch.</summary>
+        public void ClearAlive()
+        {
+            this.aliveEntityIds.Clear();
+        }
+
         public void Register(EntityId entityId)
         {
             this.aliveEntityIds.Add(entityId);
@@ -60,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// Publishes <see cref="RoomClearedSignal"/> at most once when <paramref name="isCleared"/>
         /// is true and publish is not suppressed (e.g. endless wave mode).
         /// </summary>
-        public bool TryPublishCleared(bool isCleared, bool suppressPublish = false)
+        public bool TryPublishCleared(bool isCleared, bool suppressPublish = false, bool suppressClearFanfare = false)
         {
             if (suppressPublish || this.publishedCleared || !isCleared)
             {
@@ -68,7 +74,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             this.publishedCleared = true;
-            this.bus?.Publish(new RoomClearedSignal { RoomId = this.roomId });
+            this.bus?.Publish(new RoomClearedSignal
+            {
+                RoomId = this.roomId,
+                SuppressClearFanfare = suppressClearFanfare,
+            });
             return true;
         }
     }

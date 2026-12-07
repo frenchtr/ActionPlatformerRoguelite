@@ -69,7 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return;
             }
 
-            this.flashRemaining -= Time.deltaTime;
+            this.flashRemaining -= Time.unscaledDeltaTime;
             if (this.flashRemaining <= 0f)
             {
                 this.RestoreColors();

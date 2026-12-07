@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using System.Reflection;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -116,6 +118,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
         }
 
         [Test]
+        public void RearmAirlock_OpensWestDoor_AfterTheRoomSealedTheExit()
+        {
+            var gateGo = CreateGate("Gate (1)", new Vector3(40f, 0f, 0f), this.bus, out var gate, out _);
+
+            try
+            {
+                gate.PrepareAirlock();
+                gate.EngageAirlock();
+                gate.EastLockable.Lock(animate: false);
+
+                Assert.That(gate.AirlockEngaged, Is.True);
+                Assert.That(gate.WestLockable.IsLocked, Is.True);
+                Assert.That(gate.EastLockable.IsLocked, Is.True);
+
+                gate.RearmAirlock();
+
+                Assert.That(gate.AirlockEngaged, Is.False);
+                Assert.That(gate.WestLockable.IsLocked, Is.False);
+                Assert.That(gate.EastLockable.IsLocked, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        [Test]
+        public async Task WireAdvanceListener_RearmsAGateAlreadyPassedThisRun()
+        {
+            var gateGo = CreateGate("Gate (1)", new Vector3(40f, 0f, 0f), this.bus, out var gate, out _);
+            var definition = ScriptableObject.CreateInstance<EncounterChainDefinition>();
+
+            try
+            {
+                gate.PrepareAirlock();
+                gate.EngageAirlock();
+                gate.EastLockable.Lock(animate: false);
+
+                definition.SetEntries(new[]
+                {
+                    new EncounterChainEntry("Hub", RoomType.Home),
+                    new EncounterChainEntry("Gate", RoomType.Gate),
+                    new EncounterChainEntry("TeachingHorde", RoomType.Horde),
+                });
+
+                var streamer = new ModuleStreamer();
+                streamer.RegisterExisting(1, gateGo.scene, gate.LevelModule);
+
+                var navigator = new EncounterChainNavigator();
+                navigator.Bind(new EncounterChain(definition));
+                var seam = new ChainSeamCoordinator(
+                    navigator,
+                    () => streamer,
+                    () => false,
+                    () => false,
+                    () => 0);
+
+                await seam.WireAdvanceListenerAsync(0);
+
+                Assert.That(navigator.WiredAdvanceTargetIndex, Is.EqualTo(1));
+                Assert.That(gate.AirlockEngaged, Is.False);
+                Assert.That(gate.WestLockable.IsLocked, Is.False);
+                Assert.That(gate.EastLockable.IsLocked, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gateGo);
+                Object.DestroyImmediate(definition);
+            }
+        }
+
+        [Test]
         public void OnThroatEntered_WhenArmed_FiresPlayerPassedThroat_AndEngagesAirlock()
         {
             var gateGo = CreateGate("Gate (1)", new Vector3(40f, 0f, 0f), this.bus, out var gate, out var throatTrigger);
@@ -190,6 +264,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
                 Assert.That(passedCount, Is.EqualTo(0));
                 Assert.That(gate.AirlockEngaged, Is.False);
                 Assert.That(gate.EastLockable.IsLocked, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        [Test]
+        public void SetThroatArmed_Engages_WhenPlayerCrossedThroatWhileDisarmed()
+        {
+            var gateGo = CreateGate("GateLateArm", new Vector3(200f, 0f, 0f), this.bus, out var gate, out var throatTrigger);
+            var passedCount = 0;
+            gate.PlayerPassedThroat += _ => passedCount++;
+
+            try
+            {
+                gate.PrepareAirlock();
+
+                // Player crosses throat before the seam arms it (Crossroads → Shop race).
+                this.playerGo.transform.position = new Vector3(200f, 0f, 0f);
+                Physics.SyncTransforms();
+                InvokePrivate(throatTrigger, "FixedUpdate");
+
+                Assert.That(gate.AirlockEngaged, Is.False);
+                Assert.That(gate.EastLockable.IsLocked, Is.True);
+
+                // Walk to the locked east door, then late-arm the throat.
+                this.playerGo.transform.position = new Vector3(208f, 0f, 0f);
+                Physics.SyncTransforms();
+                gate.SetThroatArmed(true);
+
+                Assert.That(passedCount, Is.EqualTo(1));
+                Assert.That(gate.AirlockEngaged, Is.True);
+                Assert.That(gate.EastLockable.IsLocked, Is.False);
             }
             finally
             {

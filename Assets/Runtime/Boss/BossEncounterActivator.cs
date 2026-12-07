@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
@@ -16,7 +15,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
     /// Keeps boss combat dormant until the run unlocks the boss room (preceding Gate)
     /// or the player enters an already-unlocked room. Prefetch can load Boss early;
     /// without this the Behavior graph would fight off-screen.
-    /// Publishes <see cref="BossEncounterStartedSignal"/> once the boss is armed and the player is in the room.
+    /// The fight itself waits for <see cref="BossEncounterBuildUp"/>: combat stays off
+    /// until that Timeline ends. <see cref="BossEncounterStartedSignal"/> is published
+    /// when the build-up starts (armed and the player is in the room).
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class BossEncounterActivator : MonoBehaviour, IDormantEncounter
@@ -37,32 +38,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [Tooltip("Optional. When unset, taken from ScriptablePlayerService at arm time.")]
         private Transform player;
 
-        private readonly BossEncounterState encounterState = new();
-        private readonly EncounterClearTracker clearTracker = new();
-        private bool armed;
-        private bool clearTrackingStarted;
+        private EncounterSession session;
+        private BossArmScript armScript;
+        private RoomArmingView armingView;
+        private bool combatBegun;
 
         private ISignalBus Bus => this.signalBus;
 
-        public bool IsArmed => this.armed;
+        public bool IsArmed => this.session != null && this.session.HasBegun;
 
-        public bool IsDormant => !this.armed;
+        public bool IsDormant => this.session == null || this.session.IsDormant;
 
         private void Awake()
         {
+            this.armScript = new BossArmScript(this);
+            this.session = new EncounterSession(this.armScript);
+            this.armScript.AttachTracker(this.session.Tracker);
+            this.session.SuppressClearFanfare = true;
+            this.session.SetRoomIdSource(this.ResolveRoomId);
             this.ResolveReferences();
-            this.ConfigureClearTracker();
+            this.SetCombatEnabled(false);
 
             if (this.room == null)
             {
                 Debug.LogWarning(
                     "[BossEncounterActivator] No Room found in scene — arming immediately so the boss is not permanently dormant.",
                     this);
-                this.Arm();
+                this.session.Bind(this.BuildPolicy(), null, this.Bus, this.ResolveRoomId());
                 return;
             }
 
-            this.SetCombatEnabled(false);
+            this.session.Configure(this.Bus, this.ResolveRoomId());
         }
 
         public void Wake()
@@ -70,131 +76,98 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.Arm();
         }
 
+        /// <summary>
+        /// Arms the encounter. Safe to call more than once. Combat stays off until the build-up ends.
+        /// </summary>
+        public void Arm()
+        {
+            this.session.Configure(this.Bus, this.ResolveRoomId());
+            this.session.Wake();
+        }
+
+        /// <summary>
+        /// Enables boss combat behaviours. Safe to call more than once.
+        /// </summary>
+        public void BeginCombat()
+        {
+            if (this.combatBegun)
+            {
+                return;
+            }
+
+            this.combatBegun = true;
+            this.SetCombatEnabled(true);
+
+            // Disabled from Awake, so the graph has not been ticking. Restart
+            // initialises it when Awake was skipped and starts it before the
+            // sensors write the player into the blackboard.
+            this.GetComponent<BehaviorGraphAgent>()?.Restart();
+            this.RefreshCombatSensors();
+        }
+
         private void OnEnable()
         {
-            this.Bus?.Subscribe<DiedSignal>(this.OnDied);
-            if (this.room != null)
-            {
-                this.room.PlayerEntered += this.OnRoomPlayerEntered;
-            }
+            this.session.Configure(this.Bus, this.ResolveRoomId());
+            this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
         }
 
         private void Start()
         {
-            if (!this.armed
-                && this.room != null
-                && this.room.InhabitantsUnlocked
-                && this.room.IsPlayerInside())
-            {
-                this.Arm();
-            }
+            var routine = this.session.RunStart(this.BuildPolicy(), this.CurrentView());
+            routine.MoveNext();
         }
 
         private void OnDisable()
         {
-            this.Bus?.Unsubscribe<DiedSignal>(this.OnDied);
-            if (this.room != null)
-            {
-                this.room.PlayerEntered -= this.OnRoomPlayerEntered;
-            }
+            this.session.OnHostDisabled();
         }
 
-        /// <summary>
-        /// Enables boss combat. Safe to call more than once.
-        /// </summary>
-        public void Arm()
+        private void Update()
         {
-            if (this.armed)
-            {
-                return;
-            }
-
-            this.armed = true;
-            this.InjectPlayerIntoTargetContext();
-            this.SetCombatEnabled(true);
-            this.GetComponent<PlayerTargetSensor>()?.Refresh();
-            this.GetComponent<ArenaBoundsSensor>()?.RefreshArena();
-            Debug.Log("[BossEncounterActivator] Boss armed — inhabitants unlocked / player entered", this);
-
-            this.BeginClearTracking();
-            this.PublishIfStarted(this.encounterState.NotifyArmed());
-            if (this.room == null || this.room.IsPlayerInside())
-            {
-                this.PublishIfStarted(this.encounterState.NotifyPlayerEntered());
-            }
+            this.session.Tick(Time.deltaTime);
         }
 
-        private void PublishIfStarted(bool started)
+        private void OnRoomPlayerEntered(RoomModule entered)
         {
-            if (!started)
-            {
-                return;
-            }
-
-            var boss = this.GetComponent<HealthBehaviour>();
-            if (this.Bus == null || boss == null)
-            {
-                Debug.LogWarning("[BossEncounterActivator] Encounter started but no signal bus or HealthBehaviour; HUD will not show.", this);
-                return;
-            }
-
-            this.Bus.Publish(new BossEncounterStartedSignal
-            {
-                RoomId = this.ResolveRoomId(),
-                Boss = boss,
-                BossName = this.gameObject.name,
-            });
+            _ = entered;
+            this.session.NotifyPlayerEntered();
         }
 
-        private void ConfigureClearTracker()
+        private EncounterArmingPolicy BuildPolicy()
         {
-            this.clearTracker.Configure(this.Bus, this.ResolveRoomId());
+            return new EncounterArmingPolicy
+            {
+                ListenForEnter = true,
+                SettleFramesBeforeInsideCheck = 0,
+                ArmWhenRoomMissing = true,
+            };
         }
 
-        private void BeginClearTracking()
+        private IRoomArmingView CurrentView()
         {
-            if (this.clearTrackingStarted)
+            if (this.room == null)
             {
-                return;
+                return null;
             }
 
-            this.clearTrackingStarted = true;
-            this.ConfigureClearTracker();
-            this.clearTracker.Reset();
-
-            var boss = this.GetComponent<HealthBehaviour>();
-            if (boss == null)
+            if (this.armingView == null || this.armingView.Source != this.room)
             {
-                Debug.LogError(
-                    "[BossEncounterActivator] Boss armed without HealthBehaviour — room clear will stall.",
-                    this);
-                return;
+                this.armingView = new RoomArmingView(this.room);
             }
 
-            this.clearTracker.Register(boss.GetEntityId());
+            return this.armingView;
         }
 
-        private void OnDied(DiedSignal signal)
+        internal ISignalBus SignalBus => this.Bus;
+
+        internal bool PlayerAlreadyInside => this.room == null || this.room.IsPlayerInside();
+
+        internal string ResolveRoomId()
         {
-            if (!this.clearTrackingStarted || !this.clearTracker.TryConsumeDeath(signal))
-            {
-                return;
-            }
-
-            this.clearTracker.TryPublishCleared(isCleared: this.clearTracker.TrackedAliveCount == 0);
+            return this.room != null ? this.room.RoomId : null;
         }
 
-        private string ResolveRoomId()
-        {
-            if (this.room != null && !string.IsNullOrEmpty(this.room.RoomId))
-            {
-                return this.room.RoomId;
-            }
-
-            return BossClearFlow.DefaultRoomId;
-        }
-
-        private void InjectPlayerIntoTargetContext()
+        internal void InjectPlayerIntoTargetContext()
         {
             var playerRoot = this.player;
             if (playerRoot == null)
@@ -212,15 +185,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             targetContext?.SetPlayerTarget(playerRoot);
         }
 
-        private void OnRoomPlayerEntered(RoomModule entered)
+        internal void RefreshCombatSensors()
         {
-            if (this.room != null && !this.room.InhabitantsUnlocked)
+            this.GetComponent<PlayerTargetSensor>()?.Refresh();
+            this.GetComponent<ArenaBoundsSensor>()?.RefreshArena();
+        }
+
+        internal void SetCombatEnabled(bool enabled)
+        {
+            if (this.combatBehaviours == null)
             {
                 return;
             }
 
-            this.Arm();
-            this.PublishIfStarted(this.encounterState.NotifyPlayerEntered());
+            for (var i = 0; i < this.combatBehaviours.Length; i++)
+            {
+                var behaviour = this.combatBehaviours[i];
+                if (behaviour != null)
+                {
+                    behaviour.enabled = enabled;
+                }
+            }
         }
 
         private void ResolveReferences()
@@ -271,23 +256,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             return list.ToArray();
-        }
-
-        private void SetCombatEnabled(bool enabled)
-        {
-            if (this.combatBehaviours == null)
-            {
-                return;
-            }
-
-            for (var i = 0; i < this.combatBehaviours.Length; i++)
-            {
-                var behaviour = this.combatBehaviours[i];
-                if (behaviour != null)
-                {
-                    behaviour.enabled = enabled;
-                }
-            }
         }
     }
 }

@@ -41,9 +41,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private ShopMenuPresenter presenter;
         private string pendingShopId = "Shop";
 
+        public bool IsShowingShop => this.presenter != null && this.presenter.IsOpen;
+
+        public string OpenShopId => this.presenter != null ? this.presenter.OpenShopId : null;
+
+        public string DescribeOpenStock() =>
+            this.presenter != null ? this.presenter.DescribeStock() : "Shop presenter not ready.";
+
+        public bool TryBuyItem(int index) =>
+            this.presenter != null && this.presenter.TryBuy(index);
+
+        public void CloseOpenShop()
+        {
+            this.RequestClose();
+        }
+
+        public int OpenStockCount => this.presenter != null ? this.presenter.StockCount : 0;
+
+        public int OpenGold => this.presenter != null ? this.presenter.GoldOnHand : 0;
+
+        public bool TryGetOpenStock(int index, out int price, out bool sold)
+        {
+            price = 0;
+            sold = false;
+            return this.presenter != null && this.presenter.TryGetStock(index, out price, out sold);
+        }
+
         private void Awake()
         {
             this.EnsurePresenter();
+            // Hide content only — ShopMenuView must not deactivate this UIScreen host.
             this.view?.Hide();
         }
 

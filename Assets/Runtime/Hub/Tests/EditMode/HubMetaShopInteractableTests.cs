@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.Signals;
@@ -24,6 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Hub
         private MetaCurrencyWallet wallet;
         private MetaProgressionService metaProgression;
         private UIService uiService;
+        private TimeClock clock;
         private UIRoot uiRoot;
         private MetaShopScreen metaShopScreen;
         private HubMetaShopInteractable interactable;
@@ -31,6 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Hub
         [SetUp]
         public void SetUp()
         {
+            this.clock = new TimeClock();
             Time.timeScale = 1f;
 
             this.signalBus = this.Track(ScriptableObject.CreateInstance<ScriptableSignalBus>());
@@ -42,7 +45,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Hub
             var layers = this.CreateLayers();
             var rootGo = this.Track(new GameObject("UIRoot", typeof(UIRoot)));
             this.uiRoot = rootGo.GetComponent<UIRoot>();
-            SetPrivateField(this.uiRoot, "controller", new UIController(layers));
+            var controller = new UIController(layers, this.clock);
+            SetPrivateField(this.uiRoot, "controller", controller);
 
             var metaShopGo = this.Track(new GameObject("MetaShop", typeof(RectTransform)));
             metaShopGo.SetActive(false);
@@ -79,6 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Hub
         [TearDown]
         public void TearDown()
         {
+            this.clock?.Dispose();
             Time.timeScale = 1f;
             this.uiService?.Dispose();
 

@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private ShopVisit shop;
         private bool isOpen;
+        private string openShopId;
 
         public ShopMenuPresenter(
             IShopMenuView view,
@@ -44,10 +45,79 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         public bool IsOpen => this.isOpen;
 
+        public string OpenShopId => this.openShopId;
+
+        public int StockCount => this.isOpen && this.shop != null ? this.shop.Stock.Count : 0;
+
+        public int GoldOnHand => this.isOpen && this.shop != null ? this.shop.GoldBalance : 0;
+
+        public bool TryGetStock(int index, out int price, out bool sold)
+        {
+            price = 0;
+            sold = false;
+            if (!this.isOpen || this.shop == null || index < 0 || index >= this.shop.Stock.Count)
+            {
+                return false;
+            }
+
+            var item = this.shop.Stock[index];
+            if (item == null)
+            {
+                return false;
+            }
+
+            price = this.shop.GetPrice(index);
+            sold = item.IsSold;
+            return true;
+        }
+
         public void Initialize()
         {
             this.view.ItemChosen += this.OnItemChosen;
             this.view.LeaveChosen += this.OnLeaveChosen;
+        }
+
+        public string DescribeStock()
+        {
+            if (!this.isOpen || this.shop == null)
+            {
+                return "No shop visit open.";
+            }
+
+            var stock = this.shop.Stock;
+            var parts = new string[stock.Count];
+            for (var i = 0; i < stock.Count; i++)
+            {
+                var item = stock[i];
+                var name = item?.Offering?.DisplayName ?? "(null)";
+                var sold = item != null && item.IsSold ? "sold" : $"price={item?.Price ?? 0}";
+                parts[i] = $"{i}:{name}({sold})";
+            }
+
+            return $"shopId={this.openShopId} gold={this.shop.GoldBalance} | " + string.Join(" | ", parts);
+        }
+
+        public bool TryBuy(int index)
+        {
+            if (!this.isOpen || this.shop == null)
+            {
+                return false;
+            }
+
+            if (index < 0 || index >= this.shop.Stock.Count)
+            {
+                return false;
+            }
+
+            if (this.shop.Stock[index].IsSold)
+            {
+                return false;
+            }
+
+            this.OnItemChosen(index);
+            return this.shop != null
+                && index < this.shop.Stock.Count
+                && this.shop.Stock[index].IsSold;
         }
 
         public void Dispose()
@@ -81,6 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return;
             }
 
+            this.openShopId = shopId;
             this.shop = new ShopVisit(this.wallet, this.host, stock);
             this.isOpen = true;
             this.view.Show(this.BuildPresentations(), this.shop.GoldBalance);
@@ -97,6 +168,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             this.isOpen = false;
             // Drop the visit wrapper only — ledger keeps sold state for this shop id.
             this.shop = null;
+            this.openShopId = null;
             this.view.Hide();
         }
 
@@ -135,6 +207,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             {
                 this.signalBus?.Publish(new OfferingTakenSignal
                 {
+                    Id = OfferingIds.Of(offering),
                     DisplayName = offering.DisplayName,
                     Description = offering.Description,
                     Icon = offering.Icon,
@@ -166,14 +239,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             {
                 var item = stock[i];
                 var offering = item.Offering;
+                var price = this.shop.GetPrice(i);
                 presentations[i] = new ShopPresentation
                 {
                     Title = offering?.DisplayName,
                     Description = offering?.Description,
                     Icon = offering?.Icon,
-                    Price = item.Price,
+                    Price = price,
                     IsSold = item.IsSold,
-                    CanAfford = !item.IsSold && gold >= item.Price,
+                    CanAfford = !item.IsSold && gold >= price,
                 };
             }
 

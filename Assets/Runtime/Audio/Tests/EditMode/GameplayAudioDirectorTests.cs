@@ -142,6 +142,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void VictoryFanfare_PlaysRunVictory_AndVictoryRunEndDoesNotReplayIt()
+        {
+            var victory = ScriptableObject.CreateInstance<SoundCue>();
+            var death = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "runVictoryStinger", victory);
+            SetPrivate(this.director, "runDeathStinger", death);
+
+            this.bus.Publish(new BossVictoryFanfareRequestedSignal
+            {
+                Request = new BossVictoryFanfareRequest(),
+            });
+
+            CollectionAssert.AreEqual(new[] { victory }, this.audio.Played);
+
+            this.audio.Played.Clear();
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+
+            Assert.AreEqual(AudioSnapshotId.RunEnd, this.audio.LastSnapshot);
+            Assert.IsEmpty(this.audio.Played);
+
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+
+            CollectionAssert.AreEqual(new[] { victory }, this.audio.Played);
+
+            this.audio.Played.Clear();
+            this.bus.Publish(new BossVictoryFanfareRequestedSignal
+            {
+                Request = new BossVictoryFanfareRequest(),
+            });
+            this.audio.Played.Clear();
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Death });
+
+            CollectionAssert.AreEqual(new[] { death }, this.audio.Played);
+            Object.DestroyImmediate(victory);
+            Object.DestroyImmediate(death);
+        }
+
+        [Test]
         public void RunEnded_Death_ThenHubChromeAvailable_RestoresHubMusic()
         {
             var death = ScriptableObject.CreateInstance<SoundCue>();
@@ -254,7 +292,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             var roomGo = new GameObject("HubRoom");
             var room = roomGo.AddComponent<Rooms.Room>();
-            room.Configure(RoomType.Hub, "Hub");
+            room.Configure(RoomType.Home, "Hub");
             try
             {
                 this.bus.Publish(new RoomEnteredSignal { Room = room });
@@ -283,7 +321,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             var roomGo = new GameObject("HubRoom");
             var room = roomGo.AddComponent<Rooms.Room>();
-            room.Configure(RoomType.Hub, "Hub");
+            room.Configure(RoomType.Home, "Hub");
             try
             {
                 this.bus.Publish(new RoomEnteredSignal { Room = room });
@@ -473,6 +511,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             this.bus.Publish(new RoomClearedSignal { RoomId = "Horde" });
 
             CollectionAssert.AreEqual(new[] { clear }, this.audio.Played);
+            Object.DestroyImmediate(clear);
+        }
+
+        [Test]
+        public void RoomCleared_WhenFanfareSuppressed_DoesNotPlay()
+        {
+            var clear = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "roomCleared", clear);
+
+            this.bus.Publish(new RoomClearedSignal
+            {
+                RoomId = "Boss",
+                SuppressClearFanfare = true,
+            });
+
+            Assert.IsEmpty(this.audio.Played);
             Object.DestroyImmediate(clear);
         }
 
