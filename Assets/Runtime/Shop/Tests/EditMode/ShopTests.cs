@@ -182,6 +182,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         }
 
         [Test]
+        public void TryBuy_WhenUnlimited_RestocksEveryPurchase()
+        {
+            var wallet = new GoldWallet();
+            wallet.Add(80);
+            var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
+            var first = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
+            var second = CreateOffering("Third Wind", OfferingEffectType.Heal, 10f);
+            var item = new ShopStockItem(bought, 20, ShopStockItem.UnlimitedRestocks);
+            var purchases = 0;
+            var shop = new ShopVisit(
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                new List<ShopStockItem> { item },
+                slot =>
+                {
+                    purchases++;
+                    slot.TryRestock(purchases == 1 ? first : second, 15);
+                });
+
+            Assert.IsTrue(shop.TryBuy(0));
+            Assert.IsFalse(shop.Stock[0].IsSold);
+            Assert.AreSame(first, shop.Stock[0].Offering);
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, shop.Stock[0].RestocksRemaining);
+
+            Assert.IsTrue(shop.TryBuy(0));
+            Assert.AreEqual(45, wallet.Balance);
+            Assert.IsFalse(shop.Stock[0].IsSold);
+            Assert.AreSame(second, shop.Stock[0].Offering);
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, shop.Stock[0].RestocksRemaining);
+
+            Object.DestroyImmediate(bought);
+            Object.DestroyImmediate(first);
+            Object.DestroyImmediate(second);
+        }
+
+        [Test]
         public void TryBuy_WhenRestockDrawFails_KeepsTheChargeForReopen()
         {
             var wallet = new GoldWallet();

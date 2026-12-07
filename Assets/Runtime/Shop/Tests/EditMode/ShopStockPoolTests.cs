@@ -104,6 +104,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         }
 
         [Test]
+        public void TryRestockSlot_Unlimited_RestocksAgainWithoutSpendingACharge()
+        {
+            var offerings = new[]
+            {
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"),
+            };
+            var pool = CreateStockPool(offerings, stockCount: 2, defaultPrice: 30);
+            SetField(pool, "restocksPerSlot", ShopStockItem.UnlimitedRestocks);
+            var host = new FakeHost();
+            var stock = pool.Draw(host, new System.Random(2));
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, stock[0].RestocksRemaining);
+
+            stock[0].MarkSold();
+            Assert.IsTrue(pool.TryRestockSlot(stock[0], host, new System.Random(3), stock));
+            Assert.IsFalse(stock[0].IsSold);
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, stock[0].RestocksRemaining);
+
+            var firstReplacement = stock[0].Offering;
+            stock[0].MarkSold();
+            Assert.IsTrue(pool.TryRestockSlot(stock[0], host, new System.Random(4), stock));
+            Assert.IsFalse(stock[0].IsSold);
+            Assert.AreNotSame(firstReplacement, stock[0].Offering);
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, stock[0].RestocksRemaining);
+
+            Object.DestroyImmediate(pool);
+            foreach (var offering in offerings)
+            {
+                Object.DestroyImmediate(offering);
+            }
+        }
+
+        [Test]
         public void TryRestockSlot_WhenDrawIsEmpty_KeepsTheCharge()
         {
             var pool = ScriptableObject.CreateInstance<ShopStockPool>();

@@ -120,7 +120,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
         }
 
         [Test]
-        public void Buy_SecondPurchase_StaysSold()
+        public void Buy_Again_RestocksAgain()
         {
             var view = new FakeView();
             var wallet = new GoldWallet();
@@ -132,6 +132,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 CreateOffering("D"),
                 CreateOffering("E"),
                 CreateOffering("F"));
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(1));
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+            view.RaiseItem(0);
+            var firstReplacement = view.LastStock[0].Title;
+            var replacementPrice = view.LastStock[0].Price;
+            var goldAfterFirst = wallet.Balance;
+            var kept = new[]
+            {
+                view.LastStock[1].Title,
+                view.LastStock[2].Title,
+                view.LastStock[3].Title,
+            };
+
+            view.RaiseItem(0);
+
+            Assert.AreEqual(goldAfterFirst - replacementPrice, wallet.Balance);
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            Assert.AreNotEqual(firstReplacement, view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[0], view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[1], view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[2], view.LastStock[0].Title);
+            Assert.AreEqual(kept[0], view.LastStock[1].Title);
+            Assert.AreEqual(kept[1], view.LastStock[2].Title);
+            Assert.AreEqual(kept[2], view.LastStock[3].Title);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Buy_WithOneRestockCharge_SecondPurchaseStaysSold()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(100);
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"),
+                CreateOffering("E"),
+                CreateOffering("F"));
+            SetField(pool, "restocksPerSlot", 1);
             var presenter = new ShopMenuPresenter(
                 view,
                 pool,
@@ -351,7 +399,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             SetField(pool, "sourcePool", source);
             SetField(pool, "priceTable", prices);
             SetField(pool, "stockCount", 4);
-            SetField(pool, "restocksPerSlot", 1);
+            SetField(pool, "restocksPerSlot", ShopStockItem.UnlimitedRestocks);
             return pool;
         }
 
