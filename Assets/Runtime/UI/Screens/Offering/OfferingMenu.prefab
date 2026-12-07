@@ -236,6 +236,8 @@ GameObject:
   - component: {fileID: 6808567080359361281}
   - component: {fileID: 2211416203973804943}
   - component: {fileID: 1242497305363556706}
+  - component: {fileID: 175993590338225368}
+  - component: {fileID: 1125148758098416800}
   m_Layer: 0
   m_Name: Card0
   m_TagString: Untagged
@@ -323,13 +325,13 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.22, g: 0.22, b: 0.28, a: 1}
-    m_PressedColor: {r: 0.18, g: 0.18, b: 0.22, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1.35, g: 1.4, b: 1.15, a: 1}
+    m_PressedColor: {r: 0.9, g: 0.9, b: 0.85, a: 1}
+    m_SelectedColor: {r: 1.7, g: 1.55, b: 0.85, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.45}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1224,6 +1226,8 @@ GameObject:
   - component: {fileID: 3589072534839510047}
   - component: {fileID: 3252306609903686224}
   - component: {fileID: 1291925650384318742}
+  - component: {fileID: 1045742476756886611}
+  - component: {fileID: 47187239820596442}
   m_Layer: 0
   m_Name: Card1
   m_TagString: Untagged
@@ -1311,13 +1315,13 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.22, g: 0.22, b: 0.28, a: 1}
-    m_PressedColor: {r: 0.18, g: 0.18, b: 0.22, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1.35, g: 1.4, b: 1.15, a: 1}
+    m_PressedColor: {r: 0.9, g: 0.9, b: 0.85, a: 1}
+    m_SelectedColor: {r: 1.7, g: 1.55, b: 0.85, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.45}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1808,6 +1812,8 @@ GameObject:
   - component: {fileID: 59118596882934705}
   - component: {fileID: 8631142778862633321}
   - component: {fileID: 4272770856975750287}
+  - component: {fileID: 1002773704329860338}
+  - component: {fileID: 388323698135692448}
   m_Layer: 0
   m_Name: Card2
   m_TagString: Untagged
@@ -1895,13 +1901,13 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.22, g: 0.22, b: 0.28, a: 1}
-    m_PressedColor: {r: 0.18, g: 0.18, b: 0.22, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1.35, g: 1.4, b: 1.15, a: 1}
+    m_PressedColor: {r: 0.9, g: 0.9, b: 0.85, a: 1}
+    m_SelectedColor: {r: 1.7, g: 1.55, b: 0.85, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.45}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2289,10 +2295,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.85, g: 0.9, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.78, b: 0.9, a: 1}
-    m_SelectedColor: {r: 0.9, g: 0.94, b: 1, a: 1}
-    m_DisabledColor: {r: 0.78, g: 0.78, b: 0.78, a: 0.5}
+    m_HighlightedColor: {r: 1.35, g: 1.45, b: 1.6, a: 1}
+    m_PressedColor: {r: 0.85, g: 0.9, b: 1, a: 1}
+    m_SelectedColor: {r: 1.55, g: 1.65, b: 1.85, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.45}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2569,10 +2575,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.85, g: 0.9, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.78, b: 0.9, a: 1}
-    m_SelectedColor: {r: 0.9, g: 0.94, b: 1, a: 1}
-    m_DisabledColor: {r: 0.78, g: 0.78, b: 0.78, a: 0.5}
+    m_HighlightedColor: {r: 1.35, g: 1.45, b: 1.6, a: 1}
+    m_PressedColor: {r: 0.85, g: 0.9, b: 1, a: 1}
+    m_SelectedColor: {r: 1.55, g: 1.65, b: 1.85, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.45}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2849,10 +2855,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.85, g: 0.9, b: 1, a: 1}
-    m_PressedColor: {r: 0.7, g: 0.78, b: 0.9, a: 1}
-    m_SelectedColor: {r: 0.9, g: 0.94, b: 1, a: 1}
-    m_DisabledColor: {r: 0.78, g: 0.78, b: 0.78, a: 0.5}
+    m_HighlightedColor: {r: 1.35, g: 1.45, b: 1.6, a: 1}
+    m_PressedColor: {r: 0.85, g: 0.9, b: 1, a: 1}
+    m_SelectedColor: {r: 1.55, g: 1.65, b: 1.85, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.45}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3028,3 +3034,111 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &175993590338225368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3145566370020989897}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.86, b: 0.28, a: 1}
+  m_EffectDistance: {x: 5, y: -5}
+  m_UseGraphicAlpha: 1
+--- !u!114 &1125148758098416800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3145566370020989897}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22d9feebc003419a9096c6ca29baf25a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework.SelectableFocusChrome
+  fill: {fileID: 456795685494839100}
+  outline: {fileID: 175993590338225368}
+  normalFillTint: {r: 1, g: 1, b: 1, a: 1}
+  hoveredFillTint: {r: 1.55, g: 1.6, b: 1.7, a: 1}
+  selectedFillTint: {r: 2.35, g: 2.1, b: 1.15, a: 1}
+  hoveredOutline: {r: 0.78, g: 0.82, b: 0.92, a: 0.95}
+  selectedOutline: {r: 1, g: 0.86, b: 0.28, a: 1}
+  hoveredOutlineDistance: {x: 3, y: -3}
+  selectedOutlineDistance: {x: 5, y: -5}
+--- !u!114 &1045742476756886611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6199723665634500801}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.86, b: 0.28, a: 1}
+  m_EffectDistance: {x: 5, y: -5}
+  m_UseGraphicAlpha: 1
+--- !u!114 &47187239820596442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6199723665634500801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22d9feebc003419a9096c6ca29baf25a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework.SelectableFocusChrome
+  fill: {fileID: 6229170616314860095}
+  outline: {fileID: 1045742476756886611}
+  normalFillTint: {r: 1, g: 1, b: 1, a: 1}
+  hoveredFillTint: {r: 1.55, g: 1.6, b: 1.7, a: 1}
+  selectedFillTint: {r: 2.35, g: 2.1, b: 1.15, a: 1}
+  hoveredOutline: {r: 0.78, g: 0.82, b: 0.92, a: 0.95}
+  selectedOutline: {r: 1, g: 0.86, b: 0.28, a: 1}
+  hoveredOutlineDistance: {x: 3, y: -3}
+  selectedOutlineDistance: {x: 5, y: -5}
+--- !u!114 &1002773704329860338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7787697349549361631}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.86, b: 0.28, a: 1}
+  m_EffectDistance: {x: 5, y: -5}
+  m_UseGraphicAlpha: 1
+--- !u!114 &388323698135692448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7787697349549361631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22d9feebc003419a9096c6ca29baf25a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework.SelectableFocusChrome
+  fill: {fileID: 1117405703455016838}
+  outline: {fileID: 1002773704329860338}
+  normalFillTint: {r: 1, g: 1, b: 1, a: 1}
+  hoveredFillTint: {r: 1.55, g: 1.6, b: 1.7, a: 1}
+  selectedFillTint: {r: 2.35, g: 2.1, b: 1.15, a: 1}
+  hoveredOutline: {r: 0.78, g: 0.82, b: 0.92, a: 0.95}
+  selectedOutline: {r: 1, g: 0.86, b: 0.28, a: 1}
+  hoveredOutlineDistance: {x: 3, y: -3}
+  selectedOutlineDistance: {x: 5, y: -5}
