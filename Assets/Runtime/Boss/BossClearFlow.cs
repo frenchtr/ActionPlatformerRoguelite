@@ -1,5 +1,4 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
@@ -7,7 +6,8 @@ using TravisRFrench.Signals;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
-    /// After the boss room clears: optional death beat, optional victory fanfare, then a boss offering, then Victory.
+    /// After the boss room clears: optional death beat, optional victory fanfare, then Victory.
+    /// Victory banks meta currency through <see cref="RunEndTracker"/> and does not open an offering.
     /// </summary>
     public sealed class BossClearFlow : IDisposable
     {
@@ -15,19 +15,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private readonly ISignalBus signalBus;
         private readonly RunEndTracker tracker;
-        private readonly Func<bool> pushBossOffering;
         private readonly string roomId;
         private readonly bool waitForDeathCelebration;
         private readonly bool waitForVictoryFanfare;
         private bool wasDisposed;
-        private bool waitingForOffering;
         private bool waitingForCelebration;
         private bool waitingForFanfare;
         private bool celebrationFinished;
         private bool publishingFanfareRequest;
-        private bool deferredFanfareOpen;
-
-        public bool IsWaitingForOffering => this.waitingForOffering;
+        private bool deferredVictory;
 
         public bool IsWaitingForCelebration => this.waitingForCelebration;
 
@@ -36,20 +32,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         public BossClearFlow(
             ISignalBus signalBus,
             RunEndTracker tracker,
-            Func<bool> pushBossOffering,
             string roomId = DefaultRoomId,
             bool waitForDeathCelebration = false,
             bool waitForVictoryFanfare = false)
         {
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
             this.tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
-            this.pushBossOffering = pushBossOffering;
             this.roomId = string.IsNullOrEmpty(roomId) ? DefaultRoomId : roomId;
             this.waitForDeathCelebration = waitForDeathCelebration;
             this.waitForVictoryFanfare = waitForVictoryFanfare;
 
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
-            this.signalBus.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.signalBus.Subscribe<BossDeathCelebratedSignal>(this.OnCelebrationFinished);
             this.signalBus.Subscribe<BossVictoryFanfareFinishedSignal>(this.OnFanfareFinished);
             this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
@@ -57,11 +50,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         public void ResetForNewRun()
         {
-            this.waitingForOffering = false;
             this.waitingForCelebration = false;
             this.waitingForFanfare = false;
             this.celebrationFinished = false;
-            this.deferredFanfareOpen = false;
+            this.deferredVictory = false;
         }
 
         public void Dispose()
@@ -73,7 +65,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
             this.wasDisposed = true;
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
-            this.signalBus.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.signalBus.Unsubscribe<BossDeathCelebratedSignal>(this.OnCelebrationFinished);
             this.signalBus.Unsubscribe<BossVictoryFanfareFinishedSignal>(this.OnFanfareFinished);
             this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
@@ -86,10 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
-            if (this.tracker.HasEnded
-                || this.waitingForOffering
-                || this.waitingForCelebration
-                || this.waitingForFanfare)
+            if (this.tracker.HasEnded || this.waitingForCelebration || this.waitingForFanfare)
             {
                 return;
             }
@@ -106,7 +94,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
-            this.BeginFanfareOrOpen();
+            this.BeginFanfareOrEnd();
         }
 
         private void OnCelebrationFinished(BossDeathCelebratedSignal signal)
@@ -117,7 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
-            this.BeginFanfareOrOpen();
+            this.BeginFanfareOrEnd();
         }
 
         private void OnFanfareFinished(BossVictoryFanfareFinishedSignal signal)
@@ -127,18 +115,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
-            // A banner that cannot play finishes inside the request publish. Opening the
-            // offering there can end the run before the fanfare sting listener runs.
+            // A banner that cannot play finishes inside the request publish. Ending the
+            // run there publishes RunEndedSignal before the fanfare sting listener runs.
             if (this.publishingFanfareRequest)
             {
-                this.deferredFanfareOpen = true;
+                this.deferredVictory = true;
                 return;
             }
 
-            this.OpenOfferingOrEnd();
+            this.CompleteVictory();
         }
 
-        private void BeginFanfareOrOpen()
+        private void BeginFanfareOrEnd()
         {
             if (this.tracker.HasEnded)
             {
@@ -147,7 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
             if (!this.waitForVictoryFanfare)
             {
-                this.OpenOfferingOrEnd();
+                this.CompleteVictory();
                 return;
             }
 
@@ -164,20 +152,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 this.publishingFanfareRequest = false;
             }
 
-            if (this.deferredFanfareOpen)
+            if (this.deferredVictory)
             {
-                this.deferredFanfareOpen = false;
-                this.OpenOfferingOrEnd();
+                this.deferredVictory = false;
+                this.CompleteVictory();
                 return;
             }
 
             if (!request.Accepted && this.waitingForFanfare && !this.tracker.HasEnded)
             {
-                this.OpenOfferingOrEnd();
+                this.CompleteVictory();
             }
         }
 
-        private void OpenOfferingOrEnd()
+        private void CompleteVictory()
         {
             if (this.tracker.HasEnded)
             {
@@ -186,26 +174,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
             this.waitingForCelebration = false;
             this.waitingForFanfare = false;
-            this.waitingForOffering = true;
-            if (this.pushBossOffering == null || !this.pushBossOffering.Invoke())
-            {
-                this.CompleteVictory();
-            }
-        }
-
-        private void OnOfferingTaken(OfferingTakenSignal signal)
-        {
-            if (!this.waitingForOffering || this.tracker.HasEnded || signal.Source != RunChoiceSource.Offering)
-            {
-                return;
-            }
-
-            this.CompleteVictory();
-        }
-
-        private void CompleteVictory()
-        {
-            this.waitingForOffering = false;
             this.tracker.CompleteBossVictory();
         }
     }

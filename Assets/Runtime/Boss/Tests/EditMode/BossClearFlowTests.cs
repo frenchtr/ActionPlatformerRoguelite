@@ -14,8 +14,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 {
     public class BossClearFlowTests
     {
+        private const int VictoryCurrency = 26;
+        private const int DeathCurrencyWithBossKill = 1;
+
         [Test]
-        public void BossRoomCleared_DefersVictory_UntilOfferingTaken()
+        public void BossRoomCleared_BanksMetaCurrency_WithoutAnOffering()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -24,100 +27,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            var offered = 0;
-            using var flow = new BossClearFlow(bus, tracker, () =>
-            {
-                offered++;
-                return true;
-            });
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin", Source = RunChoiceSource.Offering });
+            using var flow = new BossClearFlow(bus, tracker);
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
 
-            Assert.That(offered, Is.EqualTo(1));
-            Assert.That(flow.IsWaitingForOffering, Is.True);
-            Assert.That(tracker.PendingBossVictory, Is.True);
-            Assert.That(tracker.HasEnded, Is.False);
-            Assert.That(ended.Count, Is.EqualTo(0));
-
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift" });
-
-            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(flow.IsWaitingForCelebration, Is.False);
+            Assert.That(flow.IsWaitingForFanfare, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.False);
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(VictoryCurrency));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
             Assert.That(ended[0].Summary.Build.Count, Is.EqualTo(1));
-            Assert.That(ended[0].Summary.Build[0].Title, Is.EqualTo("Boss Gift"));
-        }
+            Assert.That(ended[0].Summary.Build[0].Title, Is.EqualTo("Iron Skin"));
 
-        [Test]
-        public void BossRoomCleared_WithoutOfferingUi_EndsVictoryImmediately()
-        {
-            var bus = new SignalBus();
-            var player = new FakeHasHealth(bus, 10f);
-            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
-            var ended = new List<RunEndedSignal>();
-            bus.Subscribe<RunEndedSignal>(ended.Add);
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
 
-            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            using var flow = new BossClearFlow(bus, tracker, pushBossOffering: null);
-
-            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
-
-            Assert.That(flow.IsWaitingForOffering, Is.False);
-            Assert.That(tracker.HasEnded, Is.True);
-            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
-        }
-
-        [Test]
-        public void BossRoomCleared_WhenOfferingPushFails_EndsVictoryImmediatelyAndClearsWaiting()
-        {
-            var bus = new SignalBus();
-            var player = new FakeHasHealth(bus, 10f);
-            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
-            var ended = new List<RunEndedSignal>();
-            bus.Subscribe<RunEndedSignal>(ended.Add);
-
-            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            using var flow = new BossClearFlow(bus, tracker, () => false);
-
-            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
-
-            Assert.That(flow.IsWaitingForOffering, Is.False);
-            Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(1));
-            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
+            Assert.That(ended[0].Summary.Build.Count, Is.EqualTo(1));
+        }
 
-            tracker.ResetForNewRun(startTimeOverride: 10f);
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Shop Relic", Source = RunChoiceSource.Shop });
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Level Offering", Source = RunChoiceSource.Offering });
+        [Test]
+        public void OtherRoomCleared_DoesNotBankOrEnd()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            using var flow = new BossClearFlow(bus, tracker, roomId: "Boss_A");
 
+            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
+
+            Assert.That(flow.IsWaitingForCelebration, Is.False);
             Assert.That(tracker.HasEnded, Is.False);
-            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(wallet.Balance, Is.EqualTo(0));
+
+            bus.Publish(new RoomClearedSignal { RoomId = "Boss_A" });
+
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
         }
 
         [Test]
-        public void OtherRoomCleared_DoesNotTriggerBossReward()
-        {
-            var bus = new SignalBus();
-            var player = new FakeHasHealth(bus, 10f);
-            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
-            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            var offered = 0;
-            using var flow = new BossClearFlow(bus, tracker, () =>
-            {
-                offered++;
-                return true;
-            });
-
-            bus.Publish(new RoomClearedSignal { RoomId = "Elite" });
-
-            Assert.That(offered, Is.EqualTo(0));
-            Assert.That(flow.IsWaitingForOffering, Is.False);
-            Assert.That(tracker.HasEnded, Is.False);
-        }
-
-        [Test]
-        public void RunEnded_ResetsWaitingState_SoNextRunDoesNotTriggerSpuriousVictory()
+        public void RunEnded_ResetsWaitingState_SoNextBossClearBanksAgain()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -126,53 +81,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            using var flow = new BossClearFlow(bus, tracker, () => true);
+            using var flow = new BossClearFlow(bus, tracker);
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
-            Assert.That(flow.IsWaitingForOffering, Is.True);
-
-            tracker.CompleteBossVictory();
-            Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
 
             tracker.ResetForNewRun(startTimeOverride: 10f);
             bus.Publish(new OfferingTakenSignal { DisplayName = "Next Run Offering", Source = RunChoiceSource.Offering });
 
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void BossRoomCleared_WhileWaitingForOffering_IgnoresShopPurchaseSignal()
-        {
-            var bus = new SignalBus();
-            var player = new FakeHasHealth(bus, 10f);
-            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
-            var ended = new List<RunEndedSignal>();
-            bus.Subscribe<RunEndedSignal>(ended.Add);
-
-            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            using var flow = new BossClearFlow(bus, tracker, () => true);
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
-            Assert.That(flow.IsWaitingForOffering, Is.True);
 
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Shop Item", Source = RunChoiceSource.Shop });
-
-            Assert.That(flow.IsWaitingForOffering, Is.True);
-            Assert.That(tracker.HasEnded, Is.False);
-            Assert.That(ended.Count, Is.EqualTo(0));
-
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
-
-            Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(tracker.HasEnded, Is.True);
-            Assert.That(ended.Count, Is.EqualTo(1));
-            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended.Count, Is.EqualTo(2));
+            Assert.That(ended[1].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended[1].Summary.CurrencyEarned, Is.EqualTo(VictoryCurrency));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency * 2));
+            Assert.That(flow.IsWaitingForFanfare, Is.False);
         }
 
         [Test]
-        public void SecondRun_ShopPurchaseDoesNotEndRun_AndBossClearTriggersVictoryAgain()
+        public void SecondRun_ShopPurchaseDoesNotEndRun_AndBossClearBanksAgain()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -181,7 +114,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            using var flow = new BossClearFlow(bus, tracker, () => false);
+            using var flow = new BossClearFlow(bus, tracker);
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
             Assert.That(ended.Count, Is.EqualTo(1));
@@ -198,10 +131,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(2));
             Assert.That(ended[1].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency * 2));
+            Assert.That(flow.IsWaitingForCelebration, Is.False);
         }
 
         [Test]
-        public void BossRoomCleared_WithCelebration_HoldsOfferingUntilCelebrated()
+        public void BossRoomCleared_WithCelebration_BanksOnlyAfterTheBeat()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -210,41 +145,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            var offered = 0;
-            using var flow = new BossClearFlow(
-                bus,
-                tracker,
-                () =>
-                {
-                    offered++;
-                    return true;
-                },
-                waitForDeathCelebration: true);
+            using var flow = new BossClearFlow(bus, tracker, waitForDeathCelebration: true);
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
 
-            Assert.That(offered, Is.EqualTo(0));
             Assert.That(flow.IsWaitingForCelebration, Is.True);
-            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(flow.IsWaitingForFanfare, Is.False);
+            Assert.That(tracker.PendingBossVictory, Is.True);
             Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(0));
             Assert.That(ended.Count, Is.EqualTo(0));
 
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(0));
+
             bus.Publish(new BossDeathCelebratedSignal());
 
-            Assert.That(offered, Is.EqualTo(1));
             Assert.That(flow.IsWaitingForCelebration, Is.False);
-            Assert.That(flow.IsWaitingForOffering, Is.True);
-            Assert.That(tracker.HasEnded, Is.False);
-
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift" });
-
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(VictoryCurrency));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
         }
 
         [Test]
-        public void BossRoomCleared_WithCelebration_FailedOfferingEndsOnlyAfterTheBeat()
+        public void DeathDuringCelebration_BanksDeathCurrency_NotTheWinBonus()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -253,31 +181,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            using var flow = new BossClearFlow(bus, tracker, () => false, waitForDeathCelebration: true);
-
-            bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
-
-            Assert.That(flow.IsWaitingForCelebration, Is.True);
-            Assert.That(tracker.HasEnded, Is.False);
-
-            bus.Publish(new BossDeathCelebratedSignal());
-
-            Assert.That(tracker.HasEnded, Is.True);
-            Assert.That(ended.Count, Is.EqualTo(1));
-            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
-        }
-
-        [Test]
-        public void DeathDuringCelebration_DoesNotEndAsVictory()
-        {
-            var bus = new SignalBus();
-            var player = new FakeHasHealth(bus, 10f);
-            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
-            var ended = new List<RunEndedSignal>();
-            bus.Subscribe<RunEndedSignal>(ended.Add);
-
-            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            using var flow = new BossClearFlow(bus, tracker, () => true, waitForDeathCelebration: true);
+            using var flow = new BossClearFlow(bus, tracker, waitForDeathCelebration: true);
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
             Assert.That(flow.IsWaitingForCelebration, Is.True);
@@ -287,16 +191,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(flow.IsWaitingForCelebration, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
+            Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(DeathCurrencyWithBossKill));
+            Assert.That(wallet.Balance, Is.EqualTo(DeathCurrencyWithBossKill));
 
             bus.Publish(new BossDeathCelebratedSignal());
             bus.Publish(new OfferingTakenSignal { DisplayName = "Late Gift", Source = RunChoiceSource.Offering });
 
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
+            Assert.That(wallet.Balance, Is.EqualTo(DeathCurrencyWithBossKill));
         }
 
         [Test]
-        public void BossRoomCleared_WithFanfare_HoldsOfferingUntilFanfareFinishes()
+        public void BossRoomCleared_WithFanfare_BanksOnlyAfterFanfare()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -305,15 +212,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            var offered = 0;
             using var flow = new BossClearFlow(
                 bus,
                 tracker,
-                () =>
-                {
-                    offered++;
-                    return true;
-                },
                 waitForDeathCelebration: true,
                 waitForVictoryFanfare: true);
             var requests = 0;
@@ -325,36 +226,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
 
-            Assert.That(offered, Is.EqualTo(0));
             Assert.That(flow.IsWaitingForCelebration, Is.True);
             Assert.That(requests, Is.EqualTo(0));
+            Assert.That(wallet.Balance, Is.EqualTo(0));
 
             bus.Publish(new BossDeathCelebratedSignal());
 
             Assert.That(requests, Is.EqualTo(1));
-            Assert.That(offered, Is.EqualTo(0));
             Assert.That(flow.IsWaitingForCelebration, Is.False);
             Assert.That(flow.IsWaitingForFanfare, Is.True);
-            Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(tracker.PendingBossVictory, Is.True);
             Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(0));
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
+
+            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(0));
 
             bus.Publish(new BossVictoryFanfareFinishedSignal());
 
-            Assert.That(offered, Is.EqualTo(1));
             Assert.That(flow.IsWaitingForFanfare, Is.False);
-            Assert.That(flow.IsWaitingForOffering, Is.True);
-            Assert.That(tracker.HasEnded, Is.False);
-
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift" });
-
             Assert.That(tracker.HasEnded, Is.True);
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(VictoryCurrency));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
         }
 
         [Test]
-        public void BossRoomCleared_WithFanfare_NoAcceptorOpensOffering()
+        public void BossRoomCleared_WithFanfare_NoAcceptorBanksImmediately()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -363,45 +264,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            var offered = 0;
             using var flow = new BossClearFlow(
                 bus,
                 tracker,
-                () =>
-                {
-                    offered++;
-                    return true;
-                },
                 waitForDeathCelebration: true,
                 waitForVictoryFanfare: true);
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
             bus.Publish(new BossDeathCelebratedSignal());
 
-            Assert.That(offered, Is.EqualTo(1));
             Assert.That(flow.IsWaitingForFanfare, Is.False);
-            Assert.That(flow.IsWaitingForOffering, Is.True);
-            Assert.That(tracker.HasEnded, Is.False);
-            Assert.That(ended.Count, Is.EqualTo(0));
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
         }
 
         [Test]
-        public void BossRoomCleared_WithFanfare_SyncFinishOpensOfferingOnce()
+        public void BossRoomCleared_WithFanfare_SyncFinishBanksOnce()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
             var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var ended = new List<RunEndedSignal>();
+            bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            var offered = 0;
             using var flow = new BossClearFlow(
                 bus,
                 tracker,
-                () =>
-                {
-                    offered++;
-                    return true;
-                },
                 waitForDeathCelebration: true,
                 waitForVictoryFanfare: true);
             bus.Subscribe<BossVictoryFanfareRequestedSignal>(signal =>
@@ -413,14 +304,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
             bus.Publish(new BossDeathCelebratedSignal());
 
-            Assert.That(offered, Is.EqualTo(1));
             Assert.That(flow.IsWaitingForFanfare, Is.False);
-            Assert.That(flow.IsWaitingForOffering, Is.True);
-            Assert.That(tracker.HasEnded, Is.False);
+            Assert.That(tracker.HasEnded, Is.True);
+            Assert.That(ended.Count, Is.EqualTo(1));
+            Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
         }
 
         [Test]
-        public void DeathDuringFanfare_DoesNotEndAsVictory()
+        public void DeathDuringFanfare_DoesNotBankTheWinBonus()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -432,7 +323,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             using var flow = new BossClearFlow(
                 bus,
                 tracker,
-                () => true,
                 waitForDeathCelebration: true,
                 waitForVictoryFanfare: true);
             bus.Subscribe<BossVictoryFanfareRequestedSignal>(signal => signal.Request.Accept());
@@ -446,12 +336,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(flow.IsWaitingForFanfare, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
+            Assert.That(wallet.Balance, Is.EqualTo(DeathCurrencyWithBossKill));
 
             bus.Publish(new BossVictoryFanfareFinishedSignal());
             bus.Publish(new OfferingTakenSignal { DisplayName = "Late Gift", Source = RunChoiceSource.Offering });
 
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
+            Assert.That(wallet.Balance, Is.EqualTo(DeathCurrencyWithBossKill));
         }
 
         [Test]
@@ -474,6 +366,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(tracker.Kills, Is.EqualTo(0));
             Assert.That(ended, Is.EqualTo(0));
+            Assert.That(wallet.Balance, Is.EqualTo(0));
 
             Object.DestroyImmediate(bossGo);
         }
