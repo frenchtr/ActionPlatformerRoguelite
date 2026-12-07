@@ -68,6 +68,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(
                 buildUp.GetComponent<TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossEncounterBuildUp>(),
                 Is.Not.Null);
+
+            var shot = buildUp.Find("BuildUpShot");
+            Assert.That(shot, Is.Not.Null);
+            Assert.That(shot.gameObject.activeSelf, Is.False, "The look camera stays off until the build-up plays.");
+            var cameraType = System.Type.GetType("Unity.Cinemachine.CinemachineCamera, Unity.Cinemachine");
+            Assert.That(cameraType, Is.Not.Null);
+            var camera = shot.GetComponent(cameraType);
+            Assert.That(camera, Is.Not.Null);
+            var priority = new SerializedObject(camera).FindProperty("Priority.m_Value");
+            Assert.That(priority, Is.Not.Null);
+            Assert.That(priority.intValue, Is.GreaterThan(10));
+            var gate = new SerializedObject(
+                    buildUp.GetComponent<TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossEncounterBuildUp>())
+                .FindProperty("inputGate");
+            Assert.That(gate.objectReferenceValue, Is.Not.Null);
         }
 
         private static bool Loom(TimelineClip clip)
