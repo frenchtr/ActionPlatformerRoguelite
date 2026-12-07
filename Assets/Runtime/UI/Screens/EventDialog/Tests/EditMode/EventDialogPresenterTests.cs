@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.EventDialog
+{
+    public sealed class EventDialogPresenterTests
+    {
+        private const string Line =
+            "Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it.";
+
+        [Test]
+        public void Open_ShowsLineAndThreeOptions_ChoiceReportsIndex()
+        {
+            var view = new FakeView();
+            int? chosen = null;
+            var presenter = new EventDialogPresenter(view, index => chosen = index);
+            presenter.Initialize();
+            presenter.Open(new EventDialogContent(
+                Line,
+                "I carry a grudge.",
+                "I carry a wound.",
+                "I carry nothing at all."));
+
+            Assert.That(presenter.IsOpen, Is.True);
+            Assert.That(view.IsVisible, Is.True);
+            Assert.That(view.LastLine, Is.EqualTo(Line));
+            Assert.That(view.LastOptions, Is.Not.Null);
+            Assert.That(view.LastOptions.Count, Is.EqualTo(3));
+            Assert.That(view.LastOptions[0], Is.EqualTo("I carry a grudge."));
+            Assert.That(view.LastOptions[1], Is.EqualTo("I carry a wound."));
+            Assert.That(view.LastOptions[2], Is.EqualTo("I carry nothing at all."));
+
+            view.Raise(1);
+
+            Assert.That(chosen, Is.EqualTo(1));
+            Assert.That(presenter.IsOpen, Is.False);
+            Assert.That(view.IsVisible, Is.False);
+            Assert.That(presenter.TryChoose(1), Is.False);
+            Assert.That(chosen, Is.EqualTo(1));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Open_WithReplies_ShowsTheReplyBeforeReportingTheChoice()
+        {
+            var view = new FakeView();
+            int? chosen = null;
+            var presenter = new EventDialogPresenter(view, index => chosen = index);
+            presenter.Initialize();
+            presenter.Open(
+                new EventDialogContent(Line, "I carry a grudge.", "I carry a wound.", "I carry nothing at all."),
+                new[]
+                {
+                    "A sharp thing to carry. Let it sharpen what you swing.",
+                    "Then let the lantern lick it clean.",
+                    "Ah. Then you have room for something borrowed. Do not ask who it belongs to.",
+                });
+
+            view.Raise(2);
+
+            Assert.That(chosen.HasValue, Is.False);
+            Assert.That(presenter.IsOpen, Is.True);
+            Assert.That(view.IsVisible, Is.True);
+            Assert.That(
+                presenter.Line,
+                Is.EqualTo("Ah. Then you have room for something borrowed. Do not ask who it belongs to."));
+            Assert.That(presenter.Options.Count, Is.EqualTo(1));
+            Assert.That(presenter.Options[0], Is.EqualTo(EventDialogPresenter.ContinueLabel));
+            Assert.That(presenter.TryChoose(1), Is.False);
+            Assert.That(chosen.HasValue, Is.False);
+
+            Assert.That(presenter.TryChoose(0), Is.True);
+            Assert.That(chosen, Is.EqualTo(2));
+            Assert.That(presenter.IsOpen, Is.False);
+            Assert.That(view.IsVisible, Is.False);
+            presenter.Dispose();
+        }
+
+        private sealed class FakeView : IEventDialogView
+        {
+            public event System.Action<int> OptionChosen;
+
+            public bool IsVisible { get; private set; }
+
+            public string LastLine { get; private set; }
+
+            public IReadOnlyList<string> LastOptions { get; private set; }
+
+            public void Show(string line, IReadOnlyList<string> options)
+            {
+                this.LastLine = line;
+                this.LastOptions = options;
+                this.IsVisible = true;
+            }
+
+            public void Hide()
+            {
+                this.IsVisible = false;
+            }
+
+            public void Raise(int index)
+            {
+                this.OptionChosen?.Invoke(index);
+            }
+        }
+    }
+}

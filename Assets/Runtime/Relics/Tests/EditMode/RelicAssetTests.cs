@@ -40,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Glass Fang.asset");
             AssertIdentity(relic, "glass-fang", false);
-            AssertWeaponDamage(relic, 15f);
+            AssertWeaponDamage(relic, 14f);
         }
 
         [Test]
@@ -48,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Long Breath.asset");
             AssertIdentity(relic, "long-breath", true);
-            AssertCooldown(relic, 1f);
+            AssertCooldown(relic, 0.6f);
         }
 
         [Test]
@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Swift Mind.asset");
             AssertIdentity(relic, "swift-mind", false);
-            AssertCooldown(relic, 0.75f);
+            AssertCooldown(relic, 0.45f);
         }
 
         [Test]

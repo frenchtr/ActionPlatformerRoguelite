@@ -1731,8 +1731,18 @@ MonoBehaviour:
   actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   playerTag: Player
   promptLabel: '[E] Talk'
+  npcLine: Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it.
+  optionGrudge: I carry a grudge.
+  optionWound: I carry a wound.
+  optionNothing: I carry nothing at all.
+  replyGrudge: A sharp thing to carry. Let it sharpen what you swing.
+  replyWound: Then let the lantern lick it clean.
+  replyNothing: Ah. Then you have room for something borrowed. Do not ask who it belongs to.
+  offeringPool: {fileID: 11400000, guid: 047bd6be76e943df81fd522eb62cafcf, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
 --- !u!65 &2063883664
 BoxCollider:
   m_ObjectHideFlags: 0

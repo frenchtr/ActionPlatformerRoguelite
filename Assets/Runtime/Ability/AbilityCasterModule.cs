@@ -13,6 +13,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
     /// </summary>
     public class AbilityCasterModule : CharacterModule, IHasAbilityCooldown, IAbilityLoadout, IDamageSource
     {
+        /// <summary>
+        /// Full cooldown investment (Quickened Focus, Swift Mind, Long Breath, Echo Cast) lands here.
+        /// </summary>
+        public const float MinimumCooldownDuration = 1.35f;
+
         [Header("Ability")]
         [SerializeField]
         private Ability ability;
@@ -22,14 +27,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         [Header("Cooldown defaults")]
         [SerializeField]
-        private float cooldownDuration = 3f;
+        private float cooldownDuration = 3.5f;
 
         [Header("Pulse defaults (used when bootstrapping SignaturePulse)")]
         [SerializeField]
-        private float damage = 40f;
+        private float damage = 22f;
 
         [SerializeField]
-        private float radius = 2.5f;
+        private float radius = 2.2f;
 
         [SerializeField]
         private float heightOffset = 1f;

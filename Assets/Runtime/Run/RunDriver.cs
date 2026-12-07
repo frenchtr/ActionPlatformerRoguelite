@@ -55,6 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.seam.GatePassedAfterUnlock = this.OnGatePassedAfterUnlock;
             this.seam.RoomEnteredAfterUnlock = this.OnRoomEnteredAfterUnlock;
+            this.seam.BeforeInhabitantsUnlock = this.NoteThreatForModule;
 
             this.restoreOnDeath = new RestoreHubOnDeathFlow(
                 this.navigator,
@@ -336,6 +337,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void PrepareNextRunChain()
         {
+            RunThreat.Reset();
+            if (this.chainGenerator.Director == null)
+            {
+                this.chainGenerator.Director = new RunDepthWeightDirector();
+            }
+
             if (this.chainGenerator.Recipe != null)
             {
                 this.window.EncounterChainDefinition = this.chainGenerator.Regenerate();
@@ -367,6 +374,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 : 0;
             var chainCount = this.navigator.Chain != null ? this.navigator.Chain.Count : 0;
             return definitionCount != expected || (chainCount > 0 && chainCount != expected);
+        }
+
+        private void NoteThreatForModule(int chainIndex, LevelModule module)
+        {
+            var chain = this.navigator.Chain;
+            if (chain == null || module == null)
+            {
+                return;
+            }
+
+            var expected = RunThreatCurve.ExpectedCombatRooms(this.chainGenerator.Recipe, chain);
+            if (!RunThreat.TryApplyForEntry(chain, chainIndex, expected))
+            {
+                return;
+            }
+
+            var stamp = module.GetComponent<RunThreatRoomStamp>();
+            if (stamp == null)
+            {
+                stamp = module.gameObject.AddComponent<RunThreatRoomStamp>();
+            }
+
+            stamp.Set(RunThreat.HealthMultiplier, RunThreat.DamageMultiplier);
         }
 
         private void OnGatePassedAfterUnlock()

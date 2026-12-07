@@ -109,15 +109,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return false;
             }
 
-            if (this.shop.Stock[index].IsSold)
+            var item = this.shop.Stock[index];
+            if (item == null || item.IsSold)
             {
                 return false;
             }
 
-            this.OnItemChosen(index);
-            return this.shop != null
-                && index < this.shop.Stock.Count
-                && this.shop.Stock[index].IsSold;
+            return this.Purchase(index);
         }
 
         public void Dispose()
@@ -152,8 +150,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             }
 
             this.openShopId = shopId;
-            this.shop = new ShopVisit(this.wallet, this.host, stock);
+            this.shop = new ShopVisit(this.wallet, this.host, stock, this.RestockSlot);
             this.isOpen = true;
+            this.shop.RestockSoldSlots();
             this.view.Show(this.BuildPresentations(), this.shop.GoldBalance);
         }
 
@@ -186,9 +185,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private void OnItemChosen(int index)
         {
+            this.Purchase(index);
+        }
+
+        private bool Purchase(int index)
+        {
             if (!this.isOpen || this.shop == null)
             {
-                return;
+                return false;
             }
 
             var stockBefore = this.shop.Stock;
@@ -200,13 +204,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             {
                 this.signalBus?.Publish(new ShopPurchaseFailedSignal { Index = index });
                 this.view.Refresh(this.BuildPresentations(), this.shop.GoldBalance);
-                return;
+                return false;
             }
 
             if (offering != null)
             {
                 this.signalBus?.Publish(new OfferingTakenSignal
                 {
+                    Id = OfferingIds.Of(offering),
                     DisplayName = offering.DisplayName,
                     Description = offering.Description,
                     Icon = offering.Icon,
@@ -215,6 +220,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             }
 
             this.view.Refresh(this.BuildPresentations(), this.shop.GoldBalance);
+            return true;
+        }
+
+        private void RestockSlot(ShopStockItem item)
+        {
+            if (this.shop == null)
+            {
+                return;
+            }
+
+            this.stockPool.TryRestockSlot(item, this.host, this.random, this.shop.Stock);
         }
 
         private void OnLeaveChosen()

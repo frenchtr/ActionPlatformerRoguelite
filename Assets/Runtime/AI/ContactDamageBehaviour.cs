@@ -32,6 +32,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private readonly ContactDamageCooldown cooldowns = new();
 
+        public float Damage
+        {
+            get => this.damage;
+            set => this.damage = Mathf.Max(0f, value);
+        }
+
         private void Update()
         {
             this.cooldowns.Tick(Time.deltaTime);

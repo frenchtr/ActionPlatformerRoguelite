@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             Assert.That(modify, Is.Not.Null);
             Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.WeaponDamage));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
-            Assert.That(modify.Value, Is.EqualTo(25f).Within(0.001f));
+            Assert.That(modify.Value, Is.EqualTo(18f).Within(0.001f));
         }
 
         [Test]
@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             Assert.That(evolution.Effects.Count, Is.EqualTo(1));
             var cooldown = evolution.Effects[0] as ReduceAbilityCooldownEffectTemplate;
             Assert.That(cooldown, Is.Not.Null);
-            Assert.That(cooldown.Amount, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(cooldown.Amount, Is.EqualTo(0.85f).Within(0.001f));
         }
 
         private static EvolutionDefinition Load(string fileName)

@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -12,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         private readonly ISignalBus signalBus;
         private readonly Action<RunSummaryData> onShowRequested;
         private readonly Action onReturnToHub;
+        private RunSummaryData? pendingDeath;
+        private bool defeatFinishedEarly;
 
         public RunSummaryPresenter(
             IRunSummaryView view,
@@ -30,17 +33,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             this.view.Hide();
             this.view.ReturnToHubClicked += this.OnReturnToHubClicked;
             this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
+            this.signalBus.Subscribe<PlayerDefeatCompletedSignal>(this.OnDefeatCompleted);
         }
 
         public void Dispose()
         {
             this.view.ReturnToHubClicked -= this.OnReturnToHubClicked;
             this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
+            this.signalBus.Unsubscribe<PlayerDefeatCompletedSignal>(this.OnDefeatCompleted);
         }
 
-        public void Present(RunSummaryData summary)
+        public void Present(RunSummaryData summary, bool offerEndlessContinue = false)
         {
-            this.view.Show(Map(summary));
+            var presentation = Map(summary);
+            this.view.Show(new RunSummaryPresentation
+            {
+                Title = presentation.Title,
+                DetailsText = presentation.DetailsText,
+                Build = presentation.Build,
+                OfferEndlessContinue = offerEndlessContinue,
+            });
         }
 
         public static RunSummaryPresentation Map(RunSummaryData summary)
@@ -69,7 +81,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void OnRunEnded(RunEndedSignal signal)
         {
-            this.onShowRequested?.Invoke(signal.Summary);
+            if (signal.Outcome != RunOutcome.Death)
+            {
+                this.pendingDeath = null;
+                this.defeatFinishedEarly = false;
+                this.onShowRequested?.Invoke(signal.Summary);
+                return;
+            }
+
+            // The shot can finish in the same death dispatch when no playable is assigned.
+            // Remembering that completion keeps the summary from sticking, and does not show
+            // anything until a death summary exists.
+            if (this.defeatFinishedEarly)
+            {
+                this.defeatFinishedEarly = false;
+                this.onShowRequested?.Invoke(signal.Summary);
+                return;
+            }
+
+            this.pendingDeath = signal.Summary;
+        }
+
+        private void OnDefeatCompleted(PlayerDefeatCompletedSignal _)
+        {
+            if (!this.pendingDeath.HasValue)
+            {
+                this.defeatFinishedEarly = true;
+                return;
+            }
+
+            var summary = this.pendingDeath.Value;
+            this.pendingDeath = null;
+            this.onShowRequested?.Invoke(summary);
         }
 
         private void OnReturnToHubClicked()

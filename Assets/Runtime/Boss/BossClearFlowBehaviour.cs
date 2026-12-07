@@ -2,6 +2,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
@@ -47,10 +48,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow = new BossClearFlow(
                 this.signalBus,
                 this.runEndTracker.Tracker,
-                this.TryPushBossOffering,
                 this.roomId,
                 waitForDeathCelebration: true,
-                pushEndlessPrompt: this.TryPushEndlessPrompt,
+                waitForVictoryFanfare: true,
+                pushBossOffering: this.TryPushBossOffering,
+                pushScriptedSummary: this.TryPushScriptedSummary,
                 onEndlessContinued: this.RequestEndlessSegment);
         }
 
@@ -66,18 +68,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return true;
             }
 
-            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable.", this);
+            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; staying in the run.", this);
             return false;
         }
 
-        private bool TryPushEndlessPrompt()
+        private bool TryPushScriptedSummary(RunSummaryData summary)
         {
-            if (this.uiService != null && this.uiService.PushEndlessContinue())
+            var screen = Object.FindAnyObjectByType<RunSummaryScreen>(FindObjectsInactive.Include);
+            if (screen != null && screen.TryShowScriptedBossChoice(summary))
             {
                 return true;
             }
 
-            Debug.LogWarning("[BossClearFlow] Endless prompt unavailable; ending as Victory.", this);
+            Debug.LogWarning("[BossClearFlow] Run summary unavailable; ending as Victory.", this);
             return false;
         }
 

@@ -1,12 +1,9 @@
 using System.Text;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
-using TravisRFrench.Signals;
-using UnityEditor;
 using UnityEngine;
 
 public static class PlayModeSmokeBoss
@@ -77,15 +74,8 @@ public static class PlayModeSmokeBoss
         }
 
         await Task.Delay(200);
-        sb.AppendLine($"pendingVictory={tracker.Tracker.PendingBossVictory} waitingOffering={(clear?.Flow != null && clear.Flow.IsWaitingForOffering)} hasEndedBeforeOffer={tracker.Tracker.HasEnded}");
-
-        var busAsset = AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(
-            "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset");
-        ISignalBus bus = busAsset;
-        bus?.Publish(new OfferingTakenSignal { DisplayName = "Boss Smoke Reward" });
-
-        await Task.Delay(250);
-        sb.AppendLine($"hasEndedAfterOffer={tracker.Tracker.HasEnded}");
+        sb.AppendLine(
+            $"pendingVictory={tracker.Tracker.PendingBossVictory} waitingFanfare={(clear?.Flow != null && clear.Flow.IsWaitingForFanfare)} hasEnded={tracker.Tracker.HasEnded}");
 
         return sb.ToString();
     }

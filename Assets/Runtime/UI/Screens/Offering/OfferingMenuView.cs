@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
 using PrimeTween;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 {
@@ -19,15 +23,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private OfferingCardView[] cards = Array.Empty<OfferingCardView>();
         [SerializeField]
         private TweenSettings showTweenSettings = new(0.3f, Ease.OutCubic, useUnscaledTime: true);
-        [SerializeField]
-        private float slideOffset = 28f;
 
-        private Vector2 restPosition;
-        private bool hasRestPosition;
+        [SerializeField]
+        private InputActionAsset actions;
+
         private Sequence entrance;
         private int activeChoiceCount;
         private bool choicesInteractable;
         private bool[] rerollAvailable = Array.Empty<bool>();
+
+        private InputActionAsset runtimeActions;
+        private InputAction secondaryAction;
 
         public event Action<int> OfferingChosen;
 
@@ -76,16 +82,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.canvasGroup = this.root.GetComponent<CanvasGroup>();
             }
-
-            if (this.content != null)
-            {
-                this.CacheRestPosition();
-            }
         }
 
         private void OnDestroy()
         {
+            this.UnbindSecondary();
             this.StopEntrance();
+        }
+
+        private void Update()
+        {
+            if (!this.IsVisible
+                || !this.choicesInteractable
+                || this.secondaryAction == null
+                || !this.secondaryAction.WasPressedThisFrame())
+            {
+                return;
+            }
+
+            this.TryRerollFocusedCard();
         }
 
         public void Show(IReadOnlyList<OfferingPresentation> offerings)
@@ -101,6 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.BindOfferings(offerings, interactable: false);
             this.ApplyRerollButtons();
             this.root.SetActive(true);
+            this.BindSecondary();
 
             if (!this.TryPlayEntrance())
             {
@@ -146,6 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void Hide()
         {
             this.StopEntrance();
+            this.UnbindSecondary();
             this.choicesInteractable = false;
             this.rerollAvailable = Array.Empty<bool>();
             this.SetChoicesInteractable(false);
@@ -156,6 +173,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.root.SetActive(false);
             }
+        }
+
+        /// <summary>
+        /// Rerolls the focused offering card when Secondary (West / R) is pressed.
+        /// </summary>
+        public bool TryRerollFocusedCard()
+        {
+            if (!this.choicesInteractable)
+            {
+                return false;
+            }
+
+            var index = this.FindFocusedCardIndex();
+            if (index < 0)
+            {
+                return false;
+            }
+
+            if (index >= this.rerollAvailable.Length || !this.rerollAvailable[index])
+            {
+                return false;
+            }
+
+            var reroll = this.cards[index]?.RerollButton;
+            if (reroll == null || !reroll.gameObject.activeInHierarchy || !reroll.interactable)
+            {
+                return false;
+            }
+
+            this.RerollChosen?.Invoke(index);
+            return true;
         }
 
         private void BindOfferings(IReadOnlyList<OfferingPresentation> offerings, bool interactable)
@@ -194,14 +242,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return false;
             }
 
-            this.CacheRestPosition();
-            this.ApplyHiddenPose();
+            // Layout the window while it is still invisible. The card groups place their
+            // children on the canvas rebuild, and fading in before that shows them stacked.
+            this.canvasGroup.alpha = 0f;
+            this.canvasGroup.interactable = false;
+            this.canvasGroup.blocksRaycasts = true;
+            this.RebuildLayoutWhileHidden();
+            this.content.localScale = HiddenScale;
 
             // Sequence owns useUnscaledTime for every grouped child; mismatch logs an error
             // and the children's setting is ignored, so a paused game never finishes the intro.
+            // The card row's position belongs to the window layout group, so the entrance
+            // only fades and scales.
             this.entrance = Sequence.Create(useUnscaledTime: this.showTweenSettings.useUnscaledTime)
                 .Group(Tween.Alpha(this.canvasGroup, 1f, this.showTweenSettings))
-                .Group(Tween.UIAnchoredPosition(this.content, this.restPosition, this.showTweenSettings))
                 .Group(Tween.Scale(this.content, Vector3.one, this.showTweenSettings))
                 .OnComplete(this, static view => view.OnEntranceComplete());
 
@@ -217,9 +271,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.canvasGroup.blocksRaycasts = true;
             }
 
-            if (this.content != null && this.hasRestPosition)
+            if (this.content != null)
             {
-                this.content.anchoredPosition = this.restPosition;
                 this.content.localScale = Vector3.one;
             }
 
@@ -241,6 +294,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                     && this.rerollAvailable[i];
                 card.SetRerollAvailable(available, this.choicesInteractable);
             }
+
+            this.WireControllerNavigation();
         }
 
         private void SetChoicesInteractable(bool interactable)
@@ -264,16 +319,157 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.canvasGroup.interactable = interactable && this.activeChoiceCount > 0;
             }
+
+            if (interactable && this.activeChoiceCount > 0)
+            {
+                UIScreenFocus.SelectFirst(this);
+            }
         }
 
-        private void ApplyHiddenPose()
+        private void WireControllerNavigation()
         {
-            this.canvasGroup.alpha = 0f;
-            this.canvasGroup.interactable = false;
-            // Keep raycasts on so the dimmer still swallows combat clicks during the intro.
-            this.canvasGroup.blocksRaycasts = true;
-            this.content.anchoredPosition = this.restPosition + Vector2.up * this.slideOffset;
-            this.content.localScale = HiddenScale;
+            for (var i = 0; i < this.cards.Length; i++)
+            {
+                var card = this.cards[i];
+                if (card?.Button == null || i >= this.activeChoiceCount)
+                {
+                    continue;
+                }
+
+                var left = i > 0 ? this.cards[i - 1]?.Button : null;
+                var right = i < this.activeChoiceCount - 1 ? this.cards[i + 1]?.Button : null;
+                var reroll = IsRerollNavigable(card) ? card.RerollButton : null;
+
+                card.Button.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = left,
+                    selectOnRight = right,
+                    selectOnDown = reroll,
+                };
+
+                if (card.RerollButton == null)
+                {
+                    continue;
+                }
+
+                if (reroll == null)
+                {
+                    card.RerollButton.navigation = new Navigation { mode = Navigation.Mode.None };
+                    continue;
+                }
+
+                var leftReroll = i > 0 && IsRerollNavigable(this.cards[i - 1])
+                    ? this.cards[i - 1].RerollButton
+                    : null;
+                var rightReroll = i < this.activeChoiceCount - 1 && IsRerollNavigable(this.cards[i + 1])
+                    ? this.cards[i + 1].RerollButton
+                    : null;
+
+                card.RerollButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = card.Button,
+                    selectOnLeft = leftReroll,
+                    selectOnRight = rightReroll,
+                };
+            }
+        }
+
+        private static bool IsRerollNavigable(OfferingCardView card)
+        {
+            var reroll = card?.RerollButton;
+            return reroll != null
+                && reroll.gameObject.activeInHierarchy
+                && reroll.interactable;
+        }
+
+        private int FindFocusedCardIndex()
+        {
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                eventSystem = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+            }
+
+            var selected = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+            if (selected == null)
+            {
+                return -1;
+            }
+
+            for (var i = 0; i < this.activeChoiceCount && i < this.cards.Length; i++)
+            {
+                var card = this.cards[i];
+                if (card?.Button != null && selected == card.Button.gameObject)
+                {
+                    return i;
+                }
+
+                if (card?.RerollButton != null && selected == card.RerollButton.gameObject)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private void BindSecondary()
+        {
+            this.UnbindSecondary();
+
+            if (this.actions == null)
+            {
+                return;
+            }
+
+            this.runtimeActions = Instantiate(this.actions);
+            this.runtimeActions.name = this.actions.name + " (Offering Secondary)";
+            var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
+            this.secondaryAction = map?.FindAction("Secondary", throwIfNotFound: false);
+            if (this.secondaryAction == null)
+            {
+                Debug.LogWarning(
+                    "[OfferingMenuView] Missing UI/Secondary action; gamepad West / R will not reroll.",
+                    this);
+                this.UnbindSecondary();
+                return;
+            }
+
+            this.secondaryAction.Enable();
+        }
+
+        private void UnbindSecondary()
+        {
+            if (this.secondaryAction != null)
+            {
+                this.secondaryAction.Disable();
+                this.secondaryAction = null;
+            }
+
+            if (this.runtimeActions != null)
+            {
+                Destroy(this.runtimeActions);
+                this.runtimeActions = null;
+            }
+        }
+
+        private void RebuildLayoutWhileHidden()
+        {
+            if (this.content == null)
+            {
+                return;
+            }
+
+            var window = this.content.parent as RectTransform;
+            if (window != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(window);
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(this.content);
+            Canvas.ForceUpdateCanvases();
         }
 
         private void ResetVisualState()
@@ -285,22 +481,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.canvasGroup.blocksRaycasts = false;
             }
 
-            if (this.content != null && this.hasRestPosition)
+            if (this.content != null)
             {
-                this.content.anchoredPosition = this.restPosition;
                 this.content.localScale = Vector3.one;
             }
-        }
-
-        private void CacheRestPosition()
-        {
-            if (this.content == null || this.hasRestPosition)
-            {
-                return;
-            }
-
-            this.restPosition = this.content.anchoredPosition;
-            this.hasRestPosition = true;
         }
 
         private void StopEntrance()

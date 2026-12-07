@@ -1,5 +1,4 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
@@ -7,9 +6,10 @@ using TravisRFrench.Signals;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
-    /// After the boss room clears: optional death-celebration beat, then a boss offering.
-    /// The scripted run boss then asks whether to continue into endless mode. Decline ends
-    /// the run as Victory. Continue, and every later endless boss, keeps the same run.
+    /// After the boss room clears: optional death beat, optional victory fanfare, then the reward.
+    /// The scripted boss banks meta currency and opens the run summary, where the player ends
+    /// the run or continues into endless mode. It does not grant an offering.
+    /// An endless boss grants an offering and stays in the run. It does not open the summary.
     /// </summary>
     public sealed class BossClearFlow : IDisposable
     {
@@ -18,20 +18,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private readonly ISignalBus signalBus;
         private readonly RunEndTracker tracker;
         private readonly Func<bool> pushBossOffering;
-        private readonly Func<bool> pushEndlessPrompt;
+        private readonly Func<RunSummaryData, bool> pushScriptedSummary;
         private readonly Action onEndlessContinued;
         private readonly string roomId;
         private readonly bool waitForDeathCelebration;
+        private readonly bool waitForVictoryFanfare;
         private bool wasDisposed;
-        private bool waitingForOffering;
         private bool waitingForCelebration;
+        private bool waitingForFanfare;
+        private bool waitingForOffering;
         private bool waitingForEndlessChoice;
         private bool celebrationFinished;
+        private bool publishingFanfareRequest;
+        private bool deferredVictory;
         private bool endless;
 
-        public bool IsWaitingForOffering => this.waitingForOffering;
-
         public bool IsWaitingForCelebration => this.waitingForCelebration;
+
+        public bool IsWaitingForFanfare => this.waitingForFanfare;
+
+        public bool IsWaitingForOffering => this.waitingForOffering;
 
         public bool IsWaitingForEndlessChoice => this.waitingForEndlessChoice;
 
@@ -40,34 +46,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         public BossClearFlow(
             ISignalBus signalBus,
             RunEndTracker tracker,
-            Func<bool> pushBossOffering,
             string roomId = DefaultRoomId,
             bool waitForDeathCelebration = false,
-            Func<bool> pushEndlessPrompt = null,
+            bool waitForVictoryFanfare = false,
+            Func<bool> pushBossOffering = null,
+            Func<RunSummaryData, bool> pushScriptedSummary = null,
             Action onEndlessContinued = null)
         {
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
             this.tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
-            this.pushBossOffering = pushBossOffering;
-            this.pushEndlessPrompt = pushEndlessPrompt;
-            this.onEndlessContinued = onEndlessContinued;
             this.roomId = string.IsNullOrEmpty(roomId) ? DefaultRoomId : roomId;
             this.waitForDeathCelebration = waitForDeathCelebration;
+            this.waitForVictoryFanfare = waitForVictoryFanfare;
+            this.pushBossOffering = pushBossOffering;
+            this.pushScriptedSummary = pushScriptedSummary;
+            this.onEndlessContinued = onEndlessContinued;
 
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
-            this.signalBus.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.signalBus.Subscribe<BossDeathCelebratedSignal>(this.OnCelebrationFinished);
-            this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
+            this.signalBus.Subscribe<BossVictoryFanfareFinishedSignal>(this.OnFanfareFinished);
+            this.signalBus.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.signalBus.Subscribe<EndlessContinueChoiceSignal>(this.OnEndlessChoice);
+            this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
             this.signalBus.Subscribe<RunCycleResetSignal>(this.OnRunCycleReset);
         }
 
         public void ResetForNewRun()
         {
-            this.waitingForOffering = false;
             this.waitingForCelebration = false;
+            this.waitingForFanfare = false;
+            this.waitingForOffering = false;
             this.waitingForEndlessChoice = false;
             this.celebrationFinished = false;
+            this.deferredVictory = false;
             this.endless = false;
         }
 
@@ -80,10 +91,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
             this.wasDisposed = true;
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
-            this.signalBus.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.signalBus.Unsubscribe<BossDeathCelebratedSignal>(this.OnCelebrationFinished);
-            this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
+            this.signalBus.Unsubscribe<BossVictoryFanfareFinishedSignal>(this.OnFanfareFinished);
+            this.signalBus.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
             this.signalBus.Unsubscribe<EndlessContinueChoiceSignal>(this.OnEndlessChoice);
+            this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
             this.signalBus.Unsubscribe<RunCycleResetSignal>(this.OnRunCycleReset);
         }
 
@@ -100,8 +112,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private void OnRoomCleared(RoomClearedSignal signal)
         {
             if (this.tracker.HasEnded
-                || this.waitingForOffering
                 || this.waitingForCelebration
+                || this.waitingForFanfare
+                || this.waitingForOffering
                 || this.waitingForEndlessChoice)
             {
                 return;
@@ -119,7 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
-            this.OpenOfferingOrEnd();
+            this.BeginFanfareOrReward();
         }
 
         private void OnCelebrationFinished(BossDeathCelebratedSignal signal)
@@ -130,10 +143,67 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
-            this.OpenOfferingOrEnd();
+            this.BeginFanfareOrReward();
         }
 
-        private void OpenOfferingOrEnd()
+        private void OnFanfareFinished(BossVictoryFanfareFinishedSignal signal)
+        {
+            if (!this.waitingForFanfare || this.tracker.HasEnded)
+            {
+                return;
+            }
+
+            // A banner that cannot play finishes inside the request publish. Ending the
+            // run there publishes RunEndedSignal before the fanfare sting listener runs.
+            if (this.publishingFanfareRequest)
+            {
+                this.deferredVictory = true;
+                return;
+            }
+
+            this.FinishBossClear();
+        }
+
+        private void BeginFanfareOrReward()
+        {
+            if (this.tracker.HasEnded)
+            {
+                return;
+            }
+
+            if (!this.waitForVictoryFanfare)
+            {
+                this.FinishBossClear();
+                return;
+            }
+
+            this.waitingForCelebration = false;
+            this.waitingForFanfare = true;
+            var request = new BossVictoryFanfareRequest();
+            this.publishingFanfareRequest = true;
+            try
+            {
+                this.signalBus.Publish(new BossVictoryFanfareRequestedSignal { Request = request });
+            }
+            finally
+            {
+                this.publishingFanfareRequest = false;
+            }
+
+            if (this.deferredVictory)
+            {
+                this.deferredVictory = false;
+                this.FinishBossClear();
+                return;
+            }
+
+            if (!request.Accepted && this.waitingForFanfare && !this.tracker.HasEnded)
+            {
+                this.FinishBossClear();
+            }
+        }
+
+        private void FinishBossClear()
         {
             if (this.tracker.HasEnded)
             {
@@ -141,29 +211,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             }
 
             this.waitingForCelebration = false;
-            this.waitingForOffering = true;
-            if (this.pushBossOffering == null || !this.pushBossOffering.Invoke())
+            this.waitingForFanfare = false;
+            if (this.endless)
             {
-                this.waitingForOffering = false;
-                if (this.endless)
-                {
-                    this.StayInRun();
-                    return;
-                }
-
-                this.CompleteVictory();
+                this.OpenEndlessOfferingOrStay();
+                return;
             }
+
+            this.OpenScriptedSummaryOrEnd();
         }
 
-        private void OnOfferingTaken(OfferingTakenSignal signal)
+        private void OpenScriptedSummaryOrEnd()
         {
-            if (!this.waitingForOffering || this.tracker.HasEnded || signal.Source != RunChoiceSource.Offering)
+            if (!this.tracker.TryPresentScriptedBossClear(out var summary))
+            {
+                this.CompleteVictory();
+                return;
+            }
+
+            this.waitingForEndlessChoice = true;
+            if (this.pushScriptedSummary != null && this.pushScriptedSummary.Invoke(summary))
             {
                 return;
             }
 
-            this.waitingForOffering = false;
-            this.ResolveAfterReward();
+            this.waitingForEndlessChoice = false;
+            this.CompleteVictory();
+        }
+
+        private void OpenEndlessOfferingOrStay()
+        {
+            this.waitingForOffering = true;
+            if (this.pushBossOffering != null && this.pushBossOffering.Invoke())
+            {
+                return;
+            }
+
+            this.StayInRun();
+        }
+
+        private void OnOfferingTaken(OfferingTakenSignal signal)
+        {
+            if (!this.endless
+                || !this.waitingForOffering
+                || this.tracker.HasEnded
+                || signal.Source != RunChoiceSource.Offering)
+            {
+                return;
+            }
+
+            this.StayInRun();
         }
 
         private void OnEndlessChoice(EndlessContinueChoiceSignal signal)
@@ -184,32 +281,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.StayInRun();
         }
 
-        private void ResolveAfterReward()
-        {
-            if (this.tracker.HasEnded)
-            {
-                return;
-            }
-
-            if (this.endless)
-            {
-                this.StayInRun();
-                return;
-            }
-
-            if (this.pushEndlessPrompt != null && this.pushEndlessPrompt.Invoke())
-            {
-                this.waitingForEndlessChoice = true;
-                return;
-            }
-
-            this.CompleteVictory();
-        }
-
         private void StayInRun()
         {
             this.waitingForOffering = false;
             this.waitingForCelebration = false;
+            this.waitingForFanfare = false;
             this.waitingForEndlessChoice = false;
             this.celebrationFinished = false;
             this.tracker.CancelPendingBossVictory();
@@ -218,6 +294,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         private void CompleteVictory()
         {
+            if (this.tracker.HasEnded)
+            {
+                return;
+            }
+
+            this.waitingForCelebration = false;
+            this.waitingForFanfare = false;
             this.waitingForOffering = false;
             this.waitingForEndlessChoice = false;
             this.tracker.CompleteBossVictory();

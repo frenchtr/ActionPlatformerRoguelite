@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -111,6 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             host.HideTelegraphOnActiveEnter = () => this.HideTelegraphOnActiveEnter;
             host.IndicatorGrowthOrigin = () => this.IndicatorGrowthOrigin;
             host.MoveId = () => this.MoveId;
+            host.Source = () => this;
             host.WorldPosition = () => this.transform.position;
             host.Bus = () => this.Bus;
             host.TelegraphVisual = () => this.telegraphVisual;
@@ -182,11 +184,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected float TempoScale => this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
 
-        protected float DamageScale =>
-            (this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f)
-            * EncounterDamageScale.Of(this);
+        private RunThreatScale threatScale;
+
+        private bool threatScaleChecked;
+
+        protected float DamageScale
+        {
+            get
+            {
+                var phase = this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f;
+                if (!this.threatScaleChecked)
+                {
+                    this.threatScale = this.GetComponent<RunThreatScale>();
+                    this.threatScaleChecked = true;
+                }
+
+                var threat = this.threatScale != null ? this.threatScale.DamageMultiplier : 1f;
+                return phase * threat * EncounterDamageScale.Of(this);
+            }
+        }
 
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
+
+        /// <summary>
+        /// Sign the blow travels on X. +1 strikes toward world +X (a hit from the left).
+        /// </summary>
+        public virtual int StrikeFacingSign => this.FacingSign >= 0 ? 1 : -1;
 
         protected Transform PlayerTarget => this.targetSensor != null ? this.targetSensor.PlayerTarget : null;
 

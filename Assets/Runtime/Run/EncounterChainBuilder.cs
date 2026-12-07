@@ -655,6 +655,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             scenes = FilterScenesForMidIndex(scenes, midIndex);
+            if (type == RoomType.Horde)
+            {
+                scenes = FilterHordeScenesForDepth(scenes, midIndex);
+            }
+
             if (scenes.Length == 0)
             {
                 return type.ToString();
@@ -703,6 +708,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             return filtered.Count == scenes.Length ? scenes : filtered.ToArray();
+        }
+
+        /// <summary>
+        /// Horde scenes get denser as the run goes on. Names outside the band are left alone
+        /// so a custom pool that does not use the Combat_0N scenes still resolves.
+        /// Mid 0 prefers TeachingHorde when that scene is in the pool.
+        /// </summary>
+        public static string[] FilterHordeScenesForDepth(string[] scenes, int midIndex)
+        {
+            if (scenes == null || scenes.Length == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            if (midIndex <= 0)
+            {
+                for (var i = 0; i < scenes.Length; i++)
+                {
+                    if (string.Equals(scenes[i], TeachingWaveConfig.SceneName, StringComparison.Ordinal))
+                    {
+                        return new[] { TeachingWaveConfig.SceneName };
+                    }
+                }
+            }
+
+            string[] band;
+            if (midIndex <= 0)
+            {
+                band = new[] { "Combat_01" };
+            }
+            else if (midIndex < 10)
+            {
+                band = new[] { "Combat_01", "Combat_02" };
+            }
+            else if (midIndex < 20)
+            {
+                band = new[] { "Combat_02", "Combat_03", "Combat_04" };
+            }
+            else
+            {
+                band = new[] { "Combat_04", "Combat_05" };
+            }
+
+            var filtered = new List<string>(scenes.Length);
+            for (var i = 0; i < scenes.Length; i++)
+            {
+                var name = scenes[i];
+                if (string.IsNullOrEmpty(name))
+                {
+                    continue;
+                }
+
+                for (var bandIndex = 0; bandIndex < band.Length; bandIndex++)
+                {
+                    if (string.Equals(name, band[bandIndex], StringComparison.Ordinal))
+                    {
+                        filtered.Add(name);
+                        break;
+                    }
+                }
+            }
+
+            return filtered.Count > 0 ? filtered.ToArray() : scenes;
         }
 
         private static bool IsMidPoolType(RoomType type)

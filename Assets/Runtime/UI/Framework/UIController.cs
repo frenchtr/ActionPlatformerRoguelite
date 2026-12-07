@@ -114,6 +114,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             this.AttachToLayer(screen, UILayerId.Screens);
             this.activeScreen = screen;
             screen.ShowInternal();
+            UIScreenFocus.SelectFirst(screen);
             this.RefreshLayerRaycasters();
             this.RefreshPause();
         }
@@ -127,6 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
             this.activeScreen.HideInternal();
             this.activeScreen = null;
+            UIScreenFocus.Clear();
             this.RefreshLayerRaycasters();
             this.RefreshPause();
         }
@@ -151,6 +153,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             this.AttachToLayer(screen, UILayerId.Overlays);
             this.overlayStack.Push(screen);
             screen.ShowInternal();
+            UIScreenFocus.SelectFirst(screen);
             this.RefreshLayerRaycasters();
             this.RefreshPause();
         }
@@ -164,6 +167,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
             var top = this.overlayStack.Pop();
             top.HideInternal();
+            UIScreenFocus.Clear();
+            if (this.overlayStack.Count > 0)
+            {
+                UIScreenFocus.SelectFirst(this.overlayStack.Peek());
+            }
+            else if (this.activeScreen != null)
+            {
+                UIScreenFocus.SelectFirst(this.activeScreen);
+            }
+
             this.RefreshLayerRaycasters();
             this.RefreshPause();
             return top;
