@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.RunCurre
         }
 
         [Test]
-        public void Initialize_WhenRunInactive_HidesAndShowsCurrentBalances()
+        public void Initialize_ShowsReadoutAndCurrentBalances()
         {
             var gold = new GoldWallet();
             gold.Add(12);
@@ -36,24 +36,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.RunCurre
             var view = new FakeView();
             var presenter = this.Presenter(view, new SignalBus(), meta, () => gold);
 
-            presenter.Initialize(visibleForRun: false);
-
-            Assert.That(view.Visible, Is.False);
-            Assert.That(view.Gold, Is.EqualTo(12));
-            Assert.That(view.MetaCurrency, Is.EqualTo(4));
-            presenter.Dispose();
-        }
-
-        [Test]
-        public void Initialize_WhenRunActive_ShowsReadout()
-        {
-            var view = new FakeView();
-            var presenter = this.Presenter(view, new SignalBus(), this.Wallet(0), () => new GoldWallet());
-
-            presenter.Initialize(visibleForRun: true);
+            presenter.Initialize();
 
             Assert.That(view.Visible, Is.True);
-            Assert.That(view.Gold, Is.EqualTo(0));
+            Assert.That(view.Gold, Is.EqualTo(12));
+            Assert.That(view.MetaCurrency, Is.EqualTo(4));
             presenter.Dispose();
         }
 
@@ -63,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.RunCurre
             var gold = new GoldWallet();
             var view = new FakeView();
             var presenter = this.Presenter(view, new SignalBus(), null, () => gold);
-            presenter.Initialize(visibleForRun: true);
+            presenter.Initialize();
 
             gold.Add(20);
             Assert.That(view.Gold, Is.EqualTo(20));
@@ -86,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.RunCurre
             var meta = this.Wallet(0);
             var view = new FakeView();
             var presenter = this.Presenter(view, new SignalBus(), meta, () => null);
-            presenter.Initialize(visibleForRun: true);
+            presenter.Initialize();
 
             meta.Add(9);
             Assert.That(view.MetaCurrency, Is.EqualTo(9));
@@ -105,7 +92,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.RunCurre
             IGoldBalanceSource current = null;
             var view = new FakeView();
             var presenter = this.Presenter(view, bus, this.Wallet(3), () => current);
-            presenter.Initialize(visibleForRun: false);
+            presenter.Initialize();
+            Assert.That(view.Visible, Is.True);
             Assert.That(view.Gold, Is.EqualTo(0));
 
             current = gold;
@@ -121,16 +109,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.RunCurre
         }
 
         [Test]
-        public void HubChromeAvailable_HidesReadout()
+        public void HubChromeAvailable_KeepsReadoutVisible()
         {
             var bus = new SignalBus();
             var view = new FakeView();
             var presenter = this.Presenter(view, bus, this.Wallet(1), () => new GoldWallet());
-            presenter.Initialize(visibleForRun: true);
+            presenter.Initialize();
 
             bus.Publish(new HubChromeAvailabilityChangedSignal { IsAvailable = true });
 
-            Assert.That(view.Visible, Is.False);
+            Assert.That(view.Visible, Is.True);
             Assert.That(view.MetaCurrency, Is.EqualTo(1));
             presenter.Dispose();
         }
@@ -143,7 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.RunCurre
             var bus = new SignalBus();
             var view = new FakeView();
             var presenter = this.Presenter(view, bus, meta, () => gold);
-            presenter.Initialize(visibleForRun: true);
+            presenter.Initialize();
             presenter.Dispose();
 
             gold.Add(8);
