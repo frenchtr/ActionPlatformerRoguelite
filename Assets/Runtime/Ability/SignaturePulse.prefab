@@ -96,7 +96,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6977f595efbd481e80575478c9175ee2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.CooldownCost
-  duration: 3
+  duration: 3.5
 --- !u!114 &5128471937462851039
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109,7 +109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c4e2a1f7b9d4e6a9f0c3d5e7a1b2c4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.ManaCost
-  amount: 25
+  amount: 30
 --- !u!114 &6090819192452326680
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123,7 +123,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.SelfAim
   heightOffset: 1
-  radius: 2.5
+  radius: 2.2
 --- !u!114 &3783632525701202519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -166,7 +166,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae2321ca360d46b095750f3d37380ac6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.DamageEffect
-  damage: 40
+  damage: 22
 --- !u!114 &4627317778462625628
 MonoBehaviour:
   m_ObjectHideFlags: 0

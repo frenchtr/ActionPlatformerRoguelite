@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
@@ -19,6 +21,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         [SerializeField]
         private Button leaveButton;
+
+        [SerializeField]
+        private InputActionAsset actions;
+
+        private InputActionAsset runtimeActions;
+        private InputAction cancelAction;
 
         public event Action<int> ItemChosen;
 
@@ -52,6 +60,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             }
         }
 
+        private void OnDestroy()
+        {
+            this.UnbindCancel();
+        }
+
+        private void Update()
+        {
+            if (!this.IsVisible || this.cancelAction == null)
+            {
+                return;
+            }
+
+            if (this.cancelAction.WasPressedThisFrame())
+            {
+                this.LeaveChosen?.Invoke();
+            }
+        }
+
         public void Show(IReadOnlyList<ShopPresentation> stock, int goldBalance)
         {
             this.Apply(stock, goldBalance);
@@ -59,6 +85,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             {
                 this.root.SetActive(true);
             }
+
+            this.BindCancel();
+            UIScreenFocus.SelectFirst(this);
         }
 
         public void Refresh(IReadOnlyList<ShopPresentation> stock, int goldBalance)
@@ -68,6 +97,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         public void Hide()
         {
+            this.UnbindCancel();
+
             // Never deactivate this GameObject — it hosts ShopScreen / UIScreen.
             if (this.root != null && this.root != this.gameObject)
             {
@@ -120,7 +151,98 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
                 var presentation = stock[i];
                 card.Bind(presentation);
-                card.SetInteractable(!presentation.IsSold && presentation.CanAfford);
+                // Keep unsold cards in the nav graph even when unaffordable; presenter rejects buys.
+                // Sold cards drop out so focus must be repaired after Refresh.
+                card.SetInteractable(!presentation.IsSold);
+            }
+
+            this.WireControllerNavigation(stock.Count);
+            UIScreenFocus.EnsureValid(this);
+        }
+
+        private void WireControllerNavigation(int stockCount)
+        {
+            var activeCount = Mathf.Min(this.cards.Length, stockCount);
+            Button firstBuyable = null;
+            Button previousBuyable = null;
+
+            for (var i = 0; i < activeCount; i++)
+            {
+                var button = this.cards[i]?.Button;
+                if (button == null || !button.gameObject.activeInHierarchy || !button.interactable)
+                {
+                    continue;
+                }
+
+                if (firstBuyable == null)
+                {
+                    firstBuyable = button;
+                }
+
+                if (previousBuyable != null)
+                {
+                    var prevNav = previousBuyable.navigation;
+                    prevNav.mode = Navigation.Mode.Explicit;
+                    prevNav.selectOnRight = button;
+                    previousBuyable.navigation = prevNav;
+
+                    button.navigation = new Navigation
+                    {
+                        mode = Navigation.Mode.Explicit,
+                        selectOnLeft = previousBuyable,
+                        selectOnDown = this.leaveButton,
+                    };
+                }
+                else
+                {
+                    button.navigation = new Navigation
+                    {
+                        mode = Navigation.Mode.Explicit,
+                        selectOnDown = this.leaveButton,
+                    };
+                }
+
+                previousBuyable = button;
+            }
+
+            if (this.leaveButton != null)
+            {
+                this.leaveButton.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = previousBuyable != null ? previousBuyable : firstBuyable,
+                };
+            }
+        }
+
+        private void BindCancel()
+        {
+            this.UnbindCancel();
+
+            if (this.actions == null)
+            {
+                return;
+            }
+
+            this.runtimeActions = Instantiate(this.actions);
+            this.runtimeActions.name = this.actions.name + " (Shop Cancel)";
+            var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
+            this.cancelAction = map?.FindAction("Cancel", throwIfNotFound: false);
+            this.cancelAction?.Enable();
+        }
+
+        private void UnbindCancel()
+        {
+            if (this.cancelAction != null)
+            {
+                this.cancelAction.Disable();
+                this.cancelAction = null;
+            }
+
+            if (this.runtimeActions != null)
+            {
+                Destroy(this.runtimeActions);
+                this.runtimeActions = null;
             }
         }
     }

@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
@@ -12,7 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 {
     /// <summary>
     /// Event NPC. While the player stands in the trigger, press Interact to open a dialog.
-    /// Choosing an option clears the room once and unseals the east exit. No offering.
+    /// Each option grants one offering of a different kind, the same way a room reward does,
+    /// then the room clears once. The NPC cannot be used again.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class EventNpcInteractable : MonoBehaviour
@@ -38,23 +40,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         private string promptLabel = "[E] Talk";
 
         [SerializeField]
-        private string npcLine =
-            "Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it.";
+        private string npcLine = LanternKeeperChoices.Line;
 
         [SerializeField]
-        private string optionGrudge = "I carry a grudge.";
+        private string optionGrudge = LanternKeeperChoices.Grudge;
 
         [SerializeField]
-        private string optionWound = "I carry a wound.";
+        private string optionWound = LanternKeeperChoices.Wound;
 
         [SerializeField]
-        private string optionNothing = "I carry nothing at all.";
+        private string optionNothing = LanternKeeperChoices.Nothing;
+
+        [SerializeField]
+        private string replyGrudge = LanternKeeperChoices.GrudgeReply;
+
+        [SerializeField]
+        private string replyWound = LanternKeeperChoices.WoundReply;
+
+        [SerializeField]
+        private string replyNothing = LanternKeeperChoices.NothingReply;
+
+        [SerializeField]
+        private CompositeOfferingPool offeringPool;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
 
         private Collider triggerCollider;
         private InputAction interact;
         private bool playerInRange;
         private bool promptPublished;
         private bool dialogOpen;
+        private bool choiceSpent;
         private bool cleared;
 
         public bool IsCleared => this.cleared;
@@ -89,7 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
         private void Update()
         {
-            if (this.cleared || this.dialogOpen || this.IsInputLocked())
+            if (this.IsUnavailable())
             {
                 this.PublishPrompt(false);
                 return;
@@ -112,11 +129,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         }
 
         /// <summary>
-        /// Opens the dialog overlay. The room stays sealed until a choice calls <see cref="TryClear"/>.
+        /// Opens the dialog overlay. The room stays sealed until the player confirms a choice,
+        /// which grants the offering and calls <see cref="TryClear"/>.
         /// </summary>
         public bool TryOpenDialog()
         {
-            if (this.cleared || this.dialogOpen || this.IsInputLocked())
+            if (this.IsUnavailable())
             {
                 return false;
             }
@@ -127,7 +145,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
                     this.optionGrudge,
                     this.optionWound,
                     this.optionNothing,
-                    this.OnDialogChosen))
+                    this.OnDialogChosen,
+                    new[]
+                    {
+                        ReplyOrDefault(this.replyGrudge, LanternKeeperChoices.GrudgeReply),
+                        ReplyOrDefault(this.replyWound, LanternKeeperChoices.WoundReply),
+                        ReplyOrDefault(this.replyNothing, LanternKeeperChoices.NothingReply),
+                    }))
             {
                 return false;
             }
@@ -141,13 +165,64 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
         private void OnDialogChosen(int optionIndex)
         {
-            if (optionIndex < 0 || this.cleared)
+            this.dialogOpen = false;
+            if (optionIndex < 0 || this.choiceSpent)
             {
                 return;
             }
 
-            this.dialogOpen = false;
+            this.choiceSpent = true;
+            this.TryGrant(optionIndex);
             this.TryClear();
+        }
+
+        /// <summary>
+        /// Draws one offering of the chosen kind from the room-reward pool and applies it
+        /// the same way a room-reward pick does. A miss still leaves the choice spent.
+        /// </summary>
+        private bool TryGrant(int optionIndex)
+        {
+            if (!LanternKeeperChoices.TryGetKind(optionIndex, out var kind))
+            {
+                return false;
+            }
+
+            if (this.offeringPool == null || this.signalBus == null)
+            {
+                return false;
+            }
+
+            var host = this.ResolveHost();
+            var offering = this.offeringPool.DrawOfKind(kind, host);
+            if (offering == null)
+            {
+                Debug.LogWarning($"[EventNpc] No {kind} offering could be drawn.", this);
+                return false;
+            }
+
+            OfferingGrant.ApplyAsRoomReward(offering, host, this.signalBus);
+            return true;
+        }
+
+        private IOfferingHost ResolveHost()
+        {
+            var bound = this.playerService?.Player?.OfferingHost;
+            if (bound != null)
+            {
+                return bound;
+            }
+
+            return Object.FindFirstObjectByType<OfferingHostBehaviour>();
+        }
+
+        private static string ReplyOrDefault(string serialized, string fallback)
+        {
+            return string.IsNullOrWhiteSpace(serialized) ? fallback : serialized;
+        }
+
+        private bool IsUnavailable()
+        {
+            return this.choiceSpent || this.cleared || this.dialogOpen || this.IsInputLocked();
         }
 
         /// <summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
@@ -37,7 +38,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         bool PushShop(string shopId = null);
 
-        bool PushEventDialog(string line, string optionA, string optionB, string optionC, Action<int> onChosen);
+        bool PushEventDialog(
+            string line,
+            string optionA,
+            string optionB,
+            string optionC,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null);
 
         bool ShowMetaShop();
 

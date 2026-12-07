@@ -20,6 +20,7 @@ MonoBehaviour:
   - {fileID: 2000000002}
   effectType: 1
   amount: 20
+  isUnique: 1
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

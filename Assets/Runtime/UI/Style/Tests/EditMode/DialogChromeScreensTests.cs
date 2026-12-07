@@ -92,9 +92,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             Assert.That(Find(banner.transform, "Label").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ink));
             Assert.That(Find(banner.transform, "AccentLine").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
 
-            var entry = Load("Assets/Runtime/UI/HUD/HubMetaShopEntry/HubMetaShopEntry.prefab");
-            Assert.That(Find(entry.transform, "OpenShopButton").GetComponent<Button>().colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
-            Assert.That(Find(entry.transform, "Currency").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));
+            var currency = Load("Assets/Runtime/UI/Hub/HubCurrencyHud.prefab");
+            Assert.That(Find(currency.transform, "Currency").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));
         }
 
         private static GameObject Load(string path)

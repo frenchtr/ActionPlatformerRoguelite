@@ -18,6 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
 
         private EventDialogPresenter presenter;
         private EventDialogContent pendingContent;
+        private IReadOnlyList<string> pendingReplies;
         private Action<int> completion;
 
         public bool IsOpen => this.presenter != null && this.presenter.IsOpen;
@@ -39,9 +40,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
             this.presenter = null;
         }
 
-        public void Prepare(EventDialogContent content, Action<int> onChosen)
+        public void Prepare(
+            EventDialogContent content,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null)
         {
             this.pendingContent = content;
+            this.pendingReplies = replies;
             this.completion = onChosen;
         }
 
@@ -60,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
                 return;
             }
 
-            this.presenter.Open(this.pendingContent);
+            this.presenter.Open(this.pendingContent, this.pendingReplies);
         }
 
         protected override void OnHidden()
@@ -88,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
                 this.completion = chosen;
                 if (this.pendingContent.IsComplete)
                 {
-                    this.presenter?.Open(this.pendingContent);
+                    this.presenter?.Open(this.pendingContent, this.pendingReplies);
                 }
 
                 return;
