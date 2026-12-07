@@ -40,6 +40,152 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             }
         }
 
+        [Test]
+        public void Draw_StampsRestockChargesFromThePool()
+        {
+            var offerings = new[]
+            {
+                CreateOffering("A"),
+                CreateOffering("B"),
+            };
+            var pool = CreateStockPool(offerings, stockCount: 2, defaultPrice: 30);
+            SetField(pool, "restocksPerSlot", 2);
+
+            var stock = pool.Draw(new FakeHost(), new System.Random(1));
+
+            Assert.AreEqual(2, stock.Count);
+            Assert.AreEqual(2, stock[0].RestocksRemaining);
+            Assert.AreEqual(2, stock[1].RestocksRemaining);
+            Assert.IsFalse(stock[0].IsSold);
+
+            Object.DestroyImmediate(pool);
+            foreach (var offering in offerings)
+            {
+                Object.DestroyImmediate(offering);
+            }
+        }
+
+        [Test]
+        public void TryRestockSlot_ReplacesSoldSlotWithOfferingNotOnShelf()
+        {
+            var offerings = new[]
+            {
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"),
+                CreateOffering("E"),
+                CreateOffering("F"),
+            };
+            var pool = CreateStockPool(offerings, stockCount: 4, defaultPrice: 30);
+            var host = new FakeHost();
+            var stock = pool.Draw(host, new System.Random(4));
+            var original = new IOffering[stock.Count];
+            for (var i = 0; i < stock.Count; i++)
+            {
+                original[i] = stock[i].Offering;
+            }
+
+            stock[0].MarkSold();
+            Assert.IsTrue(pool.TryRestockSlot(stock[0], host, new System.Random(5), stock));
+            Assert.IsFalse(stock[0].IsSold);
+            Assert.AreEqual(0, stock[0].RestocksRemaining);
+            Assert.AreEqual(30, stock[0].Price);
+            for (var i = 0; i < original.Length; i++)
+            {
+                Assert.AreNotSame(original[i], stock[0].Offering);
+            }
+
+            Object.DestroyImmediate(pool);
+            foreach (var offering in offerings)
+            {
+                Object.DestroyImmediate(offering);
+            }
+        }
+
+        [Test]
+        public void TryRestockSlot_Unlimited_RestocksAgainWithoutSpendingACharge()
+        {
+            var offerings = new[]
+            {
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"),
+            };
+            var pool = CreateStockPool(offerings, stockCount: 2, defaultPrice: 30);
+            SetField(pool, "restocksPerSlot", ShopStockItem.UnlimitedRestocks);
+            var host = new FakeHost();
+            var stock = pool.Draw(host, new System.Random(2));
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, stock[0].RestocksRemaining);
+
+            stock[0].MarkSold();
+            Assert.IsTrue(pool.TryRestockSlot(stock[0], host, new System.Random(3), stock));
+            Assert.IsFalse(stock[0].IsSold);
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, stock[0].RestocksRemaining);
+
+            var firstReplacement = stock[0].Offering;
+            stock[0].MarkSold();
+            Assert.IsTrue(pool.TryRestockSlot(stock[0], host, new System.Random(4), stock));
+            Assert.IsFalse(stock[0].IsSold);
+            Assert.AreNotSame(firstReplacement, stock[0].Offering);
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, stock[0].RestocksRemaining);
+
+            Object.DestroyImmediate(pool);
+            foreach (var offering in offerings)
+            {
+                Object.DestroyImmediate(offering);
+            }
+        }
+
+        [Test]
+        public void TryRestockSlot_WhenDrawIsEmpty_KeepsTheCharge()
+        {
+            var pool = ScriptableObject.CreateInstance<ShopStockPool>();
+            var prices = ScriptableObject.CreateInstance<ShopPriceTable>();
+            SetField(pool, "priceTable", prices);
+            var offering = CreateOffering("A");
+            var item = new ShopStockItem(offering, 10, restocks: 1);
+            item.MarkSold();
+
+            Assert.IsFalse(pool.TryRestockSlot(item, new FakeHost(), new System.Random(1), new[] { item }));
+            Assert.IsTrue(item.IsSold);
+            Assert.AreEqual(1, item.RestocksRemaining);
+            Assert.AreSame(offering, item.Offering);
+
+            Object.DestroyImmediate(pool);
+            Object.DestroyImmediate(prices);
+            Object.DestroyImmediate(offering);
+        }
+
+        [Test]
+        public void TryRestockSlot_WhenUnsoldOrOutOfCharges_DoesNothing()
+        {
+            var offerings = new[] { CreateOffering("A"), CreateOffering("B") };
+            var pool = CreateStockPool(offerings, stockCount: 1, defaultPrice: 30);
+            var host = new FakeHost();
+            var stock = pool.Draw(host, new System.Random(1));
+            var original = stock[0].Offering;
+
+            Assert.IsFalse(pool.TryRestockSlot(stock[0], host, new System.Random(2), stock));
+            Assert.AreSame(original, stock[0].Offering);
+            Assert.AreEqual(1, stock[0].RestocksRemaining);
+
+            stock[0].MarkSold();
+            SetField(pool, "restocksPerSlot", 0);
+            var spent = new ShopStockItem(original, 30, restocks: 0);
+            spent.MarkSold();
+            Assert.IsFalse(pool.TryRestockSlot(spent, host, new System.Random(3), stock));
+            Assert.IsTrue(spent.IsSold);
+            Assert.AreSame(original, spent.Offering);
+
+            Object.DestroyImmediate(pool);
+            foreach (var offering in offerings)
+            {
+                Object.DestroyImmediate(offering);
+            }
+        }
+
         private static ShopStockPool CreateStockPool(
             OfferingDefinition[] offerings,
             int stockCount,
@@ -58,6 +204,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             SetField(pool, "sourcePool", source);
             SetField(pool, "priceTable", prices);
             SetField(pool, "stockCount", stockCount);
+            SetField(pool, "restocksPerSlot", 1);
             return pool;
         }
 

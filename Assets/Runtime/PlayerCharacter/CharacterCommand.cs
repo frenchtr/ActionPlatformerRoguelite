@@ -3,6 +3,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     public struct CharacterCommand
     {
         public float MoveX;
+        /// <summary>Vertical aim tilt in [-1, 1]. W/S, arrows, and left-stick Y feed this.</summary>
+        public float AimY;
         public bool JumpDown;
         public bool JumpHeld;
         public bool DashDown;

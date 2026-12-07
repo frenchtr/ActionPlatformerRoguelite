@@ -112,6 +112,174 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             Object.DestroyImmediate(offering);
         }
 
+        [Test]
+        public void TryRestock_ReplacesSoldOfferingAndSpendsCharge()
+        {
+            var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
+            var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
+            var item = new ShopStockItem(bought, 20, restocks: 1);
+            item.MarkSold();
+
+            Assert.IsTrue(item.TryRestock(replacement, 15));
+            Assert.IsFalse(item.IsSold);
+            Assert.AreSame(replacement, item.Offering);
+            Assert.AreEqual(15, item.Price);
+            Assert.AreEqual(0, item.RestocksRemaining);
+            Assert.IsFalse(item.TryRestock(bought, 20));
+
+            Object.DestroyImmediate(bought);
+            Object.DestroyImmediate(replacement);
+        }
+
+        [Test]
+        public void TryRestock_WhenNotSoldOrOutOfCharges_DoesNothing()
+        {
+            var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
+            var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
+            var unsold = new ShopStockItem(bought, 20, restocks: 1);
+            var spent = new ShopStockItem(bought, 20, restocks: 0);
+            spent.MarkSold();
+
+            Assert.IsFalse(unsold.TryRestock(replacement, 15));
+            Assert.AreSame(bought, unsold.Offering);
+            Assert.AreEqual(1, unsold.RestocksRemaining);
+            Assert.IsFalse(spent.TryRestock(replacement, 15));
+            Assert.IsTrue(spent.IsSold);
+            Assert.AreEqual(0, spent.RestocksRemaining);
+
+            Object.DestroyImmediate(bought);
+            Object.DestroyImmediate(replacement);
+        }
+
+        [Test]
+        public void TryBuy_WhenRestockSucceeds_ShowsTheReplacement()
+        {
+            var wallet = new GoldWallet();
+            wallet.Add(50);
+            var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
+            var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
+            var item = new ShopStockItem(bought, 20, restocks: 1);
+            var shop = new ShopVisit(
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                new List<ShopStockItem> { item },
+                slot => slot.TryRestock(replacement, 15));
+
+            Assert.IsTrue(shop.TryBuy(0));
+            Assert.AreEqual(30, wallet.Balance);
+            Assert.IsFalse(shop.Stock[0].IsSold);
+            Assert.AreSame(replacement, shop.Stock[0].Offering);
+            Assert.AreEqual(15, shop.GetPrice(0));
+            Assert.AreEqual(0, shop.Stock[0].RestocksRemaining);
+
+            Assert.IsTrue(shop.TryBuy(0));
+            Assert.AreEqual(15, wallet.Balance);
+            Assert.IsTrue(shop.Stock[0].IsSold);
+            Assert.AreSame(replacement, shop.Stock[0].Offering);
+
+            Object.DestroyImmediate(bought);
+            Object.DestroyImmediate(replacement);
+        }
+
+        [Test]
+        public void TryBuy_WhenUnlimited_RestocksEveryPurchase()
+        {
+            var wallet = new GoldWallet();
+            wallet.Add(80);
+            var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
+            var first = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
+            var second = CreateOffering("Third Wind", OfferingEffectType.Heal, 10f);
+            var item = new ShopStockItem(bought, 20, ShopStockItem.UnlimitedRestocks);
+            var purchases = 0;
+            var shop = new ShopVisit(
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                new List<ShopStockItem> { item },
+                slot =>
+                {
+                    purchases++;
+                    slot.TryRestock(purchases == 1 ? first : second, 15);
+                });
+
+            Assert.IsTrue(shop.TryBuy(0));
+            Assert.IsFalse(shop.Stock[0].IsSold);
+            Assert.AreSame(first, shop.Stock[0].Offering);
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, shop.Stock[0].RestocksRemaining);
+
+            Assert.IsTrue(shop.TryBuy(0));
+            Assert.AreEqual(45, wallet.Balance);
+            Assert.IsFalse(shop.Stock[0].IsSold);
+            Assert.AreSame(second, shop.Stock[0].Offering);
+            Assert.AreEqual(ShopStockItem.UnlimitedRestocks, shop.Stock[0].RestocksRemaining);
+
+            Object.DestroyImmediate(bought);
+            Object.DestroyImmediate(first);
+            Object.DestroyImmediate(second);
+        }
+
+        [Test]
+        public void TryBuy_WhenRestockDrawFails_KeepsTheChargeForReopen()
+        {
+            var wallet = new GoldWallet();
+            wallet.Add(50);
+            var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
+            var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
+            var item = new ShopStockItem(bought, 20, restocks: 1);
+            var attempts = 0;
+            var shop = new ShopVisit(
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                new List<ShopStockItem> { item },
+                slot =>
+                {
+                    attempts++;
+                    if (attempts == 1)
+                    {
+                        return;
+                    }
+
+                    slot.TryRestock(replacement, 15);
+                });
+
+            Assert.IsTrue(shop.TryBuy(0));
+            Assert.IsTrue(shop.Stock[0].IsSold);
+            Assert.AreEqual(1, shop.Stock[0].RestocksRemaining);
+            Assert.AreSame(bought, shop.Stock[0].Offering);
+
+            shop.RestockSoldSlots();
+            Assert.AreEqual(2, attempts);
+            Assert.IsFalse(shop.Stock[0].IsSold);
+            Assert.AreSame(replacement, shop.Stock[0].Offering);
+            Assert.AreEqual(0, shop.Stock[0].RestocksRemaining);
+
+            Object.DestroyImmediate(bought);
+            Object.DestroyImmediate(replacement);
+        }
+
+        [Test]
+        public void TryBuy_WhenUnaffordable_DoesNotRestock()
+        {
+            var wallet = new GoldWallet();
+            wallet.Add(5);
+            var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
+            var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
+            var calls = 0;
+            var shop = new ShopVisit(
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                new List<ShopStockItem> { new(bought, 20, restocks: 1) },
+                _ => calls++);
+
+            Assert.IsFalse(shop.TryBuy(0));
+            Assert.AreEqual(0, calls);
+            Assert.IsFalse(shop.Stock[0].IsSold);
+            Assert.AreEqual(1, shop.Stock[0].RestocksRemaining);
+            Assert.AreEqual(5, wallet.Balance);
+
+            Object.DestroyImmediate(bought);
+            Object.DestroyImmediate(replacement);
+        }
+
         private static OfferingDefinition CreateOffering(string displayName, OfferingEffectType type, float amount)
         {
             var offering = ScriptableObject.CreateInstance<OfferingDefinition>();

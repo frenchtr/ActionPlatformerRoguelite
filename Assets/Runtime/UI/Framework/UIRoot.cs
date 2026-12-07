@@ -223,7 +223,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             string optionA,
             string optionB,
             string optionC,
-            Action<int> onChosen)
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null)
         {
             if (this.controller == null || this.eventDialogScreen == null)
             {
@@ -244,7 +245,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return false;
             }
 
-            dialog.Prepare(content, onChosen);
+            dialog.Prepare(content, onChosen, replies);
             this.controller.PushOverlay(dialog);
             if (!dialog.IsOpen)
             {

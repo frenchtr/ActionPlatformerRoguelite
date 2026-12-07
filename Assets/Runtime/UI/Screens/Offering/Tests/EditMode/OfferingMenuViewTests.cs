@@ -2,6 +2,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offering
@@ -104,6 +105,82 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             Assert.IsTrue(rerollButton.interactable);
 
             Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void WireControllerNavigation_LinksCardDownToReroll()
+        {
+            var root = new GameObject("OfferingRoot");
+            root.SetActive(false);
+            var panel = new GameObject("Panel", typeof(RectTransform));
+            panel.transform.SetParent(root.transform, false);
+            var buttonGo = new GameObject("Card0", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonGo.transform.SetParent(panel.transform, false);
+            var rerollGo = new GameObject("Reroll", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            rerollGo.transform.SetParent(buttonGo.transform, false);
+            var cardButton = buttonGo.GetComponent<Button>();
+            var rerollButton = rerollGo.GetComponent<Button>();
+
+            var view = root.AddComponent<OfferingMenuView>();
+            SetField(view, "root", panel);
+            SetField(view, "cards", new[]
+            {
+                CreateCard(cardButton, rerollButton),
+            });
+            root.SetActive(true);
+
+            view.Show(new[]
+            {
+                new OfferingPresentation { Title = "A", Description = "Desc" },
+            });
+            view.SetRerollAvailable(new[] { true });
+
+            Assert.That(cardButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
+            Assert.That(cardButton.navigation.selectOnDown, Is.SameAs(rerollButton));
+            Assert.That(rerollButton.navigation.selectOnUp, Is.SameAs(cardButton));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void TryRerollFocusedCard_WhenCardSelectedAndRerollAvailable_RaisesRerollChosen()
+        {
+            var eventSystemGo = new GameObject("EventSystem", typeof(EventSystem));
+            var eventSystem = eventSystemGo.GetComponent<EventSystem>();
+            var root = new GameObject("OfferingRoot");
+            root.SetActive(false);
+            var panel = new GameObject("Panel", typeof(RectTransform));
+            panel.transform.SetParent(root.transform, false);
+            var buttonGo = new GameObject("Card0", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonGo.transform.SetParent(panel.transform, false);
+            var rerollGo = new GameObject("Reroll", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            rerollGo.transform.SetParent(buttonGo.transform, false);
+            var cardButton = buttonGo.GetComponent<Button>();
+            var rerollButton = rerollGo.GetComponent<Button>();
+
+            var view = root.AddComponent<OfferingMenuView>();
+            SetField(view, "root", panel);
+            SetField(view, "cards", new[]
+            {
+                CreateCard(cardButton, rerollButton),
+            });
+            root.SetActive(true);
+
+            var rerollIndex = -1;
+            view.RerollChosen += index => rerollIndex = index;
+
+            view.Show(new[]
+            {
+                new OfferingPresentation { Title = "A", Description = "Desc" },
+            });
+            view.SetRerollAvailable(new[] { true });
+            eventSystem.SetSelectedGameObject(cardButton.gameObject);
+
+            Assert.That(view.TryRerollFocusedCard(), Is.True);
+            Assert.That(rerollIndex, Is.EqualTo(0));
+
+            Object.DestroyImmediate(root);
+            Object.DestroyImmediate(eventSystemGo);
         }
 
         private static OfferingCardView CreateCard(Button button, Button rerollButton = null)

@@ -15,6 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private InputAction move;
 
+        private InputAction verticalAim;
+
         private InputAction jump;
 
         private InputAction dash;
@@ -26,6 +28,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private InputAction block;
 
         private InputAction interact;
+
+        private InputActionMap playerMap;
 
         private bool jumpDown;
 
@@ -44,20 +48,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void OnEnable()
         {
             this.BindActions();
+            if (this.inputGate != null)
+            {
+                this.inputGate.LockChanged += this.OnInputLockChanged;
+                this.ApplyPlayerMapEnabled(!this.IsInputLocked());
+            }
         }
 
         private void OnDisable()
         {
+            if (this.inputGate != null)
+            {
+                this.inputGate.LockChanged -= this.OnInputLockChanged;
+            }
+
             this.UnbindActions();
         }
 
         private void OnDestroy()
         {
+            if (this.inputGate != null)
+            {
+                this.inputGate.LockChanged -= this.OnInputLockChanged;
+            }
+
             this.UnbindActions();
         }
 
         private void Update()
         {
+            this.inputGate?.Tick();
+
             if (this.IsInputLocked())
             {
                 this.jumpDown = false;
@@ -117,6 +138,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             var command = new CharacterCommand
             {
                 MoveX = this.move != null ? this.move.ReadValue<Vector2>().x : 0f,
+                AimY = this.ReadAimY(),
                 JumpDown = this.jumpDown,
                 JumpHeld = this.jump != null && this.jump.IsPressed(),
                 DashDown = this.dashDown,
@@ -161,7 +183,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
+            this.playerMap = map;
             this.move = map.FindAction("Move", throwIfNotFound: false);
+            this.verticalAim = map.FindAction("VerticalAim", throwIfNotFound: false);
             this.jump = map.FindAction("Jump", throwIfNotFound: false);
             this.dash = map.FindAction("Dash", throwIfNotFound: false);
             this.attack = map.FindAction("Attack", throwIfNotFound: false);
@@ -174,26 +198,74 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 Debug.LogWarning("[PlayerCharacterInput] Missing Block action; hold-block will not arm.", this);
             }
 
-            map.Enable();
+            if (this.verticalAim == null)
+            {
+                Debug.LogWarning("[PlayerCharacterInput] Missing VerticalAim action; aim tilt will be zero.", this);
+            }
+
+            this.ApplyPlayerMapEnabled(!this.IsInputLocked());
         }
 
         private void UnbindActions()
         {
             if (this.runtimeActions != null)
             {
-                var map = this.runtimeActions.FindActionMap("Player", throwIfNotFound: false);
-                map?.Disable();
+                this.playerMap?.Disable();
                 Destroy(this.runtimeActions);
                 this.runtimeActions = null;
             }
 
+            this.playerMap = null;
             this.move = null;
+            this.verticalAim = null;
             this.jump = null;
             this.dash = null;
             this.attack = null;
             this.ability = null;
             this.block = null;
             this.interact = null;
+        }
+
+        private float ReadAimY()
+        {
+            if (this.verticalAim != null)
+            {
+                return this.verticalAim.ReadValue<float>();
+            }
+
+            // Fallback if VerticalAim is missing: left-stick Y still arrives on Move.
+            return this.move != null ? this.move.ReadValue<Vector2>().y : 0f;
+        }
+
+        private void OnInputLockChanged(bool locked)
+        {
+            this.ApplyPlayerMapEnabled(!locked);
+            if (locked)
+            {
+                this.jumpDown = false;
+                this.dashDown = false;
+                this.attackDown = false;
+                this.abilityDown = false;
+                this.blockDown = false;
+                this.interactDown = false;
+            }
+        }
+
+        private void ApplyPlayerMapEnabled(bool enabled)
+        {
+            if (this.playerMap == null)
+            {
+                return;
+            }
+
+            if (enabled)
+            {
+                this.playerMap.Enable();
+            }
+            else
+            {
+                this.playerMap.Disable();
+            }
         }
 
         private bool IsInputLocked()

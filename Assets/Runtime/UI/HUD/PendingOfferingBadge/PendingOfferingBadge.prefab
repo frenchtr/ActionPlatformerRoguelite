@@ -164,6 +164,7 @@ GameObject:
   - component: {fileID: 7145028839011223306}
   - component: {fileID: 7145028839011223307}
   - component: {fileID: 7145028839011223308}
+  - component: {fileID: 7145028839011223309}
   m_Layer: 5
   m_Name: PendingOfferingBadge
   m_TagString: Untagged
@@ -289,6 +290,21 @@ MonoBehaviour:
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   offeringQueue: {fileID: 0}
+--- !u!114 &7145028839011223309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7145028839011223301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f47f0aa71e04c1388cfdb8ddd8b368b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOfferingBadge.PendingOfferingSelectInput
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
+  inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
 --- !u!1 &7145028839011223310
 GameObject:
   m_ObjectHideFlags: 0
