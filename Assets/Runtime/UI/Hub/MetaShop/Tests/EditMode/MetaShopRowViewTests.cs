@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -76,6 +77,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.AreEqual("Cost: 15", this.cost.text);
             Assert.AreEqual("Available", this.status.text);
             Assert.IsTrue(this.buy.interactable);
+            Assert.AreEqual(DialogChromePalette.Ember, this.cost.color);
+            Assert.AreEqual(DialogChromePalette.Ink, this.status.color);
+            Assert.AreEqual(DialogChromePalette.Ink, this.title.color);
+        }
+
+        [Test]
+        public void Bind_CannotAfford_DimsTheTitleAndStatus()
+        {
+            this.row.Bind(new MetaShopRowPresentation
+            {
+                Id = "lantern",
+                Title = "Lantern",
+                Description = "A light",
+                Cost = 80,
+                IsOwned = false,
+                CanAfford = false,
+            });
+
+            Assert.AreEqual("Need more currency", this.status.text);
+            Assert.AreEqual(DialogChromePalette.InkDim, this.title.color);
+            Assert.AreEqual(DialogChromePalette.InkDim, this.status.color);
+            Assert.IsFalse(this.buy.interactable);
         }
 
         private static TextMeshProUGUI CreateTmp(Transform parent, string name)
