@@ -7,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 {
     /// <summary>
     /// Draws a small priced stock from an existing offering pool.
-    /// A bought slot restocks up to <see cref="RestocksPerSlot"/> times.
+    /// A bought slot restocks. <see cref="RestocksPerSlot"/> of <see cref="ShopStockItem.UnlimitedRestocks"/> never runs out.
     /// </summary>
     [CreateAssetMenu(
         fileName = "Shop Stock Pool",
@@ -15,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
     public sealed class ShopStockPool : ScriptableObject
     {
         public const int DefaultStockCount = 4;
-        public const int DefaultRestocksPerSlot = 1;
+        public const int DefaultRestocksPerSlot = ShopStockItem.UnlimitedRestocks;
 
         private const int ReplacementCandidateLimit = 64;
 
@@ -30,12 +30,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private int stockCount = DefaultStockCount;
 
         [SerializeField]
-        [Min(0)]
+        [Tooltip("Purchases a slot can refill. -1 restocks every purchase.")]
         private int restocksPerSlot = DefaultRestocksPerSlot;
 
         public int StockCount => this.stockCount;
 
-        public int RestocksPerSlot => Math.Max(0, this.restocksPerSlot);
+        public int RestocksPerSlot =>
+            this.restocksPerSlot < 0 ? ShopStockItem.UnlimitedRestocks : this.restocksPerSlot;
 
         public IReadOnlyList<ShopStockItem> Draw(IOfferingHost host, System.Random random = null)
         {
@@ -71,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             System.Random random,
             IReadOnlyList<ShopStockItem> shelf)
         {
-            if (item == null || host == null || !item.IsSold || item.RestocksRemaining <= 0)
+            if (item == null || host == null || !item.IsSold || !item.CanRestock)
             {
                 return false;
             }

@@ -85,7 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
             item.Offering.Apply(this.host);
             item.MarkSold();
-            if (item.RestocksRemaining > 0)
+            if (item.CanRestock)
             {
                 this.restockSlot?.Invoke(item);
             }
@@ -107,7 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             for (var i = 0; i < this.stock.Count; i++)
             {
                 var item = this.stock[i];
-                if (item != null && item.IsSold && item.RestocksRemaining > 0)
+                if (item != null && item.IsSold && item.CanRestock)
                 {
                     this.restockSlot(item);
                 }
