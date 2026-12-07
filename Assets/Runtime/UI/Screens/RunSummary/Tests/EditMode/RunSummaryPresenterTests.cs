@@ -199,7 +199,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
 
         private sealed class FakeView : IRunSummaryView
         {
-            public event Action ReturnToHubClicked;
+            public event Action CloseClicked;
 
             public event Action ContinueEndlessClicked;
 
@@ -220,7 +220,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
 
             public void ClickReturn()
             {
-                this.ReturnToHubClicked?.Invoke();
+                this.CloseClicked?.Invoke();
             }
 
             public void ClickContinue()
