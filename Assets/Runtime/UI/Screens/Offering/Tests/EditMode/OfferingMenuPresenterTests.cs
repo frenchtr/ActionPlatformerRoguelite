@@ -299,6 +299,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             view.RaiseChosen(0);
 
             Assert.IsTrue(taken.HasValue);
+            Assert.AreEqual(view.LastShown[0].Title, taken.Value.Id);
             Assert.AreEqual(view.LastShown[0].Title, taken.Value.DisplayName);
             Assert.AreEqual(view.LastShown[0].Description, taken.Value.Description);
             Assert.AreEqual(RunChoiceSource.Offering, taken.Value.Source);

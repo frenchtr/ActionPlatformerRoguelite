@@ -207,6 +207,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             {
                 this.signalBus?.Publish(new OfferingTakenSignal
                 {
+                    Id = OfferingIds.Of(offering),
                     DisplayName = offering.DisplayName,
                     Description = offering.Description,
                     Icon = offering.Icon,
