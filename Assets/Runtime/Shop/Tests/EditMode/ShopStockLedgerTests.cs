@@ -177,6 +177,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
             public OfferingKind Kind => OfferingKind.Sustain;
 
+            public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
+
             public bool CanOffer(IOfferingHost host) => true;
 
             public void Apply(IOfferingHost host)

@@ -160,6 +160,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
+            if (host.TryGet<IDraftSympathy>(out var sympathy))
+            {
+                sympathy.Disarm();
+            }
+
             if (host.TryGet<IRelicInventory>(out var relics))
             {
                 relics.Clear();

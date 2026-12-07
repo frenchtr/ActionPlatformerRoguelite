@@ -28,6 +28,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         private string requiredRelicId;
         [SerializeField]
         private EffectTemplate[] effects;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -46,6 +48,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
 
         public IReadOnlyList<EffectTemplate> Effects =>
             this.effects ?? System.Array.Empty<EffectTemplate>();
+
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
 
         public bool CanOffer(IOfferingHost host)
         {

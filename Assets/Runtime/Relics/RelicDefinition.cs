@@ -24,6 +24,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         private EffectTemplate[] effects;
         [SerializeField]
         private bool requiresMetaUnlock;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private BuildTag[] leanToward = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private BuildTag[] drop = System.Array.Empty<BuildTag>();
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -40,6 +46,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public bool RequiresMetaUnlock => this.requiresMetaUnlock;
+
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public IReadOnlyList<BuildTag> LeanToward => this.leanToward ?? System.Array.Empty<BuildTag>();
+
+        public IReadOnlyList<BuildTag> Drop => this.drop ?? System.Array.Empty<BuildTag>();
 
         public bool CanOffer(IOfferingHost host)
         {
@@ -74,6 +86,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             }
 
             EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            this.ArmDraftDirection(host);
+        }
+
+        private void ArmDraftDirection(IOfferingHost host)
+        {
+            if (this.leanToward == null || this.leanToward.Length == 0)
+            {
+                return;
+            }
+
+            if (host.TryGet<IDraftSympathy>(out var sympathy))
+            {
+                sympathy.Arm(this.leanToward, this.drop);
+            }
         }
     }
 }
