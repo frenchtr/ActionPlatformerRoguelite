@@ -42,6 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool hasQueuedTeleport;
         private Vector3 queuedTeleportPosition;
         private float ledgeAssistMoveX;
+        private bool ledgeEscapeConsumedThisAirborne;
 
         /// <summary>
         /// Player bodies commit a cleared lip instead of falling back into a narrow slot.
@@ -234,6 +235,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.motor.GroundingStatus.IsStableOnGround && !this.motor.MustUnground())
             {
+                this.ledgeEscapeConsumedThisAirborne = false;
+                return;
+            }
+
+            // One commit per hop — repeated SetPosition beside arena lips reads as teleport skipping.
+            if (this.ledgeEscapeConsumedThisAirborne)
+            {
                 return;
             }
 
@@ -277,6 +285,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.motor.SetPosition(target);
+            this.ledgeEscapeConsumedThisAirborne = true;
         }
 
         private bool TryFindLedge(
