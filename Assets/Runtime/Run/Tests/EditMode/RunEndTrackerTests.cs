@@ -240,6 +240,116 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended.Value.Summary.Build[0].Source, Is.EqualTo(RunChoiceSource.Shop));
         }
 
+        [Test]
+        public void OfferingBuildChanged_PublishesTakesInOrder_IncludingShopAndDraft()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var builds = new List<OfferingBuildChangedSignal>();
+            bus.Subscribe<OfferingBuildChangedSignal>(builds.Add);
+            var shopIcon = CreateSprite();
+            var draftIcon = CreateSprite();
+
+            try
+            {
+                using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+                bus.Publish(new OfferingTakenSignal
+                {
+                    DisplayName = "Shop Heal",
+                    Description = "Bought",
+                    Icon = shopIcon,
+                    Source = RunChoiceSource.Shop,
+                });
+                bus.Publish(new OfferingTakenSignal
+                {
+                    DisplayName = "Iron Skin",
+                    Icon = draftIcon,
+                    Source = RunChoiceSource.Offering,
+                });
+                bus.Publish(new OfferingTakenSignal
+                {
+                    DisplayName = "Iron Skin",
+                    Icon = draftIcon,
+                    Source = RunChoiceSource.Offering,
+                });
+                bus.Publish(new OfferingTakenSignal
+                {
+                    DisplayName = string.Empty,
+                    Icon = shopIcon,
+                    Source = RunChoiceSource.Offering,
+                });
+
+                Assert.That(tracker.Build.Count, Is.EqualTo(3));
+                Assert.That(builds.Count, Is.EqualTo(3));
+                Assert.That(builds[2].Build.Count, Is.EqualTo(3));
+                Assert.That(builds[2].Build[0].Title, Is.EqualTo("Shop Heal"));
+                Assert.That(builds[2].Build[0].Source, Is.EqualTo(RunChoiceSource.Shop));
+                Assert.That(builds[2].Build[0].Icon, Is.SameAs(shopIcon));
+                Assert.That(builds[2].Build[1].Source, Is.EqualTo(RunChoiceSource.Offering));
+                Assert.That(builds[2].Build[1].Icon, Is.SameAs(draftIcon));
+                Assert.That(builds[2].Build[2].Icon, Is.SameAs(draftIcon));
+            }
+            finally
+            {
+                DestroySprite(shopIcon);
+                DestroySprite(draftIcon);
+            }
+        }
+
+        [Test]
+        public void OfferingBuildChanged_ResetForNewRun_PublishesEmptyBuild()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var builds = new List<OfferingBuildChangedSignal>();
+            bus.Subscribe<OfferingBuildChangedSignal>(builds.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin" });
+            tracker.ResetForNewRun(startTimeOverride: 0f);
+
+            Assert.That(builds.Count, Is.EqualTo(2));
+            Assert.That(builds[1].Build, Is.Not.Null);
+            Assert.That(builds[1].Build.Count, Is.EqualTo(0));
+            Assert.That(tracker.Build.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void OfferingBuildChanged_EndRun_DoesNotPublishStarterRows()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var session = new FakeRunSession("starter_weapon", "starter_ability");
+            var builds = new List<OfferingBuildChangedSignal>();
+            RunEndedSignal? ended = null;
+            bus.Subscribe<OfferingBuildChangedSignal>(builds.Add);
+            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+
+            using var tracker = new RunEndTracker(
+                player,
+                new FakeHasExperience(1),
+                bus,
+                wallet,
+                session,
+                startTimeOverride: 0f);
+            bus.Publish(new OfferingTakenSignal
+            {
+                DisplayName = "Iron Skin",
+                Source = RunChoiceSource.Offering,
+            });
+
+            tracker.EndRun(RunOutcome.Death);
+
+            Assert.That(builds.Count, Is.EqualTo(1));
+            Assert.That(builds[0].Build.Count, Is.EqualTo(1));
+            Assert.That(builds[0].Build[0].Source, Is.EqualTo(RunChoiceSource.Offering));
+            Assert.That(ended.Value.Summary.Build.Count, Is.EqualTo(3));
+            Assert.That(ended.Value.Summary.Build[0].Source, Is.EqualTo(RunChoiceSource.Starter));
+        }
+
         [TestCase(RunOutcome.Death)]
         [TestCase(RunOutcome.Victory)]
         public void EndRun_ResetsPlayerExperience_AndKeepsPreResetLevelInSummary(RunOutcome outcome)
@@ -296,6 +406,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended.Value.Summary.Level, Is.EqualTo(2));
             Assert.That(experience.Level, Is.EqualTo(1));
             Assert.That(experience.Current.Value, Is.EqualTo(0f));
+        }
+
+        private static Sprite CreateSprite()
+        {
+            var texture = new Texture2D(2, 2);
+            return Sprite.Create(texture, new Rect(0f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f));
+        }
+
+        private static void DestroySprite(Sprite sprite)
+        {
+            if (sprite == null)
+            {
+                return;
+            }
+
+            var texture = sprite.texture;
+            Object.DestroyImmediate(sprite);
+            if (texture != null)
+            {
+                Object.DestroyImmediate(texture);
+            }
         }
 
         private sealed class RealExperienceHolder : IHasExperience
