@@ -150,6 +150,125 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
         }
 
         [Test]
+        public void ChargeThatHasPassedThePlayer_StillShakesWithItsFacing()
+        {
+            var bossGo = new GameObject("Boss");
+            try
+            {
+                bossGo.transform.position = new Vector3(-3f, 0f, 0f);
+                bossGo.AddComponent<BossMarker>();
+                var charge = bossGo.AddComponent<FacingVerb>();
+                charge.Move = CombatMoveId.ChargeAttack;
+                charge.Facing = -1;
+
+                var result = ScreenShakeClassifier.Classify(
+                    new DamagedSignal
+                    {
+                        Source = charge,
+                        Target = this.playerHealth,
+                        Amount = 18f,
+                    },
+                    this.playerService);
+
+                Assert.That(result.ShouldShake, Is.True);
+                Assert.That(result.Direction, Is.EqualTo(Vector3.left));
+            }
+            finally
+            {
+                Object.DestroyImmediate(bossGo);
+            }
+        }
+
+        [Test]
+        public void SlashFromTheRight_ShakesLeft()
+        {
+            var bossGo = new GameObject("Boss");
+            try
+            {
+                bossGo.transform.position = new Vector3(4f, 0f, 0f);
+                bossGo.AddComponent<BossMarker>();
+                var slash = bossGo.AddComponent<FacingVerb>();
+                slash.Move = CombatMoveId.MeleeSlash;
+                slash.Facing = -1;
+
+                var result = ScreenShakeClassifier.Classify(
+                    new DamagedSignal
+                    {
+                        Source = slash,
+                        Target = this.playerHealth,
+                        Amount = 15f,
+                    },
+                    this.playerService);
+
+                Assert.That(result.ShouldShake, Is.True);
+                Assert.That(result.Direction, Is.EqualTo(Vector3.left));
+            }
+            finally
+            {
+                Object.DestroyImmediate(bossGo);
+            }
+        }
+
+        [Test]
+        public void BeamFromTheLeft_ShakesRight()
+        {
+            var bossGo = new GameObject("Boss");
+            try
+            {
+                bossGo.transform.position = new Vector3(-6f, 0.2f, 0f);
+                bossGo.AddComponent<BossMarker>();
+                var beam = bossGo.AddComponent<FacingVerb>();
+                beam.Move = CombatMoveId.BeamAttack;
+                beam.Facing = 1;
+
+                var result = ScreenShakeClassifier.Classify(
+                    new DamagedSignal
+                    {
+                        Source = beam,
+                        Target = this.playerHealth,
+                        Amount = 16f,
+                    },
+                    this.playerService);
+
+                Assert.That(result.ShouldShake, Is.True);
+                Assert.That(result.Direction, Is.EqualTo(Vector3.right));
+            }
+            finally
+            {
+                Object.DestroyImmediate(bossGo);
+            }
+        }
+
+        [Test]
+        public void LeapBesideThePlayer_StillShakesDown()
+        {
+            var bossGo = new GameObject("Boss");
+            try
+            {
+                bossGo.transform.position = new Vector3(2f, 0f, 0f);
+                bossGo.AddComponent<BossMarker>();
+                var leap = bossGo.AddComponent<FacingVerb>();
+                leap.Move = CombatMoveId.LeapSlam;
+
+                var result = ScreenShakeClassifier.Classify(
+                    new DamagedSignal
+                    {
+                        Source = leap,
+                        Target = this.playerHealth,
+                        Amount = 22f,
+                    },
+                    this.playerService);
+
+                Assert.That(result.ShouldShake, Is.True);
+                Assert.That(result.Direction, Is.EqualTo(Vector3.down));
+            }
+            finally
+            {
+                Object.DestroyImmediate(bossGo);
+            }
+        }
+
+        [Test]
         public void ChargeFromTheLeft_ShakesRight()
         {
             var bossGo = new GameObject("Boss");
@@ -345,6 +464,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
             public OfferingHostBehaviour OfferingHost => null;
 
             public GoldWalletBehaviour GoldWallet => null;
+        }
+
+        private sealed class FacingVerb : AICombatBehaviourBase
+        {
+            public CombatMoveId Move = CombatMoveId.ChargeAttack;
+
+            public int Facing = 1;
+
+            protected override CombatMoveId MoveId => this.Move;
+
+            public override int StrikeFacingSign => this.Facing >= 0 ? 1 : -1;
+
+            public override bool Begin() => false;
         }
 
         private sealed class DirectionalAttack : MonoBehaviour, IDamageSource, IParryableAttack
