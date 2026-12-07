@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -95,7 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveOfferings
             var plate = CreateImage(root.transform, "CountPlate", Image.Type.Simple);
             plate.sprite = this.plateSprite;
             plate.enabled = this.plateSprite != null;
-            plate.color = new Color(0f, 0f, 0f, 0.82f);
+            plate.color = DialogChromePalette.Option;
             var plateRect = plate.rectTransform;
             plateRect.anchorMin = new Vector2(1f, 0f);
             plateRect.anchorMax = new Vector2(1f, 0f);
@@ -122,11 +123,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveOfferings
             {
                 count.fontSharedMaterial = font.material;
                 count.outlineWidth = 0.25f;
-                count.outlineColor = Color.black;
+                count.outlineColor = DialogChromePalette.EmberDeep;
             }
 
             count.raycastTarget = false;
-            count.color = Color.white;
+            count.color = DialogChromePalette.Ink;
             count.text = "1";
 
             return new Slot(root, rect, icon, count);
