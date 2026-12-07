@@ -151,6 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 var receiver = root.AddComponent<SignalReceiver>();
                 BindSignal(receiver, impact, sequence.PlayDefeatImpulse);
                 BindSignal(receiver, complete, sequence.CompleteSequence);
+                BindSignalTrack(director, timeline, receiver);
 
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
             }
@@ -191,6 +192,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     case RendererColorTweenTrack:
                         director.SetGenericBinding(track, bodyRenderer);
                         break;
+                }
+            }
+        }
+
+        private static void BindSignalTrack(PlayableDirector director, TimelineAsset timeline, SignalReceiver receiver)
+        {
+            foreach (var track in timeline.GetOutputTracks())
+            {
+                if (track is SignalTrack)
+                {
+                    director.SetGenericBinding(track, receiver);
                 }
             }
         }

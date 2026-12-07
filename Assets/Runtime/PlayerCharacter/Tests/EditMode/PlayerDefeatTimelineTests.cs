@@ -61,7 +61,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(sequenceObject.FindProperty("motor").objectReferenceValue, Is.Not.Null);
             var impulse = sequenceObject.FindProperty("defeatImpulseVelocity").vector3Value;
             Assert.That(impulse.magnitude, Is.GreaterThan(0.9f));
-            Assert.That(prefab.GetComponent<SignalReceiver>(), Is.Not.Null);
+            var receiver = prefab.GetComponent<SignalReceiver>();
+            Assert.That(receiver, Is.Not.Null);
+            var signalTrack = ((TimelineAsset)director.playableAsset).GetOutputTracks().OfType<SignalTrack>().Single();
+            Assert.That(director.GetGenericBinding(signalTrack), Is.EqualTo(receiver));
             Assert.That(prefab.transform.Find("DeathShot"), Is.Null);
         }
 

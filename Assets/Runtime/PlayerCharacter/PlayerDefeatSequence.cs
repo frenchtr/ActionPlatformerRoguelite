@@ -176,13 +176,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private void OnDirectorStopped(PlayableDirector stoppedDirector)
         {
-            if (this.published || stoppedDirector == null)
-            {
-                return;
-            }
-
-            var duration = stoppedDirector.duration;
-            if (duration > 0d && stoppedDirector.time + 0.05d < duration)
+            // Stop() destroys the graph before this runs, so time reads as the initial
+            // time (0) even when the shot reached the end. A duration check would drop
+            // that ending and leave the summary waiting. Health reset is the other
+            // caller, and it also needs this publish when the shot was still playing.
+            if (this.published || !this.playing || stoppedDirector == null)
             {
                 return;
             }

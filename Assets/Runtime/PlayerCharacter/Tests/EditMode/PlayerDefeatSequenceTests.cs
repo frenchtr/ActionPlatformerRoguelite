@@ -49,6 +49,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void DirectorStoppedAtTimeZero_PublishesCompletion()
+        {
+            var rig = Rig.Create(withTimeline: true);
+            try
+            {
+                ((TravisRFrench.Signals.ISignalBus)rig.Bus).Publish(new DiedSignal { Target = rig.Health });
+                Assert.That(rig.Completed, Is.Empty);
+                Assert.That(rig.Director.time, Is.EqualTo(0d));
+
+                // Stop() destroys the graph first, so the callback observes time 0.
+                rig.NotifyDirectorStopped();
+
+                Assert.That(rig.Completed.Count, Is.EqualTo(1));
+                Assert.That(rig.Sequence.IsPlaying, Is.False);
+            }
+            finally
+            {
+                rig.Dispose();
+            }
+        }
+
+        [Test]
         public void OtherDeath_DoesNotStartTheSequence()
         {
             var rig = Rig.Create(withTimeline: true);
@@ -102,6 +124,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public Material FadeMaterial { get; private set; }
             public Material OriginalMaterial { get; private set; }
             public List<PlayerDefeatCompletedSignal> Completed { get; } = new();
+
+            public void NotifyDirectorStopped()
+            {
+                Invoke(this.Sequence, "OnDirectorStopped", this.Director);
+            }
             private TimelineAsset timeline;
 
             public static Rig Create(bool withTimeline)
@@ -170,13 +197,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 return rig;
             }
 
-            private static void Invoke(Object target, string methodName)
+            private static void Invoke(Object target, string methodName, params object[] args)
             {
                 var method = target.GetType().GetMethod(
                     methodName,
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(method, Is.Not.Null, methodName);
-                method.Invoke(target, null);
+                method.Invoke(target, args);
             }
 
             private static void SetField(Object target, string fieldName, Object value)
