@@ -23,14 +23,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private OfferingCardView[] cards = Array.Empty<OfferingCardView>();
         [SerializeField]
         private TweenSettings showTweenSettings = new(0.3f, Ease.OutCubic, useUnscaledTime: true);
-        [SerializeField]
-        private float slideOffset = 28f;
 
         [SerializeField]
         private InputActionAsset actions;
 
-        private Vector2 restPosition;
-        private bool hasRestPosition;
         private Sequence entrance;
         private int activeChoiceCount;
         private bool choicesInteractable;
@@ -85,11 +81,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             if (this.canvasGroup == null && this.root != null)
             {
                 this.canvasGroup = this.root.GetComponent<CanvasGroup>();
-            }
-
-            if (this.content != null)
-            {
-                this.CacheRestPosition();
             }
         }
 
@@ -251,14 +242,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return false;
             }
 
-            this.CacheRestPosition();
-            this.ApplyHiddenPose();
+            // Layout the window while it is still invisible. The card groups place their
+            // children on the canvas rebuild, and fading in before that shows them stacked.
+            this.canvasGroup.alpha = 0f;
+            this.canvasGroup.interactable = false;
+            this.canvasGroup.blocksRaycasts = true;
+            this.RebuildLayoutWhileHidden();
+            this.content.localScale = HiddenScale;
 
             // Sequence owns useUnscaledTime for every grouped child; mismatch logs an error
             // and the children's setting is ignored, so a paused game never finishes the intro.
+            // The card row's position belongs to the window layout group, so the entrance
+            // only fades and scales.
             this.entrance = Sequence.Create(useUnscaledTime: this.showTweenSettings.useUnscaledTime)
                 .Group(Tween.Alpha(this.canvasGroup, 1f, this.showTweenSettings))
-                .Group(Tween.UIAnchoredPosition(this.content, this.restPosition, this.showTweenSettings))
                 .Group(Tween.Scale(this.content, Vector3.one, this.showTweenSettings))
                 .OnComplete(this, static view => view.OnEntranceComplete());
 
@@ -274,9 +271,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.canvasGroup.blocksRaycasts = true;
             }
 
-            if (this.content != null && this.hasRestPosition)
+            if (this.content != null)
             {
-                this.content.anchoredPosition = this.restPosition;
                 this.content.localScale = Vector3.one;
             }
 
@@ -459,14 +455,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
         }
 
-        private void ApplyHiddenPose()
+        private void RebuildLayoutWhileHidden()
         {
-            this.canvasGroup.alpha = 0f;
-            this.canvasGroup.interactable = false;
-            // Keep raycasts on so the dimmer still swallows combat clicks during the intro.
-            this.canvasGroup.blocksRaycasts = true;
-            this.content.anchoredPosition = this.restPosition + Vector2.up * this.slideOffset;
-            this.content.localScale = HiddenScale;
+            if (this.content == null)
+            {
+                return;
+            }
+
+            var window = this.content.parent as RectTransform;
+            if (window != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(window);
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(this.content);
+            Canvas.ForceUpdateCanvases();
         }
 
         private void ResetVisualState()
@@ -478,22 +481,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.canvasGroup.blocksRaycasts = false;
             }
 
-            if (this.content != null && this.hasRestPosition)
+            if (this.content != null)
             {
-                this.content.anchoredPosition = this.restPosition;
                 this.content.localScale = Vector3.one;
             }
-        }
-
-        private void CacheRestPosition()
-        {
-            if (this.content == null || this.hasRestPosition)
-            {
-                return;
-            }
-
-            this.restPosition = this.content.anchoredPosition;
-            this.hasRestPosition = true;
         }
 
         private void StopEntrance()

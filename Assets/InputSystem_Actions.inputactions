@@ -170,8 +170,8 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "Horizontal",
-                    "id": "2f07a536-8ac8-476e-826a-1e478123d643",
+                    "name": "WASD",
+                    "id": "453ff41d-1902-4feb-b233-291662baaa7e",
                     "path": "2DVector",
                     "interactions": "",
                     "processors": "",
@@ -181,45 +181,45 @@
                     "isPartOfComposite": false
                 },
                 {
+                    "name": "up",
+                    "id": "4299eee4-c592-4879-b2d0-f2966f2818d5",
+                    "path": "<Keyboard>/w",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "bcb7e700-c00b-43af-8a64-6303279405af",
+                    "path": "<Keyboard>/s",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
                     "name": "left",
-                    "id": "b263949f-5b1d-4da0-8c2b-c327929e88f9",
+                    "id": "b3257ac9-4905-475c-b356-30ff9b40039e",
                     "path": "<Keyboard>/a",
                     "interactions": "",
                     "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Move",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "left",
-                    "id": "c78ae2c8-4ad5-4662-9469-ca38f0dc9646",
-                    "path": "<Keyboard>/leftArrow",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
+                    "groups": ";Keyboard&Mouse",
                     "action": "Move",
                     "isComposite": false,
                     "isPartOfComposite": true
                 },
                 {
                     "name": "right",
-                    "id": "111239a5-d8a9-4d22-ab34-a20d97c24c84",
+                    "id": "cc80d4fc-f514-41ed-a455-d0ca62a85415",
                     "path": "<Keyboard>/d",
                     "interactions": "",
                     "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Move",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "right",
-                    "id": "11432860-841d-42b9-b902-6836b5693a0f",
-                    "path": "<Keyboard>/rightArrow",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
+                    "groups": ";Keyboard&Mouse",
                     "action": "Move",
                     "isComposite": false,
                     "isPartOfComposite": true

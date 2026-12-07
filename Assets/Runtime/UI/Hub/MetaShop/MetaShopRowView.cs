@@ -1,5 +1,6 @@
 using System;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +20,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         [SerializeField]
         private TextMeshProUGUI statusText;
         [SerializeField]
+        private TextMeshProUGUI buyLabel;
+        [SerializeField]
         private Button buyButton;
+        [SerializeField]
+        private MetaShopChoiceChrome chrome;
 
         public event Action PurchaseClicked;
 
@@ -53,6 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             if (this.descriptionText != null)
             {
                 this.descriptionText.text = presentation.Description ?? string.Empty;
+                this.descriptionText.color = DialogChromePalette.InkDim;
             }
 
             if (this.costText != null)
@@ -60,6 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
                 this.costText.text = presentation.IsOwned
                     ? "Owned"
                     : $"Cost: {presentation.Cost}";
+                this.costText.color = DialogChromePalette.Ember;
             }
 
             if (this.statusText != null)
@@ -67,15 +74,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
                 if (presentation.IsOwned)
                 {
                     this.statusText.text = "Owned";
+                    this.statusText.color = DialogChromePalette.Ember;
                 }
                 else if (presentation.CanAfford)
                 {
                     this.statusText.text = "Available";
+                    this.statusText.color = DialogChromePalette.Ink;
                 }
                 else
                 {
                     this.statusText.text = "Need more currency";
+                    this.statusText.color = DialogChromePalette.InkDim;
                 }
+            }
+
+            if (this.buyLabel != null)
+            {
+                this.buyLabel.text = presentation.IsOwned ? "Owned" : "Buy";
             }
 
             if (this.buyButton != null)
@@ -84,6 +99,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
                 // Presenter still rejects purchases the player cannot pay for.
                 this.buyButton.interactable = !presentation.IsOwned;
             }
+
+            if (this.titleText != null)
+            {
+                this.titleText.color = presentation.CanAfford || presentation.IsOwned
+                    ? DialogChromePalette.Ink
+                    : DialogChromePalette.InkDim;
+            }
+
+            this.chrome?.Refresh();
         }
 
         private void OnBuyClicked()
