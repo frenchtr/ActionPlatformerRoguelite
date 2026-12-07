@@ -45,10 +45,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool ledgeEscapeConsumedThisAirborne;
 
         /// <summary>
-        /// Player bodies commit a cleared lip instead of falling back into a narrow slot.
-        /// Scripted AI motion turns this off so leap landings stay on their telegraph.
+        /// Optional player assist: commit onto a cleared lip instead of falling back into a
+        /// narrow floor slot. Defaults off — mid-air <c>SetPosition</c> reads as teleporting
+        /// in combat arenas. Opt in from tests or tooling; AI always leaves this disabled.
         /// </summary>
-        public bool LedgeSlotAssistEnabled { get; set; } = true;
+        public bool LedgeSlotAssistEnabled { get; set; }
 
         public int FacingSign => this.facingSign;
 
