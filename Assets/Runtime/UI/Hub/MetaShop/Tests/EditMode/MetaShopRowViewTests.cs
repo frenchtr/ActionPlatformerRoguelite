@@ -78,6 +78,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.IsTrue(this.buy.interactable);
         }
 
+        [Test]
+        public void Bind_UnaffordableUnowned_KeepsBuyInteractableForNavigation()
+        {
+            this.row.Bind(new MetaShopRowPresentation
+            {
+                Id = "steel",
+                Title = "Steel",
+                Description = "Armor",
+                Cost = 99,
+                IsOwned = false,
+                CanAfford = false,
+            });
+
+            Assert.AreEqual("Need more currency", this.status.text);
+            Assert.IsTrue(this.buy.interactable);
+        }
+
         private static TextMeshProUGUI CreateTmp(Transform parent, string name)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));

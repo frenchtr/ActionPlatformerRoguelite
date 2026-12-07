@@ -1,6 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntry;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary;
@@ -15,7 +15,7 @@ public static class WireUIServiceRefs
 {
     private const string ServicePath = "Assets/Runtime/UI/Framework/UI Service.asset";
     private const string UiRootPrefabPath = "Assets/Runtime/UI/UIRoot.prefab";
-    private const string HubEntryPrefabPath = "Assets/Runtime/UI/HUD/HubMetaShopEntry/HubMetaShopEntry.prefab";
+    private const string HubPrefabPath = "Assets/Runtime/Hub/Hub.prefab";
     private const string MetaShopPrefabPath = "Assets/Runtime/UI/Hub/MetaShop/MetaShop.prefab";
     private const string OfferingPrefabPath = "Assets/Runtime/UI/Screens/Offering/OfferingMenu.prefab";
     private const string RunSummaryPrefabPath = "Assets/Runtime/UI/Screens/RunSummary/RunSummaryScreen.prefab";
@@ -31,7 +31,7 @@ public static class WireUIServiceRefs
     {
         var service = EnsureServiceAsset();
         WirePrefabComponent<UIRoot>(UiRootPrefabPath, "uiService", service);
-        WirePrefabComponent<HubMetaShopEntry>(HubEntryPrefabPath, "uiService", service);
+        WirePrefabComponent<HubMetaShopInteractable>(HubPrefabPath, "uiService", service);
         WirePrefabComponent<MetaShopScreen>(MetaShopPrefabPath, "uiService", service);
         WirePrefabComponent<OfferingScreen>(OfferingPrefabPath, "uiService", service);
         WirePrefabComponent<RunSummaryScreen>(RunSummaryPrefabPath, "uiService", service);
@@ -118,7 +118,7 @@ public static class WireUIServiceRefs
             changed |= Assign(root, "uiService", service);
         }
 
-        foreach (var entry in Object.FindObjectsByType<HubMetaShopEntry>(FindObjectsInactive.Include))
+        foreach (var entry in Object.FindObjectsByType<HubMetaShopInteractable>(FindObjectsInactive.Include))
         {
             changed |= Assign(entry, "uiService", service);
         }

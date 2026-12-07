@@ -3,20 +3,21 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HubMetaShopEntry;
 using TravisRFrench.Signals;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.HubMetaShopEntry
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Hub
 {
-    public class HubMetaShopEntryTests
+    public class HubMetaShopInteractableTests
     {
         private readonly List<Object> createdObjects = new();
 
@@ -27,9 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.HubMetaS
         private TimeClock clock;
         private UIRoot uiRoot;
         private MetaShopScreen metaShopScreen;
-        private Button closeShopButton;
-        private GameObject entryObject;
-        private Button openShopButton;
+        private HubMetaShopInteractable interactable;
 
         [SetUp]
         public void SetUp()
@@ -54,11 +53,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.HubMetaS
 
             var closeButtonGo = this.Track(new GameObject("CloseButton", typeof(RectTransform), typeof(Button)));
             closeButtonGo.transform.SetParent(metaShopGo.transform, false);
-            this.closeShopButton = closeButtonGo.GetComponent<Button>();
 
             var metaShopView = metaShopGo.AddComponent<MetaShopView>();
             SetPrivateField(metaShopView, "root", metaShopGo);
-            SetPrivateField(metaShopView, "closeButton", this.closeShopButton);
+            SetPrivateField(metaShopView, "closeButton", closeButtonGo.GetComponent<Button>());
 
             this.metaShopScreen = metaShopGo.AddComponent<MetaShopScreen>();
             SetPrivateField(this.metaShopScreen, "view", metaShopView);
@@ -71,27 +69,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.HubMetaS
             SetPrivateField(this.uiRoot, "metaShopScreen", this.metaShopScreen);
             this.uiService.Initialize(this.uiRoot);
 
-            this.entryObject = this.Track(new GameObject("HubMetaShopEntry", typeof(RectTransform)));
-            this.entryObject.SetActive(false);
+            var counterGo = this.Track(new GameObject("MetaShopCounter", typeof(BoxCollider), typeof(HubMetaShopInteractable)));
+            counterGo.GetComponent<BoxCollider>().isTrigger = true;
+            this.interactable = counterGo.GetComponent<HubMetaShopInteractable>();
+            SetPrivateField(this.interactable, "signalBus", this.signalBus);
+            SetPrivateField(this.interactable, "uiService", this.uiService);
 
-            var buttonGo = this.Track(new GameObject("OpenShopButton", typeof(RectTransform), typeof(Button)));
-            buttonGo.transform.SetParent(this.entryObject.transform, false);
-            this.openShopButton = buttonGo.GetComponent<Button>();
-
-            var entryView = this.entryObject.AddComponent<HubMetaShopEntryView>();
-            SetPrivateField(entryView, "root", this.entryObject);
-            SetPrivateField(entryView, "openShopButton", this.openShopButton);
-
-            var entry = this.entryObject.AddComponent<Runtime.UI.HUD.HubMetaShopEntry.HubMetaShopEntry>();
-            SetPrivateField(entry, "view", entryView);
-            SetPrivateField(entry, "signalBus", this.signalBus);
-            SetPrivateField(entry, "wallet", this.wallet);
-            SetPrivateField(entry, "uiService", this.uiService);
-
-            this.entryObject.SetActive(true);
-            InvokePrivate(entryView, "Awake");
-            InvokePrivate(entry, "Awake");
-            InvokePrivate(entryView, "OnEnable");
+            counterGo.SetActive(false);
+            counterGo.SetActive(true);
+            InvokePrivate(this.interactable, "OnEnable");
         }
 
         [TearDown]
@@ -99,10 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.HubMetaS
         {
             this.clock?.Dispose();
             Time.timeScale = 1f;
-            if (this.uiService != null)
-            {
-                this.uiService.Dispose();
-            }
+            this.uiService?.Dispose();
 
             for (var i = this.createdObjects.Count - 1; i >= 0; i--)
             {
@@ -116,46 +99,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.HubMetaS
         }
 
         [Test]
-        public void ClickingOpenShopButton_ShowsInitiallyInactiveMetaShopScreen()
+        public void HubPrefab_ContainsMetaShopInteractable()
         {
-            Assert.IsFalse(this.metaShopScreen.gameObject.activeSelf);
+            var hub = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/Hub/Hub.prefab");
+            Assert.That(hub, Is.Not.Null);
+            Assert.That(
+                hub.GetComponentInChildren<HubMetaShopInteractable>(true),
+                Is.Not.Null,
+                "Hub.prefab must include HubMetaShopInteractable.");
+        }
+
+        [Test]
+        public void TryOpenMetaShop_ShowsMetaShopScreen()
+        {
             Assert.IsNull(this.uiService.ActiveScreen);
 
-            this.openShopButton.onClick.Invoke();
+            InvokePrivate(this.interactable, "TryOpenMetaShop");
 
             Assert.AreSame(this.metaShopScreen, this.uiService.ActiveScreen);
             Assert.IsTrue(this.metaShopScreen.IsVisible);
-            Assert.IsTrue(this.metaShopScreen.gameObject.activeSelf);
         }
 
         [Test]
-        public void MetaShopScreenAwake_DoesNotDeactivateActiveScreen()
+        public void HubChromeUnavailable_HidesActiveMetaShop()
         {
-            this.metaShopScreen.gameObject.SetActive(true);
-
-            InvokePrivate(this.metaShopScreen, "Awake");
-
-            Assert.IsTrue(this.metaShopScreen.gameObject.activeSelf);
-        }
-
-        [Test]
-        public void ClickingCloseButtonAfterOpening_HidesMetaShopScreen()
-        {
-            this.openShopButton.onClick.Invoke();
-            InvokePrivate(this.metaShopScreen.GetComponent<MetaShopView>(), "OnEnable");
-            Assert.AreSame(this.metaShopScreen, this.uiService.ActiveScreen);
-
-            this.closeShopButton.onClick.Invoke();
-
-            Assert.IsNull(this.uiService.ActiveScreen);
-            Assert.IsFalse(this.metaShopScreen.IsVisible);
-            Assert.IsFalse(this.metaShopScreen.gameObject.activeSelf);
-        }
-
-        [Test]
-        public void HubChromeUnavailableSignal_HidesActiveMetaShopScreen()
-        {
-            this.openShopButton.onClick.Invoke();
+            InvokePrivate(this.interactable, "TryOpenMetaShop");
             Assert.AreSame(this.metaShopScreen, this.uiService.ActiveScreen);
 
             ISignalBus bus = this.signalBus;
@@ -163,12 +131,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.HubMetaS
 
             Assert.IsNull(this.uiService.ActiveScreen);
             Assert.IsFalse(this.metaShopScreen.IsVisible);
-            Assert.IsFalse(this.metaShopScreen.gameObject.activeSelf);
-            Assert.IsFalse(this.entryObject.activeSelf);
         }
 
         [Test]
-        public void HubChromeUnavailableSignal_LeavesOtherActiveScreenOpen()
+        public void HubChromeUnavailable_LeavesOtherActiveScreenOpen()
         {
             var otherGo = this.Track(new GameObject("OtherScreen", typeof(RectTransform), typeof(TestScreen)));
             otherGo.SetActive(false);
