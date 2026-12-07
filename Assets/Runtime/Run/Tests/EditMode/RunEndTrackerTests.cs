@@ -8,6 +8,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using ExperienceModel = TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.Experience;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
@@ -22,7 +23,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var experience = new FakeHasExperience(3);
             var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
             var ended = new List<RunEndedSignal>();
+            var defeatCompletions = 0;
             bus.Subscribe<RunEndedSignal>(ended.Add);
+            bus.Subscribe<PlayerDefeatCompletedSignal>(_ => defeatCompletions++);
 
             using var tracker = new RunEndTracker(player, experience, bus, wallet, startTimeOverride: 0f);
 
@@ -36,6 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended[0].Summary.Level, Is.EqualTo(3));
             Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(2)); // level-1
             Assert.That(wallet.Balance, Is.EqualTo(2));
+            Assert.That(defeatCompletions, Is.EqualTo(0));
         }
 
         [Test]
