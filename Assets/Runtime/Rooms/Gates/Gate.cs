@@ -32,9 +32,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         [SerializeField]
         private bool sealExitUntilPassed = true;
 
+        [SerializeField]
+        private GateKind gateKind = GateKind.Normal;
+
         private bool throatArmed;
         private bool airlockEngaged;
         private bool isCap;
+        private bool throatCrossedWhileDisarmed;
 
         public LevelModule LevelModule => this.levelModule;
 
@@ -50,11 +54,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         public bool AirlockEngaged => this.airlockEngaged;
 
+        public GateKind Kind => this.gateKind;
+
+        public bool IsPortal => this.gateKind == GateKind.Portal;
+
         public event Action<Gate> PlayerPassedThroat;
+
+        public void SetGateKind(GateKind kind)
+        {
+            this.gateKind = kind;
+        }
 
         public void SetThroatArmed(bool armed)
         {
             this.throatArmed = armed;
+            if (!armed || this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            // Crossroads/Shop promote delay can leave the throat disarmed while the player
+            // already walked through it and is now blocked on the locked east door.
+            if (this.throatCrossedWhileDisarmed
+                || this.IsPlayerInThroat()
+                || this.IsPlayerPastThroat())
+            {
+                this.TryPassThroat();
+            }
         }
 
         /// <summary>
@@ -272,17 +298,97 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
             if (this.throatArmed)
             {
-                this.PlayerPassedThroat?.Invoke(this);
-                this.EngageAirlock();
+                this.TryPassThroat();
                 return;
             }
+
+            // Remember the crossing so SetThroatArmed can catch up after a late seam wire
+            // (common after Crossroads → Shop when promote races ahead of Gate arming).
+            this.throatCrossedWhileDisarmed = true;
 
             // Standalone scenes (e.g. Prototype) have no RunController to arm the throat;
             // still engage the airlock there, while RunController-managed gates wait until armed.
             if (FindAnyObjectByType<RunController>(FindObjectsInactive.Include) == null)
             {
-                this.EngageAirlock();
+                this.TryPassThroat();
             }
+        }
+
+        private void TryPassThroat()
+        {
+            if (this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            if (this.westDoor != null && this.westDoor.IsLocked)
+            {
+                return;
+            }
+
+            this.throatCrossedWhileDisarmed = false;
+            this.PlayerPassedThroat?.Invoke(this);
+            this.EngageAirlock();
+        }
+
+        /// <summary>
+        /// True when the player is east of the throat (already walking into the locked exit door).
+        /// Side-view chain travels +X.
+        /// </summary>
+        public bool IsPlayerPastThroat()
+        {
+            if (this.throatTrigger == null || this.airlockEngaged)
+            {
+                return false;
+            }
+
+            var throatCollider = this.throatTrigger.GetComponent<Collider>();
+            if (throatCollider == null)
+            {
+                return false;
+            }
+
+            var player = FindPlayerTransform();
+            if (player == null)
+            {
+                return false;
+            }
+
+            var throatMaxX = throatCollider.bounds.max.x;
+            if (player.position.x < throatMaxX)
+            {
+                return false;
+            }
+
+            // Stay within the gate module's east reach so rooms further east do not false-trigger.
+            if (this.eastDoor != null)
+            {
+                return player.position.x <= this.eastDoor.transform.position.x + 2f;
+            }
+
+            return player.position.x <= throatMaxX + 8f;
+        }
+
+        private Transform FindPlayerTransform()
+        {
+            if (!string.IsNullOrEmpty(this.playerTag))
+            {
+                try
+                {
+                    var tagged = GameObject.FindGameObjectWithTag(this.playerTag);
+                    if (tagged != null)
+                    {
+                        return tagged.transform;
+                    }
+                }
+                catch (UnityException)
+                {
+                    // Tag may be undefined in isolated EditMode fixtures.
+                }
+            }
+
+            var input = FindAnyObjectByType<PlayerCharacterInput>(FindObjectsInactive.Exclude);
+            return input != null ? input.transform : null;
         }
 
         private bool IsPlayer(Collider other)
