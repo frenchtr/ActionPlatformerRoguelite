@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
 using TravisRFrench.Signals;
@@ -33,6 +35,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private UIScreen offeringScreen;
         [SerializeField]
         private UIScreen shopScreen;
+        [SerializeField]
+        private UIScreen eventDialogScreen;
         [SerializeField]
         private MetaShopScreen metaShopScreen;
         [SerializeField]
@@ -80,6 +84,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.shopScreen != null)
             {
                 this.shopScreen.gameObject.SetActive(false);
+            }
+
+            if (this.eventDialogScreen != null)
+            {
+                this.eventDialogScreen.gameObject.SetActive(false);
             }
 
             if (this.metaShopScreen != null)
@@ -200,6 +209,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.shopScreen is ShopScreen shownShop && !shownShop.IsShowingShop)
             {
                 this.controller.PopOverlay(this.shopScreen);
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.PushEventDialog"/>. Prefer the service facade.
+        /// </summary>
+        public bool PushEventDialog(
+            string line,
+            string optionA,
+            string optionB,
+            string optionC,
+            Action<int> onChosen)
+        {
+            if (this.controller == null || this.eventDialogScreen == null)
+            {
+                return false;
+            }
+
+            var content = new EventDialogContent(line, optionA, optionB, optionC);
+            if (!content.IsComplete)
+            {
+                return false;
+            }
+
+            if (this.eventDialogScreen is not EventDialogScreen dialog)
+            {
+                Debug.LogWarning(
+                    "[UIRoot] eventDialogScreen is assigned but is not an EventDialogScreen.",
+                    this);
+                return false;
+            }
+
+            dialog.Prepare(content, onChosen);
+            this.controller.PushOverlay(dialog);
+            if (!dialog.IsOpen)
+            {
+                this.controller.PopOverlay(dialog);
                 return false;
             }
 

@@ -1,3 +1,5 @@
+using System;
+
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
@@ -34,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         int PendingLevelUpOfferingCount { get; }
 
         bool PushShop(string shopId = null);
+
+        bool PushEventDialog(string line, string optionA, string optionB, string optionC, Action<int> onChosen);
 
         bool ShowMetaShop();
 

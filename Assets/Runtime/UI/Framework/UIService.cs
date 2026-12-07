@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
@@ -92,6 +93,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public bool PushShop(string shopId = null)
         {
             return this.boundRoot != null && this.boundRoot.PushShop(shopId);
+        }
+
+        public bool PushEventDialog(
+            string line,
+            string optionA,
+            string optionB,
+            string optionC,
+            Action<int> onChosen)
+        {
+            return this.boundRoot != null
+                && this.boundRoot.PushEventDialog(line, optionA, optionB, optionC, onChosen);
         }
 
         public bool ShowMetaShop()
