@@ -50,6 +50,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             }
 
             this.ApplyHeavyEnvelope();
+            // Hitstop nearly stops scaled time on a charge, beam, or slam that connects.
+            // The bump curve is flat at t = 0, so a scaled clock holds the camera still
+            // for the whole freeze and the hit reads as no shake.
+            CinemachineImpulseManager.Instance.IgnoreTimeScale = true;
         }
 
         private void OnEnable()
@@ -83,14 +87,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
 
         private void OnEnemyAttackPhase(EnemyAttackPhaseSignal signal)
         {
-            if (!this.HasDistinctHeavySource() || !ScreenShakeHeavyImpact.ShouldShake(signal))
+            if (!ScreenShakeHeavyImpact.ShouldShake(signal))
+            {
+                return;
+            }
+
+            var source = this.HasDistinctHeavySource() ? this.heavyImpulseSource : this.impulseSource;
+            if (source == null)
             {
                 return;
             }
 
             var settings = this.heavyImpact ?? new ScreenShakeHeavyImpactSettings();
             var velocitySettings = settings.Velocity ?? new ScreenShakeVelocitySettings();
-            this.heavyImpulseSource.GenerateImpulseWithVelocity(velocitySettings.Sample());
+            source.GenerateImpulseWithVelocity(SlamVelocity(velocitySettings));
+        }
+
+        /// <summary>
+        /// Straight down at the heavy envelope's strongest drop. A missed slam still kicks.
+        /// </summary>
+        private static Vector3 SlamVelocity(ScreenShakeVelocitySettings settings)
+        {
+            var down = Mathf.Min(settings.Y.x, settings.Y.y);
+            if (down > -0.01f)
+            {
+                down = -1.4f;
+            }
+
+            return new Vector3(0f, down, 0f);
         }
 
         private void ApplyHeavyEnvelope()

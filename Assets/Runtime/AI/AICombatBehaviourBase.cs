@@ -187,6 +187,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
 
+        /// <summary>
+        /// Sign the blow travels on X. +1 strikes toward world +X (a hit from the left).
+        /// </summary>
+        public virtual int StrikeFacingSign => this.FacingSign >= 0 ? 1 : -1;
+
         protected Transform PlayerTarget => this.targetSensor != null ? this.targetSensor.PlayerTarget : null;
 
         protected virtual void Awake()

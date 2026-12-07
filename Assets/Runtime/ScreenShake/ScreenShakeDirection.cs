@@ -39,11 +39,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         }
 
         /// <summary>
-        /// Unit axis from <paramref name="source"/> toward <paramref name="target"/>,
-        /// or zero when the source is not a directional attack or the bodies overlap.
+        /// Unit axis the blow travels, or zero when the hit stays on the random sample.
+        /// Enemy slashes, charges, and beams use the strike facing so a connecting
+        /// overlap still has a side. A leap always kicks down. Player swings and
+        /// dashes use the gap from attacker to target.
         /// </summary>
         public static Vector3 ForHit(IDamageSource source, Component target)
         {
+            if (TryVerbTravel(source, out var travel))
+            {
+                return travel;
+            }
+
             if (!IsDirectional(source) || source is not Component sourceComponent || target == null)
             {
                 return Vector3.zero;
@@ -68,6 +75,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                 return Vector3.zero;
             }
 
+            if (TryVerbTravel(signal.AttackSource, out var travel))
+            {
+                return travel;
+            }
+
             var moveId = signal.MoveId;
             if (moveId == CombatMoveId.None && signal.AttackSource is IParryableAttack attack)
             {
@@ -85,6 +97,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
                 out var direction)
                 ? direction
                 : Vector3.zero;
+        }
+
+        /// <summary>
+        /// Slash, charge, and beam travel with the attacker's facing. A leap travels down.
+        /// Other sources return false so the caller can use positions.
+        /// </summary>
+        public static bool TryVerbTravel(object source, out Vector3 direction)
+        {
+            if (source is AICombatBehaviourBase verb)
+            {
+                var moveId = ((IParryableAttack)verb).MoveId;
+                if (moveId == CombatMoveId.LeapSlam)
+                {
+                    direction = Vector3.down;
+                    return true;
+                }
+
+                if (IsDirectionalMove(moveId))
+                {
+                    direction = verb.StrikeFacingSign >= 0 ? Vector3.right : Vector3.left;
+                    return true;
+                }
+            }
+
+            direction = Vector3.zero;
+            return false;
         }
 
         /// <summary>

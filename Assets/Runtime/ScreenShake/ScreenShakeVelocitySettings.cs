@@ -21,7 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
 
         [Tooltip("Speed of a directional kick, before force scaling. Zero keeps the random sample.")]
         [Min(0f)]
-        public float DirectionalSpeed = 0.4f;
+        public float DirectionalSpeed = 1.25f;
 
         /// <summary>
         /// Samples a random velocity using Unity's <see cref="Random.Range(float, float)"/>.
