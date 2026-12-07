@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,9 +13,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveOfferings
         [SerializeField]
         private float spacing = 4f;
 
-        private readonly List<Image> pool = new();
+        [SerializeField]
+        private Sprite plateSprite;
 
-        public void Show(IReadOnlyList<Sprite> icons)
+        [SerializeField]
+        private TMP_FontAsset fontAsset;
+
+        private readonly List<Slot> pool = new();
+
+        public void Show(IReadOnlyList<OfferingIconState> icons)
         {
             var count = icons?.Count ?? 0;
             this.EnsurePool(count);
@@ -29,24 +36,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveOfferings
 
             for (var i = 0; i < count; i++)
             {
-                var image = this.pool[i];
-                var rect = image.rectTransform;
+                var slot = this.pool[i];
+                var state = icons[i];
                 var placement = ActiveOfferingsLayout.Place(i, slotsPerRow);
-                image.gameObject.SetActive(true);
-                image.sprite = icons[i];
-                image.enabled = icons[i] != null;
-                rect.anchorMin = new Vector2(0f, 1f);
-                rect.anchorMax = new Vector2(0f, 1f);
-                rect.pivot = new Vector2(0f, 1f);
-                rect.sizeDelta = new Vector2(this.iconSize, this.iconSize);
-                rect.anchoredPosition = new Vector2(
+                slot.Root.SetActive(true);
+                slot.Icon.sprite = state.Icon;
+                slot.Icon.enabled = state.Icon != null;
+                slot.Count.text = state.StackCount.ToString();
+                slot.Rect.anchorMin = new Vector2(0f, 1f);
+                slot.Rect.anchorMax = new Vector2(0f, 1f);
+                slot.Rect.pivot = new Vector2(0f, 1f);
+                slot.Rect.sizeDelta = new Vector2(this.iconSize, this.iconSize);
+                slot.Rect.anchoredPosition = new Vector2(
                     placement.Column * stride,
                     -placement.Row * stride);
             }
 
             for (var i = count; i < this.pool.Count; i++)
             {
-                this.pool[i].gameObject.SetActive(false);
+                this.pool[i].Root.SetActive(false);
             }
         }
 
@@ -71,20 +79,92 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveOfferings
         {
             while (this.pool.Count < count)
             {
-                this.pool.Add(this.CreateIcon(this.pool.Count));
+                this.pool.Add(this.CreateSlot(this.pool.Count));
             }
         }
 
-        private Image CreateIcon(int index)
+        private Slot CreateSlot(int index)
         {
-            var iconObject = new GameObject($"OfferingIcon{index}", typeof(RectTransform));
-            var rect = (RectTransform)iconObject.transform;
+            var root = new GameObject($"OfferingIcon{index}", typeof(RectTransform));
+            var rect = (RectTransform)root.transform;
             rect.SetParent(this.transform, false);
-            var image = iconObject.AddComponent<Image>();
-            image.preserveAspect = true;
-            image.raycastTarget = false;
+
+            var icon = CreateImage(root.transform, "Icon", Image.Type.Simple);
+            icon.preserveAspect = true;
+
+            var plate = CreateImage(root.transform, "CountPlate", Image.Type.Simple);
+            plate.sprite = this.plateSprite;
+            plate.enabled = this.plateSprite != null;
+            plate.color = new Color(0f, 0f, 0f, 0.82f);
+            var plateRect = plate.rectTransform;
+            plateRect.anchorMin = new Vector2(1f, 0f);
+            plateRect.anchorMax = new Vector2(1f, 0f);
+            plateRect.pivot = new Vector2(1f, 0f);
+            plateRect.sizeDelta = new Vector2(18f, 16f);
+            plateRect.anchoredPosition = new Vector2(-1f, 1f);
+
+            var countObject = new GameObject("Count", typeof(RectTransform));
+            var countRect = (RectTransform)countObject.transform;
+            countRect.SetParent(root.transform, false);
+            countRect.anchorMin = new Vector2(1f, 0f);
+            countRect.anchorMax = new Vector2(1f, 0f);
+            countRect.pivot = new Vector2(1f, 0f);
+            countRect.sizeDelta = new Vector2(18f, 16f);
+            countRect.anchoredPosition = new Vector2(-1f, 1f);
+            var count = countObject.AddComponent<TextMeshProUGUI>();
+            var font = this.fontAsset != null ? this.fontAsset : TMP_Settings.defaultFontAsset;
+            count.font = font;
+            count.fontStyle = FontStyles.Bold;
+            count.fontSize = 13f;
+            count.alignment = TextAlignmentOptions.Center;
+            count.extraPadding = true;
+            if (font != null)
+            {
+                count.fontSharedMaterial = font.material;
+                count.outlineWidth = 0.25f;
+                count.outlineColor = Color.black;
+            }
+
+            count.raycastTarget = false;
+            count.color = Color.white;
+            count.text = "1";
+
+            return new Slot(root, rect, icon, count);
+        }
+
+        private static Image CreateImage(Transform parent, string name, Image.Type type)
+        {
+            var imageObject = new GameObject(name, typeof(RectTransform));
+            var imageRect = (RectTransform)imageObject.transform;
+            imageRect.SetParent(parent, false);
+            imageRect.anchorMin = Vector2.zero;
+            imageRect.anchorMax = Vector2.one;
+            imageRect.offsetMin = Vector2.zero;
+            imageRect.offsetMax = Vector2.zero;
+            var image = imageObject.AddComponent<Image>();
+            image.type = type;
             image.color = Color.white;
+            image.raycastTarget = false;
             return image;
+        }
+
+        private readonly struct Slot
+        {
+            public Slot(GameObject root, RectTransform rect, Image icon, TMP_Text count)
+            {
+                this.Root = root;
+                this.Rect = rect;
+                this.Icon = icon;
+                this.Count = count;
+            }
+
+            public GameObject Root { get; }
+
+            public RectTransform Rect { get; }
+
+            public Image Icon { get; }
+
+            public TMP_Text Count { get; }
         }
     }
 }

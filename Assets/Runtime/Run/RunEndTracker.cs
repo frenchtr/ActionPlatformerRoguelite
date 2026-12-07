@@ -207,6 +207,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.build.Add(new RunChoiceSummary
             {
+                Id = signal.Id,
                 Title = signal.DisplayName,
                 Description = signal.Description ?? string.Empty,
                 Icon = signal.Icon,
@@ -235,6 +236,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 starters.Add(new RunChoiceSummary
                 {
+                    Id = this.runSession.WeaponId,
                     Title = this.runSession.WeaponId,
                     Description = string.Empty,
                     Icon = null,
@@ -246,6 +248,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 starters.Add(new RunChoiceSummary
                 {
+                    Id = this.runSession.AbilityId,
                     Title = this.runSession.AbilityId,
                     Description = string.Empty,
                     Icon = null,

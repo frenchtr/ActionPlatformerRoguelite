@@ -227,6 +227,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             offering.Apply(this.host);
             this.signalBus.Publish(new OfferingTakenSignal
             {
+                Id = OfferingIds.Of(offering),
                 DisplayName = offering.DisplayName,
                 Description = offering.Description,
                 Icon = offering.Icon,
