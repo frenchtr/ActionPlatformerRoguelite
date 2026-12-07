@@ -31,14 +31,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         public void Initialize()
         {
             this.view.Hide();
-            this.view.ReturnToHubClicked += this.OnReturnToHubClicked;
+            this.view.CloseClicked += this.OnReturnToHubClicked;
             this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
             this.signalBus.Subscribe<PlayerDefeatCompletedSignal>(this.OnDefeatCompleted);
         }
 
         public void Dispose()
         {
-            this.view.ReturnToHubClicked -= this.OnReturnToHubClicked;
+            this.view.CloseClicked -= this.OnReturnToHubClicked;
             this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
             this.signalBus.Unsubscribe<PlayerDefeatCompletedSignal>(this.OnDefeatCompleted);
         }
