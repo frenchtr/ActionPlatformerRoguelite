@@ -50,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             SetField(offering, "amount", 10f);
             offering.Apply(host);
-            Assert.That(loadout.CooldownDuration, Is.EqualTo(0.5f));
+            Assert.That(loadout.CooldownDuration, Is.EqualTo(AbilityCasterModule.MinimumCooldownDuration));
             Assert.That(offering.Kind, Is.EqualTo(OfferingKind.AbilityUpgrade));
         }
 

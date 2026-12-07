@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Quickened Focus
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.AbilityCooldownUpgradeOffering
   displayName: Quickened Focus
-  description: Reduce ability cooldown by 0.5 seconds.
+  description: Reduce ability cooldown by 0.4 seconds.
   icon: {fileID: 21300000, guid: 0de8aac38d7e9ef458e0981d7aa6ae5b, type: 3}
   effects:
   - {fileID: 2000000001}
-  amount: 0.5
+  amount: 0.4
+  isUnique: 1
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30,4 +31,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ba447c138d14ea6ad84af3e1fd9d498, type: 3}
   m_Name: Quickened Focus Cooldown
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ReduceAbilityCooldownEffectTemplate
-  amount: 0.5
+  amount: 0.4
