@@ -94,6 +94,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
 
             var currency = Load("Assets/Runtime/UI/Hub/HubCurrencyHud.prefab");
             Assert.That(Find(currency.transform, "Currency").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));
+
+            var runCurrency = Load("Assets/Runtime/UI/HUD/RunCurrency/RunCurrency.prefab");
+            Assert.That(Find(runCurrency.transform, "BackgroundImage").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Panel));
+            Assert.That(Find(runCurrency.transform, "EmberRim").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
+            Assert.That(Find(runCurrency.transform, "Gold").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));
+            Assert.That(Find(runCurrency.transform, "Currency").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));
         }
 
         private static GameObject Load(string path)
