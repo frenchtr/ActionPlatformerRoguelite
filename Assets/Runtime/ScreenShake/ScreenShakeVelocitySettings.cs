@@ -19,6 +19,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         [Tooltip("Random Z velocity range (min, max).")]
         public Vector2 Z = new(-0.05f, 0.05f);
 
+        [Tooltip("Speed of a directional kick, before force scaling. Zero keeps the random sample.")]
+        [Min(0f)]
+        public float DirectionalSpeed = 0.4f;
+
         /// <summary>
         /// Samples a random velocity using Unity's <see cref="Random.Range(float, float)"/>.
         /// </summary>

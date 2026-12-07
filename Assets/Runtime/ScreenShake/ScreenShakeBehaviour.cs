@@ -12,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
     /// <summary>
     /// Fires Cinemachine Impulse for combat hits and defense impacts
     /// (timed block, parry deflect), scaled by kind, enemy tier, and amount.
+    /// Dashes, swings, charges, beams, and leaps kick along the blow.
     /// Boss slam detonations use a second, longer impulse source.
     /// </summary>
     [DisallowMultipleComponent]
@@ -65,6 +66,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             this.Bus?.Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.Bus?.Unsubscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
             this.Bus?.Unsubscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
+        }
+
+        private static Vector3 DirectionalVelocity(
+            Vector3 direction,
+            ScreenShakeVelocitySettings settings,
+            float force)
+        {
+            if (direction.sqrMagnitude > 0.5f && settings.DirectionalSpeed > 0f)
+            {
+                return direction * (settings.DirectionalSpeed * force);
+            }
+
+            return settings.Sample() * force;
         }
 
         private void OnEnemyAttackPhase(EnemyAttackPhaseSignal signal)
@@ -138,7 +152,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             }
 
             var settings = this.velocity ?? new ScreenShakeVelocitySettings();
-            var impulseVelocity = settings.Sample() * force;
+            var impulseVelocity = DirectionalVelocity(classification.Direction, settings, force);
             this.impulseSource.GenerateImpulseWithVelocity(impulseVelocity);
         }
     }
