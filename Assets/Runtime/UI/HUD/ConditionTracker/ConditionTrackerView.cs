@@ -170,19 +170,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ConditionTracke
             var rect = (RectTransform)root.transform;
             rect.SetParent(this.transform, false);
 
-            // Always-on badge. The elapsed sweep starts empty, so without this the icon
-            // is the only pixel and a transparent sprite reads as no condition.
-            var backing = CreateImage(root.transform, "Backing", Image.Type.Simple, 1f);
-            backing.sprite = this.cooldownOverlaySprite != null ? this.cooldownOverlaySprite : this.plateSprite;
-            backing.color = new Color(0.05f, 0.05f, 0.05f, 0.92f);
-
             var icon = CreateImage(root.transform, "Icon", Image.Type.Simple, 1f);
             icon.preserveAspect = true;
 
-            // Black radial grows with elapsed time. Same swipe as AbilityCooldown: origin at the top, counter-clockwise.
+            // Translucent radial darkens the icon as time passes. The icon stays visible.
+            // Same swipe as AbilityCooldown: origin at the top, counter-clockwise.
             var cooldown = CreateImage(root.transform, "Cooldown", Image.Type.Filled, 1f);
             cooldown.sprite = this.cooldownOverlaySprite != null ? this.cooldownOverlaySprite : this.plateSprite;
-            cooldown.color = new Color(0f, 0f, 0f, 0.9f);
+            cooldown.color = new Color(0f, 0f, 0f, 0.5f);
             cooldown.fillMethod = Image.FillMethod.Radial360;
             cooldown.fillOrigin = (int)Image.Origin360.Top;
             cooldown.fillClockwise = false;
