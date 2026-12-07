@@ -13,5 +13,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         public AttackExecutionPhase Phase { get; init; }
 
         public Vector3 WorldPosition { get; init; }
+
+        /// <summary>
+        /// Attacker that entered the phase, when known. Used to tell a boss slam from an elite slam.
+        /// </summary>
+        public Component Source { get; init; }
     }
 }

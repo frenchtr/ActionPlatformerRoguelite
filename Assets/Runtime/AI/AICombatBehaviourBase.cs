@@ -111,6 +111,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             host.HideTelegraphOnActiveEnter = () => this.HideTelegraphOnActiveEnter;
             host.IndicatorGrowthOrigin = () => this.IndicatorGrowthOrigin;
             host.MoveId = () => this.MoveId;
+            host.Source = () => this;
             host.WorldPosition = () => this.transform.position;
             host.Bus = () => this.Bus;
             host.TelegraphVisual = () => this.telegraphVisual;
@@ -185,6 +186,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         protected float DamageScale => this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f;
 
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
+
+        /// <summary>
+        /// Sign the blow travels on X. +1 strikes toward world +X (a hit from the left).
+        /// </summary>
+        public virtual int StrikeFacingSign => this.FacingSign >= 0 ? 1 : -1;
 
         protected Transform PlayerTarget => this.targetSensor != null ? this.targetSensor.PlayerTarget : null;
 
