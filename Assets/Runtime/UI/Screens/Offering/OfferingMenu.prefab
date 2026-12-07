@@ -2574,7 +2574,6 @@ MonoBehaviour:
     useUnscaledTime: 1
     _useFixedUpdate: 0
     _updateType: 0
-  slideOffset: 28
 --- !u!114 &171906571987490237
 MonoBehaviour:
   m_ObjectHideFlags: 0
