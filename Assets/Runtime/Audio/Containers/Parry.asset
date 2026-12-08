@@ -1,23 +1,23 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1233149941 &-1573246450868463746
+--- !u!1233149941 &-4157691868844355577
 AudioContainerElement:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: SWORD_12_{-1573246450868463746}
-  m_AudioClip: {fileID: 8300000, guid: 2829a5212f9da134e88443a1f91d0e48, type: 3}
+  m_Name: SWORD_05_{-4157691868844355577}
+  m_AudioClip: {fileID: 8300000, guid: 80502e18f68bb734b9dded7bb8d2e750, type: 3}
   m_Volume: 0
   m_Enabled: 1
---- !u!1233149941 &2826484264318987914
+--- !u!1233149941 &-3551316386932706377
 AudioContainerElement:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: SWORD_11_{2826484264318987914}
-  m_AudioClip: {fileID: 8300000, guid: ecb642c8078cb814fb9efb6b2b223cf6, type: 3}
+  m_Name: SWORD_24_{-3551316386932706377}
+  m_AudioClip: {fileID: 8300000, guid: c067c247a5a92db49b855dd284a21369, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1307931743 &6418180475301049370
@@ -28,17 +28,18 @@ AudioRandomContainer:
   m_PrefabAsset: {fileID: 0}
   m_Name: Parry
   m_Volume: 0
-  m_Pitch: 30
+  m_Pitch: 0
   m_AutomaticTriggerTime: 0
   m_LoopCount: 1
-  m_VolumeRandomizationRange: {x: -1, y: 1.5}
-  m_PitchRandomizationRange: {x: -50, y: 70}
+  m_VolumeRandomizationRange: {x: -1.5, y: 1}
+  m_PitchRandomizationRange: {x: -150, y: 140}
   m_AutomaticTriggerTimeRandomizationRange: {x: 0, y: 0}
   m_LoopCountRandomizationRange: {x: 0, y: 0}
   m_Elements:
-  - {fileID: 2826484264318987914}
-  - {fileID: -1573246450868463746}
-  m_AvoidRepeatingLast: 0
+  - {fileID: -4157691868844355577}
+  - {fileID: 6919180001786047764}
+  - {fileID: -3551316386932706377}
+  m_AvoidRepeatingLast: 1
   m_PlaybackMode: 2
   m_TriggerMode: 0
   m_AutomaticTriggerMode: 1
@@ -47,3 +48,13 @@ AudioRandomContainer:
   m_PitchRandomizationEnabled: 1
   m_AutomaticTriggerTimeRandomizationEnabled: 0
   m_LoopCountRandomizationEnabled: 0
+--- !u!1233149941 &6919180001786047764
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SWORD_18_{6919180001786047764}
+  m_AudioClip: {fileID: 8300000, guid: 7d176df610ca34c4c878590f3dc014a1, type: 3}
+  m_Volume: 0
+  m_Enabled: 1

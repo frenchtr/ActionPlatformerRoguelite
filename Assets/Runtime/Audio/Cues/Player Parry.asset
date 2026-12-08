@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Player Parry
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 6418180475301049370, guid: 7b3b5b579e8b50444b31d7bbb71bdc8d, type: 2}
+  resource: {fileID: 6418180475301049370, guid: e5d95c0fa194c1a4c897e7ed2507c0da, type: 2}
   variants: []
   voiceCap: 2
   minInterval: 0.08
