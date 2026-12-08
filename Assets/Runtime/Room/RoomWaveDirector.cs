@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -45,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         [SerializeField]
         [Min(0)]
-        [Tooltip("Most of the wallet this room may spend. Zero leaves the wallet as the cap.")]
+        [Tooltip("Most of the wallet this room may spend. Zero uses the run's horde pace cap.")]
         private int maximumBudget;
 
         private bool scheduleBuilt;
@@ -163,7 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         /// <summary>
         /// Caps what this room may spend. Ignored once the schedule has been built.
-        /// Zero clears the cap and leaves the wallet in charge.
+        /// Zero defers to <see cref="HordeBudgetPace"/> when the schedule is built.
         /// </summary>
         public void SetMaximumBudget(int budget)
         {
@@ -186,6 +187,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
+            this.maximumBudget = HordeBudgetPace.ResolveSpendCap(this.maximumBudget);
+            HordeBudgetPace.BeginSample(this.maximumBudget);
             this.schedule = this.Preview();
             if (this.latchedWaveCount > 0 && this.schedule.Length != this.latchedWaveCount)
             {
