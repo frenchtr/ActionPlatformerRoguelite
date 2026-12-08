@@ -52,6 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsNull(this.service.PopOverlay());
             Assert.IsFalse(this.service.PopOverlay(screen));
             Assert.DoesNotThrow(() => this.service.NotifyOfferingClosed());
+            Assert.DoesNotThrow(() => this.service.NotifyOfferingDismissed());
             Assert.IsFalse(this.service.PushBossOffering());
             Assert.IsFalse(this.service.PushEventDialog("line", "a", "b", "c", _ => { }));
             Assert.AreEqual(1f, Time.timeScale);

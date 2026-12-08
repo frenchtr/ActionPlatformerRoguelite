@@ -51,6 +51,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
+        public void NotifyOfferingDismissed_RestoresTheLevelUpOnTheBadge()
+        {
+            var harness = Harness.Create();
+            harness.Coordinator.EnqueueLevelUp();
+            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
+            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
+
+            harness.Root.Controller.PopOverlay();
+            harness.Coordinator.NotifyOfferingDismissed();
+
+            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+            Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
+            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
+
+            harness.Destroy();
+        }
+
+        [Test]
+        public void NotifyOfferingDismissed_WhileBossIsWaiting_OpensBossAndRestoresLevelUp()
+        {
+            var harness = Harness.Create(withBossPool: true);
+            harness.Coordinator.EnqueueLevelUp();
+            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
+            Assert.IsFalse(harness.Coordinator.EnqueueAndOpen(OfferingQueueKind.Boss));
+
+            harness.Root.Controller.PopOverlay();
+            harness.Coordinator.NotifyOfferingDismissed();
+
+            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
+            Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
+            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
+
+            harness.Destroy();
+        }
+
+        [Test]
         public void TryOpenNextLevelUp_WhenDrawFails_KeepsPendingAndDoesNotMarkOpen()
         {
             var harness = Harness.Create(drawablePools: false);

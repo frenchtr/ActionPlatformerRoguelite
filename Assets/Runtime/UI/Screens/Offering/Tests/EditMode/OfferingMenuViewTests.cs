@@ -143,6 +143,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
         }
 
         [Test]
+        public void SetBackAvailable_LinksGoBackUnderTheCard_AndClickRaisesBack()
+        {
+            var root = new GameObject("OfferingRoot");
+            root.SetActive(false);
+            var panel = new GameObject("Panel", typeof(RectTransform));
+            panel.transform.SetParent(root.transform, false);
+            var buttonGo = new GameObject("Card0", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonGo.transform.SetParent(panel.transform, false);
+            var backGo = new GameObject("BackButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            backGo.transform.SetParent(panel.transform, false);
+            backGo.SetActive(false);
+            var cardButton = buttonGo.GetComponent<Button>();
+            var backButton = backGo.GetComponent<Button>();
+
+            var view = root.AddComponent<OfferingMenuView>();
+            SetField(view, "root", panel);
+            SetField(view, "cards", new[] { CreateCard(cardButton) });
+            SetField(view, "backButton", backButton);
+            root.SetActive(true);
+
+            var backs = 0;
+            view.BackChosen += () => backs++;
+            view.SetBackAvailable(true);
+            view.Show(new[]
+            {
+                new OfferingPresentation { Title = "A", Description = "Desc" },
+            });
+
+            Assert.IsTrue(backGo.activeSelf);
+            Assert.IsTrue(backButton.interactable);
+            Assert.That(cardButton.navigation.selectOnDown, Is.SameAs(backButton));
+            Assert.That(backButton.navigation.selectOnUp, Is.SameAs(cardButton));
+
+            backButton.onClick.Invoke();
+            Assert.AreEqual(1, backs);
+
+            view.Hide();
+            Assert.IsFalse(backGo.activeSelf);
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
         public void TryRerollFocusedCard_WhenCardSelectedAndRerollAvailable_RaisesRerollChosen()
         {
             var eventSystemGo = new GameObject("EventSystem", typeof(EventSystem));

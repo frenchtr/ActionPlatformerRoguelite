@@ -136,6 +136,77 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
         }
 
         [Test]
+        public void Back_WhenAllowed_ClosesWithoutApplying_AndRequestsBack()
+        {
+            var view = new FakeView();
+            var signalBus = new SignalBus();
+            var recipient = new FakeHasHealth();
+            var health = new Health(recipient, signalBus, 100f);
+            recipient.Health = health;
+            health.TakeDamage(null, 40f, null);
+
+            var closeRequested = 0;
+            var backRequested = 0;
+            var pool = CreatePool(
+                CreateOffering("Vital Surge", OfferingEffectType.Heal, 25f),
+                CreateOffering("Iron Skin", OfferingEffectType.IncreaseMaximumHealth, 20f),
+                CreateOffering("Second Wind", OfferingEffectType.Heal, 50f));
+            var presenter = new OfferingMenuPresenter(
+                view,
+                signalBus,
+                pool,
+                new FakeHost(recipient),
+                new System.Random(11),
+                () => closeRequested++,
+                onBackRequested: () => backRequested++);
+
+            presenter.Initialize();
+            presenter.OpenChoices(allowBack: true);
+            Assert.IsTrue(view.LastBackAvailable);
+
+            var current = health.Current.Value;
+            var maximum = health.Maximum.Value;
+            view.RaiseBack();
+
+            Assert.IsFalse(presenter.IsOpen);
+            Assert.IsFalse(view.IsVisible);
+            Assert.AreEqual(0, closeRequested);
+            Assert.AreEqual(1, backRequested);
+            Assert.AreEqual(current, health.Current.Value);
+            Assert.AreEqual(maximum, health.Maximum.Value);
+            presenter.Dispose();
+            health.Dispose();
+        }
+
+        [Test]
+        public void Back_WhenNotAllowed_LeavesTheDraftOpen()
+        {
+            var view = new FakeView();
+            var backRequested = 0;
+            var pool = CreatePool(
+                CreateOffering("Vital Surge", OfferingEffectType.Heal, 25f),
+                CreateOffering("Iron Skin", OfferingEffectType.IncreaseMaximumHealth, 20f),
+                CreateOffering("Second Wind", OfferingEffectType.Heal, 50f));
+            var presenter = new OfferingMenuPresenter(
+                view,
+                new SignalBus(),
+                pool,
+                new FakeHost(new FakeHasHealth()),
+                new System.Random(11),
+                onBackRequested: () => backRequested++);
+
+            presenter.Initialize();
+            presenter.OpenChoices();
+            Assert.IsFalse(view.LastBackAvailable);
+
+            view.RaiseBack();
+
+            Assert.IsTrue(presenter.IsOpen);
+            Assert.AreEqual(0, backRequested);
+            presenter.Dispose();
+        }
+
+        [Test]
         public void OpenChoices_WithNoRerolls_HidesRerollControls_AndIgnoresReroll()
         {
             var view = new FakeView();
@@ -392,7 +463,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
 
             public event Action<int> RerollChosen;
 
+            public event Action BackChosen;
+
             public bool IsVisible { get; private set; }
+
+            public bool LastBackAvailable { get; private set; }
 
             public IReadOnlyList<OfferingPresentation> LastShown { get; private set; } =
                 Array.Empty<OfferingPresentation>();
@@ -404,6 +479,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             {
                 this.LastShown = offerings.ToArray();
                 this.IsVisible = true;
+            }
+
+            public void SetBackAvailable(bool available)
+            {
+                this.LastBackAvailable = available;
             }
 
             public void SetRerollAvailable(IReadOnlyList<bool> available)
@@ -434,6 +514,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             public void RaiseReroll(int index)
             {
                 this.RerollChosen?.Invoke(index);
+            }
+
+            public void RaiseBack()
+            {
+                this.BackChosen?.Invoke();
             }
         }
     }
