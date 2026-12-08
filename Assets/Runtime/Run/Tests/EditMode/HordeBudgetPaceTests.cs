@@ -25,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         {
             Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.OpeningCap));
             Assert.That(HordeBudgetScore.OpeningCap, Is.EqualTo(8));
-            Assert.That(HordeBudgetScore.OpeningCap, Is.LessThan(HordeBudgetScore.Ceiling));
+            Assert.That(HordeBudgetScore.OpeningCap, Is.LessThan(EncounterBudget.DefaultCeiling));
         }
 
         [Test]
@@ -176,22 +176,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void Cap_ClampsAtTheWalletCeiling()
+        public void CleanClears_KeepRaisingPastTheOldWallet()
         {
             var guard = 0;
-            while (HordeBudgetPace.Cap < HordeBudgetScore.Ceiling && guard < 8)
+            while (HordeBudgetPace.Cap <= EncounterBudget.DefaultCeiling && guard < 8)
             {
                 var before = HordeBudgetPace.Cap;
                 HordeBudgetPace.BeginSample(before, 0f);
                 Assert.That(HordeBudgetPace.TryCompleteSample(0f), Is.True);
-                Assert.That(HordeBudgetPace.Cap, Is.GreaterThan(before));
+                Assert.That(HordeBudgetPace.Cap, Is.EqualTo(before + HordeBudgetScore.FullCreditStep));
                 guard++;
             }
 
-            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.Ceiling));
-            HordeBudgetPace.BeginSample(HordeBudgetPace.Cap, 0f);
-            HordeBudgetPace.TryCompleteSample(0f);
-            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.Ceiling));
+            Assert.That(HordeBudgetPace.Cap, Is.GreaterThan(EncounterBudget.DefaultCeiling));
         }
 
         [Test]

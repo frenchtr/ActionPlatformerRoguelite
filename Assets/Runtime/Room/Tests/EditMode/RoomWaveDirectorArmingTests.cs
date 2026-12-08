@@ -478,7 +478,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "telegraphSeconds", 0f);
                 SetPrivate(director, "spawnPoints", points);
                 UseSlash(director, enemyTemplate, 0);
-                RaisePaceCap(HordeBudgetScore.Ceiling);
+                RaisePaceCap(EncounterBudget.DefaultCeiling);
 
                 director.BeginEncounter();
                 var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
