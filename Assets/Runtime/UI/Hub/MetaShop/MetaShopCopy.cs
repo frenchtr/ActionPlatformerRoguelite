@@ -5,7 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 {
     /// <summary>
-    /// Shop rows keep the authored purchase line and add what the unlocked relic does.
+    /// Shop rows keep the authored purchase line and add the unlocked relic's own description.
     /// </summary>
     public static class MetaShopCopy
     {
@@ -43,19 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
                 return string.Empty;
             }
 
-            var meaning = relic.Description?.Trim() ?? string.Empty;
-            if (string.IsNullOrEmpty(meaning))
-            {
-                return string.Empty;
-            }
-
-            var term = relic.DisplayName?.Trim() ?? string.Empty;
-            if (string.IsNullOrEmpty(term))
-            {
-                return meaning;
-            }
-
-            return term + ": " + meaning;
+            return relic.Description?.Trim() ?? string.Empty;
         }
 
         private static bool AlreadyExplains(string body, RelicDefinition relic)
