@@ -101,7 +101,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveOfferings
             plateRect.anchorMin = new Vector2(1f, 0f);
             plateRect.anchorMax = new Vector2(1f, 0f);
             plateRect.pivot = new Vector2(1f, 0f);
-            plateRect.sizeDelta = new Vector2(18f, 16f);
+            plateRect.sizeDelta = new Vector2(22f, 18f);
             plateRect.anchoredPosition = new Vector2(-1f, 1f);
 
             var countObject = new GameObject("Count", typeof(RectTransform));
@@ -110,13 +110,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveOfferings
             countRect.anchorMin = new Vector2(1f, 0f);
             countRect.anchorMax = new Vector2(1f, 0f);
             countRect.pivot = new Vector2(1f, 0f);
-            countRect.sizeDelta = new Vector2(18f, 16f);
+            countRect.sizeDelta = new Vector2(22f, 18f);
             countRect.anchoredPosition = new Vector2(-1f, 1f);
             var count = countObject.AddComponent<TextMeshProUGUI>();
             var font = this.fontAsset != null ? this.fontAsset : TMP_Settings.defaultFontAsset;
             count.font = font;
             count.fontStyle = FontStyles.Bold;
-            count.fontSize = 13f;
+            count.fontSize = UiTypeScale.StackCount;
             count.alignment = TextAlignmentOptions.Center;
             count.extraPadding = true;
             if (font != null)
