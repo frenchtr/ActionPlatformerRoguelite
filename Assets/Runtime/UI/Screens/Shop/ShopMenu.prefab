@@ -4350,6 +4350,7 @@ MonoBehaviour:
     priceText: {fileID: 7709948925553938665}
   goldLabel: {fileID: 2119974456170540378}
   leaveButton: {fileID: 6136087082677755843}
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1 &6916600216022199226
 GameObject:
   m_ObjectHideFlags: 0

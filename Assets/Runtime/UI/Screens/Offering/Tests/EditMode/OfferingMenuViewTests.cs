@@ -1,6 +1,9 @@
+using System.IO;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -143,6 +146,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
         }
 
         [Test]
+        public void UiCancel_IsTheGoBackBinding()
+        {
+            var path = Path.GetFullPath(
+                Path.Combine(UnityEngine.Application.dataPath, "InputSystem_Actions.inputactions"));
+            var json = File.ReadAllText(path);
+            var uiStart = json.IndexOf("\"name\": \"UI\"");
+            var debugStart = json.IndexOf("\"name\": \"Debug\"");
+            Assert.That(uiStart, Is.GreaterThanOrEqualTo(0));
+            Assert.That(debugStart, Is.GreaterThan(uiStart));
+            var uiJson = json.Substring(uiStart, debugStart - uiStart);
+            var match = Regex.Match(
+                uiJson,
+                "\"path\":\\s*\"(\\*/\\{Cancel\\})\"[\\s\\S]*?\"action\":\\s*\"Cancel\"");
+            Assert.That(match.Success, Is.True, "UI/Cancel should bind */{Cancel}");
+        }
+
+        [Test]
+        public void OfferingPrefab_AssignsTheSharedInputActions()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Runtime/UI/Screens/Offering/OfferingMenu.prefab");
+            var view = prefab.GetComponent<OfferingMenuView>();
+            var actions = new SerializedObject(view).FindProperty("actions");
+            Assert.That(actions, Is.Not.Null);
+            Assert.That(actions.objectReferenceValue, Is.Not.Null);
+            Assert.That(actions.objectReferenceValue.name, Is.EqualTo("InputSystem_Actions"));
+        }
+
+        [Test]
         public void TryRerollFocusedCard_WhenCardSelectedAndRerollAvailable_RaisesRerollChosen()
         {
             var eventSystemGo = new GameObject("EventSystem", typeof(EventSystem));
@@ -198,6 +230,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, fieldName);
             field.SetValue(target, value);
+        }
+
+        private static void Invoke(object target, string methodName)
+        {
+            var method = target.GetType().GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(method, methodName);
+            method.Invoke(target, null);
         }
     }
 }

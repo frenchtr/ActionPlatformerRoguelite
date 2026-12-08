@@ -2574,6 +2574,7 @@ MonoBehaviour:
     useUnscaledTime: 1
     _useFixedUpdate: 0
     _updateType: 0
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &171906571987490237
 MonoBehaviour:
   m_ObjectHideFlags: 0
