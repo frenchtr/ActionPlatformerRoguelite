@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
         [Test]
-        public void Number_UsesTheUiFontAndButtonSize()
+        public void Number_UsesTheUiFontAtCombatSize()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
@@ -24,7 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
 
             Assert.That(text, Is.Not.Null);
             Assert.That(text.font, Is.SameAs(font));
-            Assert.That(text.fontSize, Is.EqualTo(UiTypeScale.Button));
+            Assert.That(text.fontSize, Is.EqualTo(48f));
             Assert.That(text.raycastTarget, Is.False);
             Assert.That(text.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
             Assert.That(text.fontStyle, Is.EqualTo(FontStyles.Normal));
