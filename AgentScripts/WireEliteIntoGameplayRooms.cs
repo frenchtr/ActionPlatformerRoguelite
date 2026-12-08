@@ -128,6 +128,7 @@ public static class WireEliteIntoGameplayRooms
             AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
         so.FindProperty("startOnEnable").boolValue = false;
         so.FindProperty("beginOnRoomEnter").boolValue = true;
+        so.FindProperty("telegraphSeconds").floatValue = SpawnTelegraphTiming.WarningSeconds;
 
         var pointsProp = so.FindProperty("spawnPoints");
         pointsProp.arraySize = 5;

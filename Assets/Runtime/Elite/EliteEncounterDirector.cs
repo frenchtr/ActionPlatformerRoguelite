@@ -57,6 +57,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private bool beginOnRoomEnter = true;
 
         [SerializeField]
+        [Min(0f)]
+        [Tooltip("How long a later wave's portal grows before that enemy appears. Zero spawns the wave immediately. The opening wave is already in the room.")]
+        private float telegraphSeconds = SpawnTelegraphTiming.WarningSeconds;
+
+        [SerializeField]
         private ScriptablePlayerService playerService;
 
         [SerializeField]
@@ -180,6 +185,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 ? this.openedCap
                 : WaveSpawnLayout.ResolveCount(int.MaxValue, snapshot.PointCount);
             snapshot.Alive = this.AliveCount;
+            snapshot.Waiting = this.squadScript != null && this.squadScript.IsWaitingToSpawn;
+            snapshot.Telegraph = this.squadScript != null ? this.squadScript.PreSpawnProgress : 0f;
             if (this.openedWaveIndex >= 0)
             {
                 snapshot.WaveIndex = this.openedWaveIndex;
@@ -261,12 +268,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void OnDisable()
         {
+            this.squadScript?.ClearTelegraph();
             this.session.OnHostDisabled();
         }
 
         private void Update()
         {
-            this.session.Tick(Time.deltaTime);
+            this.TickEncounter(Time.deltaTime);
+        }
+
+        private void TickEncounter(float deltaTime)
+        {
+            this.session?.Tick(deltaTime);
         }
 
         private void OnRoomPlayerEntered(RoomModule entered)
@@ -319,6 +332,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         internal PlannedWave[] Schedule => this.schedule;
 
         internal Transform[] SpawnPoints => this.spawnPoints;
+
+        internal float TelegraphSeconds => this.telegraphSeconds;
 
         internal int WaveCount => this.scheduleBuilt && this.schedule != null ? this.schedule.Length : 0;
 

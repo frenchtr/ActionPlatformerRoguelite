@@ -445,7 +445,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 SpawnTelegraphTiming.CircleDiameter,
                 SpawnTelegraphTiming.PillarHeight,
                 telegraphSeconds,
-                SpawnTelegraphTiming.StaggerSeconds);
+                SpawnTelegraphTiming.StaggerSeconds,
+                CoverRadii(wave, positions.Length));
             this.telegraphShown = true;
         }
 
@@ -461,18 +462,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private static float CoverRadius(WaveDefinition wave)
         {
+            var radii = CoverRadii(wave, wave.Prefabs != null ? wave.Prefabs.Length : 0);
             var radius = SpawnTelegraphTiming.MinimumCoverRadius;
-            if (wave.Prefabs == null)
+            for (var i = 0; i < radii.Length; i++)
             {
-                return radius;
-            }
-
-            for (var i = 0; i < wave.Prefabs.Length; i++)
-            {
-                radius = Mathf.Max(radius, SpawnTelegraphTiming.MeasureCoverRadius(wave.Prefabs[i]));
+                radius = Mathf.Max(radius, radii[i]);
             }
 
             return radius;
+        }
+
+        private static float[] CoverRadii(WaveDefinition wave, int count)
+        {
+            if (count <= 0)
+            {
+                return System.Array.Empty<float>();
+            }
+
+            var radii = new float[count];
+            for (var i = 0; i < count; i++)
+            {
+                radii[i] = SpawnTelegraphTiming.MeasureCoverRadius(PrefabAt(wave, i));
+            }
+
+            return radii;
         }
 
         private SpawnTelegraphView EnsureView()

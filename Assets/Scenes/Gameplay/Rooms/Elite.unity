@@ -2235,6 +2235,7 @@ MonoBehaviour:
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 0
   beginOnRoomEnter: 1
+  telegraphSeconds: 2.5
   playerService: {fileID: 0}
   player: {fileID: 0}
 --- !u!1 &910000010

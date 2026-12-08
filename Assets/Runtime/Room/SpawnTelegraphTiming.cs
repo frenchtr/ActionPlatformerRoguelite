@@ -85,9 +85,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
                 var extents = colliders[i].bounds.extents;
                 radius = Mathf.Max(radius, extents.x, extents.z);
+                radius = Mathf.Max(radius, AuthoredHorizontalRadius(colliders[i]));
             }
 
             return radius;
+        }
+
+        /// <summary>
+        /// Horizontal reach from the collider's authored size. Prefab bounds are sometimes
+        /// still zero, and an elite capsule is wider than the patrol minimum.
+        /// </summary>
+        private static float AuthoredHorizontalRadius(Collider collider)
+        {
+            if (collider is CapsuleCollider capsule)
+            {
+                return CapsuleHorizontalRadius(capsule);
+            }
+
+            if (collider is SphereCollider sphere)
+            {
+                var scale = AbsScale(sphere.transform.lossyScale);
+                return sphere.radius * Mathf.Max(scale.x, Mathf.Max(scale.y, scale.z));
+            }
+
+            if (collider is BoxCollider box)
+            {
+                var scale = AbsScale(box.transform.lossyScale);
+                var extents = Vector3.Scale(box.size * 0.5f, scale);
+                return Mathf.Max(extents.x, extents.z);
+            }
+
+            return 0f;
+        }
+
+        private static float CapsuleHorizontalRadius(CapsuleCollider capsule)
+        {
+            var scale = AbsScale(capsule.transform.lossyScale);
+            var radius = capsule.radius;
+            var height = Mathf.Max(capsule.height, radius * 2f);
+            switch (capsule.direction)
+            {
+                case 0:
+                    return Mathf.Max(radius * Mathf.Max(scale.y, scale.z), height * 0.5f * scale.x);
+                case 2:
+                    return Mathf.Max(radius * Mathf.Max(scale.x, scale.y), height * 0.5f * scale.z);
+                default:
+                    return radius * Mathf.Max(scale.x, scale.z);
+            }
+        }
+
+        private static Vector3 AbsScale(Vector3 scale)
+        {
+            return new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
         }
 
         private static bool IsAuthoredActive(Transform transform, Transform root)
