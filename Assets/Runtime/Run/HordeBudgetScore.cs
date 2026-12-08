@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -39,8 +38,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public const float HitScoreWeight = 0.75f;
 
         public const float TimeScoreWeight = 0.25f;
-
-        public static int Ceiling => EncounterBudget.DefaultCeiling;
 
         /// <summary>
         /// Scales with the cap that fight spent, so a larger horde is allowed longer.
@@ -112,15 +109,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return Mathf.RoundToInt(centered * FullCreditStep);
         }
 
+        /// <summary>
+        /// Moves the purse by <see cref="Step"/>. The floor holds. Nothing stops a further rise.
+        /// </summary>
         public static int Adjust(int cap, float performance)
         {
             var current = cap > 0 ? cap : FloorCap;
-            var next = current + Step(performance);
-            if (next > Ceiling)
+            var step = Step(performance);
+            if (step > 0 && current > int.MaxValue - step)
             {
-                return Ceiling;
+                return current;
             }
 
+            var next = current + step;
             if (next < FloorCap)
             {
                 return FloorCap;
