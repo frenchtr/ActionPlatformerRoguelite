@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.InputPrompts;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
@@ -33,6 +34,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
                 if (!GroupListContains(binding.groups, group))
                 {
                     continue;
+                }
+
+                var glyph = InputPromptGlyphs.TagForPath(binding.effectivePath);
+                if (!string.IsNullOrEmpty(glyph))
+                {
+                    return glyph;
                 }
 
                 var display = binding.ToDisplayString(
