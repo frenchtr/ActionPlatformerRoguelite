@@ -557,7 +557,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Assert.That(director.AliveCount, Is.EqualTo(2));
                 var snapshot = new EncounterBudgetDebugSnapshot();
                 director.CopyBudgetDebug(snapshot);
-                Assert.That(snapshot.WalletCurrent, Is.EqualTo(EncounterBudget.DefaultCeiling - 2));
+                Assert.That(snapshot.WalletCurrent, Is.EqualTo(HordeBudgetScore.OpeningCap - 2));
                 Assert.That(snapshot.RoomMaximum, Is.EqualTo(2));
                 Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("budgets [2]"));
                 Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("room max 2"));

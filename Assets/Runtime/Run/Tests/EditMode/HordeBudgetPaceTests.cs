@@ -38,7 +38,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void MessySlowClear_AddsNothing()
+        public void Step_RisesOnACleanFight_AndFallsOnAMessyOne()
+        {
+            Assert.That(HordeBudgetScore.Step(1f), Is.EqualTo(HordeBudgetScore.FullCreditStep));
+            Assert.That(HordeBudgetScore.Step(0.5f), Is.EqualTo(0));
+            Assert.That(HordeBudgetScore.Step(0f), Is.EqualTo(-HordeBudgetScore.FullCreditStep));
+        }
+
+        [Test]
+        public void MessySlowClear_DropsTheCap()
         {
             var fightCap = HordeBudgetPace.Cap;
             HordeBudgetPace.BeginSample(fightCap, 0f);
@@ -49,7 +57,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 
             var slow = HordeBudgetScore.ExpectedSeconds(fightCap) * HordeBudgetScore.NoCreditTimeRatio;
             Assert.That(HordeBudgetPace.TryCompleteSample(slow), Is.True);
-            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.OpeningCap));
+            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.OpeningCap - HordeBudgetScore.FullCreditStep));
+            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.FloorCap));
         }
 
         [Test]
@@ -118,7 +127,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void RoughClear_DoesNotDropACapThatAlreadyRose()
+        public void RoughClear_LowersACapThatAlreadyRose()
         {
             HordeBudgetPace.BeginSample(8, 0f);
             HordeBudgetPace.TryCompleteSample(0f);
@@ -133,7 +142,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 
             var slow = HordeBudgetScore.ExpectedSeconds(fightCap) * HordeBudgetScore.NoCreditTimeRatio;
             HordeBudgetPace.TryCompleteSample(slow);
-            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(13));
+            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(13 - HordeBudgetScore.FullCreditStep));
+        }
+
+        [Test]
+        public void RepeatedRoughClears_StopAtTheFloor()
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                var fightCap = HordeBudgetPace.Cap;
+                HordeBudgetPace.BeginSample(fightCap, 0f);
+                for (var hit = 0; hit < 4; hit++)
+                {
+                    HordeBudgetPace.NoteUnmitigated();
+                }
+
+                var slow = HordeBudgetScore.ExpectedSeconds(fightCap) * HordeBudgetScore.NoCreditTimeRatio;
+                Assert.That(HordeBudgetPace.TryCompleteSample(slow), Is.True);
+            }
+
+            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.FloorCap));
+        }
+
+        [Test]
+        public void ReleaseWallet_RestoresTheFullPurse_WithoutMovingTheCap()
+        {
+            var wallet = new EncounterBudget(HordeBudgetScore.OpeningCap, 1);
+            HordeBudgetPace.ReleaseWallet(wallet);
+
+            Assert.That(wallet.Ceiling, Is.EqualTo(EncounterBudget.DefaultCeiling));
+            Assert.That(wallet.Current, Is.EqualTo(EncounterBudget.DefaultCeiling));
+            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.OpeningCap));
         }
 
         [Test]
@@ -164,6 +203,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             {
                 Assert.That(this.ReadMaximum(uncapped), Is.EqualTo(HordeBudgetScore.OpeningCap));
                 Assert.That(HordeBudgetPace.IsSampling, Is.True);
+                var armed = new EncounterBudgetDebugSnapshot();
+                uncapped.CopyBudgetDebug(armed);
+                Assert.That(armed.WalletCeiling, Is.EqualTo(HordeBudgetScore.OpeningCap));
+                Assert.That(armed.WalletCurrent, Is.EqualTo(HordeBudgetScore.OpeningCap));
 
                 HordeBudgetPace.Reset();
                 Assert.That(this.ReadMaximum(authored), Is.EqualTo(3));
@@ -191,6 +234,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(HordeBudgetPace.IsSampling, Is.False);
             Assert.That(HordeBudgetPace.HitLoad, Is.EqualTo(0f));
             Assert.That(HordeBudgetPace.TryCompleteSample(10f), Is.False);
+        }
+
+        [Test]
+        public void ClearingTheHorde_WritesTheNewCapOntoTheWallet()
+        {
+            var director = this.BuildDirector(authoredMaximum: 0);
+            try
+            {
+                var before = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(before);
+                Assert.That(before.WalletCeiling, Is.EqualTo(HordeBudgetScore.OpeningCap));
+
+                typeof(RoomWaveDirector)
+                    .GetMethod("OnClearedPublished", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(director, null);
+
+                var after = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(after);
+                Assert.That(
+                    HordeBudgetPace.Cap,
+                    Is.EqualTo(HordeBudgetScore.OpeningCap + HordeBudgetScore.FullCreditStep));
+                Assert.That(after.WalletCeiling, Is.EqualTo(HordeBudgetPace.Cap));
+                Assert.That(after.WalletCurrent, Is.EqualTo(HordeBudgetPace.Cap));
+            }
+            finally
+            {
+                Object.DestroyImmediate(director.gameObject);
+                HordeBudgetPace.Reset();
+            }
         }
 
         private RoomWaveDirector BuildDirector(int authoredMaximum)
