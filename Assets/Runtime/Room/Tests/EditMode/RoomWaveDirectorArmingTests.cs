@@ -3,6 +3,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
@@ -24,6 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             }
 
             this.plans.Clear();
+            HordeBudgetPace.Reset();
         }
         [Test]
         public void StartOnEnable_BeginsEncounterImmediately()
@@ -476,6 +478,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "telegraphSeconds", 0f);
                 SetPrivate(director, "spawnPoints", points);
                 UseSlash(director, enemyTemplate, 0);
+                RaisePaceCap(HordeBudgetScore.Ceiling);
 
                 director.BeginEncounter();
                 var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
@@ -569,6 +572,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     }
                 }
             }
+        }
+
+        private static void RaisePaceCap(int minimum)
+        {
+            HordeBudgetPace.Reset();
+            var guard = 0;
+            while (HordeBudgetPace.Cap < minimum && guard < 8)
+            {
+                var before = HordeBudgetPace.Cap;
+                HordeBudgetPace.BeginSample(before, 0f);
+                Assert.That(HordeBudgetPace.TryCompleteSample(0f), Is.True);
+                Assert.That(HordeBudgetPace.Cap, Is.GreaterThan(before));
+                guard++;
+            }
+
+            Assert.That(HordeBudgetPace.Cap, Is.GreaterThanOrEqualTo(minimum));
         }
 
         private void UseSlash(RoomWaveDirector director, GameObject prefab, int maximumBudget)
