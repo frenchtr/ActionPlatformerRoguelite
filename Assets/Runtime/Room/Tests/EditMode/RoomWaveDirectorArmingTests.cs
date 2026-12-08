@@ -10,6 +10,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 {
     public class RoomWaveDirectorArmingTests
     {
+        private readonly List<Object> plans = new();
+
+        [TearDown]
+        public void DestroyPlans()
+        {
+            for (var i = 0; i < this.plans.Count; i++)
+            {
+                if (this.plans[i] != null)
+                {
+                    Object.DestroyImmediate(this.plans[i]);
+                }
+            }
+
+            this.plans.Clear();
+        }
         [Test]
         public void StartOnEnable_BeginsEncounterImmediately()
         {
@@ -102,19 +117,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var director = root.AddComponent<RoomWaveDirector>();
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(
                     director,
                     "spawnPoints",
                     new[] { spawn0.transform, spawn1.transform, spawn2.transform, spawn3.transform });
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f } });
+                UseChaffBudgets(director, enemyTemplate, 2);
 
                 director.BeginEncounter();
                 var spawnMethod = typeof(RoomWaveDirector).GetMethod(
                     "SpawnWave",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(spawnMethod, Is.Not.Null);
-                spawnMethod.Invoke(director, new object[] { new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f } });
+                spawnMethod.Invoke(
+                    director,
+                    new object[]
+                    {
+                        new WaveDefinition
+                        {
+                            Count = 2,
+                            Prefabs = new[] { enemyTemplate, enemyTemplate },
+                        },
+                    });
 
                 var roots = root.scene.GetRootGameObjects();
                 GameObject spawned0 = null;
@@ -201,9 +224,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", points);
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 10, DelayBeforeSpawn = 0f } });
+                UseChaffBudgets(director, enemyTemplate, 10);
 
                 director.BeginEncounter();
                 InvokeTick(director, 0f);
@@ -269,9 +291,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", new[] { spawn.transform });
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f } });
+                UseChaffBudgets(director, enemyTemplate, 3);
 
                 director.BeginEncounter();
                 InvokeTick(director, 0f);
@@ -282,6 +303,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 cleanup.Add(spawned);
                 Assert.That(FindSpawned(root.scene, "EnemyTemplate_W0_1"), Is.Null);
                 AssertOnSpawnPoint(spawned, spawn.transform);
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void SetWaveBudget_AfterOpen_KeepsThatWave_AndChangesTheNext()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("BudgetDirector");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            enemyTemplate.AddComponent<HealthBehaviour>();
+
+            const int pointCount = 10;
+            var points = new Transform[pointCount];
+            for (var i = 0; i < pointCount; i++)
+            {
+                var spawn = new GameObject($"Spawn_{i}");
+                spawn.transform.SetParent(root.transform, false);
+                spawn.transform.position = new Vector3(i * 3f, 0f, 0f);
+                points[i] = spawn.transform;
+            }
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "telegraphSeconds", 0f);
+                SetPrivate(director, "spawnPoints", points);
+                UseChaffBudgets(director, enemyTemplate, 3, 5);
+
+                director.BeginEncounter();
+                director.SetWaveBudget(0, 9);
+                director.SetWaveBudget(1, 1);
+                InvokeTick(director, 0f);
+
+                Assert.That(director.AliveCount, Is.EqualTo(3));
+                for (var i = 0; i < 3; i++)
+                {
+                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
+                    Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W0_{i}");
+                    cleanup.Add(spawned);
+                    director.WaveState.NotifyEnemyDied();
+                }
+
+                InvokeTick(director, 0f);
+                Assert.That(director.AliveCount, Is.EqualTo(1));
+                var next = FindSpawned(root.scene, "EnemyTemplate_W1_0");
+                Assert.That(next, Is.Not.Null);
+                cleanup.Add(next);
+                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W1_1"), Is.Null);
             }
             finally
             {
@@ -356,6 +442,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             var initialTickPos = (Vector3)posField.GetValue(motor);
             Assert.That(initialTickPos, Is.EqualTo(enemy.transform.position).Within(0.001f));
             Assert.That(initialTickPos.x, Is.GreaterThan(140f));
+        }
+
+        private void UseChaffBudgets(RoomWaveDirector director, GameObject prefab, params int[] budgets)
+        {
+            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            SetPrivate(
+                plan,
+                "entries",
+                new[] { new EncounterPlanEntry { Prefab = prefab, Cost = 1, GuaranteeSpawn = false } });
+            SetPrivate(director, "plan", plan);
+            this.plans.Add(plan);
+            SetPrivate(director, "waveBudgets", budgets);
+            SetPrivate(director, "applyGuarantees", false);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

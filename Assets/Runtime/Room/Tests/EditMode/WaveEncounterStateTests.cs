@@ -8,10 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void Start_ThenConsume_SpawnsFirstWave()
         {
-            var state = new WaveEncounterState(new[]
-            {
-                new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f },
-            });
+            var state = State(new[] { 3 });
 
             state.Start();
             Assert.That(state.TryConsumeSpawn(out var wave), Is.True);
@@ -21,15 +18,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void UniformDelay_ReplacesPerWaveDelay_AndReportsProgress()
+        public void UniformDelay_ReportsProgress_AndPlansTheNextWaveWhenItOpens()
         {
-            var state = new WaveEncounterState(
-                new[]
-                {
-                    new WaveDefinition { Count = 2, DelayBeforeSpawn = 0.5f },
-                    new WaveDefinition { Count = 4, DelayBeforeSpawn = 0.1f },
-                },
-                uniformPreSpawnDelay: SpawnTelegraphTiming.WarningSeconds);
+            var budgets = new[] { 2, 4 };
+            var state = State(budgets, SpawnTelegraphTiming.WarningSeconds);
 
             state.Start();
             Assert.That(state.PreSpawnProgress, Is.EqualTo(0f).Within(0.0001f));
@@ -37,9 +29,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(pending.Count, Is.EqualTo(2));
             Assert.That(state.TryConsumeSpawn(out _), Is.False);
 
+            budgets[1] = 1;
             state.Tick(SpawnTelegraphTiming.WarningSeconds * 0.5f);
             Assert.That(state.PreSpawnProgress, Is.EqualTo(0.5f).Within(0.0001f));
-            Assert.That(state.TryPeekPendingWave(out _), Is.True);
+            Assert.That(state.TryPeekPendingWave(out var stillFirst), Is.True);
+            Assert.That(stillFirst.Count, Is.EqualTo(2));
             Assert.That(state.TryConsumeSpawn(out _), Is.False);
 
             state.Tick(SpawnTelegraphTiming.WarningSeconds * 0.5f);
@@ -54,22 +48,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(state.IsWaitingToSpawn, Is.True);
             Assert.That(state.PreSpawnProgress, Is.EqualTo(0f).Within(0.0001f));
             Assert.That(state.TryPeekPendingWave(out var secondPending), Is.True);
-            Assert.That(secondPending.Count, Is.EqualTo(4));
+            Assert.That(secondPending.Count, Is.EqualTo(1));
 
             state.Tick(SpawnTelegraphTiming.WarningSeconds);
             Assert.That(state.TryConsumeSpawn(out var second), Is.True);
-            Assert.That(second.Count, Is.EqualTo(4));
+            Assert.That(second.Count, Is.EqualTo(1));
         }
 
         [Test]
         public void UniformDelay_Zero_SpawnsOnTheFirstTick()
         {
-            var state = new WaveEncounterState(
-                new[]
-                {
-                    new WaveDefinition { Count = 1, DelayBeforeSpawn = 1f },
-                },
-                uniformPreSpawnDelay: 0f);
+            var state = State(new[] { 1 });
 
             state.Start();
             Assert.That(state.IsWaitingToSpawn, Is.False);
@@ -82,13 +71,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void OpeningWave_SkipsUniformDelay_LaterWavesWait()
         {
-            var state = new WaveEncounterState(
-                new[]
-                {
-                    new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
-                    new WaveDefinition { Count = 3, DelayBeforeSpawn = 1f },
-                },
-                uniformPreSpawnDelay: SpawnTelegraphTiming.WarningSeconds,
+            var state = State(
+                new[] { 1, 3 },
+                SpawnTelegraphTiming.WarningSeconds,
                 skipOpeningWaveDelay: true);
 
             state.Start();
@@ -109,13 +94,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void EndlessLoop_TelegraphsTheFirstWaveAgain()
         {
-            var state = new WaveEncounterState(
-                new[]
-                {
-                    new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
-                },
+            var state = State(
+                new[] { 1 },
+                SpawnTelegraphTiming.WarningSeconds,
                 endless: true,
-                uniformPreSpawnDelay: SpawnTelegraphTiming.WarningSeconds,
                 skipOpeningWaveDelay: true);
 
             state.Start();
@@ -130,10 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void Delay_BlocksSpawnUntilElapsed()
         {
-            var state = new WaveEncounterState(new[]
-            {
-                new WaveDefinition { Count = 2, DelayBeforeSpawn = 1f },
-            });
+            var state = State(new[] { 2 }, delay: 1f);
 
             state.Start();
             Assert.That(state.IsWaitingToSpawn, Is.True);
@@ -150,11 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void ClearingWave_AdvancesToNextThenClears()
         {
-            var state = new WaveEncounterState(new[]
-            {
-                new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f },
-                new WaveDefinition { Count = 1, DelayBeforeSpawn = 0f },
-            });
+            var state = State(new[] { 2, 1 });
 
             state.Start();
             Assert.That(state.TryConsumeSpawn(out _), Is.True);
@@ -175,10 +150,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void NoteSpawned_LowersAliveCount_SoTheWaveCanClear()
         {
-            var state = new WaveEncounterState(new[]
-            {
-                new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f },
-            });
+            var state = State(new[] { 3 });
 
             state.Start();
             Assert.That(state.TryConsumeSpawn(out _), Is.True);
@@ -197,10 +169,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void SingleWave_ClearsAfterLastDeath()
         {
-            var state = new WaveEncounterState(new[]
-            {
-                new WaveDefinition { Count = 1, DelayBeforeSpawn = 0f },
-            });
+            var state = State(new[] { 1 });
 
             state.Start();
             state.TryConsumeSpawn(out _);
@@ -212,11 +181,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void ForceAdvanceWave_SkipsRemainingAliveAndAdvances()
         {
-            var state = new WaveEncounterState(new[]
-            {
-                new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f },
-                new WaveDefinition { Count = 1, DelayBeforeSpawn = 0f },
-            });
+            var state = State(new[] { 3, 1 });
 
             state.Start();
             Assert.That(state.TryConsumeSpawn(out _), Is.True);
@@ -233,13 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [Test]
         public void Endless_LoopsInsteadOfClearing()
         {
-            var state = new WaveEncounterState(
-                new[]
-                {
-                    new WaveDefinition { Count = 1, DelayBeforeSpawn = 0f },
-                    new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f },
-                },
-                endless: true);
+            var state = State(new[] { 1, 2 }, endless: true);
 
             state.Start();
             Assert.That(state.TryConsumeSpawn(out var first), Is.True);
@@ -258,6 +217,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(state.AbsoluteWaveIndex, Is.EqualTo(2));
             Assert.That(state.TryConsumeSpawn(out var looped), Is.True);
             Assert.That(looped.Count, Is.EqualTo(1));
+        }
+
+        private static WaveEncounterState State(
+            int[] counts,
+            float delay = 0f,
+            bool endless = false,
+            bool skipOpeningWaveDelay = false)
+        {
+            return new WaveEncounterState(
+                counts.Length,
+                index => new WaveDefinition { Count = counts[index] },
+                delay,
+                endless,
+                skipOpeningWaveDelay);
         }
     }
 }

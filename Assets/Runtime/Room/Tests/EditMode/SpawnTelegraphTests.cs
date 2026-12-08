@@ -9,6 +9,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 {
     public class SpawnTelegraphTests
     {
+        private readonly List<Object> plans = new();
+
+        [TearDown]
+        public void DestroyPlans()
+        {
+            for (var i = 0; i < this.plans.Count; i++)
+            {
+                if (this.plans[i] != null)
+                {
+                    Object.DestroyImmediate(this.plans[i]);
+                }
+            }
+
+            this.plans.Clear();
+        }
         [Test]
         public void MeasureCoverRadius_UsesBodyWidth_AndIgnoresInactiveMarkers()
         {
@@ -160,19 +175,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var director = root.AddComponent<RoomWaveDirector>();
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(
                     director,
                     "spawnPoints",
                     new[] { spawn0.transform, spawn1.transform, spawn2.transform, spawn3.transform });
-                SetPrivate(
-                    director,
-                    "waves",
-                    new[]
-                    {
-                        new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
-                        new WaveDefinition { Count = 2, DelayBeforeSpawn = 1f },
-                    });
+                UseChaffBudgets(director, enemyTemplate, 1, 2);
 
                 var cover = SpawnTelegraphTiming.MeasureCoverRadius(enemyTemplate);
                 director.BeginEncounter();
@@ -268,16 +275,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var director = root.AddComponent<RoomWaveDirector>();
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", points);
-                SetPrivate(
-                    director,
-                    "waves",
-                    new[]
-                    {
-                        new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
-                        new WaveDefinition { Count = pointCount, DelayBeforeSpawn = 1f },
-                    });
+                UseChaffBudgets(director, enemyTemplate, 1, pointCount);
 
                 director.BeginEncounter();
                 Tick(director, 0f);
@@ -350,9 +349,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", new[] { spawn.transform });
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 1, DelayBeforeSpawn = 1f } });
+                UseChaffBudgets(director, enemyTemplate, 1);
 
                 director.BeginEncounter();
                 Tick(director, 0f);
@@ -477,6 +475,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(method, Is.Not.Null);
             method.Invoke(director, new object[] { deltaTime });
+        }
+
+        private void UseChaffBudgets(RoomWaveDirector director, GameObject prefab, params int[] budgets)
+        {
+            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            SetPrivate(
+                plan,
+                "entries",
+                new[] { new EncounterPlanEntry { Prefab = prefab, Cost = 1, GuaranteeSpawn = false } });
+            SetPrivate(director, "plan", plan);
+            this.plans.Add(plan);
+            SetPrivate(director, "waveBudgets", budgets);
+            SetPrivate(director, "applyGuarantees", false);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

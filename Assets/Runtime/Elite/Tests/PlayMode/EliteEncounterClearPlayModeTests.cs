@@ -65,12 +65,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             var escort1 = new GameObject("Escort1").transform;
             escort1.SetParent(root.transform);
             escort1.localPosition = new Vector3(2f, 0f, 0f);
+            var spare0 = new GameObject("Spare0").transform;
+            spare0.SetParent(root.transform);
+            spare0.localPosition = new Vector3(-4f, 0f, 0f);
+            var spare1 = new GameObject("Spare1").transform;
+            spare1.SetParent(root.transform);
+            spare1.localPosition = new Vector3(4f, 0f, 0f);
+
+            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            SetField(
+                plan,
+                "entries",
+                new[]
+                {
+                    new EncounterPlanEntry
+                    {
+                        Prefab = escortPrefab,
+                        Cost = 1,
+                        GuaranteeSpawn = false,
+                    },
+                    new EncounterPlanEntry
+                    {
+                        Prefab = elitePrefab,
+                        Cost = 4,
+                        GuaranteeSpawn = true,
+                    },
+                });
 
             var director = root.AddComponent<EliteEncounterDirector>();
-            SetField(director, "elitePrefab", elitePrefab);
-            SetField(director, "eliteSpawnPoint", eliteSpawn);
-            SetField(director, "escortPrefab", escortPrefab);
-            SetField(director, "escortSpawnPoints", new[] { escort0, escort1 });
+            SetField(director, "plan", plan);
+            SetField(director, "spawnPoints", new[] { eliteSpawn, escort0, escort1, spare0, spare1 });
+            SetField(director, "waveBudget", 6);
+            SetField(director, "applyGuarantees", true);
             SetField(director, "signalBus", busAsset);
             SetField(director, "startOnEnable", false);
 
@@ -121,6 +147,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             Object.Destroy(root);
             Object.Destroy(elitePrefab);
             Object.Destroy(escortPrefab);
+            Object.Destroy(plan);
             Object.Destroy(playerGo);
             Object.Destroy(busAsset);
             Object.Destroy(wallet);
