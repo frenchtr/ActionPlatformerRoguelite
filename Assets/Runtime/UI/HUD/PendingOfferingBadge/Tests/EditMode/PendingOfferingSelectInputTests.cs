@@ -48,14 +48,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
                 var formatted = InputBindingPrompt.Format(
                     asset.FindAction("Player/Select", false),
                     InputBindingPrompt.KeyboardMouseGroup);
-                Assert.That(prompt.text, Is.EqualTo("[Tab]"), "direct=" + formatted);
+                Assert.That(prompt.text, Is.EqualTo("<sprite name=\"tab\">"), "direct=" + formatted);
                 Assert.That(chip.activeSelf, Is.True);
 
                 InputSystem.QueueStateEvent(pad, new GamepadState { leftStick = Vector2.up });
                 InputSystem.Update();
                 InvokeUpdate(input);
 
-                Assert.That(prompt.text, Is.EqualTo("[Select]"));
+                Assert.That(prompt.text, Is.EqualTo("<sprite name=\"xwin\">"));
             }
             finally
             {

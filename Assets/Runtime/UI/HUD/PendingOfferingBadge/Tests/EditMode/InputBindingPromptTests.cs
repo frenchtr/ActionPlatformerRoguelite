@@ -39,11 +39,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
                 var described = Describe(select);
                 Assert.That(
                     InputBindingPrompt.Format(select, InputBindingPrompt.KeyboardMouseGroup),
-                    Is.EqualTo("[Tab]"),
+                    Is.EqualTo("<sprite name=\"tab\">"),
                     described);
                 Assert.That(
                     InputBindingPrompt.Format(select, InputBindingPrompt.GamepadGroup),
-                    Is.EqualTo("[Select]"));
+                    Is.EqualTo("<sprite name=\"xwin\">"));
                 Assert.That(InputBindingPrompt.Format(select, "Missing"), Is.EqualTo(string.Empty));
                 Assert.That(InputBindingPrompt.Format(null, InputBindingPrompt.KeyboardMouseGroup), Is.EqualTo(string.Empty));
             }
