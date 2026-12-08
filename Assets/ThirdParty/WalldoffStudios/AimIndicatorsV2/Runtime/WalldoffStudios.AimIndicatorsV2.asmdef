@@ -3,6 +3,7 @@
     "rootNamespace": "WalldoffStudios",
     "references": [
         "UnityEngine.UI",
+        "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],

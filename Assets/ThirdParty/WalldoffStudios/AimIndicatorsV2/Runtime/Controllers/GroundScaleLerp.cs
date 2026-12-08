@@ -70,8 +70,8 @@ namespace WalldoffStudios.AimIndicatorsV2
         private void Update()
         {
             float input = 0.0f;
-            if (Input.GetKey(decreaseKey)) input -= 1.0f;
-            if (Input.GetKey(increaseKey)) input += 1.0f;
+            if (DemoKeyboard.GetKey(decreaseKey)) input -= 1.0f;
+            if (DemoKeyboard.GetKey(increaseKey)) input += 1.0f;
 
             if (input != 0.0f)
             {

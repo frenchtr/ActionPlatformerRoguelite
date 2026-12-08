@@ -3,8 +3,8 @@ using UnityEngine;
 namespace WalldoffStudios.AimIndicatorsV2
 {
     /// <summary>
-    /// Demo controller using only the built-in input system (UnityEngine.Input),
-    /// so no dependency on the new Input System package is needed.
+    /// Demo controller. Keyboard goes through <see cref="DemoKeyboard"/> so the
+    /// demo runs when the project uses the Input System only.
     /// </summary>
     public class BasicController : MonoBehaviour
     {
@@ -107,12 +107,12 @@ namespace WalldoffStudios.AimIndicatorsV2
         {
             SetMoveDir();
 
-            if (Input.GetKeyDown(KeyCode.E)) indicatorController.ShotIndicator();
-            if (Input.GetKeyDown(KeyCode.R)) indicatorController.IndicatorResetFillAmount();
-            if (Input.GetKeyDown(KeyCode.G)) indicatorController.IndicatorToggleTexture(true);
-            if (Input.GetKeyDown(KeyCode.F)) indicatorController.IndicatorToggleTexture(false);
-            if (Input.GetKeyDown(KeyCode.Alpha1)) indicatorController.SetConeFOV(narrowFov);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) indicatorController.SetConeFOV(wideFov);
+            if (DemoKeyboard.GetKeyDown(KeyCode.E)) indicatorController.ShotIndicator();
+            if (DemoKeyboard.GetKeyDown(KeyCode.R)) indicatorController.IndicatorResetFillAmount();
+            if (DemoKeyboard.GetKeyDown(KeyCode.G)) indicatorController.IndicatorToggleTexture(true);
+            if (DemoKeyboard.GetKeyDown(KeyCode.F)) indicatorController.IndicatorToggleTexture(false);
+            if (DemoKeyboard.GetKeyDown(KeyCode.Alpha1)) indicatorController.SetConeFOV(narrowFov);
+            if (DemoKeyboard.GetKeyDown(KeyCode.Alpha2)) indicatorController.SetConeFOV(wideFov);
 
             RotateAim();
         }
@@ -122,10 +122,10 @@ namespace WalldoffStudios.AimIndicatorsV2
         private void SetMoveDir()
         {
             Vector2 keyboardDir = Vector2.zero;
-            if (Input.GetKey(KeyCode.A)) keyboardDir.x = -1.0f;
-            if (Input.GetKey(KeyCode.D)) keyboardDir.x = 1.0f;
-            if (Input.GetKey(KeyCode.W)) keyboardDir.y = 1.0f;
-            if (Input.GetKey(KeyCode.S)) keyboardDir.y = -1.0f;
+            if (DemoKeyboard.GetKey(KeyCode.A)) keyboardDir.x = -1.0f;
+            if (DemoKeyboard.GetKey(KeyCode.D)) keyboardDir.x = 1.0f;
+            if (DemoKeyboard.GetKey(KeyCode.W)) keyboardDir.y = 1.0f;
+            if (DemoKeyboard.GetKey(KeyCode.S)) keyboardDir.y = -1.0f;
 
             if (keyboardDir != Vector2.zero)
             {
