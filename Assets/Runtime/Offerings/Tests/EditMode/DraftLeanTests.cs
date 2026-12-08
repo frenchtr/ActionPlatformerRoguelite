@@ -623,8 +623,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             public event System.Action<int> RerollChosen;
 
-            public event System.Action BackChosen;
-
             public bool IsVisible { get; private set; }
 
             public void Show(IReadOnlyList<OfferingPresentation> offerings)

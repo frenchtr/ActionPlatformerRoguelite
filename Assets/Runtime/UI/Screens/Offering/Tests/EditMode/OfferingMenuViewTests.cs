@@ -146,40 +146,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
         }
 
         [Test]
-        public void Cancel_WhenChoicesAreInteractable_RaisesBack_AndIgnoresItWhileLocked()
-        {
-            var root = new GameObject("OfferingRoot");
-            root.SetActive(false);
-            var panel = new GameObject("Panel", typeof(RectTransform));
-            panel.transform.SetParent(root.transform, false);
-            var buttonGo = new GameObject("Card0", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-            buttonGo.transform.SetParent(panel.transform, false);
-
-            var view = root.AddComponent<OfferingMenuView>();
-            SetField(view, "root", panel);
-            SetField(view, "cards", new[] { CreateCard(buttonGo.GetComponent<Button>()) });
-            root.SetActive(true);
-
-            var backs = 0;
-            view.BackChosen += () => backs++;
-            Invoke(view, "NotifyCancelPressed");
-            Assert.AreEqual(0, backs, "Cancel before the draft is shown must not close it");
-
-            view.Show(new[]
-            {
-                new OfferingPresentation { Title = "A", Description = "Desc" },
-            });
-            Invoke(view, "NotifyCancelPressed");
-            Assert.AreEqual(1, backs);
-
-            SetField(view, "choicesInteractable", false);
-            Invoke(view, "NotifyCancelPressed");
-            Assert.AreEqual(1, backs, "Cancel during the entrance must not close the draft");
-
-            Object.DestroyImmediate(root);
-        }
-
-        [Test]
         public void UiCancel_IsTheGoBackBinding()
         {
             var path = Path.GetFullPath(

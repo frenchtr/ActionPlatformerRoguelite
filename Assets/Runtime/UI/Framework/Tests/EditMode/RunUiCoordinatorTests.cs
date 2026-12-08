@@ -31,57 +31,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
-        public void TryOpenNextLevelUp_OpensOverlay_AndClearsPending()
+        public void TryOpenNextLevelUp_KeepsTheLevelUpUntilTheOfferingCloses()
         {
             var harness = Harness.Create();
             harness.Coordinator.EnqueueLevelUp();
 
             Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
             Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
-            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
+            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
             Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
 
             // OfferingScreen pops itself before NotifyOfferingClosed in production.
+            // Closing is the pick: that is when the level-up leaves the badge.
             harness.Root.Controller.PopOverlay();
             harness.Coordinator.NotifyOfferingClosed();
             Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
             Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
-
-            harness.Destroy();
-        }
-
-        [Test]
-        public void NotifyOfferingDismissed_RestoresTheLevelUpOnTheBadge()
-        {
-            var harness = Harness.Create();
-            harness.Coordinator.EnqueueLevelUp();
-            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
             Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
-
-            harness.Root.Controller.PopOverlay();
-            harness.Coordinator.NotifyOfferingDismissed();
-
-            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
-            Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
-            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
-
-            harness.Destroy();
-        }
-
-        [Test]
-        public void NotifyOfferingDismissed_WhileBossIsWaiting_OpensBossAndRestoresLevelUp()
-        {
-            var harness = Harness.Create(withBossPool: true);
-            harness.Coordinator.EnqueueLevelUp();
-            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
-            Assert.IsFalse(harness.Coordinator.EnqueueAndOpen(OfferingQueueKind.Boss));
-
-            harness.Root.Controller.PopOverlay();
-            harness.Coordinator.NotifyOfferingDismissed();
-
-            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
-            Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
-            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
 
             harness.Destroy();
         }
@@ -147,6 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 
             Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
             Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
+            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
 
             harness.Destroy();
         }
@@ -158,6 +125,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             harness.Coordinator.EnqueueLevelUp();
             harness.Coordinator.EnqueueLevelUp();
             Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
+            Assert.AreEqual(2, harness.Coordinator.PendingLevelUpCount);
             Assert.IsFalse(harness.Coordinator.EnqueueAndOpen(OfferingQueueKind.Boss));
 
             harness.Root.Controller.PopOverlay();
