@@ -444,16 +444,183 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(initialTickPos.x, Is.GreaterThan(140f));
         }
 
+        [Test]
+        public void LastWave_SpendsTheRemainingWallet_UpToTheSpawnCap()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("RemainderDirector");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            enemyTemplate.AddComponent<HealthBehaviour>();
+
+            const int pointCount = 40;
+            var points = new Transform[pointCount];
+            for (var i = 0; i < pointCount; i++)
+            {
+                var spawn = new GameObject($"Spawn_{i}");
+                spawn.transform.SetParent(root.transform, false);
+                spawn.transform.position = new Vector3(i * 3f, 0f, 0f);
+                points[i] = spawn.transform;
+            }
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "telegraphSeconds", 0f);
+                SetPrivate(director, "spawnPoints", points);
+                var table = ScriptableObject.CreateInstance<SpawnTable>();
+                SetPrivate(
+                    table,
+                    "entries",
+                    new[] { new SpawnTableEntry { Prefab = enemyTemplate, Cost = 1, Priority = 1 } });
+                var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+                SetPrivate(
+                    plan,
+                    "waves",
+                    new[]
+                    {
+                        new EncounterWave { Budget = 4 },
+                        new EncounterWave { SpendRemainder = true },
+                    });
+                SetPrivate(director, "spawnTable", table);
+                SetPrivate(director, "encounterPlan", plan);
+                this.plans.Add(table);
+                this.plans.Add(plan);
+
+                director.BeginEncounter();
+                InvokeTick(director, 0f);
+
+                Assert.That(director.AliveCount, Is.EqualTo(4));
+                var opening = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(opening);
+                Assert.That(opening.WalletCurrent, Is.EqualTo(EncounterBudget.DefaultCeiling - 4));
+                Assert.That(opening.RemainderWaves[1], Is.True);
+
+                for (var i = 0; i < 4; i++)
+                {
+                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
+                    Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W0_{i}");
+                    cleanup.Add(spawned);
+                    director.WaveState.NotifyEnemyDied();
+                }
+
+                InvokeTick(director, 0f);
+
+                var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
+                Assert.That(cap, Is.EqualTo(24));
+                Assert.That(director.AliveCount, Is.EqualTo(cap));
+                var closed = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(closed);
+                Assert.That(closed.WalletCurrent, Is.EqualTo(0));
+                for (var i = 0; i < cap; i++)
+                {
+                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W1_{i}");
+                    Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W1_{i}");
+                    cleanup.Add(spawned);
+                }
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void SetWaveBudget_ReplacesARemainderWaveWithAFixedCeiling()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("OverrideRemainder");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            enemyTemplate.AddComponent<HealthBehaviour>();
+
+            const int pointCount = 10;
+            var points = new Transform[pointCount];
+            for (var i = 0; i < pointCount; i++)
+            {
+                var spawn = new GameObject($"Spawn_{i}");
+                spawn.transform.SetParent(root.transform, false);
+                spawn.transform.position = new Vector3(i * 3f, 0f, 0f);
+                points[i] = spawn.transform;
+            }
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "telegraphSeconds", 0f);
+                SetPrivate(director, "spawnPoints", points);
+                var table = ScriptableObject.CreateInstance<SpawnTable>();
+                SetPrivate(
+                    table,
+                    "entries",
+                    new[] { new SpawnTableEntry { Prefab = enemyTemplate, Cost = 1, Priority = 1 } });
+                var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+                SetPrivate(plan, "waves", new[] { new EncounterWave { SpendRemainder = true } });
+                SetPrivate(director, "spawnTable", table);
+                SetPrivate(director, "encounterPlan", plan);
+                this.plans.Add(table);
+                this.plans.Add(plan);
+
+                director.SetWaveBudget(0, 2);
+                director.BeginEncounter();
+                InvokeTick(director, 0f);
+
+                Assert.That(director.AliveCount, Is.EqualTo(2));
+                var snapshot = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(snapshot);
+                Assert.That(snapshot.WalletCurrent, Is.EqualTo(EncounterBudget.DefaultCeiling - 2));
+                Assert.That(snapshot.RemainderWaves[0], Is.False);
+                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("budgets [2]"));
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
         private void UseChaffBudgets(RoomWaveDirector director, GameObject prefab, params int[] budgets)
         {
-            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            var table = ScriptableObject.CreateInstance<SpawnTable>();
             SetPrivate(
-                plan,
+                table,
                 "entries",
-                new[] { new EncounterPlanEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
-            SetPrivate(director, "plan", plan);
+                new[] { new SpawnTableEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
+            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            var waves = new EncounterWave[budgets.Length];
+            for (var i = 0; i < budgets.Length; i++)
+            {
+                waves[i] = new EncounterWave { Budget = budgets[i] };
+            }
+
+            SetPrivate(plan, "waves", waves);
+            SetPrivate(director, "spawnTable", table);
+            SetPrivate(director, "encounterPlan", plan);
+            this.plans.Add(table);
             this.plans.Add(plan);
-            SetPrivate(director, "waveBudgets", budgets);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

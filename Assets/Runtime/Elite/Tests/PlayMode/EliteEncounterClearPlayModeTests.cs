@@ -74,30 +74,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             spare1.SetParent(root.transform);
             spare1.localPosition = new Vector3(4f, 0f, 0f);
 
-            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            var table = ScriptableObject.CreateInstance<SpawnTable>();
             SetField(
-                plan,
+                table,
                 "entries",
                 new[]
                 {
-                    new EncounterPlanEntry
+                    new SpawnTableEntry
                     {
                         Prefab = escortPrefab,
                         Cost = 1,
                         Priority = 1,
                     },
-                    new EncounterPlanEntry
+                    new SpawnTableEntry
                     {
                         Prefab = elitePrefab,
                         Cost = 4,
                         Priority = 0,
                     },
                 });
+            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            SetField(plan, "waves", new[] { new EncounterWave { Budget = 6 } });
 
             var director = root.AddComponent<EliteEncounterDirector>();
-            SetField(director, "plan", plan);
+            SetField(director, "spawnTable", table);
+            SetField(director, "encounterPlan", plan);
             SetField(director, "spawnPoints", new[] { eliteSpawn, escort0, escort1, spare0, spare1 });
-            SetField(director, "waveBudget", 6);
             SetField(director, "signalBus", busAsset);
             SetField(director, "startOnEnable", false);
 
@@ -148,6 +150,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             Object.Destroy(root);
             Object.Destroy(elitePrefab);
             Object.Destroy(escortPrefab);
+            Object.Destroy(table);
             Object.Destroy(plan);
             Object.Destroy(playerGo);
             Object.Destroy(busAsset);

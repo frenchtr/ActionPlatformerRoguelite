@@ -479,14 +479,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 
         private void UseChaffBudgets(RoomWaveDirector director, GameObject prefab, params int[] budgets)
         {
-            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            var table = ScriptableObject.CreateInstance<SpawnTable>();
             SetPrivate(
-                plan,
+                table,
                 "entries",
-                new[] { new EncounterPlanEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
-            SetPrivate(director, "plan", plan);
+                new[] { new SpawnTableEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
+            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+            var waves = new EncounterWave[budgets.Length];
+            for (var i = 0; i < budgets.Length; i++)
+            {
+                waves[i] = new EncounterWave { Budget = budgets[i] };
+            }
+
+            SetPrivate(plan, "waves", waves);
+            SetPrivate(director, "spawnTable", table);
+            SetPrivate(director, "encounterPlan", plan);
+            this.plans.Add(table);
             this.plans.Add(plan);
-            SetPrivate(director, "waveBudgets", budgets);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

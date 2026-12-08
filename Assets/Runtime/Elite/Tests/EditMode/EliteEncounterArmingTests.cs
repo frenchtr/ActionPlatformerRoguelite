@@ -30,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.Tests.EditMode
 
                 LogAssert.Expect(
                     LogType.Error,
-                    "[EliteEncounterDirector] Elite missing encounter plan or spawn points");
+                    "[EliteEncounterDirector] Elite missing spawn table or spawn points");
                 director.BeginEncounter();
 
                 Assert.That(director.HasBegun, Is.True);
@@ -61,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.Tests.EditMode
 
                 LogAssert.Expect(
                     LogType.Error,
-                    "[EliteEncounterDirector] FromShell missing encounter plan or spawn points");
+                    "[EliteEncounterDirector] FromShell missing spawn table or spawn points");
                 director.BeginEncounter();
 
                 Assert.That(cleared, Has.Count.EqualTo(1));

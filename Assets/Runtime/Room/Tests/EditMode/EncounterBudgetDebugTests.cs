@@ -104,6 +104,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(text, Does.Contain("PatrolSlash x3  cost 1"));
             Assert.That(text, Does.Contain("spent 3  left 0  alive 3"));
             Assert.That(text, Does.Contain("budgets [9]  5"));
+            snapshot.RemainderWaves.Add(false);
+            snapshot.RemainderWaves.Add(true);
+            Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("budgets [9] rest"));
             Assert.That(text, Does.Not.Contain("F3"));
         }
 
@@ -183,13 +186,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Set(director, "beginOnRoomEnter", false);
                 Set(director, "telegraphSeconds", 0f);
                 Set(director, "spawnPoints", points);
-                var plan = ScriptableObject.CreateInstance<EncounterPlan>();
-                Set(plan, "entries", new[]
+                var table = ScriptableObject.CreateInstance<SpawnTable>();
+                Set(table, "entries", new[]
                 {
-                    new EncounterPlanEntry { Prefab = enemy, Cost = 1, Priority = 1 },
+                    new SpawnTableEntry { Prefab = enemy, Cost = 1, Priority = 1 },
                 });
-                Set(director, "plan", plan);
-                Set(director, "waveBudgets", new[] { 3, 5 });
+                var plan = ScriptableObject.CreateInstance<EncounterPlan>();
+                Set(plan, "waves", new[]
+                {
+                    new EncounterWave { Budget = 3 },
+                    new EncounterWave { Budget = 5 },
+                });
+                Set(director, "spawnTable", table);
+                Set(director, "encounterPlan", plan);
 
                 var awake = typeof(RoomWaveDirector).GetMethod(
                     "Awake",
@@ -207,6 +216,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Assert.That(snapshot.Picks, Has.Count.EqualTo(3));
                 Assert.That(snapshot.Remainder, Is.EqualTo(0));
                 Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("opened budget 3  ceiling 9"));
+                Object.DestroyImmediate(table);
                 Object.DestroyImmediate(plan);
             }
             finally
@@ -216,12 +226,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             }
         }
 
-        private static IReadOnlyList<EncounterPlanEntry> Catalog(GameObject chaff, GameObject elite)
+        private static IReadOnlyList<SpawnTableEntry> Catalog(GameObject chaff, GameObject elite)
         {
             return new[]
             {
-                new EncounterPlanEntry { Prefab = chaff, Cost = 1, Priority = 1 },
-                new EncounterPlanEntry { Prefab = elite, Cost = 4, Priority = 0 },
+                new SpawnTableEntry { Prefab = chaff, Cost = 1, Priority = 1 },
+                new SpawnTableEntry { Prefab = elite, Cost = 4, Priority = 0 },
             };
         }
 

@@ -89,7 +89,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             var cheap = new GameObject("cheap");
             try
             {
-                var entries = new List<EncounterPlanEntry>
+                var entries = new List<SpawnTableEntry>
                 {
                     new() { Prefab = pricey, Cost = 3, Priority = 2 },
                     new() { Prefab = cheap, Cost = 1, Priority = 1 },
@@ -119,7 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             try
             {
                 var planned = EncounterBudgetPlanner.Plan(
-                    new[] { new EncounterPlanEntry { Prefab = chaff, Cost = 1, Priority = 1 } },
+                    new[] { new SpawnTableEntry { Prefab = chaff, Cost = 1, Priority = 1 } },
                     budget: 10,
                     maxCount: 2,
                     random: new System.Random(1));
@@ -132,12 +132,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             }
         }
 
-        private static IReadOnlyList<EncounterPlanEntry> Catalog(GameObject chaff, GameObject elite)
+        private static IReadOnlyList<SpawnTableEntry> Catalog(GameObject chaff, GameObject elite)
         {
             return new[]
             {
-                new EncounterPlanEntry { Prefab = chaff, Cost = 1, Priority = 1 },
-                new EncounterPlanEntry { Prefab = elite, Cost = 4, Priority = 0 },
+                new SpawnTableEntry { Prefab = chaff, Cost = 1, Priority = 1 },
+                new SpawnTableEntry { Prefab = elite, Cost = 4, Priority = 0 },
             };
         }
     }
