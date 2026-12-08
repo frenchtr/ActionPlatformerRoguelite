@@ -177,7 +177,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 
             return EncounterBudgetOverlay.Visible
                 ? "Encounter budget overlay shown."
-                : "Encounter budget overlay hidden. Press F3 or run encounter.overlay to show it.";
+                : "Encounter budget overlay hidden.";
         }
     }
 }

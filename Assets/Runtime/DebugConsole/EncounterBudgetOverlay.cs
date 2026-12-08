@@ -63,19 +63,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
         private void OnGUI()
         {
+            if (!Visible)
+            {
+                return;
+            }
+
+            this.EnsureStyles();
             if (this.follow == null)
             {
+                this.DrawPanel("no encounter");
                 return;
             }
 
             this.follow.CopyBudgetDebug(this.snapshot);
-            this.EnsureStyles();
-            if (!Visible)
-            {
-                this.DrawChip();
-                return;
-            }
-
             this.DrawPanel(EncounterBudgetDebug.Format(this.snapshot));
             this.DrawMarkers();
         }
@@ -97,15 +97,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
             DebugConsolePlayerResolver.TryResolveActiveRoomId(out var roomId);
             this.follow = EncounterBudgetDebug.Choose(roomId, this.sources);
-        }
-
-        private void DrawChip()
-        {
-            const string Caption = "F3 budget";
-            var size = this.chip.CalcSize(new GUIContent(Caption));
-            var rect = new Rect(12f, 12f, size.x + 16f, size.y + 8f);
-            this.DrawPlate(rect, 0.55f);
-            GUI.Label(new Rect(rect.x + 8f, rect.y + 4f, size.x, size.y), Caption, this.chip);
         }
 
         private void DrawPanel(string text)

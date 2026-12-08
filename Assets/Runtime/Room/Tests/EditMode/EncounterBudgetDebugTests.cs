@@ -99,7 +99,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(text, Does.Contain("PatrolSlash x3  cost 1"));
             Assert.That(text, Does.Contain("spent 3  left 0  alive 3"));
             Assert.That(text, Does.Contain("budgets [9]  5"));
-            Assert.That(text, Does.Contain("F3 hides"));
+            Assert.That(text, Does.Not.Contain("F3"));
         }
 
         [Test]

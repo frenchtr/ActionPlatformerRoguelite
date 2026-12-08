@@ -269,7 +269,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             AppendBudgets(text, snapshot);
-            text.Append("F3 hides");
             return text.ToString();
         }
 
