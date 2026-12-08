@@ -13,7 +13,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "UniTask",
-        "PrimeTween.Runtime"
+        "PrimeTween.Runtime",
+        "Unity.ProBuilder"
     ],
     "includePlatforms": [
         "Editor"

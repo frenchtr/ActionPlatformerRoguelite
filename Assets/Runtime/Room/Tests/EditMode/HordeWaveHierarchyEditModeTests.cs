@@ -15,6 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_03.unity", "Combat_03")]
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_04.unity", "Combat_04")]
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_05.unity", "Combat_05")]
+        [TestCase("Assets/Scenes/Gameplay/Rooms/CryptGallery.unity", "CryptGallery")]
         public void HordeWaveDirector_IsChildOfRoom(string scenePath, string expectedRoomId)
         {
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
