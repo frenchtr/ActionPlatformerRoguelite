@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
@@ -31,19 +32,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private RoomModule room;
 
         [SerializeField]
-        private GameObject enemyPrefab;
-
-        [SerializeField]
         [Tooltip("Candidate places one enemy can spawn. A wave uses at most 60% of these, one enemy per chosen point. Keep points about 1.25 apart, and place enough that the largest wave still leaves points empty.")]
         private Transform[] spawnPoints;
 
         [SerializeField]
-        private WaveDefinition[] waves =
-        {
-            new() { Count = 3, DelayBeforeSpawn = 0.5f },
-            new() { Count = 5, DelayBeforeSpawn = 1f },
-            new() { Count = 7, DelayBeforeSpawn = 1.25f },
-        };
+        private EncounterPlan plan;
+
+        [SerializeField]
+        [Tooltip("Spend this much of the encounter plan on each wave. The next wave that has not opened its wait yet reads the current value.")]
+        private int[] waveBudgets = { 3, 5, 7 };
+
+        [SerializeField]
+        [Tooltip("When enabled, catalog entries marked Guarantee Spawn are reserved before the rest of the budget is spent.")]
+        private bool applyGuarantees;
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -72,6 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private EncounterSession session;
         private WaveScript waveScript;
         private RoomArmingView armingView;
+        private System.Random random;
 
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
@@ -143,6 +145,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             this.session.Configure(this.Bus, this.ReadClearRoomId());
             this.session.Wake();
+        }
+
+        /// <summary>
+        /// Sets the budget for one wave. A wave that has already opened its wait keeps the plan
+        /// it opened with. The next time that wave index opens, it spends this budget.
+        /// </summary>
+        public void SetWaveBudget(int waveIndex, int budget)
+        {
+            if (this.waveBudgets == null || waveIndex < 0 || waveIndex >= this.waveBudgets.Length)
+            {
+                return;
+            }
+
+            this.waveBudgets[waveIndex] = budget > 0 ? budget : 0;
         }
 
         /// <summary>Debug: kill every non-player <see cref="KillableBehaviour"/> in this director's scene.</summary>
@@ -241,11 +257,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return this.roomId;
         }
 
-        internal GameObject WaveEnemyPrefab => this.enemyPrefab;
-
         internal Transform[] WaveSpawnPoints => this.spawnPoints;
 
-        internal WaveDefinition[] WaveDefinitions => this.waves;
+        internal int WaveCount => this.waveBudgets != null ? this.waveBudgets.Length : 0;
+
+        internal WaveDefinition PlanWave(int waveIndex)
+        {
+            var budget = 0;
+            if (this.waveBudgets != null && waveIndex >= 0 && waveIndex < this.waveBudgets.Length)
+            {
+                budget = this.waveBudgets[waveIndex];
+            }
+
+            var pointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
+            var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
+            this.random ??= new System.Random();
+            var prefabs = EncounterBudgetPlanner.Plan(
+                this.plan != null ? this.plan.Entries : Array.Empty<EncounterPlanEntry>(),
+                budget,
+                this.applyGuarantees,
+                cap,
+                this.random);
+            return new WaveDefinition
+            {
+                Count = prefabs.Length,
+                Prefabs = prefabs,
+            };
+        }
 
         internal float WaveTelegraphSeconds => this.telegraphSeconds;
 

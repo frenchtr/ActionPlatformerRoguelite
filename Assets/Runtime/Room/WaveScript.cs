@@ -48,17 +48,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public void OnSessionArmed()
         {
             this.ClearTelegraph();
-            var waves = this.host.WaveDefinitions;
+            var waveCount = this.host.WaveCount;
+            if (waveCount <= 0)
+            {
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing wave budgets", this.host);
+                return;
+            }
+
             var telegraphSeconds = this.host.WaveTelegraphSeconds;
             var state = new WaveEncounterState(
-                waves,
-                this.host.EndlessMode,
+                waveCount,
+                this.host.PlanWave,
                 telegraphSeconds,
+                this.host.EndlessMode,
                 skipOpeningWaveDelay: telegraphSeconds > 0f);
             state.Start();
             this.host.WaveState = state;
             Debug.Log(
-                $"[RoomWaveDirector] {this.host.RoomId} encounter started ({waves.Length} waves, endless={this.host.EndlessMode})",
+                $"[RoomWaveDirector] {this.host.RoomId} encounter started ({waveCount} waves, endless={this.host.EndlessMode})",
                 this.host);
         }
 
@@ -266,9 +273,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private bool CanSpawn()
         {
-            var prefab = this.host.WaveEnemyPrefab;
             var points = this.host.WaveSpawnPoints;
-            if (prefab == null || points == null || points.Length == 0)
+            if (points == null || points.Length == 0)
             {
                 Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
                 return false;
@@ -281,10 +287,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             var state = this.host.WaveState;
             var absoluteWave = state.AbsoluteWaveIndex;
-            var waves = this.host.WaveDefinitions;
+            var waveCount = this.host.WaveCount;
             Debug.Log(
                 $"[RoomWaveDirector] {this.host.RoomId} spawning wave {absoluteWave + 1}" +
-                (this.host.EndlessMode ? $" (loop {state.LoopsCompleted + 1})" : $"/{waves.Length}") +
+                (this.host.EndlessMode ? $" (loop {state.LoopsCompleted + 1})" : $"/{waveCount}") +
                 $" count={spawned}",
                 this.host);
         }
@@ -325,7 +331,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void SpawnOne(WaveDefinition wave, int index, WaveSpawnLayout.SpawnPose pose)
         {
-            var prefab = this.host.WaveEnemyPrefab;
+            var prefab = PrefabAt(wave, index);
+            if (prefab == null)
+            {
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
+                return;
+            }
+
             var position = pose.Position;
             var rotation = pose.Rotation;
             var instance = UnityEngine.Object.Instantiate(prefab, position, rotation);
@@ -403,7 +415,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 positions[i] = this.pendingPoses[i].Position;
             }
 
-            var coverRadius = SpawnTelegraphTiming.MeasureCoverRadius(this.host.WaveEnemyPrefab);
+            var coverRadius = CoverRadius(wave);
             this.spawnedThisRelease = 0;
             this.releasing = false;
             this.EnsureView().Begin(
@@ -414,6 +426,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 telegraphSeconds,
                 SpawnTelegraphTiming.StaggerSeconds);
             this.telegraphShown = true;
+        }
+
+        private static GameObject PrefabAt(WaveDefinition wave, int index)
+        {
+            if (wave.Prefabs == null || index < 0 || index >= wave.Prefabs.Length)
+            {
+                return null;
+            }
+
+            return wave.Prefabs[index];
+        }
+
+        private static float CoverRadius(WaveDefinition wave)
+        {
+            var radius = SpawnTelegraphTiming.MinimumCoverRadius;
+            if (wave.Prefabs == null)
+            {
+                return radius;
+            }
+
+            for (var i = 0; i < wave.Prefabs.Length; i++)
+            {
+                radius = Mathf.Max(radius, SpawnTelegraphTiming.MeasureCoverRadius(wave.Prefabs[i]));
+            }
+
+            return radius;
         }
 
         private SpawnTelegraphView EnsureView()

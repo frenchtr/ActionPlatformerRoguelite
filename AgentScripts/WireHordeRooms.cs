@@ -14,7 +14,6 @@ using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 public static class WireHordeRooms
 {
     private const string RoomsDir = "Assets/Scenes/Gameplay/Rooms";
-    private const string EnemyPrefabPath = "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab";
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
     private static readonly string[] HordeScenes =
@@ -42,23 +41,17 @@ public static class WireHordeRooms
         var log = new StringBuilder();
         // Load as Object so ephemeral script-run assemblies can assign the project SO reference.
         var signalBus = AssetDatabase.LoadMainAssetAtPath(SignalBusPath);
-        var enemy = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath);
 
         if (signalBus == null)
         {
             throw new System.InvalidOperationException($"Missing signal bus at {SignalBusPath}");
         }
 
-        if (enemy == null)
-        {
-            throw new System.InvalidOperationException($"Missing enemy prefab at {EnemyPrefabPath}");
-        }
-
         for (var i = 0; i < HordeScenes.Length; i++)
         {
             var sceneName = HordeScenes[i];
             var path = $"{RoomsDir}/{sceneName}.unity";
-            WireScene(path, sceneName, signalBus, enemy, log);
+            WireScene(path, sceneName, signalBus, log);
         }
 
         AssetDatabase.SaveAssets();
@@ -71,7 +64,6 @@ public static class WireHordeRooms
         string scenePath,
         string roomId,
         Object signalBus,
-        GameObject enemy,
         StringBuilder log)
     {
         var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
@@ -133,7 +125,9 @@ public static class WireHordeRooms
         var so = new SerializedObject(director);
         so.FindProperty("roomId").stringValue = roomId;
         so.FindProperty("room").objectReferenceValue = room;
-        so.FindProperty("enemyPrefab").objectReferenceValue = enemy;
+        so.FindProperty("plan").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/EncounterPlan.asset");
+        so.FindProperty("applyGuarantees").boolValue = false;
         so.FindProperty("signalBus").objectReferenceValue = signalBus;
         so.FindProperty("startOnEnable").boolValue = false;
         so.FindProperty("beginOnRoomEnter").boolValue = true;
@@ -146,11 +140,11 @@ public static class WireHordeRooms
             spawnProp.GetArrayElementAtIndex(i).objectReferenceValue = spawnPoints[i];
         }
 
-        var wavesProp = so.FindProperty("waves");
-        wavesProp.arraySize = 3;
-        SetWave(wavesProp.GetArrayElementAtIndex(0), 3, 0.5f);
-        SetWave(wavesProp.GetArrayElementAtIndex(1), 5, 1f);
-        SetWave(wavesProp.GetArrayElementAtIndex(2), 7, 1.25f);
+        var budgetsProp = so.FindProperty("waveBudgets");
+        budgetsProp.arraySize = 3;
+        budgetsProp.GetArrayElementAtIndex(0).intValue = 3;
+        budgetsProp.GetArrayElementAtIndex(1).intValue = 5;
+        budgetsProp.GetArrayElementAtIndex(2).intValue = 7;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
@@ -173,10 +167,5 @@ public static class WireHordeRooms
         return go.transform;
     }
 
-    private static void SetWave(SerializedProperty wave, int count, float delay)
-    {
-        wave.FindPropertyRelative("Count").intValue = count;
-        wave.FindPropertyRelative("DelayBeforeSpawn").floatValue = delay;
-    }
 }
 #endif

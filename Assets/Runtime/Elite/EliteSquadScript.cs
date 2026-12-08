@@ -36,10 +36,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnSessionArmed()
         {
+            this.host.MarkWaveOpened();
             this.state = new EliteEncounterState();
-            var spawned = 0;
-            spawned += this.SpawnElite();
-            spawned += this.SpawnEscorts();
+            var spawned = this.SpawnSquad();
             this.state.Start(spawned);
             Debug.Log(
                 $"[EliteEncounterDirector] {this.host.RoomId} encounter started (alive={spawned})",
@@ -67,27 +66,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
         }
 
-        private int SpawnElite()
+        private int SpawnSquad()
         {
-            var prefab = this.host.ElitePrefab;
-            var spawn = this.host.EliteSpawnPoint;
-            if (prefab == null || spawn == null)
+            var points = this.host.SpawnPoints;
+            var plan = this.host.Plan;
+            if (plan == null || points == null || points.Length == 0)
             {
-                Debug.LogError($"[EliteEncounterDirector] {this.host.RoomId} missing elite prefab or spawn", this.host);
+                Debug.LogError(
+                    $"[EliteEncounterDirector] {this.host.RoomId} missing encounter plan or spawn points",
+                    this.host);
                 return 0;
             }
 
-            var instance = UnityEngine.Object.Instantiate(prefab, spawn.position, spawn.rotation);
+            var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, points.Length);
+            var prefabs = EncounterBudgetPlanner.Plan(
+                plan.Entries,
+                this.host.WaveBudget,
+                this.host.ApplyGuarantees,
+                cap,
+                this.host.Random);
+            if (prefabs.Length == 0)
+            {
+                return 0;
+            }
+
+            var poses = WaveSpawnLayout.Select(points, prefabs.Length, this.host.Random);
+            var spawned = 0;
+            var count = poses.Length < prefabs.Length ? poses.Length : prefabs.Length;
+            for (var i = 0; i < count; i++)
+            {
+                spawned += this.SpawnOne(prefabs[i], i, poses[i]);
+            }
+
+            return spawned;
+        }
+
+        private int SpawnOne(GameObject prefab, int index, WaveSpawnLayout.SpawnPose pose)
+        {
+            if (prefab == null)
+            {
+                Debug.LogError(
+                    $"[EliteEncounterDirector] {this.host.RoomId} missing encounter plan or spawn points",
+                    this.host);
+                return 0;
+            }
+
+            var instance = UnityEngine.Object.Instantiate(prefab, pose.Position, pose.Rotation);
             EncounterStatScaler.ApplyTo(instance);
-            instance.name = $"{prefab.name}_Elite";
-            this.InjectPlayerIntoElite(instance);
+            instance.name = $"{prefab.name}_{index}";
+            this.InjectPlayer(instance);
             instance.SetActive(true);
             this.MoveSpawnToDirectorScene(instance);
-            SyncSpawnedMotor(instance, spawn.position, spawn.rotation);
+            SyncSpawnedMotor(instance, pose.Position, pose.Rotation);
             return this.RegisterAlive(instance);
         }
 
-        private void InjectPlayerIntoElite(GameObject eliteInstance)
+        private void InjectPlayer(GameObject instance)
         {
             var playerRoot = this.host.Player;
             if (playerRoot == null)
@@ -101,45 +135,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             this.host.Player = playerRoot;
-            var targetContext = eliteInstance.GetComponent<IPlayerTargetContext>();
-            targetContext?.SetPlayerTarget(playerRoot);
-        }
-
-        private int SpawnEscorts()
-        {
-            var prefab = this.host.EscortPrefab;
-            if (prefab == null)
+            if (instance.TryGetComponent<IPlayerTargetContext>(out var targetContext))
             {
-                Debug.LogError($"[EliteEncounterDirector] {this.host.RoomId} missing escort prefab", this.host);
-                return 0;
+                targetContext.SetPlayerTarget(playerRoot);
             }
-
-            var points = this.host.EscortSpawnPoints;
-            if (points == null || points.Length == 0)
-            {
-                Debug.LogError($"[EliteEncounterDirector] {this.host.RoomId} missing escort spawn points", this.host);
-                return 0;
-            }
-
-            var spawned = 0;
-            for (var i = 0; i < points.Length; i++)
-            {
-                var point = points[i];
-                if (point == null)
-                {
-                    continue;
-                }
-
-                var instance = UnityEngine.Object.Instantiate(prefab, point.position, point.rotation);
-                EncounterStatScaler.ApplyTo(instance);
-                instance.name = $"{prefab.name}_Escort_{i}";
-                instance.SetActive(true);
-                this.MoveSpawnToDirectorScene(instance);
-                SyncSpawnedMotor(instance, point.position, point.rotation);
-                spawned += this.RegisterAlive(instance);
-            }
-
-            return spawned;
         }
 
         private void MoveSpawnToDirectorScene(GameObject instance)

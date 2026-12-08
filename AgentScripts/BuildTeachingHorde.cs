@@ -17,7 +17,6 @@ public static class BuildTeachingHorde
     private const string RoomsDir = "Assets/Scenes/Gameplay/Rooms";
     private const string TeachingScenePath = RoomsDir + "/TeachingHorde.unity";
     private const string RoomPrefabPath = "Assets/Runtime/Kitbash/Rooms/Room_60x20x22.prefab";
-    private const string EnemyPrefabPath = "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab";
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
     private const string ChainPath = "Assets/Runtime/Run/Apr20 Encounter Chain.asset";
     private const string HubScenePath = "Assets/Scenes/Hub.unity";
@@ -27,7 +26,6 @@ public static class BuildTeachingHorde
     {
         var log = new StringBuilder();
         var signalBus = AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
-        var enemy = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath);
         var roomPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RoomPrefabPath);
 
         if (signalBus == null)
@@ -35,17 +33,12 @@ public static class BuildTeachingHorde
             throw new System.InvalidOperationException($"Missing signal bus at {SignalBusPath}");
         }
 
-        if (enemy == null)
-        {
-            throw new System.InvalidOperationException($"Missing enemy prefab at {EnemyPrefabPath}");
-        }
-
         if (roomPrefab == null)
         {
             throw new System.InvalidOperationException($"Missing room prefab at {RoomPrefabPath}");
         }
 
-        BuildTeachingRoom(roomPrefab, signalBus, enemy, log);
+        BuildTeachingRoom(roomPrefab, signalBus, log);
         UpdateEncounterChain(log);
         UpdateBuildSettings(log);
 
@@ -57,7 +50,6 @@ public static class BuildTeachingHorde
     private static void BuildTeachingRoom(
         GameObject roomPrefab,
         ScriptableSignalBus signalBus,
-        GameObject enemy,
         StringBuilder log)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -99,7 +91,9 @@ public static class BuildTeachingHorde
         var director = directorGo.AddComponent<RoomWaveDirector>();
         var directorSo = new SerializedObject(director);
         directorSo.FindProperty("roomId").stringValue = TeachingWaveConfig.RoomId;
-        directorSo.FindProperty("enemyPrefab").objectReferenceValue = enemy;
+        directorSo.FindProperty("plan").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/EncounterPlan.asset");
+        directorSo.FindProperty("applyGuarantees").boolValue = false;
         directorSo.FindProperty("signalBus").objectReferenceValue = signalBus;
         // Stay dormant on prefetch until the preceding Gate unlocks inhabitants.
         directorSo.FindProperty("startOnEnable").boolValue = false;
@@ -113,14 +107,12 @@ public static class BuildTeachingHorde
             spawnProp.GetArrayElementAtIndex(i).objectReferenceValue = spawnPoints[i];
         }
 
-        var waves = TeachingWaveConfig.CreateDefaultWaves();
-        var wavesProp = directorSo.FindProperty("waves");
-        wavesProp.arraySize = waves.Length;
-        for (var i = 0; i < waves.Length; i++)
+        var budgets = TeachingWaveConfig.CreateDefaultBudgets();
+        var budgetsProp = directorSo.FindProperty("waveBudgets");
+        budgetsProp.arraySize = budgets.Length;
+        for (var i = 0; i < budgets.Length; i++)
         {
-            var element = wavesProp.GetArrayElementAtIndex(i);
-            element.FindPropertyRelative("Count").intValue = waves[i].Count;
-            element.FindPropertyRelative("DelayBeforeSpawn").floatValue = waves[i].DelayBeforeSpawn;
+            budgetsProp.GetArrayElementAtIndex(i).intValue = budgets[i];
         }
 
         directorSo.ApplyModifiedPropertiesWithoutUndo();

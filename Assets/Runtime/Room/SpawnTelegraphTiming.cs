@@ -8,8 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     public static class SpawnTelegraphTiming
     {
         /// <summary>
-        /// How long a pillar takes to grow until it covers the enemy. Later waves use this
-        /// in place of <see cref="WaveDefinition.DelayBeforeSpawn"/>.
+        /// How long a pillar takes to grow until it covers the enemy. Later waves wait this long.
         /// </summary>
         public const float WarningSeconds = 2.5f;
 

@@ -1589,7 +1589,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.RoomWaveDirector
   roomId: Combat_03
   room: {fileID: 1344621524}
-  enemyPrefab: {fileID: 3476046305144883486, guid: 96489c1532b56c6bbbbad1fd8c644448, type: 3}
   spawnPoints:
   - {fileID: 855668595}
   - {fileID: 1667017606}
@@ -1600,13 +1599,12 @@ MonoBehaviour:
   - {fileID: 464745291}
   - {fileID: 2135144309}
   - {fileID: 88619367}
-  waves:
-  - Count: 6
-    DelayBeforeSpawn: 0.5
-  - Count: 9
-    DelayBeforeSpawn: 1
-  - Count: 13
-    DelayBeforeSpawn: 1.25
+  plan: {fileID: 11400000, guid: a6b7c8d9e0f14789a0b1c2d3e4f50617, type: 2}
+  waveBudgets:
+  - 6
+  - 9
+  - 13
+  applyGuarantees: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   startOnEnable: 0

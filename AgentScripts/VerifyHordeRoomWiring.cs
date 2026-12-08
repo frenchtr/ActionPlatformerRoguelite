@@ -43,7 +43,9 @@ public static class VerifyHordeRoomWiring
             var beginOnRoomEnter = so?.FindProperty("beginOnRoomEnter")?.boolValue ?? false;
             var endless = so?.FindProperty("endlessMode")?.boolValue ?? true;
             var spawnCount = so?.FindProperty("spawnPoints")?.arraySize ?? 0;
-            var enemy = so?.FindProperty("enemyPrefab")?.objectReferenceValue;
+            var plan = so?.FindProperty("plan")?.objectReferenceValue;
+            var budgets = so?.FindProperty("waveBudgets")?.arraySize ?? 0;
+            var applyGuarantees = so?.FindProperty("applyGuarantees")?.boolValue ?? true;
             var bus = so?.FindProperty("signalBus")?.objectReferenceValue;
             var roomRef = so?.FindProperty("room")?.objectReferenceValue;
 
@@ -84,7 +86,9 @@ public static class VerifyHordeRoomWiring
                 && !endless
                 && spawnCount >= 3
                 && eastHalf
-                && enemy != null
+                && plan != null
+                && budgets > 0
+                && !applyGuarantees
                 && bus != null
                 && roomRef != null;
 
@@ -93,7 +97,8 @@ public static class VerifyHordeRoomWiring
                 $"{path} room={roomOk} director={directorOk} parentedUnderRoom={parentedUnderRoom} " +
                 $"roomId={roomId} startOnEnable={startOnEnable} beginOnRoomEnter={beginOnRoomEnter} " +
                 $"endless={endless} spawns={spawnCount} spawnXs={spawnXs} eastHalf={eastHalf} " +
-                $"enemy={enemy != null} bus={bus != null} roomRef={roomRef != null} pass={scenePass}");
+                $"plan={plan != null} budgets={budgets} applyGuarantees={applyGuarantees} " +
+                $"bus={bus != null} roomRef={roomRef != null} pass={scenePass}");
         }
 
         log.AppendLine($"overallPass={pass}");

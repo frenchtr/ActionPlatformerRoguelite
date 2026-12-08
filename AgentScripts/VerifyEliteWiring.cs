@@ -35,9 +35,10 @@ public static class VerifyEliteWiring
         var so = new SerializedObject(dir);
         w.WriteLine($"beginOnRoomEnter={so.FindProperty("beginOnRoomEnter").boolValue}");
         w.WriteLine($"startOnEnable={so.FindProperty("startOnEnable").boolValue}");
-        w.WriteLine($"elitePrefab={(so.FindProperty("elitePrefab").objectReferenceValue != null)}");
-        w.WriteLine($"escortPrefab={(so.FindProperty("escortPrefab").objectReferenceValue != null)}");
-        w.WriteLine($"escortSpawnPoints={so.FindProperty("escortSpawnPoints").arraySize}");
+        w.WriteLine($"plan={(so.FindProperty("plan").objectReferenceValue != null)}");
+        w.WriteLine($"spawnPoints={so.FindProperty("spawnPoints").arraySize}");
+        w.WriteLine($"waveBudget={so.FindProperty("waveBudget").intValue}");
+        w.WriteLine($"applyGuarantees={so.FindProperty("applyGuarantees").boolValue}");
         w.WriteLine($"roomRef={(so.FindProperty("room").objectReferenceValue != null)}");
         if (!parentedUnderRoom)
         {

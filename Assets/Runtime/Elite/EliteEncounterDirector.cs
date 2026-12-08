@@ -1,3 +1,4 @@
+using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
@@ -21,16 +22,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private RoomModule room;
 
         [SerializeField]
-        private GameObject elitePrefab;
+        private EncounterPlan plan;
 
         [SerializeField]
-        private Transform eliteSpawnPoint;
+        [Tooltip("Candidate places one enemy can spawn. A wave uses at most 60% of these.")]
+        private Transform[] spawnPoints = Array.Empty<Transform>();
 
         [SerializeField]
-        private GameObject escortPrefab;
+        [Min(0)]
+        private int waveBudget = 6;
 
         [SerializeField]
-        private Transform[] escortSpawnPoints = System.Array.Empty<Transform>();
+        [Tooltip("Reserve catalog entries marked Guarantee Spawn before spending the rest of the budget.")]
+        private bool applyGuarantees = true;
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -51,6 +55,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private EncounterSession session;
         private EliteSquadScript squadScript;
         private RoomArmingView armingView;
+        private bool waveOpened;
+        private System.Random random;
 
         private ISignalBus Bus => this.signalBus;
 
@@ -89,6 +95,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         public void Wake()
         {
             this.BeginEncounter();
+        }
+
+        /// <summary>
+        /// Sets the budget for the single elite wave before it opens. Index 0 is that wave.
+        /// Once the wave has opened, the squad already planned keeps its composition.
+        /// </summary>
+        public void SetWaveBudget(int waveIndex, int budget)
+        {
+            if (waveIndex != 0 || this.waveOpened)
+            {
+                return;
+            }
+
+            this.waveBudget = budget > 0 ? budget : 0;
         }
 
         public void BeginEncounter()
@@ -162,13 +182,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             return this.room != null ? this.room.RoomId : null;
         }
 
-        internal GameObject ElitePrefab => this.elitePrefab;
+        internal EncounterPlan Plan => this.plan;
 
-        internal Transform EliteSpawnPoint => this.eliteSpawnPoint;
+        internal Transform[] SpawnPoints => this.spawnPoints;
 
-        internal GameObject EscortPrefab => this.escortPrefab;
+        internal int WaveBudget => this.waveBudget;
 
-        internal Transform[] EscortSpawnPoints => this.escortSpawnPoints;
+        internal bool ApplyGuarantees => this.applyGuarantees;
+
+        internal System.Random Random => this.random ??= new System.Random();
+
+        internal void MarkWaveOpened()
+        {
+            this.waveOpened = true;
+        }
 
         internal ScriptablePlayerService PlayerService => this.playerService;
 

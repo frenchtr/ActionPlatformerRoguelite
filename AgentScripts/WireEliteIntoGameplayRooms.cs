@@ -2,6 +2,7 @@
 using System.IO;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEditor;
@@ -18,8 +19,7 @@ public static class WireEliteIntoGameplayRooms
 {
     private const string GameplayScenePath = "Assets/Scenes/Gameplay.unity";
     private const string EliteScenePath = "Assets/Scenes/Gameplay/Rooms/Elite.unity";
-    private const string ElitePrefabPath = "Assets/Runtime/Elite/Elite.prefab";
-    private const string EscortPrefabPath = "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab";
+    private const string PlanPath = "Assets/Runtime/Room/EncounterPlan.asset";
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
     [MenuItem("APR/Wire Elite Into Gameplay Rooms")]
@@ -107,24 +107,28 @@ public static class WireEliteIntoGameplayRooms
         var eliteSpawn = EnsureChild(encounterRoot, "EliteSpawn", new Vector3(0f, 0f, 0f));
         var escort0 = EnsureChild(encounterRoot, "EscortSpawn_0", new Vector3(-4f, 0f, 0f));
         var escort1 = EnsureChild(encounterRoot, "EscortSpawn_1", new Vector3(4f, 0f, 0f));
+        // Two extra points so the 60% cap can place the elite plus two escorts.
+        var spare0 = EnsureChild(encounterRoot, "SpareSpawn_0", new Vector3(-2f, 0f, 0f));
+        var spare1 = EnsureChild(encounterRoot, "SpareSpawn_1", new Vector3(2f, 0f, 0f));
 
         var so = new SerializedObject(director);
-        so.FindProperty("roomId").stringValue = EliteEncounterDirector.DefaultRoomId;
         so.FindProperty("room").objectReferenceValue = room;
-        so.FindProperty("elitePrefab").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<GameObject>(ElitePrefabPath);
-        so.FindProperty("eliteSpawnPoint").objectReferenceValue = eliteSpawn;
-        so.FindProperty("escortPrefab").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<GameObject>(EscortPrefabPath);
+        so.FindProperty("plan").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<EncounterPlan>(PlanPath);
+        so.FindProperty("waveBudget").intValue = 6;
+        so.FindProperty("applyGuarantees").boolValue = true;
         so.FindProperty("signalBus").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
         so.FindProperty("startOnEnable").boolValue = false;
         so.FindProperty("beginOnRoomEnter").boolValue = true;
 
-        var escortsProp = so.FindProperty("escortSpawnPoints");
-        escortsProp.arraySize = 2;
-        escortsProp.GetArrayElementAtIndex(0).objectReferenceValue = escort0;
-        escortsProp.GetArrayElementAtIndex(1).objectReferenceValue = escort1;
+        var pointsProp = so.FindProperty("spawnPoints");
+        pointsProp.arraySize = 5;
+        pointsProp.GetArrayElementAtIndex(0).objectReferenceValue = eliteSpawn;
+        pointsProp.GetArrayElementAtIndex(1).objectReferenceValue = escort0;
+        pointsProp.GetArrayElementAtIndex(2).objectReferenceValue = escort1;
+        pointsProp.GetArrayElementAtIndex(3).objectReferenceValue = spare0;
+        pointsProp.GetArrayElementAtIndex(4).objectReferenceValue = spare1;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
