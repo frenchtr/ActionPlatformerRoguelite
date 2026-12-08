@@ -34,13 +34,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private InputActionAsset runtimeActions;
         private InputAction secondaryAction;
-        private InputAction cancelAction;
 
         public event Action<int> OfferingChosen;
 
         public event Action<int> RerollChosen;
-
-        public event Action BackChosen;
 
         public bool IsVisible => this.root != null && this.root.activeSelf;
 
@@ -108,31 +105,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             this.TryRerollFocusedCard();
-        }
-
-        private void LateUpdate()
-        {
-            // After PauseInput.Update, so Escape still counts as an open overlay and does not
-            // also open the pause menu on the same press.
-            if (!this.IsVisible
-                || !this.choicesInteractable
-                || this.cancelAction == null
-                || !this.cancelAction.WasPressedThisFrame())
-            {
-                return;
-            }
-
-            this.NotifyCancelPressed();
-        }
-
-        private void NotifyCancelPressed()
-        {
-            if (!this.IsVisible || !this.choicesInteractable)
-            {
-                return;
-            }
-
-            this.BackChosen?.Invoke();
         }
 
         public void Show(IReadOnlyList<OfferingPresentation> offerings)
@@ -460,18 +432,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.runtimeActions.name = this.actions.name + " (Offering Menu)";
             var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
             this.secondaryAction = map?.FindAction("Secondary", throwIfNotFound: false);
-            this.cancelAction = map?.FindAction("Cancel", throwIfNotFound: false);
             if (this.secondaryAction == null)
             {
                 Debug.LogWarning(
                     "[OfferingMenuView] Missing UI/Secondary action; gamepad West / R will not reroll.",
-                    this);
-            }
-
-            if (this.cancelAction == null)
-            {
-                Debug.LogWarning(
-                    "[OfferingMenuView] Missing UI/Cancel action; go back will not close a level-up.",
                     this);
             }
         }
@@ -479,7 +443,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private void EnableMenuInput()
         {
             this.secondaryAction?.Enable();
-            this.cancelAction?.Enable();
         }
 
         private void DisableMenuInput()
@@ -487,11 +450,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             if (this.secondaryAction != null)
             {
                 this.secondaryAction.Disable();
-            }
-
-            if (this.cancelAction != null)
-            {
-                this.cancelAction.Disable();
             }
         }
 
@@ -501,12 +459,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.secondaryAction.Disable();
                 this.secondaryAction = null;
-            }
-
-            if (this.cancelAction != null)
-            {
-                this.cancelAction.Disable();
-                this.cancelAction = null;
             }
 
             if (this.runtimeActions != null)

@@ -87,7 +87,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             CompositeOfferingPool overridePool = null;
-            var allowBack = !this.useEliteRewardPool && !this.useBossRewardPool;
             if (this.useEliteRewardPool)
             {
                 overridePool = this.eliteRewardPool;
@@ -99,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
             this.useBossRewardPool = false;
             this.useEliteRewardPool = false;
-            this.presenter.OpenChoices(overridePool, allowBack);
+            this.presenter.OpenChoices(overridePool);
         }
 
         private void EnsurePresenter()
@@ -124,8 +123,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.pool,
                 host,
                 onCloseRequested: this.RequestClose,
-                rerollsPerOffering: this.ResolveRerollsPerOffering(),
-                onBackRequested: this.RequestBack);
+                rerollsPerOffering: this.ResolveRerollsPerOffering());
             this.presenter.Initialize();
         }
 
@@ -205,17 +203,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
             this.uiService.PopOverlay(this);
             this.uiService.NotifyOfferingClosed();
-        }
-
-        private void RequestBack()
-        {
-            if (this.uiService == null || !this.uiService.IsBound)
-            {
-                return;
-            }
-
-            this.uiService.PopOverlay(this);
-            this.uiService.NotifyOfferingDismissed();
         }
     }
 }

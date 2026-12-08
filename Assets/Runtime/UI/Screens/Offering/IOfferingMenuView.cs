@@ -9,11 +9,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         event Action<int> RerollChosen;
 
-        /// <summary>
-        /// Raised when UI/Cancel is pressed after the entrance, on a visit the player can leave.
-        /// </summary>
-        event Action BackChosen;
-
         bool IsVisible { get; }
 
         void Show(IReadOnlyList<OfferingPresentation> offerings);

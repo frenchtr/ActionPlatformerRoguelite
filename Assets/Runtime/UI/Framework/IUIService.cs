@@ -28,11 +28,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         void NotifyOfferingClosed();
 
-        /// <summary>
-        /// Closes the open offering without taking a card. A level-up draft returns to the badge.
-        /// </summary>
-        void NotifyOfferingDismissed();
-
         bool PushBossOffering();
 
         bool PushEndlessContinue();

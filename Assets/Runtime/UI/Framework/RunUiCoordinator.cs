@@ -99,6 +99,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         public void NotifyOfferingClosed()
         {
+            this.SpendOpenLevelUp();
             this.isOfferingOpen = false;
             this.openKind = null;
             this.TryDrainForcedOfferings();
@@ -106,20 +107,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         }
 
         /// <summary>
-        /// Leaves the open draft without taking a card. A level-up returns to the front of the
-        /// badge queue. Elite and boss rewards are not restored.
+        /// A level-up stays on the badge until the player takes a card. Closing the overlay
+        /// is that choice. An empty draw never sets <see cref="openKind"/>, so it does not spend.
         /// </summary>
-        public void NotifyOfferingDismissed()
+        private void SpendOpenLevelUp()
         {
-            var restoreLevelUp = this.openKind == OfferingQueueKind.LevelUp;
-            this.NotifyOfferingClosed();
-            if (!restoreLevelUp)
+            if (this.openKind != OfferingQueueKind.LevelUp)
             {
                 return;
             }
 
-            this.queue.Insert(0, OfferingQueueKind.LevelUp);
-            this.RaisePendingChanged();
+            var index = this.queue.IndexOf(OfferingQueueKind.LevelUp);
+            if (index < 0)
+            {
+                return;
+            }
+
+            this.queue.RemoveAt(index);
         }
 
         /// <summary>
@@ -258,7 +262,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return false;
             }
 
-            this.queue.RemoveAt(index);
+            // Level-ups stay queued until the player takes a card. Elite and boss leave
+            // the queue when their overlay opens.
+            if (kind != OfferingQueueKind.LevelUp)
+            {
+                this.queue.RemoveAt(index);
+            }
+
             this.isOfferingOpen = true;
             this.openKind = kind;
             this.RaisePendingChanged();
