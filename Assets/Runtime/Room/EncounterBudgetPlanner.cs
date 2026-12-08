@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public const int ElitePriority = int.MaxValue;
 
         public static GameObject[] Plan(
-            IReadOnlyList<EncounterPlanEntry> entries,
+            IReadOnlyList<SpawnTableEntry> entries,
             int budget,
             int maxCount,
             System.Random random,
@@ -71,7 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         }
 
         public static int EffectivePriority(
-            EncounterPlanEntry entry,
+            SpawnTableEntry entry,
             bool eliteRoom,
             Func<GameObject, bool> isElite)
         {
@@ -83,17 +83,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return entry.Priority;
         }
 
-        private static bool IsElite(EncounterPlanEntry entry, Func<GameObject, bool> isElite)
+        private static bool IsElite(SpawnTableEntry entry, Func<GameObject, bool> isElite)
         {
             return entry.Prefab != null && isElite != null && isElite(entry.Prefab);
         }
 
-        private static List<List<EncounterPlanEntry>> CollectTiers(
-            IReadOnlyList<EncounterPlanEntry> entries,
+        private static List<List<SpawnTableEntry>> CollectTiers(
+            IReadOnlyList<SpawnTableEntry> entries,
             bool eliteRoom,
             Func<GameObject, bool> isElite)
         {
-            var ordered = new List<EncounterPlanEntry>();
+            var ordered = new List<SpawnTableEntry>();
             for (var i = 0; i < entries.Count; i++)
             {
                 var entry = entries[i];
@@ -111,12 +111,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             ordered.Sort((a, b) => b.Priority.CompareTo(a.Priority));
-            var tiers = new List<List<EncounterPlanEntry>>();
+            var tiers = new List<List<SpawnTableEntry>>();
             for (var i = 0; i < ordered.Count; i++)
             {
                 if (tiers.Count == 0 || tiers[tiers.Count - 1][0].Priority != ordered[i].Priority)
                 {
-                    tiers.Add(new List<EncounterPlanEntry>());
+                    tiers.Add(new List<SpawnTableEntry>());
                 }
 
                 tiers[tiers.Count - 1].Add(ordered[i]);
@@ -125,11 +125,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return tiers;
         }
 
-        private static List<EncounterPlanEntry> CollectAffordable(
-            List<EncounterPlanEntry> tier,
+        private static List<SpawnTableEntry> CollectAffordable(
+            List<SpawnTableEntry> tier,
             int remaining)
         {
-            var affordable = new List<EncounterPlanEntry>();
+            var affordable = new List<SpawnTableEntry>();
             for (var i = 0; i < tier.Count; i++)
             {
                 if (tier[i].Cost <= remaining)

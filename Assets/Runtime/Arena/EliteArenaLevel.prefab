@@ -156,14 +156,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b9a37744c6962a5db756fc3b8a31aa6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.EliteEncounterDirector
-  plan: {fileID: 11400000, guid: a6b7c8d9e0f14789a0b1c2d3e4f50617, type: 2}
+  spawnTable: {fileID: 11400000, guid: a6b7c8d9e0f14789a0b1c2d3e4f50617, type: 2}
+  encounterPlan: {fileID: 11400000, guid: e7a1b2c3d4e5f60718293a4b5c6d7e01, type: 2}
   spawnPoints:
   - {fileID: 7967328490952156452}
   - {fileID: 3565272320164827911}
   - {fileID: 5223448229980550494}
   - {fileID: 8100000000000000102}
   - {fileID: 8100000000000000112}
-  waveBudget: 6
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 1
 --- !u!1 &3978862043356118728

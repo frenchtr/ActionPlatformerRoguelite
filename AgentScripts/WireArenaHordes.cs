@@ -129,8 +129,10 @@ public static class WireArenaHordes
             var director = directorGo.GetComponent<RoomWaveDirector>();
             var so = new SerializedObject(director);
             so.FindProperty("roomId").stringValue = "FirstArena";
-            so.FindProperty("plan").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/EncounterPlan.asset");
+            so.FindProperty("spawnTable").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
+            so.FindProperty("encounterPlan").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/Plans/EncounterPlan_5_8.asset");
             so.FindProperty("signalBus").objectReferenceValue = bus;
             so.FindProperty("startOnEnable").boolValue = true;
             so.FindProperty("endlessMode").boolValue = true;
@@ -142,11 +144,6 @@ public static class WireArenaHordes
                 spawnProp.GetArrayElementAtIndex(i).objectReferenceValue = spawnPoints[i];
             }
 
-            var budgetsProp = so.FindProperty("waveBudgets");
-            budgetsProp.arraySize = 3;
-            budgetsProp.GetArrayElementAtIndex(0).intValue = 5;
-            budgetsProp.GetArrayElementAtIndex(1).intValue = 8;
-            budgetsProp.GetArrayElementAtIndex(2).intValue = 12;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, ArenaPrefabPath);

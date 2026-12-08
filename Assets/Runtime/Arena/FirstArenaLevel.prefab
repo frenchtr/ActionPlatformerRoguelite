@@ -365,11 +365,8 @@ MonoBehaviour:
   - {fileID: 6650089797923388459}
   - {fileID: 3247660546031300322}
   - {fileID: 221231004691308243}
-  plan: {fileID: 11400000, guid: a6b7c8d9e0f14789a0b1c2d3e4f50617, type: 2}
-  waveBudgets:
-  - 5
-  - 8
-  - 12
+  spawnTable: {fileID: 11400000, guid: a6b7c8d9e0f14789a0b1c2d3e4f50617, type: 2}
+  encounterPlan: {fileID: 11400000, guid: e7a1b2c3d4e5f60718293a4b5c6d7e03, type: 2}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 1
   endlessMode: 1

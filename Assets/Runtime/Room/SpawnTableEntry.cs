@@ -4,11 +4,11 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
-    /// One enemy the encounter planner can buy. Higher <see cref="Priority"/> is spent first.
+    /// One enemy the planner can buy. Higher <see cref="Priority"/> is spent first.
     /// Elite rooms lift prefabs that carry an elite marker above every authored priority.
     /// </summary>
     [Serializable]
-    public struct EncounterPlanEntry
+    public struct SpawnTableEntry
     {
         public GameObject Prefab;
 

@@ -23,15 +23,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private RoomModule room;
 
         [SerializeField]
-        private EncounterPlan plan;
+        [Tooltip("Enemies this room can buy, with a cost and a priority.")]
+        private SpawnTable spawnTable;
 
         [SerializeField]
         [Tooltip("Candidate places one enemy can spawn. A wave uses at most 60% of these.")]
         private Transform[] spawnPoints = Array.Empty<Transform>();
 
         [SerializeField]
-        [Min(0)]
-        private int waveBudget = 6;
+        [Tooltip("Waves in this fight and how much of the wallet each one may spend. The squad spends the first wave. A remainder wave takes whatever is left.")]
+        private EncounterPlan encounterPlan;
+
+        private int[] budgetOverrides;
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -100,17 +103,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         }
 
         /// <summary>
-        /// Sets the budget for the single elite wave before it opens. Index 0 is that wave.
+        /// Sets the budget for the elite squad before it opens. Index 0 is that wave.
         /// Once the wave has opened, the squad already planned keeps its composition.
+        /// A set ceiling replaces a remainder wave.
         /// </summary>
         public void SetWaveBudget(int waveIndex, int budget)
         {
-            if (waveIndex != 0 || this.waveOpened)
+            if (waveIndex != 0 || this.waveOpened || this.WaveCount <= 0)
             {
                 return;
             }
 
-            this.waveBudget = budget > 0 ? budget : 0;
+            this.EnsureOverrides();
+            this.budgetOverrides[0] = budget > 0 ? budget : 0;
         }
 
         /// <summary>
@@ -133,9 +138,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             snapshot.WalletCeiling = wallet.Ceiling;
             snapshot.EliteRoom = true;
             snapshot.PointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
-            snapshot.WaveCount = 1;
-            snapshot.Budgets.Add(this.waveBudget);
-            snapshot.SlotBudget = this.waveBudget;
+            snapshot.WaveCount = this.WaveCount > 0 ? this.WaveCount : 1;
+            snapshot.Budgets.Add(this.SlotAt(wallet.Current));
+            snapshot.RemainderWaves.Add(this.ShowsRemainder());
+            snapshot.SlotBudget = this.SlotAt(wallet.Current);
             snapshot.OpenedBudget = this.openedBudget;
             snapshot.Cap = this.openedBudget >= 0
                 ? this.openedCap
@@ -158,7 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             EncounterBudgetDebug.Describe(
-                this.plan != null ? this.plan.Entries : System.Array.Empty<EncounterPlanEntry>(),
+                this.spawnTable != null ? this.spawnTable.Entries : System.Array.Empty<SpawnTableEntry>(),
                 this.openedBudget,
                 this.openedPrefabs,
                 snapshot.Picks,
@@ -272,13 +278,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             return this.room != null ? this.room.RoomId : null;
         }
 
-        internal EncounterPlan Plan => this.plan;
+        internal SpawnTable SpawnTable => this.spawnTable;
 
         internal Transform[] SpawnPoints => this.spawnPoints;
 
-        internal int WaveBudget => this.AffordableBudget();
+        internal int WaveBudget => this.SpendableAt(this.ResolveBudget().Current);
 
-        internal int WaveCeiling => this.waveBudget;
+        internal int WaveCount => this.encounterPlan != null ? this.encounterPlan.WaveCount : 0;
 
         internal static bool IsElitePrefab(GameObject prefab)
         {
@@ -290,10 +296,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.ResolveBudget().Spend(this.CostOf(prefab));
         }
 
-        private int AffordableBudget()
+        private int SpendableAt(int walletCurrent)
         {
-            var wallet = this.ResolveBudget();
-            return this.waveBudget < wallet.Current ? this.waveBudget : wallet.Current;
+            var available = walletCurrent > 0 ? walletCurrent : 0;
+            if (this.TryOverride(out var ceiling))
+            {
+                return ceiling < available ? ceiling : available;
+            }
+
+            return this.encounterPlan != null
+                ? this.encounterPlan.Resolve(0, available)
+                : 0;
+        }
+
+        private int SlotAt(int walletCurrent)
+        {
+            if (this.TryOverride(out var ceiling))
+            {
+                return ceiling;
+            }
+
+            if (this.encounterPlan != null && this.encounterPlan.SpendsRemainder(0))
+            {
+                return walletCurrent > 0 ? walletCurrent : 0;
+            }
+
+            return this.encounterPlan != null ? this.encounterPlan.CeilingAt(0) : 0;
+        }
+
+        private bool ShowsRemainder()
+        {
+            return !this.TryOverride(out _)
+                && this.encounterPlan != null
+                && this.encounterPlan.SpendsRemainder(0);
+        }
+
+        private bool TryOverride(out int ceiling)
+        {
+            ceiling = 0;
+            if (this.budgetOverrides == null || this.budgetOverrides.Length == 0 || this.budgetOverrides[0] < 0)
+            {
+                return false;
+            }
+
+            ceiling = this.budgetOverrides[0];
+            return true;
+        }
+
+        private void EnsureOverrides()
+        {
+            if (this.budgetOverrides != null && this.budgetOverrides.Length > 0)
+            {
+                return;
+            }
+
+            this.budgetOverrides = new[] { -1 };
         }
 
         private EncounterBudget ResolveBudget()
@@ -309,12 +366,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private int CostOf(GameObject prefab)
         {
-            if (prefab == null || this.plan == null)
+            if (prefab == null || this.spawnTable == null)
             {
                 return 0;
             }
 
-            var entries = this.plan.Entries;
+            var entries = this.spawnTable.Entries;
             for (var i = 0; i < entries.Count; i++)
             {
                 if (entries[i].Prefab == prefab)

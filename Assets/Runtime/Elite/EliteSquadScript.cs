@@ -69,19 +69,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private int SpawnSquad()
         {
             var points = this.host.SpawnPoints;
-            var plan = this.host.Plan;
-            if (plan == null || points == null || points.Length == 0)
+            var table = this.host.SpawnTable;
+            if (table == null || points == null || points.Length == 0)
             {
                 this.host.RememberPlan(null, this.host.WaveBudget, 0, null);
                 Debug.LogError(
-                    $"[EliteEncounterDirector] {this.host.RoomId} missing encounter plan or spawn points",
+                    $"[EliteEncounterDirector] {this.host.RoomId} missing spawn table or spawn points",
                     this.host);
                 return 0;
             }
 
             var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, points.Length);
             var prefabs = EncounterBudgetPlanner.Plan(
-                plan.Entries,
+                table.Entries,
                 this.host.WaveBudget,
                 cap,
                 this.host.Random,
@@ -116,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             if (prefab == null)
             {
                 Debug.LogError(
-                    $"[EliteEncounterDirector] {this.host.RoomId} missing encounter plan or spawn points",
+                    $"[EliteEncounterDirector] {this.host.RoomId} missing spawn table or spawn points",
                     this.host);
                 return 0;
             }

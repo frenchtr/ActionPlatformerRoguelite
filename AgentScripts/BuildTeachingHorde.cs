@@ -91,8 +91,10 @@ public static class BuildTeachingHorde
         var director = directorGo.AddComponent<RoomWaveDirector>();
         var directorSo = new SerializedObject(director);
         directorSo.FindProperty("roomId").stringValue = TeachingWaveConfig.RoomId;
-        directorSo.FindProperty("plan").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/EncounterPlan.asset");
+        directorSo.FindProperty("spawnTable").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
+        directorSo.FindProperty("encounterPlan").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/Plans/EncounterPlan_Single.asset");
         directorSo.FindProperty("signalBus").objectReferenceValue = signalBus;
         // Stay dormant on prefetch until the preceding Gate unlocks inhabitants.
         directorSo.FindProperty("startOnEnable").boolValue = false;
@@ -104,14 +106,6 @@ public static class BuildTeachingHorde
         for (var i = 0; i < spawnPoints.Length; i++)
         {
             spawnProp.GetArrayElementAtIndex(i).objectReferenceValue = spawnPoints[i];
-        }
-
-        var budgets = TeachingWaveConfig.CreateDefaultBudgets();
-        var budgetsProp = directorSo.FindProperty("waveBudgets");
-        budgetsProp.arraySize = budgets.Length;
-        for (var i = 0; i < budgets.Length; i++)
-        {
-            budgetsProp.GetArrayElementAtIndex(i).intValue = budgets[i];
         }
 
         directorSo.ApplyModifiedPropertiesWithoutUndo();

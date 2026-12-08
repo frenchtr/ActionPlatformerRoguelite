@@ -19,7 +19,8 @@ public static class WireEliteIntoGameplayRooms
 {
     private const string GameplayScenePath = "Assets/Scenes/Gameplay.unity";
     private const string EliteScenePath = "Assets/Scenes/Gameplay/Rooms/Elite.unity";
-    private const string PlanPath = "Assets/Runtime/Room/EncounterPlan.asset";
+    private const string TablePath = "Assets/Runtime/Room/SpawnTable.asset";
+    private const string PlanPath = "Assets/Runtime/Room/Plans/EncounterPlan_Single.asset";
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
     [MenuItem("APR/Wire Elite Into Gameplay Rooms")]
@@ -113,9 +114,10 @@ public static class WireEliteIntoGameplayRooms
 
         var so = new SerializedObject(director);
         so.FindProperty("room").objectReferenceValue = room;
-        so.FindProperty("plan").objectReferenceValue =
+        so.FindProperty("spawnTable").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<SpawnTable>(TablePath);
+        so.FindProperty("encounterPlan").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<EncounterPlan>(PlanPath);
-        so.FindProperty("waveBudget").intValue = 6;
         so.FindProperty("signalBus").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
         so.FindProperty("startOnEnable").boolValue = false;

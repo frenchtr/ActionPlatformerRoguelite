@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     public sealed class EncounterBudget
     {
         /// <summary>
-        /// Enough for the largest authored room (wave ceilings 6 + 9 + 13) when it starts full.
+        /// Run purse a clear fills back up. The last wave of a fight spends what is left.
         /// </summary>
         public const int DefaultCeiling = 28;
 

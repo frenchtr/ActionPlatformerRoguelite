@@ -53,6 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public int Alive;
         public float Telegraph;
         public readonly List<int> Budgets = new List<int>();
+        public readonly List<bool> RemainderWaves = new List<bool>();
         public readonly List<EncounterBudgetPick> Picks = new List<EncounterBudgetPick>();
         public readonly List<Vector3> Chosen = new List<Vector3>();
         public readonly List<Vector3> Candidates = new List<Vector3>();
@@ -80,6 +81,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.Alive = 0;
             this.Telegraph = 0f;
             this.Budgets.Clear();
+            this.RemainderWaves.Clear();
             this.Picks.Clear();
             this.Chosen.Clear();
             this.Candidates.Clear();
@@ -106,7 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     public static class EncounterBudgetDebug
     {
         public static void Describe(
-            IReadOnlyList<EncounterPlanEntry> entries,
+            IReadOnlyList<SpawnTableEntry> entries,
             int budget,
             GameObject[] planned,
             List<EncounterBudgetPick> picks,
@@ -342,7 +344,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             {
                 var mark = snapshot.Armed && i == snapshot.WaveIndex;
                 text.Append(mark ? " [" : " ");
-                text.Append(snapshot.Budgets[i]);
+                var remainder = i < snapshot.RemainderWaves.Count && snapshot.RemainderWaves[i];
+                text.Append(remainder ? "rest" : snapshot.Budgets[i].ToString());
                 if (mark)
                 {
                     text.Append(']');
@@ -361,7 +364,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         }
 
         private static void Lookup(
-            IReadOnlyList<EncounterPlanEntry> entries,
+            IReadOnlyList<SpawnTableEntry> entries,
             GameObject prefab,
             out int cost,
             out int priority)

@@ -9,13 +9,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7c3e1a9b4d2f4e6a8b0c1d5e6f708192, type: 3}
-  m_Name: EncounterPlan
+  m_Script: {fileID: 11500000, guid: c4e8a1b27d6f4e0a9c3b5d7e1f2a4b60, type: 3}
+  m_Name: EncounterPlan_5_8
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.EncounterPlan
-  entries:
-  - Prefab: {fileID: 3476046305144883486, guid: 96489c1532b56c6bbbbad1fd8c644448, type: 3}
-    Cost: 1
-    Priority: 1
-  - Prefab: {fileID: 1908715471982574841, guid: 3ae47e60e710c6960a207e8ae63ec049, type: 3}
-    Cost: 4
-    Priority: 0
+  waves:
+  - Budget: 5
+    SpendRemainder: 0
+  - Budget: 8
+    SpendRemainder: 0
+  - Budget: 0
+    SpendRemainder: 1

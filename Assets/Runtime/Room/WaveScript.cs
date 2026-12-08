@@ -51,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             var waveCount = this.host.WaveCount;
             if (waveCount <= 0)
             {
-                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing wave budgets", this.host);
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing encounter plan", this.host);
                 return;
             }
 

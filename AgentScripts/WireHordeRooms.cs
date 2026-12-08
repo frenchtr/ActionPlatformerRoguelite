@@ -125,8 +125,10 @@ public static class WireHordeRooms
         var so = new SerializedObject(director);
         so.FindProperty("roomId").stringValue = roomId;
         so.FindProperty("room").objectReferenceValue = room;
-        so.FindProperty("plan").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/EncounterPlan.asset");
+        so.FindProperty("spawnTable").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
+        so.FindProperty("encounterPlan").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<EncounterPlan>(PlanFor(roomId));
         so.FindProperty("signalBus").objectReferenceValue = signalBus;
         so.FindProperty("startOnEnable").boolValue = false;
         so.FindProperty("beginOnRoomEnter").boolValue = true;
@@ -139,16 +141,24 @@ public static class WireHordeRooms
             spawnProp.GetArrayElementAtIndex(i).objectReferenceValue = spawnPoints[i];
         }
 
-        var budgetsProp = so.FindProperty("waveBudgets");
-        budgetsProp.arraySize = 3;
-        budgetsProp.GetArrayElementAtIndex(0).intValue = 3;
-        budgetsProp.GetArrayElementAtIndex(1).intValue = 5;
-        budgetsProp.GetArrayElementAtIndex(2).intValue = 7;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         log.AppendLine($"{scenePath} roomId={roomId} spawns={spawnPoints.Length} beginOnRoomEnter=true");
+    }
+
+    private static string PlanFor(string roomId)
+    {
+        switch (roomId)
+        {
+            case "Combat_01":
+                return "Assets/Runtime/Room/Plans/EncounterPlan_4_6.asset";
+            case "Combat_02":
+                return "Assets/Runtime/Room/Plans/EncounterPlan_5_8.asset";
+            default:
+                return "Assets/Runtime/Room/Plans/EncounterPlan_6_9.asset";
+        }
     }
 
     private static Transform EnsureChild(Transform parent, string name, Vector3 localPosition)

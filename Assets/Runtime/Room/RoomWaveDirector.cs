@@ -36,11 +36,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private Transform[] spawnPoints;
 
         [SerializeField]
-        private EncounterPlan plan;
+        [Tooltip("Enemies this room can buy, with a cost and a priority.")]
+        private SpawnTable spawnTable;
 
         [SerializeField]
-        [Tooltip("Spend this much of the encounter plan on each wave. The next wave that has not opened its wait yet reads the current value.")]
-        private int[] waveBudgets = { 3, 5, 7 };
+        [Tooltip("Waves in this fight and how much of the wallet each one may spend. A remainder wave takes whatever is left.")]
+        private EncounterPlan encounterPlan;
+
+        private int[] budgetOverrides;
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -148,17 +151,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         }
 
         /// <summary>
-        /// Sets the budget for one wave. A wave that has already opened its wait keeps the plan
-        /// it opened with. The next time that wave index opens, it spends this budget.
+        /// Sets the budget for one wave on this director. A wave that has already opened its wait
+        /// keeps the plan it opened with. The next time that wave index opens, it spends this
+        /// ceiling instead of the encounter plan, including a wave that would spend the remainder.
         /// </summary>
         public void SetWaveBudget(int waveIndex, int budget)
         {
-            if (this.waveBudgets == null || waveIndex < 0 || waveIndex >= this.waveBudgets.Length)
+            var count = this.WaveCount;
+            if (waveIndex < 0 || waveIndex >= count)
             {
                 return;
             }
 
-            this.waveBudgets[waveIndex] = budget > 0 ? budget : 0;
+            this.EnsureOverrides(count);
+            this.budgetOverrides[waveIndex] = budget > 0 ? budget : 0;
         }
 
         /// <summary>
@@ -194,10 +200,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 snapshot.Waiting = this.state.IsWaitingToSpawn;
                 snapshot.Telegraph = this.state.PreSpawnProgress;
                 snapshot.OpenedBudget = this.openedBudget;
-                snapshot.SlotBudget = this.BudgetAt(this.state.WaveIndex);
+                snapshot.SlotBudget = this.SlotAt(this.state.WaveIndex, wallet.Current);
                 snapshot.Cap = this.openedCap;
                 EncounterBudgetDebug.Describe(
-                    this.plan != null ? this.plan.Entries : System.Array.Empty<EncounterPlanEntry>(),
+                    this.spawnTable != null ? this.spawnTable.Entries : System.Array.Empty<SpawnTableEntry>(),
                     this.openedBudget,
                     wave.Prefabs,
                     snapshot.Picks,
@@ -208,7 +214,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            snapshot.SlotBudget = this.BudgetAt(0);
+            snapshot.SlotBudget = this.SlotAt(0, wallet.Current);
             snapshot.Cap = WaveSpawnLayout.ResolveCount(int.MaxValue, snapshot.PointCount);
         }
 
@@ -322,7 +328,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         internal Transform[] WaveSpawnPoints => this.spawnPoints;
 
-        internal int WaveCount => this.waveBudgets != null ? this.waveBudgets.Length : 0;
+        internal int WaveCount => this.encounterPlan != null ? this.encounterPlan.WaveCount : 0;
 
         internal void SpendSpawn(GameObject prefab)
         {
@@ -340,13 +346,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 wallet.Fill();
             }
 
-            var ceiling = this.BudgetAt(waveIndex);
-            var budget = ceiling < wallet.Current ? ceiling : wallet.Current;
+            var budget = this.SpendableAt(waveIndex, wallet.Current);
             var pointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
             var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
             this.random ??= new System.Random();
             var prefabs = EncounterBudgetPlanner.Plan(
-                this.plan != null ? this.plan.Entries : Array.Empty<EncounterPlanEntry>(),
+                this.spawnTable != null ? this.spawnTable.Entries : Array.Empty<SpawnTableEntry>(),
                 budget,
                 cap,
                 this.random);
@@ -388,12 +393,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private int CostOf(GameObject prefab)
         {
-            if (prefab == null || this.plan == null)
+            if (prefab == null || this.spawnTable == null)
             {
                 return 0;
             }
 
-            var entries = this.plan.Entries;
+            var entries = this.spawnTable.Entries;
             for (var i = 0; i < entries.Count; i++)
             {
                 if (entries[i].Prefab == prefab)
@@ -405,26 +410,94 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return 0;
         }
 
-        private int BudgetAt(int waveIndex)
+        private int SpendableAt(int waveIndex, int walletCurrent)
         {
-            if (this.waveBudgets == null || waveIndex < 0 || waveIndex >= this.waveBudgets.Length)
+            var available = walletCurrent > 0 ? walletCurrent : 0;
+            if (this.TryOverride(waveIndex, out var ceiling))
             {
-                return 0;
+                return ceiling < available ? ceiling : available;
             }
 
-            return this.waveBudgets[waveIndex];
+            return this.encounterPlan != null
+                ? this.encounterPlan.Resolve(waveIndex, available)
+                : 0;
         }
 
-        private void CopyBudgets(EncounterBudgetDebugSnapshot snapshot)
+        private int SlotAt(int waveIndex, int walletCurrent)
         {
-            if (this.waveBudgets == null)
+            if (this.TryOverride(waveIndex, out var ceiling))
+            {
+                return ceiling;
+            }
+
+            if (this.encounterPlan != null && this.encounterPlan.SpendsRemainder(waveIndex))
+            {
+                return walletCurrent > 0 ? walletCurrent : 0;
+            }
+
+            return this.encounterPlan != null ? this.encounterPlan.CeilingAt(waveIndex) : 0;
+        }
+
+        private bool ShowsRemainder(int waveIndex)
+        {
+            return !this.TryOverride(waveIndex, out _)
+                && this.encounterPlan != null
+                && this.encounterPlan.SpendsRemainder(waveIndex);
+        }
+
+        private bool TryOverride(int waveIndex, out int ceiling)
+        {
+            ceiling = 0;
+            if (this.budgetOverrides == null
+                || waveIndex < 0
+                || waveIndex >= this.budgetOverrides.Length
+                || this.budgetOverrides[waveIndex] < 0)
+            {
+                return false;
+            }
+
+            ceiling = this.budgetOverrides[waveIndex];
+            return true;
+        }
+
+        private void EnsureOverrides(int count)
+        {
+            if (this.budgetOverrides != null && this.budgetOverrides.Length == count)
             {
                 return;
             }
 
-            for (var i = 0; i < this.waveBudgets.Length; i++)
+            var next = new int[count];
+            for (var i = 0; i < count; i++)
             {
-                snapshot.Budgets.Add(this.waveBudgets[i]);
+                next[i] = -1;
+            }
+
+            if (this.budgetOverrides != null)
+            {
+                var copy = this.budgetOverrides.Length < count ? this.budgetOverrides.Length : count;
+                for (var i = 0; i < copy; i++)
+                {
+                    next[i] = this.budgetOverrides[i];
+                }
+            }
+
+            this.budgetOverrides = next;
+        }
+
+        private void CopyBudgets(EncounterBudgetDebugSnapshot snapshot)
+        {
+            var count = this.WaveCount;
+            if (count <= 0)
+            {
+                return;
+            }
+
+            var wallet = this.ResolveBudget();
+            for (var i = 0; i < count; i++)
+            {
+                snapshot.Budgets.Add(this.SlotAt(i, wallet.Current));
+                snapshot.RemainderWaves.Add(this.ShowsRemainder(i));
             }
         }
 
