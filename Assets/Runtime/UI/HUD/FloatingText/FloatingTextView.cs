@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using PrimeTween;
 using TMPro;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
@@ -19,16 +18,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
 
         private readonly List<Entry> pool = new();
 
-        public static Color ColorFor(FloatingTextKind kind)
+        public void Show(Vector2 canvasPoint, string label, FloatingTextStyle style)
         {
-            return kind == FloatingTextKind.Damage
-                ? DialogChromePalette.Ember
-                : DialogChromePalette.Ink;
-        }
-
-        public void Show(Vector2 canvasPoint, string label, FloatingTextKind kind)
-        {
-            if (this.template == null)
+            if (this.template == null || style == null)
             {
                 return;
             }
@@ -37,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
             entry.Token++;
             var token = entry.Token;
             entry.Text.text = label ?? string.Empty;
-            entry.Text.color = ColorFor(kind);
+            style.Apply(entry.Text);
             entry.Text.raycastTarget = false;
             entry.Rect.anchoredPosition = canvasPoint;
             entry.Group.alpha = 1f;

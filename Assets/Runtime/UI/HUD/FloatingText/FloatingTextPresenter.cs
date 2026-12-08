@@ -11,15 +11,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
         private readonly IFloatingTextView view;
         private readonly ISignalBus signalBus;
         private readonly Func<IHasHealth, Vector2?> project;
+        private readonly FloatingTextStyle damageStyle;
+        private readonly FloatingTextStyle healStyle;
 
         public FloatingTextPresenter(
             IFloatingTextView view,
             ISignalBus signalBus,
-            Func<IHasHealth, Vector2?> project)
+            Func<IHasHealth, Vector2?> project,
+            FloatingTextStyle damageStyle,
+            FloatingTextStyle healStyle)
         {
             this.view = view;
             this.signalBus = signalBus;
             this.project = project;
+            this.damageStyle = damageStyle;
+            this.healStyle = healStyle;
         }
 
         public void Initialize()
@@ -36,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
 
         private void OnDamaged(DamagedSignal signal)
         {
-            this.Present(signal.Amount, signal.Target, FloatingTextKind.Damage);
+            this.Present(signal.Amount, signal.Target, this.damageStyle);
         }
 
         private void OnHealed(HealedSignal signal)
@@ -46,12 +52,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
                 return;
             }
 
-            this.Present(signal.Amount, signal.Target, FloatingTextKind.Heal);
+            this.Present(signal.Amount, signal.Target, this.healStyle);
         }
 
-        private void Present(float amount, IHasHealth target, FloatingTextKind kind)
+        private void Present(float amount, IHasHealth target, FloatingTextStyle style)
         {
-            if (!TryFormat(amount, out var label) || target == null)
+            if (style == null || !TryFormat(amount, out var label) || target == null)
             {
                 return;
             }
@@ -62,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
                 return;
             }
 
-            this.view.Show(point.Value, label, kind);
+            this.view.Show(point.Value, label, style);
         }
 
         private static bool TryFormat(float amount, out string label)

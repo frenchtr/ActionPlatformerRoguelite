@@ -17,6 +17,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
         private ScriptableSignalBus signalBus;
 
         [SerializeField]
+        private FloatingTextStyle damageStyle;
+
+        [SerializeField]
+        private FloatingTextStyle healStyle;
+
+        [SerializeField]
         private float headClearance = FloatingTextProjection.DefaultHeadClearance;
 
         private FloatingTextPresenter presenter;
@@ -40,7 +46,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
                 return;
             }
 
-            this.presenter = new FloatingTextPresenter(this.view, this.signalBus, this.Project);
+            if (this.damageStyle == null || this.healStyle == null)
+            {
+                Debug.LogError("[FloatingText] Damage and heal styles are not assigned.", this);
+                return;
+            }
+
+            this.presenter = new FloatingTextPresenter(
+                this.view,
+                this.signalBus,
+                this.Project,
+                this.damageStyle,
+                this.healStyle);
             this.presenter.Initialize();
         }
 
