@@ -116,7 +116,6 @@ public static class WireEliteIntoGameplayRooms
         so.FindProperty("plan").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<EncounterPlan>(PlanPath);
         so.FindProperty("waveBudget").intValue = 6;
-        so.FindProperty("applyGuarantees").boolValue = true;
         so.FindProperty("signalBus").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
         so.FindProperty("startOnEnable").boolValue = false;

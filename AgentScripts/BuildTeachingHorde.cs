@@ -93,7 +93,6 @@ public static class BuildTeachingHorde
         directorSo.FindProperty("roomId").stringValue = TeachingWaveConfig.RoomId;
         directorSo.FindProperty("plan").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/EncounterPlan.asset");
-        directorSo.FindProperty("applyGuarantees").boolValue = false;
         directorSo.FindProperty("signalBus").objectReferenceValue = signalBus;
         // Stay dormant on prefetch until the preceding Gate unlocks inhabitants.
         directorSo.FindProperty("startOnEnable").boolValue = false;

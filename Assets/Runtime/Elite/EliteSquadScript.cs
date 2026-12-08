@@ -83,9 +83,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             var prefabs = EncounterBudgetPlanner.Plan(
                 plan.Entries,
                 this.host.WaveBudget,
-                this.host.ApplyGuarantees,
                 cap,
-                this.host.Random);
+                this.host.Random,
+                eliteRoom: true,
+                isElite: EliteEncounterDirector.IsElitePrefab);
             if (prefabs.Length == 0)
             {
                 this.host.RememberPlan(prefabs, this.host.WaveBudget, cap, null);
@@ -121,6 +122,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             var instance = UnityEngine.Object.Instantiate(prefab, pose.Position, pose.Rotation);
+            this.host.SpendSpawn(prefab);
             EncounterStatScaler.ApplyTo(instance);
             instance.name = $"{prefab.name}_{index}";
             this.InjectPlayer(instance);

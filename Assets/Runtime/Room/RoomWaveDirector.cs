@@ -43,10 +43,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private int[] waveBudgets = { 3, 5, 7 };
 
         [SerializeField]
-        [Tooltip("When enabled, catalog entries marked Guarantee Spawn are reserved before the rest of the budget is spent.")]
-        private bool applyGuarantees;
-
-        [SerializeField]
         private ScriptableSignalBus signalBus;
 
         [SerializeField]
@@ -77,6 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private int openedBudget = -1;
         private int openedCap;
         private Vector3[] chosenPoints = System.Array.Empty<Vector3>();
+        private EncounterBudget localBudget;
 
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
@@ -180,7 +177,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             snapshot.Armed = this.HasBegun;
             snapshot.Cleared = this.IsCleared;
             snapshot.Endless = this.endlessMode;
-            snapshot.ApplyGuarantees = this.applyGuarantees;
+            var wallet = this.ResolveBudget();
+            snapshot.WalletCurrent = wallet.Current;
+            snapshot.WalletCeiling = wallet.Ceiling;
             snapshot.PointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
             snapshot.WaveCount = this.WaveCount;
             this.CopyBudgets(snapshot);
@@ -200,7 +199,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 EncounterBudgetDebug.Describe(
                     this.plan != null ? this.plan.Entries : System.Array.Empty<EncounterPlanEntry>(),
                     this.openedBudget,
-                    this.applyGuarantees,
                     wave.Prefabs,
                     snapshot.Picks,
                     out var spent,
@@ -326,21 +324,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         internal int WaveCount => this.waveBudgets != null ? this.waveBudgets.Length : 0;
 
+        internal void SpendSpawn(GameObject prefab)
+        {
+            this.ResolveBudget().Spend(this.CostOf(prefab));
+        }
+
         internal WaveDefinition PlanWave(int waveIndex)
         {
-            var budget = 0;
-            if (this.waveBudgets != null && waveIndex >= 0 && waveIndex < this.waveBudgets.Length)
+            var wallet = this.ResolveBudget();
+            if (this.endlessMode
+                && waveIndex == 0
+                && this.state != null
+                && this.state.LoopsCompleted > 0)
             {
-                budget = this.waveBudgets[waveIndex];
+                wallet.Fill();
             }
 
+            var ceiling = this.BudgetAt(waveIndex);
+            var budget = ceiling < wallet.Current ? ceiling : wallet.Current;
             var pointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
             var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
             this.random ??= new System.Random();
             var prefabs = EncounterBudgetPlanner.Plan(
                 this.plan != null ? this.plan.Entries : Array.Empty<EncounterPlanEntry>(),
                 budget,
-                this.applyGuarantees,
                 cap,
                 this.random);
             this.openedBudget = budget;
@@ -366,6 +373,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             get => this.state;
             set => this.state = value;
+        }
+
+        private EncounterBudget ResolveBudget()
+        {
+            var shared = EncounterBudgetHost.Shared;
+            if (shared != null)
+            {
+                return shared;
+            }
+
+            return this.localBudget ??= EncounterBudget.CreateFull();
+        }
+
+        private int CostOf(GameObject prefab)
+        {
+            if (prefab == null || this.plan == null)
+            {
+                return 0;
+            }
+
+            var entries = this.plan.Entries;
+            for (var i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].Prefab == prefab)
+                {
+                    return entries[i].Cost > 0 ? entries[i].Cost : 0;
+                }
+            }
+
+            return 0;
         }
 
         private int BudgetAt(int waveIndex)

@@ -4,8 +4,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
-    /// One enemy the encounter planner can buy. Guaranteed entries are reserved
-    /// only when the director asks for guarantees; they are never random filler.
+    /// One enemy the encounter planner can buy. Higher <see cref="Priority"/> is spent first.
+    /// Elite rooms lift prefabs that carry an elite marker above every authored priority.
     /// </summary>
     [Serializable]
     public struct EncounterPlanEntry
@@ -15,6 +15,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         [Min(1)]
         public int Cost;
 
-        public bool GuaranteeSpawn;
+        public int Priority;
     }
 }

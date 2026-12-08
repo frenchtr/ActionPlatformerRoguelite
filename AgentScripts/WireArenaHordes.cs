@@ -131,7 +131,6 @@ public static class WireArenaHordes
             so.FindProperty("roomId").stringValue = "FirstArena";
             so.FindProperty("plan").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/EncounterPlan.asset");
-            so.FindProperty("applyGuarantees").boolValue = false;
             so.FindProperty("signalBus").objectReferenceValue = bus;
             so.FindProperty("startOnEnable").boolValue = true;
             so.FindProperty("endlessMode").boolValue = true;

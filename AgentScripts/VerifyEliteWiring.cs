@@ -38,7 +38,6 @@ public static class VerifyEliteWiring
         w.WriteLine($"plan={(so.FindProperty("plan").objectReferenceValue != null)}");
         w.WriteLine($"spawnPoints={so.FindProperty("spawnPoints").arraySize}");
         w.WriteLine($"waveBudget={so.FindProperty("waveBudget").intValue}");
-        w.WriteLine($"applyGuarantees={so.FindProperty("applyGuarantees").boolValue}");
         w.WriteLine($"roomRef={(so.FindProperty("room").objectReferenceValue != null)}");
         if (!parentedUnderRoom)
         {

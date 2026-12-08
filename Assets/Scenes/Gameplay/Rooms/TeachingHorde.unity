@@ -351,7 +351,6 @@ MonoBehaviour:
   plan: {fileID: 11400000, guid: a6b7c8d9e0f14789a0b1c2d3e4f50617, type: 2}
   waveBudgets:
   - 3
-  applyGuarantees: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   playerService: {fileID: 0}
   startOnEnable: 0

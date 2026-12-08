@@ -370,7 +370,6 @@ MonoBehaviour:
   - 5
   - 8
   - 12
-  applyGuarantees: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 1
   endlessMode: 1

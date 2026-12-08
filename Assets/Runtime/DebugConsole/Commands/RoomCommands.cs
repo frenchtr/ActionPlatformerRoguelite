@@ -163,6 +163,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
             return $"No encounter director for '{resolved}'.";
         }
 
+        [Command("encounter.wallet", "Print the shared encounter budget, or set it when an amount is passed.")]
+        private static string Wallet(int amount = -1)
+        {
+            var budget = EncounterBudgetHost.Shared;
+            if (budget == null)
+            {
+                return "Encounter budget is not available.";
+            }
+
+            if (amount >= 0)
+            {
+                budget.SetCurrent(amount);
+            }
+
+            return $"Encounter budget {budget.Current}/{budget.Ceiling}.";
+        }
+
+        [Command("encounter.wallet.add", "Add to the shared encounter budget, up to its ceiling.")]
+        private static string WalletAdd(int amount)
+        {
+            var budget = EncounterBudgetHost.Shared;
+            if (budget == null)
+            {
+                return "Encounter budget is not available.";
+            }
+
+            budget.Add(amount);
+            return $"Encounter budget {budget.Current}/{budget.Ceiling}.";
+        }
+
         [Command("encounter.overlay", "Show or hide the encounter budget overlay. Omit to toggle, or pass 1/0.")]
         private static string Overlay(int visible = -1)
         {

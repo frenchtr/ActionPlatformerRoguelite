@@ -2229,7 +2229,6 @@ MonoBehaviour:
   - {fileID: 910000061}
   - {fileID: 910000071}
   waveBudget: 6
-  applyGuarantees: 1
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 0
   beginOnRoomEnter: 1

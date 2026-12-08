@@ -15,7 +15,7 @@ MonoBehaviour:
   entries:
   - Prefab: {fileID: 3476046305144883486, guid: 96489c1532b56c6bbbbad1fd8c644448, type: 3}
     Cost: 1
-    GuaranteeSpawn: 0
+    Priority: 1
   - Prefab: {fileID: 1908715471982574841, guid: 3ae47e60e710c6960a207e8ae63ec049, type: 3}
     Cost: 4
-    GuaranteeSpawn: 1
+    Priority: 0

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -9,18 +10,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// </summary>
     public readonly struct EncounterBudgetPick
     {
-        public EncounterBudgetPick(string name, int cost, bool guarantee)
+        public EncounterBudgetPick(string name, int cost, int priority, bool elite)
         {
             this.Name = name;
             this.Cost = cost;
-            this.Guarantee = guarantee;
+            this.Priority = priority;
+            this.Elite = elite;
         }
 
         public string Name { get; }
 
         public int Cost { get; }
 
-        public bool Guarantee { get; }
+        public int Priority { get; }
+
+        public bool Elite { get; }
     }
 
     /// <summary>
@@ -34,7 +38,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public bool Cleared;
         public bool Endless;
         public bool Waiting;
-        public bool ApplyGuarantees;
+        public bool EliteRoom;
+        public int WalletCurrent;
+        public int WalletCeiling;
         public int WaveIndex;
         public int WaveCount;
         public int Loop;
@@ -59,7 +65,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.Cleared = false;
             this.Endless = false;
             this.Waiting = false;
-            this.ApplyGuarantees = false;
+            this.EliteRoom = false;
+            this.WalletCurrent = 0;
+            this.WalletCeiling = 0;
             this.WaveIndex = -1;
             this.WaveCount = 0;
             this.Loop = 0;
@@ -100,11 +108,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public static void Describe(
             IReadOnlyList<EncounterPlanEntry> entries,
             int budget,
-            bool applyGuarantees,
             GameObject[] planned,
             List<EncounterBudgetPick> picks,
             out int spent,
-            out int remainder)
+            out int remainder,
+            bool eliteRoom = false,
+            Func<GameObject, bool> isElite = null)
         {
             picks?.Clear();
             var remaining = budget > 0 ? budget : 0;
@@ -113,15 +122,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             {
                 for (var i = 0; i < planned.Length; i++)
                 {
-                    Lookup(entries, planned[i], out var cost, out var guarantee);
+                    Lookup(entries, planned[i], out var cost, out var priority);
                     var counted = cost > 0 ? cost : 0;
-                    var reserved = applyGuarantees && guarantee;
+                    var elite = eliteRoom
+                        && planned[i] != null
+                        && isElite != null
+                        && isElite(planned[i]);
+                    if (elite)
+                    {
+                        priority = EncounterBudgetPlanner.ElitePriority;
+                    }
+
                     picks?.Add(new EncounterBudgetPick(
                         planned[i] != null ? planned[i].name : "missing",
                         counted,
-                        reserved));
+                        priority,
+                        elite));
                     spentTotal += counted;
-                    if (reserved)
+                    if (elite)
                     {
                         remaining = counted >= remaining ? 0 : remaining - counted;
                     }
@@ -188,6 +206,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             var text = new StringBuilder();
+            text.Append(snapshot.WalletCurrent);
+            text.Append('/');
+            text.Append(snapshot.WalletCeiling);
+            text.Append('\n');
             text.Append(string.IsNullOrEmpty(snapshot.RoomId) ? "Encounter" : snapshot.RoomId);
             text.Append("  ");
             text.Append(string.IsNullOrEmpty(snapshot.Kind) ? "encounter" : snapshot.Kind);
@@ -218,7 +240,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 {
                     text.Append("opened budget ");
                     text.Append(snapshot.OpenedBudget);
-                    text.Append("  slot now ");
+                    text.Append("  ceiling ");
                     text.Append(snapshot.SlotBudget);
                 }
                 else
@@ -231,7 +253,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 text.Append(snapshot.Cap);
                 text.Append('/');
                 text.Append(snapshot.PointCount);
-                text.Append(snapshot.ApplyGuarantees ? "  guarantees on\n" : "  guarantees off\n");
+                text.Append('\n');
             }
             else
             {
@@ -239,7 +261,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 text.Append(snapshot.Cap);
                 text.Append('/');
                 text.Append(snapshot.PointCount);
-                text.Append(snapshot.ApplyGuarantees ? "  guarantees on\n" : "  guarantees off\n");
+                text.Append('\n');
             }
 
             AppendPicks(text, snapshot.Picks);
@@ -296,9 +318,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     text.Append(count);
                 }
 
-                if (pick.Guarantee)
+                if (pick.Elite)
                 {
-                    text.Append("  guarantee");
+                    text.Append("  elite");
                 }
 
                 text.Append("  cost ");
@@ -332,7 +354,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private static bool SamePick(EncounterBudgetPick candidate, EncounterBudgetPick pick)
         {
-            return candidate.Guarantee == pick.Guarantee
+            return candidate.Elite == pick.Elite
+                && candidate.Priority == pick.Priority
                 && candidate.Cost == pick.Cost
                 && string.Equals(candidate.Name, pick.Name, System.StringComparison.Ordinal);
         }
@@ -341,10 +364,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             IReadOnlyList<EncounterPlanEntry> entries,
             GameObject prefab,
             out int cost,
-            out bool guarantee)
+            out int priority)
         {
             cost = 0;
-            guarantee = false;
+            priority = 0;
             if (entries == null || prefab == null)
             {
                 return;
@@ -355,7 +378,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 if (entries[i].Prefab == prefab)
                 {
                     cost = entries[i].Cost;
-                    guarantee = entries[i].GuaranteeSpawn;
+                    priority = entries[i].Priority;
                     return;
                 }
             }

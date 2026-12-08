@@ -164,7 +164,6 @@ MonoBehaviour:
   - {fileID: 8100000000000000102}
   - {fileID: 8100000000000000112}
   waveBudget: 6
-  applyGuarantees: 1
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 1
 --- !u!1 &3978862043356118728

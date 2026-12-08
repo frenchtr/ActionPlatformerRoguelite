@@ -1365,7 +1365,6 @@ MonoBehaviour:
   - 6
   - 9
   - 13
-  applyGuarantees: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   playerService: {fileID: 0}
   startOnEnable: 0

@@ -359,6 +359,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             var position = pose.Position;
             var rotation = pose.Rotation;
             var instance = UnityEngine.Object.Instantiate(prefab, position, rotation);
+            this.host.SpendSpawn(prefab);
             EncounterStatScaler.ApplyTo(instance);
             var absoluteWave = this.host.WaveState.AbsoluteWaveIndex;
             instance.name = $"{prefab.name}_W{absoluteWave}_{index}";

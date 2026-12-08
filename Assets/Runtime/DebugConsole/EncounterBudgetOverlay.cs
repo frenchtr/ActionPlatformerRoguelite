@@ -69,14 +69,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             }
 
             this.EnsureStyles();
+            var wallet = EncounterBudgetHost.Shared;
+            var current = wallet != null ? wallet.Current : 0;
+            var ceiling = wallet != null ? wallet.Ceiling : 0;
+            if (this.follow != null)
+            {
+                this.follow.CopyBudgetDebug(this.snapshot);
+                if (wallet == null)
+                {
+                    current = this.snapshot.WalletCurrent;
+                    ceiling = this.snapshot.WalletCeiling;
+                }
+            }
+
+            var top = this.DrawBar(12f, current, ceiling);
             if (this.follow == null)
             {
-                this.DrawPanel("no encounter");
+                this.DrawPanel(top, "no encounter");
                 return;
             }
 
-            this.follow.CopyBudgetDebug(this.snapshot);
-            this.DrawPanel(EncounterBudgetDebug.Format(this.snapshot));
+            this.DrawPanel(top, EncounterBudgetDebug.Format(this.snapshot));
             this.DrawMarkers();
         }
 
@@ -99,12 +112,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             this.follow = EncounterBudgetDebug.Choose(roomId, this.sources);
         }
 
-        private void DrawPanel(string text)
+        private float DrawBar(float top, int current, int ceiling)
+        {
+            const float Width = 280f;
+            const float Height = 18f;
+            var rect = new Rect(12f, top, Width, Height);
+            this.DrawPlate(rect, 0.78f);
+            var span = ceiling > 0 ? ceiling : 1;
+            var fill = Mathf.Clamp01(current / (float)span);
+            var previous = GUI.color;
+            GUI.color = new Color(0.45f, 0.95f, 1f, 0.95f);
+            GUI.DrawTexture(new Rect(rect.x, rect.y, Width * fill, Height), this.pixel);
+            GUI.color = previous;
+            var caption = ceiling > 0 ? $"{current}/{ceiling}" : "0/0";
+            GUI.Label(new Rect(rect.x + 6f, rect.y - 1f, Width - 12f, Height), caption, this.chip);
+            return rect.yMax + 8f;
+        }
+
+        private void DrawPanel(float top, string text)
         {
             var content = new GUIContent(text);
             var width = this.label.CalcSize(content).x;
             var height = this.label.CalcHeight(content, width);
-            var rect = new Rect(12f, 12f, width + 20f, height + 16f);
+            var rect = new Rect(12f, top, width + 20f, height + 16f);
             this.DrawPlate(rect, 0.78f);
             GUI.Label(new Rect(rect.x + 10f, rect.y + 8f, width, height), content, this.label);
         }
@@ -137,8 +167,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
             for (var i = 0; i < this.snapshot.Chosen.Count; i++)
             {
-                var guarantee = i < this.snapshot.Picks.Count && this.snapshot.Picks[i].Guarantee;
-                var color = guarantee ? new Color(1f, 0.82f, 0.25f) : new Color(0.45f, 0.95f, 1f);
+                var elite = i < this.snapshot.Picks.Count && this.snapshot.Picks[i].Elite;
+                var color = elite ? new Color(1f, 0.82f, 0.25f) : new Color(0.45f, 0.95f, 1f);
                 var name = i < this.snapshot.Picks.Count ? this.snapshot.Picks[i].Name : null;
                 this.DrawMarker(camera, this.snapshot.Chosen[i], color, name);
             }

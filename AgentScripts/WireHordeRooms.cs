@@ -127,7 +127,6 @@ public static class WireHordeRooms
         so.FindProperty("room").objectReferenceValue = room;
         so.FindProperty("plan").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/EncounterPlan.asset");
-        so.FindProperty("applyGuarantees").boolValue = false;
         so.FindProperty("signalBus").objectReferenceValue = signalBus;
         so.FindProperty("startOnEnable").boolValue = false;
         so.FindProperty("beginOnRoomEnter").boolValue = true;

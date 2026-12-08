@@ -45,7 +45,6 @@ public static class VerifyHordeRoomWiring
             var spawnCount = so?.FindProperty("spawnPoints")?.arraySize ?? 0;
             var plan = so?.FindProperty("plan")?.objectReferenceValue;
             var budgets = so?.FindProperty("waveBudgets")?.arraySize ?? 0;
-            var applyGuarantees = so?.FindProperty("applyGuarantees")?.boolValue ?? true;
             var bus = so?.FindProperty("signalBus")?.objectReferenceValue;
             var roomRef = so?.FindProperty("room")?.objectReferenceValue;
 
@@ -88,7 +87,6 @@ public static class VerifyHordeRoomWiring
                 && eastHalf
                 && plan != null
                 && budgets > 0
-                && !applyGuarantees
                 && bus != null
                 && roomRef != null;
 
@@ -97,7 +95,7 @@ public static class VerifyHordeRoomWiring
                 $"{path} room={roomOk} director={directorOk} parentedUnderRoom={parentedUnderRoom} " +
                 $"roomId={roomId} startOnEnable={startOnEnable} beginOnRoomEnter={beginOnRoomEnter} " +
                 $"endless={endless} spawns={spawnCount} spawnXs={spawnXs} eastHalf={eastHalf} " +
-                $"plan={plan != null} budgets={budgets} applyGuarantees={applyGuarantees} " +
+                $"plan={plan != null} budgets={budgets} " +
                 $"bus={bus != null} roomRef={roomRef != null} pass={scenePass}");
         }
 

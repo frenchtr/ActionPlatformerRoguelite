@@ -34,10 +34,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private int waveBudget = 6;
 
         [SerializeField]
-        [Tooltip("Reserve catalog entries marked Guarantee Spawn before spending the rest of the budget.")]
-        private bool applyGuarantees = true;
-
-        [SerializeField]
         private ScriptableSignalBus signalBus;
 
         [SerializeField]
@@ -62,6 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private int openedCap;
         private GameObject[] openedPrefabs = System.Array.Empty<GameObject>();
         private Vector3[] chosenPoints = System.Array.Empty<Vector3>();
+        private EncounterBudget localBudget;
 
         private ISignalBus Bus => this.signalBus;
 
@@ -131,7 +128,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             snapshot.RoomId = this.RoomId;
             snapshot.Armed = this.HasBegun;
             snapshot.Cleared = this.IsCleared;
-            snapshot.ApplyGuarantees = this.applyGuarantees;
+            var wallet = this.ResolveBudget();
+            snapshot.WalletCurrent = wallet.Current;
+            snapshot.WalletCeiling = wallet.Ceiling;
+            snapshot.EliteRoom = true;
             snapshot.PointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
             snapshot.WaveCount = 1;
             snapshot.Budgets.Add(this.waveBudget);
@@ -160,11 +160,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             EncounterBudgetDebug.Describe(
                 this.plan != null ? this.plan.Entries : System.Array.Empty<EncounterPlanEntry>(),
                 this.openedBudget,
-                this.applyGuarantees,
                 this.openedPrefabs,
                 snapshot.Picks,
                 out var spent,
-                out var remainder);
+                out var remainder,
+                eliteRoom: true,
+                isElite: IsElitePrefab);
             snapshot.Spent = spent;
             snapshot.Remainder = remainder;
         }
@@ -275,9 +276,55 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         internal Transform[] SpawnPoints => this.spawnPoints;
 
-        internal int WaveBudget => this.waveBudget;
+        internal int WaveBudget => this.AffordableBudget();
 
-        internal bool ApplyGuarantees => this.applyGuarantees;
+        internal int WaveCeiling => this.waveBudget;
+
+        internal static bool IsElitePrefab(GameObject prefab)
+        {
+            return prefab != null && prefab.GetComponent<EliteMarker>() != null;
+        }
+
+        internal void SpendSpawn(GameObject prefab)
+        {
+            this.ResolveBudget().Spend(this.CostOf(prefab));
+        }
+
+        private int AffordableBudget()
+        {
+            var wallet = this.ResolveBudget();
+            return this.waveBudget < wallet.Current ? this.waveBudget : wallet.Current;
+        }
+
+        private EncounterBudget ResolveBudget()
+        {
+            var shared = EncounterBudgetHost.Shared;
+            if (shared != null)
+            {
+                return shared;
+            }
+
+            return this.localBudget ??= EncounterBudget.CreateFull();
+        }
+
+        private int CostOf(GameObject prefab)
+        {
+            if (prefab == null || this.plan == null)
+            {
+                return 0;
+            }
+
+            var entries = this.plan.Entries;
+            for (var i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].Prefab == prefab)
+                {
+                    return entries[i].Cost > 0 ? entries[i].Cost : 0;
+                }
+            }
+
+            return 0;
+        }
 
         internal System.Random Random => this.random ??= new System.Random();
 
