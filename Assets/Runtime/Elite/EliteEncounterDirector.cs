@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -119,7 +120,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         /// <summary>
         /// Caps what this room may spend. Ignored once the schedule has been built.
-        /// Zero clears the cap and leaves the wallet in charge.
+        /// Zero spends the run purse.
         /// </summary>
         public void SetMaximumBudget(int budget)
         {
@@ -138,6 +139,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 return;
             }
 
+            HordeBudgetPace.ApplyWallet(this.ResolveBudget());
+            this.maximumBudget = HordeBudgetPace.ResolveSpendCap(this.maximumBudget);
+            HordeBudgetPace.BeginSample(this.maximumBudget);
             var wallet = this.ResolveBudget();
             var points = this.spawnPoints != null ? this.spawnPoints.Length : 0;
             this.schedule = FormationSchedule.Build(
@@ -317,6 +321,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void OnClearedPublished()
         {
+            if (HordeBudgetPace.TryCompleteSample(Time.time))
+            {
+                HordeBudgetPace.ApplyWallet(this.ResolveBudget());
+            }
+
             Debug.Log($"[EliteEncounterDirector] {this.RoomId} CLEARED", this);
         }
 

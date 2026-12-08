@@ -1,7 +1,9 @@
 using System;
 using System.Threading.Tasks;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
@@ -266,7 +268,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     this.runSession.BeginRun(kit);
                 }
 
-                EncounterBudgetHost.Shared?.Fill();
+                HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
@@ -352,6 +354,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void PrepareNextRunChain()
         {
             RunThreat.Reset();
+            HordeBudgetPace.Reset();
+            HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
             if (this.chainGenerator.Director == null)
             {
                 this.chainGenerator.Director = new RunDepthWeightDirector();
@@ -467,7 +471,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     this.runSession.BeginRun(kit);
                 }
 
-                EncounterBudgetHost.Shared?.Fill();
+                HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
@@ -830,6 +834,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             ((ISignalBus)this.signalBus).Subscribe<RoomClearedSignal>(this.OnRoomCleared);
+            ((ISignalBus)this.signalBus).Subscribe<DamagedSignal>(this.OnPlayerDamaged);
+            ((ISignalBus)this.signalBus).Subscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.subscribedToRoomCleared = true;
         }
 
@@ -841,7 +847,66 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             ((ISignalBus)this.signalBus).Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
+            ((ISignalBus)this.signalBus).Unsubscribe<DamagedSignal>(this.OnPlayerDamaged);
+            ((ISignalBus)this.signalBus).Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.subscribedToRoomCleared = false;
+        }
+
+        private void OnPlayerDamaged(DamagedSignal signal)
+        {
+            if (!HordeBudgetPace.IsSampling || !this.IsPlayer(signal.Target))
+            {
+                return;
+            }
+
+            if (this.IsHoldBlocking())
+            {
+                HordeBudgetPace.NoteHoldBlock();
+                return;
+            }
+
+            HordeBudgetPace.NoteUnmitigated();
+        }
+
+        private void OnCombatImpact(CombatImpactSignal signal)
+        {
+            if (signal.Kind != CombatImpactKind.TimedBlock || !this.IsPlayer(signal.Target))
+            {
+                return;
+            }
+
+            HordeBudgetPace.NoteTimedBlock();
+        }
+
+        private bool IsPlayer(IHasHealth target)
+        {
+            if (target == null || this.playerRoot == null)
+            {
+                return false;
+            }
+
+            var owners = this.playerRoot.GetComponentsInChildren<IHasHealth>(true);
+            for (var i = 0; i < owners.Length; i++)
+            {
+                if (ReferenceEquals(owners[i], target))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsHoldBlocking()
+        {
+            if (this.playerRoot == null)
+            {
+                return false;
+            }
+
+            var block = this.playerRoot.GetComponent<BlockModule>()
+                ?? this.playerRoot.GetComponentInChildren<BlockModule>(true);
+            return block != null && block.IsBlocking;
         }
 
         private void TrySubscribeRunEnded()
