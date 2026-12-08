@@ -135,6 +135,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 
             return $"{director.DebugSkipWave()} (via={source})";
         }
+
+        [Command("encounter.budget", "Set a wave budget on the active encounter. An open wave keeps the plan it already made.")]
+        private static string SetBudget(int waveIndex, int budget, string roomId = null)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRoomId(roomId, out var resolved, out var source))
+            {
+                return "No room context. Use room.list or select room <id>.";
+            }
+
+            if (DebugConsolePlayerResolver.TryResolveWaveDirector(resolved, out var director))
+            {
+                director.SetWaveBudget(waveIndex, budget);
+                return
+                    $"Requested wave {waveIndex} budget {budget} on '{resolved}' (via={source}). " +
+                    "An open wave keeps its plan.";
+            }
+
+            if (DebugConsolePlayerResolver.TryResolveEliteDirector(resolved, out var elite))
+            {
+                elite.SetWaveBudget(waveIndex, budget);
+                return
+                    $"Requested elite budget {budget} on '{resolved}' (via={source}). " +
+                    "The squad keeps its plan after it opens.";
+            }
+
+            return $"No encounter director for '{resolved}'.";
+        }
+
+        [Command("encounter.overlay", "Show or hide the encounter budget overlay. Omit to toggle, or pass 1/0.")]
+        private static string Overlay(int visible = -1)
+        {
+            if (visible < 0)
+            {
+                EncounterBudgetOverlay.Visible = !EncounterBudgetOverlay.Visible;
+            }
+            else
+            {
+                EncounterBudgetOverlay.Visible = visible != 0;
+            }
+
+            return EncounterBudgetOverlay.Visible
+                ? "Encounter budget overlay shown."
+                : "Encounter budget overlay hidden. Press F3 or run encounter.overlay to show it.";
+        }
     }
 }
 #endif

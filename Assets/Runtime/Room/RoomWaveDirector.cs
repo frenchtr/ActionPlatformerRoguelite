@@ -21,7 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// Prefetch may load Horde scenes early. Encounters stay <see cref="IDormantEncounter">dormant</see>
     /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
     /// </summary>
-    public class RoomWaveDirector : MonoBehaviour, IDormantEncounter
+    public class RoomWaveDirector : MonoBehaviour, IDormantEncounter, IEncounterBudgetDebugSource
     {
         private const int HordeSettleFrames = 2;
 
@@ -74,6 +74,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private WaveScript waveScript;
         private RoomArmingView armingView;
         private System.Random random;
+        private int openedBudget = -1;
+        private int openedCap;
+        private Vector3[] chosenPoints = System.Array.Empty<Vector3>();
 
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
@@ -159,6 +162,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             this.waveBudgets[waveIndex] = budget > 0 ? budget : 0;
+        }
+
+        /// <summary>
+        /// Fills a debug snapshot of the wave that is open and the budget the next open will read.
+        /// </summary>
+        public void CopyBudgetDebug(EncounterBudgetDebugSnapshot snapshot)
+        {
+            if (snapshot == null)
+            {
+                return;
+            }
+
+            snapshot.Clear();
+            snapshot.Kind = "horde";
+            snapshot.RoomId = this.RoomId;
+            snapshot.Armed = this.HasBegun;
+            snapshot.Cleared = this.IsCleared;
+            snapshot.Endless = this.endlessMode;
+            snapshot.ApplyGuarantees = this.applyGuarantees;
+            snapshot.PointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
+            snapshot.WaveCount = this.WaveCount;
+            this.CopyBudgets(snapshot);
+            this.CopyCandidates(snapshot);
+            this.CopyChosen(snapshot);
+
+            if (this.state != null && this.state.TryCopyOpenedWave(out var wave))
+            {
+                snapshot.WaveIndex = this.state.WaveIndex;
+                snapshot.Loop = this.state.LoopsCompleted;
+                snapshot.Alive = this.state.AliveCount;
+                snapshot.Waiting = this.state.IsWaitingToSpawn;
+                snapshot.Telegraph = this.state.PreSpawnProgress;
+                snapshot.OpenedBudget = this.openedBudget;
+                snapshot.SlotBudget = this.BudgetAt(this.state.WaveIndex);
+                snapshot.Cap = this.openedCap;
+                EncounterBudgetDebug.Describe(
+                    this.plan != null ? this.plan.Entries : System.Array.Empty<EncounterPlanEntry>(),
+                    this.openedBudget,
+                    this.applyGuarantees,
+                    wave.Prefabs,
+                    snapshot.Picks,
+                    out var spent,
+                    out var remainder);
+                snapshot.Spent = spent;
+                snapshot.Remainder = remainder;
+                return;
+            }
+
+            snapshot.SlotBudget = this.BudgetAt(0);
+            snapshot.Cap = WaveSpawnLayout.ResolveCount(int.MaxValue, snapshot.PointCount);
         }
 
         /// <summary>Debug: kill every non-player <see cref="KillableBehaviour"/> in this director's scene.</summary>
@@ -257,6 +310,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return this.roomId;
         }
 
+        internal void RememberChosenPoints(Vector3[] points)
+        {
+            if (points == null || points.Length == 0)
+            {
+                this.chosenPoints = System.Array.Empty<Vector3>();
+                return;
+            }
+
+            this.chosenPoints = new Vector3[points.Length];
+            System.Array.Copy(points, this.chosenPoints, points.Length);
+        }
+
         internal Transform[] WaveSpawnPoints => this.spawnPoints;
 
         internal int WaveCount => this.waveBudgets != null ? this.waveBudgets.Length : 0;
@@ -278,6 +343,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 this.applyGuarantees,
                 cap,
                 this.random);
+            this.openedBudget = budget;
+            this.openedCap = cap;
             return new WaveDefinition
             {
                 Count = prefabs.Length,
@@ -299,6 +366,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             get => this.state;
             set => this.state = value;
+        }
+
+        private int BudgetAt(int waveIndex)
+        {
+            if (this.waveBudgets == null || waveIndex < 0 || waveIndex >= this.waveBudgets.Length)
+            {
+                return 0;
+            }
+
+            return this.waveBudgets[waveIndex];
+        }
+
+        private void CopyBudgets(EncounterBudgetDebugSnapshot snapshot)
+        {
+            if (this.waveBudgets == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.waveBudgets.Length; i++)
+            {
+                snapshot.Budgets.Add(this.waveBudgets[i]);
+            }
+        }
+
+        private void CopyCandidates(EncounterBudgetDebugSnapshot snapshot)
+        {
+            if (this.spawnPoints == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.spawnPoints.Length; i++)
+            {
+                if (this.spawnPoints[i] != null)
+                {
+                    snapshot.Candidates.Add(this.spawnPoints[i].position);
+                }
+            }
+        }
+
+        private void CopyChosen(EncounterBudgetDebugSnapshot snapshot)
+        {
+            for (var i = 0; i < this.chosenPoints.Length; i++)
+            {
+                snapshot.Chosen.Add(this.chosenPoints[i]);
+            }
         }
     }
 }

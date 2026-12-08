@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
@@ -14,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
     /// Prefetch may load the Elite scene early. Stays <see cref="IDormantEncounter">dormant</see>
     /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
     /// </summary>
-    public sealed class EliteEncounterDirector : MonoBehaviour, IDormantEncounter
+    public sealed class EliteEncounterDirector : MonoBehaviour, IDormantEncounter, IEncounterBudgetDebugSource
     {
         public const string DefaultRoomId = "Elite";
 
@@ -57,6 +58,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private RoomArmingView armingView;
         private bool waveOpened;
         private System.Random random;
+        private int openedBudget = -1;
+        private int openedCap;
+        private GameObject[] openedPrefabs = System.Array.Empty<GameObject>();
+        private Vector3[] chosenPoints = System.Array.Empty<Vector3>();
 
         private ISignalBus Bus => this.signalBus;
 
@@ -109,6 +114,90 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             this.waveBudget = budget > 0 ? budget : 0;
+        }
+
+        /// <summary>
+        /// Fills a debug snapshot of the elite squad the budget bought.
+        /// </summary>
+        public void CopyBudgetDebug(EncounterBudgetDebugSnapshot snapshot)
+        {
+            if (snapshot == null)
+            {
+                return;
+            }
+
+            snapshot.Clear();
+            snapshot.Kind = "elite";
+            snapshot.RoomId = this.RoomId;
+            snapshot.Armed = this.HasBegun;
+            snapshot.Cleared = this.IsCleared;
+            snapshot.ApplyGuarantees = this.applyGuarantees;
+            snapshot.PointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
+            snapshot.WaveCount = 1;
+            snapshot.Budgets.Add(this.waveBudget);
+            snapshot.SlotBudget = this.waveBudget;
+            snapshot.OpenedBudget = this.openedBudget;
+            snapshot.Cap = this.openedBudget >= 0
+                ? this.openedCap
+                : WaveSpawnLayout.ResolveCount(int.MaxValue, snapshot.PointCount);
+            snapshot.Alive = this.AliveCount;
+            if (this.waveOpened)
+            {
+                snapshot.WaveIndex = 0;
+            }
+
+            CopyPoints(this.spawnPoints, snapshot.Candidates);
+            for (var i = 0; i < this.chosenPoints.Length; i++)
+            {
+                snapshot.Chosen.Add(this.chosenPoints[i]);
+            }
+
+            if (this.openedBudget < 0)
+            {
+                return;
+            }
+
+            EncounterBudgetDebug.Describe(
+                this.plan != null ? this.plan.Entries : System.Array.Empty<EncounterPlanEntry>(),
+                this.openedBudget,
+                this.applyGuarantees,
+                this.openedPrefabs,
+                snapshot.Picks,
+                out var spent,
+                out var remainder);
+            snapshot.Spent = spent;
+            snapshot.Remainder = remainder;
+        }
+
+        internal void RememberPlan(GameObject[] prefabs, int budget, int cap, Vector3[] chosen)
+        {
+            this.openedPrefabs = prefabs ?? System.Array.Empty<GameObject>();
+            this.openedBudget = budget > 0 ? budget : 0;
+            this.openedCap = cap > 0 ? cap : 0;
+            if (chosen == null || chosen.Length == 0)
+            {
+                this.chosenPoints = System.Array.Empty<Vector3>();
+                return;
+            }
+
+            this.chosenPoints = new Vector3[chosen.Length];
+            System.Array.Copy(chosen, this.chosenPoints, chosen.Length);
+        }
+
+        private static void CopyPoints(Transform[] points, List<Vector3> destination)
+        {
+            if (points == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < points.Length; i++)
+            {
+                if (points[i] != null)
+                {
+                    destination.Add(points[i].position);
+                }
+            }
         }
 
         public void BeginEncounter()

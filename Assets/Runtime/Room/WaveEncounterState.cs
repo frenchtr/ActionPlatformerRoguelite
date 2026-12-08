@@ -118,6 +118,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return true;
         }
 
+        public bool TryCopyOpenedWave(out WaveDefinition wave)
+        {
+            wave = this.openedWave;
+            return this.waveIndex >= 0 && this.waveIndex < this.waveCount;
+        }
+
         public bool TryConsumeSpawn(out WaveDefinition wave)
         {
             wave = default;

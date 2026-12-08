@@ -132,6 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             var poses = this.SelectPoses(wave.Count);
+            this.Remember(poses);
             if (poses.Length == 0)
             {
                 Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
@@ -295,6 +296,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 this.host);
         }
 
+        private void Remember(WaveSpawnLayout.SpawnPose[] poses)
+        {
+            if (poses == null || poses.Length == 0)
+            {
+                this.host.RememberChosenPoints(null);
+                return;
+            }
+
+            var positions = new Vector3[poses.Length];
+            for (var i = 0; i < poses.Length; i++)
+            {
+                positions[i] = poses[i].Position;
+            }
+
+            this.host.RememberChosenPoints(positions);
+        }
+
         private WaveSpawnLayout.SpawnPose[] SelectPoses(int count)
         {
             this.random ??= new System.Random();
@@ -404,6 +422,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             this.pendingPoses = this.SelectPoses(wave.Count);
+            this.Remember(this.pendingPoses);
             if (this.pendingPoses.Length == 0)
             {
                 return;

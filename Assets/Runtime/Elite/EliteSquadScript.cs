@@ -72,6 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             var plan = this.host.Plan;
             if (plan == null || points == null || points.Length == 0)
             {
+                this.host.RememberPlan(null, this.host.WaveBudget, 0, null);
                 Debug.LogError(
                     $"[EliteEncounterDirector] {this.host.RoomId} missing encounter plan or spawn points",
                     this.host);
@@ -87,10 +88,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 this.host.Random);
             if (prefabs.Length == 0)
             {
+                this.host.RememberPlan(prefabs, this.host.WaveBudget, cap, null);
                 return 0;
             }
 
             var poses = WaveSpawnLayout.Select(points, prefabs.Length, this.host.Random);
+            var chosen = new Vector3[poses.Length];
+            for (var i = 0; i < poses.Length; i++)
+            {
+                chosen[i] = poses[i].Position;
+            }
+
+            this.host.RememberPlan(prefabs, this.host.WaveBudget, cap, chosen);
             var spawned = 0;
             var count = poses.Length < prefabs.Length ? poses.Length : prefabs.Length;
             for (var i = 0; i < count; i++)
