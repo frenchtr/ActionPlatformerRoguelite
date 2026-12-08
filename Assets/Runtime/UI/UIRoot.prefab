@@ -439,6 +439,7 @@ GameObject:
   - component: {fileID: 7236215678195926162}
   - component: {fileID: 8205615844242189214}
   - component: {fileID: 1344377401464285516}
+  - component: {fileID: 5847291038475629103}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -507,6 +508,20 @@ MonoBehaviour:
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6
+--- !u!114 &5847291038475629103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6411486575051229320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5e7a91b3d4f4a6e8b0c2d1f5a7e9b3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework.MenuScrollInput
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  pixelsPerSecond: 900
 --- !u!1 &6905770874484507826
 GameObject:
   m_ObjectHideFlags: 0
