@@ -1,5 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
@@ -165,14 +166,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void ReleaseWallet_RestoresTheFullPurse_WithoutMovingTheCap()
+        public void EliteSchedule_KeepsThePacePurse_AndAClearMovesIt()
         {
-            var wallet = new EncounterBudget(HordeBudgetScore.OpeningCap, 1);
-            HordeBudgetPace.ReleaseWallet(wallet);
+            var root = new GameObject("ElitePace");
+            root.SetActive(false);
+            var director = root.AddComponent<EliteEncounterDirector>();
+            try
+            {
+                typeof(EliteEncounterDirector)
+                    .GetMethod("BuildSchedule", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(director, null);
 
-            Assert.That(wallet.Ceiling, Is.EqualTo(EncounterBudget.DefaultCeiling));
-            Assert.That(wallet.Current, Is.EqualTo(EncounterBudget.DefaultCeiling));
-            Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.OpeningCap));
+                var armed = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(armed);
+                Assert.That(armed.WalletCeiling, Is.EqualTo(HordeBudgetScore.OpeningCap));
+                Assert.That(armed.WalletCurrent, Is.EqualTo(HordeBudgetScore.OpeningCap));
+                Assert.That(armed.RoomMaximum, Is.EqualTo(HordeBudgetScore.OpeningCap));
+                Assert.That(HordeBudgetPace.IsSampling, Is.True);
+                Assert.That(HordeBudgetPace.Cap, Is.EqualTo(HordeBudgetScore.OpeningCap));
+
+                typeof(EliteEncounterDirector)
+                    .GetMethod("OnClearedPublished", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(director, null);
+
+                var cleared = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(cleared);
+                Assert.That(
+                    HordeBudgetPace.Cap,
+                    Is.EqualTo(HordeBudgetScore.OpeningCap + HordeBudgetScore.FullCreditStep));
+                Assert.That(cleared.WalletCeiling, Is.EqualTo(HordeBudgetPace.Cap));
+                Assert.That(cleared.WalletCurrent, Is.EqualTo(HordeBudgetPace.Cap));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                HordeBudgetPace.Reset();
+            }
         }
 
         [Test]
