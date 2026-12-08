@@ -7,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
     /// MonoBehaviour host/factory for atomic typed attack indicators.
-    /// Owns shared presentation settings and pools reusable dual-layer box indicators.
+    /// Owns shared presentation settings and pools reusable aim-line indicators.
     /// </summary>
     public sealed class AttackTelegraphVisual : MonoBehaviour
     {
@@ -39,7 +39,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private readonly List<WarpAttackIndicator> warpPool = new();
         private readonly List<IAttackIndicator> activeIndicators = new();
 
-        private Material sharedMaterial;
         private Transform container;
         private int slashCursor;
         private int slamCursor;
@@ -202,9 +201,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return indicator;
         }
 
-        private DualLayerBoxAttackIndicator CreateIndicator()
+        private AimBoxAttackIndicator CreateIndicator()
         {
-            return new DualLayerBoxAttackIndicator(this.container, this.sharedMaterial, this.presentation);
+            return new AimBoxAttackIndicator(this.container, this.presentation);
         }
 
         private void ResolveTemplate()
@@ -218,11 +217,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (this.visualRenderer == null && this.visualRoot != null)
             {
                 this.visualRenderer = this.visualRoot.GetComponentInChildren<Renderer>();
-            }
-
-            if (this.visualRenderer != null)
-            {
-                this.sharedMaterial = this.visualRenderer.sharedMaterial;
             }
         }
 
@@ -247,6 +241,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private void HideLegacyTemplate()
         {
+            if (this.visualRenderer != null)
+            {
+                this.visualRenderer.enabled = false;
+            }
+
             if (this.visualRoot != null && this.visualRoot != this.transform)
             {
                 this.visualRoot.gameObject.SetActive(false);

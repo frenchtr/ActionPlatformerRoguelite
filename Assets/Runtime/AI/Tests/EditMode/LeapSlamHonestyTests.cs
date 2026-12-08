@@ -189,7 +189,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
 
             public float Progress => 0f;
 
-            public void Show(Vector3 worldCenter, Vector3 size, float telegraphDuration, AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center)
+            public void Show(
+                Vector3 worldCenter,
+                Vector3 size,
+                float telegraphDuration,
+                AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center,
+                float defenseWindowDuration = 0f)
             {
             }
 

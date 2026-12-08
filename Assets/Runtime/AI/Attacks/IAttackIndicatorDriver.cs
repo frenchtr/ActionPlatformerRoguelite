@@ -10,9 +10,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
     {
         IAttackIndicator Active { get; set; }
 
-        void Show(IAttackHitShape shape, float telegraphDuration, AttackIndicatorOrigin origin);
+        void Show(
+            IAttackHitShape shape,
+            float telegraphDuration,
+            AttackIndicatorOrigin origin,
+            float defenseWindowDuration);
 
-        void TickTelegraph(IAttackHitShape shape, bool canTrackPlayer, float telegraphDuration, AttackIndicatorOrigin origin);
+        void TickTelegraph(
+            IAttackHitShape shape,
+            bool canTrackPlayer,
+            float telegraphDuration,
+            AttackIndicatorOrigin origin,
+            float defenseWindowDuration);
 
         void OnActiveEnter();
 

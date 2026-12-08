@@ -3,14 +3,14 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 {
     /// <summary>
-    /// Typed wrapper around an atomic <see cref="DualLayerBoxAttackIndicator"/> with a fixed family color.
+    /// Typed wrapper around an atomic <see cref="AimBoxAttackIndicator"/> with a fixed family color.
     /// </summary>
     public abstract class BoxAttackIndicator : IAttackIndicator
     {
-        private readonly DualLayerBoxAttackIndicator indicator;
+        private readonly AimBoxAttackIndicator indicator;
         private readonly Color color;
 
-        protected BoxAttackIndicator(DualLayerBoxAttackIndicator indicator, Color color)
+        protected BoxAttackIndicator(AimBoxAttackIndicator indicator, Color color)
         {
             this.indicator = indicator;
             this.color = color;
@@ -26,9 +26,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             Vector3 worldCenter,
             Vector3 size,
             float telegraphDuration,
-            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center)
+            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center,
+            float defenseWindowDuration = 0f)
         {
-            this.indicator.Show(worldCenter, size, this.color, telegraphDuration, origin);
+            this.indicator.Show(worldCenter, size, this.color, telegraphDuration, origin, defenseWindowDuration);
         }
 
         public void ShowOuterPreview(Vector3 worldCenter, Vector3 size)

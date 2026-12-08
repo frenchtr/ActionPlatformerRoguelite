@@ -15,7 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             Vector3 worldCenter,
             Vector3 size,
             float telegraphDuration,
-            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center);
+            AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center,
+            float defenseWindowDuration = 0f);
 
         void UpdateLayout(Vector3 worldCenter, Vector3 size);
 

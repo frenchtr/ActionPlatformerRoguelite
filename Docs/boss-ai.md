@@ -19,13 +19,15 @@ All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **B
 
 Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/AI/AttackIndicators/`:
 
-- **`DualLayerBoxAttackIndicator`** — one danger zone: translucent outer (**where**) + PrimeTween inner grow (**when**) + impact flash.
-- **`AttackIndicatorOrigin`** — inner fill grows from `Left` / `Right` / `Top` / `Bottom` / `Center` (etc.) so the indicator reads where the attack is coming from.
+- **`AimBoxAttackIndicator`** — one danger zone drawn with Aim Indicators 2D line quads: translucent outer (**where**) + inner grow (**when**) + a top-edge defense-window band + impact flash.
+- **`DefenseWindowMark`** — the band layout. The left piece shrinks across the wind-up. The cool-white right piece is the shared parry and timed-block press and stays put. The inner fill shifts to that color while the window is open. The outer silhouette stays the family color. A window of 0 draws no band.
+- **`AttackIndicatorOrigin`** — inner fill grows from `Left` / `Right` / `Top` / `Bottom` / `Center` (etc.) so the indicator reads where the attack is coming from. Left and center origins share the same top band.
 - **Typed wrappers** — `SlashAttackIndicator`, `SlamAttackIndicator`, `ChargeAttackIndicator`, `BeamAttackIndicator`, `WarpAttackIndicator`.
 - **`AttackTelegraphVisual`** — MonoBehaviour host/factory that pools those indicators; verbs acquire via `Acquire(...)` / `AcquireSlam()` etc.
 - Directional verbs (slash / charge / beam) grow from the source side via facing (`FromHorizontalFacing`); AoE slam / warp use `Center`.
-- Layout updates preserve grow progress so retargeting does not restart the countdown read.
-- **LeapSlam** keeps the full-size landing marker through the air (`Active`) phase and flashes/hides on recovery when damage applies.
+- The band uses the verb's pre-impact defense window even when the attack is not parryable, because timed block shares that beat. Charge-lane previews stay outer-only.
+- Layout updates preserve grow progress so retargeting does not restart the countdown read. `MoveTo` carries the band with the zone.
+- **LeapSlam** keeps the full-size landing marker through the air (`Active`) phase and flashes/hides on recovery when damage applies. The flash clears the band.
 - **SlamBarrage** acquires one `SlamAttackIndicator` per zone (atomic, no shared extras list).
 
 ## Subgraph Representation Rules

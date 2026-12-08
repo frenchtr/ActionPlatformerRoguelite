@@ -14,7 +14,8 @@
         "Unity.Behavior",
         "Unity.Behavior.GraphFramework",
         "Unity.Behavior.SerializableGUID",
-        "Unity.Timeline"
+        "Unity.Timeline",
+        "WalldoffStudios.AimIndicatorsV2"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

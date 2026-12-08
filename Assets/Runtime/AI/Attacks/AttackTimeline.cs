@@ -187,7 +187,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                     this.shape,
                     canTrackPlayer,
                     this.scheduler.TelegraphDuration,
-                    this.Host.IndicatorGrowthOrigin());
+                    this.Host.IndicatorGrowthOrigin(),
+                    this.Host.PreImpactDefenseWindow());
                 this.Host.OnTelegraphTick(deltaTime, canTrackPlayer);
                 this.UpdateParryWindowIndicator();
             }
@@ -252,7 +253,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             this.indicatorDriver?.Show(
                 this.shape,
                 this.scheduler.TelegraphDuration,
-                this.Host.IndicatorGrowthOrigin());
+                this.Host.IndicatorGrowthOrigin(),
+                this.Host.PreImpactDefenseWindow());
         }
 
         public void Cancel()
@@ -297,7 +299,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                 worldCenter,
                 size,
                 this.scheduler.TelegraphDuration,
-                this.Host.IndicatorGrowthOrigin());
+                this.Host.IndicatorGrowthOrigin(),
+                this.Host.PreImpactDefenseWindow());
         }
 
         public void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
@@ -311,7 +314,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                     worldCenter,
                     size,
                     this.scheduler.TelegraphDuration,
-                    this.Host.IndicatorGrowthOrigin());
+                    this.Host.IndicatorGrowthOrigin(),
+                    this.Host.PreImpactDefenseWindow());
             }
             else
             {

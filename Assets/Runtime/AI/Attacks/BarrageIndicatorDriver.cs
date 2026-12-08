@@ -22,7 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public IAttackIndicator Active { get; set; }
 
-        public void Show(IAttackHitShape shape, float telegraphDuration, AttackIndicatorOrigin origin)
+        public void Show(
+            IAttackHitShape shape,
+            float telegraphDuration,
+            AttackIndicatorOrigin origin,
+            float defenseWindowDuration)
         {
             this.zones.Clear();
             this.Active = null;
@@ -37,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             {
                 shape.CopyIndicatorZone(i, out var center, out var size);
                 var slam = pool.AcquireSlam();
-                slam.Show(center, size, telegraphDuration, origin);
+                slam.Show(center, size, telegraphDuration, origin, defenseWindowDuration);
                 this.zones.Add(slam);
             }
 
@@ -48,7 +52,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             IAttackHitShape shape,
             bool canTrackPlayer,
             float telegraphDuration,
-            AttackIndicatorOrigin origin)
+            AttackIndicatorOrigin origin,
+            float defenseWindowDuration)
         {
             if (!canTrackPlayer || shape == null || !shape.LayoutChanged || shape.IndicatorZoneCount == 0)
             {
