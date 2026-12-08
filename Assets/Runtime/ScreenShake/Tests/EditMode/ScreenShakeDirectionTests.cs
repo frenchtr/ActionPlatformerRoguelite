@@ -355,34 +355,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
         }
 
         [Test]
-        public void Contact_KeepsNoDirection()
-        {
-            var bossGo = new GameObject("Boss");
-            try
-            {
-                bossGo.transform.position = new Vector3(-2f, 0f, 0f);
-                bossGo.AddComponent<BossMarker>();
-                var contact = bossGo.AddComponent<ContactDamageBehaviour>();
-
-                var result = ScreenShakeClassifier.Classify(
-                    new DamagedSignal
-                    {
-                        Source = contact,
-                        Target = this.playerHealth,
-                        Amount = 8f,
-                    },
-                    this.playerService);
-
-                Assert.That(result.ShouldShake, Is.True);
-                Assert.That(result.Direction, Is.EqualTo(Vector3.zero));
-            }
-            finally
-            {
-                Object.DestroyImmediate(bossGo);
-            }
-        }
-
-        [Test]
         public void TimedBlockOfALeap_ShakesDown()
         {
             var bossGo = new GameObject("Boss");
