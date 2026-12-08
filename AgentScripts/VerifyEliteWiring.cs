@@ -37,7 +37,7 @@ public static class VerifyEliteWiring
         w.WriteLine($"startOnEnable={so.FindProperty("startOnEnable").boolValue}");
         w.WriteLine($"spawnTable={(so.FindProperty("spawnTable").objectReferenceValue != null)}");
         w.WriteLine($"spawnPoints={so.FindProperty("spawnPoints").arraySize}");
-        w.WriteLine($"encounterPlan={(so.FindProperty("encounterPlan").objectReferenceValue != null)}");
+        w.WriteLine($"formations={so.FindProperty("formations").arraySize}");
         w.WriteLine($"roomRef={(so.FindProperty("room").objectReferenceValue != null)}");
         if (!parentedUnderRoom)
         {

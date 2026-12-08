@@ -1,3 +1,4 @@
+using System;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -36,12 +37,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnSessionArmed()
         {
-            this.host.MarkWaveOpened();
+            this.host.BuildSchedule();
             this.state = new EliteEncounterState();
-            var spawned = this.SpawnSquad();
-            this.state.Start(spawned);
+            var spawned = this.SpawnWave(0);
+            this.state.StartEncounter(this.host.WaveCount, spawned);
+            this.SpawnUntilPresent();
             Debug.Log(
-                $"[EliteEncounterDirector] {this.host.RoomId} encounter started (alive={spawned})",
+                $"[EliteEncounterDirector] {this.host.RoomId} encounter started (alive={this.state.AliveCount}, waves={this.host.WaveCount})",
                 this.host);
         }
 
@@ -57,8 +59,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             this.state.NotifyTargetDied();
+            this.SpawnUntilPresent();
             Debug.Log(
-                $"[EliteEncounterDirector] {this.host.RoomId} target died; alive={this.state.AliveCount} cleared={this.state.IsCleared}",
+                $"[EliteEncounterDirector] {this.host.RoomId} target died; alive={this.state.AliveCount} wave={this.state.WaveIndex} cleared={this.state.IsCleared}",
                 this.host);
         }
 
@@ -66,30 +69,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
         }
 
-        private int SpawnSquad()
+        private void SpawnUntilPresent()
+        {
+            var guard = 0;
+            while (this.state != null && this.state.AwaitingNextWave && guard < 32)
+            {
+                guard++;
+                var spawned = this.SpawnWave(this.state.WaveIndex + 1);
+                this.state.BeginNextWave(spawned);
+            }
+        }
+
+        private int SpawnWave(int waveIndex)
         {
             var points = this.host.SpawnPoints;
             var table = this.host.SpawnTable;
             if (table == null || points == null || points.Length == 0)
             {
-                this.host.RememberPlan(null, this.host.WaveBudget, 0, null);
+                this.host.RememberPlan(waveIndex, null, 0, 0, null, null);
                 Debug.LogError(
                     $"[EliteEncounterDirector] {this.host.RoomId} missing spawn table or spawn points",
                     this.host);
                 return 0;
             }
 
+            var schedule = this.host.Schedule;
+            if (schedule == null || waveIndex < 0 || waveIndex >= schedule.Length)
+            {
+                if (this.host.Formations == null || this.host.Formations.Length == 0)
+                {
+                    Debug.LogError(
+                        $"[EliteEncounterDirector] {this.host.RoomId} missing formation",
+                        this.host);
+                }
+
+                this.host.RememberPlan(waveIndex, null, 0, 0, null, null);
+                return 0;
+            }
+
+            var wave = schedule[waveIndex];
+            var prefabs = wave.Prefabs ?? Array.Empty<GameObject>();
             var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, points.Length);
-            var prefabs = EncounterBudgetPlanner.Plan(
-                table.Entries,
-                this.host.WaveBudget,
-                cap,
-                this.host.Random,
-                eliteRoom: true,
-                isElite: EliteEncounterDirector.IsElitePrefab);
             if (prefabs.Length == 0)
             {
-                this.host.RememberPlan(prefabs, this.host.WaveBudget, cap, null);
+                this.host.RememberPlan(waveIndex, prefabs, wave.Share, cap, wave.FormationName, null);
                 return 0;
             }
 
@@ -100,18 +123,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 chosen[i] = poses[i].Position;
             }
 
-            this.host.RememberPlan(prefabs, this.host.WaveBudget, cap, chosen);
+            this.host.RememberPlan(waveIndex, prefabs, wave.Share, cap, wave.FormationName, chosen);
             var spawned = 0;
             var count = poses.Length < prefabs.Length ? poses.Length : prefabs.Length;
             for (var i = 0; i < count; i++)
             {
-                spawned += this.SpawnOne(prefabs[i], i, poses[i]);
+                spawned += this.SpawnOne(prefabs[i], waveIndex, i, poses[i]);
             }
 
             return spawned;
         }
 
-        private int SpawnOne(GameObject prefab, int index, WaveSpawnLayout.SpawnPose pose)
+        private int SpawnOne(GameObject prefab, int waveIndex, int index, WaveSpawnLayout.SpawnPose pose)
         {
             if (prefab == null)
             {
@@ -124,7 +147,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             var instance = UnityEngine.Object.Instantiate(prefab, pose.Position, pose.Rotation);
             this.host.SpendSpawn(prefab);
             EncounterStatScaler.ApplyTo(instance);
-            instance.name = $"{prefab.name}_{index}";
+            instance.name = $"{prefab.name}_W{waveIndex}_{index}";
             this.InjectPlayer(instance);
             instance.SetActive(true);
             this.MoveSpawnToDirectorScene(instance);

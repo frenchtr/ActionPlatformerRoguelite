@@ -5,7 +5,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
-    /// Enemies a wave can buy. Each row is a prefab, its cost, and its priority.
+    /// Price catalog for enemy prefabs. A room does not pick from this list;
+    /// its formations do, and each prefab has one cost.
     /// </summary>
     [CreateAssetMenu(
         fileName = "SpawnTable",

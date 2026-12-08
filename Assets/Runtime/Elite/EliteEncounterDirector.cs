@@ -11,7 +11,7 @@ using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 {
     /// <summary>
-    /// Spawns one elite and escorts, then publishes <see cref="RoomClearedSignal"/> when all die.
+    /// Plays the room's formation schedule, then publishes <see cref="RoomClearedSignal"/> when the last wave is empty.
     /// Prefetch may load the Elite scene early. Stays <see cref="IDormantEncounter">dormant</see>
     /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
     /// </summary>
@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private RoomModule room;
 
         [SerializeField]
-        [Tooltip("Enemies this room can buy, with a cost and a priority.")]
+        [Tooltip("Prices for enemy prefabs. Formations decide who appears.")]
         private SpawnTable spawnTable;
 
         [SerializeField]
@@ -31,10 +31,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private Transform[] spawnPoints = Array.Empty<Transform>();
 
         [SerializeField]
-        [Tooltip("Waves in this fight and how much of the wallet each one may spend. The squad spends the first wave. A remainder wave takes whatever is left.")]
-        private EncounterPlan encounterPlan;
+        [Tooltip("Lineups this room can field. The schedule picks one per wave.")]
+        private Formation[] formations = Array.Empty<Formation>();
 
-        private int[] budgetOverrides;
+        [SerializeField]
+        [Min(0)]
+        [Tooltip("Most of the wallet this room may spend. Zero leaves the wallet as the cap.")]
+        private int maximumBudget;
+
+        private bool scheduleBuilt;
+
+        private PlannedWave[] schedule = Array.Empty<PlannedWave>();
+
+        private int openedWaveIndex = -1;
+
+        private string openedFormation;
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -55,7 +66,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private EncounterSession session;
         private EliteSquadScript squadScript;
         private RoomArmingView armingView;
-        private bool waveOpened;
         private System.Random random;
         private int openedBudget = -1;
         private int openedCap;
@@ -103,19 +113,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         }
 
         /// <summary>
-        /// Sets the budget for the elite squad before it opens. Index 0 is that wave.
-        /// Once the wave has opened, the squad already planned keeps its composition.
-        /// A set ceiling replaces a remainder wave.
+        /// Caps what this room may spend. Ignored once the schedule has been built.
+        /// Zero clears the cap and leaves the wallet in charge.
         /// </summary>
-        public void SetWaveBudget(int waveIndex, int budget)
+        public void SetMaximumBudget(int budget)
         {
-            if (waveIndex != 0 || this.waveOpened || this.WaveCount <= 0)
+            if (this.scheduleBuilt)
             {
                 return;
             }
 
-            this.EnsureOverrides();
-            this.budgetOverrides[0] = budget > 0 ? budget : 0;
+            this.maximumBudget = budget > 0 ? budget : 0;
+        }
+
+        internal void BuildSchedule()
+        {
+            if (this.scheduleBuilt)
+            {
+                return;
+            }
+
+            var wallet = this.ResolveBudget();
+            var points = this.spawnPoints != null ? this.spawnPoints.Length : 0;
+            this.schedule = FormationSchedule.Build(
+                this.formations,
+                this.spawnTable != null ? this.spawnTable.Entries : Array.Empty<SpawnTableEntry>(),
+                wallet.Current,
+                this.maximumBudget,
+                points,
+                FormationSchedule.IsElitePrefab);
+            this.scheduleBuilt = true;
         }
 
         /// <summary>
@@ -137,19 +164,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             snapshot.WalletCurrent = wallet.Current;
             snapshot.WalletCeiling = wallet.Ceiling;
             snapshot.EliteRoom = true;
+            snapshot.RoomMaximum = this.maximumBudget;
             snapshot.PointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
-            snapshot.WaveCount = this.WaveCount > 0 ? this.WaveCount : 1;
-            snapshot.Budgets.Add(this.SlotAt(wallet.Current));
-            snapshot.RemainderWaves.Add(this.ShowsRemainder());
-            snapshot.SlotBudget = this.SlotAt(wallet.Current);
+            var listed = this.scheduleBuilt ? this.schedule : this.Preview();
+            snapshot.WaveCount = listed.Length;
+            for (var i = 0; i < listed.Length; i++)
+            {
+                snapshot.Budgets.Add(listed[i].Share);
+            }
+
             snapshot.OpenedBudget = this.openedBudget;
+            snapshot.SlotBudget = this.openedBudget;
+            snapshot.FormationName = this.openedFormation;
             snapshot.Cap = this.openedBudget >= 0
                 ? this.openedCap
                 : WaveSpawnLayout.ResolveCount(int.MaxValue, snapshot.PointCount);
             snapshot.Alive = this.AliveCount;
-            if (this.waveOpened)
+            if (this.openedWaveIndex >= 0)
             {
-                snapshot.WaveIndex = 0;
+                snapshot.WaveIndex = this.openedWaveIndex;
             }
 
             CopyPoints(this.spawnPoints, snapshot.Candidates);
@@ -170,14 +203,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 snapshot.Picks,
                 out var spent,
                 out var remainder,
-                eliteRoom: true,
-                isElite: IsElitePrefab);
+                isElite: FormationSchedule.IsElitePrefab);
             snapshot.Spent = spent;
             snapshot.Remainder = remainder;
         }
 
-        internal void RememberPlan(GameObject[] prefabs, int budget, int cap, Vector3[] chosen)
+        internal void RememberPlan(int waveIndex, GameObject[] prefabs, int budget, int cap, string formationName, Vector3[] chosen)
         {
+            this.openedWaveIndex = waveIndex;
+            this.openedFormation = formationName;
             this.openedPrefabs = prefabs ?? System.Array.Empty<GameObject>();
             this.openedBudget = budget > 0 ? budget : 0;
             this.openedCap = cap > 0 ? cap : 0;
@@ -280,77 +314,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         internal SpawnTable SpawnTable => this.spawnTable;
 
+        internal Formation[] Formations => this.formations;
+
+        internal PlannedWave[] Schedule => this.schedule;
+
         internal Transform[] SpawnPoints => this.spawnPoints;
 
-        internal int WaveBudget => this.SpendableAt(this.ResolveBudget().Current);
-
-        internal int WaveCount => this.encounterPlan != null ? this.encounterPlan.WaveCount : 0;
-
-        internal static bool IsElitePrefab(GameObject prefab)
-        {
-            return prefab != null && prefab.GetComponent<EliteMarker>() != null;
-        }
+        internal int WaveCount => this.scheduleBuilt && this.schedule != null ? this.schedule.Length : 0;
 
         internal void SpendSpawn(GameObject prefab)
         {
             this.ResolveBudget().Spend(this.CostOf(prefab));
         }
 
-        private int SpendableAt(int walletCurrent)
+        private PlannedWave[] Preview()
         {
-            var available = walletCurrent > 0 ? walletCurrent : 0;
-            if (this.TryOverride(out var ceiling))
-            {
-                return ceiling < available ? ceiling : available;
-            }
-
-            return this.encounterPlan != null
-                ? this.encounterPlan.Resolve(0, available)
-                : 0;
-        }
-
-        private int SlotAt(int walletCurrent)
-        {
-            if (this.TryOverride(out var ceiling))
-            {
-                return ceiling;
-            }
-
-            if (this.encounterPlan != null && this.encounterPlan.SpendsRemainder(0))
-            {
-                return walletCurrent > 0 ? walletCurrent : 0;
-            }
-
-            return this.encounterPlan != null ? this.encounterPlan.CeilingAt(0) : 0;
-        }
-
-        private bool ShowsRemainder()
-        {
-            return !this.TryOverride(out _)
-                && this.encounterPlan != null
-                && this.encounterPlan.SpendsRemainder(0);
-        }
-
-        private bool TryOverride(out int ceiling)
-        {
-            ceiling = 0;
-            if (this.budgetOverrides == null || this.budgetOverrides.Length == 0 || this.budgetOverrides[0] < 0)
-            {
-                return false;
-            }
-
-            ceiling = this.budgetOverrides[0];
-            return true;
-        }
-
-        private void EnsureOverrides()
-        {
-            if (this.budgetOverrides != null && this.budgetOverrides.Length > 0)
-            {
-                return;
-            }
-
-            this.budgetOverrides = new[] { -1 };
+            var wallet = this.ResolveBudget();
+            var points = this.spawnPoints != null ? this.spawnPoints.Length : 0;
+            return FormationSchedule.Build(
+                this.formations,
+                this.spawnTable != null ? this.spawnTable.Entries : Array.Empty<SpawnTableEntry>(),
+                wallet.Current,
+                this.maximumBudget,
+                points,
+                FormationSchedule.IsElitePrefab);
         }
 
         private EncounterBudget ResolveBudget()
@@ -384,11 +371,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         }
 
         internal System.Random Random => this.random ??= new System.Random();
-
-        internal void MarkWaveOpened()
-        {
-            this.waveOpened = true;
-        }
 
         internal ScriptablePlayerService PlayerService => this.playerService;
 

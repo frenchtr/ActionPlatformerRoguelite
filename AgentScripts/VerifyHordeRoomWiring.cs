@@ -44,8 +44,7 @@ public static class VerifyHordeRoomWiring
             var endless = so?.FindProperty("endlessMode")?.boolValue ?? true;
             var spawnCount = so?.FindProperty("spawnPoints")?.arraySize ?? 0;
             var table = so?.FindProperty("spawnTable")?.objectReferenceValue;
-            var plan = so?.FindProperty("encounterPlan")?.objectReferenceValue as EncounterPlan;
-            var waves = plan != null ? plan.WaveCount : 0;
+            var formations = so?.FindProperty("formations")?.arraySize ?? 0;
             var bus = so?.FindProperty("signalBus")?.objectReferenceValue;
             var roomRef = so?.FindProperty("room")?.objectReferenceValue;
 
@@ -87,7 +86,7 @@ public static class VerifyHordeRoomWiring
                 && spawnCount >= 3
                 && eastHalf
                 && table != null
-                && waves > 0
+                && formations > 0
                 && bus != null
                 && roomRef != null;
 
@@ -96,7 +95,7 @@ public static class VerifyHordeRoomWiring
                 $"{path} room={roomOk} director={directorOk} parentedUnderRoom={parentedUnderRoom} " +
                 $"roomId={roomId} startOnEnable={startOnEnable} beginOnRoomEnter={beginOnRoomEnter} " +
                 $"endless={endless} spawns={spawnCount} spawnXs={spawnXs} eastHalf={eastHalf} " +
-                $"spawnTable={table != null} waves={waves} " +
+                $"spawnTable={table != null} formations={formations} " +
                 $"bus={bus != null} roomRef={roomRef != null} pass={scenePass}");
         }
 

@@ -136,8 +136,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
             return $"{director.DebugSkipWave()} (via={source})";
         }
 
-        [Command("encounter.budget", "Set a wave budget on the active encounter. An open wave keeps the plan it already made.")]
-        private static string SetBudget(int waveIndex, int budget, string roomId = null)
+        [Command("encounter.budget", "Set the room's maximum budget. Ignored once the schedule has been built.")]
+        private static string SetBudget(int budget, string roomId = null)
         {
             if (!DebugConsolePlayerResolver.TryResolveRoomId(roomId, out var resolved, out var source))
             {
@@ -146,18 +146,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 
             if (DebugConsolePlayerResolver.TryResolveWaveDirector(resolved, out var director))
             {
-                director.SetWaveBudget(waveIndex, budget);
+                director.SetMaximumBudget(budget);
                 return
-                    $"Requested wave {waveIndex} budget {budget} on '{resolved}' (via={source}). " +
-                    "An open wave keeps its plan.";
+                    $"Requested room maximum {budget} on '{resolved}' (via={source}). " +
+                    "A schedule that is already built keeps its waves.";
             }
 
             if (DebugConsolePlayerResolver.TryResolveEliteDirector(resolved, out var elite))
             {
-                elite.SetWaveBudget(waveIndex, budget);
+                elite.SetMaximumBudget(budget);
                 return
-                    $"Requested elite budget {budget} on '{resolved}' (via={source}). " +
-                    "The squad keeps its plan after it opens.";
+                    $"Requested room maximum {budget} on '{resolved}' (via={source}). " +
+                    "A schedule that is already built keeps its waves.";
             }
 
             return $"No encounter director for '{resolved}'.";

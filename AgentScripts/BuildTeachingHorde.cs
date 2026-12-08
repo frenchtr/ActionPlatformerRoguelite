@@ -93,8 +93,12 @@ public static class BuildTeachingHorde
         directorSo.FindProperty("roomId").stringValue = TeachingWaveConfig.RoomId;
         directorSo.FindProperty("spawnTable").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
-        directorSo.FindProperty("encounterPlan").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/Plans/EncounterPlan_Single.asset");
+        var slash = AssetDatabase.LoadAssetAtPath<Formation>(
+            "Assets/Runtime/Room/Formations/Formation_Slash.asset");
+        var formations = directorSo.FindProperty("formations");
+        formations.arraySize = 1;
+        formations.GetArrayElementAtIndex(0).objectReferenceValue = slash;
+        directorSo.FindProperty("maximumBudget").intValue = TeachingWaveConfig.EnemyCount;
         directorSo.FindProperty("signalBus").objectReferenceValue = signalBus;
         // Stay dormant on prefetch until the preceding Gate unlocks inhabitants.
         directorSo.FindProperty("startOnEnable").boolValue = false;

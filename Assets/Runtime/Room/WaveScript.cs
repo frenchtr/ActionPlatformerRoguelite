@@ -48,10 +48,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public void OnSessionArmed()
         {
             this.ClearTelegraph();
+            this.host.BuildSchedule();
             var waveCount = this.host.WaveCount;
             if (waveCount <= 0)
             {
-                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing encounter plan", this.host);
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing formation", this.host);
                 return;
             }
 

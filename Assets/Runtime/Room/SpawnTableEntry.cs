@@ -4,8 +4,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
-    /// One enemy the planner can buy. Higher <see cref="Priority"/> is spent first.
-    /// Elite rooms lift prefabs that carry an elite marker above every authored priority.
+    /// The price of one enemy prefab. <see cref="Priority"/> is unused.
     /// </summary>
     [Serializable]
     public struct SpawnTableEntry

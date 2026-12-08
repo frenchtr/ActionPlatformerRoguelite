@@ -127,8 +127,12 @@ public static class WireHordeRooms
         so.FindProperty("room").objectReferenceValue = room;
         so.FindProperty("spawnTable").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
-        so.FindProperty("encounterPlan").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<EncounterPlan>(PlanFor(roomId));
+        var slash = AssetDatabase.LoadAssetAtPath<Formation>(
+            "Assets/Runtime/Room/Formations/Formation_Slash.asset");
+        var formations = so.FindProperty("formations");
+        formations.arraySize = 1;
+        formations.GetArrayElementAtIndex(0).objectReferenceValue = slash;
+        so.FindProperty("maximumBudget").intValue = 0;
         so.FindProperty("signalBus").objectReferenceValue = signalBus;
         so.FindProperty("startOnEnable").boolValue = false;
         so.FindProperty("beginOnRoomEnter").boolValue = true;
@@ -146,19 +150,6 @@ public static class WireHordeRooms
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         log.AppendLine($"{scenePath} roomId={roomId} spawns={spawnPoints.Length} beginOnRoomEnter=true");
-    }
-
-    private static string PlanFor(string roomId)
-    {
-        switch (roomId)
-        {
-            case "Combat_01":
-                return "Assets/Runtime/Room/Plans/EncounterPlan_4_6.asset";
-            case "Combat_02":
-                return "Assets/Runtime/Room/Plans/EncounterPlan_5_8.asset";
-            default:
-                return "Assets/Runtime/Room/Plans/EncounterPlan_6_9.asset";
-        }
     }
 
     private static Transform EnsureChild(Transform parent, string name, Vector3 localPosition)

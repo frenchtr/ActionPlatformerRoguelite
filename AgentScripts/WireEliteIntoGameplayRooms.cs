@@ -20,7 +20,8 @@ public static class WireEliteIntoGameplayRooms
     private const string GameplayScenePath = "Assets/Scenes/Gameplay.unity";
     private const string EliteScenePath = "Assets/Scenes/Gameplay/Rooms/Elite.unity";
     private const string TablePath = "Assets/Runtime/Room/SpawnTable.asset";
-    private const string PlanPath = "Assets/Runtime/Room/Plans/EncounterPlan_Single.asset";
+    private const string SlashPath = "Assets/Runtime/Room/Formations/Formation_Slash.asset";
+    private const string EliteFormationPath = "Assets/Runtime/Room/Formations/Formation_Elite.asset";
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
     [MenuItem("APR/Wire Elite Into Gameplay Rooms")]
@@ -116,8 +117,13 @@ public static class WireEliteIntoGameplayRooms
         so.FindProperty("room").objectReferenceValue = room;
         so.FindProperty("spawnTable").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<SpawnTable>(TablePath);
-        so.FindProperty("encounterPlan").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<EncounterPlan>(PlanPath);
+        var formations = so.FindProperty("formations");
+        formations.arraySize = 2;
+        formations.GetArrayElementAtIndex(0).objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<Formation>(EliteFormationPath);
+        formations.GetArrayElementAtIndex(1).objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<Formation>(SlashPath);
+        so.FindProperty("maximumBudget").intValue = 0;
         so.FindProperty("signalBus").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
         so.FindProperty("startOnEnable").boolValue = false;

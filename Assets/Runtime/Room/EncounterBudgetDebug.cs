@@ -51,6 +51,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public int Cap;
         public int PointCount;
         public int Alive;
+        public int RoomMaximum;
+        public string FormationName;
         public float Telegraph;
         public readonly List<int> Budgets = new List<int>();
         public readonly List<bool> RemainderWaves = new List<bool>();
@@ -79,6 +81,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.Cap = 0;
             this.PointCount = 0;
             this.Alive = 0;
+            this.RoomMaximum = 0;
+            this.FormationName = null;
             this.Telegraph = 0f;
             this.Budgets.Clear();
             this.RemainderWaves.Clear();
@@ -114,11 +118,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             List<EncounterBudgetPick> picks,
             out int spent,
             out int remainder,
-            bool eliteRoom = false,
             Func<GameObject, bool> isElite = null)
         {
             picks?.Clear();
-            var remaining = budget > 0 ? budget : 0;
             var spentTotal = 0;
             if (planned != null)
             {
@@ -126,34 +128,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 {
                     Lookup(entries, planned[i], out var cost, out var priority);
                     var counted = cost > 0 ? cost : 0;
-                    var elite = eliteRoom
-                        && planned[i] != null
-                        && isElite != null
-                        && isElite(planned[i]);
-                    if (elite)
-                    {
-                        priority = EncounterBudgetPlanner.ElitePriority;
-                    }
-
+                    var elite = planned[i] != null && isElite != null && isElite(planned[i]);
                     picks?.Add(new EncounterBudgetPick(
                         planned[i] != null ? planned[i].name : "missing",
                         counted,
                         priority,
                         elite));
                     spentTotal += counted;
-                    if (elite)
-                    {
-                        remaining = counted >= remaining ? 0 : remaining - counted;
-                    }
-                    else if (counted <= remaining)
-                    {
-                        remaining -= counted;
-                    }
                 }
             }
 
             spent = spentTotal;
-            remainder = remaining;
+            var offered = budget > 0 ? budget : 0;
+            remainder = spentTotal >= offered ? 0 : offered - spentTotal;
         }
 
         /// <summary>
@@ -212,6 +199,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             text.Append('/');
             text.Append(snapshot.WalletCeiling);
             text.Append('\n');
+            if (snapshot.RoomMaximum > 0)
+            {
+                text.Append("room max ");
+                text.Append(snapshot.RoomMaximum);
+                text.Append('\n');
+            }
             text.Append(string.IsNullOrEmpty(snapshot.RoomId) ? "Encounter" : snapshot.RoomId);
             text.Append("  ");
             text.Append(string.IsNullOrEmpty(snapshot.Kind) ? "encounter" : snapshot.Kind);
@@ -233,6 +226,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     text.Append(snapshot.Loop + 1);
                 }
 
+                text.Append('\n');
+            }
+
+            if (!string.IsNullOrEmpty(snapshot.FormationName))
+            {
+                text.Append("formation ");
+                text.Append(snapshot.FormationName);
                 text.Append('\n');
             }
 

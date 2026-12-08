@@ -131,8 +131,12 @@ public static class WireArenaHordes
             so.FindProperty("roomId").stringValue = "FirstArena";
             so.FindProperty("spawnTable").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
-            so.FindProperty("encounterPlan").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<EncounterPlan>("Assets/Runtime/Room/Plans/EncounterPlan_5_8.asset");
+            var slash = AssetDatabase.LoadAssetAtPath<Formation>(
+                "Assets/Runtime/Room/Formations/Formation_Slash.asset");
+            var formations = so.FindProperty("formations");
+            formations.arraySize = 1;
+            formations.GetArrayElementAtIndex(0).objectReferenceValue = slash;
+            so.FindProperty("maximumBudget").intValue = 0;
             so.FindProperty("signalBus").objectReferenceValue = bus;
             so.FindProperty("startOnEnable").boolValue = true;
             so.FindProperty("endlessMode").boolValue = true;
