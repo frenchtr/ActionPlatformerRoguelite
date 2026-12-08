@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.That(window.anchoredPosition.y, Is.EqualTo(48f));
             Assert.That(rim.color, Is.EqualTo(DialogChromePalette.Ember));
             Assert.That(title.color, Is.EqualTo(DialogChromePalette.Ink));
-            Assert.That(title.fontSize, Is.EqualTo(22f));
+            Assert.That(title.fontSize, Is.EqualTo(UiTypeScale.ScreenTitle));
             Assert.That(balance.color, Is.EqualTo(DialogChromePalette.Ember));
             Assert.That(close.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(close.colors.selectedColor, Is.EqualTo(DialogChromePalette.OptionSelected));
@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.That(chrome, Is.Not.Null);
             Assert.That(button.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(button.colors.highlightedColor, Is.EqualTo(DialogChromePalette.OptionHover));
-            Assert.That(title.fontSize, Is.EqualTo(20f));
+            Assert.That(title.fontSize, Is.EqualTo(UiTypeScale.CardTitle));
             Assert.That(cost.color, Is.EqualTo(DialogChromePalette.Ember));
             Assert.That(Find(prefab.transform, "Accent"), Is.Not.Null);
             Assert.That(Find(prefab.transform, "Stroke"), Is.Not.Null);
