@@ -92,6 +92,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             Assert.That(Find(banner.transform, "Label").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ink));
             Assert.That(Find(banner.transform, "AccentLine").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
 
+            var levelUp = Load("Assets/Runtime/UI/HUD/PendingOfferingBadge/PendingOfferingBadge.prefab");
+            Assert.That(levelUp.GetComponent<DialogOptionChrome>(), Is.Not.Null);
+            Assert.That(levelUp.GetComponent<RectTransform>().sizeDelta.y, Is.EqualTo(52f));
+            var levelUpLabel = Find(levelUp.transform, "Label").GetComponent<TMP_Text>();
+            Assert.That(levelUpLabel.fontSize, Is.EqualTo(UiTypeScale.Button));
+            Assert.That(levelUpLabel.color, Is.EqualTo(DialogChromePalette.Ink));
+            Assert.That(Find(levelUp.transform, "Badge").GetComponent<RectTransform>().anchoredPosition.x, Is.LessThan(0f));
+
             var currency = Load("Assets/Runtime/UI/Hub/HubCurrencyHud.prefab");
             Assert.That(Find(currency.transform, "Currency").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));
 
