@@ -118,6 +118,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.IsTrue(this.buy.interactable);
         }
 
+        [Test]
+        public void Bind_UsesTheReadableScale()
+        {
+            var description = CreateTmp(this.root.transform, "Description");
+            var buyLabel = CreateTmp(this.root.transform, "Label");
+            SetField(this.row, "descriptionText", description);
+            SetField(this.row, "buyLabel", buyLabel);
+
+            this.row.Bind(new MetaShopRowPresentation
+            {
+                Id = "long-breath",
+                Title = "Unlock Long Breath",
+                Description = "Add Long Breath to the relic draft pool.\nReduce ability cooldown by 0.6s.",
+                Cost = 30,
+                IsOwned = false,
+                CanAfford = true,
+            });
+
+            Assert.AreEqual(UiTypeScale.CardTitle, this.title.fontSize);
+            Assert.AreEqual(UiTypeScale.Body, description.fontSize);
+            Assert.AreEqual(UiTypeScale.Caption, this.cost.fontSize);
+            Assert.AreEqual(UiTypeScale.Caption, this.status.fontSize);
+            Assert.AreEqual(UiTypeScale.CompactButton, buyLabel.fontSize);
+            Assert.AreEqual(DialogChromePalette.InkDim, description.color);
+        }
+
         private static TextMeshProUGUI CreateTmp(Transform parent, string name)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));

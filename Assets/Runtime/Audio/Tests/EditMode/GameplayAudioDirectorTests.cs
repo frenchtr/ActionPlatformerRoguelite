@@ -17,6 +17,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -666,6 +667,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void Healed_FromVitalRegen_DoesNotPlayHealCue()
+        {
+            var heal = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "heal", heal);
+
+            this.bus.Publish(new HealedSignal
+            {
+                Source = new FakeVitalRegen(),
+                Target = this.playerHealth,
+                Amount = 1f / 60f,
+            });
+
+            Assert.IsEmpty(this.audio.Played);
+
+            this.bus.Publish(new HealedSignal
+            {
+                Source = new DiscreteHealSource(),
+                Target = this.playerHealth,
+                Amount = 10f,
+            });
+
+            CollectionAssert.AreEqual(new[] { heal }, this.audio.Played);
+            Object.DestroyImmediate(heal);
+        }
+
+        [Test]
         public void DoorAndHealAndShopDeny_PlayAssignedCues()
         {
             var open = ScriptableObject.CreateInstance<SoundCue>();
@@ -785,6 +812,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         private sealed class FakePlayerService : IPlayerService
         {
             public IPlayer Player { get; set; }
+        }
+
+        private sealed class FakeVitalRegen : IVitalRegen, IHealingSource
+        {
+            public float HealthPerSecond { get; private set; }
+
+            public float ManaPerSecond { get; private set; }
+
+            public void AddHealthRegen(float amount) => this.HealthPerSecond += amount;
+
+            public void AddManaRegen(float amount) => this.ManaPerSecond += amount;
+
+            public void CaptureBaseline()
+            {
+            }
+
+            public void ResetTuning()
+            {
+                this.HealthPerSecond = 0f;
+                this.ManaPerSecond = 0f;
+            }
+        }
+
+        private sealed class DiscreteHealSource : IHealingSource
+        {
         }
 
         private sealed class FakePlayer : IPlayer

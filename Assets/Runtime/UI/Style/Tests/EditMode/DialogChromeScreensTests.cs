@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             Assert.That(Find(card, "EmberRim").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
             var title = Find(card, "Title").GetComponent<TMP_Text>();
             Assert.That(title.color, Is.EqualTo(DialogChromePalette.Ink));
-            Assert.That(title.fontSize, Is.EqualTo(22f));
+            Assert.That(title.fontSize, Is.EqualTo(UiTypeScale.ScreenTitle));
             var resume = Find(card, "ResumeButton").GetComponent<Button>();
             Assert.That(resume.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(resume.GetComponent<DialogOptionChrome>(), Is.Not.Null);
@@ -68,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             Assert.That(Find(window, "EmberRim").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
             var title = Find(window, "Title").GetComponent<TMP_Text>();
             Assert.That(title.color, Is.EqualTo(DialogChromePalette.Ink));
-            Assert.That(title.fontSize, Is.EqualTo(22f));
+            Assert.That(title.fontSize, Is.EqualTo(UiTypeScale.ScreenTitle));
             var row = Load("Assets/Runtime/UI/Screens/RunSummary/RunChoiceRow.prefab");
             Assert.That(row.GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(Find(row.transform, "Source").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));

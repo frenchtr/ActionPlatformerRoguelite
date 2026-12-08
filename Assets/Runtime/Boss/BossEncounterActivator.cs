@@ -264,12 +264,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 list.Add(phaseSensor);
             }
 
-            var contact = this.GetComponent<ContactDamageBehaviour>();
-            if (contact != null)
-            {
-                list.Add(contact);
-            }
-
             return list.ToArray();
         }
     }

@@ -28,5 +28,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
 
             return PauseToggleResult.Shown;
         }
+
+        /// <summary>
+        /// UI/Cancel resumes pause. The press that opened the menu is the Pause binding
+        /// (Escape is also Cancel), so that same frame must not close it again.
+        /// </summary>
+        public static bool ResumeOnCancel(bool pauseIsActive, bool returningHome, bool openedThisFrame)
+        {
+            return pauseIsActive && !returningHome && !openedThisFrame;
+        }
     }
 }

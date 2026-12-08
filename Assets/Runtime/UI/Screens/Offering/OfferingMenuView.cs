@@ -82,11 +82,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.canvasGroup = this.root.GetComponent<CanvasGroup>();
             }
+
+            // Clone the asset here so the first open does not spend the entrance frame
+            // instantiating it. A hitch on that frame would skip the lock (APR-48).
+            this.BindMenuInput();
         }
 
         private void OnDestroy()
         {
-            this.UnbindSecondary();
+            this.UnbindMenuInput();
             this.StopEntrance();
         }
 
@@ -116,7 +120,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.BindOfferings(offerings, interactable: false);
             this.ApplyRerollButtons();
             this.root.SetActive(true);
-            this.BindSecondary();
+            this.EnableMenuInput();
 
             if (!this.TryPlayEntrance())
             {
@@ -162,7 +166,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void Hide()
         {
             this.StopEntrance();
-            this.UnbindSecondary();
+            this.DisableMenuInput();
             this.choicesInteractable = false;
             this.rerollAvailable = Array.Empty<bool>();
             this.SetChoicesInteractable(false);
@@ -415,9 +419,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             return -1;
         }
 
-        private void BindSecondary()
+        private void BindMenuInput()
         {
-            this.UnbindSecondary();
+            this.UnbindMenuInput();
 
             if (this.actions == null)
             {
@@ -425,7 +429,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             this.runtimeActions = Instantiate(this.actions);
-            this.runtimeActions.name = this.actions.name + " (Offering Secondary)";
+            this.runtimeActions.name = this.actions.name + " (Offering Menu)";
             var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
             this.secondaryAction = map?.FindAction("Secondary", throwIfNotFound: false);
             if (this.secondaryAction == null)
@@ -433,14 +437,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 Debug.LogWarning(
                     "[OfferingMenuView] Missing UI/Secondary action; gamepad West / R will not reroll.",
                     this);
-                this.UnbindSecondary();
-                return;
             }
-
-            this.secondaryAction.Enable();
         }
 
-        private void UnbindSecondary()
+        private void EnableMenuInput()
+        {
+            this.secondaryAction?.Enable();
+        }
+
+        private void DisableMenuInput()
+        {
+            if (this.secondaryAction != null)
+            {
+                this.secondaryAction.Disable();
+            }
+        }
+
+        private void UnbindMenuInput()
         {
             if (this.secondaryAction != null)
             {

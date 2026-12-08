@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 {
     /// <summary>
     /// Maps damage and defense signals to a <see cref="HitstopProfile"/>.
-    /// Heavy enemy verbs and successful defense read as dramatic; normal chip damage stays subtle.
+    /// Heavy enemy verbs and successful defense read as dramatic; light telegraphed hits stay notable.
     /// </summary>
     public static class HitstopClassifier
     {
@@ -68,11 +68,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop
 
         internal static HitstopProfile ClassifyIncoming(IDamageSource source)
         {
-            if (source is ContactDamageBehaviour)
-            {
-                return HitstopProfile.Subtle;
-            }
-
             if (source is IParryableAttack parryable && IsHeavyMove(parryable.MoveId))
             {
                 return HitstopProfile.Dramatic;

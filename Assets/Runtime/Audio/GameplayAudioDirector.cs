@@ -14,6 +14,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -396,6 +397,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private void OnHealed(HealedSignal signal)
         {
             if (!this.IsPlayer(signal.Target) || signal.Amount <= 0f)
+            {
+                return;
+            }
+
+            // Living Well and other regen offerings tick Heal every frame. The sting is for a discrete heal.
+            if (signal.Source is IVitalRegen)
             {
                 return;
             }
