@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using UnityEngine;
@@ -73,6 +74,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
             Assert.That(service.Owns(upgrade.Id), Is.False);
             Assert.That(view.LastBalance, Is.EqualTo(5));
+
+            presenter.Dispose();
+            service.Dispose();
+        }
+
+        [Test]
+        public void Refresh_ExplainsANamedRelic()
+        {
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var relic = ScriptableObject.CreateInstance<RelicDefinition>();
+            relic.name = "Long Breath";
+            SetField(relic, "displayName", "Long Breath");
+            SetField(relic, "description", "Reduce ability cooldown by 0.6s.");
+
+            var upgrade = CreateUpgrade("unlock-long-breath", 30);
+            SetField(upgrade, "displayName", "Unlock Long Breath");
+            SetField(upgrade, "description", "Add Long Breath to the relic draft pool.");
+            SetField(upgrade, "effectType", MetaUpgradeEffectType.UnlockRelic);
+            SetField(upgrade, "relic", relic);
+
+            var service = CreateService(wallet, upgrade);
+            service.Initialize(new MetaProgressFileStore(this.tempPath));
+
+            var view = new FakeView();
+            var presenter = new MetaShopPresenter(view, service, wallet);
+            presenter.Initialize();
+
+            Assert.That(
+                view.LastRows[0].Description,
+                Is.EqualTo(
+                    "Add Long Breath to the relic draft pool.\nReduce ability cooldown by 0.6s."));
 
             presenter.Dispose();
             service.Dispose();

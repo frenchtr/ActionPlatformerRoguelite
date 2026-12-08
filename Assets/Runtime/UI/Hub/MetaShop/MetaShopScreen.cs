@@ -46,8 +46,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             this.presenter?.Dispose();
         }
 
-        private void Update()
+        private void LateUpdate()
         {
+            // After PauseInput.Update, so Escape still counts as an open overlay.
             if (!this.IsVisible || this.cancelAction == null)
             {
                 return;

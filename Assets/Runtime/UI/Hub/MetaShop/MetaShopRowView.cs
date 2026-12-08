@@ -53,11 +53,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             if (this.titleText != null)
             {
                 this.titleText.text = presentation.Title ?? string.Empty;
+                this.titleText.fontSize = UiTypeScale.CardTitle;
             }
 
             if (this.descriptionText != null)
             {
                 this.descriptionText.text = presentation.Description ?? string.Empty;
+                this.descriptionText.fontSize = UiTypeScale.Body;
                 this.descriptionText.color = DialogChromePalette.InkDim;
             }
 
@@ -66,11 +68,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
                 this.costText.text = presentation.IsOwned
                     ? "Owned"
                     : $"Cost: {presentation.Cost}";
+                this.costText.fontSize = UiTypeScale.Caption;
                 this.costText.color = DialogChromePalette.Ember;
             }
 
             if (this.statusText != null)
             {
+                this.statusText.fontSize = UiTypeScale.Caption;
                 if (presentation.IsOwned)
                 {
                     this.statusText.text = "Owned";
@@ -91,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             if (this.buyLabel != null)
             {
                 this.buyLabel.text = presentation.IsOwned ? "Owned" : "Buy";
+                this.buyLabel.fontSize = UiTypeScale.CompactButton;
             }
 
             if (this.buyButton != null)

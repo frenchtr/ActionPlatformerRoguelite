@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOfferingBadge
 {
     /// <summary>
-    /// Temporary gamepad Select / Tab hotkey to open the deferred level-up offering queue.
+    /// Opens the deferred level-up offering queue from Player/Select and shows that binding
+    /// on the badge. The label follows the device the player is actually using.
     /// </summary>
     public sealed class PendingOfferingSelectInput : MonoBehaviour
     {
@@ -19,8 +20,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
         [SerializeField]
         private GameplayInputGate inputGate;
 
+        [SerializeField]
+        private PendingOfferingBadgeView badgeView;
+
         private InputActionAsset runtimeActions;
         private InputAction selectAction;
+        private string activeGroup;
 
         private void OnEnable()
         {
@@ -39,6 +44,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
 
         private void Update()
         {
+            this.RefreshBindingPromptForActiveDevice();
+
             if (this.selectAction == null || !this.selectAction.WasPressedThisFrame())
             {
                 return;
@@ -82,10 +89,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
                     "[PendingOfferingSelectInput] Missing Player/Select action; level-up hotkey disabled.",
                     this);
                 this.UnbindActions();
+            }
+            else
+            {
+                this.selectAction.Enable();
+            }
+
+            this.activeGroup = InputBindingPrompt.DefaultGroup(Gamepad.current, Keyboard.current, Mouse.current);
+            this.PublishBindingPrompt();
+        }
+
+        private void RefreshBindingPromptForActiveDevice()
+        {
+            var next = InputBindingPrompt.NextGroup(
+                this.activeGroup,
+                Gamepad.current,
+                Keyboard.current,
+                Mouse.current);
+            if (next == this.activeGroup)
+            {
                 return;
             }
 
-            this.selectAction.Enable();
+            this.activeGroup = next;
+            this.PublishBindingPrompt();
+        }
+
+        private void PublishBindingPrompt()
+        {
+            if (this.badgeView == null)
+            {
+                this.badgeView = this.GetComponent<PendingOfferingBadgeView>();
+            }
+
+            var displayAction = this.actions != null
+                ? this.actions.FindAction("Player/Select", throwIfNotFound: false)
+                : this.selectAction;
+            this.badgeView?.SetBindingPrompt(InputBindingPrompt.Format(displayAction, this.activeGroup));
         }
 
         private void UnbindActions()
@@ -98,7 +138,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
 
             if (this.runtimeActions != null)
             {
-                Destroy(this.runtimeActions);
+                if (UnityEngine.Application.isPlaying)
+                {
+                    Destroy(this.runtimeActions);
+                }
+                else
+                {
+                    DestroyImmediate(this.runtimeActions);
+                }
+
                 this.runtimeActions = null;
             }
         }
