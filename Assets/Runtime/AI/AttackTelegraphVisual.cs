@@ -105,7 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return this.AcquireFromPool(
                 this.chargePool,
                 ref this.chargeCursor,
-                color => new ChargeAttackIndicator(this.CreateIndicator(AimTelegraphShape.Line), color),
+                color => new ChargeAttackIndicator(this.CreateIndicator(AimTelegraphShape.Line, alignToGround: true), color),
                 this.chargeColor,
                 trackActive);
         }
@@ -213,9 +213,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return indicator;
         }
 
-        private AimShapeAttackIndicator CreateIndicator(AimTelegraphShape shape)
+        private AimShapeAttackIndicator CreateIndicator(AimTelegraphShape shape, bool alignToGround = false)
         {
-            return new AimShapeAttackIndicator(this.container, this.presentation, shape);
+            return new AimShapeAttackIndicator(this.container, this.presentation, shape, alignToGround);
         }
 
         private void ResolveTemplate()

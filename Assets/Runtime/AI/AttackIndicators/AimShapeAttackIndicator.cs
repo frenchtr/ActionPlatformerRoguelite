@@ -18,9 +18,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
     }
 
     /// <summary>
-    /// One danger zone drawn with an Aim Indicators shape on the side-view plane.
-    /// The package fill runs along the shape during the tell. It turns cool white
-    /// while the shared parry and timed-block window is open.
+    /// One danger zone drawn with an Aim Indicators shape. Slash, beam, slam, and
+    /// warp stay on the side-view plane. Charge and the leap arc lie parallel to
+    /// the ground and face world up. The package fill runs along the shape during
+    /// the tell and turns cool white while the shared parry and timed-block window
+    /// is open.
     /// </summary>
     public sealed class AimShapeAttackIndicator
     {
@@ -38,6 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         private Vector3 zoneSize;
         private Color baseColor = Color.white;
         private AttackIndicatorOrigin origin = AttackIndicatorOrigin.Center;
+        private readonly bool alignToGround;
         private float telegraphDuration = 0.01f;
         private float defenseWindowDuration;
         private float progress;
@@ -47,11 +50,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         public AimShapeAttackIndicator(
             Transform parent,
             AttackIndicatorPresentationSettings settings,
-            AimTelegraphShape shape)
+            AimTelegraphShape shape,
+            bool alignToGround = false)
         {
             this.parent = parent;
             this.settings = settings;
             this.Shape = shape;
+            this.alignToGround = alignToGround;
             this.CreateIndicator();
             this.Hide();
         }
@@ -81,6 +86,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
         internal Vector3 WorldPosition => this.indicator != null ? this.indicator.Transform.position : Vector3.zero;
 
         internal Vector3 AimDirection => this.indicator != null ? this.indicator.Transform.up : Vector3.up;
+
+        internal Vector3 Forward => this.indicator != null ? this.indicator.Transform.forward : Vector3.forward;
 
         internal Vector3 EndPoint
         {
@@ -339,7 +346,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             }
 
             position.z = this.worldCenter.z - CameraNudge;
-            this.ApplyOptions(position, FaceCamera(travel), range, cross, fov, cross);
+            var rotation = this.Shape == AimTelegraphShape.Line && this.alignToGround
+                ? LieOnGround(travel)
+                : FaceCamera(travel);
+            this.ApplyOptions(position, rotation, range, cross, fov, cross);
         }
 
         private void PlaceArc()
@@ -353,7 +363,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             var travel = flat.sqrMagnitude > 0.04f ? flat.normalized : Vector3.right;
             var distance = Mathf.Max(0.5f, flat.magnitude);
             var width = Mathf.Clamp(Mathf.Max(this.zoneSize.x, this.zoneSize.y) * 0.35f, 0.4f, 1.5f);
-            this.ApplyOptions(origin, ArcRotation(travel), distance, width, 60f, width);
+            this.ApplyOptions(origin, LieOnGround(travel), distance, width, 60f, width);
             if (this.indicator.Settings.EndPointTarget != null)
             {
                 var landing = this.worldCenter;
@@ -486,16 +496,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
             return Quaternion.LookRotation(Vector3.forward, direction);
         }
 
-        private static Quaternion ArcRotation(Vector3 travel)
+        /// <summary>
+        /// 2D meshes run along local up and face along local forward.
+        /// Lay that face on the ground, pointing at world up, and run the shape
+        /// along the horizontal aim.
+        /// </summary>
+        private static Quaternion LieOnGround(Vector3 travel)
         {
-            var direction = travel.sqrMagnitude > 0.0001f ? travel.normalized : Vector3.right;
-            var normal = Vector3.Cross(Vector3.up, direction);
-            if (normal.sqrMagnitude < 0.0001f)
+            var direction = travel;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f)
             {
-                normal = Vector3.forward;
+                direction = Vector3.right;
             }
 
-            return Quaternion.LookRotation(normal, direction);
+            return Quaternion.LookRotation(Vector3.up, direction.normalized);
         }
 
         private static void Travel(AttackIndicatorOrigin origin, Vector3 size, out Vector3 travel, out float span, out float cross)

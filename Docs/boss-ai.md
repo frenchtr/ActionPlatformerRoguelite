@@ -19,7 +19,7 @@ All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **B
 
 Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/AI/AttackIndicators/`:
 
-- **`AimShapeAttackIndicator`** — one danger zone drawn with an Aim Indicators shape on the side-view plane, using the demo textures. Slash is a cone, charge and beam are lines, slam, barrage, and warp are targets, and leap is a parabolic arc onto the landing. The package fill runs along the shape during the tell and turns cool white while the shared parry and timed-block window is open. The family color stays on the shape. A window of 0 leaves the fill in the family color. Charge-lane previews stay unfilled.
+- **`AimShapeAttackIndicator`** — one danger zone drawn with an Aim Indicators shape, using the demo textures. Slash is a cone, charge and beam are lines, slam, barrage, and warp are targets, and leap is a parabolic arc onto the landing. Charge and the leap arc lie parallel to the ground and face world up. Slash, beam, slam, barrage, and warp stay on the side-view plane. The package fill runs along the shape during the tell and turns cool white while the shared parry and timed-block window is open. The family color stays on the shape. A window of 0 leaves the fill in the family color. Charge-lane previews stay unfilled.
 - **`DefenseWindowMark`** — when that fill changes color. The window is the last fraction of the tell.
 - **Typed wrappers** — `SlashAttackIndicator`, `SlamAttackIndicator`, `ChargeAttackIndicator`, `BeamAttackIndicator`, `WarpAttackIndicator`.
 - **`AttackTelegraphVisual`** — MonoBehaviour host/factory that pools those indicators; verbs acquire via `Acquire(...)` / `AcquireSlam()` etc.
