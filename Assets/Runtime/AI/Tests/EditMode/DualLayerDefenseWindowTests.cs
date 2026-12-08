@@ -108,9 +108,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
 
             Assert.That(this.indicator.Shape, Is.EqualTo(AimTelegraphShape.Line));
             Assert.That(this.indicator.AimDirection.x, Is.GreaterThan(0.9f));
+            Assert.That(this.indicator.Forward.z, Is.GreaterThan(0.9f));
             Assert.That(this.indicator.Range, Is.EqualTo(Zone.x).Within(0.001f));
             Assert.That(this.indicator.Width, Is.EqualTo(Zone.y).Within(0.001f));
             Assert.That(this.indicator.WorldPosition.x, Is.EqualTo(Center.x - Zone.x * 0.5f).Within(0.001f));
+        }
+
+        [Test]
+        public void ChargeLine_LiesParallelToTheGroundFacingWorldUp()
+        {
+            this.indicator.Dispose();
+            this.indicator = new AimShapeAttackIndicator(
+                this.host.transform,
+                AttackIndicatorPresentationSettings.Default,
+                AimTelegraphShape.Line,
+                alignToGround: true);
+            this.indicator.Show(Center, Zone, Family, 0.5f, AttackIndicatorOrigin.Left, 0f);
+
+            Assert.That(this.indicator.Forward.y, Is.GreaterThan(0.9f));
+            Assert.That(this.indicator.AimDirection.x, Is.GreaterThan(0.9f));
+            Assert.That(this.indicator.Range, Is.EqualTo(Zone.x).Within(0.001f));
+            Assert.That(this.indicator.Width, Is.EqualTo(Zone.y).Within(0.001f));
+            Assert.That(this.indicator.WorldPosition.y, Is.EqualTo(Center.y).Within(0.001f));
         }
 
         [Test]
@@ -189,6 +208,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
                 Assert.That(this.indicator.Shape, Is.EqualTo(AimTelegraphShape.Parabolic));
                 Assert.That(this.indicator.WorldPosition.x, Is.EqualTo(0f).Within(0.001f));
                 Assert.That(this.indicator.AimDirection.x, Is.GreaterThan(0.9f));
+                Assert.That(this.indicator.Forward.y, Is.GreaterThan(0.9f));
                 Assert.That(this.indicator.EndPoint.x, Is.EqualTo(5f).Within(0.05f));
                 Assert.That(this.indicator.Range, Is.EqualTo(5f).Within(0.05f));
             }
