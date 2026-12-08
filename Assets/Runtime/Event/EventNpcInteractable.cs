@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         private string playerTag = "Player";
 
         [SerializeField]
-        private string promptLabel = "[E] Talk";
+        private string promptLabel = "Talk";
 
         [SerializeField]
         private string npcLine = LanternKeeperChoices.Line;

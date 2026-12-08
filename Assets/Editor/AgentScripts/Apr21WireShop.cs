@@ -299,7 +299,7 @@ public static class Apr21WireShop
             prompt.transform.SetParent(counter.transform, false);
             prompt.transform.localPosition = new Vector3(0f, 1.2f, 0f);
             var promptText = prompt.AddComponent<TextMeshPro>();
-            promptText.text = "[E] Shop";
+            promptText.text = "Shop";
             promptText.fontSize = 3f;
             promptText.alignment = TextAlignmentOptions.Center;
             prompt.SetActive(false);

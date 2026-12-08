@@ -117,7 +117,7 @@ public static class Apr21ShopUxPass
         labelRt.offsetMin = new Vector2(12f, 8f);
         labelRt.offsetMax = new Vector2(-12f, -8f);
         var label = labelGo.GetComponent<TextMeshProUGUI>();
-        label.text = "[E] Interact";
+        label.text = "Interact";
         label.alignment = TextAlignmentOptions.Center;
         label.fontSize = 28f;
         label.raycastTarget = false;
