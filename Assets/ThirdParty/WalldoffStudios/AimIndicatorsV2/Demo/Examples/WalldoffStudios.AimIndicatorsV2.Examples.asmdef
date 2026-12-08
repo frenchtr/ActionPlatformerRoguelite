@@ -1,0 +1,6 @@
+{
+    "name": "WalldoffStudios.AimIndicatorsV2.Examples",
+    "rootNamespace": "WalldoffStudios.AimIndicatorsV2.Examples",
+    "references": ["WalldoffStudios.AimIndicatorsV2"],
+    "autoReferenced": true
+}

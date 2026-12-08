@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 811b6df5aa6e43f5bce6581851735240
+ShaderIncludeImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Shaders/AimIndicatorDecal.hlsl
+  uploadId: 1049870

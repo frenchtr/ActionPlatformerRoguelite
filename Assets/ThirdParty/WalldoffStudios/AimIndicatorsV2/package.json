@@ -1,0 +1,39 @@
+{
+  "name": "com.walldoffstudios.aimindicatorsv2",
+  "version": "3.0.0",
+  "displayName": "Aim Indicators V2",
+  "description": "Asset, JSON, and code-created indicator combinations, live multi-stage path chaining, lower-ground parabolic landing, and seven modular URP aim indicators.",
+  "unity": "6000.0",
+  "author": {
+    "name": "Walldoff Studios"
+  },
+  "keywords": [
+    "aim",
+    "indicator",
+    "cone",
+    "line",
+    "bounce",
+    "reflection",
+    "parabolic",
+    "curved",
+    "boomerang",
+    "trajectory",
+    "spline",
+    "animation curve",
+    "runtime",
+    "decal",
+    "urp",
+    "modular",
+    "combination",
+    "json",
+    "no code"
+  ],
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.0.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0"
+  }
+}

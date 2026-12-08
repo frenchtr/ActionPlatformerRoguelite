@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 5be28c29286444f79b29104337122e32
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Runtime/Resources/AimIndicatorsV2/Materials/DecalTargetIndicator.mat
+  uploadId: 1049870

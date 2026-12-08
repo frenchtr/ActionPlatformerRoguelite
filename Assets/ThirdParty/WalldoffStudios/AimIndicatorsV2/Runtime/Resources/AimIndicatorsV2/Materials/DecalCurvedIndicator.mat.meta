@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: d962267415e549f9b3a1ec0be18d7037
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Runtime/Resources/AimIndicatorsV2/Materials/DecalCurvedIndicator.mat
+  uploadId: 1049870

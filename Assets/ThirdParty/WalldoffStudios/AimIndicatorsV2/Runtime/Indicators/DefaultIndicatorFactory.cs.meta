@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 8662d589891f419c9a04d391ff4d442b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Runtime/Indicators/DefaultIndicatorFactory.cs
+  uploadId: 1049870

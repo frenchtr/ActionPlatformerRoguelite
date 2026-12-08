@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 0014c3bbf92c12d4d94344009dadde61
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Demo/Shaders/WalldoffStudiosToonTerrain.shader
+  uploadId: 1049870

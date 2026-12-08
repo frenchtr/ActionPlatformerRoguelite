@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 49e5fe66fd8d4fedb64d09e7c6676c75
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Runtime/Resources/AimIndicatorsV2/Materials/DecalConeIndicator.mat
+  uploadId: 1049870

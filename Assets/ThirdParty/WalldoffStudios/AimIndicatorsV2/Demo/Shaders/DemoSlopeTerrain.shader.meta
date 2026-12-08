@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 4c4da0e11da844b3a34636d98f6d96b7
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Demo/Shaders/DemoSlopeTerrain.shader
+  uploadId: 1049870

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: bb5d9188b8825a34b998d4f56402746b
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Demo/Examples/WalldoffStudios.AimIndicatorsV2.Examples.asmdef
+  uploadId: 1049870

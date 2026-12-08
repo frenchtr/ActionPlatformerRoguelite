@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 836f1502d2cc74824b38f00bdb534803
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Shaders/LineIndicatorV2.shader
+  uploadId: 1049870

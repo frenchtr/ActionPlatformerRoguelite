@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 509ee8e172bc4a07b78005d5ad64e6ad
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 402528
+  packageName: Aim indicators V2
+  packageVersion: 1.0
+  assetPath: Assets/WalldoffStudios/AimIndicatorsV2/Runtime/Resources/AimIndicatorsV2/Materials/CurvedIndicator.mat
+  uploadId: 1049870
