@@ -27,18 +27,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private InputActionAsset actions;
 
-        [SerializeField]
-        private Button backButton;
-
         private Sequence entrance;
         private int activeChoiceCount;
         private bool choicesInteractable;
-        private bool backAvailable;
-        private bool backBound;
         private bool[] rerollAvailable = Array.Empty<bool>();
 
         private InputActionAsset runtimeActions;
         private InputAction secondaryAction;
+        private InputAction cancelAction;
 
         public event Action<int> OfferingChosen;
 
@@ -89,18 +85,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.canvasGroup = this.root.GetComponent<CanvasGroup>();
             }
+
+            // Clone the asset here so the first open does not spend the entrance frame
+            // instantiating it. A hitch on that frame would skip the lock (APR-48).
+            this.BindMenuInput();
         }
 
         private void OnDestroy()
         {
-            this.UnbindBackButton();
-            this.UnbindSecondary();
+            this.UnbindMenuInput();
             this.StopEntrance();
-        }
-
-        private void OnBackClicked()
-        {
-            this.BackChosen?.Invoke();
         }
 
         private void Update()
@@ -116,6 +110,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.TryRerollFocusedCard();
         }
 
+        private void LateUpdate()
+        {
+            // After PauseInput.Update, so Escape still counts as an open overlay and does not
+            // also open the pause menu on the same press.
+            if (!this.IsVisible
+                || !this.choicesInteractable
+                || this.cancelAction == null
+                || !this.cancelAction.WasPressedThisFrame())
+            {
+                return;
+            }
+
+            this.NotifyCancelPressed();
+        }
+
+        private void NotifyCancelPressed()
+        {
+            if (!this.IsVisible || !this.choicesInteractable)
+            {
+                return;
+            }
+
+            this.BackChosen?.Invoke();
+        }
+
         public void Show(IReadOnlyList<OfferingPresentation> offerings)
         {
             if (offerings == null)
@@ -129,7 +148,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.BindOfferings(offerings, interactable: false);
             this.ApplyRerollButtons();
             this.root.SetActive(true);
-            this.BindSecondary();
+            this.EnableMenuInput();
 
             if (!this.TryPlayEntrance())
             {
@@ -155,12 +174,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.ApplyRerollButtons();
         }
 
-        public void SetBackAvailable(bool available)
-        {
-            this.backAvailable = available;
-            this.ApplyRerollButtons();
-        }
-
         public void ReplaceCard(int index, OfferingPresentation presentation, bool rerollAvailable)
         {
             if (index < 0 || index >= this.cards.Length)
@@ -181,8 +194,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void Hide()
         {
             this.StopEntrance();
-            this.UnbindSecondary();
-            this.backAvailable = false;
+            this.DisableMenuInput();
             this.choicesInteractable = false;
             this.rerollAvailable = Array.Empty<bool>();
             this.SetChoicesInteractable(false);
@@ -315,52 +327,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 card.SetRerollAvailable(available, this.choicesInteractable);
             }
 
-            this.ApplyBackButton();
             this.WireControllerNavigation();
-        }
-
-        private void ApplyBackButton()
-        {
-            if (this.backButton == null)
-            {
-                return;
-            }
-
-            if (this.backAvailable)
-            {
-                // Activate before subscribing. Button.Awake replaces onClick if a listener
-                // was added while the object was still inactive.
-                this.backButton.gameObject.SetActive(true);
-                this.BindBackButton();
-            }
-
-            this.backButton.interactable = this.backAvailable && this.choicesInteractable;
-
-            if (!this.backAvailable)
-            {
-                this.backButton.gameObject.SetActive(false);
-            }
-        }
-
-        private void BindBackButton()
-        {
-            if (this.backBound || this.backButton == null)
-            {
-                return;
-            }
-
-            this.backButton.onClick.AddListener(this.OnBackClicked);
-            this.backBound = true;
-        }
-
-        private void UnbindBackButton()
-        {
-            if (this.backBound && this.backButton != null)
-            {
-                this.backButton.onClick.RemoveListener(this.OnBackClicked);
-            }
-
-            this.backBound = false;
         }
 
         private void SetChoicesInteractable(bool interactable)
@@ -393,20 +360,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void WireControllerNavigation()
         {
-            var back = this.IsBackNavigable() ? this.backButton : null;
-            Button backTarget = null;
-
             for (var i = 0; i < this.cards.Length; i++)
             {
                 var card = this.cards[i];
                 if (card?.Button == null || i >= this.activeChoiceCount)
                 {
                     continue;
-                }
-
-                if (backTarget == null)
-                {
-                    backTarget = card.Button;
                 }
 
                 var left = i > 0 ? this.cards[i - 1]?.Button : null;
@@ -418,7 +377,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                     mode = Navigation.Mode.Explicit,
                     selectOnLeft = left,
                     selectOnRight = right,
-                    selectOnDown = reroll != null ? reroll : back,
+                    selectOnDown = reroll,
                 };
 
                 if (card.RerollButton == null)
@@ -445,29 +404,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                     selectOnUp = card.Button,
                     selectOnLeft = leftReroll,
                     selectOnRight = rightReroll,
-                    selectOnDown = back,
                 };
             }
-
-            if (this.backButton == null)
-            {
-                return;
-            }
-
-            this.backButton.navigation = back != null && backTarget != null
-                ? new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnUp = backTarget,
-                }
-                : new Navigation { mode = Navigation.Mode.None };
-        }
-
-        private bool IsBackNavigable()
-        {
-            return this.backButton != null
-                && this.backButton.gameObject.activeInHierarchy
-                && this.backButton.interactable;
         }
 
         private static bool IsRerollNavigable(OfferingCardView card)
@@ -509,9 +447,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             return -1;
         }
 
-        private void BindSecondary()
+        private void BindMenuInput()
         {
-            this.UnbindSecondary();
+            this.UnbindMenuInput();
 
             if (this.actions == null)
             {
@@ -519,27 +457,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             this.runtimeActions = Instantiate(this.actions);
-            this.runtimeActions.name = this.actions.name + " (Offering Secondary)";
+            this.runtimeActions.name = this.actions.name + " (Offering Menu)";
             var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
             this.secondaryAction = map?.FindAction("Secondary", throwIfNotFound: false);
+            this.cancelAction = map?.FindAction("Cancel", throwIfNotFound: false);
             if (this.secondaryAction == null)
             {
                 Debug.LogWarning(
                     "[OfferingMenuView] Missing UI/Secondary action; gamepad West / R will not reroll.",
                     this);
-                this.UnbindSecondary();
-                return;
             }
 
-            this.secondaryAction.Enable();
+            if (this.cancelAction == null)
+            {
+                Debug.LogWarning(
+                    "[OfferingMenuView] Missing UI/Cancel action; go back will not close a level-up.",
+                    this);
+            }
         }
 
-        private void UnbindSecondary()
+        private void EnableMenuInput()
+        {
+            this.secondaryAction?.Enable();
+            this.cancelAction?.Enable();
+        }
+
+        private void DisableMenuInput()
+        {
+            if (this.secondaryAction != null)
+            {
+                this.secondaryAction.Disable();
+            }
+
+            if (this.cancelAction != null)
+            {
+                this.cancelAction.Disable();
+            }
+        }
+
+        private void UnbindMenuInput()
         {
             if (this.secondaryAction != null)
             {
                 this.secondaryAction.Disable();
                 this.secondaryAction = null;
+            }
+
+            if (this.cancelAction != null)
+            {
+                this.cancelAction.Disable();
+                this.cancelAction = null;
             }
 
             if (this.runtimeActions != null)

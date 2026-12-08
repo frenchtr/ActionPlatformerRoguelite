@@ -136,7 +136,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
             this.isOpen = true;
             this.allowBack = allowBack;
-            this.view.SetBackAvailable(allowBack);
             this.view.Show(presentations);
             this.view.SetRerollAvailable(rerollAvailable);
         }
