@@ -18,17 +18,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 EncounterBudgetDebug.Describe(
                     Catalog(chaff, elite),
                     budget: 6,
-                    applyGuarantees: true,
                     new[] { elite, chaff, chaff },
                     picks,
                     out var spent,
-                    out var remainder);
+                    out var remainder,
+                    eliteRoom: true,
+                    isElite: candidate => candidate == elite);
 
                 Assert.That(picks, Has.Count.EqualTo(3));
                 Assert.That(picks[0].Name, Is.EqualTo("Elite"));
-                Assert.That(picks[0].Guarantee, Is.True);
+                Assert.That(picks[0].Elite, Is.True);
                 Assert.That(picks[0].Cost, Is.EqualTo(4));
-                Assert.That(picks[1].Guarantee, Is.False);
+                Assert.That(picks[1].Elite, Is.False);
                 Assert.That(spent, Is.EqualTo(6));
                 Assert.That(remainder, Is.EqualTo(0));
             }
@@ -50,11 +51,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 EncounterBudgetDebug.Describe(
                     Catalog(chaff, elite),
                     budget: 1,
-                    applyGuarantees: true,
                     new[] { elite },
                     picks,
                     out var spent,
-                    out var remainder);
+                    out var remainder,
+                    eliteRoom: true,
+                    isElite: candidate => candidate == elite);
 
                 Assert.That(picks, Has.Count.EqualTo(1));
                 Assert.That(spent, Is.EqualTo(4));
@@ -74,6 +76,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             {
                 RoomId = "Combat_01",
                 Kind = "horde",
+                WalletCurrent = 25,
+                WalletCeiling = 28,
                 Armed = true,
                 WaveIndex = 0,
                 WaveCount = 2,
@@ -85,17 +89,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Remainder = 0,
                 Alive = 3,
             };
-            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, false));
-            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, false));
-            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, false));
+            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, 1, false));
+            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, 1, false));
+            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, 1, false));
             snapshot.Budgets.Add(9);
             snapshot.Budgets.Add(5);
 
             var text = EncounterBudgetDebug.Format(snapshot);
 
+            Assert.That(text, Does.Contain("25/28"));
             Assert.That(text, Does.Contain("Combat_01  horde"));
             Assert.That(text, Does.Contain("wave 1/2"));
-            Assert.That(text, Does.Contain("opened budget 3  slot now 9"));
+            Assert.That(text, Does.Contain("opened budget 3  ceiling 9"));
             Assert.That(text, Does.Contain("PatrolSlash x3  cost 1"));
             Assert.That(text, Does.Contain("spent 3  left 0  alive 3"));
             Assert.That(text, Does.Contain("budgets [9]  5"));
@@ -110,7 +115,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 RoomId = "Elite",
                 Kind = "elite",
                 Armed = true,
-                ApplyGuarantees = true,
+                EliteRoom = true,
                 WaveIndex = 0,
                 WaveCount = 1,
                 OpenedBudget = 6,
@@ -121,16 +126,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Remainder = 0,
                 Alive = 3,
             };
-            snapshot.Picks.Add(new EncounterBudgetPick("Elite", 4, true));
-            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, false));
-            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, false));
+            snapshot.Picks.Add(new EncounterBudgetPick("Elite", 4, EncounterBudgetPlanner.ElitePriority, true));
+            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, 1, false));
+            snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, 1, false));
             snapshot.Budgets.Add(6);
 
             var text = EncounterBudgetDebug.Format(snapshot);
 
-            Assert.That(text, Does.Contain("Elite  guarantee  cost 4"));
+            Assert.That(text, Does.Contain("Elite  elite  cost 4"));
             Assert.That(text, Does.Contain("PatrolSlash x2  cost 1"));
-            Assert.That(text, Does.Contain("guarantees on"));
         }
 
         [Test]
@@ -182,11 +186,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var plan = ScriptableObject.CreateInstance<EncounterPlan>();
                 Set(plan, "entries", new[]
                 {
-                    new EncounterPlanEntry { Prefab = enemy, Cost = 1, GuaranteeSpawn = false },
+                    new EncounterPlanEntry { Prefab = enemy, Cost = 1, Priority = 1 },
                 });
                 Set(director, "plan", plan);
                 Set(director, "waveBudgets", new[] { 3, 5 });
-                Set(director, "applyGuarantees", false);
 
                 var awake = typeof(RoomWaveDirector).GetMethod(
                     "Awake",
@@ -203,7 +206,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Assert.That(snapshot.SlotBudget, Is.EqualTo(9));
                 Assert.That(snapshot.Picks, Has.Count.EqualTo(3));
                 Assert.That(snapshot.Remainder, Is.EqualTo(0));
-                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("opened budget 3  slot now 9"));
+                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("opened budget 3  ceiling 9"));
                 Object.DestroyImmediate(plan);
             }
             finally
@@ -217,8 +220,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         {
             return new[]
             {
-                new EncounterPlanEntry { Prefab = chaff, Cost = 1, GuaranteeSpawn = false },
-                new EncounterPlanEntry { Prefab = elite, Cost = 4, GuaranteeSpawn = true },
+                new EncounterPlanEntry { Prefab = chaff, Cost = 1, Priority = 1 },
+                new EncounterPlanEntry { Prefab = elite, Cost = 4, Priority = 0 },
             };
         }
 

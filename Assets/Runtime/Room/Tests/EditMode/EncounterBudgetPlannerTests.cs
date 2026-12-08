@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
     public class EncounterBudgetPlannerTests
     {
         [Test]
-        public void Guarantee_IsReservedFirst_ThenRemainderBuysFiller()
+        public void EliteRoom_PlacesTheEliteFirst_ThenRemainderBuysFiller()
         {
             var chaff = new GameObject("chaff");
             var elite = new GameObject("elite");
@@ -18,9 +18,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var planned = EncounterBudgetPlanner.Plan(
                     Catalog(chaff, elite),
                     budget: 6,
-                    applyGuarantees: true,
                     maxCount: 10,
-                    new System.Random(1));
+                    random: new System.Random(1),
+                    eliteRoom: true,
+                    isElite: candidate => candidate == elite);
 
                 Assert.That(planned, Has.Length.EqualTo(3));
                 Assert.That(planned[0], Is.SameAs(elite));
@@ -35,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void Guarantee_StillSpawns_WhenBudgetCannotPay_AndBuysNoFiller()
+        public void EliteRoom_StillPlacesTheElite_WhenTheWalletCannotPay()
         {
             var chaff = new GameObject("chaff");
             var elite = new GameObject("elite");
@@ -44,9 +45,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var planned = EncounterBudgetPlanner.Plan(
                     Catalog(chaff, elite),
                     budget: 1,
-                    applyGuarantees: true,
                     maxCount: 10,
-                    new System.Random(1));
+                    random: new System.Random(1),
+                    eliteRoom: true,
+                    isElite: candidate => candidate == elite);
 
                 Assert.That(planned, Is.EqualTo(new[] { elite }));
             }
@@ -58,7 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void Filler_IgnoresGuaranteedEntries()
+        public void Horde_SpendsTheHigherPriorityFirst()
         {
             var chaff = new GameObject("chaff");
             var elite = new GameObject("elite");
@@ -67,9 +69,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var planned = EncounterBudgetPlanner.Plan(
                     Catalog(chaff, elite),
                     budget: 4,
-                    applyGuarantees: false,
                     maxCount: 10,
-                    new System.Random(1));
+                    random: new System.Random(1));
 
                 Assert.That(planned, Has.Length.EqualTo(4));
                 Assert.That(planned, Is.All.SameAs(chaff));
@@ -82,28 +83,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void Filler_StopsWhenNothingAffordableRemains()
+        public void Tier_StopsWhenNothingInItFits_AndACheaperTierContinues()
         {
             var pricey = new GameObject("pricey");
+            var cheap = new GameObject("cheap");
             try
             {
                 var entries = new List<EncounterPlanEntry>
                 {
-                    new() { Prefab = pricey, Cost = 3, GuaranteeSpawn = false },
+                    new() { Prefab = pricey, Cost = 3, Priority = 2 },
+                    new() { Prefab = cheap, Cost = 1, Priority = 1 },
                 };
                 var planned = EncounterBudgetPlanner.Plan(
                     entries,
                     budget: 5,
-                    applyGuarantees: false,
                     maxCount: 10,
-                    new System.Random(1));
+                    random: new System.Random(1));
 
-                Assert.That(planned, Has.Length.EqualTo(1));
+                Assert.That(planned, Has.Length.EqualTo(3));
                 Assert.That(planned[0], Is.SameAs(pricey));
+                Assert.That(planned[1], Is.SameAs(cheap));
+                Assert.That(planned[2], Is.SameAs(cheap));
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(pricey);
+                UnityEngine.Object.DestroyImmediate(cheap);
             }
         }
 
@@ -114,11 +119,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             try
             {
                 var planned = EncounterBudgetPlanner.Plan(
-                    new[] { new EncounterPlanEntry { Prefab = chaff, Cost = 1 } },
+                    new[] { new EncounterPlanEntry { Prefab = chaff, Cost = 1, Priority = 1 } },
                     budget: 10,
-                    applyGuarantees: false,
                     maxCount: 2,
-                    new System.Random(1));
+                    random: new System.Random(1));
 
                 Assert.That(planned, Has.Length.EqualTo(2));
             }
@@ -132,8 +136,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         {
             return new[]
             {
-                new EncounterPlanEntry { Prefab = chaff, Cost = 1, GuaranteeSpawn = false },
-                new EncounterPlanEntry { Prefab = elite, Cost = 4, GuaranteeSpawn = true },
+                new EncounterPlanEntry { Prefab = chaff, Cost = 1, Priority = 1 },
+                new EncounterPlanEntry { Prefab = elite, Cost = 4, Priority = 0 },
             };
         }
     }

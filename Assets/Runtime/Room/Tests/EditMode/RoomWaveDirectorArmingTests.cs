@@ -450,11 +450,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             SetPrivate(
                 plan,
                 "entries",
-                new[] { new EncounterPlanEntry { Prefab = prefab, Cost = 1, GuaranteeSpawn = false } });
+                new[] { new EncounterPlanEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
             SetPrivate(director, "plan", plan);
             this.plans.Add(plan);
             SetPrivate(director, "waveBudgets", budgets);
-            SetPrivate(director, "applyGuarantees", false);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

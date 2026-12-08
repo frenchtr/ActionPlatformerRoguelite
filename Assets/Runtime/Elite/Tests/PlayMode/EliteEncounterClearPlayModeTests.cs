@@ -20,6 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
         [UnityTest]
         public IEnumerator EliteEncounter_Clear_PublishesRoomCleared_AndPushesOffering_WithoutEndingRun()
         {
+            EncounterBudgetHost.Shared?.Fill();
             var busAsset = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var bus = (ISignalBus)busAsset;
             var cleared = new List<RoomClearedSignal>();
@@ -45,6 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
 
             var elitePrefab = new GameObject("ElitePrefab");
             elitePrefab.AddComponent<HealthBehaviour>();
+            elitePrefab.AddComponent<EliteMarker>();
             elitePrefab.SetActive(false);
 
             var escortPrefab = new GameObject("EscortPrefab");
@@ -82,13 +84,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
                     {
                         Prefab = escortPrefab,
                         Cost = 1,
-                        GuaranteeSpawn = false,
+                        Priority = 1,
                     },
                     new EncounterPlanEntry
                     {
                         Prefab = elitePrefab,
                         Cost = 4,
-                        GuaranteeSpawn = true,
+                        Priority = 0,
                     },
                 });
 
@@ -96,7 +98,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             SetField(director, "plan", plan);
             SetField(director, "spawnPoints", new[] { eliteSpawn, escort0, escort1, spare0, spare1 });
             SetField(director, "waveBudget", 6);
-            SetField(director, "applyGuarantees", true);
             SetField(director, "signalBus", busAsset);
             SetField(director, "startOnEnable", false);
 
