@@ -105,13 +105,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
 
             Assert.IsTrue(view.AreChoicesInteractable);
             Assert.IsTrue(rerollGo.activeSelf);
-            Assert.IsTrue(rerollButton.interactable);
+            Assert.IsFalse(rerollButton.enabled);
+            Assert.IsFalse(rerollButton.interactable);
 
             Object.DestroyImmediate(root);
         }
 
         [Test]
-        public void WireControllerNavigation_LinksCardDownToReroll()
+        public void WireControllerNavigation_StaysOnTheConfirmCards()
         {
             var root = new GameObject("OfferingRoot");
             root.SetActive(false);
@@ -139,8 +140,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             view.SetRerollAvailable(new[] { true });
 
             Assert.That(cardButton.navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
-            Assert.That(cardButton.navigation.selectOnDown, Is.SameAs(rerollButton));
-            Assert.That(rerollButton.navigation.selectOnUp, Is.SameAs(cardButton));
+            Assert.That(cardButton.navigation.selectOnDown, Is.Null);
+            Assert.That(rerollButton.enabled, Is.False);
 
             Object.DestroyImmediate(root);
         }
@@ -197,6 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 CreateCard(cardButton, rerollButton),
             });
             root.SetActive(true);
+            Invoke(view, "HookClicks");
 
             var rerollIndex = -1;
             view.RerollChosen += index => rerollIndex = index;
@@ -210,6 +212,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
 
             Assert.That(view.TryRerollFocusedCard(), Is.True);
             Assert.That(rerollIndex, Is.EqualTo(0));
+
+            var accepted = -1;
+            view.OfferingChosen += index => accepted = index;
+            cardButton.onClick.Invoke();
+            Assert.That(accepted, Is.EqualTo(0));
+
+            rerollIndex = -1;
+            rerollButton.onClick.Invoke();
+            Assert.That(rerollIndex, Is.EqualTo(-1));
 
             Object.DestroyImmediate(root);
             Object.DestroyImmediate(eventSystemGo);

@@ -1733,7 +1733,7 @@ MonoBehaviour:
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   playerTag: Player
-  promptLabel: '[E] Talk'
+  promptLabel: Talk
   npcLine: Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it.
   optionGrudge: I carry a grudge.
   optionWound: I carry a wound.

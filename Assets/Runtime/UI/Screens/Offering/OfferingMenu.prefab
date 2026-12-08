@@ -155,6 +155,7 @@ GameObject:
   - component: {fileID: 910100000000000012}
   - component: {fileID: 910100000000000013}
   - component: {fileID: 910100000000000014}
+  - component: {fileID: 8800000000000000105}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -436,6 +437,7 @@ GameObject:
   - component: {fileID: 910200000000000012}
   - component: {fileID: 910200000000000013}
   - component: {fileID: 910200000000000014}
+  - component: {fileID: 8800000000000000106}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -717,6 +719,7 @@ GameObject:
   - component: {fileID: 910300000000000012}
   - component: {fileID: 910300000000000013}
   - component: {fileID: 910300000000000014}
+  - component: {fileID: 8800000000000000107}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -1727,6 +1730,7 @@ GameObject:
   - component: {fileID: 3785096391568638625}
   - component: {fileID: 4925614904018996158}
   - component: {fileID: 476743219533766959}
+  - component: {fileID: 8800000000000000104}
   m_Layer: 0
   m_Name: Title
   m_TagString: Untagged
@@ -4226,3 +4230,87 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &8800000000000000104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4282109940351461677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e4c1a09d3f4e6a8c2b5d0f1a3e7c49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.InputPrompts.InputPromptLabel
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  slots:
+  - action: UI/Submit
+    caption: Choose an Offering
+    vertical: 0
+  label: {fileID: 4925614904018996158}
+  glyphFirst: 0
+  tone: 0
+  applyTone: 1
+--- !u!114 &8800000000000000105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910100000000000011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e4c1a09d3f4e6a8c2b5d0f1a3e7c49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.InputPrompts.InputPromptLabel
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  slots:
+  - action: UI/Secondary
+    caption: Reroll
+    vertical: 0
+  label: {fileID: 910100000000000014}
+  glyphFirst: 1
+  tone: 0
+  applyTone: 1
+--- !u!114 &8800000000000000106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910200000000000011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e4c1a09d3f4e6a8c2b5d0f1a3e7c49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.InputPrompts.InputPromptLabel
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  slots:
+  - action: UI/Secondary
+    caption: Reroll
+    vertical: 0
+  label: {fileID: 910200000000000014}
+  glyphFirst: 1
+  tone: 0
+  applyTone: 1
+--- !u!114 &8800000000000000107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 910300000000000011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e4c1a09d3f4e6a8c2b5d0f1a3e7c49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.InputPrompts.InputPromptLabel
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  slots:
+  - action: UI/Secondary
+    caption: Reroll
+    vertical: 0
+  label: {fileID: 910300000000000014}
+  glyphFirst: 1
+  tone: 0
+  applyTone: 1

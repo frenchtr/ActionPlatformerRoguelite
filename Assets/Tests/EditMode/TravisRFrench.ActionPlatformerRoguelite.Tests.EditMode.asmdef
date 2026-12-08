@@ -8,6 +8,7 @@
         "KinematicCharacterController",
         "Unity.Behavior",
         "Unity.Behavior.SerializableGUID",
+        "Unity.InputSystem",
         "Unity.TextMeshPro",
         "Unity.Timeline",
         "UnityEngine.TestRunner",

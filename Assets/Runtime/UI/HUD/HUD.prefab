@@ -1656,11 +1656,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145028839011223302, guid: e6f254e255764a99a26918a596435b63, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 200
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 7145028839011223302, guid: e6f254e255764a99a26918a596435b63, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 40
+      value: 52
       objectReference: {fileID: 0}
     - target: {fileID: 7145028839011223302, guid: e6f254e255764a99a26918a596435b63, type: 3}
       propertyPath: m_LocalPosition.x
