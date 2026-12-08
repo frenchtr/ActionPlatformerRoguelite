@@ -102,12 +102,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
                 bridge.enabled = false;
             }
 
-            var contact = this.GetComponent<ContactDamageBehaviour>();
-            if (contact != null)
-            {
-                contact.enabled = false;
-            }
-
             var targetSensor = this.GetComponent<PlayerTargetSensor>();
             if (targetSensor != null)
             {

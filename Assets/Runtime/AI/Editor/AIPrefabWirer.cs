@@ -34,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyPatrolBrain",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemySlashAttack",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyContactDamage",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.ContactDamageBehaviour",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossController",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossSensor",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossTelegraph",
@@ -129,10 +130,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
                 ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
-
-                var contact = GetOrAdd<ContactDamageBehaviour>(root);
-                ConfigureContactDamage(contact, damage: 3f, cooldown: 0.75f,
-                    new Vector3(1.2f, 1.4f, 1f), new Vector3(0f, 0.7f, 0f));
 
                 var patrol = GetOrAdd<PatrolBehaviour>(root);
                 SetSerializedEnum(patrol, "facingPolicy", (int)VerbFacingPolicy.None);
@@ -258,10 +255,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
                 ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
-
-                var contact = GetOrAdd<ContactDamageBehaviour>(root);
-                ConfigureContactDamage(contact, damage: 6f, cooldown: 0.7f,
-                    new Vector3(1.4f, 2.7f, 1f), new Vector3(0f, 1.35f, 0f));
 
                 var chase = GetOrAdd<ChaseBehaviour>(root);
                 SetSerializedObjectRef(chase, "commandBridge", bridge);
@@ -402,10 +395,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
                 ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
 
-                var contact = GetOrAdd<ContactDamageBehaviour>(root);
-                ConfigureContactDamage(contact, damage: 5f, cooldown: 0.75f,
-                    new Vector3(1.2f, 2f, 1f), new Vector3(0f, 1f, 0f));
-
                 var chase = GetOrAdd<ChaseBehaviour>(root);
                 SetSerializedObjectRef(chase, "commandBridge", bridge);
                 SetSerializedObjectRef(chase, "targetSensor", targetSensor);
@@ -512,7 +501,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     arenaSensor,
                     phaseSensor,
                     squadSensor,
-                    contact,
                 });
 
                 PrefabUtility.SaveAsPrefabAsset(root, BossPrefabPath);
@@ -732,20 +720,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 hitFlash,
                 "renderers",
                 bodyRenderer != null ? new UnityEngine.Object[] { bodyRenderer } : Array.Empty<UnityEngine.Object>());
-        }
-
-        private static void ConfigureContactDamage(
-            ContactDamageBehaviour contact,
-            float damage,
-            float cooldown,
-            Vector3 hitboxSize,
-            Vector3 hitboxOffset)
-        {
-            SetSerializedFloat(contact, "damage", damage);
-            SetSerializedFloat(contact, "cooldown", cooldown);
-            SetSerializedVector3(contact, "hitboxSize", hitboxSize);
-            SetSerializedVector3(contact, "hitboxOffset", hitboxOffset);
-            SetSerializedBool(contact, "ignoreAllies", true);
         }
 
         private static void ConfigureCombatBase(

@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
     /// <summary>
     /// Axis the camera kicks along when a blow has a clear travel direction.
     /// A hit from the left kicks right, a hit from the right kicks left, and a hit
-    /// from above kicks down. Slams and body contact stay on the random sample.
+    /// from above kicks down. Slams stay on the random sample.
     /// </summary>
     public static class ScreenShakeDirection
     {
