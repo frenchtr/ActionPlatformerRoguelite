@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -30,6 +31,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 var module = demoSystem.GetComponent<BaseInputModule>();
                 Assert.That(module, Is.Not.Null);
                 Assert.That(module.GetType().Name, Is.EqualTo("InputSystemUIInputModule"));
+
+                var actions = new SerializedObject(module).FindProperty("m_ActionsAsset").objectReferenceValue;
+                var path = actions == null ? string.Empty : AssetDatabase.GetAssetPath(actions);
+                Assert.That(path, Does.Not.EndWith("InputSystem_Actions.inputactions"));
             }
             finally
             {
