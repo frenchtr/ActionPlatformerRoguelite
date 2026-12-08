@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
-    /// Scrolls the focused menu from <c>UI/Scroll</c> (gamepad right stick).
+    /// Scrolls the focused menu from <c>UI/Scroll</c> (gamepad right stick)
+    /// and brings a newly selected row into view.
     /// Uses its own input-asset clone so enabling the action cannot disable the
     /// shared UI map that <c>InputSystemUIInputModule</c> uses for navigation.
     /// Mouse wheel stays on <c>UI/ScrollWheel</c>.
@@ -22,9 +23,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private InputActionAsset runtimeActions;
         private InputAction scrollAction;
+        private GameObject previousSelection;
 
         private void OnEnable()
         {
+            this.previousSelection = null;
             this.Bind();
         }
 
@@ -39,6 +42,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         }
 
         private void Update()
+        {
+            this.ApplyStick();
+
+            var eventSystem = EventSystem.current;
+            var selected = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+            MenuScroll.FollowSelection(ref this.previousSelection, selected);
+        }
+
+        private void ApplyStick()
         {
             if (this.scrollAction == null)
             {
