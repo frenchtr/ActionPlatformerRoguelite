@@ -155,7 +155,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
         {
             return source switch
             {
-                ContactDamageBehaviour => ScreenShakeAttackKind.IncomingContact,
                 AICombatBehaviourBase => ScreenShakeAttackKind.IncomingStrike,
                 _ => ScreenShakeAttackKind.IncomingGeneric,
             };

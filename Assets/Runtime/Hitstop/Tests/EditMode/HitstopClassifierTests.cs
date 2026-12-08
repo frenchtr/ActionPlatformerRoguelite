@@ -2,7 +2,6 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop.Tests.EditMode
@@ -60,21 +59,5 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hitstop.Tests.EditMode
             }
         }
 
-        [Test]
-        public void ClassifyIncoming_ContactDamage_IsSubtle()
-        {
-            var go = new GameObject("Contact");
-            try
-            {
-                var contact = go.AddComponent<ContactDamageBehaviour>();
-                Assert.That(
-                    HitstopClassifier.ClassifyIncoming(contact),
-                    Is.EqualTo(HitstopProfile.Subtle));
-            }
-            finally
-            {
-                Object.DestroyImmediate(go);
-            }
-        }
     }
 }
