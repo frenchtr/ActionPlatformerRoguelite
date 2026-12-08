@@ -14,6 +14,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
         private const string PrefabPath = "Assets/Runtime/UI/HUD/FloatingText/FloatingText.prefab";
         private const string HudPath = "Assets/Runtime/UI/HUD/HUD.prefab";
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+        private const string DamageStylePath = "Assets/Runtime/UI/HUD/FloatingText/Damage.asset";
+        private const string HealStylePath = "Assets/Runtime/UI/HUD/FloatingText/Heal.asset";
 
         [Test]
         public void Number_UsesTheUiFontAtCombatSize()
@@ -31,26 +33,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
         }
 
         [Test]
-        public void Colors_AreEmberForDamageAndInkForHeals()
+        public void Styles_PackEmberDamageAndInkHeals()
         {
-            Assert.That(FloatingTextView.ColorFor(FloatingTextKind.Damage), Is.EqualTo(DialogChromePalette.Ember));
-            Assert.That(FloatingTextView.ColorFor(FloatingTextKind.Heal), Is.EqualTo(DialogChromePalette.Ink));
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+            var damage = AssetDatabase.LoadAssetAtPath<FloatingTextStyle>(DamageStylePath);
+            var heal = AssetDatabase.LoadAssetAtPath<FloatingTextStyle>(HealStylePath);
+
+            Assert.That(damage, Is.Not.Null);
+            Assert.That(heal, Is.Not.Null);
+            AssertNear(damage.Color, DialogChromePalette.Ember);
+            AssertNear(heal.Color, DialogChromePalette.Ink);
+            Assert.That(damage.Font, Is.SameAs(font));
+            Assert.That(heal.Font, Is.SameAs(font));
+            Assert.That(damage.FontSize, Is.EqualTo(48f));
+            Assert.That(heal.FontSize, Is.EqualTo(48f));
+            Assert.That(damage.FontStyle, Is.EqualTo(FontStyles.Normal));
+            Assert.That(heal.FontStyle, Is.EqualTo(FontStyles.Normal));
         }
 
         [Test]
-        public void Show_AppliesKindColorWithoutAPrefix()
+        public void Show_AppliesStyleWithoutAPrefix()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var damageStyle = AssetDatabase.LoadAssetAtPath<FloatingTextStyle>(DamageStylePath);
+            var healStyle = AssetDatabase.LoadAssetAtPath<FloatingTextStyle>(HealStylePath);
             var instance = Object.Instantiate(prefab);
             var view = instance.GetComponent<FloatingTextView>();
 
-            view.Show(new Vector2(12f, 34f), "12", FloatingTextKind.Damage);
-            view.Show(new Vector2(12f, 34f), "8", FloatingTextKind.Heal);
+            view.Show(new Vector2(12f, 34f), "12", damageStyle);
+            view.Show(new Vector2(12f, 34f), "8", healStyle);
 
             var damage = FindShown(instance, "12");
             var heal = FindShown(instance, "8");
-            Assert.That(damage.color, Is.EqualTo(DialogChromePalette.Ember));
-            Assert.That(heal.color, Is.EqualTo(DialogChromePalette.Ink));
+            Assert.That(damage.color, Is.EqualTo(damageStyle.Color));
+            Assert.That(heal.color, Is.EqualTo(healStyle.Color));
+            Assert.That(damage.font, Is.SameAs(damageStyle.Font));
+            Assert.That(damage.fontSize, Is.EqualTo(damageStyle.FontSize));
             Assert.That(heal.text, Does.Not.Contain("+"));
             Assert.That(damage.rectTransform.anchoredPosition.x, Is.EqualTo(12f).Within(0.01f));
             Assert.That(damage.rectTransform.pivot.y, Is.EqualTo(0f).Within(0.001f));
@@ -73,6 +91,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
                 Assert.That(
                     AssetDatabase.GetAssetPath(bus),
                     Is.EqualTo("Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset"));
+                Assert.That(
+                    AssetDatabase.GetAssetPath(serialized.FindProperty("damageStyle").objectReferenceValue),
+                    Is.EqualTo(DamageStylePath));
+                Assert.That(
+                    AssetDatabase.GetAssetPath(serialized.FindProperty("healStyle").objectReferenceValue),
+                    Is.EqualTo(HealStylePath));
             }
             finally
             {
@@ -93,6 +117,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
 
             Assert.Fail("No active label " + label);
             return null;
+        }
+
+        private static void AssertNear(Color actual, Color expected)
+        {
+            Assert.That(actual.r, Is.EqualTo(expected.r).Within(0.001f));
+            Assert.That(actual.g, Is.EqualTo(expected.g).Within(0.001f));
+            Assert.That(actual.b, Is.EqualTo(expected.b).Within(0.001f));
+            Assert.That(actual.a, Is.EqualTo(expected.a).Within(0.001f));
         }
     }
 }

@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
             Assert.That(view.Shows, Has.Count.EqualTo(1));
             Assert.That(view.Shows[0].Label, Is.EqualTo("12"));
             Assert.That(view.Shows[0].Label, Does.Not.StartWith("+"));
-            Assert.That(view.Shows[0].Kind, Is.EqualTo(FloatingTextKind.Damage));
+            Assert.That(view.Shows[0].Style, Is.SameAs(this.damage));
             Assert.That(view.Shows[0].Point, Is.EqualTo(new Vector2(4f, 8f)));
             presenter.Dispose();
         }
@@ -51,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
 
             Assert.That(view.Shows, Has.Count.EqualTo(1));
             Assert.That(view.Shows[0].Label, Is.EqualTo("10"));
-            Assert.That(view.Shows[0].Kind, Is.EqualTo(FloatingTextKind.Heal));
+            Assert.That(view.Shows[0].Style, Is.SameAs(this.heal));
             presenter.Dispose();
         }
 
@@ -147,13 +147,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
             Assert.That(view.Shows, Is.Empty);
         }
 
-        private static FloatingTextPresenter Presenter(
+        [Test]
+        public void MissingStyle_IsSkipped()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var heal = ScriptableObject.CreateInstance<FloatingTextStyle>();
+            var presenter = new FloatingTextPresenter(view, bus, _ => Vector2.one, null, heal);
+            presenter.Initialize();
+
+            bus.Publish(new DamagedSignal
+            {
+                Target = new Target(),
+                Amount = 5f,
+            });
+            bus.Publish(new HealedSignal
+            {
+                Source = new HealSource(),
+                Target = new Target(),
+                Amount = 3f,
+            });
+
+            Assert.That(view.Shows, Has.Count.EqualTo(1));
+            Assert.That(view.Shows[0].Style, Is.SameAs(heal));
+            presenter.Dispose();
+            Object.DestroyImmediate(heal);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (this.damage != null)
+            {
+                Object.DestroyImmediate(this.damage);
+            }
+
+            if (this.heal != null)
+            {
+                Object.DestroyImmediate(this.heal);
+            }
+        }
+
+        private FloatingTextStyle damage;
+        private FloatingTextStyle heal;
+
+        private FloatingTextPresenter Presenter(
             FakeView view,
             out SignalBus bus,
             System.Func<IHasHealth, Vector2?> project)
         {
             bus = new SignalBus();
-            return new FloatingTextPresenter(view, bus, project);
+            this.damage = ScriptableObject.CreateInstance<FloatingTextStyle>();
+            this.heal = ScriptableObject.CreateInstance<FloatingTextStyle>();
+            return new FloatingTextPresenter(view, bus, project, this.damage, this.heal);
         }
 
         private sealed class Target : IHasHealth
@@ -192,26 +238,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
         {
             public List<Shown> Shows { get; } = new();
 
-            public void Show(Vector2 canvasPoint, string label, FloatingTextKind kind)
+            public void Show(Vector2 canvasPoint, string label, FloatingTextStyle style)
             {
-                this.Shows.Add(new Shown(canvasPoint, label, kind));
+                this.Shows.Add(new Shown(canvasPoint, label, style));
             }
         }
 
         private readonly struct Shown
         {
-            public Shown(Vector2 point, string label, FloatingTextKind kind)
+            public Shown(Vector2 point, string label, FloatingTextStyle style)
             {
                 this.Point = point;
                 this.Label = label;
-                this.Kind = kind;
+                this.Style = style;
             }
 
             public Vector2 Point { get; }
 
             public string Label { get; }
 
-            public FloatingTextKind Kind { get; }
+            public FloatingTextStyle Style { get; }
         }
     }
 }
