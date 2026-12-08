@@ -66,10 +66,12 @@ Put each feature under `Assets/Runtime/<Feature>/`. Scripts, prefabs, Scriptable
 
 ### Room vs Rooms (ubiquitous language)
 
+Horde composition terms live in [`encounter-language.md`](./encounter-language.md). The room offers places. Budgeting owns the fight's plan and roster. This folder split is the shell versus the current horde edge.
+
 | Folder | Meaning |
 | --- | --- |
-| `Assets/Runtime/Rooms/` | **Place / shell** — spatial `Room`, gates, couplers, `IRoomIdentity` |
-| `Assets/Runtime/Room/` | **Encounter** — waves, `RoomWaveDirector`, `RoomClearedSignal` |
+| `Assets/Runtime/Rooms/` | **Place / shell** — spatial `Room`, gates, couplers, `IRoomIdentity`. Spawn layout belongs here in the new language. |
+| `Assets/Runtime/Room/` | **Horde edge** — today's wave host, clear signal, and telegraph. Budgeting does not live in this folder. |
 
 Share room ids through `IRoomIdentity` on the spatial shell so shop ledger, gold grants, and elite clear filters agree.
 

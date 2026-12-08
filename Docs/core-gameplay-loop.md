@@ -136,7 +136,7 @@ Repeat across ~2–3 regions → final boss for full-length runs.
 
 - **Hordes:** many weak enemies with simple verbs (survivors density without unreadable particle soup).
 - **Elites / bosses:** fewer foes, stronger telegraphs, complex patterns.
-- Side-view readability rules: cap simultaneous complex threats; prefer waves inside a room over infinite spawn mush.
+- Side-view readability rules: cap simultaneous complex threats; prefer waves inside a room over infinite spawn mush. A wave is one bought roster that clears before the next. Terms: [`encounter-language.md`](./encounter-language.md).
 
 > Open: concrete on-screen density targets; exact region count; win condition details beyond “clear final boss.”
 
@@ -219,7 +219,7 @@ If that slice feels good, expand regions, reward variety, vertical arenas, autof
 2. Aim model (facing vs stick aim vs up/down tilts).
 3. Run-start loadout (weapon only vs weapon + signature ability vs weapon pick).
 4. Evolution trigger rules.
-5. Exact horde density and wave rules.
+5. On-screen density beyond the slot cap in [`encounter-language.md`](./encounter-language.md).
 6. Full reward / rarity / shop design.
 7. Meta currency identity and upgrade list.
 8. Setting specifics within dark fairytale fantasy.
