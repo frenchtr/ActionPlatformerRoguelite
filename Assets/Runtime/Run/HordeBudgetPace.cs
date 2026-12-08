@@ -4,8 +4,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Run-wide horde purse. Starts low and moves up or down after each horde from that fight's sample.
-    /// Elites, the boss, and rooms that never arm a horde do not feed it.
+    /// Run-wide combat purse. Starts low and moves up or down after each horde or elite from that fight's sample.
+    /// Rooms that never arm a fight do not feed it.
     /// </summary>
     public static class HordeBudgetPace
     {
@@ -92,20 +92,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             wallet.SetCeiling(cap);
-            wallet.Fill();
-        }
-
-        /// <summary>
-        /// Gives elites and the boss the full purse. Does not change <see cref="Cap"/>.
-        /// </summary>
-        public static void ReleaseWallet(EncounterBudget wallet)
-        {
-            if (wallet == null)
-            {
-                return;
-            }
-
-            wallet.SetCeiling(EncounterBudget.DefaultCeiling);
             wallet.Fill();
         }
 
