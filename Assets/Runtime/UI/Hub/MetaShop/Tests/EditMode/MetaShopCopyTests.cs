@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.That(
                 MetaShopCopy.Describe(upgrade),
                 Is.EqualTo(
-                    "Add Long Breath to the relic draft pool.\nLong Breath: Reduce ability cooldown by 0.6s."));
+                    "Add Long Breath to the relic draft pool.\nReduce ability cooldown by 0.6s."));
 
             Object.DestroyImmediate(upgrade);
             Object.DestroyImmediate(relic);
@@ -44,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
 
             Assert.That(
                 MetaShopCopy.Describe(upgrade),
-                Is.EqualTo("Long Breath: Reduce ability cooldown by 0.6s."));
+                Is.EqualTo("Reduce ability cooldown by 0.6s."));
 
             Object.DestroyImmediate(upgrade);
             Object.DestroyImmediate(relic);
@@ -99,7 +99,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.That(
                 MetaShopCopy.Describe(upgrade),
                 Is.EqualTo(
-                    upgrade.Description.Trim() + "\n" + relic.DisplayName + ": " + relic.Description.Trim()));
+                    upgrade.Description.Trim() + "\n" + relic.Description.Trim()));
             Assert.That(MetaShopCopy.Describe(upgrade), Does.Contain("Reduce ability cooldown by 0.6s."));
         }
 

@@ -30,6 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.That(dimmer.color, Is.EqualTo(DialogChromePalette.Dimmer));
             Assert.That(windowImage.color, Is.EqualTo(DialogChromePalette.Panel));
             Assert.That(window.sizeDelta.x, Is.EqualTo(880f));
+            Assert.That(window.sizeDelta.y, Is.EqualTo(664f));
             Assert.That(window.anchorMin.y, Is.EqualTo(0f));
             Assert.That(window.anchoredPosition.y, Is.EqualTo(48f));
             Assert.That(rim.color, Is.EqualTo(DialogChromePalette.Ember));
@@ -50,6 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             var button = prefab.GetComponent<Button>();
             var chrome = prefab.GetComponent<MetaShopChoiceChrome>();
             var title = Find(prefab.transform, "Title").GetComponent<TextMeshProUGUI>();
+            var description = Find(prefab.transform, "Description").GetComponent<TextMeshProUGUI>();
             var cost = Find(prefab.transform, "Cost").GetComponent<TextMeshProUGUI>();
 
             Assert.That(button, Is.Not.Null);
@@ -57,6 +59,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.That(button.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(button.colors.highlightedColor, Is.EqualTo(DialogChromePalette.OptionHover));
             Assert.That(title.fontSize, Is.EqualTo(UiTypeScale.CardTitle));
+            Assert.That(description.fontSize, Is.EqualTo(UiTypeScale.Body));
+            Assert.That(prefab.GetComponent<LayoutElement>().minHeight, Is.EqualTo(138f));
             Assert.That(cost.color, Is.EqualTo(DialogChromePalette.Ember));
             Assert.That(Find(prefab.transform, "Accent"), Is.Not.Null);
             Assert.That(Find(prefab.transform, "Stroke"), Is.Not.Null);

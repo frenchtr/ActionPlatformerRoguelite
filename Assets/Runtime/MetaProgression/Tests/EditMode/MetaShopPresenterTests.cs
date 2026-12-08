@@ -104,7 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             Assert.That(
                 view.LastRows[0].Description,
                 Is.EqualTo(
-                    "Add Long Breath to the relic draft pool.\nLong Breath: Reduce ability cooldown by 0.6s."));
+                    "Add Long Breath to the relic draft pool.\nReduce ability cooldown by 0.6s."));
 
             presenter.Dispose();
             service.Dispose();
