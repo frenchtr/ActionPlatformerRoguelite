@@ -135,6 +135,80 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 
             return $"{director.DebugSkipWave()} (via={source})";
         }
+
+        [Command("encounter.budget", "Set the room's maximum budget. Ignored once the schedule has been built.")]
+        private static string SetBudget(int budget, string roomId = null)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRoomId(roomId, out var resolved, out var source))
+            {
+                return "No room context. Use room.list or select room <id>.";
+            }
+
+            if (DebugConsolePlayerResolver.TryResolveWaveDirector(resolved, out var director))
+            {
+                director.SetMaximumBudget(budget);
+                return
+                    $"Requested room maximum {budget} on '{resolved}' (via={source}). " +
+                    "A schedule that is already built keeps its waves.";
+            }
+
+            if (DebugConsolePlayerResolver.TryResolveEliteDirector(resolved, out var elite))
+            {
+                elite.SetMaximumBudget(budget);
+                return
+                    $"Requested room maximum {budget} on '{resolved}' (via={source}). " +
+                    "A schedule that is already built keeps its waves.";
+            }
+
+            return $"No encounter director for '{resolved}'.";
+        }
+
+        [Command("encounter.wallet", "Print the shared encounter budget, or set it when an amount is passed.")]
+        private static string Wallet(int amount = -1)
+        {
+            var budget = EncounterBudgetHost.Shared;
+            if (budget == null)
+            {
+                return "Encounter budget is not available.";
+            }
+
+            if (amount >= 0)
+            {
+                budget.SetCurrent(amount);
+            }
+
+            return $"Encounter budget {budget.Current}/{budget.Ceiling}.";
+        }
+
+        [Command("encounter.wallet.add", "Add to the shared encounter budget, up to its ceiling.")]
+        private static string WalletAdd(int amount)
+        {
+            var budget = EncounterBudgetHost.Shared;
+            if (budget == null)
+            {
+                return "Encounter budget is not available.";
+            }
+
+            budget.Add(amount);
+            return $"Encounter budget {budget.Current}/{budget.Ceiling}.";
+        }
+
+        [Command("encounter.overlay", "Show or hide the encounter budget overlay. Omit to toggle, or pass 1/0.")]
+        private static string Overlay(int visible = -1)
+        {
+            if (visible < 0)
+            {
+                EncounterBudgetOverlay.Visible = !EncounterBudgetOverlay.Visible;
+            }
+            else
+            {
+                EncounterBudgetOverlay.Visible = visible != 0;
+            }
+
+            return EncounterBudgetOverlay.Visible
+                ? "Encounter budget overlay shown."
+                : "Encounter budget overlay hidden.";
+        }
     }
 }
 #endif

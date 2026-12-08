@@ -33,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private string shopId;
 
         [SerializeField]
-        private string promptLabel = "[E] Shop";
+        private string promptLabel = "Shop";
 
         private Collider triggerCollider;
         private bool playerInRange;

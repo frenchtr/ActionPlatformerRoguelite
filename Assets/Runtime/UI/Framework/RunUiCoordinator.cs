@@ -99,10 +99,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         public void NotifyOfferingClosed()
         {
+            this.SpendOpenLevelUp();
             this.isOfferingOpen = false;
             this.openKind = null;
             this.TryDrainForcedOfferings();
             this.RaisePendingChanged();
+        }
+
+        /// <summary>
+        /// A level-up stays on the badge until the player takes a card. Closing the overlay
+        /// is that choice. An empty draw never sets <see cref="openKind"/>, so it does not spend.
+        /// </summary>
+        private void SpendOpenLevelUp()
+        {
+            if (this.openKind != OfferingQueueKind.LevelUp)
+            {
+                return;
+            }
+
+            var index = this.queue.IndexOf(OfferingQueueKind.LevelUp);
+            if (index < 0)
+            {
+                return;
+            }
+
+            this.queue.RemoveAt(index);
         }
 
         /// <summary>
@@ -241,7 +262,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return false;
             }
 
-            this.queue.RemoveAt(index);
+            // Level-ups stay queued until the player takes a card. Elite and boss leave
+            // the queue when their overlay opens.
+            if (kind != OfferingQueueKind.LevelUp)
+            {
+                this.queue.RemoveAt(index);
+            }
+
             this.isOfferingOpen = true;
             this.openKind = kind;
             this.RaisePendingChanged();

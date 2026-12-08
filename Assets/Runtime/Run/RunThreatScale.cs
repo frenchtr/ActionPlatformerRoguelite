@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -17,9 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool scaleHealth = true;
 
         private HealthBehaviour healthBehaviour;
-        private ContactDamageBehaviour contact;
         private float baseHealth = -1f;
-        private float baseContact = -1f;
         private bool captured;
 
         public float DamageMultiplier { get; private set; } = 1f;
@@ -52,11 +49,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.healthBehaviour.Health.Maximum.Base = this.baseHealth * healthMultiplier;
                 this.healthBehaviour.Health.Reset();
             }
-
-            if (this.contact != null && this.baseContact >= 0f)
-            {
-                this.contact.Damage = this.baseContact * damageMultiplier;
-            }
         }
 
         private void CaptureBases()
@@ -71,22 +63,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.healthBehaviour = this.GetComponent<HealthBehaviour>();
             }
 
-            if (this.contact == null)
-            {
-                this.contact = this.GetComponent<ContactDamageBehaviour>();
-            }
-
             if (this.healthBehaviour?.Health == null)
             {
                 return;
             }
 
             this.baseHealth = this.healthBehaviour.Health.Maximum.Base;
-            if (this.contact != null)
-            {
-                this.baseContact = this.contact.Damage;
-            }
-
             this.captured = true;
         }
     }

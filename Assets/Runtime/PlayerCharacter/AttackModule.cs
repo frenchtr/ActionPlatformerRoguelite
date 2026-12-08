@@ -32,6 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private Vector3 hitboxSize = new(1.2f, 1.4f, 1f);
 
         [SerializeField]
+        [Tooltip("Distance from the character origin to the center of the authored swing. The active volume always starts on the origin and keeps this box's forward edge, so a swing still connects while passing through an enemy.")]
         private float hitboxForwardOffset = 0.9f;
 
         [SerializeField]
@@ -216,19 +217,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.attackBaselinesCaptured = true;
         }
 
+        public readonly struct HitVolume
+        {
+            public HitVolume(Vector3 center, Vector3 size)
+            {
+                this.Center = center;
+                this.Size = size;
+            }
+
+            public Vector3 Center { get; }
+
+            public Vector3 Size { get; }
+        }
+
         /// <summary>
-        /// World-space center of the primary attack AABB for the given facing.
+        /// Active swing AABB. The trailing face sits on the character origin so the
+        /// swing still connects while the player overlaps an enemy. The leading face
+        /// stays where the authored box already reached.
         /// </summary>
-        public static Vector3 GetHitboxWorldCenter(
+        public static HitVolume ResolveHitVolume(
             Vector3 rootPosition,
             float facingSign,
             float heightOffset,
+            Vector3 hitboxSize,
             float forwardOffset)
         {
             var facing = facingSign < 0f ? -1f : 1f;
-            return rootPosition
+            var halfX = Mathf.Max(0f, hitboxSize.x) * 0.5f;
+            var leadingEdge = Mathf.Max(0f, forwardOffset + halfX);
+            var size = hitboxSize;
+            size.x = leadingEdge;
+            var center = rootPosition
                 + (Vector3.up * heightOffset)
-                + (Vector3.right * facing * forwardOffset);
+                + (Vector3.right * facing * leadingEdge * 0.5f);
+            return new HitVolume(center, size);
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -297,22 +319,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            var center = GetHitboxWorldCenter(
-                this.transform.position,
-                this.swingFacingSign,
-                this.hitboxHeightOffset,
-                this.hitboxForwardOffset);
-            this.swipeFeedback.Show(center, this.hitboxSize);
+            var volume = this.VolumeForFacing(this.swingFacingSign);
+            this.swipeFeedback.Show(volume.Center, volume.Size);
         }
 
         private void ApplyHits()
         {
-            var center = GetHitboxWorldCenter(
-                this.transform.position,
-                this.swingFacingSign,
-                this.hitboxHeightOffset,
-                this.hitboxForwardOffset);
-            var halfExtents = this.hitboxSize * 0.5f;
+            var volume = this.VolumeForFacing(this.swingFacingSign);
+            var center = volume.Center;
+            var halfExtents = volume.Size * 0.5f;
             var hitCount = Physics.OverlapBoxNonAlloc(
                 center,
                 halfExtents,
@@ -367,16 +382,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 break;
             }
 
-            var center = GetHitboxWorldCenter(
+            var volume = ResolveHitVolume(
                 this.transform.position,
                 facing,
                 this.hitboxHeightOffset,
+                this.hitboxSize,
                 this.hitboxForwardOffset);
 
             Gizmos.color = new Color(1f, 0.35f, 0.15f, 0.35f);
-            Gizmos.DrawCube(center, this.hitboxSize);
+            Gizmos.DrawCube(volume.Center, volume.Size);
             Gizmos.color = new Color(1f, 0.35f, 0.15f, 0.9f);
-            Gizmos.DrawWireCube(center, this.hitboxSize);
+            Gizmos.DrawWireCube(volume.Center, volume.Size);
+        }
+
+        private HitVolume VolumeForFacing(float facingSign)
+        {
+            return ResolveHitVolume(
+                this.transform.position,
+                facingSign,
+                this.hitboxHeightOffset,
+                this.hitboxSize,
+                this.hitboxForwardOffset);
         }
     }
 }

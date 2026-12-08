@@ -129,9 +129,17 @@ public static class WireArenaHordes
             var director = directorGo.GetComponent<RoomWaveDirector>();
             var so = new SerializedObject(director);
             so.FindProperty("roomId").stringValue = "FirstArena";
-            so.FindProperty("enemyPrefab").objectReferenceValue = enemyPrefab;
+            so.FindProperty("spawnTable").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
+            var slash = AssetDatabase.LoadAssetAtPath<Formation>(
+                "Assets/Runtime/Room/Formations/Formation_Slash.asset");
+            var formations = so.FindProperty("formations");
+            formations.arraySize = 1;
+            formations.GetArrayElementAtIndex(0).objectReferenceValue = slash;
+            so.FindProperty("maximumBudget").intValue = 0;
             so.FindProperty("signalBus").objectReferenceValue = bus;
             so.FindProperty("startOnEnable").boolValue = true;
+            so.FindProperty("endlessMode").boolValue = true;
 
             var spawnProp = so.FindProperty("spawnPoints");
             spawnProp.arraySize = spawnPoints.Length;
@@ -140,11 +148,6 @@ public static class WireArenaHordes
                 spawnProp.GetArrayElementAtIndex(i).objectReferenceValue = spawnPoints[i];
             }
 
-            var wavesProp = so.FindProperty("waves");
-            wavesProp.arraySize = 3;
-            SetWave(wavesProp.GetArrayElementAtIndex(0), 3, 0.5f);
-            SetWave(wavesProp.GetArrayElementAtIndex(1), 5, 1f);
-            SetWave(wavesProp.GetArrayElementAtIndex(2), 7, 1.25f);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, ArenaPrefabPath);
@@ -157,12 +160,6 @@ public static class WireArenaHordes
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
-    }
-
-    private static void SetWave(SerializedProperty wave, int count, float delay)
-    {
-        wave.FindPropertyRelative("Count").intValue = count;
-        wave.FindPropertyRelative("DelayBeforeSpawn").floatValue = delay;
     }
 
     private static void EnsureNoPrototypeWaveDirector()

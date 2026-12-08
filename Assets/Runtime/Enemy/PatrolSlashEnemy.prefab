@@ -117,7 +117,6 @@ GameObject:
   - component: {fileID: 8809403666553125338}
   - component: {fileID: 3354237672734572299}
   - component: {fileID: 4606436871487984931}
-  - component: {fileID: 8512261154890326595}
   - component: {fileID: 8209821379740717727}
   - component: {fileID: 6594268310859953950}
   - component: {fileID: 3901158077878976619}
@@ -590,26 +589,6 @@ MonoBehaviour:
   - {fileID: 2577621831622474770}
   flashColor: {r: 1, g: 0.35, b: 0.2, a: 1}
   flashDuration: 0.12
---- !u!114 &8512261154890326595
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3476046305144883486}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dfaa8adc3ee80509a8aab21a8579d701, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.ContactDamageBehaviour
-  damage: 4
-  cooldown: 0.75
-  hitboxSize: {x: 1.2, y: 1.4, z: 1}
-  hitboxOffset: {x: 0, y: 0.7, z: 0}
-  hitMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  ignoreAllies: 1
 --- !u!114 &8209821379740717727
 MonoBehaviour:
   m_ObjectHideFlags: 0

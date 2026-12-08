@@ -51,12 +51,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
             fixture.Destroy();
         }
 
+        [Test]
+        public void SetBindingPrompt_ShowsPromptOnTheChip()
+        {
+            var fixture = Fixture.Create();
+
+            fixture.View.SetBindingPrompt("[Tab]");
+
+            Assert.AreEqual("[Tab]", fixture.BindingLabel.text);
+            Assert.IsTrue(fixture.BindingRoot.activeSelf);
+
+            fixture.Destroy();
+        }
+
+        [Test]
+        public void SetBindingPrompt_HidesChip_WhenPromptIsEmpty()
+        {
+            var fixture = Fixture.Create();
+            fixture.View.SetBindingPrompt("[Select]");
+
+            fixture.View.SetBindingPrompt(string.Empty);
+
+            Assert.IsFalse(fixture.BindingRoot.activeSelf);
+
+            fixture.Destroy();
+        }
+
         private sealed class Fixture
         {
             public PendingOfferingBadgeView View { get; private set; }
             public CanvasGroup Group { get; private set; }
             public Button Button { get; private set; }
             public TextMeshProUGUI CountLabel { get; private set; }
+            public TextMeshProUGUI BindingLabel { get; private set; }
+            public GameObject BindingRoot { get; private set; }
             private GameObject root;
 
             public static Fixture Create()
@@ -82,8 +110,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
                 SetField(fixture.View, "canvasGroup", fixture.Group);
                 SetField(fixture.View, "button", fixture.Button);
                 SetField(fixture.View, "countLabel", fixture.CountLabel);
+                typeof(PendingOfferingBadgeView)
+                    .GetMethod("HookClick", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(fixture.View, null);
 
                 fixture.root.SetActive(true);
+
+                fixture.BindingRoot = new GameObject("BindingChip", typeof(RectTransform));
+                fixture.BindingRoot.transform.SetParent(fixture.root.transform, false);
+                var bindingGo = new GameObject("BindingPrompt", typeof(RectTransform), typeof(TextMeshProUGUI));
+                bindingGo.transform.SetParent(fixture.BindingRoot.transform, false);
+                fixture.BindingLabel = bindingGo.GetComponent<TextMeshProUGUI>();
+                SetField(fixture.View, "bindingLabel", fixture.BindingLabel);
+                SetField(fixture.View, "bindingRoot", fixture.BindingRoot);
+
                 fixture.View.SetPendingCount(0);
                 return fixture;
             }

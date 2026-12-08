@@ -3,6 +3,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
@@ -10,6 +11,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 {
     public class RoomWaveDirectorArmingTests
     {
+        private readonly List<Object> plans = new();
+
+        [TearDown]
+        public void DestroyPlans()
+        {
+            for (var i = 0; i < this.plans.Count; i++)
+            {
+                if (this.plans[i] != null)
+                {
+                    Object.DestroyImmediate(this.plans[i]);
+                }
+            }
+
+            this.plans.Clear();
+            HordeBudgetPace.Reset();
+        }
         [Test]
         public void StartOnEnable_BeginsEncounterImmediately()
         {
@@ -102,19 +119,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var director = root.AddComponent<RoomWaveDirector>();
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(
                     director,
                     "spawnPoints",
                     new[] { spawn0.transform, spawn1.transform, spawn2.transform, spawn3.transform });
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f } });
+                UseSlash(director, enemyTemplate, 2);
 
                 director.BeginEncounter();
                 var spawnMethod = typeof(RoomWaveDirector).GetMethod(
                     "SpawnWave",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(spawnMethod, Is.Not.Null);
-                spawnMethod.Invoke(director, new object[] { new WaveDefinition { Count = 2, DelayBeforeSpawn = 0f } });
+                spawnMethod.Invoke(
+                    director,
+                    new object[]
+                    {
+                        new WaveDefinition
+                        {
+                            Count = 2,
+                            Prefabs = new[] { enemyTemplate, enemyTemplate },
+                        },
+                    });
 
                 var roots = root.scene.GetRootGameObjects();
                 GameObject spawned0 = null;
@@ -201,9 +226,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", points);
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 10, DelayBeforeSpawn = 0f } });
+                UseSlash(director, enemyTemplate, 6);
 
                 director.BeginEncounter();
                 InvokeTick(director, 0f);
@@ -269,9 +293,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", new[] { spawn.transform });
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 3, DelayBeforeSpawn = 0f } });
+                UseSlash(director, enemyTemplate, 3);
 
                 director.BeginEncounter();
                 InvokeTick(director, 0f);
@@ -282,6 +305,72 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 cleanup.Add(spawned);
                 Assert.That(FindSpawned(root.scene, "EnemyTemplate_W0_1"), Is.Null);
                 AssertOnSpawnPoint(spawned, spawn.transform);
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void SetMaximumBudget_AfterTheSchedule_DoesNotChangeTheNextWave()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("BudgetDirector");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            enemyTemplate.AddComponent<HealthBehaviour>();
+
+            const int pointCount = 10;
+            var points = new Transform[pointCount];
+            for (var i = 0; i < pointCount; i++)
+            {
+                var spawn = new GameObject($"Spawn_{i}");
+                spawn.transform.SetParent(root.transform, false);
+                spawn.transform.position = new Vector3(i * 3f, 0f, 0f);
+                points[i] = spawn.transform;
+            }
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "telegraphSeconds", 0f);
+                SetPrivate(director, "spawnPoints", points);
+                UseSlash(director, enemyTemplate, 8);
+
+                director.BeginEncounter();
+                director.SetMaximumBudget(1);
+                InvokeTick(director, 0f);
+
+                Assert.That(director.AliveCount, Is.EqualTo(2));
+                for (var i = 0; i < 2; i++)
+                {
+                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
+                    Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W0_{i}");
+                    cleanup.Add(spawned);
+                    director.WaveState.NotifyEnemyDied();
+                }
+
+                InvokeTick(director, 0f);
+                Assert.That(director.AliveCount, Is.EqualTo(5));
+                for (var i = 0; i < 5; i++)
+                {
+                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W1_{i}");
+                    Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W1_{i}");
+                    cleanup.Add(spawned);
+                }
             }
             finally
             {
@@ -356,6 +445,168 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             var initialTickPos = (Vector3)posField.GetValue(motor);
             Assert.That(initialTickPos, Is.EqualTo(enemy.transform.position).Within(0.001f));
             Assert.That(initialTickPos.x, Is.GreaterThan(140f));
+        }
+
+        [Test]
+        public void LastWave_SpendsTheRemainingWallet_UpToTheSpawnCap()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("RemainderDirector");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            enemyTemplate.AddComponent<HealthBehaviour>();
+
+            const int pointCount = 40;
+            var points = new Transform[pointCount];
+            for (var i = 0; i < pointCount; i++)
+            {
+                var spawn = new GameObject($"Spawn_{i}");
+                spawn.transform.SetParent(root.transform, false);
+                spawn.transform.position = new Vector3(i * 3f, 0f, 0f);
+                points[i] = spawn.transform;
+            }
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "telegraphSeconds", 0f);
+                SetPrivate(director, "spawnPoints", points);
+                UseSlash(director, enemyTemplate, 0);
+                RaisePaceCap(EncounterBudget.DefaultCeiling);
+
+                director.BeginEncounter();
+                var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
+                Assert.That(cap, Is.EqualTo(24));
+                var guard = 0;
+                while (!director.IsCleared && guard < 8)
+                {
+                    InvokeTick(director, 0f);
+                    Assert.That(director.AliveCount, Is.GreaterThan(0));
+                    Assert.That(director.AliveCount, Is.LessThanOrEqualTo(cap));
+                    var alive = director.AliveCount;
+                    for (var i = 0; i < alive; i++)
+                    {
+                        var spawned = FindSpawned(root.scene, $"EnemyTemplate_W{guard}_{i}");
+                        Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W{guard}_{i}");
+                        cleanup.Add(spawned);
+                        director.WaveState.NotifyEnemyDied();
+                    }
+
+                    guard++;
+                }
+
+                var closed = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(closed);
+                Assert.That(closed.WalletCurrent, Is.EqualTo(0));
+                Assert.That(director.IsCleared, Is.True);
+                Assert.That(guard, Is.GreaterThan(1));
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void MaximumBudget_CapsTheEncounter()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("RoomMaximum");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            enemyTemplate.AddComponent<HealthBehaviour>();
+
+            const int pointCount = 10;
+            var points = new Transform[pointCount];
+            for (var i = 0; i < pointCount; i++)
+            {
+                var spawn = new GameObject($"Spawn_{i}");
+                spawn.transform.SetParent(root.transform, false);
+                spawn.transform.position = new Vector3(i * 3f, 0f, 0f);
+                points[i] = spawn.transform;
+            }
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "telegraphSeconds", 0f);
+                SetPrivate(director, "spawnPoints", points);
+                UseSlash(director, enemyTemplate, 0);
+                director.SetMaximumBudget(2);
+                director.BeginEncounter();
+                InvokeTick(director, 0f);
+
+                Assert.That(director.AliveCount, Is.EqualTo(2));
+                var snapshot = new EncounterBudgetDebugSnapshot();
+                director.CopyBudgetDebug(snapshot);
+                Assert.That(snapshot.WalletCurrent, Is.EqualTo(HordeBudgetScore.OpeningCap - 2));
+                Assert.That(snapshot.RoomMaximum, Is.EqualTo(2));
+                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("budgets [2]"));
+                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("room max 2"));
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
+        private static void RaisePaceCap(int minimum)
+        {
+            HordeBudgetPace.Reset();
+            var guard = 0;
+            while (HordeBudgetPace.Cap < minimum && guard < 8)
+            {
+                var before = HordeBudgetPace.Cap;
+                HordeBudgetPace.BeginSample(before, 0f);
+                Assert.That(HordeBudgetPace.TryCompleteSample(0f), Is.True);
+                Assert.That(HordeBudgetPace.Cap, Is.GreaterThan(before));
+                guard++;
+            }
+
+            Assert.That(HordeBudgetPace.Cap, Is.GreaterThanOrEqualTo(minimum));
+        }
+
+        private void UseSlash(RoomWaveDirector director, GameObject prefab, int maximumBudget)
+        {
+            var table = ScriptableObject.CreateInstance<SpawnTable>();
+            SetPrivate(
+                table,
+                "entries",
+                new[] { new SpawnTableEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
+            var formation = ScriptableObject.CreateInstance<Formation>();
+            SetPrivate(
+                formation,
+                "members",
+                new[] { new FormationMember { Prefab = prefab, Ratio = 1 } });
+            SetPrivate(director, "spawnTable", table);
+            SetPrivate(director, "formations", new[] { formation });
+            SetPrivate(director, "maximumBudget", maximumBudget);
+            this.plans.Add(table);
+            this.plans.Add(formation);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

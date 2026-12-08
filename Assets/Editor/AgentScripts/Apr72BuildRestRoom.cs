@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AgentScripts
             SetField(interactable, "actions", actions);
             SetField(interactable, "signalBus", signalBus);
             SetField(interactable, "inputGate", inputGate);
-            SetField(interactable, "promptLabel", "[E] Rest");
+            SetField(interactable, "promptLabel", "Rest");
 
             PrefabUtility.RecordPrefabInstancePropertyModifications(root);
             EditorSceneManager.MarkSceneDirty(scene);
