@@ -16,6 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private readonly IOfferingHost host;
         private readonly System.Random random;
         private readonly Action onCloseRequested;
+        private readonly Action onBackRequested;
         private readonly int rerollsPerOffering;
 
         private readonly List<IOffering> currentChoices = new();
@@ -23,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private readonly List<int> remainingRerolls = new();
         private IOfferingPool activePool;
         private bool isOpen;
+        private bool allowBack;
 
         public OfferingMenuPresenter(
             IOfferingMenuView view,
@@ -31,7 +33,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             IOfferingHost host,
             System.Random random = null,
             Action onCloseRequested = null,
-            int rerollsPerOffering = 0)
+            int rerollsPerOffering = 0,
+            Action onBackRequested = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
@@ -39,6 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.host = host;
             this.random = random ?? new System.Random();
             this.onCloseRequested = onCloseRequested;
+            this.onBackRequested = onBackRequested;
             this.rerollsPerOffering = rerollsPerOffering < 0 ? 0 : rerollsPerOffering;
         }
 
@@ -50,6 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         {
             this.view.OfferingChosen += this.OnOfferingChosen;
             this.view.RerollChosen += this.OnRerollChosen;
+            this.view.BackChosen += this.OnBackChosen;
         }
 
         public string DescribeChoices()
@@ -88,6 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         {
             this.view.OfferingChosen -= this.OnOfferingChosen;
             this.view.RerollChosen -= this.OnRerollChosen;
+            this.view.BackChosen -= this.OnBackChosen;
 
             if (this.isOpen)
             {
@@ -95,7 +101,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
         }
 
-        public void OpenChoices(IOfferingPool poolOverride = null)
+        public void OpenChoices(IOfferingPool poolOverride = null, bool allowBack = false)
         {
             if (this.isOpen)
             {
@@ -129,6 +135,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             this.isOpen = true;
+            this.allowBack = allowBack;
+            this.view.SetBackAvailable(allowBack);
             this.view.Show(presentations);
             this.view.SetRerollAvailable(rerollAvailable);
         }
@@ -142,6 +150,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             this.isOpen = false;
+            this.allowBack = false;
             this.activePool = null;
             this.currentChoices.Clear();
             this.rejected.Clear();
@@ -250,6 +259,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             OfferingGrant.ApplyAsRoomReward(offering, this.host, this.signalBus);
             this.CloseChoices();
             this.onCloseRequested?.Invoke();
+        }
+
+        private void OnBackChosen()
+        {
+            if (!this.isOpen || !this.allowBack)
+            {
+                return;
+            }
+
+            this.CloseChoices();
+            this.onBackRequested?.Invoke();
         }
     }
 }

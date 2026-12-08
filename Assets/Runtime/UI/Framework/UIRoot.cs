@@ -132,6 +132,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         }
 
         /// <summary>
+        /// Implementation for <see cref="IUIService.NotifyOfferingDismissed"/>. Prefer the service facade.
+        /// </summary>
+        public void NotifyOfferingDismissed()
+        {
+            this.ResolveCoordinator()?.NotifyOfferingDismissed();
+        }
+
+        /// <summary>
         /// Used by <see cref="RunUiCoordinator"/> to push a queued offering overlay of the given kind.
         /// </summary>
         public bool TryPushQueuedOffering(OfferingQueueKind kind)

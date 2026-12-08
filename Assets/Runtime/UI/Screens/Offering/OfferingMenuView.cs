@@ -27,9 +27,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private InputActionAsset actions;
 
+        [SerializeField]
+        private Button backButton;
+
         private Sequence entrance;
         private int activeChoiceCount;
         private bool choicesInteractable;
+        private bool backAvailable;
+        private bool backBound;
         private bool[] rerollAvailable = Array.Empty<bool>();
 
         private InputActionAsset runtimeActions;
@@ -38,6 +43,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public event Action<int> OfferingChosen;
 
         public event Action<int> RerollChosen;
+
+        public event Action BackChosen;
 
         public bool IsVisible => this.root != null && this.root.activeSelf;
 
@@ -86,8 +93,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void OnDestroy()
         {
+            this.UnbindBackButton();
             this.UnbindSecondary();
             this.StopEntrance();
+        }
+
+        private void OnBackClicked()
+        {
+            this.BackChosen?.Invoke();
         }
 
         private void Update()
@@ -142,6 +155,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.ApplyRerollButtons();
         }
 
+        public void SetBackAvailable(bool available)
+        {
+            this.backAvailable = available;
+            this.ApplyRerollButtons();
+        }
+
         public void ReplaceCard(int index, OfferingPresentation presentation, bool rerollAvailable)
         {
             if (index < 0 || index >= this.cards.Length)
@@ -163,6 +182,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         {
             this.StopEntrance();
             this.UnbindSecondary();
+            this.backAvailable = false;
             this.choicesInteractable = false;
             this.rerollAvailable = Array.Empty<bool>();
             this.SetChoicesInteractable(false);
@@ -295,7 +315,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 card.SetRerollAvailable(available, this.choicesInteractable);
             }
 
+            this.ApplyBackButton();
             this.WireControllerNavigation();
+        }
+
+        private void ApplyBackButton()
+        {
+            if (this.backButton == null)
+            {
+                return;
+            }
+
+            if (this.backAvailable)
+            {
+                // Activate before subscribing. Button.Awake replaces onClick if a listener
+                // was added while the object was still inactive.
+                this.backButton.gameObject.SetActive(true);
+                this.BindBackButton();
+            }
+
+            this.backButton.interactable = this.backAvailable && this.choicesInteractable;
+
+            if (!this.backAvailable)
+            {
+                this.backButton.gameObject.SetActive(false);
+            }
+        }
+
+        private void BindBackButton()
+        {
+            if (this.backBound || this.backButton == null)
+            {
+                return;
+            }
+
+            this.backButton.onClick.AddListener(this.OnBackClicked);
+            this.backBound = true;
+        }
+
+        private void UnbindBackButton()
+        {
+            if (this.backBound && this.backButton != null)
+            {
+                this.backButton.onClick.RemoveListener(this.OnBackClicked);
+            }
+
+            this.backBound = false;
         }
 
         private void SetChoicesInteractable(bool interactable)
@@ -328,12 +393,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void WireControllerNavigation()
         {
+            var back = this.IsBackNavigable() ? this.backButton : null;
+            Button backTarget = null;
+
             for (var i = 0; i < this.cards.Length; i++)
             {
                 var card = this.cards[i];
                 if (card?.Button == null || i >= this.activeChoiceCount)
                 {
                     continue;
+                }
+
+                if (backTarget == null)
+                {
+                    backTarget = card.Button;
                 }
 
                 var left = i > 0 ? this.cards[i - 1]?.Button : null;
@@ -345,7 +418,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                     mode = Navigation.Mode.Explicit,
                     selectOnLeft = left,
                     selectOnRight = right,
-                    selectOnDown = reroll,
+                    selectOnDown = reroll != null ? reroll : back,
                 };
 
                 if (card.RerollButton == null)
@@ -372,8 +445,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                     selectOnUp = card.Button,
                     selectOnLeft = leftReroll,
                     selectOnRight = rightReroll,
+                    selectOnDown = back,
                 };
             }
+
+            if (this.backButton == null)
+            {
+                return;
+            }
+
+            this.backButton.navigation = back != null && backTarget != null
+                ? new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = backTarget,
+                }
+                : new Navigation { mode = Navigation.Mode.None };
+        }
+
+        private bool IsBackNavigable()
+        {
+            return this.backButton != null
+                && this.backButton.gameObject.activeInHierarchy
+                && this.backButton.interactable;
         }
 
         private static bool IsRerollNavigable(OfferingCardView card)

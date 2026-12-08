@@ -106,6 +106,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         }
 
         /// <summary>
+        /// Leaves the open draft without taking a card. A level-up returns to the front of the
+        /// badge queue. Elite and boss rewards are not restored.
+        /// </summary>
+        public void NotifyOfferingDismissed()
+        {
+            var restoreLevelUp = this.openKind == OfferingQueueKind.LevelUp;
+            this.NotifyOfferingClosed();
+            if (!restoreLevelUp)
+            {
+                return;
+            }
+
+            this.queue.Insert(0, OfferingQueueKind.LevelUp);
+            this.RaisePendingChanged();
+        }
+
+        /// <summary>
         /// Enqueues a level-up draft without opening the overlay.
         /// </summary>
         public void EnqueueLevelUp()
