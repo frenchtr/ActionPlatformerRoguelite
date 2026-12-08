@@ -93,12 +93,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
                         Priority = 0,
                     },
                 });
-            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
-            SetField(plan, "waves", new[] { new EncounterWave { Budget = 6 } });
+            var slash = ScriptableObject.CreateInstance<Formation>();
+            SetField(slash, "members", new[]
+            {
+                new FormationMember { Prefab = escortPrefab, Ratio = 1 },
+            });
+            var eliteFormation = ScriptableObject.CreateInstance<Formation>();
+            SetField(eliteFormation, "members", new[]
+            {
+                new FormationMember { Prefab = elitePrefab, Required = true, Ratio = 1 },
+                new FormationMember { Prefab = escortPrefab, Ratio = 1 },
+            });
 
             var director = root.AddComponent<EliteEncounterDirector>();
             SetField(director, "spawnTable", table);
-            SetField(director, "encounterPlan", plan);
+            SetField(director, "formations", new[] { eliteFormation, slash });
+            SetField(director, "maximumBudget", 6);
             SetField(director, "spawnPoints", new[] { eliteSpawn, escort0, escort1, spare0, spare1 });
             SetField(director, "signalBus", busAsset);
             SetField(director, "startOnEnable", false);
@@ -111,33 +121,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             director.BeginEncounter();
             yield return null;
 
-            Assert.That(director.AliveCount, Is.EqualTo(3));
+            Assert.That(director.AliveCount, Is.GreaterThan(0));
 
-            var spawned = Object.FindObjectsByType<HealthBehaviour>(FindObjectsSortMode.None);
-            foreach (var hb in spawned)
+            for (var wave = 0; wave < 8 && !director.IsCleared; wave++)
             {
-                if (hb == null || hb.gameObject == playerGo)
+                var spawned = Object.FindObjectsByType<HealthBehaviour>(FindObjectsSortMode.None);
+                foreach (var hb in spawned)
                 {
-                    continue;
+                    if (hb == null || hb.gameObject == playerGo)
+                    {
+                        continue;
+                    }
+
+                    if (hb.Health == null)
+                    {
+                        continue;
+                    }
+
+                    // Skip inactive prefab templates.
+                    if (!hb.gameObject.activeInHierarchy)
+                    {
+                        continue;
+                    }
+
+                    hb.Health.TakeDamage(null, 999f, null);
                 }
 
-                if (hb.Health == null)
-                {
-                    continue;
-                }
-
-                // Skip inactive prefab templates.
-                if (!hb.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                hb.Health.TakeDamage(null, 999f, null);
+                yield return null;
+                yield return new WaitForFixedUpdate();
+                yield return null;
             }
-
-            yield return null;
-            yield return new WaitForFixedUpdate();
-            yield return null;
 
             Assert.That(director.IsCleared, Is.True);
             Assert.That(cleared.Count, Is.EqualTo(1));
@@ -151,7 +164,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             Object.Destroy(elitePrefab);
             Object.Destroy(escortPrefab);
             Object.Destroy(table);
-            Object.Destroy(plan);
+            Object.Destroy(slash);
+            Object.Destroy(eliteFormation);
             Object.Destroy(playerGo);
             Object.Destroy(busAsset);
             Object.Destroy(wallet);

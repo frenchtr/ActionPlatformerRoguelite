@@ -179,7 +179,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     director,
                     "spawnPoints",
                     new[] { spawn0.transform, spawn1.transform, spawn2.transform, spawn3.transform });
-                UseChaffBudgets(director, enemyTemplate, 1, 2);
+                UseSlash(director, enemyTemplate, 3);
 
                 var cover = SpawnTelegraphTiming.MeasureCoverRadius(enemyTemplate);
                 director.BeginEncounter();
@@ -276,16 +276,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "spawnPoints", points);
-                UseChaffBudgets(director, enemyTemplate, 1, pointCount);
+                UseSlash(director, enemyTemplate, 12);
 
                 director.BeginEncounter();
                 Tick(director, 0f);
-                var opening = FindSpawned(root.scene, "EnemyTemplate_W0_0");
-                Assert.That(opening, Is.Not.Null);
-                cleanup.Add(opening);
-                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(0));
+                Assert.That(director.AliveCount, Is.EqualTo(4));
+                for (var i = 0; i < 4; i++)
+                {
+                    var opening = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
+                    Assert.That(opening, Is.Not.Null, $"EnemyTemplate_W0_{i}");
+                    cleanup.Add(opening);
+                    StateOf(director).NotifyEnemyDied();
+                }
 
-                StateOf(director).NotifyEnemyDied();
+                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(0));
                 Tick(director, 0f);
 
                 var expected = WaveSpawnLayout.ResolveCount(pointCount, pointCount);
@@ -350,7 +354,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
                 SetPrivate(director, "spawnPoints", new[] { spawn.transform });
-                UseChaffBudgets(director, enemyTemplate, 1);
+                UseSlash(director, enemyTemplate, 1);
 
                 director.BeginEncounter();
                 Tick(director, 0f);
@@ -477,25 +481,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             method.Invoke(director, new object[] { deltaTime });
         }
 
-        private void UseChaffBudgets(RoomWaveDirector director, GameObject prefab, params int[] budgets)
+        private void UseSlash(RoomWaveDirector director, GameObject prefab, int maximumBudget)
         {
             var table = ScriptableObject.CreateInstance<SpawnTable>();
             SetPrivate(
                 table,
                 "entries",
                 new[] { new SpawnTableEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
-            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
-            var waves = new EncounterWave[budgets.Length];
-            for (var i = 0; i < budgets.Length; i++)
-            {
-                waves[i] = new EncounterWave { Budget = budgets[i] };
-            }
-
-            SetPrivate(plan, "waves", waves);
+            var formation = ScriptableObject.CreateInstance<Formation>();
+            SetPrivate(
+                formation,
+                "members",
+                new[] { new FormationMember { Prefab = prefab, Ratio = 1 } });
             SetPrivate(director, "spawnTable", table);
-            SetPrivate(director, "encounterPlan", plan);
+            SetPrivate(director, "formations", new[] { formation });
+            SetPrivate(director, "maximumBudget", maximumBudget);
             this.plans.Add(table);
-            this.plans.Add(plan);
+            this.plans.Add(formation);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

@@ -121,7 +121,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     director,
                     "spawnPoints",
                     new[] { spawn0.transform, spawn1.transform, spawn2.transform, spawn3.transform });
-                UseChaffBudgets(director, enemyTemplate, 2);
+                UseSlash(director, enemyTemplate, 2);
 
                 director.BeginEncounter();
                 var spawnMethod = typeof(RoomWaveDirector).GetMethod(
@@ -225,7 +225,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
                 SetPrivate(director, "spawnPoints", points);
-                UseChaffBudgets(director, enemyTemplate, 10);
+                UseSlash(director, enemyTemplate, 6);
 
                 director.BeginEncounter();
                 InvokeTick(director, 0f);
@@ -292,7 +292,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
                 SetPrivate(director, "spawnPoints", new[] { spawn.transform });
-                UseChaffBudgets(director, enemyTemplate, 3);
+                UseSlash(director, enemyTemplate, 3);
 
                 director.BeginEncounter();
                 InvokeTick(director, 0f);
@@ -317,7 +317,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void SetWaveBudget_AfterOpen_KeepsThatWave_AndChangesTheNext()
+        public void SetMaximumBudget_AfterTheSchedule_DoesNotChangeTheNextWave()
         {
             var cleanup = new List<GameObject>();
             var root = new GameObject("BudgetDirector");
@@ -346,15 +346,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
                 SetPrivate(director, "spawnPoints", points);
-                UseChaffBudgets(director, enemyTemplate, 3, 5);
+                UseSlash(director, enemyTemplate, 8);
 
                 director.BeginEncounter();
-                director.SetWaveBudget(0, 9);
-                director.SetWaveBudget(1, 1);
+                director.SetMaximumBudget(1);
                 InvokeTick(director, 0f);
 
-                Assert.That(director.AliveCount, Is.EqualTo(3));
-                for (var i = 0; i < 3; i++)
+                Assert.That(director.AliveCount, Is.EqualTo(2));
+                for (var i = 0; i < 2; i++)
                 {
                     var spawned = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
                     Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W0_{i}");
@@ -363,11 +362,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 }
 
                 InvokeTick(director, 0f);
-                Assert.That(director.AliveCount, Is.EqualTo(1));
-                var next = FindSpawned(root.scene, "EnemyTemplate_W1_0");
-                Assert.That(next, Is.Not.Null);
-                cleanup.Add(next);
-                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W1_1"), Is.Null);
+                Assert.That(director.AliveCount, Is.EqualTo(5));
+                for (var i = 0; i < 5; i++)
+                {
+                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W1_{i}");
+                    Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W1_{i}");
+                    cleanup.Add(spawned);
+                }
             }
             finally
             {
@@ -474,56 +475,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
                 SetPrivate(director, "spawnPoints", points);
-                var table = ScriptableObject.CreateInstance<SpawnTable>();
-                SetPrivate(
-                    table,
-                    "entries",
-                    new[] { new SpawnTableEntry { Prefab = enemyTemplate, Cost = 1, Priority = 1 } });
-                var plan = ScriptableObject.CreateInstance<EncounterPlan>();
-                SetPrivate(
-                    plan,
-                    "waves",
-                    new[]
-                    {
-                        new EncounterWave { Budget = 4 },
-                        new EncounterWave { SpendRemainder = true },
-                    });
-                SetPrivate(director, "spawnTable", table);
-                SetPrivate(director, "encounterPlan", plan);
-                this.plans.Add(table);
-                this.plans.Add(plan);
+                UseSlash(director, enemyTemplate, 0);
 
                 director.BeginEncounter();
-                InvokeTick(director, 0f);
-
-                Assert.That(director.AliveCount, Is.EqualTo(4));
-                var opening = new EncounterBudgetDebugSnapshot();
-                director.CopyBudgetDebug(opening);
-                Assert.That(opening.WalletCurrent, Is.EqualTo(EncounterBudget.DefaultCeiling - 4));
-                Assert.That(opening.RemainderWaves[1], Is.True);
-
-                for (var i = 0; i < 4; i++)
-                {
-                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
-                    Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W0_{i}");
-                    cleanup.Add(spawned);
-                    director.WaveState.NotifyEnemyDied();
-                }
-
-                InvokeTick(director, 0f);
-
                 var cap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
                 Assert.That(cap, Is.EqualTo(24));
-                Assert.That(director.AliveCount, Is.EqualTo(cap));
+                var guard = 0;
+                while (!director.IsCleared && guard < 8)
+                {
+                    InvokeTick(director, 0f);
+                    Assert.That(director.AliveCount, Is.GreaterThan(0));
+                    Assert.That(director.AliveCount, Is.LessThanOrEqualTo(cap));
+                    var alive = director.AliveCount;
+                    for (var i = 0; i < alive; i++)
+                    {
+                        var spawned = FindSpawned(root.scene, $"EnemyTemplate_W{guard}_{i}");
+                        Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W{guard}_{i}");
+                        cleanup.Add(spawned);
+                        director.WaveState.NotifyEnemyDied();
+                    }
+
+                    guard++;
+                }
+
                 var closed = new EncounterBudgetDebugSnapshot();
                 director.CopyBudgetDebug(closed);
                 Assert.That(closed.WalletCurrent, Is.EqualTo(0));
-                for (var i = 0; i < cap; i++)
-                {
-                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W1_{i}");
-                    Assert.That(spawned, Is.Not.Null, $"EnemyTemplate_W1_{i}");
-                    cleanup.Add(spawned);
-                }
+                Assert.That(director.IsCleared, Is.True);
+                Assert.That(guard, Is.GreaterThan(1));
             }
             finally
             {
@@ -538,10 +517,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void SetWaveBudget_ReplacesARemainderWaveWithAFixedCeiling()
+        public void MaximumBudget_CapsTheEncounter()
         {
             var cleanup = new List<GameObject>();
-            var root = new GameObject("OverrideRemainder");
+            var root = new GameObject("RoomMaximum");
             root.SetActive(false);
             cleanup.Add(root);
 
@@ -567,19 +546,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
                 SetPrivate(director, "spawnPoints", points);
-                var table = ScriptableObject.CreateInstance<SpawnTable>();
-                SetPrivate(
-                    table,
-                    "entries",
-                    new[] { new SpawnTableEntry { Prefab = enemyTemplate, Cost = 1, Priority = 1 } });
-                var plan = ScriptableObject.CreateInstance<EncounterPlan>();
-                SetPrivate(plan, "waves", new[] { new EncounterWave { SpendRemainder = true } });
-                SetPrivate(director, "spawnTable", table);
-                SetPrivate(director, "encounterPlan", plan);
-                this.plans.Add(table);
-                this.plans.Add(plan);
-
-                director.SetWaveBudget(0, 2);
+                UseSlash(director, enemyTemplate, 0);
+                director.SetMaximumBudget(2);
                 director.BeginEncounter();
                 InvokeTick(director, 0f);
 
@@ -587,8 +555,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var snapshot = new EncounterBudgetDebugSnapshot();
                 director.CopyBudgetDebug(snapshot);
                 Assert.That(snapshot.WalletCurrent, Is.EqualTo(EncounterBudget.DefaultCeiling - 2));
-                Assert.That(snapshot.RemainderWaves[0], Is.False);
+                Assert.That(snapshot.RoomMaximum, Is.EqualTo(2));
                 Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("budgets [2]"));
+                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("room max 2"));
             }
             finally
             {
@@ -602,25 +571,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             }
         }
 
-        private void UseChaffBudgets(RoomWaveDirector director, GameObject prefab, params int[] budgets)
+        private void UseSlash(RoomWaveDirector director, GameObject prefab, int maximumBudget)
         {
             var table = ScriptableObject.CreateInstance<SpawnTable>();
             SetPrivate(
                 table,
                 "entries",
                 new[] { new SpawnTableEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
-            var plan = ScriptableObject.CreateInstance<EncounterPlan>();
-            var waves = new EncounterWave[budgets.Length];
-            for (var i = 0; i < budgets.Length; i++)
-            {
-                waves[i] = new EncounterWave { Budget = budgets[i] };
-            }
-
-            SetPrivate(plan, "waves", waves);
+            var formation = ScriptableObject.CreateInstance<Formation>();
+            SetPrivate(
+                formation,
+                "members",
+                new[] { new FormationMember { Prefab = prefab, Ratio = 1 } });
             SetPrivate(director, "spawnTable", table);
-            SetPrivate(director, "encounterPlan", plan);
+            SetPrivate(director, "formations", new[] { formation });
+            SetPrivate(director, "maximumBudget", maximumBudget);
             this.plans.Add(table);
-            this.plans.Add(plan);
+            this.plans.Add(formation);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

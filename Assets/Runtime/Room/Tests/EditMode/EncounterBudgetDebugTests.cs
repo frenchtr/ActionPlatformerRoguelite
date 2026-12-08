@@ -22,7 +22,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     picks,
                     out var spent,
                     out var remainder,
-                    eliteRoom: true,
                     isElite: candidate => candidate == elite);
 
                 Assert.That(picks, Has.Count.EqualTo(3));
@@ -55,7 +54,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     picks,
                     out var spent,
                     out var remainder,
-                    eliteRoom: true,
                     isElite: candidate => candidate == elite);
 
                 Assert.That(picks, Has.Count.EqualTo(1));
@@ -129,7 +127,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Remainder = 0,
                 Alive = 3,
             };
-            snapshot.Picks.Add(new EncounterBudgetPick("Elite", 4, EncounterBudgetPlanner.ElitePriority, true));
+            snapshot.Picks.Add(new EncounterBudgetPick("Elite", 4, 0, true));
             snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, 1, false));
             snapshot.Picks.Add(new EncounterBudgetPick("PatrolSlash", 1, 1, false));
             snapshot.Budgets.Add(6);
@@ -191,14 +189,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 {
                     new SpawnTableEntry { Prefab = enemy, Cost = 1, Priority = 1 },
                 });
-                var plan = ScriptableObject.CreateInstance<EncounterPlan>();
-                Set(plan, "waves", new[]
+                var formation = ScriptableObject.CreateInstance<Formation>();
+                Set(formation, "members", new[]
                 {
-                    new EncounterWave { Budget = 3 },
-                    new EncounterWave { Budget = 5 },
+                    new FormationMember { Prefab = enemy, Ratio = 1 },
                 });
                 Set(director, "spawnTable", table);
-                Set(director, "encounterPlan", plan);
+                Set(director, "formations", new[] { formation });
+                Set(director, "maximumBudget", 3);
 
                 var awake = typeof(RoomWaveDirector).GetMethod(
                     "Awake",
@@ -206,18 +204,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Assert.That(awake, Is.Not.Null);
                 awake.Invoke(director, null);
                 director.BeginEncounter();
-                director.SetWaveBudget(0, 9);
+                director.SetMaximumBudget(9);
                 var snapshot = new EncounterBudgetDebugSnapshot();
                 director.CopyBudgetDebug(snapshot);
 
                 Assert.That(snapshot.Armed, Is.True);
                 Assert.That(snapshot.OpenedBudget, Is.EqualTo(3));
-                Assert.That(snapshot.SlotBudget, Is.EqualTo(9));
+                Assert.That(snapshot.SlotBudget, Is.EqualTo(3));
                 Assert.That(snapshot.Picks, Has.Count.EqualTo(3));
                 Assert.That(snapshot.Remainder, Is.EqualTo(0));
-                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("opened budget 3  ceiling 9"));
+                Assert.That(snapshot.RoomMaximum, Is.EqualTo(3));
+                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("budget 3"));
+                Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("room max 3"));
                 Object.DestroyImmediate(table);
-                Object.DestroyImmediate(plan);
+                Object.DestroyImmediate(formation);
             }
             finally
             {
