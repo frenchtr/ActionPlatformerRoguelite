@@ -37,7 +37,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.That(scroll.content.name, Is.EqualTo("Content"));
             Assert.That(scroll.viewport, Is.Not.Null);
             Assert.That(scroll.content.IsChildOf(scroll.viewport), Is.True);
-            Assert.That(scroll.GetComponentsInChildren<Scrollbar>(true).Length, Is.EqualTo(2));
+            var scrollbars = scroll.GetComponentsInChildren<Scrollbar>(true);
+            Assert.That(scrollbars.Length, Is.EqualTo(2));
+            for (var i = 0; i < scrollbars.Length; i++)
+            {
+                Assert.That(
+                    scrollbars[i].navigation.mode,
+                    Is.EqualTo(Navigation.Mode.None),
+                    scrollbars[i].name + " must stay out of controller navigation.");
+            }
         }
 
         [Test]
