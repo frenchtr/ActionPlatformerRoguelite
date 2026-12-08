@@ -632,10 +632,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 this.IsVisible = true;
             }
 
-            public void SetBackAvailable(bool available)
-            {
-            }
-
             public void SetRerollAvailable(IReadOnlyList<bool> available)
             {
             }

@@ -38,10 +38,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             Assert.That(card.GetComponent<DialogOptionChrome>(), Is.Not.Null);
             var reroll = Find(root.transform, "Reroll").GetComponent<Button>();
             Assert.That(reroll.colors.normalColor, Is.EqualTo(DialogChromePalette.EmberDeep));
-            var back = Find(root.transform, "BackButton").GetComponent<Button>();
-            Assert.That(back.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
-            Assert.That(back.GetComponent<DialogOptionChrome>(), Is.Not.Null);
-            Assert.That(back.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Go back"));
         }
 
         [Test]
@@ -58,7 +54,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             var leave = Find(panel, "LeaveButton").GetComponent<Button>();
             Assert.That(leave.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(leave.GetComponent<DialogOptionChrome>(), Is.Not.Null);
-            Assert.That(leave.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Go back"));
         }
 
         [Test]

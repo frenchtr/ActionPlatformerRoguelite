@@ -1,6 +1,9 @@
+using System.IO;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -143,7 +146,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
         }
 
         [Test]
-        public void SetBackAvailable_LinksGoBackUnderTheCard_AndClickRaisesBack()
+        public void Cancel_WhenChoicesAreInteractable_RaisesBack_AndIgnoresItWhileLocked()
         {
             var root = new GameObject("OfferingRoot");
             root.SetActive(false);
@@ -151,38 +154,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             panel.transform.SetParent(root.transform, false);
             var buttonGo = new GameObject("Card0", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             buttonGo.transform.SetParent(panel.transform, false);
-            var backGo = new GameObject("BackButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-            backGo.transform.SetParent(panel.transform, false);
-            backGo.SetActive(false);
-            var cardButton = buttonGo.GetComponent<Button>();
-            var backButton = backGo.GetComponent<Button>();
 
             var view = root.AddComponent<OfferingMenuView>();
             SetField(view, "root", panel);
-            SetField(view, "cards", new[] { CreateCard(cardButton) });
-            SetField(view, "backButton", backButton);
+            SetField(view, "cards", new[] { CreateCard(buttonGo.GetComponent<Button>()) });
             root.SetActive(true);
 
             var backs = 0;
             view.BackChosen += () => backs++;
-            view.SetBackAvailable(true);
+            Invoke(view, "NotifyCancelPressed");
+            Assert.AreEqual(0, backs, "Cancel before the draft is shown must not close it");
+
             view.Show(new[]
             {
                 new OfferingPresentation { Title = "A", Description = "Desc" },
             });
-
-            Assert.IsTrue(backGo.activeSelf);
-            Assert.IsTrue(backButton.interactable);
-            Assert.That(cardButton.navigation.selectOnDown, Is.SameAs(backButton));
-            Assert.That(backButton.navigation.selectOnUp, Is.SameAs(cardButton));
-
-            backButton.onClick.Invoke();
+            Invoke(view, "NotifyCancelPressed");
             Assert.AreEqual(1, backs);
 
-            view.Hide();
-            Assert.IsFalse(backGo.activeSelf);
+            SetField(view, "choicesInteractable", false);
+            Invoke(view, "NotifyCancelPressed");
+            Assert.AreEqual(1, backs, "Cancel during the entrance must not close the draft");
 
             Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void UiCancel_IsTheGoBackBinding()
+        {
+            var path = Path.GetFullPath(
+                Path.Combine(UnityEngine.Application.dataPath, "InputSystem_Actions.inputactions"));
+            var json = File.ReadAllText(path);
+            var uiStart = json.IndexOf("\"name\": \"UI\"");
+            var debugStart = json.IndexOf("\"name\": \"Debug\"");
+            Assert.That(uiStart, Is.GreaterThanOrEqualTo(0));
+            Assert.That(debugStart, Is.GreaterThan(uiStart));
+            var uiJson = json.Substring(uiStart, debugStart - uiStart);
+            var match = Regex.Match(
+                uiJson,
+                "\"path\":\\s*\"(\\*/\\{Cancel\\})\"[\\s\\S]*?\"action\":\\s*\"Cancel\"");
+            Assert.That(match.Success, Is.True, "UI/Cancel should bind */{Cancel}");
+        }
+
+        [Test]
+        public void OfferingPrefab_AssignsTheSharedInputActions()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Runtime/UI/Screens/Offering/OfferingMenu.prefab");
+            var view = prefab.GetComponent<OfferingMenuView>();
+            var actions = new SerializedObject(view).FindProperty("actions");
+            Assert.That(actions, Is.Not.Null);
+            Assert.That(actions.objectReferenceValue, Is.Not.Null);
+            Assert.That(actions.objectReferenceValue.name, Is.EqualTo("InputSystem_Actions"));
         }
 
         [Test]
@@ -241,6 +264,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, fieldName);
             field.SetValue(target, value);
+        }
+
+        private static void Invoke(object target, string methodName)
+        {
+            var method = target.GetType().GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(method, methodName);
+            method.Invoke(target, null);
         }
     }
 }

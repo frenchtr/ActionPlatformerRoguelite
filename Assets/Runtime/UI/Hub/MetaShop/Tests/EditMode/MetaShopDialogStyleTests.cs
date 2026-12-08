@@ -39,7 +39,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.That(close.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(close.colors.selectedColor, Is.EqualTo(DialogChromePalette.OptionSelected));
             Assert.That(close.GetComponent<MetaShopChoiceChrome>(), Is.Not.Null);
-            Assert.That(close.GetComponentInChildren<TextMeshProUGUI>().text, Is.EqualTo("Go back"));
+
+            var actions = new SerializedObject(prefab.GetComponent<MetaShopScreen>()).FindProperty("actions");
+            Assert.That(actions.objectReferenceValue, Is.Not.Null);
+            Assert.That(actions.objectReferenceValue.name, Is.EqualTo("InputSystem_Actions"));
         }
 
         [Test]

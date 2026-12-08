@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -87,6 +88,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.That(cardGo.GetComponent<Button>().interactable, Is.True);
 
             Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void ShopPrefab_AssignsTheSharedInputActions()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Runtime/UI/Screens/Shop/ShopMenu.prefab");
+            var view = prefab.GetComponent<ShopMenuView>();
+            var actions = new SerializedObject(view).FindProperty("actions");
+            Assert.That(actions.objectReferenceValue, Is.Not.Null);
+            Assert.That(actions.objectReferenceValue.name, Is.EqualTo("InputSystem_Actions"));
         }
 
         private static ShopCardView CreateCard(Button button)

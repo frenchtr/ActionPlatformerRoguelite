@@ -162,7 +162,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
 
             presenter.Initialize();
             presenter.OpenChoices(allowBack: true);
-            Assert.IsTrue(view.LastBackAvailable);
 
             var current = health.Current.Value;
             var maximum = health.Maximum.Value;
@@ -197,7 +196,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
 
             presenter.Initialize();
             presenter.OpenChoices();
-            Assert.IsFalse(view.LastBackAvailable);
 
             view.RaiseBack();
 
@@ -467,8 +465,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
 
             public bool IsVisible { get; private set; }
 
-            public bool LastBackAvailable { get; private set; }
-
             public IReadOnlyList<OfferingPresentation> LastShown { get; private set; } =
                 Array.Empty<OfferingPresentation>();
 
@@ -479,11 +475,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             {
                 this.LastShown = offerings.ToArray();
                 this.IsVisible = true;
-            }
-
-            public void SetBackAvailable(bool available)
-            {
-                this.LastBackAvailable = available;
             }
 
             public void SetRerollAvailable(IReadOnlyList<bool> available)
