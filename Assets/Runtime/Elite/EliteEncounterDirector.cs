@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -139,6 +140,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             var wallet = this.ResolveBudget();
+            HordeBudgetPace.ReleaseWallet(wallet);
             var points = this.spawnPoints != null ? this.spawnPoints.Length : 0;
             this.schedule = FormationSchedule.Build(
                 this.formations,

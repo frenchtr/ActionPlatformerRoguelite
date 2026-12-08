@@ -187,6 +187,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
+            HordeBudgetPace.ApplyWallet(this.ResolveBudget());
             this.maximumBudget = HordeBudgetPace.ResolveSpendCap(this.maximumBudget);
             HordeBudgetPace.BeginSample(this.maximumBudget);
             this.schedule = this.Preview();
@@ -358,6 +359,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void OnClearedPublished()
         {
+            if (HordeBudgetPace.TryCompleteSample(Time.time))
+            {
+                HordeBudgetPace.ApplyWallet(this.ResolveBudget());
+            }
+
             Debug.Log($"[RoomWaveDirector] {this.ReadClearRoomId()} CLEARED", this);
         }
 

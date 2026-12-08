@@ -268,7 +268,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     this.runSession.BeginRun(kit);
                 }
 
-                EncounterBudgetHost.Shared?.Fill();
+                HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
@@ -355,6 +355,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             RunThreat.Reset();
             HordeBudgetPace.Reset();
+            HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
             if (this.chainGenerator.Director == null)
             {
                 this.chainGenerator.Director = new RunDepthWeightDirector();
@@ -470,7 +471,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     this.runSession.BeginRun(kit);
                 }
 
-                EncounterBudgetHost.Shared?.Fill();
+                HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
@@ -717,8 +718,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.CloseHordeSample();
-
             if (!this.TryPlanRelief(out var chainIndex, out var roomType, out var sceneName))
             {
                 return;
@@ -851,22 +850,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             ((ISignalBus)this.signalBus).Unsubscribe<DamagedSignal>(this.OnPlayerDamaged);
             ((ISignalBus)this.signalBus).Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.subscribedToRoomCleared = false;
-        }
-
-        private void CloseHordeSample()
-        {
-            var chain = this.navigator.Chain;
-            var index = this.navigator.CurrentChainIndex;
-            if (chain == null
-                || index < 0
-                || index >= chain.Count
-                || chain.GetRoomType(index) != RoomType.Horde)
-            {
-                HordeBudgetPace.DiscardSample();
-                return;
-            }
-
-            HordeBudgetPace.TryCompleteSample(Time.time);
         }
 
         private void OnPlayerDamaged(DamagedSignal signal)

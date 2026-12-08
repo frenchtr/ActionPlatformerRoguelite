@@ -5,11 +5,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Turns one horde's hits and clear time into a budget step.
-    /// The cap only moves up. A clean fast clear takes the full step. A messy slow clear takes none.
+    /// A clean fast clear takes the full step up. A messy slow clear takes the full step down.
+    /// A middling fight holds the cap where it is.
     /// </summary>
     public static class HordeBudgetScore
     {
         public const int OpeningCap = 8;
+
+        /// <summary>Smallest horde purse. Matches the teaching fight so a rough run still fields a wave.</summary>
+        public const int FloorCap = 3;
 
         public const int FullCreditStep = 5;
 
@@ -98,23 +102,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return Mathf.Clamp01((HitScoreWeight * hit) + (TimeScoreWeight * time));
         }
 
+        /// <summary>
+        /// Full credit is <see cref="FullCreditStep"/> up. No credit is the same step down.
+        /// Performance of <c>0.5</c> holds.
+        /// </summary>
         public static int Step(float performance)
         {
-            var credit = Mathf.Clamp01(performance) * FullCreditStep;
-            var step = Mathf.RoundToInt(credit);
-            return step > 0 ? step : 0;
+            var centered = (Mathf.Clamp01(performance) - 0.5f) * 2f;
+            return Mathf.RoundToInt(centered * FullCreditStep);
         }
 
-        public static int Raise(int cap, float performance)
+        public static int Adjust(int cap, float performance)
         {
-            var current = cap > 0 ? cap : 0;
+            var current = cap > 0 ? cap : FloorCap;
             var next = current + Step(performance);
             if (next > Ceiling)
             {
                 return Ceiling;
             }
 
-            return next < current ? current : next;
+            if (next < FloorCap)
+            {
+                return FloorCap;
+            }
+
+            return next;
         }
     }
 }

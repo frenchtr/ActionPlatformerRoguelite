@@ -1,9 +1,10 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Run-wide horde spend cap. Starts low and rises after each horde from that fight's sample.
+    /// Run-wide horde purse. Starts low and moves up or down after each horde from that fight's sample.
     /// Elites, the boss, and rooms that never arm a horde do not feed it.
     /// </summary>
     public static class HordeBudgetPace
@@ -72,12 +73,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Drops an open sample without moving the cap. Used when the cleared room is not a horde.
+        /// Drops an open sample without moving the cap.
         /// </summary>
         public static void DiscardSample()
         {
             sampling = false;
             weightedHits = 0f;
+        }
+
+        /// <summary>
+        /// Points the shared purse at <see cref="Cap"/> and fills it, so the next horde and the budget bar show the same number.
+        /// </summary>
+        public static void ApplyWallet(EncounterBudget wallet)
+        {
+            if (wallet == null)
+            {
+                return;
+            }
+
+            wallet.SetCeiling(cap);
+            wallet.Fill();
+        }
+
+        /// <summary>
+        /// Gives elites and the boss the full purse. Does not change <see cref="Cap"/>.
+        /// </summary>
+        public static void ReleaseWallet(EncounterBudget wallet)
+        {
+            if (wallet == null)
+            {
+                return;
+            }
+
+            wallet.SetCeiling(EncounterBudget.DefaultCeiling);
+            wallet.Fill();
         }
 
         public static bool TryCompleteSample(float now)
@@ -93,10 +122,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 seconds = 0f;
             }
 
-            var performance = HordeBudgetScore.Performance(weightedHits, seconds, sampleFightCap);
+            var hits = weightedHits;
+            var performance = HordeBudgetScore.Performance(hits, seconds, sampleFightCap);
             sampling = false;
             weightedHits = 0f;
-            cap = HordeBudgetScore.Raise(cap, performance);
+            var before = cap;
+            cap = HordeBudgetScore.Adjust(before, performance);
+            Debug.Log($"[HordeBudget] {before} → {cap} after {hits:0.00} hits in {seconds:0.0}s");
             return true;
         }
 
