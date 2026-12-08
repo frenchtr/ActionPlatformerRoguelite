@@ -19,16 +19,15 @@ All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **B
 
 Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/AI/AttackIndicators/`:
 
-- **`AimBoxAttackIndicator`** — one danger zone drawn with Aim Indicators 2D line quads: translucent outer (**where**) + inner grow (**when**) + a top-edge defense-window band + impact flash.
-- **`DefenseWindowMark`** — the band layout. The left piece shrinks across the wind-up. The cool-white right piece is the shared parry and timed-block press and stays put. The inner fill shifts to that color while the window is open. The outer silhouette stays the family color. A window of 0 draws no band.
-- **`AttackIndicatorOrigin`** — inner fill grows from `Left` / `Right` / `Top` / `Bottom` / `Center` (etc.) so the indicator reads where the attack is coming from. Left and center origins share the same top band.
+- **`AimShapeAttackIndicator`** — one danger zone drawn with an Aim Indicators shape on the side-view plane, using the demo textures. Slash is a cone, charge and beam are lines, slam, barrage, and warp are targets, and leap is a parabolic arc onto the landing. The package fill runs along the shape during the tell and turns cool white while the shared parry and timed-block window is open. The family color stays on the shape. A window of 0 leaves the fill in the family color. Charge-lane previews stay unfilled.
+- **`DefenseWindowMark`** — when that fill changes color. The window is the last fraction of the tell.
 - **Typed wrappers** — `SlashAttackIndicator`, `SlamAttackIndicator`, `ChargeAttackIndicator`, `BeamAttackIndicator`, `WarpAttackIndicator`.
 - **`AttackTelegraphVisual`** — MonoBehaviour host/factory that pools those indicators; verbs acquire via `Acquire(...)` / `AcquireSlam()` etc.
-- Directional verbs (slash / charge / beam) grow from the source side via facing (`FromHorizontalFacing`); AoE slam / warp use `Center`.
-- The band uses the verb's pre-impact defense window even when the attack is not parryable, because timed block shares that beat. Charge-lane previews stay outer-only.
-- Layout updates preserve grow progress so retargeting does not restart the countdown read. `MoveTo` carries the band with the zone.
-- **LeapSlam** keeps the full-size landing marker through the air (`Active`) phase and flashes/hides on recovery when damage applies. The flash clears the band.
-- **SlamBarrage** acquires one `SlamAttackIndicator` per zone (atomic, no shared extras list).
+- Directional verbs aim from the source side via facing (`FromHorizontalFacing`).
+- The window uses the verb's pre-impact defense duration even when the attack is not parryable, because timed block shares that beat.
+- Layout updates keep the fill amount, so retargeting does not restart the countdown. `MoveTo` carries a target or retargets a leap arc.
+- **LeapSlam** keeps the arc through the air (`Active`) phase and flashes/hides on recovery when damage applies.
+- **SlamBarrage** acquires one target indicator per zone.
 
 ## Subgraph Representation Rules
 

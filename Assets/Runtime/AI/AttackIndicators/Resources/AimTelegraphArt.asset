@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8a1b27d6f4a0e9c3b5d7f1a2e4c60, type: 3}
+  m_Name: AimTelegraphArt
+  cone: {fileID: 2800000, guid: adefaf178e2f2404c8e57ecc2f4a5989, type: 3}
+  line: {fileID: 2800000, guid: 2149d349029d2614e92031e5a45586b2, type: 3}
+  target: {fileID: 2800000, guid: 896a7831d7ffa7b4096ce67a2a050394, type: 3}
+  parabolic: {fileID: 2800000, guid: 43e3ceefff6dc5e49be08fe0c780219a, type: 3}
+  coneMaterial: {fileID: 2100000, guid: a1c0e7b24d6f4a8e9b0c1d2e3f405162, type: 2}
+  lineMaterial: {fileID: 2100000, guid: b2d1f8c35e704b9fac1d2e3f40516273, type: 2}
+  targetMaterial: {fileID: 2100000, guid: c3e209d46f814c0abd2e3f4051627384, type: 2}
+  parabolicMaterial: {fileID: 2100000, guid: d4f31ae570924d1bce3f405162738495, type: 2}

@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
     /// <summary>Warp destination marker attack indicator (cyan family).</summary>
     public sealed class WarpAttackIndicator : BoxAttackIndicator
     {
-        public WarpAttackIndicator(AimBoxAttackIndicator indicator, Color color)
+        public WarpAttackIndicator(AimShapeAttackIndicator indicator, Color color)
             : base(indicator, color)
         {
         }

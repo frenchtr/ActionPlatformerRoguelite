@@ -3,14 +3,14 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators
 {
     /// <summary>
-    /// Typed wrapper around an atomic <see cref="AimBoxAttackIndicator"/> with a fixed family color.
+    /// Typed wrapper around an atomic <see cref="AimShapeAttackIndicator"/> with a fixed family color.
     /// </summary>
     public abstract class BoxAttackIndicator : IAttackIndicator
     {
-        private readonly AimBoxAttackIndicator indicator;
+        private readonly AimShapeAttackIndicator indicator;
         private readonly Color color;
 
-        protected BoxAttackIndicator(AimBoxAttackIndicator indicator, Color color)
+        protected BoxAttackIndicator(AimShapeAttackIndicator indicator, Color color)
         {
             this.indicator = indicator;
             this.color = color;

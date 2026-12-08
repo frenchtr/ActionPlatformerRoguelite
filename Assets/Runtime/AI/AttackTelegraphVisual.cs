@@ -7,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
     /// MonoBehaviour host/factory for atomic typed attack indicators.
-    /// Owns shared presentation settings and pools reusable aim-line indicators.
+    /// Owns shared presentation settings and pools Aim Indicators shapes.
     /// </summary>
     public sealed class AttackTelegraphVisual : MonoBehaviour
     {
@@ -37,6 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private readonly List<ChargeAttackIndicator> chargePool = new();
         private readonly List<BeamAttackIndicator> beamPool = new();
         private readonly List<WarpAttackIndicator> warpPool = new();
+        private readonly List<SlamAttackIndicator> leapPool = new();
         private readonly List<IAttackIndicator> activeIndicators = new();
 
         private Transform container;
@@ -45,6 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private int chargeCursor;
         private int beamCursor;
         private int warpCursor;
+        private int leapCursor;
 
         private void Awake()
         {
@@ -65,13 +67,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             DisposePool(this.chargePool);
             DisposePool(this.beamPool);
             DisposePool(this.warpPool);
+            DisposePool(this.leapPool);
         }
 
         public IAttackIndicator Acquire(CombatMoveId moveId) => moveId switch
         {
             CombatMoveId.MeleeSlash => this.AcquireSlash(),
             CombatMoveId.GroundSlam => this.AcquireSlam(),
-            CombatMoveId.LeapSlam => this.AcquireSlam(),
+            CombatMoveId.LeapSlam => this.AcquireLeap(),
             CombatMoveId.SlamBarrage => this.AcquireSlam(),
             CombatMoveId.ChargeAttack => this.AcquireCharge(),
             CombatMoveId.BeamAttack => this.AcquireBeam(),
@@ -84,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return this.AcquireFromPool(
                 this.slashPool,
                 ref this.slashCursor,
-                color => new SlashAttackIndicator(this.CreateIndicator(), color),
+                color => new SlashAttackIndicator(this.CreateIndicator(AimTelegraphShape.Cone), color),
                 this.slashColor);
         }
 
@@ -93,7 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return this.AcquireFromPool(
                 this.slamPool,
                 ref this.slamCursor,
-                color => new SlamAttackIndicator(this.CreateIndicator(), color),
+                color => new SlamAttackIndicator(this.CreateIndicator(AimTelegraphShape.Target), color),
                 this.slamColor);
         }
 
@@ -102,7 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return this.AcquireFromPool(
                 this.chargePool,
                 ref this.chargeCursor,
-                color => new ChargeAttackIndicator(this.CreateIndicator(), color),
+                color => new ChargeAttackIndicator(this.CreateIndicator(AimTelegraphShape.Line), color),
                 this.chargeColor,
                 trackActive);
         }
@@ -112,8 +115,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return this.AcquireFromPool(
                 this.beamPool,
                 ref this.beamCursor,
-                color => new BeamAttackIndicator(this.CreateIndicator(), color),
+                color => new BeamAttackIndicator(this.CreateIndicator(AimTelegraphShape.Line), color),
                 this.beamColor);
+        }
+
+        public SlamAttackIndicator AcquireLeap()
+        {
+            return this.AcquireFromPool(
+                this.leapPool,
+                ref this.leapCursor,
+                color => new SlamAttackIndicator(this.CreateIndicator(AimTelegraphShape.Parabolic), color),
+                this.slamColor);
         }
 
         public WarpAttackIndicator AcquireWarp()
@@ -121,7 +133,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return this.AcquireFromPool(
                 this.warpPool,
                 ref this.warpCursor,
-                color => new WarpAttackIndicator(this.CreateIndicator(), color),
+                color => new WarpAttackIndicator(this.CreateIndicator(AimTelegraphShape.Target), color),
                 this.chargeColor);
         }
 
@@ -201,9 +213,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return indicator;
         }
 
-        private AimBoxAttackIndicator CreateIndicator()
+        private AimShapeAttackIndicator CreateIndicator(AimTelegraphShape shape)
         {
-            return new AimBoxAttackIndicator(this.container, this.presentation);
+            return new AimShapeAttackIndicator(this.container, this.presentation, shape);
         }
 
         private void ResolveTemplate()
@@ -259,6 +271,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.chargeCursor = 0;
             this.beamCursor = 0;
             this.warpCursor = 0;
+            this.leapCursor = 0;
         }
 
         private static void DisposePool<T>(List<T> pool)
