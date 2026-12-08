@@ -9,6 +9,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 {
     public class SpawnTelegraphTests
     {
+        private readonly List<Object> plans = new();
+
+        [TearDown]
+        public void DestroyPlans()
+        {
+            for (var i = 0; i < this.plans.Count; i++)
+            {
+                if (this.plans[i] != null)
+                {
+                    Object.DestroyImmediate(this.plans[i]);
+                }
+            }
+
+            this.plans.Clear();
+        }
         [Test]
         public void MeasureCoverRadius_UsesBodyWidth_AndIgnoresInactiveMarkers()
         {
@@ -29,10 +44,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 // Cube mesh half-extent is 0.5, so a 1.2 scale is 0.6 on X.
                 Assert.That(SpawnTelegraphTiming.MeasureCoverRadius(root), Is.EqualTo(0.6f).Within(0.001f));
                 Assert.That(SpawnTelegraphTiming.MeasureCoverRadius(null), Is.EqualTo(SpawnTelegraphTiming.MinimumCoverRadius));
+
+                var elite = new GameObject("EliteCapsule");
+                var capsule = elite.AddComponent<CapsuleCollider>();
+                capsule.radius = 0.7425f;
+                capsule.height = 2.97f;
+                capsule.direction = 1;
+                Assert.That(SpawnTelegraphTiming.MeasureCoverRadius(elite), Is.EqualTo(0.7425f).Within(0.001f));
+                Object.DestroyImmediate(elite);
             }
             finally
             {
                 Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void View_SizesEachMarkerToItsOwnBody()
+        {
+            var host = new GameObject("SizedTelegraph");
+            try
+            {
+                var view = host.AddComponent<SpawnTelegraphView>();
+                const float elite = 0.7425f;
+                const float escort = 0.35f;
+                view.Begin(
+                    new[] { Vector3.zero, new Vector3(4f, 0f, 0f) },
+                    elite,
+                    SpawnTelegraphTiming.CircleDiameter,
+                    SpawnTelegraphTiming.PillarHeight,
+                    coverRadii: new[] { elite, escort });
+
+                var circles = Circles(host);
+                Assert.That(circles, Has.Count.EqualTo(2));
+                Assert.That(circles[0].localScale.x, Is.EqualTo(DiscDiameter(elite)).Within(0.001f));
+                Assert.That(circles[1].localScale.x, Is.EqualTo(DiscDiameter(escort)).Within(0.001f));
+                Assert.That(circles[0].localScale.x, Is.GreaterThan(circles[1].localScale.x));
+
+                view.SetGrowth(1f);
+                Assert.That(view.PillarRadiusAt(0), Is.EqualTo(elite).Within(0.001f));
+                Assert.That(view.PillarRadiusAt(1), Is.EqualTo(escort).Within(0.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
             }
         }
 
@@ -160,19 +215,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var director = root.AddComponent<RoomWaveDirector>();
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(
                     director,
                     "spawnPoints",
                     new[] { spawn0.transform, spawn1.transform, spawn2.transform, spawn3.transform });
-                SetPrivate(
-                    director,
-                    "waves",
-                    new[]
-                    {
-                        new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
-                        new WaveDefinition { Count = 2, DelayBeforeSpawn = 1f },
-                    });
+                UseSlash(director, enemyTemplate, 3);
 
                 var cover = SpawnTelegraphTiming.MeasureCoverRadius(enemyTemplate);
                 director.BeginEncounter();
@@ -268,25 +315,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 var director = root.AddComponent<RoomWaveDirector>();
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", points);
-                SetPrivate(
-                    director,
-                    "waves",
-                    new[]
-                    {
-                        new WaveDefinition { Count = 1, DelayBeforeSpawn = 0.5f },
-                        new WaveDefinition { Count = pointCount, DelayBeforeSpawn = 1f },
-                    });
+                UseSlash(director, enemyTemplate, 12);
 
                 director.BeginEncounter();
                 Tick(director, 0f);
-                var opening = FindSpawned(root.scene, "EnemyTemplate_W0_0");
-                Assert.That(opening, Is.Not.Null);
-                cleanup.Add(opening);
-                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(0));
+                Assert.That(director.AliveCount, Is.EqualTo(4));
+                for (var i = 0; i < 4; i++)
+                {
+                    var opening = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
+                    Assert.That(opening, Is.Not.Null, $"EnemyTemplate_W0_{i}");
+                    cleanup.Add(opening);
+                    StateOf(director).NotifyEnemyDied();
+                }
 
-                StateOf(director).NotifyEnemyDied();
+                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(0));
                 Tick(director, 0f);
 
                 var expected = WaveSpawnLayout.ResolveCount(pointCount, pointCount);
@@ -350,9 +393,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "startOnEnable", false);
                 SetPrivate(director, "beginOnRoomEnter", false);
                 SetPrivate(director, "telegraphSeconds", 0f);
-                SetPrivate(director, "enemyPrefab", enemyTemplate);
                 SetPrivate(director, "spawnPoints", new[] { spawn.transform });
-                SetPrivate(director, "waves", new[] { new WaveDefinition { Count = 1, DelayBeforeSpawn = 1f } });
+                UseSlash(director, enemyTemplate, 1);
 
                 director.BeginEncounter();
                 Tick(director, 0f);
@@ -420,6 +462,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             return block.GetColor("_BaseColor").a;
         }
 
+        private static float DiscDiameter(float cover)
+        {
+            return Mathf.Max(SpawnTelegraphTiming.CircleDiameter, (cover * 2f) + 0.4f);
+        }
+
+        private static List<Transform> Circles(GameObject host)
+        {
+            var circles = new List<Transform>();
+            var transforms = host.GetComponentsInChildren<Transform>(true);
+            for (var i = 0; i < transforms.Length; i++)
+            {
+                if (transforms[i].name == "RuneCircle")
+                {
+                    circles.Add(transforms[i]);
+                }
+            }
+
+            return circles;
+        }
+
         private static int CountNamed(GameObject host, string objectName)
         {
             var count = 0;
@@ -477,6 +539,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(method, Is.Not.Null);
             method.Invoke(director, new object[] { deltaTime });
+        }
+
+        private void UseSlash(RoomWaveDirector director, GameObject prefab, int maximumBudget)
+        {
+            var table = ScriptableObject.CreateInstance<SpawnTable>();
+            SetPrivate(
+                table,
+                "entries",
+                new[] { new SpawnTableEntry { Prefab = prefab, Cost = 1, Priority = 1 } });
+            var formation = ScriptableObject.CreateInstance<Formation>();
+            SetPrivate(
+                formation,
+                "members",
+                new[] { new FormationMember { Prefab = prefab, Ratio = 1 } });
+            SetPrivate(director, "spawnTable", table);
+            SetPrivate(director, "formations", new[] { formation });
+            SetPrivate(director, "maximumBudget", maximumBudget);
+            this.plans.Add(table);
+            this.plans.Add(formation);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

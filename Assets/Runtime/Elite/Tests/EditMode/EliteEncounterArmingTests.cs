@@ -30,10 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.Tests.EditMode
 
                 LogAssert.Expect(
                     LogType.Error,
-                    "[EliteEncounterDirector] Elite missing elite prefab or spawn");
-                LogAssert.Expect(
-                    LogType.Error,
-                    "[EliteEncounterDirector] Elite missing escort prefab");
+                    "[EliteEncounterDirector] Elite missing spawn table or spawn points");
                 director.BeginEncounter();
 
                 Assert.That(director.HasBegun, Is.True);
@@ -64,10 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.Tests.EditMode
 
                 LogAssert.Expect(
                     LogType.Error,
-                    "[EliteEncounterDirector] FromShell missing elite prefab or spawn");
-                LogAssert.Expect(
-                    LogType.Error,
-                    "[EliteEncounterDirector] FromShell missing escort prefab");
+                    "[EliteEncounterDirector] FromShell missing spawn table or spawn points");
                 director.BeginEncounter();
 
                 Assert.That(cleared, Has.Count.EqualTo(1));

@@ -266,6 +266,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     this.runSession.BeginRun(kit);
                 }
 
+                EncounterBudgetHost.Shared?.Fill();
                 this.ClearEndlessState();
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
@@ -466,6 +467,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     this.runSession.BeginRun(kit);
                 }
 
+                EncounterBudgetHost.Shared?.Fill();
                 this.ClearEndlessState();
                 this.runEndTracker?.Tracker?.ResetForNewRun();
                 this.ApplyMetaUpgradesForNewRun();
