@@ -142,6 +142,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             if (!this.CanSpawn())
             {
+                this.host.WaveState?.ForgetUnspawned(wave.Count);
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
                 return;
             }
 
@@ -149,6 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.Remember(poses);
             if (poses.Length == 0)
             {
+                this.host.WaveState?.ForgetUnspawned(wave.Count);
                 Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
                 return;
             }
@@ -195,7 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             var removed = this.DestroyEnemiesSilent();
             this.tracker?.ClearAlive();
-            this.ClearTelegraph();
+            this.ClearTelegraph(dropUnreleased: false);
             state.ForceAdvanceWave();
             return $"{this.host.RoomId}: skipped wave (removed={removed}, waveIndex={state.WaveIndex}, cleared={state.IsCleared}).";
         }
@@ -207,18 +210,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             var removed = this.DestroyEnemiesSilent();
             this.tracker?.ClearAlive();
-            this.ClearTelegraph();
+            this.ClearTelegraph(dropUnreleased: false);
             this.host.WaveState?.ForceClear();
             return removed;
         }
 
-        public void ClearTelegraph()
+        public void ClearTelegraph(bool dropUnreleased = true)
         {
+            if (dropUnreleased)
+            {
+                this.ForgetUnreleasedSpawns();
+            }
             this.telegraphView?.Clear();
             this.telegraphShown = false;
             this.releasing = false;
             this.spawnedThisRelease = 0;
             this.pendingPoses = null;
+        }
+
+        private void ForgetUnreleasedSpawns()
+        {
+            var state = this.host.WaveState;
+            if (!this.releasing || state == null || state.IsCleared)
+            {
+                return;
+            }
+
+            // Nothing has spawned yet, so the living count is still the planned wave,
+            // which can be larger than the poses that were about to appear.
+            if (this.spawnedThisRelease == 0)
+            {
+                state.ForgetUnspawned(state.AliveCount);
+                return;
+            }
+
+            var planned = this.pendingPoses != null ? this.pendingPoses.Length : state.AliveCount;
+            var unspawned = planned - this.spawnedThisRelease;
+            if (unspawned > 0)
+            {
+                state.ForgetUnspawned(unspawned);
+            }
         }
 
         private int DestroyEnemiesSilent()
@@ -254,6 +285,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             if (this.telegraphView == null || !this.CanSpawn())
             {
+                this.ForgetUnreleasedSpawns();
+                this.releasing = false;
                 return;
             }
 

@@ -157,6 +157,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             Assert.That(director.IsCleared, Is.True);
             Assert.That(cleared.Count, Is.EqualTo(1));
             Assert.That(cleared[0].RoomId, Is.EqualTo(EliteEncounterDirector.DefaultRoomId));
+            Assert.That(cleared[0].SuppressClearFanfare, Is.True);
+            Assert.That(cleared[0].HoldExit, Is.True);
             Assert.That(offered, Is.EqualTo(1));
             Assert.That(flow.RewardGranted, Is.True);
             Assert.That(tracker.HasEnded, Is.False);

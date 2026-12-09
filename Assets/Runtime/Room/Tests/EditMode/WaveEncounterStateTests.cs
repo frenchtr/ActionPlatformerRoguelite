@@ -148,6 +148,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void EmptyWave_IsSkipped_SoTheRoomCanClear()
+        {
+            var state = State(new[] { 1, 0, 1 });
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out var first), Is.True);
+            Assert.That(first.Count, Is.EqualTo(1));
+            state.NotifyEnemyDied();
+
+            Assert.That(state.TryConsumeSpawn(out var third), Is.True);
+            Assert.That(third.Count, Is.EqualTo(1));
+            Assert.That(state.WaveIndex, Is.EqualTo(2));
+
+            state.NotifyEnemyDied();
+            Assert.That(state.IsCleared, Is.True);
+        }
+
+        [Test]
+        public void ForgetUnspawned_DropsTheMissingLastEnemy_AndClears()
+        {
+            var state = State(new[] { 2 });
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            state.NotifyEnemyDied();
+            state.ForgetUnspawned(1);
+
+            Assert.That(state.IsCleared, Is.True);
+            Assert.That(state.AliveCount, Is.EqualTo(0));
+        }
+
+        [Test]
         public void NoteSpawned_LowersAliveCount_SoTheWaveCanClear()
         {
             var state = State(new[] { 3 });

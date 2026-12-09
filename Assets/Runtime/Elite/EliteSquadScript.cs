@@ -162,18 +162,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             var removed = this.DestroyEnemiesSilent();
             this.tracker?.ClearAlive();
-            this.ClearTelegraph();
+            this.ClearTelegraph(dropUnreleased: false);
             this.state?.ForceClear();
             return removed;
         }
 
-        internal void ClearTelegraph()
+        internal void ClearTelegraph(bool dropUnreleased = true)
         {
+            if (dropUnreleased)
+            {
+                this.ForgetUnreleasedSpawns();
+            }
             this.telegraphView?.Clear();
             this.telegraphShown = false;
             this.releasing = false;
             this.spawnedThisRelease = 0;
             this.pendingPoses = null;
+        }
+
+        private void ForgetUnreleasedSpawns()
+        {
+            if (!this.releasing || this.state == null || this.state.IsCleared)
+            {
+                return;
+            }
+
+            if (this.spawnedThisRelease == 0)
+            {
+                this.state.ForgetUnspawned(this.state.AliveCount);
+                return;
+            }
+
+            var planned = this.pendingPoses != null ? this.pendingPoses.Length : this.state.AliveCount;
+            var unspawned = planned - this.spawnedThisRelease;
+            if (unspawned > 0)
+            {
+                this.state.ForgetUnspawned(unspawned);
+            }
         }
 
         private int DestroyEnemiesSilent()
@@ -230,6 +255,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             if (!this.HasSpawnLayout())
             {
+                this.state?.ForgetUnspawned(wave.Count);
                 return;
             }
 
@@ -237,6 +263,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.Remember(poses);
             if (poses.Length == 0)
             {
+                this.state?.ForgetUnspawned(wave.Count);
                 return;
             }
 
@@ -251,6 +278,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             if (this.telegraphView == null || !this.HasSpawnLayout())
             {
+                this.ForgetUnreleasedSpawns();
+                this.releasing = false;
                 return;
             }
 

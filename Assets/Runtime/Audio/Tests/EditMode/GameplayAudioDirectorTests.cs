@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -179,6 +180,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             CollectionAssert.AreEqual(new[] { death }, this.audio.Played);
             Object.DestroyImmediate(victory);
             Object.DestroyImmediate(death);
+        }
+
+        [Test]
+        public void EliteVictoryFanfare_PlaysEliteCue_AndVictoryRunEndStillPlaysRunVictory()
+        {
+            var elite = ScriptableObject.CreateInstance<SoundCue>();
+            var victory = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "eliteVictoryStinger", elite);
+            SetPrivate(this.director, "runVictoryStinger", victory);
+
+            this.bus.Publish(new EliteVictoryFanfareRequestedSignal
+            {
+                Request = new EliteVictoryFanfareRequest(),
+            });
+
+            CollectionAssert.AreEqual(new[] { elite }, this.audio.Played);
+
+            this.audio.Played.Clear();
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+
+            Assert.AreEqual(AudioSnapshotId.RunEnd, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { victory }, this.audio.Played);
+            Object.DestroyImmediate(elite);
+            Object.DestroyImmediate(victory);
         }
 
         [Test]

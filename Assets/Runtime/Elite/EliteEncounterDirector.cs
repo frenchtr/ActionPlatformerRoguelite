@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -21,6 +22,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
     public sealed class EliteEncounterDirector : MonoBehaviour, IDormantEncounter, IEncounterBudgetDebugSource
     {
         public const string DefaultRoomId = "Elite";
+
+        /// <summary>
+        /// Additive loads sit on the origin for a frame. Same wait a horde uses so that
+        /// overlap does not arm the fight before the module is on the chain.
+        /// </summary>
+        private const int EliteSettleFrames = 2;
 
         [SerializeField]
         private RoomModule room;
@@ -123,6 +130,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
             this.squadScript = new EliteSquadScript(this);
             this.session = new EncounterSession(this.squadScript);
+            this.session.SuppressClearFanfare = true;
+            this.session.HoldExit = true;
             this.squadScript.AttachTracker(this.session.Tracker);
             this.session.ClearedPublished += this.OnClearedPublished;
             this.session.SetRoomIdSource(this.ReadShellRoomId);
@@ -316,16 +325,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
-            var routine = this.session.RunStart(this.BuildPolicy(), this.CurrentView());
-            routine.MoveNext();
+            return this.session.RunStart(this.BuildPolicy(), this.CurrentView());
         }
 
         private void OnDisable()
         {
             this.squadScript?.ClearTelegraph();
-            this.session.OnHostDisabled();
+            this.session?.OnHostDisabled();
         }
 
         private void Update()
@@ -351,7 +359,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 StartOnEnable = this.startOnEnable,
                 ListenForEnter = this.beginOnRoomEnter,
                 UnlockOnImmediateStart = this.startOnEnable,
-                SettleFramesBeforeInsideCheck = 0,
+                SettleFramesBeforeInsideCheck = EliteSettleFrames,
                 ArmWhenRoomMissing = false,
             };
         }

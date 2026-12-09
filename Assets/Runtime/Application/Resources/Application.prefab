@@ -84,6 +84,7 @@ MonoBehaviour:
   bossStarted: {fileID: 11400000, guid: a49ba4b19c06452ea16d366041e5bd6e, type: 2}
   runDeathStinger: {fileID: 11400000, guid: de3f37e889dc4d91a912b2fb1c938373, type: 2}
   runVictoryStinger: {fileID: 11400000, guid: 6570427e6b0d4516a33a9340fd19f1ce, type: 2}
+  eliteVictoryStinger: {fileID: 11400000, guid: d1f5b8c94e0a45316d7c2e8f5a91420b, type: 2}
   levelUpChime: {fileID: 11400000, guid: a0c6dfefc15940a0902f2864cdcdb40b, type: 2}
   offeringTaken: {fileID: 11400000, guid: 4d884b7d16314434b04f908d6d664636, type: 2}
   shopPurchase: {fileID: 11400000, guid: f6d7f7c2555441de9481e459a72a9dba, type: 2}
