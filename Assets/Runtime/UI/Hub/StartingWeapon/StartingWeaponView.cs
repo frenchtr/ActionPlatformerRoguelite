@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
@@ -109,43 +109,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
                 }
             }
 
-            this.WireNavigation();
+            MenuListNavigation.WireVertical(this.equipButtons, this.closeButton);
             Canvas.ForceUpdateCanvases();
-            this.FocusButton(equippedButton);
-        }
-
-        private void WireNavigation()
-        {
-            if (this.equipButtons.Count == 0)
-            {
-                if (this.closeButton != null)
-                {
-                    this.closeButton.navigation = new Navigation { mode = Navigation.Mode.None };
-                }
-
-                return;
-            }
-
-            for (var i = 0; i < this.equipButtons.Count; i++)
-            {
-                var button = this.equipButtons[i];
-                var navigation = new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnUp = i > 0 ? this.equipButtons[i - 1] : this.closeButton,
-                    selectOnDown = i < this.equipButtons.Count - 1 ? this.equipButtons[i + 1] : null,
-                };
-                button.navigation = navigation;
-            }
-
-            if (this.closeButton != null)
-            {
-                this.closeButton.navigation = new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnDown = this.equipButtons[0],
-                };
-            }
+            MenuListNavigation.Focus(equippedButton, this.equipButtons, this.closeButton);
         }
 
         internal static int PreferredRowIndex(IReadOnlyList<StartingWeaponRowPresentation> presentations)
@@ -155,41 +121,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
                 return -1;
             }
 
-            for (var i = 0; i < presentations.Count; i++)
-            {
-                if (presentations[i].IsEquipped)
-                {
-                    return i;
-                }
-            }
-
-            return 0;
-        }
-
-        private void FocusButton(Button preferred)
-        {
-            var eventSystem = EventSystem.current;
-            if (eventSystem == null)
-            {
-                return;
-            }
-
-            if (preferred != null && preferred.gameObject.activeInHierarchy)
-            {
-                eventSystem.SetSelectedGameObject(preferred.gameObject);
-                return;
-            }
-
-            if (this.equipButtons.Count > 0)
-            {
-                eventSystem.SetSelectedGameObject(this.equipButtons[0].gameObject);
-                return;
-            }
-
-            if (this.closeButton != null)
-            {
-                eventSystem.SetSelectedGameObject(this.closeButton.gameObject);
-            }
+            var equipped = MenuListNavigation.FirstIndex(presentations, row => row.IsEquipped);
+            return equipped >= 0 ? equipped : 0;
         }
 
         private void EnsureRowCount(int count)

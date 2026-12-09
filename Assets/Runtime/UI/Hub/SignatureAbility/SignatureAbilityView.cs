@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbility
@@ -92,6 +92,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbilit
             this.rowIds.Clear();
             this.equipButtons.Clear();
 
+            var preferredIndex = PreferredRowIndex(presentations);
+            Button equippedButton = null;
             for (var i = 0; i < this.rows.Count; i++)
             {
                 var row = this.rows[i];
@@ -115,59 +117,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbilit
                 if (equip != null && equip.interactable && equip.gameObject.activeInHierarchy)
                 {
                     this.equipButtons.Add(equip);
+                    if (i == preferredIndex)
+                    {
+                        equippedButton = equip;
+                    }
                 }
             }
 
-            this.WireNavigation();
+            MenuListNavigation.WireVertical(this.equipButtons, this.closeButton);
             Canvas.ForceUpdateCanvases();
-            this.FocusDefault();
+            MenuListNavigation.Focus(equippedButton, this.equipButtons, this.closeButton);
         }
 
-        private void WireNavigation()
+        internal static int PreferredRowIndex(IReadOnlyList<SignatureAbilityRowPresentation> presentations)
         {
-            if (this.equipButtons.Count == 0)
+            if (presentations == null || presentations.Count == 0)
             {
-                if (this.closeButton != null)
-                {
-                    this.closeButton.navigation = new Navigation { mode = Navigation.Mode.None };
-                }
-
-                return;
+                return -1;
             }
 
-            for (var i = 0; i < this.equipButtons.Count; i++)
-            {
-                var button = this.equipButtons[i];
-                button.navigation = new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnUp = i > 0 ? this.equipButtons[i - 1] : this.closeButton,
-                    selectOnDown = i < this.equipButtons.Count - 1 ? this.equipButtons[i + 1] : null,
-                };
-            }
-
-            if (this.closeButton != null)
-            {
-                this.closeButton.navigation = new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnDown = this.equipButtons[0],
-                };
-            }
-        }
-
-        private void FocusDefault()
-        {
-            if (this.equipButtons.Count > 0)
-            {
-                EventSystem.current?.SetSelectedGameObject(this.equipButtons[0].gameObject);
-                return;
-            }
-
-            if (this.closeButton != null)
-            {
-                EventSystem.current?.SetSelectedGameObject(this.closeButton.gameObject);
-            }
+            var equipped = MenuListNavigation.FirstIndex(presentations, row => row.IsEquipped);
+            return equipped >= 0 ? equipped : 0;
         }
 
         private void EnsureRowCount(int count)

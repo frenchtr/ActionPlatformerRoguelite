@@ -95,7 +95,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbilit
 
             if (this.buyButton != null)
             {
-                this.buyButton.interactable = !presentation.IsEquipped;
+                // Stay selectable after equip so the highlight remains on this row.
+                this.buyButton.interactable = true;
             }
 
             this.chrome?.Refresh();
