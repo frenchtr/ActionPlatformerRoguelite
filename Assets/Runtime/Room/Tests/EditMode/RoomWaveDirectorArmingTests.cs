@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using UnityEngine.TestTools;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
@@ -38,6 +40,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 SetPrivate(director, "startOnEnable", true);
                 SetPrivate(director, "beginOnRoomEnter", false);
 
+                LogAssert.Expect(
+                    LogType.Error,
+                    new Regex(@"\[RoomWaveDirector\] .+ missing formation"));
                 InvokeUnityMessage(director, "OnEnable");
 
                 Assert.That(director.HasBegun, Is.True);
@@ -553,6 +558,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 director.SetMaximumBudget(2);
                 director.BeginEncounter();
                 InvokeTick(director, 0f);
+
+                for (var i = 0; i < 2; i++)
+                {
+                    var spawned = FindSpawned(root.scene, $"EnemyTemplate_W0_{i}");
+                    if (spawned != null)
+                    {
+                        cleanup.Add(spawned);
+                    }
+                }
 
                 Assert.That(director.AliveCount, Is.EqualTo(2));
                 var snapshot = new EncounterBudgetDebugSnapshot();
