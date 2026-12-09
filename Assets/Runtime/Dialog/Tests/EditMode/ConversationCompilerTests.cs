@@ -120,9 +120,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Assert.That(asset.TryGetNode(asset.StartIndex, out var beat), Is.True);
             Assert.That(beat.Line, Is.EqualTo(LanternKeeperChoices.Line));
             Assert.That(beat.ChoiceIndices.Length, Is.EqualTo(3));
-            AssertCall(asset, beat.ChoiceIndices[0], "GrantWeaponUpgrade");
-            AssertCall(asset, beat.ChoiceIndices[1], "GrantSustain");
-            AssertCall(asset, beat.ChoiceIndices[2], "GrantAbilityUpgrade");
+            AssertInvoke(asset, beat.ChoiceIndices[0], "GrantWeaponUpgrade");
+            AssertInvoke(asset, beat.ChoiceIndices[1], "GrantSustain");
+            AssertInvoke(asset, beat.ChoiceIndices[2], "GrantAbilityUpgrade");
+        }
+
+        [Test]
+        public void BeatWidth_ClampsToTheDragRange()
+        {
+            Assert.That(BeatWidth.Clamp(0f), Is.EqualTo(BeatWidth.Default));
+            Assert.That(BeatWidth.Clamp(float.NaN), Is.EqualTo(BeatWidth.Default));
+            Assert.That(BeatWidth.Clamp(10f), Is.EqualTo(BeatWidth.Min));
+            Assert.That(BeatWidth.Clamp(5000f), Is.EqualTo(BeatWidth.Max));
+            Assert.That(BeatWidth.Clamp(640f), Is.EqualTo(640f));
+        }
+
+        [Test]
+        public void Beat_StoresTheWidthOption()
+        {
+            var graph = CreateGraph();
+            try
+            {
+                BeatNode beat = null;
+                graph.UndoBeginRecordGraph("Test beat width");
+                try
+                {
+                    beat = new BeatNode { Position = Vector2.zero };
+                    graph.AddNode(beat);
+                    Assert.That(BeatWidth.Read(beat), Is.EqualTo(BeatWidth.Default));
+                }
+                finally
+                {
+                    graph.UndoEndRecordGraph();
+                }
+
+                BeatWidth.Commit(beat, 640f);
+                Assert.That(BeatWidth.Read(beat), Is.EqualTo(640f));
+                BeatWidth.Commit(beat, 10f);
+                Assert.That(BeatWidth.Read(beat), Is.EqualTo(BeatWidth.Min));
+            }
+            finally
+            {
+                DeleteTemp();
+            }
         }
 
         private static void AssertChoice(ConversationAsset asset, int choiceIndex, string label)
@@ -130,13 +170,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Assert.That(asset.TryGetNode(choiceIndex, out var choice), Is.True);
             Assert.That(choice.Kind, Is.EqualTo(ConversationNodeKind.Choice));
             Assert.That(choice.Label, Is.EqualTo(label));
-            Assert.That(asset.TryGetNode(choice.Next, out var call), Is.True);
-            Assert.That(call.Kind, Is.EqualTo(ConversationNodeKind.Call));
-            Assert.That(asset.TryGetNode(call.Next, out var end), Is.True);
+            Assert.That(asset.TryGetNode(choice.Next, out var invoke), Is.True);
+            Assert.That(invoke.Kind, Is.EqualTo(ConversationNodeKind.Invoke));
+            Assert.That(asset.TryGetNode(invoke.Next, out var end), Is.True);
             Assert.That(end.Kind, Is.EqualTo(ConversationNodeKind.End));
         }
 
-        private static void AssertCall(ConversationAsset asset, int choiceIndex, string methodName)
+        private static void AssertInvoke(ConversationAsset asset, int choiceIndex, string methodName)
         {
             Assert.That(asset.TryGetNode(choiceIndex, out var choice), Is.True);
             Assert.That(asset.TryGetNode(choice.Next, out var call), Is.True);
@@ -174,12 +214,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Set(choice, ConversationPorts.Label, label);
             Set(choice, ConversationPorts.Reply, reply);
 
-            var call = new CallNode { Position = new Vector2(520f, y) };
+            var invoke = new InvokeNode { Position = new Vector2(520f, y) };
             var end = new EndNode { Position = new Vector2(760f, y) };
-            graph.AddNode(call);
+            graph.AddNode(invoke);
             graph.AddNode(end);
-            graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), call.GetInputPortByName(ConversationPorts.In));
-            graph.Connect(call.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
+            graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), invoke.GetInputPortByName(ConversationPorts.In));
+            graph.Connect(invoke.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
         }
 
         private static void Set<T>(Node node, string optionName, T value)

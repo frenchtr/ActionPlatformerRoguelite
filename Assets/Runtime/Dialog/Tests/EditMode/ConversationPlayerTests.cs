@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
     public sealed class ConversationPlayerTests
     {
         [Test]
-        public void Choice_PassesReply_ThenInvokesTheCall_AndDoesNotFinishEarly()
+        public void Choice_PassesReply_ThenRunsTheInvoke_AndDoesNotFinishEarly()
         {
             var calls = 0;
             var conversation = LanternConversation(() => calls++);
@@ -80,13 +80,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
         }
 
         [Test]
-        public void CallLoop_StopsAtTheStepCap()
+        public void InvokeLoop_StopsAtTheStepCap()
         {
             var calls = 0;
-            var call = ConversationNode.Call(default, null, 0);
-            call.Action.AddListener(() => calls++);
+            var invoke = ConversationNode.Invoke(default, null, 0);
+            invoke.Action.AddListener(() => calls++);
             var conversation = ScriptableObject.CreateInstance<ConversationAsset>();
-            conversation.SetCompiled(default, 0, new[] { call });
+            conversation.SetCompiled(default, 0, new[] { invoke });
             var finished = 0;
             LogAssert.Expect(LogType.Error, ConversationPlayer.StepCapMessage);
 
@@ -106,8 +106,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
 
         private static ConversationAsset LanternConversation(System.Action onCall)
         {
-            var call = ConversationNode.Call(default, null, 3);
-            call.Action.AddListener(() => onCall());
+            var invoke = ConversationNode.Invoke(default, null, 3);
+            invoke.Action.AddListener(() => onCall());
             var asset = ScriptableObject.CreateInstance<ConversationAsset>();
             asset.SetCompiled(
                 default,
@@ -116,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 {
                     ConversationNode.Beat(default, "Keeper", "Tell me what you carry.", new[] { 1 }),
                     ConversationNode.Choice(default, "I carry a wound.", "Then let the lantern lick it clean.", 2),
-                    call,
+                    invoke,
                     ConversationNode.End(default),
                 });
             return asset;

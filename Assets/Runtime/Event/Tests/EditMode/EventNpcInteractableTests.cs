@@ -363,9 +363,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 
         private static ConversationAsset CreateLanternKeeperConversation(RewardService rewards = null)
         {
-            var grudge = ConversationNode.Call(default, null, 3);
-            var wound = ConversationNode.Call(default, null, 6);
-            var nothing = ConversationNode.Call(default, null, 9);
+            var grudge = ConversationNode.Invoke(default, null, 3);
+            var wound = ConversationNode.Invoke(default, null, 6);
+            var nothing = ConversationNode.Invoke(default, null, 9);
             if (rewards != null)
             {
                 grudge.Action.AddListener(rewards.GrantWeaponUpgrade);
