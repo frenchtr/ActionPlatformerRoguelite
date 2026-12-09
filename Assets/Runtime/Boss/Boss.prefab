@@ -1277,7 +1277,7 @@ MonoBehaviour:
   block: {fileID: 0}
   defeat: {fileID: 0}
   health: {fileID: 0}
-  visualRoot: {fileID: 0}
+  visualRoot: {fileID: 3114220641789824238}
   capsuleRenderer: {fileID: 0}
   speedDeadzone: 0.01
   runReferenceSpeed: 5.737815

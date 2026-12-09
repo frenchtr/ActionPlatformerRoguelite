@@ -161,9 +161,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("animator").objectReferenceValue = unityAnimator;
                 serialized.FindProperty("motor").objectReferenceValue = root.GetComponent<KinematicCharacterMotor>();
                 serialized.FindProperty("movement").objectReferenceValue = root.GetComponent<CharacterMovementController>();
-                if (visual != null)
+                var yawRoot = YawRoot(root, visual, unityAnimator);
+                if (yawRoot != null)
                 {
-                    serialized.FindProperty("visualRoot").objectReferenceValue = visual;
+                    serialized.FindProperty("visualRoot").objectReferenceValue = yawRoot;
                 }
 
                 AssignFootsteps(serialized);
@@ -217,6 +218,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     }
                 }
             }
+        }
+
+        private static Transform YawRoot(GameObject root, Transform spawnedVisual, Animator unityAnimator)
+        {
+            if (spawnedVisual != null)
+            {
+                return spawnedVisual;
+            }
+
+            if (unityAnimator == null)
+            {
+                return null;
+            }
+
+            var movement = root.GetComponent<CharacterMovementController>();
+            var meshRoot = movement != null
+                ? new SerializedObject(movement).FindProperty("meshRoot").objectReferenceValue as Transform
+                : null;
+            var character = unityAnimator.transform;
+            if (meshRoot != null && (character == meshRoot || character.IsChildOf(meshRoot)))
+            {
+                return null;
+            }
+
+            return character;
         }
 
         private static Animator FindCharacterAnimator(Transform gfx)
