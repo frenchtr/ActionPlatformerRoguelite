@@ -1079,6 +1079,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1888000003}
   - component: {fileID: 1888000002}
+  - component: {fileID: 1888000004}
   m_Layer: 0
   m_Name: RoomClearGoldGrant
   m_TagString: Untagged
@@ -1103,6 +1104,22 @@ MonoBehaviour:
   goldWallet: {fileID: 0}
   runMetaBootstrap: {fileID: 202200870}
   amountPerClear: 25
+--- !u!114 &1888000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4e2f1a6b3d4e7091a2b5c6d7e8f901, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.EnemyGoldDropGrantBehaviour
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+  goldWallet: {fileID: 0}
+  runMetaBootstrap: {fileID: 202200870}
 --- !u!4 &1888000003
 Transform:
   m_ObjectHideFlags: 0

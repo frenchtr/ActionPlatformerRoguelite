@@ -177,6 +177,7 @@ GameObject:
   - component: {fileID: 7100000000000000005}
   - component: {fileID: 7100000000000000006}
   - component: {fileID: 7342001122334455003}
+  - component: {fileID: 8801950000000000003}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -1246,6 +1247,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunThreatScale
   scaleHealth: 0
+--- !u!114 &8801950000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f3a1c9e4b2d4a6f8e0c1d5b9a274631, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.EnemyGoldValue
+  amount: 25
 
 --- !u!1 &4477986079289388326
 GameObject:

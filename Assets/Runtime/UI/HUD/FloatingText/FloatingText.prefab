@@ -54,6 +54,7 @@ MonoBehaviour:
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   damageStyle: {fileID: 11400000, guid: d4b02f8c5e3a49b7a6d1c0e9f2b38501, type: 2}
   healStyle: {fileID: 11400000, guid: e5c13a9d6f4b40c8b7e2d1f0a3c49612, type: 2}
+  goldStyle: {fileID: 11400000, guid: f6d24b8e7c5a41d09e3f1a2b4c5d6e70, type: 2}
   headClearance: 0.25
 --- !u!114 &196000004
 MonoBehaviour:
