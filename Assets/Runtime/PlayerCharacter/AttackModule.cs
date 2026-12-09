@@ -83,6 +83,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public bool IsAttacking { get; private set; }
 
+        /// <summary>
+        /// True for the active hit window and the recovery after it.
+        /// <see cref="IsAttacking"/> drops when the hit window ends.
+        /// </summary>
+        public bool IsSwinging => this.IsAttacking || this.recoveryRemaining > 0f;
+
         public IStat Damage => this.damageStat;
 
         public bool IsEvolved => this.isEvolved;

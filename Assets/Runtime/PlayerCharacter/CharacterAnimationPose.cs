@@ -1,0 +1,218 @@
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
+{
+    /// <summary>
+    /// Animator parameter names shared by <see cref="CharacterAnimator"/> and the editor graph builder.
+    /// </summary>
+    public static class CharacterAnimationParameters
+    {
+        public const string Speed = "Speed";
+        public const string VerticalSpeed = "VerticalSpeed";
+        public const string GroundedWeight = "GroundedWeight";
+        public const string AirborneWeight = "AirborneWeight";
+        public const string DashWeight = "DashWeight";
+        public const string LocomotionWeight = "LocomotionWeight";
+        public const string LocomotionPlayback = "LocomotionPlayback";
+        public const string IsSwinging = "IsSwinging";
+        public const string IsBlocking = "IsBlocking";
+        public const string Dead = "Dead";
+
+        public const string BaseLayer = "Base";
+        public const string UpperBodyLayer = "Upper Body";
+        public const string DeathLayer = "Death";
+    }
+
+    public struct CharacterAnimationInput
+    {
+        public float HorizontalSpeed;
+        public float VerticalSpeed;
+        public bool Grounded;
+        public bool IsDashing;
+        public bool IsSwinging;
+        public bool IsBlocking;
+        public bool Dead;
+        public float SpeedDeadzone;
+        public float RunReferenceSpeed;
+        public float DashClipLength;
+        public float DashDuration;
+    }
+
+    public struct CharacterAnimationSample
+    {
+        public float Speed;
+        public float VerticalSpeed;
+        public float GroundedWeight;
+        public float AirborneWeight;
+        public float DashWeight;
+        public float LocomotionWeight;
+        public float LocomotionPlayback;
+        public bool IsSwinging;
+        public bool IsBlocking;
+        public bool Dead;
+    }
+
+    /// <summary>
+    /// Maps motor and module state onto animator parameters. Blend weights clamp to
+    /// exactly 0 or 1 at the ends so a zero-weight child is not evaluated.
+    /// </summary>
+    public static class CharacterAnimationPose
+    {
+        public const float ActiveDuration = 0.08f;
+        public const float RecoveryDuration = 0.27f;
+        public const float SwingWindow = ActiveDuration + RecoveryDuration;
+        public const float DashDuration = 0.12f;
+        public const float RunReferenceSpeed = 8f;
+        public const float JumpSpeed = 12f;
+        public const float JumpHold = 0.5f;
+        public const float FallHold = -0.5f;
+        public const float FallSpeed = -12f;
+        public const float SpeedDeadzone = 0.01f;
+        public const float WeightSnap = 0.001f;
+
+        public static CharacterAnimationSample Map(CharacterAnimationInput input)
+        {
+            var speed = Mathf.Abs(input.HorizontalSpeed);
+            if (speed <= input.SpeedDeadzone)
+            {
+                speed = 0f;
+            }
+
+            var groundedWeight = input.Grounded ? 1f : 0f;
+            var dashWeight = input.IsDashing ? 1f : 0f;
+            ComplementWeights(groundedWeight, dashWeight, out var airborneWeight, out var locomotionWeight);
+
+            return new CharacterAnimationSample
+            {
+                Speed = speed,
+                VerticalSpeed = input.VerticalSpeed,
+                GroundedWeight = groundedWeight,
+                AirborneWeight = airborneWeight,
+                DashWeight = dashWeight,
+                LocomotionWeight = locomotionWeight,
+                LocomotionPlayback = LocomotionPlayback(
+                    input.IsDashing,
+                    speed,
+                    input.RunReferenceSpeed,
+                    input.DashClipLength,
+                    input.DashDuration),
+                IsSwinging = input.IsSwinging,
+                IsBlocking = input.IsBlocking,
+                Dead = input.Dead,
+            };
+        }
+
+        public static void ComplementWeights(
+            float groundedWeight,
+            float dashWeight,
+            out float airborneWeight,
+            out float locomotionWeight)
+        {
+            groundedWeight = Mathf.Clamp01(groundedWeight);
+            dashWeight = dashWeight > 0f ? 1f : 0f;
+            airborneWeight = SnapComplement(groundedWeight);
+            locomotionWeight = dashWeight > 0f ? 0f : 1f;
+        }
+
+        public static float DampGroundedWeight(float current, float target, float deltaTime, float dampSeconds)
+        {
+            float next;
+            if (dampSeconds <= 0f || deltaTime <= 0f)
+            {
+                next = target;
+            }
+            else
+            {
+                next = Mathf.MoveTowards(current, target, deltaTime / dampSeconds);
+            }
+
+            if (target <= 0f && next <= WeightSnap)
+            {
+                return 0f;
+            }
+
+            if (target >= 1f && next >= 1f - WeightSnap)
+            {
+                return 1f;
+            }
+
+            return Mathf.Clamp01(next);
+        }
+
+        public static float LocomotionPlayback(
+            bool isDashing,
+            float speed,
+            float runReferenceSpeed,
+            float dashClipLength,
+            float dashDuration)
+        {
+            if (isDashing)
+            {
+                if (dashClipLength <= 0f || dashDuration <= 0f)
+                {
+                    return 1f;
+                }
+
+                return dashClipLength / dashDuration;
+            }
+
+            if (speed <= 0f || runReferenceSpeed <= 0f)
+            {
+                return 1f;
+            }
+
+            return speed / runReferenceSpeed;
+        }
+
+        /// <summary>
+        /// Playback multiplier that puts <paramref name="strikeTime"/> at the end of the active window.
+        /// </summary>
+        public static float SwingStateSpeed(float strikeTime)
+        {
+            if (strikeTime <= 0f)
+            {
+                return 1f;
+            }
+
+            return strikeTime / ActiveDuration;
+        }
+
+        public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead)
+        {
+            if (dead || (!isSwinging && !isBlocking))
+            {
+                return 0f;
+            }
+
+            return 1f;
+        }
+
+        public static float DeathWeight(bool dead)
+        {
+            return dead ? 1f : 0f;
+        }
+
+        /// <summary>
+        /// Yaw that aims a humanoid's +Z forward along the play axis.
+        /// </summary>
+        public static float VisualYaw(int facingSign)
+        {
+            return facingSign < 0 ? -90f : 90f;
+        }
+
+        private static float SnapComplement(float weight)
+        {
+            if (weight <= 0f)
+            {
+                return 1f;
+            }
+
+            if (weight >= 1f)
+            {
+                return 0f;
+            }
+
+            return 1f - weight;
+        }
+    }
+}
