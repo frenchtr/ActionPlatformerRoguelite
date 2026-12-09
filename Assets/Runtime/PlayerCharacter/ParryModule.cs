@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -11,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// Parry on Attack during a telegraphed enemy pre-impact window.
     /// Success = deflect (cancel attack, no damage). Consumes the Attack press without a swing
     /// and without requiring the parry tap to deal damage to the enemy.
-    /// Miss / early Attack falls through to <see cref="AttackModule"/> (normal recovery).
+    /// Miss / early Attack falls through to <see cref="WeaponModule"/> (normal recovery).
     /// No stamina. Does not implement riposte (APR-146) — raises <see cref="Deflected"/> after
     /// the attack publishes <see cref="AttackDeflectedSignal"/>.
     /// </summary>

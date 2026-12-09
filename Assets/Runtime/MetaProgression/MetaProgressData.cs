@@ -7,5 +7,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
     {
         public int balance;
         public string[] ownedUpgradeIds = Array.Empty<string>();
+        public string equippedWeaponId = string.Empty;
     }
 }

@@ -1,5 +1,65 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1337046262904192608
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4007373826398527513}
+  - component: {fileID: 4602901182851218015}
+  m_Layer: 0
+  m_Name: ArmorSlot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4007373826398527513
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1337046262904192608}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.5, y: -0.5, z: -0.5, w: 0.5}
+  m_LocalPosition: {x: -0.06476789, y: 1.9704, z: 1.2369}
+  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
+  m_ConstrainProportionsScale: 1
+  m_Children:
+  - {fileID: 3539146582244650713}
+  m_Father: {fileID: 5027033757398523230}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: -90}
+--- !u!1773428102 &4602901182851218015
+ParentConstraint:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1337046262904192608}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Weight: 1
+  m_TranslationAtRest: {x: -0.06476789, y: 1.9704, z: 1.2369}
+  m_RotationAtRest: {x: -90, y: 0, z: -90}
+  m_TranslationOffsets:
+  - {x: -0.1385107, y: -0.060708642, z: -0.01782614}
+  m_RotationOffsets:
+  - {x: -89.97203, y: 0, z: 180}
+  m_AffectTranslationX: 1
+  m_AffectTranslationY: 1
+  m_AffectTranslationZ: 1
+  m_AffectRotationX: 1
+  m_AffectRotationY: 1
+  m_AffectRotationZ: 1
+  m_Active: 1
+  m_IsLocked: 1
+  m_Sources:
+  - sourceTransform: {fileID: 4838707098389354241}
+    weight: 1
 --- !u!1 &1908715471982574841
 GameObject:
   m_ObjectHideFlags: 0
@@ -38,6 +98,8 @@ GameObject:
   - component: {fileID: 7100000000000000003}
   - component: {fileID: 7100000000000000004}
   - component: {fileID: 7342001122334455002}
+  - component: {fileID: 1209512625265089351}
+  - component: {fileID: 8239418795586265554}
   - component: {fileID: 8801950000000000002}
   m_Layer: 0
   m_Name: Elite
@@ -59,8 +121,10 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1947096248830400936}
   - {fileID: 174572340733116038}
+  - {fileID: 1700647344488617709}
+  - {fileID: 5774481633685861070}
+  - {fileID: 4007373826398527513}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &1574464332472471361
@@ -99,6 +163,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
   baseMaximum: 220
+  isInvulnerable: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &88666063648110449
 MonoBehaviour:
@@ -154,6 +219,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyDeath
   healthBehaviour: {fileID: 2987402596279124616}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  deathPoseSeconds: 0.9
 --- !u!114 &3557900276737143454
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -213,6 +279,7 @@ MonoBehaviour:
   input: {fileID: 6760367777524188915}
   meshRoot: {fileID: 1947096248830400936}
   ignoreOtherCharacterMotors: 1
+  ignoreDamageableColliders: 0
   modules:
   - {fileID: 421368596525819942}
   - {fileID: 4018139063013699318}
@@ -475,14 +542,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4634a758b721b7e09b6a691ffa20551, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackTelegraphVisual
-  visual: {fileID: 174572340733116038}
+  visualRoot: {fileID: 0}
   visualRenderer: {fileID: 1791338937841071510}
   slashColor: {r: 1, g: 0.72, b: 0.12, a: 0.55}
   slamColor: {r: 1, g: 0.18, b: 0.12, a: 0.6}
   chargeColor: {r: 0.15, g: 0.8, b: 1, a: 0.55}
   beamColor: {r: 0.8, g: 0.25, b: 1, a: 0.5}
-  pulseScale: 1.08
-  pulseDuration: 0.35
+  presentation:
+    OuterAlpha: 0.22
+    InnerAlpha: 0.75
+    InnerStartScale: 0.2
+    ImpactFlashColor: {r: 1, g: 1, b: 1, a: 1}
+    ImpactFlashDuration: 0.08
 --- !u!114 &9194697032656573730
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -498,7 +569,7 @@ MonoBehaviour:
   activeVisual: {fileID: 0}
   activeRenderer: {fileID: 0}
   bodyRenderers:
-  - {fileID: 4287677004097681413}
+  - {fileID: 4814151824754306353}
   slashActiveColor: {r: 1, g: 0.7, b: 0.15, a: 0.85}
   slamActiveColor: {r: 1, g: 0.2, b: 0.15, a: 0.9}
   chargeActiveColor: {r: 0.2, g: 0.85, b: 1, a: 0.85}
@@ -522,7 +593,7 @@ MonoBehaviour:
   healthBehaviour: {fileID: 2987402596279124616}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   renderers:
-  - {fileID: 4287677004097681413}
+  - {fileID: 4814151824754306353}
   flashColor: {r: 1, g: 0.35, b: 0.2, a: 1}
   flashDuration: 0.12
 --- !u!114 &6222146351061077084
@@ -553,6 +624,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.MeleeSlashBehaviour
   facingPolicy: 1
+  signalBus: {fileID: 0}
   commandBridge: {fileID: 6760367777524188915}
   motionModule: {fileID: 4018139063013699318}
   targetSensor: {fileID: 5635233403339076354}
@@ -563,9 +635,12 @@ MonoBehaviour:
   selfHealth: {fileID: 2987402596279124616}
   minTelegraphDuration: 0.25
   trackingLockWindow: 0.25
+  preImpactDefenseWindow: 0.35
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  isParryable: 1
+  parryWindowIndicator: {fileID: 0}
   telegraphDuration: 0.65
   activeDuration: 0.2
   recoveryDuration: 0.45
@@ -591,6 +666,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.ChargeAttackBehaviour
   facingPolicy: 1
+  signalBus: {fileID: 0}
   commandBridge: {fileID: 6760367777524188915}
   motionModule: {fileID: 4018139063013699318}
   targetSensor: {fileID: 5635233403339076354}
@@ -601,9 +677,12 @@ MonoBehaviour:
   selfHealth: {fileID: 2987402596279124616}
   minTelegraphDuration: 0.25
   trackingLockWindow: 0.25
+  preImpactDefenseWindow: 0.35
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  isParryable: 1
+  parryWindowIndicator: {fileID: 0}
   telegraphDuration: 1.1
   chargeSpeed: 24
   chargeDistance: 9
@@ -625,6 +704,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.GroundSlamBehaviour
   facingPolicy: 1
+  signalBus: {fileID: 0}
   commandBridge: {fileID: 6760367777524188915}
   motionModule: {fileID: 4018139063013699318}
   targetSensor: {fileID: 5635233403339076354}
@@ -635,9 +715,12 @@ MonoBehaviour:
   selfHealth: {fileID: 2987402596279124616}
   minTelegraphDuration: 0.25
   trackingLockWindow: 0.25
+  preImpactDefenseWindow: 0.35
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  isParryable: 1
+  parryWindowIndicator: {fileID: 0}
   telegraphDuration: 1
   activeDuration: 0.25
   recoveryDuration: 0.7
@@ -657,6 +740,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.LeapSlamBehaviour
   facingPolicy: 1
+  signalBus: {fileID: 0}
   commandBridge: {fileID: 6760367777524188915}
   motionModule: {fileID: 4018139063013699318}
   targetSensor: {fileID: 5635233403339076354}
@@ -667,9 +751,12 @@ MonoBehaviour:
   selfHealth: {fileID: 2987402596279124616}
   minTelegraphDuration: 0.25
   trackingLockWindow: 0.25
+  preImpactDefenseWindow: 0.35
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  isParryable: 1
+  parryWindowIndicator: {fileID: 0}
   telegraphDuration: 1
   airDuration: 0.55
   recoveryDuration: 0.9
@@ -717,6 +804,162 @@ MonoBehaviour:
   longAttackRange: 9
   lowHealthThreshold: 0.25
   recoveryRestDuration: 1.1
+--- !u!114 &7100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908715471982574841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e0359025ecd8f7439bd21662d446e3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.JumpModule
+  JumpSpeed: 12
+  AirJumpSpeed: 12
+  WallJumpUpSpeed: 12
+  WallJumpPushSpeed: 10
+  MaxAirJumps: 1
+  CoyoteTime: 0.1
+  BufferTime: 0.1
+  JumpCutMultiplier: 0.5
+  AllowAirJump: 1
+  AllowWallJump: 1
+  audioService: {fileID: 0}
+  jumpCue: {fileID: 0}
+  wallJumpCue: {fileID: 0}
+  landCue: {fileID: 0}
+--- !u!114 &7100000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908715471982574841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c1a15800034f6a9b2c3d4e5f607183, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.StuckSensor
+--- !u!114 &7342001122334455002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908715471982574841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e5a3d46f8b4c209dae3f4a5b6c7d8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunThreatScale
+  scaleHealth: 1
+--- !u!114 &1209512625265089351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908715471982574841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1a9e4b2d8f4a6c9b0e3d5f1a2c4b8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AiCharacterPoseSource
+--- !u!114 &8239418795586265554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908715471982574841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e4b82ac273c7031495d20f2122c3e62, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.CharacterAnimator
+  animator: {fileID: 4789870144032873139}
+  motor: {fileID: 3557900276737143454}
+  movement: {fileID: 4990662465962530539}
+  dash: {fileID: 0}
+  weapon: {fileID: 0}
+  block: {fileID: 0}
+  defeat: {fileID: 0}
+  health: {fileID: 0}
+  visualRoot: {fileID: 4838745359359254933}
+  capsuleRenderer: {fileID: 0}
+  speedDeadzone: 0.01
+  runReferenceSpeed: 5.737815
+  dashClipLength: 1.4000001
+  dashDuration: 0.12
+  groundedDampSeconds: 0.08
+  speedDampSeconds: 0.08
+  swingStrikeTime: 0.39884064
+  moveSwingStrikeTime: 0.40000004
+  swingWindowSeconds: 0.08
+  footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
+--- !u!1 &2190505469875902691
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5774481633685861070}
+  - component: {fileID: 2773549034261328842}
+  m_Layer: 0
+  m_Name: WeaponSlot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5774481633685861070
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2190505469875902691}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: -0.70710677, z: -0, w: 0}
+  m_LocalPosition: {x: -0.037100088, y: 2.0059, z: -1.2575002}
+  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
+  m_ConstrainProportionsScale: 1
+  m_Children:
+  - {fileID: 3337872985967171071}
+  m_Father: {fileID: 5027033757398523230}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1773428102 &2773549034261328842
+ParentConstraint:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2190505469875902691}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Weight: 1
+  m_TranslationAtRest: {x: -0.0371, y: 2.0059, z: -1.2575}
+  m_RotationAtRest: {x: 0, y: 180, z: 90.00001}
+  m_TranslationOffsets:
+  - {x: 0.15911078, y: 0.025206804, z: -0.009841945}
+  m_RotationOffsets:
+  - {x: 0, y: 90.000015, z: -90.00001}
+  m_AffectTranslationX: 1
+  m_AffectTranslationY: 1
+  m_AffectTranslationZ: 1
+  m_AffectRotationX: 1
+  m_AffectRotationY: 1
+  m_AffectRotationZ: 1
+  m_Active: 1
+  m_IsLocked: 1
+  m_Sources:
+  - sourceTransform: {fileID: 4843656143202734319}
+    weight: 1
 --- !u!1 &5354094804743225966
 GameObject:
   m_ObjectHideFlags: 0
@@ -729,12 +972,12 @@ GameObject:
   - component: {fileID: 8747540624732361706}
   - component: {fileID: 4287677004097681413}
   m_Layer: 0
-  m_Name: GFX
+  m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1947096248830400936
 Transform:
   m_ObjectHideFlags: 0
@@ -743,12 +986,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5354094804743225966}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 1.35, z: 0}
   m_LocalScale: {x: 1.35, y: 1.35, z: 1.35}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5027033757398523230}
+  m_Father: {fileID: 1700647344488617709}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8747540624732361706
 MeshFilter:
@@ -807,6 +1050,39 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7078866990053620435
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1700647344488617709}
+  m_Layer: 0
+  m_Name: GFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1700647344488617709
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7078866990053620435}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1947096248830400936}
+  - {fileID: 4838745359359254933}
+  m_Father: {fileID: 5027033757398523230}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8206779070223772672
 GameObject:
   m_ObjectHideFlags: 0
@@ -897,57 +1173,252 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &7100000000000000003
-MonoBehaviour:
+--- !u!1001 &3337872985967321535
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5774481633685861070}
+    m_Modifications:
+    - target: {fileID: 188602, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_Name
+      value: SM_Wep_BrokenSword_01
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+--- !u!4 &3337872985967171071 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+  m_PrefabInstance: {fileID: 3337872985967321535}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1908715471982574841}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e0359025ecd8f7439bd21662d446e3e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.JumpModule
-  JumpSpeed: 12
-  AirJumpSpeed: 12
-  WallJumpUpSpeed: 12
-  WallJumpPushSpeed: 10
-  MaxAirJumps: 1
-  CoyoteTime: 0.1
-  BufferTime: 0.1
-  JumpCutMultiplier: 0.5
-  AllowAirJump: 1
-  AllowWallJump: 1
-  audioService: {fileID: 0}
-  jumpCue: {fileID: 0}
-  wallJumpCue: {fileID: 0}
-  landCue: {fileID: 0}
---- !u!114 &7100000000000000004
-MonoBehaviour:
+--- !u!1001 &3539146582244812839
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4007373826398527513}
+    m_Modifications:
+    - target: {fileID: 143154, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_Name
+      value: SM_Wep_Shield_Plank_01
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 020a0313a7a871140859265074b193d0, type: 3}
+--- !u!4 &3539146582244650713 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
+  m_PrefabInstance: {fileID: 3539146582244812839}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1908715471982574841}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e7c1a15800034f6a9b2c3d4e5f607183, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.StuckSensor
---- !u!114 &7342001122334455002
-MonoBehaviour:
+--- !u!1001 &4839389302806287017
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1700647344488617709}
+    m_Modifications:
+    - target: {fileID: 1283291039809076, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_Name
+      value: SM_Chr_Goblin_WarChief_01
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.3736185
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.3736186
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.3736185
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.16169429
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4605428586695808, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.63248575
+      objectReference: {fileID: 0}
+    - target: {fileID: 4605428586695808, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.37547126
+      objectReference: {fileID: 0}
+    - target: {fileID: 4795672428287262, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.5785476
+      objectReference: {fileID: 0}
+    - target: {fileID: 4795672428287262, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.35251346
+      objectReference: {fileID: 0}
+    - target: {fileID: 95137901721683994, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 22100000, guid: a0a6fef33a8d60830a987244fa5acd82, type: 2}
+    - target: {fileID: 95137901721683994, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 95137901721683994, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+--- !u!95 &4789870144032873139 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 95137901721683994, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+  m_PrefabInstance: {fileID: 4839389302806287017}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1908715471982574841}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9e5a3d46f8b4c209dae3f4a5b6c7d8e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunThreatScale
-  scaleHealth: 1
+--- !u!137 &4814151824754306353 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 137284447440437144, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+  m_PrefabInstance: {fileID: 4839389302806287017}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4838707098389354241 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4077635108898216, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+  m_PrefabInstance: {fileID: 4839389302806287017}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4838745359359254933 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4041436395057980, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+  m_PrefabInstance: {fileID: 4839389302806287017}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4843656143202734319 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4760297846129222, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
+  m_PrefabInstance: {fileID: 4839389302806287017}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &8801950000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
