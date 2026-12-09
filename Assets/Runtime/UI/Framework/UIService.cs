@@ -123,6 +123,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return this.boundRoot != null && this.boundRoot.HideMetaShop();
         }
 
+        public bool ShowStartingWeapon()
+        {
+            return this.boundRoot != null && this.boundRoot.ShowStartingWeapon();
+        }
+
+        public bool HideStartingWeapon()
+        {
+            return this.boundRoot != null && this.boundRoot.HideStartingWeapon();
+        }
+
         private UIController Controller => this.boundRoot != null ? this.boundRoot.Controller : null;
     }
 }

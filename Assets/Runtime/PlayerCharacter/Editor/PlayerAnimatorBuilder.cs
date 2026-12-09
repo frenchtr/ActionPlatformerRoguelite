@@ -1,0 +1,944 @@
+using System.Collections.Generic;
+using System.IO;
+using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
+{
+    /// <summary>
+    /// Builds the player Mecanim graph: a direct blend for locomotion, a hub for
+    /// swing and block, and a death layer whose weight is driven from code.
+    /// </summary>
+    public static class PlayerAnimatorBuilder
+    {
+        public const string ControllerPath = "Assets/Runtime/PlayerCharacter/PlayerCharacter.controller";
+        public const string MaskPath = "Assets/Runtime/PlayerCharacter/PlayerUpperBody.mask";
+        public const string PlayerPrefabPath = "Assets/Runtime/PlayerCharacter/PlayerCharacter.prefab";
+        public const string ClipSearchRoot = "Assets/ThirdParty";
+
+        private const float TransitionDuration = CharacterAnimationPose.PoseBlend;
+
+        [MenuItem("Tools/Player/Build Mecanim Animator")]
+        public static void Build()
+        {
+            var clips = ResolveClips();
+            var controller = BuildController(clips, ControllerPath);
+            var mask = BuildUpperBodyMask();
+            AssignMask(controller, mask);
+            WirePrefab(controller, clips);
+            CharacterPresentationBuilder.WireAll(controller);
+            AssetDatabase.SaveAssets();
+            Debug.Log(DescribeClips(clips));
+        }
+
+        public static PlayerAnimatorClipSet ResolveClips()
+        {
+            var found = FindClips(ClipSearchRoot);
+            if (found.IsComplete)
+            {
+                return found;
+            }
+
+            return found;
+        }
+
+        public static AnimatorController BuildController(PlayerAnimatorClipSet clips, string path)
+        {
+            if (!clips.IsComplete)
+            {
+                clips = WithStandIns(clips);
+            }
+
+            if (clips.MoveAttack == null)
+            {
+                clips.MoveAttack = clips.Attack;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Assets");
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null)
+            {
+                AssetDatabase.DeleteAsset(path);
+            }
+
+            var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            if (clips.UsedStandIn)
+            {
+                clips = PersistStandIns(controller, clips);
+            }
+
+            AddParameters(controller);
+            var grounded = BuildGroundedTree(controller, clips);
+            var airborne = BuildAirborneTree(controller, clips);
+            var baseMachine = controller.layers[0].stateMachine;
+            ClearStates(baseMachine);
+            var locomotion = baseMachine.AddState("Locomotion");
+            locomotion.motion = grounded;
+            locomotion.speed = 1f;
+            locomotion.speedParameterActive = true;
+            locomotion.speedParameter = CharacterAnimationParameters.LocomotionPlayback;
+            var air = baseMachine.AddState("Airborne");
+            air.motion = airborne;
+            air.speed = 1f;
+            var dash = baseMachine.AddState("Dash");
+            dash.motion = clips.Dash;
+            dash.speed = 0f;
+            dash.cycleOffset = DashHoldOffset(clips.Dash);
+            var moveSwing = baseMachine.AddState("MoveSwing");
+            moveSwing.motion = clips.MoveAttack;
+            moveSwing.speed = 1f;
+            moveSwing.speedParameterActive = true;
+            moveSwing.speedParameter = CharacterAnimationParameters.SwingPlayback;
+            WireBaseTransitions(locomotion, air, dash, moveSwing);
+            baseMachine.defaultState = locomotion;
+
+            var upperMachine = CreateMachine(controller, CharacterAnimationParameters.UpperBodyLayer);
+            BuildSwing(upperMachine, clips);
+            var deathMachine = CreateMachine(controller, CharacterAnimationParameters.DeathLayer);
+            var death = deathMachine.AddState("Death");
+            death.motion = clips.Death;
+            deathMachine.defaultState = death;
+
+            var baseLayer = controller.layers[0];
+            baseLayer.name = CharacterAnimationParameters.BaseLayer;
+            baseLayer.defaultWeight = 1f;
+            baseLayer.stateMachine = baseMachine;
+
+            var layers = new AnimatorControllerLayer[3];
+            layers[0] = baseLayer;
+            layers[1] = new AnimatorControllerLayer
+            {
+                name = CharacterAnimationParameters.UpperBodyLayer,
+                stateMachine = upperMachine,
+                defaultWeight = 0f,
+                blendingMode = AnimatorLayerBlendingMode.Override,
+            };
+            layers[2] = new AnimatorControllerLayer
+            {
+                name = CharacterAnimationParameters.DeathLayer,
+                stateMachine = deathMachine,
+                defaultWeight = 0f,
+                blendingMode = AnimatorLayerBlendingMode.Override,
+            };
+            controller.layers = layers;
+
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            return controller;
+        }
+
+        public static AvatarMask BuildUpperBodyMask()
+        {
+            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(MaskPath);
+            if (mask == null)
+            {
+                mask = new AvatarMask();
+                AssetDatabase.CreateAsset(mask, MaskPath);
+            }
+
+            for (var part = AvatarMaskBodyPart.Root; part < AvatarMaskBodyPart.LastBodyPart; part++)
+            {
+                mask.SetHumanoidBodyPartActive(part, false);
+            }
+
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.Body, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.Head, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightArm, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftFingers, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightFingers, true);
+            EditorUtility.SetDirty(mask);
+            return mask;
+        }
+
+        public static void WirePrefab(AnimatorController controller, PlayerAnimatorClipSet clips)
+        {
+            var root = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
+            try
+            {
+                var gfx = root.transform.Find("GFX");
+                var visual = root.transform.Find("Visual");
+                if (visual == null)
+                {
+                    var visualObject = new GameObject("Visual");
+                    visual = visualObject.transform;
+                    visual.SetParent(root.transform, false);
+                }
+
+                visual.localPosition = Vector3.zero;
+                visual.localEulerAngles = new Vector3(0f, CharacterAnimationPose.VisualYaw(1), 0f);
+                visual.localScale = Vector3.one;
+
+                var unityAnimator = FindCharacterAnimator(root.transform);
+                if (unityAnimator != null && unityAnimator.transform != root.transform && unityAnimator.transform != visual)
+                {
+                    var character = unityAnimator.transform;
+                    character.SetParent(visual, false);
+                    character.localPosition = Vector3.zero;
+                    character.localEulerAngles = Vector3.zero;
+                    character.localScale = Vector3.one;
+                }
+
+                if (unityAnimator == null)
+                {
+                    unityAnimator = root.GetComponent<Animator>();
+                    if (unityAnimator == null)
+                    {
+                        unityAnimator = root.gameObject.AddComponent<Animator>();
+                    }
+                }
+
+                unityAnimator.applyRootMotion = false;
+                unityAnimator.runtimeAnimatorController = controller;
+                unityAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                if (unityAnimator.avatar == null)
+                {
+                    unityAnimator.avatar = clips.Avatar;
+                }
+
+                var capsuleRenderer = gfx != null ? gfx.GetComponentInChildren<MeshRenderer>(true) : null;
+                var skinned = visual.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                if (capsuleRenderer != null && skinned != null)
+                {
+                    capsuleRenderer.enabled = false;
+                }
+
+                var characterAnimator = root.GetComponent<CharacterAnimator>();
+                if (characterAnimator == null)
+                {
+                    characterAnimator = root.AddComponent<CharacterAnimator>();
+                }
+
+                var serialized = new SerializedObject(characterAnimator);
+                serialized.FindProperty("animator").objectReferenceValue = unityAnimator;
+                serialized.FindProperty("motor").objectReferenceValue = root.GetComponent<KinematicCharacterMotor>();
+                serialized.FindProperty("movement").objectReferenceValue = root.GetComponent<CharacterMovementController>();
+                serialized.FindProperty("dash").objectReferenceValue = root.GetComponent<DashModule>();
+                serialized.FindProperty("weapon").objectReferenceValue = root.GetComponent<WeaponModule>();
+                serialized.FindProperty("block").objectReferenceValue = root.GetComponent<BlockModule>();
+                serialized.FindProperty("defeat").objectReferenceValue = root.GetComponent<PlayerDefeatSequence>();
+                serialized.FindProperty("visualRoot").objectReferenceValue = visual;
+                serialized.FindProperty("capsuleRenderer").objectReferenceValue = capsuleRenderer;
+                serialized.FindProperty("dashClipLength").floatValue = clips.Dash != null ? clips.Dash.length : CharacterAnimationPose.DashDuration;
+                serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
+                serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
+                serialized.FindProperty("moveSwingStrikeTime").floatValue = StrikeTime(clips.MoveAttack);
+                serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
+                CharacterPresentationBuilder.AssignFootsteps(serialized);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static float AuthoredHorizontalSpeed(AnimationClip clip)
+        {
+            if (clip == null)
+            {
+                return 0f;
+            }
+
+            var speed = clip.averageSpeed;
+            return Mathf.Max(Mathf.Abs(speed.x), Mathf.Abs(speed.z));
+        }
+
+        private static string DescribeClips(PlayerAnimatorClipSet clips)
+        {
+            if (clips.UsedStandIn)
+            {
+                return "[PlayerAnimator] Built with stand-in clips. Re-run Tools/Player/Build Mecanim Animator after the Knight clips are under Assets/ThirdParty.";
+            }
+
+            return "[PlayerAnimator] Built from imported clips. "
+                + ClipNote("Idle", clips.Idle)
+                + ClipNote("WalkSlow", clips.WalkSlow)
+                + ClipNote("Walk", clips.Walk)
+                + ClipNote("Run", clips.Run)
+                + ClipNote("Jump", clips.Jump)
+                + ClipNote("Fall", clips.Fall)
+                + ClipNote("Dash", clips.Dash)
+                + ClipNote("Attack", clips.Attack)
+                + ClipNote("MoveAttack", clips.MoveAttack)
+                + ClipNote("Block", clips.Block)
+                + ClipNote("Death", clips.Death)
+                + " authoredRunSpeed=" + AuthoredHorizontalSpeed(clips.Run).ToString("0.###");
+        }
+
+        private static string ClipNote(string label, AnimationClip clip)
+        {
+            if (clip == null)
+            {
+                return label + "=missing";
+            }
+
+            return label + "=" + clip.name + "@" + clip.length.ToString("0.###") + "s ";
+        }
+
+        private static Animator FindCharacterAnimator(Transform root)
+        {
+            var animators = root.GetComponentsInChildren<Animator>(true);
+            for (var i = 0; i < animators.Length; i++)
+            {
+                if (animators[i].gameObject != root.gameObject)
+                {
+                    return animators[i];
+                }
+            }
+
+            return null;
+        }
+
+        private static void AssignMask(AnimatorController controller, AvatarMask mask)
+        {
+            var layers = controller.layers;
+            for (var i = 0; i < layers.Length; i++)
+            {
+                if (layers[i].name != CharacterAnimationParameters.UpperBodyLayer)
+                {
+                    continue;
+                }
+
+                layers[i].avatarMask = mask;
+            }
+
+            controller.layers = layers;
+            EditorUtility.SetDirty(controller);
+        }
+
+        private static BlendTree BuildGroundedTree(AnimatorController controller, PlayerAnimatorClipSet clips)
+        {
+            var grounded = CreateTree(controller, "Grounded", BlendTreeType.Simple1D, CharacterAnimationParameters.Speed);
+            Set1D(grounded, GroundedMotions(clips));
+            return grounded;
+        }
+
+        private static BlendTree BuildAirborneTree(AnimatorController controller, PlayerAnimatorClipSet clips)
+        {
+            var airborne = CreateTree(controller, "Airborne", BlendTreeType.Simple1D, CharacterAnimationParameters.VerticalSpeed);
+            Set1D(
+                airborne,
+                (clips.Fall, CharacterAnimationPose.FallSpeed),
+                (clips.Fall, CharacterAnimationPose.FallPoseSpeed),
+                (clips.Jump, CharacterAnimationPose.JumpPoseSpeed),
+                (clips.Jump, CharacterAnimationPose.JumpSpeed));
+            return airborne;
+        }
+
+        private static void WireBaseTransitions(AnimatorState locomotion, AnimatorState air, AnimatorState dash, AnimatorState moveSwing)
+        {
+            AddTransition(locomotion, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
+            AddTransition(air, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
+            AddTransition(moveSwing, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
+
+            AddTransition(
+                dash,
+                air,
+                CharacterAnimationPose.DashExitBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded));
+            AddTransition(
+                dash,
+                moveSwing,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging));
+            AddTransition(
+                dash,
+                locomotion,
+                CharacterAnimationPose.LandBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging));
+
+            AddTransition(
+                locomotion,
+                air,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+            AddTransition(
+                air,
+                locomotion,
+                CharacterAnimationPose.LandBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging));
+            AddTransition(
+                air,
+                moveSwing,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+
+            AddTransition(
+                locomotion,
+                moveSwing,
+                CharacterAnimationPose.DashEnterBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+            AddTransition(
+                moveSwing,
+                locomotion,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+            AddTransition(
+                moveSwing,
+                air,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+        }
+
+        private static (Motion motion, float threshold)[] GroundedMotions(PlayerAnimatorClipSet clips)
+        {
+            var motions = new List<(Motion motion, float threshold)>
+            {
+                (clips.Idle, 0f),
+                (clips.Idle, CharacterAnimationPose.SpeedDeadzone),
+            };
+
+            var previous = CharacterAnimationPose.SpeedDeadzone;
+            if (clips.WalkSlow != null)
+            {
+                var walkSlow = GaitSpeed(clips.WalkSlow, previous, CharacterAnimationPose.WalkSlowFallbackSpeed);
+                motions.Add((clips.WalkSlow, walkSlow));
+                previous = walkSlow;
+            }
+
+            if (clips.Walk != null)
+            {
+                var walk = GaitSpeed(clips.Walk, previous, CharacterAnimationPose.WalkFallbackSpeed);
+                motions.Add((clips.Walk, walk));
+                previous = walk;
+            }
+
+            motions.Add((clips.Run, GaitSpeed(clips.Run, previous, CharacterAnimationPose.RunReferenceSpeed)));
+            return motions.ToArray();
+        }
+
+        private static float RunThreshold(PlayerAnimatorClipSet clips)
+        {
+            var motions = GroundedMotions(clips);
+            return motions[motions.Length - 1].threshold;
+        }
+
+        private static float GaitSpeed(AnimationClip clip, float previous, float fallback)
+        {
+            var authored = AuthoredHorizontalSpeed(clip);
+            if (authored >= CharacterAnimationPose.MinimumAuthoredSpeed && authored > previous)
+            {
+                return authored;
+            }
+
+            return Mathf.Max(fallback, previous + CharacterAnimationPose.SpeedDeadzone);
+        }
+
+        private static float DashHoldOffset(AnimationClip clip)
+        {
+            if (clip == null || clip.length <= 0f)
+            {
+                return CharacterAnimationPose.DashHoldFallback;
+            }
+
+            var events = AnimationUtility.GetAnimationEvents(clip);
+            for (var i = 0; i < events.Length; i++)
+            {
+                var name = events[i].functionName ?? string.Empty;
+                if (name.Equals("Land", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    return Mathf.Clamp(events[i].time / clip.length, 0f, 0.999f);
+                }
+            }
+
+            return CharacterAnimationPose.DashHoldFallback;
+        }
+
+        private static void BuildSwing(AnimatorStateMachine machine, PlayerAnimatorClipSet clips)
+        {
+            var empty = machine.AddState("Empty");
+            var swing = machine.AddState("Swing");
+            var block = machine.AddState("Block");
+            machine.defaultState = empty;
+
+            swing.motion = clips.Attack;
+            swing.speed = 1f;
+            swing.speedParameterActive = true;
+            swing.speedParameter = CharacterAnimationParameters.SwingPlayback;
+            block.motion = clips.Block;
+
+            AddTransition(empty, swing, AnimatorConditionMode.If, CharacterAnimationParameters.IsSwinging);
+            AddTransition(
+                empty,
+                block,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsBlocking),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging));
+            AddTransition(block, swing, AnimatorConditionMode.If, CharacterAnimationParameters.IsSwinging);
+            AddTransition(block, empty, AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBlocking);
+            AddTransition(
+                swing,
+                block,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsBlocking));
+            AddTransition(
+                swing,
+                empty,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBlocking));
+        }
+
+        public static float ClipStrikeTime(AnimationClip clip)
+        {
+            return StrikeTime(clip);
+        }
+
+        public static AnimationClip FindImportedClip(string pathFragment)
+        {
+            var guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { ClipSearchRoot });
+            AnimationClip best = null;
+            var bestScore = int.MinValue;
+            for (var i = 0; i < guids.Length; i++)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                if (path.IndexOf(pathFragment, System.StringComparison.Ordinal) < 0)
+                {
+                    continue;
+                }
+
+                var assets = AssetDatabase.LoadAllAssetsAtPath(path);
+                for (var a = 0; a < assets.Length; a++)
+                {
+                    if (assets[a] is not AnimationClip clip || clip.name.StartsWith("__preview__"))
+                    {
+                        continue;
+                    }
+
+                    var score = RoleScore(path, pathFragment);
+                    if (score > bestScore)
+                    {
+                        best = clip;
+                        bestScore = score;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        public static AnimatorOverrideController CreateOverride(
+            AnimatorController source,
+            string path,
+            AnimationClip attack,
+            AnimationClip moveAttack)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Assets");
+            if (AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(path) != null)
+            {
+                AssetDatabase.DeleteAsset(path);
+            }
+
+            var over = new AnimatorOverrideController(source);
+            AssetDatabase.CreateAsset(over, path);
+            var pairs = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>>();
+            over.GetOverrides(pairs);
+            var originalAttack = FindMotion(source, "Swing");
+            var originalMove = FindMotion(source, "MoveSwing");
+            for (var i = 0; i < pairs.Count; i++)
+            {
+                var replacement = pairs[i].Value;
+                if (attack != null && pairs[i].Key == originalAttack)
+                {
+                    replacement = attack;
+                }
+                else if (moveAttack != null && pairs[i].Key == originalMove)
+                {
+                    replacement = moveAttack;
+                }
+
+                pairs[i] = new System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>(pairs[i].Key, replacement);
+            }
+
+            over.ApplyOverrides(pairs);
+            EditorUtility.SetDirty(over);
+            return over;
+        }
+
+        private static Motion FindMotion(AnimatorController controller, string stateName)
+        {
+            var layers = controller.layers;
+            for (var layer = 0; layer < layers.Length; layer++)
+            {
+                var states = layers[layer].stateMachine.states;
+                for (var i = 0; i < states.Length; i++)
+                {
+                    if (states[i].state.name == stateName)
+                    {
+                        return states[i].state.motion;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static float StrikeTime(AnimationClip clip)
+        {
+            if (clip == null || clip.length <= 0f)
+            {
+                return CharacterAnimationPose.ActiveDuration;
+            }
+
+            var events = AnimationUtility.GetAnimationEvents(clip);
+            for (var i = 0; i < events.Length; i++)
+            {
+                var name = events[i].functionName ?? string.Empty;
+                if (name.IndexOf("hit", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("impact", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("attack", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return Mathf.Clamp(events[i].time, 0.0001f, clip.length);
+                }
+            }
+
+            return Mathf.Clamp(clip.length * 0.3f, 0.0001f, clip.length);
+        }
+
+        private static void AddParameters(AnimatorController controller)
+        {
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.Speed, 0f));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.VerticalSpeed, 0f));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.GroundedWeight, 1f));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.AirborneWeight, 0f));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.DashWeight, 0f));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionWeight, 1f));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionPlayback, 1f));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsSwinging));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsMoveSwinging));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsDashing));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsGrounded));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBlocking));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.Dead));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.SwingPlayback, 1f));
+        }
+
+        private static AnimatorControllerParameter FloatParameter(string name, float value)
+        {
+            return new AnimatorControllerParameter
+            {
+                name = name,
+                type = AnimatorControllerParameterType.Float,
+                defaultFloat = value,
+            };
+        }
+
+        private static AnimatorControllerParameter BoolParameter(string name)
+        {
+            return new AnimatorControllerParameter
+            {
+                name = name,
+                type = AnimatorControllerParameterType.Bool,
+                defaultBool = false,
+            };
+        }
+
+        private static AnimatorStateMachine CreateMachine(AnimatorController controller, string name)
+        {
+            var machine = new AnimatorStateMachine
+            {
+                name = name,
+                hideFlags = HideFlags.HideInHierarchy,
+            };
+            AssetDatabase.AddObjectToAsset(machine, controller);
+            return machine;
+        }
+
+        private static BlendTree CreateTree(AnimatorController controller, string name, BlendTreeType type, string parameter)
+        {
+            var tree = new BlendTree
+            {
+                name = name,
+                blendType = type,
+                blendParameter = parameter,
+                useAutomaticThresholds = false,
+                hideFlags = HideFlags.HideInHierarchy,
+            };
+            AssetDatabase.AddObjectToAsset(tree, controller);
+            return tree;
+        }
+
+        private static void Set1D(BlendTree tree, params (Motion motion, float threshold)[] children)
+        {
+            var motions = new ChildMotion[children.Length];
+            for (var i = 0; i < children.Length; i++)
+            {
+                motions[i] = new ChildMotion
+                {
+                    motion = children[i].motion,
+                    threshold = children[i].threshold,
+                    timeScale = 1f,
+                };
+            }
+
+            tree.useAutomaticThresholds = false;
+            tree.children = motions;
+            EditorUtility.SetDirty(tree);
+        }
+
+        private static void AddTransition(AnimatorState source, AnimatorState destination, AnimatorConditionMode mode, string parameter)
+        {
+            AddTransition(source, destination, TransitionDuration, (mode, parameter));
+        }
+
+        private static void AddTransition(
+            AnimatorState source,
+            AnimatorState destination,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
+            AddTransition(source, destination, TransitionDuration, conditions);
+        }
+
+        private static void AddTransition(
+            AnimatorState source,
+            AnimatorState destination,
+            float duration,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
+            var transition = source.AddTransition(destination);
+            transition.hasExitTime = false;
+            transition.exitTime = 0f;
+            transition.hasFixedDuration = true;
+            transition.duration = duration;
+            transition.interruptionSource = TransitionInterruptionSource.Destination;
+            transition.orderedInterruption = true;
+            for (var i = 0; i < conditions.Length; i++)
+            {
+                transition.AddCondition(conditions[i].mode, 0f, conditions[i].parameter);
+            }
+        }
+
+        private static void ClearStates(AnimatorStateMachine machine)
+        {
+            var states = machine.states;
+            for (var i = states.Length - 1; i >= 0; i--)
+            {
+                machine.RemoveState(states[i].state);
+            }
+        }
+
+        private static PlayerAnimatorClipSet FindClips(string root)
+        {
+            var set = new PlayerAnimatorClipSet();
+            if (!AssetDatabase.IsValidFolder(root))
+            {
+                return set;
+            }
+
+            var guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { root });
+            var byName = new Dictionary<string, List<AnimationClip>>();
+            for (var i = 0; i < guids.Length; i++)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                if (path.EndsWith("PlayerCharacter.controller"))
+                {
+                    continue;
+                }
+
+                var assets = AssetDatabase.LoadAllAssetsAtPath(path);
+                for (var a = 0; a < assets.Length; a++)
+                {
+                    if (assets[a] is not AnimationClip clip || clip.name.StartsWith("__preview__"))
+                    {
+                        continue;
+                    }
+
+                    if (!byName.TryGetValue(clip.name, out var list))
+                    {
+                        list = new List<AnimationClip>();
+                        byName.Add(clip.name, list);
+                    }
+
+                    list.Add(clip);
+                }
+            }
+
+            set.Idle = PickRole(byName, new[] { "Idle" }, "Knight@Idle.");
+            set.WalkSlow = PickRole(byName, new[] { "WalkSlow" }, "Knight@WalkSlow.");
+            set.Walk = PickRole(byName, new[] { "Walk" }, "Knight@Walk.");
+            set.Run = PickRole(byName, new[] { "Run_S", "Run" }, "Knight@Run.");
+            set.Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Knight@Jump.");
+            set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.");
+            set.Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "DashForward_S");
+            set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S");
+            set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S");
+            set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.");
+            set.Death = PickRole(byName, new[] { "Death" }, "Knight@Death.");
+            set.Avatar = FindHumanoidAvatar(root);
+            return set;
+        }
+
+        private static AnimationClip PickRole(
+            Dictionary<string, List<AnimationClip>> byName,
+            string[] names,
+            string preferredPath)
+        {
+            var candidates = new List<AnimationClip>();
+            for (var i = 0; i < names.Length; i++)
+            {
+                if (byName.TryGetValue(names[i], out var list))
+                {
+                    candidates.AddRange(list);
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                return null;
+            }
+
+            candidates.Sort((a, b) =>
+                RoleScore(AssetDatabase.GetAssetPath(b), preferredPath)
+                    .CompareTo(RoleScore(AssetDatabase.GetAssetPath(a), preferredPath)));
+            return candidates[0];
+        }
+
+        private static int RoleScore(string path, string preferredPath)
+        {
+            var score = Score(path);
+            if (!string.IsNullOrEmpty(preferredPath) && path.Contains(preferredPath))
+            {
+                score += 20;
+            }
+
+            if (path.Contains("_S."))
+            {
+                score += 8;
+            }
+
+            if (path.Contains("Parry")
+                || path.Contains("Sheathed")
+                || path.Contains("HitReact")
+                || path.Contains("BlockBreak")
+                || path.Contains("Jump-Attack"))
+            {
+                score -= 50;
+            }
+
+            return score;
+        }
+
+        private static int Score(string path)
+        {
+            var score = 0;
+            if (path.Contains("ThirdParty"))
+            {
+                score += 4;
+            }
+
+            if (path.Contains("Swordsman") || path.Contains("Warrior"))
+            {
+                score += 2;
+            }
+
+            return score;
+        }
+
+        private static Avatar FindHumanoidAvatar(string root)
+        {
+            var guids = AssetDatabase.FindAssets("t:Avatar", new[] { root });
+            Avatar fallback = null;
+            for (var i = 0; i < guids.Length; i++)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                var assets = AssetDatabase.LoadAllAssetsAtPath(path);
+                for (var a = 0; a < assets.Length; a++)
+                {
+                    if (assets[a] is not Avatar avatar || !avatar.isHuman)
+                    {
+                        continue;
+                    }
+
+                    fallback ??= avatar;
+                    if (path.Contains("Swordsman"))
+                    {
+                        return avatar;
+                    }
+                }
+            }
+
+            return fallback;
+        }
+
+        private static PlayerAnimatorClipSet WithStandIns(PlayerAnimatorClipSet clips)
+        {
+            clips.UsedStandIn = true;
+            return clips;
+        }
+
+        private static PlayerAnimatorClipSet PersistStandIns(AnimatorController controller, PlayerAnimatorClipSet clips)
+        {
+            clips.Idle ??= StandIn(controller, "Idle", 1.5f, true);
+            clips.Run ??= StandIn(controller, "Run_S", 0.8f, true);
+            clips.Jump ??= StandIn(controller, "Jump_S", 0.4f, false);
+            clips.Fall ??= StandIn(controller, "Fall", 0.6f, true);
+            clips.Dash ??= StandIn(controller, "DashForward_S", 0.4f, false);
+            clips.Attack ??= StandIn(controller, "Attack1", 0.5f, false);
+            clips.MoveAttack ??= StandIn(controller, "MoveAttack_S", 0.5f, false);
+            clips.Block ??= StandIn(controller, "Block", 1f, true);
+            clips.Death ??= StandIn(controller, "Death", 1.2f, false);
+            clips.UsedStandIn = true;
+            return clips;
+        }
+
+        private static AnimationClip StandIn(AnimatorController controller, string name, float length, bool loop)
+        {
+            var clip = new AnimationClip
+            {
+                name = name,
+                frameRate = 30f,
+            };
+            clip.SetCurve(string.Empty, typeof(Transform), "localPosition.x", AnimationCurve.Linear(0f, 0f, length, 0.01f));
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = loop;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            AssetDatabase.AddObjectToAsset(clip, controller);
+            return clip;
+        }
+    }
+
+    public sealed class PlayerAnimatorClipSet
+    {
+        public AnimationClip Idle;
+        public AnimationClip WalkSlow;
+        public AnimationClip Walk;
+        public AnimationClip Run;
+        public AnimationClip Jump;
+        public AnimationClip Fall;
+        public AnimationClip Dash;
+        public AnimationClip Attack;
+        public AnimationClip MoveAttack;
+        public AnimationClip Block;
+        public AnimationClip Death;
+        public Avatar Avatar;
+        public bool UsedStandIn;
+
+        public bool IsComplete =>
+            this.Idle != null
+            && this.Run != null
+            && this.Jump != null
+            && this.Fall != null
+            && this.Dash != null
+            && this.Attack != null
+            && this.Block != null
+            && this.Death != null;
+    }
+}

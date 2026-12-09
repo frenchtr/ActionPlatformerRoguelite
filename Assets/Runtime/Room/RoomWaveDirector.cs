@@ -314,6 +314,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return message;
         }
 
+        /// <summary>
+        /// Ends the fight and publishes one <see cref="RoomClearedSignal"/>, including endless mode.
+        /// </summary>
+        public string DebugForceClear()
+        {
+            if (this.session == null || this.waveScript == null)
+            {
+                return $"No encounter session for '{this.RoomId}'.";
+            }
+
+            var already = this.session.Tracker.HasPublishedCleared;
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
+            if (this.IsDormant)
+            {
+                this.Wake();
+            }
+
+            var removed = this.waveScript.DebugForceClear();
+            if (!already)
+            {
+                this.session.DebugForceCleared();
+            }
+
+            return already
+                ? $"Horde '{this.RoomId}' was already cleared (removed={removed})."
+                : $"Cleared horde '{this.RoomId}' (removed={removed}).";
+        }
+
         private void OnEnable()
         {
             this.EnsureSession();

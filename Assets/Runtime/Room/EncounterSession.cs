@@ -179,6 +179,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.ClearedPublished?.Invoke();
         }
 
+        /// <summary>
+        /// Publishes one clear even when the script is still fighting or suppressing publish.
+        /// A second call does nothing.
+        /// </summary>
+        public bool DebugForceCleared()
+        {
+            this.RefreshRoomId();
+            if (this.Phase == EncounterSessionPhase.Cleared)
+            {
+                return false;
+            }
+
+            if (!this.tracker.TryPublishCleared(
+                    isCleared: true,
+                    suppressPublish: false,
+                    suppressClearFanfare: this.SuppressClearFanfare))
+            {
+                return false;
+            }
+
+            this.Phase = EncounterSessionPhase.Cleared;
+            this.ClearedPublished?.Invoke();
+            return true;
+        }
+
         public void OnHostDisabled()
         {
             this.UnsubscribeDeath();
