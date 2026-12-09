@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -101,6 +102,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Starting
             public IReadOnlyList<StartingWeaponDefinition> StartingWeapons => this.weapons;
 
             public string EquippedStartingWeaponId => this.Equipped;
+
+            public string EquippedSignatureAbilityId => SignatureAbilityIds.Pulse;
+
+            public void EquipSignatureAbility(string abilityId)
+            {
+            }
 
             public bool Owns(string upgradeId)
             {

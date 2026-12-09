@@ -53,6 +53,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         [SerializeField]
         private ShopStockLedger shopStockLedger;
 
+        [SerializeField]
+        private SignatureAbilityCatalog signatureAbilityCatalog;
+
         private float baselineMaxHp = -1f;
         private float baselineMaxMana = -1f;
 
@@ -61,6 +64,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         public IGoldWallet GoldWallet =>
             (IGoldWallet)this.goldWallet
             ?? this.playerService?.Player?.GoldWallet;
+
+        public string EquippedSignatureAbilityId =>
+            this.metaProgression != null
+                ? this.metaProgression.EquippedSignatureAbilityId
+                : SignatureAbilityIds.Pulse;
 
         private void Awake()
         {
@@ -72,6 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         {
             this.ResolveDependencies();
             this.CaptureBaselines();
+            this.ApplyEquippedSignatureAbility();
 
             // Gameplay + RunController owns apply timing at Hub exit / BeginRun.
             if (this.runController != null)
@@ -126,10 +135,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             this.player.Health.Reset();
             this.playerMana?.Mana?.Reset();
+            this.ApplyEquippedSignatureAbility();
 
             Debug.Log(
                 $"[RunMetaBootstrap] Applied meta upgrades. gold={wallet.Balance} maxHp={this.player.Health.Maximum.Value}",
                 this);
+        }
+
+        /// <summary>
+        /// Puts the saved signature ability on the live caster. Empty or unknown ids equip the pulse.
+        /// </summary>
+        public void ApplyEquippedSignatureAbility()
+        {
+            this.ResolveDependencies();
+            var requested = this.EquippedSignatureAbilityId;
+            var resolved = this.signatureAbilityCatalog != null
+                ? this.signatureAbilityCatalog.ResolveId(requested)
+                : SignatureAbilityIds.Normalize(requested);
+
+            if (this.metaProgression != null
+                && !string.Equals(requested, resolved, System.StringComparison.Ordinal))
+            {
+                this.metaProgression.EquipSignatureAbility(resolved);
+            }
+
+            var caster = this.ResolveCaster();
+            if (caster == null)
+            {
+                return;
+            }
+
+            SignatureAbilityEquipper.Equip(caster, this.signatureAbilityCatalog, resolved);
         }
 
         private void ApplyEquippedStartingWeapon()
@@ -379,6 +415,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 this.playerMana = this.player.GetComponent<ManaBehaviour>()
                     ?? this.player.GetComponentInChildren<ManaBehaviour>(true);
             }
+        }
+
+        private AbilityCasterModule ResolveCaster()
+        {
+            if (this.player != null)
+            {
+                var onPlayer = this.player.GetComponent<AbilityCasterModule>()
+                    ?? this.player.GetComponentInParent<AbilityCasterModule>()
+                    ?? this.player.GetComponentInChildren<AbilityCasterModule>(true);
+                if (onPlayer != null)
+                {
+                    return onPlayer;
+                }
+            }
+
+            var root = this.playerService?.Player?.Root;
+            if (root == null)
+            {
+                return null;
+            }
+
+            return root.GetComponent<AbilityCasterModule>()
+                ?? root.GetComponentInChildren<AbilityCasterModule>(true);
         }
 
         private IOfferingHost ResolveOfferingHost()

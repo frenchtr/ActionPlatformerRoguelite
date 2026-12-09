@@ -180,6 +180,7 @@ MonoBehaviour:
   shopScreen: {fileID: 6038751592605627778}
   eventDialogScreen: {fileID: 5931610365550282400}
   metaShopScreen: {fileID: 2886527722945273693}
+  signatureAbilityScreen: {fileID: 8800200000000000002}
   startingWeaponScreen: {fileID: 8800100000000000003}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
@@ -368,6 +369,7 @@ RectTransform:
   - {fileID: 8800100000000000002}
   - {fileID: 467281456954770435}
   - {fileID: 731}
+  - {fileID: 8800200000000000003}
   m_Father: {fileID: 7540460773123983015}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1959,3 +1961,40 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EndlessContinue.EndlessContinueScreen
 
+--- !u!1001 &8800200000000000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3839438058810506275}
+    m_Modifications:
+    - target: {fileID: 1267693707696512983, guid: a17000000000000ca1b2c3d4e5f6780c, type: 3}
+      propertyPath: m_Name
+      value: SignatureAbilities
+      objectReference: {fileID: 0}
+    - target: {fileID: 1267693707696512983, guid: a17000000000000ca1b2c3d4e5f6780c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a17000000000000ca1b2c3d4e5f6780c, type: 3}
+--- !u!114 &8800200000000000002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4296064782879943505, guid: a17000000000000ca1b2c3d4e5f6780c, type: 3}
+  m_PrefabInstance: {fileID: 8800200000000000001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a170000000000006a1b2c3d4e5f67806, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbility.SignatureAbilityScreen
+--- !u!224 &8800200000000000003 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6628219238044146075, guid: a17000000000000ca1b2c3d4e5f6780c, type: 3}
+  m_PrefabInstance: {fileID: 8800200000000000001}
+  m_PrefabAsset: {fileID: 0}

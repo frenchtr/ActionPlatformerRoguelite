@@ -45,6 +45,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 $"[RunSession] BeginRun wipe+kit weapon={this.weaponId} ability={this.abilityId}");
         }
 
+        public void SetAbilityId(string abilityId)
+        {
+            this.abilityId = abilityId ?? string.Empty;
+        }
+
         public void EndRun()
         {
             this.Clear();

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
@@ -115,63 +114,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
                 }
             }
 
-            this.WireNavigation();
+            MenuListNavigation.WireVertical(this.buyButtons, this.closeButton);
             Canvas.ForceUpdateCanvases();
-            this.FocusDefault();
-        }
-
-        private void WireNavigation()
-        {
-            if (this.buyButtons.Count == 0)
-            {
-                if (this.closeButton != null)
-                {
-                    this.closeButton.navigation = new Navigation { mode = Navigation.Mode.None };
-                }
-
-                return;
-            }
-
-            for (var i = 0; i < this.buyButtons.Count; i++)
-            {
-                var button = this.buyButtons[i];
-                var navigation = new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnUp = i > 0 ? this.buyButtons[i - 1] : this.closeButton,
-                    selectOnDown = i < this.buyButtons.Count - 1 ? this.buyButtons[i + 1] : null,
-                };
-                button.navigation = navigation;
-            }
-
-            if (this.closeButton != null)
-            {
-                this.closeButton.navigation = new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnDown = this.buyButtons[0],
-                };
-            }
-        }
-
-        private void FocusDefault()
-        {
-            if (this.buyButtons.Count > 0)
-            {
-                var eventSystem = EventSystem.current;
-                if (eventSystem != null)
-                {
-                    eventSystem.SetSelectedGameObject(this.buyButtons[0].gameObject);
-                }
-
-                return;
-            }
-
-            if (this.closeButton != null)
-            {
-                var eventSystem = EventSystem.current;
-                eventSystem?.SetSelectedGameObject(this.closeButton.gameObject);
-            }
+            MenuListNavigation.Focus(null, this.buyButtons, this.closeButton);
         }
 
         private void EnsureRowCount(int count)

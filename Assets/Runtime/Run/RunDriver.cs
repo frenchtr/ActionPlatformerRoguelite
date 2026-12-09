@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -239,6 +240,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             this.runSession.BeginRun(kit, this.ResolveEquippedStartingWeaponId());
+            var equipped = this.runMetaBootstrap != null
+                ? this.runMetaBootstrap.EquippedSignatureAbilityId
+                : SignatureAbilityIds.Pulse;
+            this.runSession.SetAbilityId(equipped);
         }
 
         private string ResolveEquippedStartingWeaponId()
@@ -286,8 +291,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.resolveDependencies();
 
-                var kit = starterKit != null ? starterKit : this.defaultStarterKit;
-                this.BeginSession(kit);
+                this.BeginSession(starterKit != null ? starterKit : this.defaultStarterKit);
 
                 HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
