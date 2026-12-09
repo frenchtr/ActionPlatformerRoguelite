@@ -352,6 +352,7 @@ GameObject:
   - component: {fileID: 312712818645941360}
   - component: {fileID: 185500560178769556}
   - component: {fileID: 6928574285142783058}
+  - component: {fileID: 6612048391827364502}
   - component: {fileID: 8844221100112233501}
   - component: {fileID: 7418293056184729301}
   - component: {fileID: 8349923958030291135}
@@ -538,6 +539,29 @@ MonoBehaviour:
   dashCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
   InvulnerabilityDelay: 0
   InvulnerabilityDuration: 0.12
+  exitClearanceFailSafe: 0.2
+  exitClearanceMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &6612048391827364502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e8a1b74d9f4e2a8b6c0d5f1a7e3942, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.BackstepModule
+  BackstepSpeed: 14
+  Duration: 0.08
+  Cooldown: 0.45
+  audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  backstepCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
+  InvulnerabilityDelay: 0
+  InvulnerabilityDuration: 0.08
   exitClearanceFailSafe: 0.2
   exitClearanceMask:
     serializedVersion: 2
@@ -1104,6 +1128,7 @@ MonoBehaviour:
   motor: {fileID: 3480512606718188604}
   movement: {fileID: 312712818645941360}
   dash: {fileID: 6928574285142783058}
+  backstep: {fileID: 6612048391827364502}
   weapon: {fileID: 3985084959001399241}
   block: {fileID: 7418293056184729301}
   defeat: {fileID: 979446052673013748}
@@ -1121,6 +1146,21 @@ MonoBehaviour:
   swingWindowSeconds: 0.08
   footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
+--- !u!114 &3985084959001399241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 028a710716311f39e9d8b57715f43202, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponModule
+  ability: {fileID: 2025025444870768593}
+  damage: 14
+  riposteDamageMultiplier: 1.5
 --- !u!1001 &493609050635292676
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1183,21 +1223,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 413926, guid: 12d8a1596807fc546b7d9ecfb4336e7f, type: 3}
   m_PrefabInstance: {fileID: 493609050635292676}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &3985084959001399241
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9203573358294875747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 028a710716311f39e9d8b57715f43202, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponModule
-  ability: {fileID: 2025025444870768593}
-  damage: 14
-  riposteDamageMultiplier: 1.5
 --- !u!1001 &879620746022805636
 PrefabInstance:
   m_ObjectHideFlags: 0

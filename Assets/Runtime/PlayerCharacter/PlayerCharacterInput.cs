@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private InputAction dash;
 
+        private InputAction backstep;
+
         private InputAction attack;
 
         private InputAction ability;
@@ -34,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool jumpDown;
 
         private bool dashDown;
+
+        private bool backstepDown;
 
         private bool attackDown;
 
@@ -83,6 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.jumpDown = false;
                 this.dashDown = false;
+                this.backstepDown = false;
                 this.attackDown = false;
                 this.abilityDown = false;
                 this.blockDown = false;
@@ -98,6 +103,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.dash != null && this.dash.WasPressedThisFrame())
             {
                 this.dashDown = true;
+            }
+
+            if (this.backstep != null && this.backstep.WasPressedThisFrame())
+            {
+                this.backstepDown = true;
             }
 
             if (this.attack != null && this.attack.WasPressedThisFrame())
@@ -127,6 +137,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.jumpDown = false;
                 this.dashDown = false;
+                this.backstepDown = false;
                 this.attackDown = false;
                 this.abilityDown = false;
                 this.blockDown = false;
@@ -142,6 +153,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 JumpDown = this.jumpDown,
                 JumpHeld = this.jump != null && this.jump.IsPressed(),
                 DashDown = this.dashDown,
+                BackstepDown = this.backstepDown,
                 AttackDown = this.attackDown,
                 AbilityDown = this.abilityDown,
                 AbilityHeld = this.ability != null && this.ability.IsPressed(),
@@ -152,6 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.jumpDown = false;
             this.dashDown = false;
+            this.backstepDown = false;
             this.attackDown = false;
             this.abilityDown = false;
             this.blockDown = false;
@@ -188,10 +201,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.verticalAim = map.FindAction("VerticalAim", throwIfNotFound: false);
             this.jump = map.FindAction("Jump", throwIfNotFound: false);
             this.dash = map.FindAction("Dash", throwIfNotFound: false);
+            this.backstep = map.FindAction("Backstep", throwIfNotFound: false);
             this.attack = map.FindAction("Attack", throwIfNotFound: false);
             this.ability = map.FindAction("Ability", throwIfNotFound: false);
             this.block = map.FindAction("Block", throwIfNotFound: false);
             this.interact = map.FindAction("Interact", throwIfNotFound: false);
+
+            if (this.backstep == null)
+            {
+                Debug.LogWarning("[PlayerCharacterInput] Missing Backstep action; retreat will not arm.", this);
+            }
 
             if (this.block == null)
             {
@@ -220,6 +239,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.verticalAim = null;
             this.jump = null;
             this.dash = null;
+            this.backstep = null;
             this.attack = null;
             this.ability = null;
             this.block = null;
@@ -244,6 +264,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.jumpDown = false;
                 this.dashDown = false;
+                this.backstepDown = false;
                 this.attackDown = false;
                 this.abilityDown = false;
                 this.blockDown = false;

@@ -74,6 +74,7 @@ Keep inputs small for gamepad and possible mobile later.
 | Move | Locomotion |
 | Jump | Jump |
 | Dash | Dash; combines with Attack for dash-strike |
+| Backstep | Retreat opposite facing; own i-frames; facing stays on the threat |
 | Attack | Weapon primary |
 | Ability | One signature/active ability button |
 

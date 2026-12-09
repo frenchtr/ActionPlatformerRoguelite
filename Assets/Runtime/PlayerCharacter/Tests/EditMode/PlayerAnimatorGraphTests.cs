@@ -46,6 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 Jump = Clip("Jump_S", 0.4f, loop: false),
                 Fall = Clip("Fall", 0.6f, loop: true),
                 Dash = Clip("DashForward_S", 0.36f, loop: false),
+                Backstep = Clip("DashBackward_S", 0.36f, loop: false),
                 Attack = attack,
                 MoveAttack = Clip("MoveAttack_S", 0.8f, loop: false),
                 Block = Clip("Block", 1f, loop: true),
@@ -63,7 +64,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(controller.layers[2].defaultWeight, Is.EqualTo(0f));
             Assert.That(controller.layers[0].stateMachine.anyStateTransitions, Is.Empty);
             var machine = controller.layers[0].stateMachine;
-            Assert.That(machine.states, Has.Length.EqualTo(4));
+            Assert.That(machine.states, Has.Length.EqualTo(5));
 
             var locomotion = State(machine, "Locomotion");
             var air = State(machine, "Airborne");
@@ -91,6 +92,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(dashExit.duration, Is.EqualTo(CharacterAnimationPose.DashExitBlend).Within(0.001f));
             Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsDashing), Is.True);
             Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsGrounded), Is.True);
+            Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsBackstepping), Is.True);
+
+            var backstep = State(machine, "Backstep");
+            var placed = machine.states.ToDictionary(child => child.state.name, child => child.position);
+            Assert.That(Vector3.Distance(placed["Backstep"], placed["Dash"]), Is.GreaterThan(120f));
+            Assert.That(Vector3.Distance(placed["Backstep"], placed["MoveSwing"]), Is.GreaterThan(120f));
+            Assert.That(backstep.motion.name, Is.EqualTo("DashBackward_S"));
+            Assert.That(backstep.speed, Is.EqualTo(0f));
+            Assert.That(backstep.cycleOffset, Is.EqualTo(CharacterAnimationPose.BackstepHold).Within(0.001f));
+            var backstepEnter = locomotion.transitions.First(transition => transition.destinationState == backstep);
+            Assert.That(backstepEnter.hasExitTime, Is.False);
+            Assert.That(backstepEnter.duration, Is.EqualTo(CharacterAnimationPose.DashEnterBlend).Within(0.001f));
+            Assert.That(backstepEnter.conditions.Any(condition => condition.mode == AnimatorConditionMode.If && condition.parameter == CharacterAnimationParameters.IsBackstepping), Is.True);
+            Assert.That(backstepEnter.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsDashing), Is.True);
+            var backstepExit = backstep.transitions.First(transition => transition.destinationState == locomotion);
+            Assert.That(backstepExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsBackstepping), Is.True);
+            var airExit = locomotion.transitions.First(transition => transition.destinationState == air);
+            Assert.That(airExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsBackstepping), Is.True);
 
             var upper = controller.layers[1].stateMachine;
             var empty = State(upper, "Empty");
@@ -119,6 +138,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 Jump = Clip("Jump_S", 0.4f, loop: false),
                 Fall = Clip("Fall", 0.6f, loop: true),
                 Dash = Clip("DashForward_S", 0.36f, loop: false),
+                Backstep = Clip("DashBackward_S", 0.36f, loop: false),
                 Attack = Clip("Attack1", 1f, strikeAt: 0.4f),
                 MoveAttack = Clip("MoveAttack_S", 0.8f, loop: false),
                 Block = Clip("Block", 1f, loop: true),

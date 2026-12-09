@@ -17,6 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string IsSwinging = "IsSwinging";
         public const string IsMoveSwinging = "IsMoveSwinging";
         public const string IsDashing = "IsDashing";
+        public const string IsBackstepping = "IsBackstepping";
         public const string IsGrounded = "IsGrounded";
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
@@ -33,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float VerticalSpeed;
         public bool Grounded;
         public bool IsDashing;
+        public bool IsBackstepping;
         public bool IsSwinging;
         public bool IsBlocking;
         public bool Dead;
@@ -53,6 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float LocomotionPlayback;
         public bool IsSwinging;
         public bool IsDashing;
+        public bool IsBackstepping;
         public bool IsBlocking;
         public bool Dead;
     }
@@ -67,6 +70,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float RecoveryDuration = 0.27f;
         public const float SwingWindow = ActiveDuration + RecoveryDuration;
         public const float DashDuration = 0.12f;
+        public const float BackstepDuration = 0.08f;
+
+        /// <summary>
+        /// Normalized time of the hop crouch in Knight@DashBackward.
+        /// The Land frame is a forward plant, so the short hop holds this frame.
+        /// </summary>
+        public const float BackstepHold = 0.10f;
         public const float RunReferenceSpeed = 8f;
         public const float JumpSpeed = 12f;
         public const float JumpHold = 0.5f;
@@ -105,7 +115,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             var groundedWeight = input.Grounded ? 1f : 0f;
             var dashWeight = input.IsDashing ? 1f : 0f;
-            ComplementWeights(groundedWeight, dashWeight, out var airborneWeight, out var locomotionWeight);
+            ComplementWeights(
+                groundedWeight,
+                dashWeight,
+                out var airborneWeight,
+                out var locomotionWeight,
+                input.IsBackstepping);
 
             return new CharacterAnimationSample
             {
@@ -116,12 +131,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 DashWeight = dashWeight,
                 LocomotionWeight = locomotionWeight,
                 LocomotionPlayback = LocomotionPlayback(
-                    input.IsDashing,
+                    input.IsDashing || input.IsBackstepping,
                     input.Grounded,
                     speed,
                     input.RunReferenceSpeed),
                 IsSwinging = input.IsSwinging,
                 IsDashing = input.IsDashing,
+                IsBackstepping = input.IsBackstepping,
                 IsBlocking = input.IsBlocking,
                 Dead = input.Dead,
             };
@@ -131,12 +147,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             float groundedWeight,
             float dashWeight,
             out float airborneWeight,
-            out float locomotionWeight)
+            out float locomotionWeight,
+            bool backstepping = false)
         {
             groundedWeight = Mathf.Clamp01(groundedWeight);
             dashWeight = dashWeight > 0f ? 1f : 0f;
             airborneWeight = SnapComplement(groundedWeight);
-            locomotionWeight = dashWeight > 0f ? 0f : 1f;
+            locomotionWeight = dashWeight > 0f || backstepping ? 0f : 1f;
         }
 
         public static float DampGroundedWeight(float current, float target, float deltaTime, float dampSeconds)

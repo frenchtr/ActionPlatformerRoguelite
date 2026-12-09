@@ -27,6 +27,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private DashModule dash;
 
         [SerializeField]
+        private BackstepModule backstep;
+
+        [SerializeField]
         private WeaponModule weapon;
 
         [SerializeField]
@@ -156,6 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 VerticalSpeed = velocity.y,
                 Grounded = this.groundedWeight >= 1f,
                 IsDashing = (this.dash != null && this.dash.IsDashing) || aiDashing,
+                IsBackstepping = this.backstep != null && this.backstep.IsBackstepping,
                 IsSwinging = swinging,
                 IsBlocking = this.block != null && this.block.IsBlocking,
                 Dead = (this.defeat != null && this.defeat.IsPlaying) || this.IsHealthDead(),
@@ -171,7 +175,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 sample.GroundedWeight,
                 sample.DashWeight,
                 out sample.AirborneWeight,
-                out sample.LocomotionWeight);
+                out sample.LocomotionWeight,
+                sample.IsBackstepping);
 
             this.moveSwingLatched = CharacterAnimationPose.NextMoveSwing(
                 swinging,
@@ -201,6 +206,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetBool(CharacterAnimationParameters.IsSwinging, sample.IsSwinging);
             this.animator.SetBool(CharacterAnimationParameters.IsMoveSwinging, moveSwinging);
             this.animator.SetBool(CharacterAnimationParameters.IsDashing, sample.IsDashing);
+            this.animator.SetBool(CharacterAnimationParameters.IsBackstepping, sample.IsBackstepping);
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
@@ -284,6 +290,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.dash == null)
             {
                 this.dash = this.GetComponent<DashModule>();
+            }
+
+            if (this.backstep == null)
+            {
+                this.backstep = this.GetComponent<BackstepModule>();
             }
 
             if (this.weapon == null)
