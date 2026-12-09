@@ -8,6 +8,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool JumpDown;
         public bool JumpHeld;
         public bool DashDown;
+        /// <summary>Edge: Backstep pressed this consume. Retreat opposite facing.</summary>
+        public bool BackstepDown;
         public bool AttackDown;
         public bool AbilityDown;
         public bool AbilityHeld;
