@@ -16,6 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
         private const string DamageStylePath = "Assets/Runtime/UI/HUD/FloatingText/Damage.asset";
         private const string HealStylePath = "Assets/Runtime/UI/HUD/FloatingText/Heal.asset";
+        private const string GoldStylePath = "Assets/Runtime/UI/HUD/FloatingText/Gold.asset";
 
         [Test]
         public void Number_UsesTheUiFontAtCombatSize()
@@ -49,6 +50,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
             Assert.That(heal.FontSize, Is.EqualTo(48f));
             Assert.That(damage.FontStyle, Is.EqualTo(FontStyles.Normal));
             Assert.That(heal.FontStyle, Is.EqualTo(FontStyles.Normal));
+        }
+
+        [Test]
+        public void GoldStyle_UsesEmber()
+        {
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+            var gold = AssetDatabase.LoadAssetAtPath<FloatingTextStyle>(GoldStylePath);
+
+            Assert.That(gold, Is.Not.Null);
+            AssertNear(gold.Color, DialogChromePalette.Ember);
+            Assert.That(gold.Font, Is.SameAs(font));
+            Assert.That(gold.FontSize, Is.EqualTo(48f));
+            Assert.That(gold.FontStyle, Is.EqualTo(FontStyles.Normal));
         }
 
         [Test]
@@ -97,6 +111,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
                 Assert.That(
                     AssetDatabase.GetAssetPath(serialized.FindProperty("healStyle").objectReferenceValue),
                     Is.EqualTo(HealStylePath));
+                Assert.That(
+                    AssetDatabase.GetAssetPath(serialized.FindProperty("goldStyle").objectReferenceValue),
+                    Is.EqualTo(GoldStylePath));
             }
             finally
             {

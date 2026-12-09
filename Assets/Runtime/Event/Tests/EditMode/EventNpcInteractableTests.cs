@@ -38,6 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 
                 var clears = 0;
                 string roomId = null;
+                var grantFlatGold = false;
                 var suppressGold = false;
                 var suppressFanfare = false;
                 ISignalBus listener = bus;
@@ -45,6 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 {
                     clears++;
                     roomId = signal.RoomId;
+                    grantFlatGold = signal.GrantFlatGold;
                     suppressGold = signal.SuppressGoldReward;
                     suppressFanfare = signal.SuppressClearFanfare;
                 });
@@ -53,6 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(npc.IsCleared, Is.True);
                 Assert.That(clears, Is.EqualTo(1));
                 Assert.That(roomId, Is.EqualTo("Event_8"));
+                Assert.That(grantFlatGold, Is.True);
                 Assert.That(suppressGold, Is.False);
                 Assert.That(suppressFanfare, Is.False);
 

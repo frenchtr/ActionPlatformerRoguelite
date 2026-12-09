@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
@@ -128,6 +129,83 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
 
             Assert.That(view.Shows, Is.Empty);
             presenter.Dispose();
+        }
+
+        [Test]
+        public void GoldDropped_ShowsPlusAmountInTheGoldStyle()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var gold = ScriptableObject.CreateInstance<FloatingTextStyle>();
+            var presenter = new FloatingTextPresenter(
+                view,
+                bus,
+                _ => Vector2.zero,
+                null,
+                null,
+                gold,
+                _ => new Vector2(3f, 9f));
+            presenter.Initialize();
+
+            bus.Publish(new GoldDroppedSignal
+            {
+                Amount = 8,
+                WorldPosition = new Vector3(1f, 2f, 0f),
+            });
+
+            Assert.That(view.Shows, Has.Count.EqualTo(1));
+            Assert.That(view.Shows[0].Label, Is.EqualTo("+8"));
+            Assert.That(view.Shows[0].Style, Is.SameAs(gold));
+            Assert.That(view.Shows[0].Point, Is.EqualTo(new Vector2(3f, 9f)));
+            presenter.Dispose();
+            Object.DestroyImmediate(gold);
+        }
+
+        [Test]
+        public void GoldDropped_ZeroOrMissingProjection_IsSkipped()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var gold = ScriptableObject.CreateInstance<FloatingTextStyle>();
+            var presenter = new FloatingTextPresenter(
+                view,
+                bus,
+                _ => Vector2.one,
+                null,
+                null,
+                gold,
+                _ => null);
+            presenter.Initialize();
+
+            bus.Publish(new GoldDroppedSignal { Amount = 0, WorldPosition = Vector3.up });
+            bus.Publish(new GoldDroppedSignal { Amount = 4, WorldPosition = Vector3.up });
+
+            Assert.That(view.Shows, Is.Empty);
+            presenter.Dispose();
+            Object.DestroyImmediate(gold);
+        }
+
+        [Test]
+        public void Dispose_StopsFurtherGoldPopups()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var gold = ScriptableObject.CreateInstance<FloatingTextStyle>();
+            var presenter = new FloatingTextPresenter(
+                view,
+                bus,
+                _ => Vector2.one,
+                null,
+                null,
+                gold,
+                _ => Vector2.one);
+            presenter.Initialize();
+            presenter.Dispose();
+
+            bus.Publish(new GoldDroppedSignal { Amount = 5, WorldPosition = Vector3.zero });
+
+            Assert.That(view.Shows, Is.Empty);
+            Object.DestroyImmediate(gold);
         }
 
         [Test]
