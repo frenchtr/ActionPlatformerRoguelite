@@ -136,7 +136,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
                     if (ConversationGraphWalk.Next(choice) is not Node next)
                     {
-                        error = "A choice must connect to a Beat, a Call, or an End.";
+                        error = "A choice must connect to a Beat, an Invoke, or an End.";
                         return false;
                     }
 
@@ -149,11 +149,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 return true;
             }
 
-            if (node is CallNode call)
+            if (node is InvokeNode invoke)
             {
-                if (ConversationGraphWalk.Next(call) is not Node next)
+                if (ConversationGraphWalk.Next(invoke) is not Node next)
                 {
-                    error = "A call must connect to a Beat, a Call, or an End.";
+                    error = "An Invoke must connect to a Beat, an Invoke, or an End.";
                     return false;
                 }
 
@@ -197,7 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 case ChoiceNode choice:
                     if (ConversationGraphWalk.Next(choice) is not Node next || !indexOf.TryGetValue(next.ID, out var choiceNext))
                     {
-                        error = "A choice must connect to a Beat, a Call, or an End.";
+                        error = "A choice must connect to a Beat, an Invoke, or an End.";
                         return false;
                     }
 
@@ -208,16 +208,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                         choiceNext);
                     return true;
 
-                case CallNode call:
-                    if (ConversationGraphWalk.Next(call) is not Node callNext
-                        || !indexOf.TryGetValue(callNext.ID, out var callIndex))
+                case InvokeNode invoke:
+                    if (ConversationGraphWalk.Next(invoke) is not Node invokeNext
+                        || !indexOf.TryGetValue(invokeNext.ID, out var invokeIndex))
                     {
-                        error = "A call must connect to a Beat, a Call, or an End.";
+                        error = "An Invoke must connect to a Beat, an Invoke, or an End.";
                         return false;
                     }
 
-                    ConversationGraphWalk.TryGet(call, ConversationPorts.Call, out UnityEvent action);
-                    record = ConversationNode.Call(call.ID, CopyCall(action), callIndex);
+                    ConversationGraphWalk.TryGet(invoke, ConversationPorts.Invoke, out UnityEvent action);
+                    record = ConversationNode.Invoke(invoke.ID, CopyInvoke(action), invokeIndex);
                     return true;
 
                 case EndNode end:
@@ -230,7 +230,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             }
         }
 
-        private static UnityEvent CopyCall(UnityEvent source)
+        private static UnityEvent CopyInvoke(UnityEvent source)
         {
             if (source == null)
             {

@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
     }
 
     [Serializable]
-    [Node("Conversation", null, "Beat")]
+    [Node("Conversation", null, "Beat", "Assets/Runtime/Dialog/Editor/ConversationBeat.uss")]
     public sealed class BeatNode : ContextNode
     {
         protected override void OnDefineOptions(IOptionDefinitionContext context)
@@ -29,6 +29,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 .WithDefaultValue(string.Empty)
                 .AsTextArea(3, 8)
                 .Delayed();
+            context.AddOption<float>(ConversationPorts.Width)
+                .WithDisplayName("Width")
+                .WithDefaultValue(BeatWidth.Default)
+                .WithTooltip("Width of this beat, in pixels. Drag the right edge to resize.");
         }
 
         protected override void OnDefinePorts(IPortDefinitionContext context)
@@ -63,13 +67,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
     }
 
     [Serializable]
-    [Node("Conversation", null, "Call")]
-    public sealed class CallNode : Node
+    [Node("Conversation", null, "Invoke")]
+    public sealed class InvokeNode : Node
     {
         protected override void OnDefineOptions(IOptionDefinitionContext context)
         {
-            context.AddOption<UnityEvent>(ConversationPorts.Call)
-                .WithDisplayName("Call")
+            context.AddOption<UnityEvent>(ConversationPorts.Invoke)
+                .WithDisplayName("Invoke")
                 .WithDefaultValue(new UnityEvent());
         }
 

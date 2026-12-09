@@ -78,11 +78,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
             };
         }
 
-        public static ConversationNode Call(Hash128 id, UnityEvent action, int next)
+        public static ConversationNode Invoke(Hash128 id, UnityEvent action, int next)
         {
             return new ConversationNode
             {
-                kind = ConversationNodeKind.Call,
+                kind = ConversationNodeKind.Invoke,
                 id = id,
                 action = action ?? new UnityEvent(),
                 next = next,

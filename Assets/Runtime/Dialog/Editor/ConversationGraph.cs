@@ -31,8 +31,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             var allowed = from switch
             {
                 StartNode => to is BeatNode,
-                ChoiceNode => to is BeatNode or CallNode or EndNode,
-                CallNode => to is BeatNode or CallNode or EndNode,
+                ChoiceNode => to is BeatNode or InvokeNode or EndNode,
+                InvokeNode => to is BeatNode or InvokeNode or EndNode,
                 _ => false,
             };
 
@@ -92,9 +92,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 {
                     this.ValidateBeat(logger, beat);
                 }
-                else if (node is CallNode call)
+                else if (node is InvokeNode invoke)
                 {
-                    this.ValidateCall(logger, call);
+                    this.ValidateInvoke(logger, invoke);
                 }
 
                 if (entry != null && !reachable.Contains(node.ID) && node is not ChoiceNode)
@@ -127,9 +127,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 }
 
                 var next = ConversationGraphWalk.Next(choice);
-                if (next is not (BeatNode or CallNode or EndNode))
+                if (next is not (BeatNode or InvokeNode or EndNode))
                 {
-                    logger.LogError("A choice must connect to a Beat, a Call, or an End.", choice);
+                    logger.LogError("A choice must connect to a Beat, an Invoke, or an End.", choice);
                 }
             }
 
@@ -139,19 +139,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             }
         }
 
-        private void ValidateCall(GraphLogger logger, CallNode call)
+        private void ValidateInvoke(GraphLogger logger, InvokeNode invoke)
         {
-            var next = ConversationGraphWalk.Next(call);
-            if (next is not (BeatNode or CallNode or EndNode))
+            var next = ConversationGraphWalk.Next(invoke);
+            if (next is not (BeatNode or InvokeNode or EndNode))
             {
-                logger.LogError("A call must connect to a Beat, a Call, or an End.", call);
+                logger.LogError("An Invoke must connect to a Beat, an Invoke, or an End.", invoke);
             }
 
-            if (!ConversationGraphWalk.TryGet(call, ConversationPorts.Call, out UnityEvent action)
+            if (!ConversationGraphWalk.TryGet(invoke, ConversationPorts.Invoke, out UnityEvent action)
                 || action == null
                 || action.GetPersistentEventCount() == 0)
             {
-                logger.LogWarning("This call has no listeners.", call);
+                logger.LogWarning("This Invoke has no listeners.", invoke);
             }
         }
 
@@ -181,7 +181,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 return;
             }
 
-            if (node is StartNode or CallNode)
+            if (node is StartNode or InvokeNode)
             {
                 if (ConversationGraphWalk.Next(node) is Node next)
                 {

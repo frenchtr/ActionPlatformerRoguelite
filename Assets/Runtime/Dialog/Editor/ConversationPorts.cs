@@ -14,6 +14,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         public const string Reply = "Reply";
 
-        public const string Call = "Call";
+        public const string Width = "Width";
+
+        public const string Invoke = "Invoke";
     }
 }

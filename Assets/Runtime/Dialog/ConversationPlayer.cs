@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 {
     /// <summary>
     /// Walks a <see cref="ConversationAsset"/> through the event dialog.
-    /// A call invokes its event and continues. End finishes the conversation.
+    /// An invoke runs its event and continues. End finishes the conversation.
     /// The caller decides what finishing means for the room.
     /// </summary>
     public sealed class ConversationPlayer
@@ -71,7 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
                         this.ShowBeat(node);
                         return;
 
-                    case ConversationNodeKind.Call:
+                    case ConversationNodeKind.Invoke:
                         node.Action?.Invoke();
                         index = node.Next;
                         break;

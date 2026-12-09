@@ -4,7 +4,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
     {
         Beat = 0,
         Choice = 1,
-        Call = 2,
+        Invoke = 2,
         End = 3,
     }
 }

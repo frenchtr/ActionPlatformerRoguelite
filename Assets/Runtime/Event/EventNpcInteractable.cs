@@ -15,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 {
     /// <summary>
     /// Event NPC. While the player stands in the trigger, press Interact to play a conversation.
-    /// Calls in that conversation invoke their own listeners. When the conversation ends, the room clears once.
+    /// Invokes in that conversation run their own listeners. When the conversation ends, the room clears once.
     /// The NPC cannot be used again.
     /// </summary>
     [RequireComponent(typeof(Collider))]

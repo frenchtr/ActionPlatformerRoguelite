@@ -58,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
         {
             var rewards = EnsureRewardService();
             var graph = LoadOrReplaceGraph();
-            if (IsEmpty(graph) || !HasCall(graph))
+            if (IsEmpty(graph) || !HasInvoke(graph))
             {
                 graph.UndoBeginRecordGraph("Build Lantern Keeper");
                 try
@@ -128,9 +128,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 AssetDatabase.Refresh();
             }
 
-            if (File.Exists(AssetPath) && File.ReadAllText(AssetPath).Contains("class: EffectNode"))
+            if (File.Exists(AssetPath))
             {
-                return RecreatePreservingGuid();
+                var text = File.ReadAllText(AssetPath);
+                if (text.Contains("class: EffectNode") || text.Contains("class: CallNode"))
+                {
+                    return RecreatePreservingGuid();
+                }
             }
 
             return GraphDatabase.LoadGraph<ConversationGraph>(AssetPath)
@@ -184,7 +188,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             return true;
         }
 
-        private static bool HasCall(ConversationGraph graph)
+        private static bool HasInvoke(ConversationGraph graph)
         {
             if (graph == null)
             {
@@ -193,7 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
             foreach (var node in graph.GetNodes())
             {
-                if (node is CallNode)
+                if (node is InvokeNode)
                 {
                     return true;
                 }
@@ -225,6 +229,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             graph.AddNode(beat);
             Set(beat, ConversationPorts.Speaker, "Lantern Keeper");
             Set(beat, ConversationPorts.Line, LanternKeeperChoices.Line);
+            Set(beat, ConversationPorts.Width, BeatWidth.Default);
             graph.Connect(start.GetOutputPortByName(ConversationPorts.Next), beat.GetInputPortByName(ConversationPorts.In));
 
             LinkChoice(
@@ -256,24 +261,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             string label,
             string reply,
             UnityAction grant,
-            Vector2 callPosition)
+            Vector2 invokePosition)
         {
             beat.CreateBlockNode<ChoiceNode>();
             var choice = beat.GetBlock(beat.BlockCount - 1) as ChoiceNode;
             Set(choice, ConversationPorts.Label, label);
             Set(choice, ConversationPorts.Reply, reply);
 
-            var call = new CallNode { Position = callPosition };
-            graph.AddNode(call);
+            var invoke = new InvokeNode { Position = invokePosition };
+            graph.AddNode(invoke);
             var action = new UnityEvent();
             UnityEventTools.AddPersistentListener(action, grant);
-            Set(call, ConversationPorts.Call, action);
+            Set(invoke, ConversationPorts.Invoke, action);
 
-            var end = new EndNode { Position = callPosition + new Vector2(320f, 0f) };
+            var end = new EndNode { Position = invokePosition + new Vector2(320f, 0f) };
             graph.AddNode(end);
 
-            graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), call.GetInputPortByName(ConversationPorts.In));
-            graph.Connect(call.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
+            graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), invoke.GetInputPortByName(ConversationPorts.In));
+            graph.Connect(invoke.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
         }
 
         private static void Set<T>(Node node, string optionName, T value)
