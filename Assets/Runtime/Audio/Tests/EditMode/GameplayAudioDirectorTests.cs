@@ -797,6 +797,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             public void Play(SoundCue cue) => this.Played.Add(cue);
 
+            public void PlayAt(SoundCue cue, UnityEngine.Vector3 worldPosition) => this.Played.Add(cue);
+
             public void Stop(SoundCue cue) => this.Stopped.Add(cue);
 
             public void Crossfade(SoundCue cue, float durationSeconds) =>

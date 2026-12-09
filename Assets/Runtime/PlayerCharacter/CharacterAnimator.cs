@@ -1,4 +1,5 @@
 using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -68,6 +69,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private float swingWindowSeconds = CharacterAnimationPose.ActiveDuration;
 
+        [SerializeField]
+        private ScriptableAudioService footstepAudio;
+
+        [SerializeField]
+        private SoundCue footstepCue;
+
         private float groundedWeight = 1f;
         private ICharacterActionPose[] actionPoses = System.Array.Empty<ICharacterActionPose>();
         private bool actionPosesResolved;
@@ -87,7 +94,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.animator.applyRootMotion = false;
             }
 
+            this.EnsureFootsteps();
             this.Apply(0f);
+        }
+
+        private void EnsureFootsteps()
+        {
+            if (this.animator == null)
+            {
+                return;
+            }
+
+            var events = this.animator.GetComponent<FootstepEvents>();
+            if (events == null)
+            {
+                events = this.animator.gameObject.AddComponent<FootstepEvents>();
+            }
+
+            events.Bind(this.footstepAudio, this.footstepCue);
         }
 
         private void LateUpdate()

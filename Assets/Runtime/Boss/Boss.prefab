@@ -489,10 +489,6 @@ MonoBehaviour:
   MaxStableSpeed: 6
   StableMovementSharpness: 15
   AirAcceleration: 40
-  audioService: {fileID: 0}
-  footstepCue: {fileID: 0}
-  footstepInterval: 0.28
-  footstepMoveThreshold: 0.15
 --- !u!114 &9214295782905564377
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1292,6 +1288,8 @@ MonoBehaviour:
   swingStrikeTime: 0.26000002
   moveSwingStrikeTime: 0.26000002
   swingWindowSeconds: 0.08
+  footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
 --- !u!1 &4477986079289388326
 GameObject:
   m_ObjectHideFlags: 0

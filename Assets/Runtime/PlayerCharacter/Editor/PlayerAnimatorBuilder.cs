@@ -226,6 +226,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
                 serialized.FindProperty("moveSwingStrikeTime").floatValue = StrikeTime(clips.MoveAttack);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
+                CharacterPresentationBuilder.AssignFootsteps(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);

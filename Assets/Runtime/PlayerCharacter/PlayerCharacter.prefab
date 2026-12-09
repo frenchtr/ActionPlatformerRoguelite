@@ -219,7 +219,6 @@ GameObject:
   - component: {fileID: 991991991}
   - component: {fileID: 4731258436233608732}
   - component: {fileID: 8140775602214217601}
-  - component: {fileID: 8255019364820174501}
   - component: {fileID: 9182736450182736451}
   - component: {fileID: 5528103847561029401}
   - component: {fileID: 9100000001}
@@ -419,7 +418,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.BlockModule
   chipDamageFraction: 0.5
-  guardFeedback: {fileID: 8255019364820174501}
   successFlash: {fileID: 9182736450182736451}
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   blockStartCue: {fileID: 11400000, guid: c4a8e1f29b6d4f0a9e7c3d5b1a0f8e62, type: 2}
@@ -440,10 +438,6 @@ MonoBehaviour:
   MaxStableSpeed: 8
   StableMovementSharpness: 15
   AirAcceleration: 40
-  audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
-  footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
-  footstepInterval: 0.28
-  footstepMoveThreshold: 0.15
 --- !u!114 &4789971507031764044
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -704,26 +698,6 @@ MonoBehaviour:
   activeVisual: {fileID: 0}
   activeRenderer: {fileID: 0}
   swipeColor: {r: 0.35, g: 0.85, b: 1, a: 0.75}
---- !u!114 &8255019364820174501
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9203573358294875747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a1b2c3d4e5f708192a3b4c5d6e7f809, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.BlockGuardFeedback
-  guardVisual: {fileID: 0}
-  guardRenderer: {fileID: 0}
-  bodyRenderers: []
-  guardColor: {r: 0.35, g: 0.75, b: 1, a: 0.7}
-  bodyTintColor: {r: 0.45, g: 0.7, b: 1, a: 1}
-  bodyTintStrength: 0.45
-  guardLocalPosition: {x: 0.55, y: 1, z: 0}
-  guardLocalScale: {x: 0.15, y: 1.2, z: 0.9}
 --- !u!114 &9182736450182736451
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1019,6 +993,8 @@ MonoBehaviour:
   swingStrikeTime: 0.31199676
   moveSwingStrikeTime: 0.57391304
   swingWindowSeconds: 0.08
+  footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
 --- !u!1001 &1155928989930922966
 PrefabInstance:
   m_ObjectHideFlags: 0

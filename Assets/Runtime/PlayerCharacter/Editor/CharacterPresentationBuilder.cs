@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -97,50 +98,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     return;
                 }
 
-                var existing = gfx.Find("Visual");
-                if (existing != null)
-                {
-                    Object.DestroyImmediate(existing.gameObject);
-                }
-
-                var visualObject = new GameObject("Visual");
-                var visual = visualObject.transform;
-                visual.SetParent(gfx, false);
-                visual.localPosition = Vector3.zero;
-                visual.localRotation = Quaternion.identity;
-                visual.localScale = Vector3.one;
-
-                var instance = (GameObject)PrefabUtility.InstantiatePrefab(characterPrefab, visual);
-                instance.transform.localPosition = Vector3.zero;
-                instance.transform.localRotation = Quaternion.identity;
-                instance.transform.localScale = Vector3.one;
-                SetLayer(visual, root.layer);
-                foreach (var collider in visual.GetComponentsInChildren<Collider>(true))
-                {
-                    Object.DestroyImmediate(collider);
-                }
-
-                var bones = visual.GetComponentsInChildren<Transform>(true);
-                for (var i = 0; i < bones.Length; i++)
-                {
-                    GameObjectUtility.RemoveMonoBehavioursWithMissingScript(bones[i].gameObject);
-                }
-
-                var height = CapsuleHeight(root);
-                var bounds = RendererBounds(visual);
+                var unityAnimator = FindCharacterAnimator(gfx);
+                Transform visual = null;
                 var fitted = 1f;
-                if (bounds.size.y > 0.01f && height > 0.01f)
+                var height = CapsuleHeight(root);
+                if (unityAnimator == null)
                 {
-                    fitted = height / bounds.size.y;
-                    instance.transform.localScale = Vector3.one * fitted;
-                    bounds = RendererBounds(visual);
-                    var lift = root.transform.position.y - bounds.min.y;
-                    instance.transform.position += new Vector3(0f, lift, 0f);
+                    var spawned = SpawnVisual(root, gfx, characterPrefab, out visual, out fitted, out height);
+                    unityAnimator = spawned;
                 }
 
-                visual.localRotation = Quaternion.Euler(0f, CharacterAnimationPose.VisualYaw(1), 0f);
-
-                var unityAnimator = instance.GetComponentInChildren<Animator>(true);
                 if (unityAnimator == null)
                 {
                     Debug.LogError($"[CharacterPresentation] {characterPath} has no Animator.");
@@ -151,9 +118,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 unityAnimator.runtimeAnimatorController = over;
                 unityAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
-                HideCapsule(gfx);
-
-                var meshes = ActiveSkins(visual, out var primary);
+                var skinRoot = visual != null ? visual : unityAnimator.transform;
+                var meshes = ActiveSkins(skinRoot, out var primary);
                 AssignRenderers(root.GetComponent<DamageHitFlash>(), "renderers", meshes);
                 AssignRenderers(root.GetComponent<AttackActiveFeedback>(), "bodyRenderers", meshes);
                 if (rebindDeathColor)
@@ -195,7 +161,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("animator").objectReferenceValue = unityAnimator;
                 serialized.FindProperty("motor").objectReferenceValue = root.GetComponent<KinematicCharacterMotor>();
                 serialized.FindProperty("movement").objectReferenceValue = root.GetComponent<CharacterMovementController>();
-                serialized.FindProperty("visualRoot").objectReferenceValue = visual;
+                if (visual != null)
+                {
+                    serialized.FindProperty("visualRoot").objectReferenceValue = visual;
+                }
+
+                AssignFootsteps(serialized);
                 serialized.FindProperty("runReferenceSpeed").floatValue = shared.RunReferenceSpeed;
                 serialized.FindProperty("dashClipLength").floatValue = shared.DashClipLength;
                 serialized.FindProperty("swingStrikeTime").floatValue = PlayerAnimatorBuilder.ClipStrikeTime(attack);
@@ -246,6 +217,83 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     }
                 }
             }
+        }
+
+        private static Animator FindCharacterAnimator(Transform gfx)
+        {
+            var animators = gfx.GetComponentsInChildren<Animator>(true);
+            for (var i = 0; i < animators.Length; i++)
+            {
+                if (animators[i] != null && animators[i].avatar != null)
+                {
+                    return animators[i];
+                }
+            }
+
+            return null;
+        }
+
+        private static Animator SpawnVisual(
+            GameObject root,
+            Transform gfx,
+            GameObject characterPrefab,
+            out Transform visual,
+            out float fitted,
+            out float height)
+        {
+            var existing = gfx.Find("Visual");
+            if (existing != null)
+            {
+                Object.DestroyImmediate(existing.gameObject);
+            }
+
+            var visualObject = new GameObject("Visual");
+            visual = visualObject.transform;
+            visual.SetParent(gfx, false);
+            visual.localPosition = Vector3.zero;
+            visual.localRotation = Quaternion.identity;
+            visual.localScale = Vector3.one;
+
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(characterPrefab, visual);
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+            SetLayer(visual, root.layer);
+            foreach (var collider in visual.GetComponentsInChildren<Collider>(true))
+            {
+                Object.DestroyImmediate(collider);
+            }
+
+            var bones = visual.GetComponentsInChildren<Transform>(true);
+            for (var i = 0; i < bones.Length; i++)
+            {
+                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(bones[i].gameObject);
+            }
+
+            height = CapsuleHeight(root);
+            var bounds = RendererBounds(visual);
+            fitted = 1f;
+            if (bounds.size.y > 0.01f && height > 0.01f)
+            {
+                fitted = height / bounds.size.y;
+                instance.transform.localScale = Vector3.one * fitted;
+                bounds = RendererBounds(visual);
+                var lift = root.transform.position.y - bounds.min.y;
+                instance.transform.position += new Vector3(0f, lift, 0f);
+            }
+
+            visual.localRotation = Quaternion.Euler(0f, CharacterAnimationPose.VisualYaw(1), 0f);
+            HideCapsule(gfx);
+            return instance.GetComponentInChildren<Animator>(true);
+        }
+
+        internal static void AssignFootsteps(SerializedObject serialized)
+        {
+            serialized.FindProperty("footstepAudio").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<ScriptableAudioService>(
+                    "Assets/Runtime/Audio/Scriptable Audio Service.asset");
+            serialized.FindProperty("footstepCue").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Footstep.asset");
         }
 
         private static void HideCapsule(Transform gfx)
