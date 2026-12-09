@@ -70,6 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float RecoveryDuration = 0.27f;
         public const float SwingWindow = ActiveDuration + RecoveryDuration;
         public const float DashDuration = 0.12f;
+        public const float BackstepDuration = 0.08f;
         public const float RunReferenceSpeed = 8f;
         public const float JumpSpeed = 12f;
         public const float JumpHold = 0.5f;
@@ -222,6 +223,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return grounded && rawSpeed > MoveSwingSpeed;
+        }
+
+        /// <summary>
+        /// Playback that reaches <paramref name="landNormalized"/> as the backstep hop ends.
+        /// The Land frame is a forward plant, so the hop plays the step that leads into it.
+        /// </summary>
+        public static float BackstepPlayback(float clipLength, float landNormalized)
+        {
+            if (clipLength <= 0f || BackstepDuration <= 0f)
+            {
+                return 1f;
+            }
+
+            var span = Mathf.Clamp(landNormalized, 0.05f, 0.999f) * clipLength;
+            return span / BackstepDuration;
         }
 
         /// <summary>
