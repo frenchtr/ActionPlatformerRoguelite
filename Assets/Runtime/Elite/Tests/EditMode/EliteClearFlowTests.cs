@@ -178,7 +178,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void SecondEliteClear_PlaysFanfare_AndDoesNotOfferAgain()
+        public void SecondEliteClear_PlaysFanfare_AndOffersAgain()
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
@@ -200,15 +200,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(offered, Is.EqualTo(1));
             Assert.That(releases, Is.EqualTo(1));
 
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+            Assert.That(offered, Is.EqualTo(1), "A clear during the open draft does not push another.");
+            Assert.That(releases, Is.EqualTo(2));
+
             bus.Publish(new OfferingTakenSignal { DisplayName = "Blood Oak" });
             bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
             Assert.That(flow.IsWaitingForFanfare, Is.True);
             Assert.That(offered, Is.EqualTo(1));
 
             bus.Publish(new EliteVictoryFanfareFinishedSignal());
-            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(offered, Is.EqualTo(2));
             Assert.That(flow.IsWaitingForFanfare, Is.False);
-            Assert.That(releases, Is.EqualTo(2));
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+            Assert.That(releases, Is.EqualTo(3));
             Assert.That(flow.RewardGranted, Is.True);
         }
 
