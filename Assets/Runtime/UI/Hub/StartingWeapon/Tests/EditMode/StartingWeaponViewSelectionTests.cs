@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.StartingWeapon
 {
@@ -42,6 +46,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Starting
 
             Assert.That(StartingWeaponView.PreferredRowIndex(rows), Is.EqualTo(0));
             Assert.That(StartingWeaponView.PreferredRowIndex(null), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void EquipButton_KeepsEquippedOnOneLine()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Runtime/UI/Hub/StartingWeapon/StartingWeaponRow.prefab");
+            var buy = prefab.transform.Find("Buy");
+            Assert.That(buy, Is.Not.Null);
+
+            var layout = buy.GetComponent<LayoutElement>();
+            var label = buy.GetComponentInChildren<TMP_Text>(true);
+            Assert.That(layout.minWidth, Is.EqualTo(148f).Within(0.01f));
+            Assert.That(layout.preferredWidth, Is.EqualTo(148f).Within(0.01f));
+            Assert.That(label.textWrappingMode, Is.EqualTo(TextWrappingModes.NoWrap));
         }
     }
 }
