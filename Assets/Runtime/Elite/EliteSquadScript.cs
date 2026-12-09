@@ -2,6 +2,7 @@ using System;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
@@ -141,6 +142,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
         }
 
+        /// <summary>
+        /// Removes living enemies without death signals and ends the wave state.
+        /// </summary>
+        public int DebugForceClear()
+        {
+            var removed = this.DestroyEnemiesSilent();
+            this.tracker?.ClearAlive();
+            this.ClearTelegraph();
+            this.state?.ForceClear();
+            return removed;
+        }
+
         internal void ClearTelegraph()
         {
             this.telegraphView?.Clear();
@@ -148,6 +161,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.releasing = false;
             this.spawnedThisRelease = 0;
             this.pendingPoses = null;
+        }
+
+        private int DestroyEnemiesSilent()
+        {
+            var removed = 0;
+            var killables = UnityEngine.Object.FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
+            for (var i = 0; i < killables.Length; i++)
+            {
+                var killable = killables[i];
+                if (!this.IsDirectorSceneEnemy(killable))
+                {
+                    continue;
+                }
+
+                UnityEngine.Object.Destroy(killable.gameObject);
+                removed++;
+            }
+
+            return removed;
+        }
+
+        private bool IsDirectorSceneEnemy(KillableBehaviour killable)
+        {
+            if (killable == null || killable.gameObject.scene != this.host.gameObject.scene)
+            {
+                return false;
+            }
+
+            return killable.GetComponentInParent<PlayerCharacter.PlayerCharacter>() == null;
         }
 
         private WaveDefinition PlanWave(int waveIndex)

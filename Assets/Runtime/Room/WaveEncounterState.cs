@@ -188,6 +188,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.BeginNextWaveOrClear();
         }
 
+        /// <summary>
+        /// Debug helper: end the encounter immediately, including an endless loop.
+        /// </summary>
+        public void ForceClear()
+        {
+            this.aliveCount = 0;
+            this.waitingToSpawn = false;
+            this.delayRemaining = 0f;
+            this.cleared = true;
+        }
+
         private void BeginNextWaveOrClear()
         {
             if (this.waveIndex + 1 >= this.waveCount)
