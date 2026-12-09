@@ -96,10 +96,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             var backstep = State(machine, "Backstep");
             Assert.That(backstep.motion.name, Is.EqualTo("DashBackward_S"));
-            Assert.That(backstep.cycleOffset, Is.EqualTo(0f));
-            Assert.That(
-                backstep.speed,
-                Is.EqualTo(CharacterAnimationPose.BackstepPlayback(0.36f, CharacterAnimationPose.DashHoldFallback)).Within(0.001f));
+            Assert.That(backstep.speed, Is.EqualTo(0f));
+            Assert.That(backstep.cycleOffset, Is.EqualTo(CharacterAnimationPose.BackstepHold).Within(0.001f));
             var backstepEnter = locomotion.transitions.First(transition => transition.destinationState == backstep);
             Assert.That(backstepEnter.hasExitTime, Is.False);
             Assert.That(backstepEnter.duration, Is.EqualTo(CharacterAnimationPose.DashEnterBlend).Within(0.001f));
