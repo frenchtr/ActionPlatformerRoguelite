@@ -1,0 +1,123 @@
+using System.Linq;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
+{
+    public class PlayerAnimatorGraphTests
+    {
+        private const string TempDirectory = "Assets/Runtime/PlayerCharacter/Tests/EditMode/TempAnimator";
+        private string controllerPath;
+
+        [SetUp]
+        public void SetUp()
+        {
+            this.controllerPath = TempDirectory + "/TempPlayer.controller";
+            if (AssetDatabase.IsValidFolder(TempDirectory))
+            {
+                AssetDatabase.DeleteAsset(TempDirectory);
+            }
+
+            AssetDatabase.CreateFolder("Assets/Runtime/PlayerCharacter/Tests/EditMode", "TempAnimator");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (AssetDatabase.IsValidFolder(TempDirectory))
+            {
+                AssetDatabase.DeleteAsset(TempDirectory);
+            }
+        }
+
+        [Test]
+        public void BuildController_UsesDirectBlendsBoolsAndADeathLayer()
+        {
+            var attack = Clip("Attack1", 1f, strikeAt: 0.4f);
+            var set = new PlayerAnimatorClipSet
+            {
+                Idle = Clip("Idle", 1f, loop: true),
+                Run = Clip("Run_S", 0.8f, loop: true),
+                Jump = Clip("Jump_S", 0.4f, loop: false),
+                Fall = Clip("Fall", 0.6f, loop: true),
+                Dash = Clip("DashForward_S", 0.36f, loop: false),
+                Attack = attack,
+                MoveAttack = Clip("MoveAttack_S", 0.8f, loop: false),
+                Block = Clip("Block", 1f, loop: true),
+                Death = Clip("Death", 1.2f, loop: false),
+            };
+
+            var controller = PlayerAnimatorBuilder.BuildController(set, this.controllerPath);
+
+            Assert.That(controller.parameters.Any(parameter => parameter.type == AnimatorControllerParameterType.Trigger), Is.False);
+            Assert.That(controller.layers, Has.Length.EqualTo(3));
+            Assert.That(controller.layers[0].name, Is.EqualTo(CharacterAnimationParameters.BaseLayer));
+            Assert.That(controller.layers[1].name, Is.EqualTo(CharacterAnimationParameters.UpperBodyLayer));
+            Assert.That(controller.layers[1].defaultWeight, Is.EqualTo(0f));
+            Assert.That(controller.layers[2].name, Is.EqualTo(CharacterAnimationParameters.DeathLayer));
+            Assert.That(controller.layers[2].defaultWeight, Is.EqualTo(0f));
+            Assert.That(controller.layers[0].stateMachine.anyStateTransitions, Is.Empty);
+            Assert.That(controller.layers[0].stateMachine.states, Has.Length.EqualTo(1));
+
+            var locomotion = controller.layers[0].stateMachine.states[0].state;
+            Assert.That(locomotion.speedParameter, Is.EqualTo(CharacterAnimationParameters.LocomotionPlayback));
+            var dash = (BlendTree)locomotion.motion;
+            Assert.That(dash.blendType, Is.EqualTo(BlendTreeType.Direct));
+            Assert.That(dash.children[0].directBlendParameter, Is.EqualTo(CharacterAnimationParameters.LocomotionWeight));
+            Assert.That(dash.children[1].directBlendParameter, Is.EqualTo(CharacterAnimationParameters.DashWeight));
+
+            var groundedAir = (BlendTree)dash.children[0].motion;
+            Assert.That(groundedAir.blendType, Is.EqualTo(BlendTreeType.Direct));
+            Assert.That(groundedAir.children[1].directBlendParameter, Is.EqualTo(CharacterAnimationParameters.GroundedWeight));
+            var grounded = (BlendTree)groundedAir.children[1].motion;
+            Assert.That(grounded.children.Select(child => child.threshold), Is.EqualTo(new[] { 0f, CharacterAnimationPose.SpeedDeadzone, CharacterAnimationPose.RunReferenceSpeed }));
+            Assert.That(grounded.children[0].motion, Is.SameAs(grounded.children[1].motion));
+
+            var upper = controller.layers[1].stateMachine;
+            var empty = State(upper, "Empty");
+            var swing = State(upper, "Swing");
+            var block = State(upper, "Block");
+            Assert.That(upper.defaultState, Is.SameAs(empty));
+            Assert.That(swing.speed, Is.EqualTo(0.4f / CharacterAnimationPose.ActiveDuration).Within(0.001f));
+            AssertTransition(empty, swing, AnimatorConditionMode.If, CharacterAnimationParameters.IsSwinging);
+            AssertTransition(empty, block, AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging);
+            Assert.That(upper.anyStateTransitions, Is.Empty);
+            Assert.That(controller.layers[2].stateMachine.defaultState.name, Is.EqualTo("Death"));
+        }
+
+        private static void AssertTransition(AnimatorState source, AnimatorState destination, AnimatorConditionMode mode, string parameter)
+        {
+            var transition = source.transitions.First(candidate => candidate.destinationState == destination);
+            Assert.That(transition.hasExitTime, Is.False);
+            Assert.That(transition.interruptionSource, Is.EqualTo(TransitionInterruptionSource.Destination));
+            Assert.That(transition.conditions.Any(condition => condition.mode == mode && condition.parameter == parameter), Is.True);
+        }
+
+        private static AnimatorState State(AnimatorStateMachine machine, string name)
+        {
+            return machine.states.Select(child => child.state).First(state => state.name == name);
+        }
+
+        private static AnimationClip Clip(string name, float length, bool loop = false, float strikeAt = -1f)
+        {
+            var clip = new AnimationClip { name = name, frameRate = 30f };
+            clip.SetCurve(string.Empty, typeof(Transform), "localPosition.x", AnimationCurve.Linear(0f, 0f, length, 0.01f));
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = loop;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            if (strikeAt >= 0f)
+            {
+                AnimationUtility.SetAnimationEvents(clip, new[]
+                {
+                    new AnimationEvent { time = strikeAt, functionName = "OnHit" },
+                });
+            }
+
+            return clip;
+        }
+    }
+}

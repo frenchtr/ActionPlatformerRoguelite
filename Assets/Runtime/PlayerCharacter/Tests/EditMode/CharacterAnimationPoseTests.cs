@@ -1,0 +1,112 @@
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
+{
+    public class CharacterAnimationPoseTests
+    {
+        [Test]
+        public void Map_ClampsSpeedBelowTheDeadzoneToZero()
+        {
+            var sample = CharacterAnimationPose.Map(Grounded(horizontalSpeed: 0.005f));
+
+            Assert.That(sample.Speed, Is.EqualTo(0f));
+            Assert.That(sample.LocomotionPlayback, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Map_ScalesRunPlaybackAgainstTheReferenceSpeed()
+        {
+            var sample = CharacterAnimationPose.Map(Grounded(horizontalSpeed: 4f));
+
+            Assert.That(sample.Speed, Is.EqualTo(4f));
+            Assert.That(sample.LocomotionPlayback, Is.EqualTo(0.5f).Within(0.0001f));
+        }
+
+        [Test]
+        public void Map_UsesExactDashWeights_AndSpeedsTheDashClipToTheDashDuration()
+        {
+            var input = Grounded(horizontalSpeed: 18f);
+            input.IsDashing = true;
+            input.DashClipLength = 0.4f;
+            input.DashDuration = CharacterAnimationPose.DashDuration;
+
+            var sample = CharacterAnimationPose.Map(input);
+
+            Assert.That(sample.DashWeight, Is.EqualTo(1f));
+            Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
+            Assert.That(sample.LocomotionPlayback, Is.EqualTo(0.4f / 0.12f).Within(0.0001f));
+        }
+
+        [Test]
+        public void Map_GroundedAndAirborneWeightsAreComplements()
+        {
+            var grounded = CharacterAnimationPose.Map(Grounded(horizontalSpeed: 0f));
+            Assert.That(grounded.GroundedWeight, Is.EqualTo(1f));
+            Assert.That(grounded.AirborneWeight, Is.EqualTo(0f));
+
+            var airborne = CharacterAnimationPose.Map(Grounded(horizontalSpeed: 0f, grounded: false));
+            Assert.That(airborne.GroundedWeight, Is.EqualTo(0f));
+            Assert.That(airborne.AirborneWeight, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void DampGroundedWeight_SnapsToExactEnds()
+        {
+            Assert.That(CharacterAnimationPose.DampGroundedWeight(0.0004f, 0f, 0.02f, 0.08f), Is.EqualTo(0f));
+            Assert.That(CharacterAnimationPose.DampGroundedWeight(0.9995f, 1f, 0.02f, 0.08f), Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void SwingStateSpeed_PutsTheStrikeAtTheEndOfTheActiveWindow()
+        {
+            Assert.That(CharacterAnimationPose.SwingStateSpeed(0.24f), Is.EqualTo(0.24f / 0.08f).Within(0.0001f));
+        }
+
+        [Test]
+        public void UpperBodyWeight_IsZeroWhileEmpty_AndWhileDead()
+        {
+            Assert.That(CharacterAnimationPose.UpperBodyWeight(false, false, false), Is.EqualTo(0f));
+            Assert.That(CharacterAnimationPose.UpperBodyWeight(true, false, false), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.UpperBodyWeight(true, true, true), Is.EqualTo(0f));
+            Assert.That(CharacterAnimationPose.DeathWeight(true), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.DeathWeight(false), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void VisualYaw_AimsHumanoidForwardAlongX()
+        {
+            Assert.That(CharacterAnimationPose.VisualYaw(1), Is.EqualTo(90f));
+            Assert.That(CharacterAnimationPose.VisualYaw(-1), Is.EqualTo(-90f));
+        }
+
+        [Test]
+        public void Apply_DampsAnUnmovingBodyOffTheGround()
+        {
+            var body = new GameObject(nameof(this.Apply_DampsAnUnmovingBodyOffTheGround));
+            var animator = body.AddComponent<CharacterAnimator>();
+
+            var sample = animator.Apply(1f);
+
+            Assert.That(sample.GroundedWeight, Is.EqualTo(0f));
+            Assert.That(sample.AirborneWeight, Is.EqualTo(1f));
+            Assert.That(sample.DashWeight, Is.EqualTo(0f));
+            Object.DestroyImmediate(body);
+        }
+
+        private static CharacterAnimationInput Grounded(float horizontalSpeed, bool grounded = true)
+        {
+            return new CharacterAnimationInput
+            {
+                HorizontalSpeed = horizontalSpeed,
+                VerticalSpeed = 0f,
+                Grounded = grounded,
+                SpeedDeadzone = CharacterAnimationPose.SpeedDeadzone,
+                RunReferenceSpeed = CharacterAnimationPose.RunReferenceSpeed,
+                DashClipLength = CharacterAnimationPose.DashDuration,
+                DashDuration = CharacterAnimationPose.DashDuration,
+            };
+        }
+    }
+}
