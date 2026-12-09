@@ -5,9 +5,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
 {
     /// <summary>
-    /// Screen-space damage, heal, and gold numbers. Projects the body crown through the camera
-    /// onto the HUD overlay. Character origins sit at the feet. Gold uses the world point
-    /// on <c>GoldDroppedSignal</c>, already lifted above the killing blow.
+    /// Screen-space damage and heal numbers. Projects the body crown through the camera
+    /// onto the HUD overlay. Character origins sit at the feet.
     /// </summary>
     public sealed class FloatingText : MonoBehaviour
     {
@@ -22,9 +21,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
 
         [SerializeField]
         private FloatingTextStyle healStyle;
-
-        [SerializeField]
-        private FloatingTextStyle goldStyle;
 
         [SerializeField]
         private float headClearance = FloatingTextProjection.DefaultHeadClearance;
@@ -50,9 +46,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
                 return;
             }
 
-            if (this.damageStyle == null || this.healStyle == null || this.goldStyle == null)
+            if (this.damageStyle == null || this.healStyle == null)
             {
-                Debug.LogError("[FloatingText] Damage, heal, and gold styles are not assigned.", this);
+                Debug.LogError("[FloatingText] Damage and heal styles are not assigned.", this);
                 return;
             }
 
@@ -61,9 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
                 this.signalBus,
                 this.Project,
                 this.damageStyle,
-                this.healStyle,
-                this.goldStyle,
-                this.ProjectWorld);
+                this.healStyle);
             this.presenter.Initialize();
         }
 

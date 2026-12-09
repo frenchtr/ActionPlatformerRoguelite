@@ -84,7 +84,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
             {
                 Found = true,
                 Amount = value.Amount,
-                WorldPosition = EnemyGoldDropAnchor.WorldPosition(component),
             };
         }
 
