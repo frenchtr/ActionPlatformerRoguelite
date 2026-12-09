@@ -1010,8 +1010,8 @@ MonoBehaviour:
   visualRoot: {fileID: 7870643030916850428}
   capsuleRenderer: {fileID: 2695691886983328445}
   speedDeadzone: 0.01
-  runReferenceSpeed: 8
-  dashClipLength: 0.4
+  runReferenceSpeed: 5.737815
+  dashClipLength: 1.4000001
   dashDuration: 0.12
   groundedDampSeconds: 0.08
 --- !u!1001 &1155928989930922966

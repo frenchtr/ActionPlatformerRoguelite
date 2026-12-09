@@ -30,10 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             AssignMask(controller, mask);
             WirePrefab(controller, clips);
             AssetDatabase.SaveAssets();
-            Debug.Log(
-                clips.UsedStandIn
-                    ? "[PlayerAnimator] Built with stand-in clips. Re-run Tools/Player/Build Mecanim Animator after the Swordsman clips are under Assets/ThirdParty."
-                    : "[PlayerAnimator] Built from imported clips under Assets/ThirdParty.");
+            Debug.Log(DescribeClips(clips));
         }
 
         public static PlayerAnimatorClipSet ResolveClips()
@@ -210,7 +207,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("visualRoot").objectReferenceValue = visual;
                 serialized.FindProperty("capsuleRenderer").objectReferenceValue = capsuleRenderer;
                 serialized.FindProperty("dashClipLength").floatValue = clips.Dash != null ? clips.Dash.length : CharacterAnimationPose.DashDuration;
-                serialized.FindProperty("runReferenceSpeed").floatValue = CharacterAnimationPose.RunReferenceSpeed;
+                var authoredRunSpeed = AuthoredHorizontalSpeed(clips.Run);
+                serialized.FindProperty("runReferenceSpeed").floatValue = authoredRunSpeed > 0.5f
+                    ? authoredRunSpeed
+                    : CharacterAnimationPose.RunReferenceSpeed;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
@@ -219,6 +219,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        private static float AuthoredHorizontalSpeed(AnimationClip clip)
+        {
+            if (clip == null)
+            {
+                return 0f;
+            }
+
+            var speed = clip.averageSpeed;
+            return Mathf.Max(Mathf.Abs(speed.x), Mathf.Abs(speed.z));
+        }
+
+        private static string DescribeClips(PlayerAnimatorClipSet clips)
+        {
+            if (clips.UsedStandIn)
+            {
+                return "[PlayerAnimator] Built with stand-in clips. Re-run Tools/Player/Build Mecanim Animator after the Knight clips are under Assets/ThirdParty.";
+            }
+
+            return "[PlayerAnimator] Built from imported clips. "
+                + ClipNote("Idle", clips.Idle)
+                + ClipNote("Run", clips.Run)
+                + ClipNote("Jump", clips.Jump)
+                + ClipNote("Fall", clips.Fall)
+                + ClipNote("Dash", clips.Dash)
+                + ClipNote("Attack", clips.Attack)
+                + ClipNote("MoveAttack", clips.MoveAttack)
+                + ClipNote("Block", clips.Block)
+                + ClipNote("Death", clips.Death)
+                + " authoredRunSpeed=" + AuthoredHorizontalSpeed(clips.Run).ToString("0.###");
+        }
+
+        private static string ClipNote(string label, AnimationClip clip)
+        {
+            if (clip == null)
+            {
+                return label + "=missing";
+            }
+
+            return label + "=" + clip.name + "@" + clip.length.ToString("0.###") + "s ";
         }
 
         private static Animator FindCharacterAnimator(Transform root)
@@ -497,28 +538,67 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 }
             }
 
-            set.Idle = Pick(byName, "Idle");
-            set.Run = Pick(byName, "Run_S");
-            set.Jump = Pick(byName, "Jump_S");
-            set.Fall = Pick(byName, "Fall");
-            set.Dash = Pick(byName, "DashForward_S");
-            set.Attack = Pick(byName, "Attack1");
-            set.MoveAttack = Pick(byName, "MoveAttack_S");
-            set.Block = Pick(byName, "Block");
-            set.Death = Pick(byName, "Death");
+            set.Idle = PickRole(byName, new[] { "Idle" }, "Knight@Idle.");
+            set.Run = PickRole(byName, new[] { "Run_S", "Run" }, "Knight@Run.");
+            set.Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Knight@Jump.");
+            set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.");
+            set.Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "DashForward_S");
+            set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S");
+            set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S");
+            set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.");
+            set.Death = PickRole(byName, new[] { "Death" }, "Knight@Death.");
             set.Avatar = FindHumanoidAvatar(root);
             return set;
         }
 
-        private static AnimationClip Pick(Dictionary<string, List<AnimationClip>> byName, string name)
+        private static AnimationClip PickRole(
+            Dictionary<string, List<AnimationClip>> byName,
+            string[] names,
+            string preferredPath)
         {
-            if (!byName.TryGetValue(name, out var list) || list.Count == 0)
+            var candidates = new List<AnimationClip>();
+            for (var i = 0; i < names.Length; i++)
+            {
+                if (byName.TryGetValue(names[i], out var list))
+                {
+                    candidates.AddRange(list);
+                }
+            }
+
+            if (candidates.Count == 0)
             {
                 return null;
             }
 
-            list.Sort((a, b) => Score(AssetDatabase.GetAssetPath(b)).CompareTo(Score(AssetDatabase.GetAssetPath(a))));
-            return list[0];
+            candidates.Sort((a, b) =>
+                RoleScore(AssetDatabase.GetAssetPath(b), preferredPath)
+                    .CompareTo(RoleScore(AssetDatabase.GetAssetPath(a), preferredPath)));
+            return candidates[0];
+        }
+
+        private static int RoleScore(string path, string preferredPath)
+        {
+            var score = Score(path);
+            if (!string.IsNullOrEmpty(preferredPath) && path.Contains(preferredPath))
+            {
+                score += 20;
+            }
+
+            if (path.Contains("_S."))
+            {
+                score += 8;
+            }
+
+            if (path.Contains("Parry")
+                || path.Contains("Sheathed")
+                || path.Contains("HitReact")
+                || path.Contains("BlockBreak")
+                || path.Contains("Jump-Attack"))
+            {
+                score -= 50;
+            }
+
+            return score;
         }
 
         private static int Score(string path)
