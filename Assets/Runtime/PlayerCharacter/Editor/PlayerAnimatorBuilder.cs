@@ -77,10 +77,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             locomotion.speed = 1f;
             locomotion.speedParameterActive = true;
             locomotion.speedParameter = CharacterAnimationParameters.LocomotionPlayback;
+            var moveSwing = baseMachine.AddState("MoveSwing");
+            moveSwing.motion = clips.MoveAttack;
+            moveSwing.speed = CharacterAnimationPose.SwingStateSpeed(StrikeTime(clips.MoveAttack));
+            AddTransition(locomotion, moveSwing, AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging);
+            AddTransition(moveSwing, locomotion, AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging);
             baseMachine.defaultState = locomotion;
 
             var upperMachine = CreateMachine(controller, CharacterAnimationParameters.UpperBodyLayer);
-            var swing = BuildSwing(controller, upperMachine, clips);
+            BuildSwing(upperMachine, clips);
             var deathMachine = CreateMachine(controller, CharacterAnimationParameters.DeathLayer);
             var death = deathMachine.AddState("Death");
             death.motion = clips.Death;
@@ -207,10 +212,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("visualRoot").objectReferenceValue = visual;
                 serialized.FindProperty("capsuleRenderer").objectReferenceValue = capsuleRenderer;
                 serialized.FindProperty("dashClipLength").floatValue = clips.Dash != null ? clips.Dash.length : CharacterAnimationPose.DashDuration;
-                var authoredRunSpeed = AuthoredHorizontalSpeed(clips.Run);
-                serialized.FindProperty("runReferenceSpeed").floatValue = authoredRunSpeed > 0.5f
-                    ? authoredRunSpeed
-                    : CharacterAnimationPose.RunReferenceSpeed;
+                serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
@@ -241,6 +243,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 
             return "[PlayerAnimator] Built from imported clips. "
                 + ClipNote("Idle", clips.Idle)
+                + ClipNote("WalkSlow", clips.WalkSlow)
+                + ClipNote("Walk", clips.Walk)
                 + ClipNote("Run", clips.Run)
                 + ClipNote("Jump", clips.Jump)
                 + ClipNote("Fall", clips.Fall)
@@ -296,15 +300,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         private static BlendTree BuildLocomotionTree(AnimatorController controller, PlayerAnimatorClipSet clips)
         {
             var grounded = CreateTree(controller, "Grounded", BlendTreeType.Simple1D, CharacterAnimationParameters.Speed);
-            Set1D(grounded, (clips.Idle, 0f), (clips.Idle, CharacterAnimationPose.SpeedDeadzone), (clips.Run, CharacterAnimationPose.RunReferenceSpeed));
+            Set1D(grounded, GroundedMotions(clips));
 
             var airborne = CreateTree(controller, "Airborne", BlendTreeType.Simple1D, CharacterAnimationParameters.VerticalSpeed);
             Set1D(
                 airborne,
-                (clips.Jump, CharacterAnimationPose.JumpSpeed),
-                (clips.Jump, CharacterAnimationPose.JumpHold),
+                (clips.Fall, CharacterAnimationPose.FallSpeed),
                 (clips.Fall, CharacterAnimationPose.FallHold),
-                (clips.Fall, CharacterAnimationPose.FallSpeed));
+                (clips.Jump, CharacterAnimationPose.JumpHold),
+                (clips.Jump, CharacterAnimationPose.JumpSpeed));
 
             var groundedAir = CreateTree(controller, "GroundedAir", BlendTreeType.Direct, CharacterAnimationParameters.GroundedWeight);
             SetDirect(
@@ -317,19 +321,94 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 dash,
                 (groundedAir, CharacterAnimationParameters.LocomotionWeight),
                 (clips.Dash, CharacterAnimationParameters.DashWeight));
+            HoldDashPose(dash, clips.Dash);
             return dash;
         }
 
-        private static AnimatorState BuildSwing(AnimatorController controller, AnimatorStateMachine machine, PlayerAnimatorClipSet clips)
+        private static (Motion motion, float threshold)[] GroundedMotions(PlayerAnimatorClipSet clips)
+        {
+            var motions = new List<(Motion motion, float threshold)>
+            {
+                (clips.Idle, 0f),
+                (clips.Idle, CharacterAnimationPose.SpeedDeadzone),
+            };
+
+            var previous = CharacterAnimationPose.SpeedDeadzone;
+            if (clips.WalkSlow != null)
+            {
+                var walkSlow = GaitSpeed(clips.WalkSlow, previous, CharacterAnimationPose.WalkSlowFallbackSpeed);
+                motions.Add((clips.WalkSlow, walkSlow));
+                previous = walkSlow;
+            }
+
+            if (clips.Walk != null)
+            {
+                var walk = GaitSpeed(clips.Walk, previous, CharacterAnimationPose.WalkFallbackSpeed);
+                motions.Add((clips.Walk, walk));
+                previous = walk;
+            }
+
+            motions.Add((clips.Run, GaitSpeed(clips.Run, previous, CharacterAnimationPose.RunReferenceSpeed)));
+            return motions.ToArray();
+        }
+
+        private static float RunThreshold(PlayerAnimatorClipSet clips)
+        {
+            var motions = GroundedMotions(clips);
+            return motions[motions.Length - 1].threshold;
+        }
+
+        private static float GaitSpeed(AnimationClip clip, float previous, float fallback)
+        {
+            var authored = AuthoredHorizontalSpeed(clip);
+            if (authored >= CharacterAnimationPose.MinimumAuthoredSpeed && authored > previous)
+            {
+                return authored;
+            }
+
+            return Mathf.Max(fallback, previous + CharacterAnimationPose.SpeedDeadzone);
+        }
+
+        private static void HoldDashPose(BlendTree dash, AnimationClip clip)
+        {
+            var children = dash.children;
+            var held = children[children.Length - 1];
+            // Mecanim rejects a child speed of 0 and clamps it to 0.01. At that
+            // scale the 1.4s dash advances about a millisecond during the dash.
+            held.timeScale = 0.01f;
+            held.cycleOffset = DashHoldOffset(clip);
+            children[children.Length - 1] = held;
+            dash.children = children;
+        }
+
+        private static float DashHoldOffset(AnimationClip clip)
+        {
+            if (clip == null || clip.length <= 0f)
+            {
+                return CharacterAnimationPose.DashHoldFallback;
+            }
+
+            var events = AnimationUtility.GetAnimationEvents(clip);
+            for (var i = 0; i < events.Length; i++)
+            {
+                var name = events[i].functionName ?? string.Empty;
+                if (name.Equals("Land", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    return Mathf.Clamp(events[i].time / clip.length, 0f, 0.999f);
+                }
+            }
+
+            return CharacterAnimationPose.DashHoldFallback;
+        }
+
+        private static void BuildSwing(AnimatorStateMachine machine, PlayerAnimatorClipSet clips)
         {
             var empty = machine.AddState("Empty");
             var swing = machine.AddState("Swing");
             var block = machine.AddState("Block");
             machine.defaultState = empty;
 
-            var swingBlend = CreateTree(controller, "Swing", BlendTreeType.Simple1D, CharacterAnimationParameters.Speed);
-            Set1D(swingBlend, (clips.Attack, 0f), (clips.MoveAttack, CharacterAnimationPose.RunReferenceSpeed));
-            swing.motion = swingBlend;
+            swing.motion = clips.Attack;
             swing.speed = CharacterAnimationPose.SwingStateSpeed(StrikeTime(clips.Attack));
             block.motion = clips.Block;
 
@@ -351,7 +430,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 empty,
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBlocking));
-            return swing;
         }
 
         private static float StrikeTime(AnimationClip clip)
@@ -386,6 +464,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionWeight, 1f));
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionPlayback, 1f));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsSwinging));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsMoveSwinging));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBlocking));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.Dead));
         }
@@ -539,6 +618,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             }
 
             set.Idle = PickRole(byName, new[] { "Idle" }, "Knight@Idle.");
+            set.WalkSlow = PickRole(byName, new[] { "WalkSlow" }, "Knight@WalkSlow.");
+            set.Walk = PickRole(byName, new[] { "Walk" }, "Knight@Walk.");
             set.Run = PickRole(byName, new[] { "Run_S", "Run" }, "Knight@Run.");
             set.Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Knight@Jump.");
             set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.");
@@ -683,6 +764,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
     public sealed class PlayerAnimatorClipSet
     {
         public AnimationClip Idle;
+        public AnimationClip WalkSlow;
+        public AnimationClip Walk;
         public AnimationClip Run;
         public AnimationClip Jump;
         public AnimationClip Fall;

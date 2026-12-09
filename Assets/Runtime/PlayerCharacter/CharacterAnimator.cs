@@ -52,7 +52,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private float groundedDampSeconds = 0.08f;
 
+        [SerializeField]
+        private float speedDampSeconds = CharacterAnimationPose.SpeedDampSeconds;
+
         private float groundedWeight = 1f;
+        private float dampedSpeed;
+        private bool moveSwingLatched;
         private int upperLayer = -1;
         private int deathLayer = -1;
 
@@ -84,10 +89,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 targetGrounded,
                 deltaTime,
                 this.groundedDampSeconds);
+            var rawSpeed = Mathf.Abs(velocity.x);
+            this.dampedSpeed = CharacterAnimationPose.DampSpeed(
+                this.dampedSpeed,
+                rawSpeed,
+                deltaTime,
+                this.speedDampSeconds,
+                this.runReferenceSpeed);
 
             var input = new CharacterAnimationInput
             {
-                HorizontalSpeed = velocity.x,
+                HorizontalSpeed = this.dampedSpeed,
                 VerticalSpeed = velocity.y,
                 Grounded = this.groundedWeight >= 1f,
                 IsDashing = this.dash != null && this.dash.IsDashing,
@@ -108,12 +120,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 out sample.AirborneWeight,
                 out sample.LocomotionWeight);
 
-            this.Write(sample);
+            var swinging = this.attack != null && this.attack.IsSwinging;
+            this.moveSwingLatched = CharacterAnimationPose.NextMoveSwing(
+                swinging,
+                this.moveSwingLatched,
+                grounded,
+                rawSpeed);
+            this.Write(sample, this.moveSwingLatched);
             this.ApplyVisualYaw();
             return sample;
         }
 
-        private void Write(CharacterAnimationSample sample)
+        private void Write(CharacterAnimationSample sample, bool moveSwinging)
         {
             if (this.animator == null || this.animator.runtimeAnimatorController == null)
             {
@@ -129,6 +147,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetFloat(CharacterAnimationParameters.LocomotionWeight, sample.LocomotionWeight);
             this.animator.SetFloat(CharacterAnimationParameters.LocomotionPlayback, sample.LocomotionPlayback);
             this.animator.SetBool(CharacterAnimationParameters.IsSwinging, sample.IsSwinging);
+            this.animator.SetBool(CharacterAnimationParameters.IsMoveSwinging, moveSwinging);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
 
@@ -136,7 +155,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.animator.SetLayerWeight(
                     this.upperLayer,
-                    CharacterAnimationPose.UpperBodyWeight(sample.IsSwinging, sample.IsBlocking, sample.Dead));
+                    CharacterAnimationPose.UpperBodyWeight(
+                        sample.IsSwinging,
+                        sample.IsBlocking,
+                        sample.Dead,
+                        moveSwinging));
             }
 
             if (this.deathLayer >= 0)

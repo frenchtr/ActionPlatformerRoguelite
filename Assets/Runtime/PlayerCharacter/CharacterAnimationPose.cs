@@ -15,6 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string LocomotionWeight = "LocomotionWeight";
         public const string LocomotionPlayback = "LocomotionPlayback";
         public const string IsSwinging = "IsSwinging";
+        public const string IsMoveSwinging = "IsMoveSwinging";
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
 
@@ -69,6 +70,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float FallSpeed = -12f;
         public const float SpeedDeadzone = 0.01f;
         public const float WeightSnap = 0.001f;
+        public const float MoveSwingSpeed = 1.5f;
+        public const float WalkSlowFallbackSpeed = 2f;
+        public const float WalkFallbackSpeed = 4f;
+        public const float MinimumAuthoredSpeed = 0.5f;
+        public const float SpeedDampSeconds = 0.08f;
+        public const float DashHoldFallback = 0.35f;
 
         public static CharacterAnimationSample Map(CharacterAnimationInput input)
         {
@@ -92,10 +99,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 LocomotionWeight = locomotionWeight,
                 LocomotionPlayback = LocomotionPlayback(
                     input.IsDashing,
+                    input.Grounded,
                     speed,
-                    input.RunReferenceSpeed,
-                    input.DashClipLength,
-                    input.DashDuration),
+                    input.RunReferenceSpeed),
                 IsSwinging = input.IsSwinging,
                 IsBlocking = input.IsBlocking,
                 Dead = input.Dead,
@@ -141,27 +147,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public static float LocomotionPlayback(
             bool isDashing,
+            bool grounded,
             float speed,
-            float runReferenceSpeed,
-            float dashClipLength,
-            float dashDuration)
+            float runReferenceSpeed)
         {
-            if (isDashing)
-            {
-                if (dashClipLength <= 0f || dashDuration <= 0f)
-                {
-                    return 1f;
-                }
-
-                return dashClipLength / dashDuration;
-            }
-
-            if (speed <= 0f || runReferenceSpeed <= 0f)
+            if (isDashing || !grounded || speed <= runReferenceSpeed || runReferenceSpeed <= 0f)
             {
                 return 1f;
             }
 
             return speed / runReferenceSpeed;
+        }
+
+        public static float DampSpeed(
+            float current,
+            float target,
+            float deltaTime,
+            float dampSeconds,
+            float referenceSpeed)
+        {
+            if (dampSeconds <= 0f || deltaTime <= 0f)
+            {
+                return SnapToTarget(target, target);
+            }
+
+            var span = Mathf.Max(referenceSpeed, Mathf.Abs(target), Mathf.Abs(current));
+            var next = Mathf.MoveTowards(current, target, span * deltaTime / dampSeconds);
+            return SnapToTarget(next, target);
+        }
+
+        /// <summary>
+        /// Keeps a grounded moving swing on the full-body clip until the swing ends.
+        /// An airborne swing stays on the upper body.
+        /// </summary>
+        public static bool NextMoveSwing(bool swinging, bool latched, bool grounded, float rawSpeed)
+        {
+            if (!swinging)
+            {
+                return false;
+            }
+
+            if (latched)
+            {
+                return true;
+            }
+
+            return grounded && rawSpeed > MoveSwingSpeed;
         }
 
         /// <summary>
@@ -177,9 +208,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return strikeTime / ActiveDuration;
         }
 
-        public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead)
+        public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead, bool moveSwinging = false)
         {
-            if (dead || (!isSwinging && !isBlocking))
+            if (dead || moveSwinging || (!isSwinging && !isBlocking))
             {
                 return 0f;
             }
@@ -198,6 +229,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public static float VisualYaw(int facingSign)
         {
             return facingSign < 0 ? -90f : 90f;
+        }
+
+        private static float SnapToTarget(float value, float target)
+        {
+            if (Mathf.Abs(value - target) <= WeightSnap)
+            {
+                return target;
+            }
+
+            return value;
         }
 
         private static float SnapComplement(float weight)
