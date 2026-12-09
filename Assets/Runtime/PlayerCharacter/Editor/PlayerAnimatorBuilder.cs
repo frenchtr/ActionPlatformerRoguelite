@@ -849,7 +849,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             set.Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Knight@Jump.");
             set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.");
             set.Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "DashForward_S");
-            set.Backstep = PickRole(byName, new[] { "DashBackward_S", "DashBackward" }, "DashBackward_S");
+            set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX");
             set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S");
             set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S");
             set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.");
@@ -963,7 +963,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             clips.Jump ??= StandIn(controller, "Jump_S", 0.4f, false);
             clips.Fall ??= StandIn(controller, "Fall", 0.6f, true);
             clips.Dash ??= StandIn(controller, "DashForward_S", 0.4f, false);
-            clips.Backstep ??= StandIn(controller, "DashBackward_S", 0.4f, false);
+            clips.Backstep ??= StandIn(controller, "DashBackward", 0.4f, false);
             clips.Attack ??= StandIn(controller, "Attack1", 0.5f, false);
             clips.MoveAttack ??= StandIn(controller, "MoveAttack_S", 0.5f, false);
             clips.Block ??= StandIn(controller, "Block", 1f, true);
