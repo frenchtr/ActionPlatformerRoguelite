@@ -9,12 +9,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     [DisallowMultipleComponent]
     public sealed class AiCharacterPoseSource : MonoBehaviour, ICharacterActionPose
     {
-        public void Contribute(ref bool isSwinging, ref bool isDashing, ref float swingWindow)
+        public void Contribute(ref bool isSwinging, ref bool isDashing, ref SwingTiming timing)
         {
             var verbs = this.GetComponents<AICombatBehaviourBase>();
             for (var i = 0; i < verbs.Length; i++)
             {
-                verbs[i].ContributeActionPose(ref isSwinging, ref isDashing, ref swingWindow);
+                verbs[i].ContributeActionPose(ref isSwinging, ref isDashing, ref timing);
             }
         }
     }

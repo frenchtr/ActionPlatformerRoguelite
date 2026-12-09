@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
@@ -144,7 +145,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         /// <summary>
         /// Raises swing or dash for the shared animator. Idle verbs contribute nothing.
         /// </summary>
-        public void ContributeActionPose(ref bool isSwinging, ref bool isDashing, ref float swingWindow)
+        public void ContributeActionPose(ref bool isSwinging, ref bool isDashing, ref SwingTiming timing)
         {
             if (!this.isActiveAndEnabled || !this.IsRunning)
             {
@@ -154,10 +155,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             AiCharacterPose.Apply(
                 this.MoveId,
                 this.scheduler.Phase,
-                this.scheduler.TelegraphDuration,
+                this.scheduler.Remaining,
+                this.scheduler.RecoveryDuration,
                 ref isSwinging,
                 ref isDashing,
-                ref swingWindow);
+                ref timing);
         }
 
         public virtual bool CanRun => this.isActiveAndEnabled && !this.IsRunning && !this.IsDead();
