@@ -82,6 +82,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             {
                 this.buyLabel.text = presentation.IsEquipped ? "Equipped" : "Equip";
                 this.buyLabel.fontSize = UiTypeScale.CompactButton;
+                this.buyLabel.textWrappingMode = TextWrappingModes.NoWrap;
             }
 
             if (this.buyButton != null)
