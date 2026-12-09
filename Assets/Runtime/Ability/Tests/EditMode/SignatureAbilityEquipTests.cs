@@ -38,6 +38,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(catalog.TryGet(SignatureAbilityIds.Pulse, out var pulse), Is.True);
             Assert.That(pulse.DisplayName, Is.EqualTo("Signature Pulse"));
             Assert.That(pulse.AbilityPrefab, Is.Not.Null);
+            Assert.That(catalog.TryGet(SignatureAbilityIds.DraftBurst, out var draft), Is.True);
+            Assert.That(draft.DisplayName, Is.EqualTo("Draft Burst"));
+            Assert.That(draft.AbilityPrefab, Is.Not.Null);
+            Assert.That(draft.AbilityPrefab, Is.Not.SameAs(pulse.AbilityPrefab));
             Assert.That(catalog.ResolveId(null), Is.EqualTo(SignatureAbilityIds.Pulse));
             Assert.That(catalog.ResolveId("missing-ability"), Is.EqualTo(SignatureAbilityIds.Pulse));
         }

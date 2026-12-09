@@ -7,6 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
     {
         public const string Pulse = "signature-pulse";
 
+        public const string DraftBurst = "draft-burst";
+
         public static string Normalize(string abilityId)
         {
             return string.IsNullOrEmpty(abilityId) ? Pulse : abilityId;
