@@ -23,6 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool releasing;
         private WaveDefinition releasingWave;
         private int spawnedThisRelease;
+        private readonly EncounterArrival arrival = new EncounterArrival();
 
         public WaveScript(RoomWaveDirector host)
         {
@@ -47,27 +48,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void OnSessionArmed()
         {
-            this.ClearTelegraph();
-            this.host.BuildSchedule();
-            var waveCount = this.host.WaveCount;
-            if (waveCount <= 0)
+            if (!this.arrival.TryEngageOnArm(this.host.WaitsForRoomEnter, this.host.IsPlayerInsideRoom))
             {
-                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing formation", this.host);
                 return;
             }
 
-            var telegraphSeconds = this.host.WaveTelegraphSeconds;
-            var state = new WaveEncounterState(
-                waveCount,
-                this.host.PlanWave,
-                telegraphSeconds,
-                this.host.EndlessMode,
-                skipOpeningWaveDelay: telegraphSeconds > 0f);
-            state.Start();
-            this.host.WaveState = state;
-            Debug.Log(
-                $"[RoomWaveDirector] {this.host.RoomId} encounter started ({waveCount} waves, endless={this.host.EndlessMode})",
-                this.host);
+            this.BeginWaves();
         }
 
         public void Tick(float deltaTime)
@@ -123,6 +109,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void OnPlayerEnteredRoom()
         {
+            if (!this.arrival.TryEngageOnEnter())
+            {
+                return;
+            }
+
+            this.BeginWaves();
+        }
+
+        private void BeginWaves()
+        {
+            this.ClearTelegraph();
+            this.host.BuildSchedule();
+            var waveCount = this.host.WaveCount;
+            if (waveCount <= 0)
+            {
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing formation", this.host);
+                return;
+            }
+
+            var telegraphSeconds = this.host.WaveTelegraphSeconds;
+            var state = new WaveEncounterState(
+                waveCount,
+                this.host.PlanWave,
+                telegraphSeconds,
+                this.host.EndlessMode,
+                skipOpeningWaveDelay: telegraphSeconds > 0f);
+            state.Start();
+            this.host.WaveState = state;
+            Debug.Log(
+                $"[RoomWaveDirector] {this.host.RoomId} encounter started ({waveCount} waves, endless={this.host.EndlessMode})",
+                this.host);
         }
 
         public void SpawnWave(WaveDefinition wave)

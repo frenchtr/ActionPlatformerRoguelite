@@ -27,6 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private WaveDefinition releasingWave;
         private int spawnedThisRelease;
         private bool blocked;
+        private readonly EncounterArrival arrival = new EncounterArrival();
 
         public EliteSquadScript(EliteEncounterDirector host)
         {
@@ -52,40 +53,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnSessionArmed()
         {
-            this.ClearTelegraph();
-            this.blocked = false;
-            this.host.BuildSchedule();
-            if (!this.HasSpawnLayout())
+            if (!this.arrival.TryEngageOnArm(this.host.WaitsForRoomEnter, this.host.IsPlayerInsideRoom))
             {
-                this.host.RememberPlan(0, null, 0, 0, null, null);
-                Debug.LogError(
-                    $"[EliteEncounterDirector] {this.host.RoomId} missing spawn table or spawn points",
-                    this.host);
-                this.blocked = true;
                 return;
             }
 
-            var waveCount = this.host.WaveCount;
-            if (waveCount <= 0)
-            {
-                Debug.LogError(
-                    $"[EliteEncounterDirector] {this.host.RoomId} missing formation",
-                    this.host);
-                this.blocked = true;
-                return;
-            }
-
-            var telegraphSeconds = this.host.TelegraphSeconds;
-            this.state = new WaveEncounterState(
-                waveCount,
-                this.PlanWave,
-                telegraphSeconds,
-                endless: false,
-                skipOpeningWaveDelay: telegraphSeconds > 0f);
-            this.state.Start();
-            Debug.Log(
-                $"[EliteEncounterDirector] {this.host.RoomId} encounter started (alive={this.state.AliveCount}, waves={waveCount})",
-                this.host);
+            this.BeginWaves();
         }
 
         public void Tick(float deltaTime)
@@ -139,6 +112,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnPlayerEnteredRoom()
         {
+            if (!this.arrival.TryEngageOnEnter())
+            {
+                return;
+            }
+
+            this.BeginWaves();
+        }
+
+        private void BeginWaves()
+        {
+            this.ClearTelegraph();
+            this.blocked = false;
+            this.host.BuildSchedule();
+            if (!this.HasSpawnLayout())
+            {
+                this.host.RememberPlan(0, null, 0, 0, null, null);
+                Debug.LogError(
+                    $"[EliteEncounterDirector] {this.host.RoomId} missing spawn table or spawn points",
+                    this.host);
+                this.blocked = true;
+                return;
+            }
+
+            var waveCount = this.host.WaveCount;
+            if (waveCount <= 0)
+            {
+                Debug.LogError(
+                    $"[EliteEncounterDirector] {this.host.RoomId} missing formation",
+                    this.host);
+                this.blocked = true;
+                return;
+            }
+
+            var telegraphSeconds = this.host.TelegraphSeconds;
+            this.state = new WaveEncounterState(
+                waveCount,
+                this.PlanWave,
+                telegraphSeconds,
+                endless: false,
+                skipOpeningWaveDelay: telegraphSeconds > 0f);
+            this.state.Start();
+            Debug.Log(
+                $"[EliteEncounterDirector] {this.host.RoomId} encounter started (alive={this.state.AliveCount}, waves={waveCount})",
+                this.host);
         }
 
         internal void ClearTelegraph()

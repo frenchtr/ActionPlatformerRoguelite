@@ -8,7 +8,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
     {
         bool IsDormant { get; }
 
-        /// <summary>Ends dormancy and starts combat / AI. Idempotent.</summary>
+        /// <summary>
+        /// Ends dormancy. Idempotent.
+        /// Wave hosts may still hold their clock until the player enters the room.
+        /// </summary>
         void Wake();
     }
 }
