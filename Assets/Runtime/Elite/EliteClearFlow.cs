@@ -107,13 +107,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 return;
             }
 
-            // The offering is once per run. Every later elite still plays the fanfare
-            // and releases the exit, or the next room stays sealed and never clears.
-            this.openOfferingOnFinish = !this.rewardGranted;
-            if (this.openOfferingOnFinish)
-            {
-                this.rewardGranted = true;
-            }
+            // Each elite clear opens a draft after the beat. A clear that arrives while
+            // that beat or draft is still open only releases the exit.
+            this.openOfferingOnFinish = true;
+            this.rewardGranted = true;
 
             if (this.waitForVictoryFanfare)
             {
