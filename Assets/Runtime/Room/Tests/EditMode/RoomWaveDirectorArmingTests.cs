@@ -73,6 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                 Assert.That(director.HasBegun, Is.False);
                 Assert.That(director.IsDormant, Is.True);
 
+                LogAssert.Expect(LogType.Error, "[RoomWaveDirector] FirstArena missing formation");
                 director.Wake();
                 Assert.That(director.HasBegun, Is.True);
                 Assert.That(director.IsDormant, Is.False);

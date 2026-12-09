@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void EnterBeforeTheClockIsWaiting_DoesNotEngage()
+        public void EnterBeforeWaiting_DoesNotEngage()
         {
             var arrival = new EncounterArrival();
 

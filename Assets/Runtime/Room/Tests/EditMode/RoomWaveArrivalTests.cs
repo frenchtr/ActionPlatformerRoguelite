@@ -4,6 +4,7 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using Unity.Behavior;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -52,25 +53,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void GateUnlockOutside_DoesNotSpawn_EnterStartsTheClockOnce()
+        public void GateUnlockOutside_SpawnsIdle_EnterEnablesAiOnce()
         {
             var fight = this.CreateFight(startOnEnable: false, beginOnRoomEnter: true);
 
             fight.Room.UnlockInhabitants();
             Tick(fight.Director);
 
+            var started = fight.Director.WaveState;
             Assert.That(fight.Director.HasBegun, Is.True);
-            Assert.That(fight.Director.WaveState, Is.Null);
-            Assert.That(fight.Director.AliveCount, Is.EqualTo(0));
-            Assert.That(CountNamed(fight.Root.scene, EnemyName + "_W0_0"), Is.EqualTo(0));
+            Assert.That(started, Is.Not.Null);
+            Assert.That(fight.Director.AliveCount, Is.GreaterThan(0));
+            Assert.That(CountNamed(fight.Root.scene, EnemyName + "_W0_0"), Is.EqualTo(1));
+            var agent = Agent(fight.Root.scene, EnemyName + "_W0_0");
+            Assert.That(agent.enabled, Is.False);
+            Assert.That(agent.gameObject.activeSelf, Is.True);
 
             this.PlacePlayer(fight.Root.transform.position);
             Poll(fight.Enter);
-            var started = fight.Director.WaveState;
-            Assert.That(started, Is.Not.Null);
-
-            Tick(fight.Director);
             var alive = fight.Director.AliveCount;
+
+            Assert.That(fight.Director.WaveState, Is.SameAs(started));
+            Assert.That(agent.enabled, Is.True);
             Assert.That(alive, Is.GreaterThan(0));
             Assert.That(CountNamed(fight.Root.scene, EnemyName + "_W0_0"), Is.EqualTo(1));
 
@@ -82,11 +86,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 
             Assert.That(fight.Director.WaveState, Is.SameAs(started));
             Assert.That(fight.Director.AliveCount, Is.EqualTo(alive));
+            Assert.That(agent.enabled, Is.True);
             Assert.That(CountNamed(fight.Root.scene, EnemyName + "_W0_0"), Is.EqualTo(1));
         }
 
         [Test]
-        public void UnlockWhilePlayerIsAlreadyInside_StartsDuringArm()
+        public void UnlockWhilePlayerIsAlreadyInside_SpawnsWithAi()
         {
             var fight = this.CreateFight(startOnEnable: false, beginOnRoomEnter: true);
             this.PlacePlayer(fight.Root.transform.position);
@@ -97,6 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Tick(fight.Director);
             Assert.That(fight.Director.AliveCount, Is.GreaterThan(0));
             Assert.That(CountNamed(fight.Root.scene, EnemyName + "_W0_0"), Is.EqualTo(1));
+            Assert.That(Agent(fight.Root.scene, EnemyName + "_W0_0").enabled, Is.True);
         }
 
         [Test]
@@ -123,6 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Tick(fight.Director);
             Assert.That(fight.Director.AliveCount, Is.GreaterThan(0));
             Assert.That(CountNamed(fight.Root.scene, EnemyName + "_W0_0"), Is.EqualTo(1));
+            Assert.That(Agent(fight.Root.scene, EnemyName + "_W0_0").enabled, Is.True);
         }
 
         [Test]
@@ -137,6 +144,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Tick(fight.Director);
             Assert.That(fight.Director.AliveCount, Is.GreaterThan(0));
             Assert.That(CountNamed(fight.Root.scene, EnemyName + "_W0_0"), Is.EqualTo(1));
+            Assert.That(Agent(fight.Root.scene, EnemyName + "_W0_0").enabled, Is.True);
         }
 
         private Fight CreateFight(bool startOnEnable, bool beginOnRoomEnter)
@@ -160,6 +168,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             enemy.SetActive(false);
             enemy.transform.SetParent(root.transform, false);
             enemy.AddComponent<HealthBehaviour>();
+            enemy.AddComponent<BehaviorGraphAgent>();
+            enemy.SetActive(true);
 
             var room = root.AddComponent<RoomModule>();
             room.Configure(TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.RoomType.Horde, "ArrivalHorde");
@@ -226,6 +236,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
                     Object.DestroyImmediate(root);
                 }
             }
+        }
+
+        private static BehaviorGraphAgent Agent(Scene scene, string objectName)
+        {
+            GameObject spawned = null;
+            var roots = scene.GetRootGameObjects();
+            for (var i = 0; i < roots.Length; i++)
+            {
+                if (roots[i] != null && roots[i].name == objectName)
+                {
+                    spawned = roots[i];
+                    break;
+                }
+            }
+
+            Assert.That(spawned, Is.Not.Null, objectName);
+            var agent = spawned.GetComponent<BehaviorGraphAgent>();
+            Assert.That(agent, Is.Not.Null, objectName);
+            return agent;
         }
 
         private static int CountNamed(Scene scene, string objectName)
