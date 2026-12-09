@@ -15,6 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
 
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
+        private const string SquarePath = "Assets/Runtime/UI/Square.png";
+
         [Test]
         public void Variant_UsesTheDialogChrome()
         {
@@ -46,6 +48,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
                 .GetField("_consoleLogText", BindingFlags.Instance | BindingFlags.NonPublic)
                 .GetValue(console);
             Assert.That(log.fontSize, Is.EqualTo(UiTypeScale.Body));
+            Assert.That(log.font, Is.EqualTo(font));
+            Assert.That(log.color, Is.EqualTo(Color.white));
+
+            var square = AssetDatabase.LoadAssetAtPath<Sprite>(SquarePath);
+            var panel = Panels(console)[0];
+            Assert.That(panel.sprite, Is.EqualTo(square));
+            Assert.That(panel.type, Is.EqualTo(Image.Type.Simple));
+
+            var container = (RectTransform)typeof(QuantumConsole)
+                .GetField("_containerRect", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(console);
+            Assert.That(container.name, Is.EqualTo("ConsoleRect"));
+
+            var blur = FindBlur(console);
+            Assert.That(blur, Is.Not.Null);
+            Assert.That(blur.enabled, Is.False);
         }
 
         [Test]
@@ -68,6 +86,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             {
                 Object.DestroyImmediate(spawn);
             }
+        }
+
+        private static MonoBehaviour FindBlur(QuantumConsole console)
+        {
+            foreach (var behaviour in console.GetComponents<MonoBehaviour>())
+            {
+                if (behaviour != null && behaviour.GetType().Name == "BlurShaderController")
+                {
+                    return behaviour;
+                }
+            }
+
+            return null;
         }
 
         private static Image[] Panels(QuantumConsole console)
