@@ -127,19 +127,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public bool TryConsumeSpawn(out WaveDefinition wave)
         {
             wave = default;
-            if (this.cleared || this.waitingToSpawn || this.waveIndex < 0 || this.waveIndex >= this.waveCount)
+            if (this.cleared || this.waitingToSpawn || this.aliveCount > 0)
             {
                 return false;
             }
 
-            if (this.aliveCount > 0)
+            // An empty plan used to set aliveCount to 0 and then consume again forever,
+            // so the last wave never spawned and the room never cleared.
+            var skipped = 0;
+            var guard = this.waveCount + 1;
+            while (!this.cleared && !this.waitingToSpawn && this.aliveCount <= 0)
             {
-                return false;
+                if (this.waveIndex < 0 || this.waveIndex >= this.waveCount || skipped > guard)
+                {
+                    return false;
+                }
+
+                skipped++;
+                var opened = this.openedWave;
+                if (opened.Count > 0)
+                {
+                    wave = opened;
+                    this.aliveCount = opened.Count;
+                    return true;
+                }
+
+                this.BeginNextWaveOrClear();
             }
 
-            wave = this.openedWave;
-            this.aliveCount = wave.Count;
-            return true;
+            return false;
+        }
+
+        /// <summary>
+        /// The telegraph went away before those enemies existed. Drop them from the
+        /// living count so a missing last spawn cannot pin the room.
+        /// </summary>
+        public void ForgetUnspawned(int unspawned)
+        {
+            if (this.cleared || unspawned <= 0 || this.aliveCount <= 0)
+            {
+                return;
+            }
+
+            if (unspawned >= this.aliveCount)
+            {
+                this.aliveCount = 0;
+                this.waitingToSpawn = false;
+                this.BeginNextWaveOrClear();
+                return;
+            }
+
+            this.aliveCount -= unspawned;
         }
 
         /// <summary>

@@ -15,5 +15,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// Boss death plays its own Timeline instead of the generic clear fanfare.
         /// </summary>
         public bool SuppressClearFanfare { get; init; }
+
+        /// <summary>
+        /// When true, the east exit stays sealed until <see cref="ExitHoldReleasedSignal"/>.
+        /// Elite victory keeps the next room from arming while the fanfare is still playing.
+        /// </summary>
+        public bool HoldExit { get; init; }
+    }
+
+    /// <summary>
+    /// The held east exit may open. Published when an elite victory beat ends.
+    /// </summary>
+    public readonly struct ExitHoldReleasedSignal
+    {
     }
 }

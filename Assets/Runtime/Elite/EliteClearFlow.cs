@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private bool waitingForFanfare;
         private bool waitingForOffering;
         private bool rewardGranted;
+        private bool openOfferingOnFinish;
         private bool publishingFanfareRequest;
         private bool deferredOffering;
 
@@ -55,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         public void ResetForNewRun()
         {
             this.rewardGranted = false;
+            this.openOfferingOnFinish = false;
             this.waitingForFanfare = false;
             this.waitingForOffering = false;
             this.deferredOffering = false;
@@ -76,13 +78,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void OnRunEnded(RunEndedSignal signal)
         {
+            _ = signal;
+            this.ReleaseHeldExit();
             this.ResetForNewRun();
         }
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
-            if (this.tracker.HasEnded || this.rewardGranted)
+            if (this.tracker.HasEnded)
             {
+                this.ReleaseHeldExit();
                 return;
             }
 
@@ -91,14 +96,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 return;
             }
 
-            this.rewardGranted = true;
+            if (this.waitingForFanfare)
+            {
+                return;
+            }
+
+            if (this.waitingForOffering)
+            {
+                this.ReleaseHeldExit();
+                return;
+            }
+
+            // The offering is once per run. Every later elite still plays the fanfare
+            // and releases the exit, or the next room stays sealed and never clears.
+            this.openOfferingOnFinish = !this.rewardGranted;
+            if (this.openOfferingOnFinish)
+            {
+                this.rewardGranted = true;
+            }
+
             if (this.waitForVictoryFanfare)
             {
                 this.BeginFanfare();
                 return;
             }
 
-            this.PushOffering();
+            this.FinishBeat();
         }
 
         private void OnFanfareFinished(EliteVictoryFanfareFinishedSignal signal)
@@ -116,13 +139,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 return;
             }
 
-            this.PushOffering();
+            this.FinishBeat();
         }
 
         private void BeginFanfare()
         {
             if (this.tracker.HasEnded)
             {
+                this.ReleaseHeldExit();
                 return;
             }
 
@@ -138,29 +162,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 this.publishingFanfareRequest = false;
             }
 
+            if (this.tracker.HasEnded)
+            {
+                this.waitingForFanfare = false;
+                this.openOfferingOnFinish = false;
+                this.ReleaseHeldExit();
+                return;
+            }
+
             if (this.deferredOffering)
             {
                 this.deferredOffering = false;
-                this.PushOffering();
+                this.FinishBeat();
                 return;
             }
 
-            if (!request.Accepted && this.waitingForFanfare && !this.tracker.HasEnded)
+            if (!request.Accepted && this.waitingForFanfare)
             {
-                this.PushOffering();
+                this.FinishBeat();
             }
         }
 
-        private void PushOffering()
+        private void FinishBeat()
         {
-            if (this.tracker.HasEnded)
+            this.waitingForFanfare = false;
+            this.ReleaseHeldExit();
+            if (!this.openOfferingOnFinish || this.tracker.HasEnded)
             {
                 return;
             }
 
-            this.waitingForFanfare = false;
+            this.openOfferingOnFinish = false;
             this.waitingForOffering = true;
-
             if (this.pushEliteOffering == null)
             {
                 this.waitingForOffering = false;
@@ -168,6 +201,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             this.pushEliteOffering.Invoke();
+        }
+
+        private void ReleaseHeldExit()
+        {
+            this.signalBus.Publish(new ExitHoldReleasedSignal());
         }
 
         private void OnOfferingTaken(OfferingTakenSignal signal)

@@ -40,6 +40,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// </summary>
         public bool SuppressClearFanfare { get; set; }
 
+        /// <summary>
+        /// Elite victory holds the east exit until the fanfare beat ends.
+        /// </summary>
+        public bool HoldExit { get; set; }
+
         public event Action ClearedPublished;
 
         public void Configure(ISignalBus signalBus, string nextRoomId)
@@ -170,7 +175,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             if (!this.tracker.TryPublishCleared(
                     isCleared: this.script.IsCleared,
                     suppressPublish: this.script.SuppressClearPublish,
-                    suppressClearFanfare: this.SuppressClearFanfare))
+                    suppressClearFanfare: this.SuppressClearFanfare,
+                    holdExit: this.HoldExit))
             {
                 return;
             }

@@ -63,9 +63,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.EliteVictoryBan
             this.StopTransition();
             this.ApplyHiddenPose();
 
+            // Unscaled so a pause opened during the beat cannot freeze the banner
+            // and leave the east exit sealed.
+            this.showTweenSettings.useUnscaledTime = true;
+            this.hideTweenSettings.useUnscaledTime = true;
+
             var outPosition = this.restPosition + Vector2.up * (this.slideOffset * 0.5f);
 
-            this.transition = Sequence.Create()
+            this.transition = Sequence.Create(useUnscaledTime: true)
                 .Group(Tween.Alpha(this.canvasGroup, 1f, this.showTweenSettings))
                 .Group(Tween.Scale(this.rectTransform, Vector3.one, this.showTweenSettings))
                 .Group(Tween.UIAnchoredPosition(this.rectTransform, this.restPosition, this.showTweenSettings))
