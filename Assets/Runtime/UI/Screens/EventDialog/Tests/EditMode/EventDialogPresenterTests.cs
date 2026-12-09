@@ -77,6 +77,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
             presenter.Dispose();
         }
 
+        [Test]
+        public void Open_WithTwoOptions_ReportsTheChosenIndex()
+        {
+            var view = new FakeView();
+            int? chosen = null;
+            var presenter = new EventDialogPresenter(view, index => chosen = index);
+            presenter.Initialize();
+            presenter.Open(new EventDialogContent(Line, new[] { "Stay.", "Go." }));
+
+            Assert.That(view.LastOptions.Count, Is.EqualTo(2));
+            view.Raise(1);
+            Assert.That(chosen, Is.EqualTo(1));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Content_AcceptsOneToThreeOptions()
+        {
+            Assert.That(new EventDialogContent(Line, new[] { "Stay." }).IsComplete, Is.True);
+            Assert.That(new EventDialogContent(Line, new[] { "Stay.", "Go." }).IsComplete, Is.True);
+            Assert.That(new EventDialogContent(" ", new[] { "Stay." }).IsComplete, Is.False);
+            Assert.That(new EventDialogContent(Line, new[] { "Stay.", " " }).IsComplete, Is.False);
+            Assert.That(new EventDialogContent(Line, System.Array.Empty<string>()).IsComplete, Is.False);
+            Assert.That(
+                new EventDialogContent(Line, new[] { "A", "B", "C", "D" }).IsComplete,
+                Is.False);
+        }
+
         private sealed class FakeView : IEventDialogView
         {
             public event System.Action<int> OptionChosen;
