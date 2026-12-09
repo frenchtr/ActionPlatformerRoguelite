@@ -107,6 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
             this.squadScript = new EliteSquadScript(this);
             this.session = new EncounterSession(this.squadScript);
+            this.session.SuppressClearFanfare = true;
             this.squadScript.AttachTracker(this.session.Tracker);
             this.session.ClearedPublished += this.OnClearedPublished;
             this.session.SetRoomIdSource(this.ReadShellRoomId);
