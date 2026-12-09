@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -53,7 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var host = new Host().With<IWeaponLoadout>(weapon);
             template.Create(new EffectSituation(host, template)).Invoke();
 
-            Assert.That(weapon.RecoveryDuration, Is.EqualTo(AttackModule.MinimumRecoveryDuration).Within(0.001f));
+            Assert.That(weapon.RecoveryDuration, Is.EqualTo(WeaponModule.MinimumRecoveryDuration).Within(0.001f));
 
             Object.DestroyImmediate(template);
         }
@@ -216,7 +217,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             public void ReduceRecoveryDuration(float amount)
             {
                 this.RecoveryDuration = Mathf.Max(
-                    AttackModule.MinimumRecoveryDuration,
+                    WeaponModule.MinimumRecoveryDuration,
                     this.RecoveryDuration - amount);
             }
 

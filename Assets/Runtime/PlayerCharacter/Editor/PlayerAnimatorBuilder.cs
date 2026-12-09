@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -216,7 +217,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("motor").objectReferenceValue = root.GetComponent<KinematicCharacterMotor>();
                 serialized.FindProperty("movement").objectReferenceValue = root.GetComponent<CharacterMovementController>();
                 serialized.FindProperty("dash").objectReferenceValue = root.GetComponent<DashModule>();
-                serialized.FindProperty("attack").objectReferenceValue = root.GetComponent<AttackModule>();
+                serialized.FindProperty("weapon").objectReferenceValue = root.GetComponent<WeaponModule>();
                 serialized.FindProperty("block").objectReferenceValue = root.GetComponent<BlockModule>();
                 serialized.FindProperty("defeat").objectReferenceValue = root.GetComponent<PlayerDefeatSequence>();
                 serialized.FindProperty("visualRoot").objectReferenceValue = visual;

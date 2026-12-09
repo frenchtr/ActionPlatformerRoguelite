@@ -1,6 +1,8 @@
 using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -25,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private DashModule dash;
 
         [SerializeField]
-        private AttackModule attack;
+        private WeaponModule weapon;
 
         [SerializeField]
         private BlockModule block;
@@ -146,7 +148,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.actionPoses[i]?.Contribute(ref aiSwinging, ref aiDashing, ref aiWindow);
             }
 
-            var swinging = (this.attack != null && this.attack.IsSwinging) || aiSwinging;
+            var swinging = this.IsWeaponSwinging() || aiSwinging;
             var window = aiSwinging && aiWindow > 0f ? aiWindow : this.swingWindowSeconds;
             var input = new CharacterAnimationInput
             {
@@ -226,6 +228,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
         }
 
+        private bool IsWeaponSwinging()
+        {
+            var ability = this.weapon != null ? this.weapon.ActiveAbility : null;
+            return ability != null && ability.State != AbilityState.Idle;
+        }
+
         private void ApplyVisualYaw()
         {
             if (this.visualRoot == null || this.movement == null)
@@ -278,9 +286,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.dash = this.GetComponent<DashModule>();
             }
 
-            if (this.attack == null)
+            if (this.weapon == null)
             {
-                this.attack = this.GetComponent<AttackModule>();
+                this.weapon = this.GetComponent<WeaponModule>();
             }
 
             if (this.block == null)

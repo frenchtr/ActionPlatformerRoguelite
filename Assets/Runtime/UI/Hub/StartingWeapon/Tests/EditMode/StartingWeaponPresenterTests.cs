@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.StartingWeapon
+{
+    public class StartingWeaponPresenterTests
+    {
+        [Test]
+        public void Refresh_ShowsOneEquippedRow_AndChoosingItEquips()
+        {
+            var weapon = ScriptableObject.CreateInstance<StartingWeaponDefinition>();
+            SetId(weapon, "starter_weapon", "Starter Sword", "A face-aimed swing.");
+            var progression = new FakeProgression(weapon);
+            var view = new FakeView();
+            var presenter = new StartingWeaponPresenter(view, progression);
+            presenter.Initialize();
+
+            Assert.That(view.LastRows.Count, Is.EqualTo(1));
+            Assert.That(view.LastRows[0].Id, Is.EqualTo("starter_weapon"));
+            Assert.That(view.LastRows[0].Title, Is.EqualTo("Starter Sword"));
+            Assert.That(view.LastRows[0].Description, Is.EqualTo("A face-aimed swing."));
+            Assert.That(view.LastRows[0].IsEquipped, Is.True);
+
+            view.Click("starter_weapon");
+
+            Assert.That(progression.EquipCalls, Is.EqualTo(1));
+            Assert.That(progression.LastEquipped, Is.EqualTo("starter_weapon"));
+            Assert.That(view.LastRows[0].IsEquipped, Is.True);
+
+            presenter.Dispose();
+        }
+
+        private static void SetId(
+            StartingWeaponDefinition weapon,
+            string id,
+            string displayName,
+            string description)
+        {
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            weapon.GetType().GetField("id", flags)?.SetValue(weapon, id);
+            weapon.GetType().GetField("displayName", flags)?.SetValue(weapon, displayName);
+            weapon.GetType().GetField("description", flags)?.SetValue(weapon, description);
+        }
+
+        private sealed class FakeView : IStartingWeaponView
+        {
+            public List<StartingWeaponRowPresentation> LastRows { get; private set; } =
+                new List<StartingWeaponRowPresentation>();
+
+            public event System.Action<string> EquipClicked;
+
+            public event System.Action CloseClicked
+            {
+                add { }
+                remove { }
+            }
+
+            public void Show()
+            {
+            }
+
+            public void Hide()
+            {
+            }
+
+            public void SetRows(IReadOnlyList<StartingWeaponRowPresentation> rows)
+            {
+                this.LastRows = new List<StartingWeaponRowPresentation>(rows);
+            }
+
+            public void Click(string weaponId)
+            {
+                this.EquipClicked?.Invoke(weaponId);
+            }
+        }
+
+        private sealed class FakeProgression : IMetaProgressionService
+        {
+            private readonly List<StartingWeaponDefinition> weapons;
+
+            public FakeProgression(StartingWeaponDefinition weapon)
+            {
+                this.weapons = new List<StartingWeaponDefinition> { weapon };
+                this.Equipped = weapon.Id;
+            }
+
+            public int EquipCalls { get; private set; }
+
+            public string LastEquipped { get; private set; }
+
+            public string Equipped { get; private set; }
+
+            public IReadOnlyList<MetaUpgradeDefinition> Upgrades =>
+                new List<MetaUpgradeDefinition>();
+
+            public IReadOnlyList<StartingWeaponDefinition> StartingWeapons => this.weapons;
+
+            public string EquippedStartingWeaponId => this.Equipped;
+
+            public bool Owns(string upgradeId)
+            {
+                return false;
+            }
+
+            public bool IsRelicUnlocked(RelicDefinition relic)
+            {
+                return true;
+            }
+
+            public int GetAdditionalOfferingRerollsPerOffering()
+            {
+                return 0;
+            }
+
+            public bool TryPurchase(MetaUpgradeDefinition upgrade)
+            {
+                return false;
+            }
+
+            public bool TryGrant(MetaUpgradeDefinition upgrade)
+            {
+                return false;
+            }
+
+            public void ClearOwnedUpgrades()
+            {
+            }
+
+            public IMetaEffectApplicator CreateEffectApplicator()
+            {
+                return null;
+            }
+
+            public void Save()
+            {
+            }
+
+            public bool TryEquipStartingWeapon(string weaponId)
+            {
+                this.EquipCalls++;
+                this.LastEquipped = weaponId;
+                this.Equipped = weaponId;
+                return true;
+            }
+        }
+    }
+}

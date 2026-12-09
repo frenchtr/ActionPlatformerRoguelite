@@ -882,7 +882,7 @@ MonoBehaviour:
   motor: {fileID: 3557900276737143454}
   movement: {fileID: 4990662465962530539}
   dash: {fileID: 0}
-  attack: {fileID: 0}
+  weapon: {fileID: 0}
   block: {fileID: 0}
   defeat: {fileID: 0}
   health: {fileID: 0}
