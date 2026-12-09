@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbility;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -31,12 +33,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Signatur
             var rows = new List<SignatureAbilityRowPresentation>
             {
                 new SignatureAbilityRowPresentation { Id = "signature-pulse", IsEquipped = false },
-                new SignatureAbilityRowPresentation { Id = "draft-burst", IsEquipped = true },
+                new SignatureAbilityRowPresentation { Id = "arc", IsEquipped = true },
             };
 
             Assert.That(SignatureAbilityView.PreferredRowIndex(rows), Is.EqualTo(1));
             rows[0] = new SignatureAbilityRowPresentation { Id = "signature-pulse", IsEquipped = true };
-            rows[1] = new SignatureAbilityRowPresentation { Id = "draft-burst", IsEquipped = false };
+            rows[1] = new SignatureAbilityRowPresentation { Id = "arc", IsEquipped = false };
             Assert.That(SignatureAbilityView.PreferredRowIndex(rows), Is.EqualTo(0));
             Assert.That(SignatureAbilityView.PreferredRowIndex(null), Is.EqualTo(-1));
         }
@@ -48,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Signatur
             var eventSystem = eventSystemGo.GetComponent<EventSystem>();
             var view = this.CreateView();
 
-            view.SetRows(Rows(equippedId: "draft-burst"));
+            view.SetRows(Rows(equippedId: "arc"));
 
             var selected = eventSystem.currentSelectedGameObject;
             Assert.That(selected, Is.Not.Null);
@@ -61,6 +63,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Signatur
             Assert.That(selected, Is.Not.Null);
             Assert.That(selected.transform.parent.name, Is.EqualTo("Row0"));
             Assert.That(selected.GetComponent<Button>().interactable, Is.True);
+        }
+
+        [Test]
+        public void Bind_ShowsEquipStateOnlyOnTheButton()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<SignatureAbilityRowView>(
+                "Assets/Runtime/UI/Hub/SignatureAbility/SignatureAbilityRow.prefab");
+            var row = Object.Instantiate(prefab);
+            this.created.Add(row.gameObject);
+
+            row.Bind(new SignatureAbilityRowPresentation
+            {
+                Id = "arc",
+                Title = "Arc",
+                IsEquipped = true,
+            });
+
+            Assert.That(row.transform.Find("Buy/Label").GetComponent<TMP_Text>().text, Is.EqualTo("Equipped"));
+            Assert.That(row.transform.Find("Meta").gameObject.activeSelf, Is.False);
+
+            row.Bind(new SignatureAbilityRowPresentation
+            {
+                Id = "signature-pulse",
+                Title = "Pulse",
+                IsEquipped = false,
+            });
+
+            Assert.That(row.transform.Find("Buy/Label").GetComponent<TMP_Text>().text, Is.EqualTo("Equip"));
+            Assert.That(row.transform.Find("Meta").gameObject.activeSelf, Is.False);
         }
 
         private SignatureAbilityView CreateView()
@@ -94,14 +125,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Signatur
                 new SignatureAbilityRowPresentation
                 {
                     Id = "signature-pulse",
-                    Title = "Signature Pulse",
+                    Title = "Pulse",
                     IsEquipped = equippedId == "signature-pulse",
                 },
                 new SignatureAbilityRowPresentation
                 {
-                    Id = "draft-burst",
-                    Title = "Draft Burst",
-                    IsEquipped = equippedId == "draft-burst",
+                    Id = "arc",
+                    Title = "Arc",
+                    IsEquipped = equippedId == "arc",
                 },
             };
         }

@@ -298,11 +298,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 damageEffect.Damage = this.damageStat.Value;
             }
 
-            var selfAim = abilityRoot.GetComponent<SelfAim>()
-                ?? abilityRoot.GetComponentInChildren<SelfAim>(true);
-            if (selfAim != null && this.radiusStat != null)
+            if (this.radiusStat != null)
             {
-                selfAim.Radius = this.radiusStat.Value;
+                var selfAim = abilityRoot.GetComponent<SelfAim>()
+                    ?? abilityRoot.GetComponentInChildren<SelfAim>(true);
+                if (selfAim != null)
+                {
+                    selfAim.Radius = this.radiusStat.Value;
+                }
+
+                var forwardBox = abilityRoot.GetComponent<ForwardBoxResolver>()
+                    ?? abilityRoot.GetComponentInChildren<ForwardBoxResolver>(true);
+                if (forwardBox != null)
+                {
+                    forwardBox.ForwardOffset = this.radiusStat.Value;
+                }
             }
         }
 

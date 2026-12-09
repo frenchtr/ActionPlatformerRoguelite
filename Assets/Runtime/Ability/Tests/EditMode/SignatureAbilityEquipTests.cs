@@ -36,14 +36,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 "Assets/Runtime/Ability/Signature Ability Catalog.asset");
             Assert.That(catalog, Is.Not.Null);
             Assert.That(catalog.TryGet(SignatureAbilityIds.Pulse, out var pulse), Is.True);
-            Assert.That(pulse.DisplayName, Is.EqualTo("Signature Pulse"));
+            Assert.That(pulse.DisplayName, Is.EqualTo("Pulse"));
+            Assert.That(pulse.Description, Is.EqualTo("Blast nearby foes."));
             Assert.That(pulse.AbilityPrefab, Is.Not.Null);
-            Assert.That(catalog.TryGet(SignatureAbilityIds.DraftBurst, out var draft), Is.True);
-            Assert.That(draft.DisplayName, Is.EqualTo("Draft Burst"));
-            Assert.That(draft.AbilityPrefab, Is.Not.Null);
-            Assert.That(draft.AbilityPrefab, Is.Not.SameAs(pulse.AbilityPrefab));
+            Assert.That(pulse.AbilityPrefab.GetComponent<SelfAim>(), Is.Not.Null);
+            Assert.That(pulse.AbilityPrefab.GetComponent<SphereAoEResolver>(), Is.Not.Null);
+
+            Assert.That(catalog.TryGet(SignatureAbilityIds.Arc, out var arc), Is.True);
+            Assert.That(arc.DisplayName, Is.EqualTo("Arc"));
+            Assert.That(arc.Description, Is.EqualTo("Cut foes in front of you."));
+            Assert.That(arc.AbilityPrefab, Is.Not.Null);
+            Assert.That(arc.AbilityPrefab, Is.Not.SameAs(pulse.AbilityPrefab));
+            Assert.That(arc.AbilityPrefab.GetComponent<FacingAim>(), Is.Not.Null);
+            Assert.That(arc.AbilityPrefab.GetComponent<ForwardBoxResolver>(), Is.Not.Null);
+            Assert.That(arc.AbilityPrefab.GetComponent<SelfAim>(), Is.Null);
+            Assert.That(arc.AbilityPrefab.GetComponent<SphereAoEResolver>(), Is.Null);
+
             Assert.That(catalog.ResolveId(null), Is.EqualTo(SignatureAbilityIds.Pulse));
             Assert.That(catalog.ResolveId("missing-ability"), Is.EqualTo(SignatureAbilityIds.Pulse));
+            Assert.That(SignatureAbilityIds.Normalize("draft-burst"), Is.EqualTo(SignatureAbilityIds.Arc));
+        }
+
+        [Test]
+        public void Equip_Arc_UsesTheSharedRadiusAsForwardReach()
+        {
+            var caster = CreateCaster();
+            if (caster.Radius == null)
+            {
+                typeof(AbilityCasterModule)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(caster, null);
+            }
+
+            var catalog = AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(
+                "Assets/Runtime/Ability/Signature Ability Catalog.asset");
+            var radius = caster.Radius.Value;
+            Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Arc), Is.True);
+            Assert.That(caster.ActiveAbility, Is.Not.Null, "active ability missing after equip");
+
+            var box = caster.ActiveAbility.GetComponent<ForwardBoxResolver>();
+            Assert.That(box, Is.Not.Null, caster.ActiveAbility.name);
+            Assert.That(box.ForwardOffset, Is.EqualTo(radius).Within(0.001f));
+            Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Arc));
+            Assert.That(caster.ActiveAbility.GetComponent<ForwardBurstFeedbackEffect>(), Is.Not.Null);
+
+            Object.DestroyImmediate(caster.gameObject);
         }
 
         [Test]

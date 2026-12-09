@@ -40,10 +40,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbilit
             this.view.CloseClicked -= this.OnCloseClicked;
         }
 
+        internal const string NextRunStatus = "Equipped for the next run.";
+
         public void Refresh()
         {
             var equippedId = this.catalog.ResolveId(this.metaProgression.EquippedSignatureAbilityId);
-            var equippedName = equippedId;
             var rows = new List<SignatureAbilityRowPresentation>();
             var entries = this.catalog.Entries;
             for (var i = 0; i < entries.Count; i++)
@@ -52,11 +53,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbilit
                 if (entry == null || string.IsNullOrEmpty(entry.Id))
                 {
                     continue;
-                }
-
-                if (string.Equals(entry.Id, equippedId, StringComparison.Ordinal))
-                {
-                    equippedName = entry.DisplayName;
                 }
 
                 rows.Add(new SignatureAbilityRowPresentation
@@ -68,7 +64,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbilit
                 });
             }
 
-            this.view.SetStatus($"Equipped: {equippedName}");
+            this.view.SetStatus(NextRunStatus);
             this.view.SetRows(rows);
         }
 

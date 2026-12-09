@@ -71,26 +71,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbilit
                 this.descriptionText.color = DialogChromePalette.InkDim;
             }
 
-            if (this.costText != null)
-            {
-                this.costText.text = presentation.IsEquipped ? "Equipped" : string.Empty;
-                this.costText.fontSize = UiTypeScale.Caption;
-                this.costText.color = DialogChromePalette.Ember;
-            }
-
-            if (this.statusText != null)
-            {
-                this.statusText.fontSize = UiTypeScale.Caption;
-                this.statusText.text = presentation.IsEquipped ? "Equipped" : "Available";
-                this.statusText.color = presentation.IsEquipped
-                    ? DialogChromePalette.Ember
-                    : DialogChromePalette.Ink;
-            }
+            HideMetaColumn();
 
             if (this.buyLabel != null)
             {
                 this.buyLabel.text = presentation.IsEquipped ? "Equipped" : "Equip";
                 this.buyLabel.fontSize = UiTypeScale.CompactButton;
+                this.buyLabel.textWrappingMode = TextWrappingModes.NoWrap;
             }
 
             if (this.buyButton != null)
@@ -100,6 +87,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbilit
             }
 
             this.chrome?.Refresh();
+        }
+
+        private void HideMetaColumn()
+        {
+            var column = this.statusText != null
+                ? this.statusText.transform.parent
+                : this.costText != null ? this.costText.transform.parent : null;
+            if (column != null && column != this.transform)
+            {
+                column.gameObject.SetActive(false);
+                return;
+            }
+
+            if (this.costText != null)
+            {
+                this.costText.text = string.Empty;
+                this.costText.gameObject.SetActive(false);
+            }
+
+            if (this.statusText != null)
+            {
+                this.statusText.text = string.Empty;
+                this.statusText.gameObject.SetActive(false);
+            }
         }
 
         private void OnEquipClicked()

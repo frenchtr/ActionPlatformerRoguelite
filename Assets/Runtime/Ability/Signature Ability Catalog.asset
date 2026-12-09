@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.SignatureAbilityCatalog
   entries:
   - id: signature-pulse
-    displayName: Signature Pulse
+    displayName: Pulse
     description: Blast nearby foes.
     abilityPrefab: {fileID: 3557725944520020281, guid: 73c3ba105f609e3168c1b0ef5b738f49, type: 3}
-  - id: draft-burst
-    displayName: Draft Burst
-    description: Placeholder flash. Equip this to see the swap.
+  - id: arc
+    displayName: Arc
+    description: Cut foes in front of you.
     abilityPrefab: {fileID: 3557725944520020281, guid: a170000000000018a1b2c3d4e5f67818, type: 3}

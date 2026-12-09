@@ -7,11 +7,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
     {
         public const string Pulse = "signature-pulse";
 
-        public const string DraftBurst = "draft-burst";
+        public const string Arc = "arc";
 
         public static string Normalize(string abilityId)
         {
-            return string.IsNullOrEmpty(abilityId) ? Pulse : abilityId;
+            if (string.IsNullOrEmpty(abilityId))
+            {
+                return Pulse;
+            }
+
+            // Earlier builds saved the forward cut under this placeholder id.
+            if (abilityId == "draft-burst")
+            {
+                return Arc;
+            }
+
+            return abilityId;
         }
     }
 }

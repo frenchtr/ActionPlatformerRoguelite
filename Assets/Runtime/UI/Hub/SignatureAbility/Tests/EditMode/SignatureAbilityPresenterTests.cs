@@ -27,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Signatur
             Assert.That(view.Rows[0].IsEquipped, Is.True);
             Assert.That(view.Rows[1].Id, Is.EqualTo("test-slash"));
             Assert.That(view.Rows[1].IsEquipped, Is.False);
-            Assert.That(view.Status, Is.EqualTo("Equipped: Signature Pulse"));
+            Assert.That(view.Status, Is.EqualTo(SignatureAbilityPresenter.NextRunStatus));
 
             presenter.Dispose();
             Object.DestroyImmediate(service);
@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Signatur
             Assert.That(swapped, Is.EqualTo("test-slash"));
             Assert.That(view.Rows[0].IsEquipped, Is.False);
             Assert.That(view.Rows[1].IsEquipped, Is.True);
-            Assert.That(view.Status, Is.EqualTo("Equipped: Test Slash"));
+            Assert.That(view.Status, Is.EqualTo(SignatureAbilityPresenter.NextRunStatus));
 
             service.Dispose();
             var reloaded = CreateService();
