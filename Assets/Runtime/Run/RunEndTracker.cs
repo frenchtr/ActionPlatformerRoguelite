@@ -265,6 +265,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.EndRun(RunOutcome.Victory);
         }
 
+        /// <summary>
+        /// Drops the newest non-starter row with this id and publishes the updated build.
+        /// </summary>
+        public bool TryRemoveLatestChoice(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return false;
+            }
+
+            for (var i = this.build.Count - 1; i >= 0; i--)
+            {
+                var row = this.build[i];
+                if (row.Source == RunChoiceSource.Starter)
+                {
+                    continue;
+                }
+
+                if (!string.Equals(row.Id, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                this.build.RemoveAt(i);
+                this.PublishBuildChanged();
+                return true;
+            }
+
+            return false;
+        }
+
         private void OnOfferingTaken(OfferingTakenSignal signal)
         {
             if (this.hasEnded || string.IsNullOrEmpty(signal.DisplayName))
