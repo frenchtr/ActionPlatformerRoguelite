@@ -15,8 +15,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "UniTask",
-        "PrimeTween.Runtime",
-        "QFSW.QC"
+        "PrimeTween.Runtime"
     ],
     "includePlatforms": [
         "Editor"
