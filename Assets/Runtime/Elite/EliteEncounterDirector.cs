@@ -13,8 +13,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 {
     /// <summary>
     /// Plays the room's formation schedule, then publishes <see cref="RoomClearedSignal"/> when the last wave is empty.
-    /// Prefetch may load the Elite scene early. Stays <see cref="IDormantEncounter">dormant</see>
+    /// Prefetch may load the Elite scene early. The session stays <see cref="IDormantEncounter">dormant</see>
     /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
+    /// When <see cref="beginOnRoomEnter"/> is set, the squad spawns in place and keeps its AI idle
+    /// until the player is inside.
     /// </summary>
     public sealed class EliteEncounterDirector : MonoBehaviour, IDormantEncounter, IEncounterBudgetDebugSource
     {
@@ -100,6 +102,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void Awake()
         {
+            this.EnsureSession();
+        }
+
+        /// <summary>
+        /// Edit Mode tests, and a host enabled before Awake, can reach OnEnable first.
+        /// Building the session here keeps arming safe either way.
+        /// </summary>
+        private void EnsureSession()
+        {
+            if (this.session != null)
+            {
+                return;
+            }
+
             if (this.room == null)
             {
                 this.room = EncounterRoomResolver.Resolve(this);
@@ -254,9 +270,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void BeginEncounter()
         {
+            this.EnsureSession();
             this.session.Configure(this.Bus, this.ReadShellRoomId());
             this.session.Wake();
         }
+
+        internal bool WaitsForRoomEnter => this.beginOnRoomEnter && !this.startOnEnable;
+
+        internal bool IsPlayerInsideRoom => this.room != null && this.room.IsPlayerInside();
+
+        internal WaveEncounterState WaveState => this.squadScript?.WaveState;
 
         /// <summary>
         /// Ends the fight and publishes one <see cref="RoomClearedSignal"/>.
@@ -288,6 +311,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void OnEnable()
         {
+            this.EnsureSession();
             this.session.Configure(this.Bus, this.ReadShellRoomId());
             this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
         }
