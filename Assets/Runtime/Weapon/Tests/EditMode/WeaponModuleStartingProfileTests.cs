@@ -22,20 +22,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var riposte = go.GetComponent<SwingDamageEffect>().RiposteMultiplier;
 
             weapon.ApplyStartingProfile(
-                28f,
-                0.16f,
-                0.5f,
-                new Vector3(3.4f, 1.8f, 1.5f),
-                2.1f);
+                36f,
+                0.2f,
+                0.58f,
+                new Vector3(3.6f, 2f, 1.5f),
+                2.2f,
+                0.85f);
 
             var stat = weapon.Damage as Stat;
-            Assert.That(stat.Base, Is.EqualTo(28f).Within(0.001f));
+            Assert.That(stat.Base, Is.EqualTo(36f).Within(0.001f));
             Assert.That(stat.Base, Is.Not.EqualTo(before).Within(0.001f));
-            Assert.That(go.GetComponent<SwingDamageEffect>().Damage, Is.EqualTo(28f).Within(0.001f));
-            Assert.That(go.GetComponent<ActiveWindowDelivery>().Duration, Is.EqualTo(0.16f).Within(0.001f));
-            Assert.That(go.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.5f).Within(0.001f));
-            Assert.That(go.GetComponent<ForwardBoxResolver>().ForwardOffset, Is.EqualTo(2.1f).Within(0.001f));
-            Assert.That(go.GetComponent<ForwardBoxResolver>().HitboxSize.x, Is.EqualTo(3.4f).Within(0.001f));
+            Assert.That(go.GetComponent<SwingDamageEffect>().Damage, Is.EqualTo(36f).Within(0.001f));
+            Assert.That(go.GetComponent<ActiveWindowDelivery>().Duration, Is.EqualTo(0.2f).Within(0.001f));
+            Assert.That(go.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.58f).Within(0.001f));
+            Assert.That(go.GetComponent<ForwardBoxResolver>().ForwardOffset, Is.EqualTo(2.2f).Within(0.001f));
+            Assert.That(go.GetComponent<ForwardBoxResolver>().HitboxSize.x, Is.EqualTo(3.6f).Within(0.001f));
+            Assert.That(go.GetComponent<ImpactShakeEffect>().Force, Is.EqualTo(0.85f).Within(0.001f));
             Assert.That(go.GetComponent<SwingDamageEffect>().RiposteMultiplier, Is.EqualTo(riposte).Within(0.001f));
 
             stat.AddModifier(new StatModifier(
@@ -47,10 +49,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             weapon.Reset();
 
-            Assert.That(stat.Base, Is.EqualTo(28f).Within(0.001f));
+            Assert.That(stat.Base, Is.EqualTo(36f).Within(0.001f));
             Assert.That(stat.Modifiers.Count, Is.EqualTo(0));
-            Assert.That(go.GetComponent<SwingDamageEffect>().Damage, Is.EqualTo(28f).Within(0.001f));
-            Assert.That(go.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(go.GetComponent<SwingDamageEffect>().Damage, Is.EqualTo(36f).Within(0.001f));
+            Assert.That(go.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.58f).Within(0.001f));
+            Assert.That(go.GetComponent<ImpactShakeEffect>().Force, Is.EqualTo(0.85f).Within(0.001f));
             Assert.That(weapon.IsEvolved, Is.False);
             Assert.That(go.GetComponent<SwingDamageEffect>().RiposteMultiplier, Is.EqualTo(riposte).Within(0.001f));
 

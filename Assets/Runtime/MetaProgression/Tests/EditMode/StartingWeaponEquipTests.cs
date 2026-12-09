@@ -66,6 +66,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             reloaded.Dispose();
         }
 
+        [Test]
+        public void LegacyIds_ResolveToTheRenamedWeapons()
+        {
+            File.WriteAllText(
+                this.tempPath,
+                JsonUtility.ToJson(new MetaProgressData
+                {
+                    equippedWeaponId = "placeholder_cleaver",
+                    balance = 4,
+                }));
+
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var sword = CreateWeapon("shortsword", "Shortsword");
+            var cleaver = CreateWeapon("cleaver", "Cleaver");
+            var service = CreateService(wallet, sword, cleaver);
+            service.Initialize(new MetaProgressFileStore(this.tempPath));
+
+            Assert.That(service.EquippedStartingWeaponId, Is.EqualTo("cleaver"));
+            Assert.That(service.EquippedStartingWeapon.DisplayName, Is.EqualTo("Cleaver"));
+
+            service.Dispose();
+        }
+
         private static MetaProgressionService CreateService(
             MetaCurrencyWallet wallet,
             params StartingWeaponDefinition[] weapons)
