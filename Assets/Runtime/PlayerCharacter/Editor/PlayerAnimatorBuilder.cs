@@ -75,24 +75,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var airborne = BuildAirborneTree(controller, clips);
             var baseMachine = controller.layers[0].stateMachine;
             ClearStates(baseMachine);
-            var locomotion = baseMachine.AddState("Locomotion");
+            var locomotion = baseMachine.AddState("Locomotion", new Vector3(280f, 80f, 0f));
             locomotion.motion = grounded;
             locomotion.speed = 1f;
             locomotion.speedParameterActive = true;
             locomotion.speedParameter = CharacterAnimationParameters.LocomotionPlayback;
-            var air = baseMachine.AddState("Airborne");
+            var air = baseMachine.AddState("Airborne", new Vector3(280f, 260f, 0f));
             air.motion = airborne;
             air.speed = 1f;
-            var dash = baseMachine.AddState("Dash");
+            var dash = baseMachine.AddState("Dash", new Vector3(560f, 20f, 0f));
             dash.motion = clips.Dash;
             dash.speed = 0f;
             dash.cycleOffset = DashHoldOffset(clips.Dash);
-            var backstep = baseMachine.AddState("Backstep");
+            var backstep = baseMachine.AddState("Backstep", new Vector3(560f, 200f, 0f));
             var backstepClip = clips.Backstep != null ? clips.Backstep : clips.Dash;
             backstep.motion = backstepClip;
             backstep.speed = 0f;
             backstep.cycleOffset = CharacterAnimationPose.BackstepHold;
-            var moveSwing = baseMachine.AddState("MoveSwing");
+            var moveSwing = baseMachine.AddState("MoveSwing", new Vector3(560f, 380f, 0f));
             moveSwing.motion = clips.MoveAttack;
             moveSwing.speed = 1f;
             moveSwing.speedParameterActive = true;
@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var upperMachine = CreateMachine(controller, CharacterAnimationParameters.UpperBodyLayer);
             BuildSwing(upperMachine, clips);
             var deathMachine = CreateMachine(controller, CharacterAnimationParameters.DeathLayer);
-            var death = deathMachine.AddState("Death");
+            var death = deathMachine.AddState("Death", new Vector3(300f, 120f, 0f));
             death.motion = clips.Death;
             deathMachine.defaultState = death;
 
@@ -537,9 +537,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 
         private static void BuildSwing(AnimatorStateMachine machine, PlayerAnimatorClipSet clips)
         {
-            var empty = machine.AddState("Empty");
-            var swing = machine.AddState("Swing");
-            var block = machine.AddState("Block");
+            var empty = machine.AddState("Empty", new Vector3(280f, 40f, 0f));
+            var swing = machine.AddState("Swing", new Vector3(280f, 220f, 0f));
+            var block = machine.AddState("Block", new Vector3(560f, 130f, 0f));
             machine.defaultState = empty;
 
             swing.motion = clips.Attack;
