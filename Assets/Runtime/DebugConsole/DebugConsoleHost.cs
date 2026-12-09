@@ -1,4 +1,3 @@
-using System.Reflection;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using QFSW.QC;
@@ -22,11 +21,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         public const string InputLockReason = "debug-console";
         public const string ToggleActionMap = "Debug";
         public const string ToggleActionName = "ToggleConsole";
-
-        private static readonly FieldInfo ActivateOnStartupField =
-            typeof(QuantumConsole).GetField(
-                "_activateOnStartup",
-                BindingFlags.Instance | BindingFlags.NonPublic);
 
         [SerializeField]
         private GameObject quantumConsolePrefab;
@@ -110,21 +104,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                 return false;
             }
 
-            var instance = Instantiate(this.quantumConsolePrefab, this.transform);
+            // Parent is inactive, so the prefab's OnEnable (and its activate-on-startup scan)
+            // waits until we reparent onto the host.
+            var spawnRoot = new GameObject("DebugConsoleSpawn");
+            spawnRoot.SetActive(false);
+            spawnRoot.transform.SetParent(this.transform, false);
+
+            var instance = Instantiate(this.quantumConsolePrefab, spawnRoot.transform);
             instance.name = this.quantumConsolePrefab.name;
             instance.transform.localScale = Vector3.one;
-            this.consoleRoot = instance.transform;
             this.console = instance.GetComponentInChildren<QuantumConsole>(true);
             if (this.console == null)
             {
                 Debug.LogError("[DebugConsoleHost] Instantiated prefab has no QuantumConsole component.", this);
                 Destroy(instance);
+                Destroy(spawnRoot);
                 this.consoleRoot = null;
                 return false;
             }
 
-            // Prefab defaults to activate-on-enable; keep the host as the only open/close owner.
-            ActivateOnStartupField?.SetValue(this.console, false);
+            DebugConsoleStartup.Apply(this.console);
+            instance.transform.SetParent(this.transform, false);
+            Destroy(spawnRoot);
+            this.consoleRoot = instance.transform;
 
             if (this.keyConfig != null)
             {
