@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -14,6 +15,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.Signals;
 using UnityEngine;
+using UnityEngine.TestTools;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
@@ -211,7 +213,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var sustain = CreateStub("Mending", OfferingKind.Sustain);
             var ability = CreateStub("Quickened Focus", OfferingKind.AbilityUpgrade);
             var pool = CreatePool(weapon, sustain, ability);
-            var conversation = CreateLanternKeeperConversation();
+            var rewards = CreateRewards(bus, pool);
+            var conversation = CreateLanternKeeperConversation(rewards);
             var expected = kind switch
             {
                 OfferingKind.WeaponUpgrade => weapon,
@@ -231,6 +234,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 SetField(npc, "signalBus", bus);
                 SetField(npc, "uiService", service);
                 SetField(npc, "offeringPool", pool);
+                SetField(npc, "rewardService", rewards);
                 SetField(npc, "conversation", conversation);
 
                 var clears = 0;
@@ -273,6 +277,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Object.DestroyImmediate(dialog.gameObject);
                 Object.DestroyImmediate(roomObject);
                 Object.DestroyImmediate(conversation);
+                Object.DestroyImmediate(rewards);
                 DestroyPool(pool);
                 Object.DestroyImmediate(root.gameObject);
                 DestroyLayers(layers);
@@ -297,7 +302,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var dialog = CreateDialog(service);
             SetField(root, "eventDialogScreen", dialog);
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
-            var conversation = CreateLanternKeeperConversation();
+            var rewards = CreateRewards(bus, pool);
+            var conversation = CreateLanternKeeperConversation(rewards);
 
             var roomObject = new GameObject("EventRoom");
             var npcObject = new GameObject("EventNpc");
@@ -311,6 +317,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 SetField(npc, "signalBus", bus);
                 SetField(npc, "uiService", service);
                 SetField(npc, "offeringPool", pool);
+                SetField(npc, "rewardService", rewards);
                 SetField(npc, "conversation", conversation);
 
                 var clears = 0;
@@ -321,6 +328,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 
                 Assert.That(npc.TryOpenDialog(), Is.True);
                 Assert.That(dialog.TryChoose(1), Is.True);
+                LogAssert.Expect(LogType.Warning, "[Reward] No Sustain offering could be drawn.");
                 Assert.That(dialog.TryChoose(0), Is.True);
                 Assert.That(clears, Is.EqualTo(1));
                 Assert.That(taken, Is.EqualTo(0));
@@ -332,6 +340,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Object.DestroyImmediate(dialog.gameObject);
                 Object.DestroyImmediate(roomObject);
                 Object.DestroyImmediate(conversation);
+                Object.DestroyImmediate(rewards);
                 Object.DestroyImmediate(pool);
                 Object.DestroyImmediate(root.gameObject);
                 DestroyLayers(layers);
@@ -344,8 +353,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             }
         }
 
-        private static ConversationAsset CreateLanternKeeperConversation()
+        private static RewardService CreateRewards(ScriptableSignalBus bus, CompositeOfferingPool pool)
         {
+            var rewards = ScriptableObject.CreateInstance<RewardService>();
+            SetField(rewards, "signalBus", bus);
+            rewards.BindPool(pool);
+            return rewards;
+        }
+
+        private static ConversationAsset CreateLanternKeeperConversation(RewardService rewards = null)
+        {
+            var grudge = ConversationNode.Call(default, null, 3);
+            var wound = ConversationNode.Call(default, null, 6);
+            var nothing = ConversationNode.Call(default, null, 9);
+            if (rewards != null)
+            {
+                grudge.Action.AddListener(rewards.GrantWeaponUpgrade);
+                wound.Action.AddListener(rewards.GrantSustain);
+                nothing.Action.AddListener(rewards.GrantAbilityUpgrade);
+            }
+
             var asset = ScriptableObject.CreateInstance<ConversationAsset>();
             asset.SetCompiled(
                 default,
@@ -362,21 +389,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                         LanternKeeperChoices.Grudge,
                         LanternKeeperChoices.GrudgeReply,
                         2),
-                    ConversationNode.Effect(default, OfferingKind.WeaponUpgrade, null, 3),
+                    grudge,
                     ConversationNode.End(default),
                     ConversationNode.Choice(
                         default,
                         LanternKeeperChoices.Wound,
                         LanternKeeperChoices.WoundReply,
                         5),
-                    ConversationNode.Effect(default, OfferingKind.Sustain, null, 6),
+                    wound,
                     ConversationNode.End(default),
                     ConversationNode.Choice(
                         default,
                         LanternKeeperChoices.Nothing,
                         LanternKeeperChoices.NothingReply,
                         8),
-                    ConversationNode.Effect(default, OfferingKind.AbilityUpgrade, null, 9),
+                    nothing,
                     ConversationNode.End(default),
                 });
             return asset;

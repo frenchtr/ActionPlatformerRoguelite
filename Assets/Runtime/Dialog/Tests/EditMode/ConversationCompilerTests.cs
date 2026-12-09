@@ -3,7 +3,6 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using Unity.GraphToolkit.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -33,9 +32,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                         Assert.That(beat.Line, Is.EqualTo(LanternKeeperChoices.Line));
                         Assert.That(beat.ChoiceIndices.Length, Is.EqualTo(3));
 
-                        AssertChoice(asset, beat.ChoiceIndices[0], LanternKeeperChoices.Grudge, OfferingKind.WeaponUpgrade);
-                        AssertChoice(asset, beat.ChoiceIndices[1], LanternKeeperChoices.Wound, OfferingKind.Sustain);
-                        AssertChoice(asset, beat.ChoiceIndices[2], LanternKeeperChoices.Nothing, OfferingKind.AbilityUpgrade);
+                        AssertChoice(asset, beat.ChoiceIndices[0], LanternKeeperChoices.Grudge);
+                        AssertChoice(asset, beat.ChoiceIndices[1], LanternKeeperChoices.Wound);
+                        AssertChoice(asset, beat.ChoiceIndices[2], LanternKeeperChoices.Nothing);
                     }
                     finally
                     {
@@ -121,23 +120,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Assert.That(asset.TryGetNode(asset.StartIndex, out var beat), Is.True);
             Assert.That(beat.Line, Is.EqualTo(LanternKeeperChoices.Line));
             Assert.That(beat.ChoiceIndices.Length, Is.EqualTo(3));
+            AssertCall(asset, beat.ChoiceIndices[0], "GrantWeaponUpgrade");
+            AssertCall(asset, beat.ChoiceIndices[1], "GrantSustain");
+            AssertCall(asset, beat.ChoiceIndices[2], "GrantAbilityUpgrade");
         }
 
-        private static void AssertChoice(
-            ConversationAsset asset,
-            int choiceIndex,
-            string label,
-            OfferingKind kind)
+        private static void AssertChoice(ConversationAsset asset, int choiceIndex, string label)
         {
             Assert.That(asset.TryGetNode(choiceIndex, out var choice), Is.True);
             Assert.That(choice.Kind, Is.EqualTo(ConversationNodeKind.Choice));
             Assert.That(choice.Label, Is.EqualTo(label));
-            Assert.That(asset.TryGetNode(choice.Next, out var effect), Is.True);
-            Assert.That(effect.Kind, Is.EqualTo(ConversationNodeKind.Effect));
-            Assert.That(effect.OfferingKind, Is.EqualTo(kind));
-            Assert.That(effect.SpecificOffering, Is.Null);
-            Assert.That(asset.TryGetNode(effect.Next, out var end), Is.True);
+            Assert.That(asset.TryGetNode(choice.Next, out var call), Is.True);
+            Assert.That(call.Kind, Is.EqualTo(ConversationNodeKind.Call));
+            Assert.That(asset.TryGetNode(call.Next, out var end), Is.True);
             Assert.That(end.Kind, Is.EqualTo(ConversationNodeKind.End));
+        }
+
+        private static void AssertCall(ConversationAsset asset, int choiceIndex, string methodName)
+        {
+            Assert.That(asset.TryGetNode(choiceIndex, out var choice), Is.True);
+            Assert.That(asset.TryGetNode(choice.Next, out var call), Is.True);
+            Assert.That(call.Action, Is.Not.Null);
+            Assert.That(call.Action.GetPersistentEventCount(), Is.EqualTo(1));
+            Assert.That(call.Action.GetPersistentMethodName(0), Is.EqualTo(methodName));
+            Assert.That(call.Action.GetPersistentTarget(0), Is.Not.Null);
         }
 
         private static void BuildLantern(ConversationGraph graph)
@@ -151,9 +157,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 start.GetOutputPortByName(ConversationPorts.Next),
                 beat.GetInputPortByName(ConversationPorts.In));
 
-            Link(graph, beat, LanternKeeperChoices.Grudge, LanternKeeperChoices.GrudgeReply, OfferingKind.WeaponUpgrade, 160f);
-            Link(graph, beat, LanternKeeperChoices.Wound, LanternKeeperChoices.WoundReply, OfferingKind.Sustain, 0f);
-            Link(graph, beat, LanternKeeperChoices.Nothing, LanternKeeperChoices.NothingReply, OfferingKind.AbilityUpgrade, -160f);
+            Link(graph, beat, LanternKeeperChoices.Grudge, LanternKeeperChoices.GrudgeReply, 160f);
+            Link(graph, beat, LanternKeeperChoices.Wound, LanternKeeperChoices.WoundReply, 0f);
+            Link(graph, beat, LanternKeeperChoices.Nothing, LanternKeeperChoices.NothingReply, -160f);
         }
 
         private static void Link(
@@ -161,7 +167,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             BeatNode beat,
             string label,
             string reply,
-            OfferingKind kind,
             float y)
         {
             beat.CreateBlockNode<ChoiceNode>();
@@ -169,13 +174,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Set(choice, ConversationPorts.Label, label);
             Set(choice, ConversationPorts.Reply, reply);
 
-            var effect = new EffectNode { Position = new Vector2(520f, y) };
+            var call = new CallNode { Position = new Vector2(520f, y) };
             var end = new EndNode { Position = new Vector2(760f, y) };
-            graph.AddNode(effect);
+            graph.AddNode(call);
             graph.AddNode(end);
-            Set(effect, ConversationPorts.Kind, kind);
-            graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), effect.GetInputPortByName(ConversationPorts.In));
-            graph.Connect(effect.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
+            graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), call.GetInputPortByName(ConversationPorts.In));
+            graph.Connect(call.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
         }
 
         private static void Set<T>(Node node, string optionName, T value)
