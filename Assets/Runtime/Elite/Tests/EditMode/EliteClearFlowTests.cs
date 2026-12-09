@@ -178,6 +178,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void SecondEliteClear_PlaysFanfare_AndDoesNotOfferAgain()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            var releases = 0;
+            using var flow = new EliteClearFlow(
+                bus,
+                tracker,
+                () => offered++,
+                waitForVictoryFanfare: true);
+            bus.Subscribe<EliteVictoryFanfareRequestedSignal>(signal => signal.Request.Accept());
+            bus.Subscribe<ExitHoldReleasedSignal>(_ => releases++);
+
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+            bus.Publish(new EliteVictoryFanfareFinishedSignal());
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(releases, Is.EqualTo(1));
+
+            bus.Publish(new OfferingTakenSignal { DisplayName = "Blood Oak" });
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+            Assert.That(flow.IsWaitingForFanfare, Is.True);
+            Assert.That(offered, Is.EqualTo(1));
+
+            bus.Publish(new EliteVictoryFanfareFinishedSignal());
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(flow.IsWaitingForFanfare, Is.False);
+            Assert.That(releases, Is.EqualTo(2));
+            Assert.That(flow.RewardGranted, Is.True);
+        }
+
+        [Test]
         public void RunEnded_ResetsRewardSoNextEliteClearCanGrantAgain()
         {
             var bus = new SignalBus();
