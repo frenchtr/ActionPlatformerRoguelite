@@ -77,6 +77,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             this.rowIds.Clear();
             this.equipButtons.Clear();
 
+            var preferredIndex = PreferredRowIndex(presentations);
+            Button equippedButton = null;
             for (var i = 0; i < this.rows.Count; i++)
             {
                 var row = this.rows[i];
@@ -100,12 +102,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
                 if (equip != null && equip.interactable && equip.gameObject.activeInHierarchy)
                 {
                     this.equipButtons.Add(equip);
+                    if (i == preferredIndex)
+                    {
+                        equippedButton = equip;
+                    }
                 }
             }
 
             this.WireNavigation();
             Canvas.ForceUpdateCanvases();
-            this.FocusDefault();
+            this.FocusButton(equippedButton);
         }
 
         private void WireNavigation()
@@ -142,23 +148,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             }
         }
 
-        private void FocusDefault()
+        internal static int PreferredRowIndex(IReadOnlyList<StartingWeaponRowPresentation> presentations)
         {
+            if (presentations == null || presentations.Count == 0)
+            {
+                return -1;
+            }
+
+            for (var i = 0; i < presentations.Count; i++)
+            {
+                if (presentations[i].IsEquipped)
+                {
+                    return i;
+                }
+            }
+
+            return 0;
+        }
+
+        private void FocusButton(Button preferred)
+        {
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                return;
+            }
+
+            if (preferred != null && preferred.gameObject.activeInHierarchy)
+            {
+                eventSystem.SetSelectedGameObject(preferred.gameObject);
+                return;
+            }
+
             if (this.equipButtons.Count > 0)
             {
-                var eventSystem = EventSystem.current;
-                if (eventSystem != null)
-                {
-                    eventSystem.SetSelectedGameObject(this.equipButtons[0].gameObject);
-                }
-
+                eventSystem.SetSelectedGameObject(this.equipButtons[0].gameObject);
                 return;
             }
 
             if (this.closeButton != null)
             {
-                var eventSystem = EventSystem.current;
-                eventSystem?.SetSelectedGameObject(this.closeButton.gameObject);
+                eventSystem.SetSelectedGameObject(this.closeButton.gameObject);
             }
         }
 

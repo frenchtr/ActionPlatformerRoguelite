@@ -38,7 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             this.equippedWeaponId = string.Empty;
 
             var data = this.store.Load() ?? new MetaProgressData();
-            this.equippedWeaponId = data.equippedWeaponId ?? string.Empty;
+            this.equippedWeaponId = this.CanonicalEquippedId(data.equippedWeaponId ?? string.Empty);
             if (this.wallet != null)
             {
                 this.wallet.SetBalanceSilent(data.balance);
@@ -142,6 +142,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             this.ContainsStartingWeapon(this.equippedWeaponId)
                 ? this.equippedWeaponId
                 : this.DefaultStartingWeaponId();
+
+        private string CanonicalEquippedId(string weaponId)
+        {
+            if (this.ContainsStartingWeapon(weaponId))
+            {
+                return weaponId;
+            }
+
+            if (string.Equals(weaponId, "starter_weapon", StringComparison.Ordinal)
+                && this.ContainsStartingWeapon("shortsword"))
+            {
+                return "shortsword";
+            }
+
+            if (string.Equals(weaponId, "placeholder_cleaver", StringComparison.Ordinal)
+                && this.ContainsStartingWeapon("cleaver"))
+            {
+                return "cleaver";
+            }
+
+            return weaponId ?? string.Empty;
+        }
 
         public StartingWeaponDefinition EquippedStartingWeapon
         {

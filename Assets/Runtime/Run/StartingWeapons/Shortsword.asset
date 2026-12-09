@@ -10,13 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a11c30e8b4d64f2a9e7c1b5d0f3a6c82, type: 3}
-  m_Name: Starter Weapon
+  m_Name: Shortsword
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.StartingWeaponDefinition
-  id: starter_weapon
-  displayName: Starter Sword
-  description: A face-aimed swing. This run starts with it.
+  id: shortsword
+  displayName: Shortsword
+  description: A quick face-aimed swing.
   damage: 14
   activeDuration: 0.12
   recoveryDuration: 0.23
   hitboxSize: {x: 2, y: 1.6, z: 1.5}
   hitboxForwardOffset: 1.3
+  impactShake: 0

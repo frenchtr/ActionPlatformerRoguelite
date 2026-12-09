@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     public sealed class StartingWeaponDefinition : ScriptableObject
     {
         [SerializeField]
-        private string id = "starter_weapon";
+        private string id = "shortsword";
 
         [SerializeField]
         private string displayName;
@@ -32,6 +32,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private float hitboxForwardOffset = 1.3f;
 
+        [SerializeField]
+        private float impactShake;
+
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
         public string DisplayName =>
@@ -48,5 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public Vector3 HitboxSize => this.hitboxSize;
 
         public float HitboxForwardOffset => this.hitboxForwardOffset;
+
+        public float ImpactShake => this.impactShake;
     }
 }

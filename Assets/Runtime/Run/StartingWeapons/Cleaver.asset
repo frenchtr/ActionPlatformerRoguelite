@@ -10,13 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a11c30e8b4d64f2a9e7c1b5d0f3a6c82, type: 3}
-  m_Name: Placeholder Cleaver
+  m_Name: Cleaver
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.StartingWeaponDefinition
-  id: placeholder_cleaver
-  displayName: Placeholder Cleaver
-  description: Placeholder. A slow, heavy swing that reaches farther.
-  damage: 28
-  activeDuration: 0.16
-  recoveryDuration: 0.5
-  hitboxSize: {x: 3.4, y: 1.8, z: 1.5}
-  hitboxForwardOffset: 2.1
+  id: cleaver
+  displayName: Cleaver
+  description: A slow, heavy swing that reaches farther. Hits shake the camera.
+  damage: 36
+  activeDuration: 0.2
+  recoveryDuration: 0.58
+  hitboxSize: {x: 3.6, y: 2, z: 1.5}
+  hitboxForwardOffset: 2.2
+  impactShake: 0.85

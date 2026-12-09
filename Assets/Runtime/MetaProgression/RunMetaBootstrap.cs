@@ -154,7 +154,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 weapon.ActiveDuration,
                 weapon.RecoveryDuration,
                 weapon.HitboxSize,
-                weapon.HitboxForwardOffset);
+                weapon.HitboxForwardOffset,
+                weapon.ImpactShake);
         }
 
         public void ClearShopStock()

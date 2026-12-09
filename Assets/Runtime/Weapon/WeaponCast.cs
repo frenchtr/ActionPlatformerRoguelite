@@ -51,6 +51,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 host.AddComponent<SwingFeedback>();
             }
 
+            if (host.GetComponent<ImpactShakeEffect>() == null)
+            {
+                host.AddComponent<ImpactShakeEffect>();
+            }
+
             ability.AutoBindFromSiblings();
             return ability;
         }
