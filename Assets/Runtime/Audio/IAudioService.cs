@@ -4,6 +4,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
     {
         void Play(SoundCue cue);
 
+        /// <summary>
+        /// Plays <paramref name="cue"/> on a spatial voice at <paramref name="worldPosition"/>.
+        /// One-shots from different emitters are not gated by the cue's shared interval.
+        /// </summary>
+        void PlayAt(SoundCue cue, UnityEngine.Vector3 worldPosition);
+
         void Stop(SoundCue cue);
 
         /// <summary>

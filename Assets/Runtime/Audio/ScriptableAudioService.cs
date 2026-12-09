@@ -46,6 +46,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.service?.Play(cue);
         }
 
+        public void PlayAt(SoundCue cue, Vector3 worldPosition)
+        {
+            this.EnsureInitialized();
+            this.service?.PlayAt(cue, worldPosition);
+        }
+
         public void Stop(SoundCue cue)
         {
             this.EnsureInitialized();
