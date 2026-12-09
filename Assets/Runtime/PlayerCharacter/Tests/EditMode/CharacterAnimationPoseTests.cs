@@ -39,6 +39,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(sample.DashWeight, Is.EqualTo(1f));
             Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
             Assert.That(sample.LocomotionPlayback, Is.EqualTo(1f));
+            Assert.That(sample.IsBackstepping, Is.False);
+        }
+
+        [Test]
+        public void Map_BackstepHoldsARetreatPose_WithoutTheForwardDash()
+        {
+            var input = Grounded(horizontalSpeed: 14f);
+            input.IsBackstepping = true;
+
+            var sample = CharacterAnimationPose.Map(input);
+
+            Assert.That(sample.IsBackstepping, Is.True);
+            Assert.That(sample.IsDashing, Is.False);
+            Assert.That(sample.DashWeight, Is.EqualTo(0f));
+            Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
+            Assert.That(sample.LocomotionPlayback, Is.EqualTo(1f));
         }
 
         [Test]
@@ -95,6 +111,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(sample.GroundedWeight, Is.EqualTo(0f));
             Assert.That(sample.AirborneWeight, Is.EqualTo(1f));
             Assert.That(sample.DashWeight, Is.EqualTo(0f));
+            Assert.That(sample.IsBackstepping, Is.False);
+            Object.DestroyImmediate(body);
+        }
+
+        [Test]
+        public void Apply_RaisesBackstep_WhileTheModuleRetreats()
+        {
+            var body = new GameObject(nameof(this.Apply_RaisesBackstep_WhileTheModuleRetreats));
+            body.SetActive(false);
+            var backstep = body.AddComponent<BackstepModule>();
+            var animator = body.AddComponent<CharacterAnimator>();
+            body.SetActive(true);
+
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { BackstepDown = true },
+                Motor = new CharacterMotorSnapshot { IsStableOnGround = true },
+                DeltaTime = 0.016f,
+                FacingSign = 1,
+            };
+            var velocity = Vector3.zero;
+            backstep.ContributeVelocity(context, ref velocity);
+
+            var sample = animator.Apply(0.016f);
+
+            Assert.That(backstep.IsBackstepping, Is.True);
+            Assert.That(sample.IsBackstepping, Is.True);
+            Assert.That(sample.IsDashing, Is.False);
+            Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
             Object.DestroyImmediate(body);
         }
 

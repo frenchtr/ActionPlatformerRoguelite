@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEditor;
 using UnityEngine;
 
@@ -17,6 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(clips.UsedStandIn, Is.False);
             Assert.That(AssetDatabase.GetAssetPath(clips.Attack), Does.Contain("Attack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("DashForward_S"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.Backstep), Does.Contain("DashBackward_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.MoveAttack), Does.Contain("MoveAttack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Run), Does.Contain("Knight@Run."));
             Assert.That(AssetDatabase.GetAssetPath(clips.Jump), Does.Contain("Knight@Jump."));
@@ -26,6 +29,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(clips.Death), Does.Contain("Knight@Death."));
             Assert.That(clips.Attack.length, Is.GreaterThan(0.2f));
             Assert.That(clips.Run.length, Is.GreaterThan(0.2f));
+        }
+
+        [Test]
+        public void PlayerController_HoldsTheBackwardDashOnBackstep()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(PlayerAnimatorBuilder.ControllerPath);
+            Assert.That(controller, Is.Not.Null);
+            Assert.That(
+                controller.parameters.Any(parameter => parameter.name == CharacterAnimationParameters.IsBackstepping && parameter.type == AnimatorControllerParameterType.Bool),
+                Is.True);
+            var backstep = controller.layers[0].stateMachine.states
+                .Select(child => child.state)
+                .First(state => state.name == "Backstep");
+            Assert.That(AssetDatabase.GetAssetPath(backstep.motion), Does.Contain("DashBackward_S"));
+            Assert.That(backstep.speed, Is.EqualTo(0f));
         }
 
         [Test]
