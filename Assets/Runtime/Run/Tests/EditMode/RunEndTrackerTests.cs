@@ -462,6 +462,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             {
             }
 
+            public void SetAbilityId(string abilityId)
+            {
+                this.AbilityId = abilityId ?? string.Empty;
+            }
+
             public void EndRun()
             {
                 this.EndRunCalls++;

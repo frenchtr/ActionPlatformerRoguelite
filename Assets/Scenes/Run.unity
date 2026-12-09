@@ -804,6 +804,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression.RunMetaBootstrap
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
   player: {fileID: 0}
+  signatureAbilityCatalog: {fileID: 11400000, guid: a170000000000005a1b2c3d4e5f67805, type: 2}
 --- !u!4 &1527138114
 Transform:
   m_ObjectHideFlags: 0

@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -262,11 +263,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.resolveDependencies();
 
-                var kit = starterKit != null ? starterKit : this.defaultStarterKit;
-                if (kit != null && this.runSession != null)
-                {
-                    this.runSession.BeginRun(kit);
-                }
+                this.BeginSession(starterKit != null ? starterKit : this.defaultStarterKit);
 
                 HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
@@ -465,11 +462,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.resolveDependencies();
 
-                var kit = this.defaultStarterKit;
-                if (kit != null && this.runSession != null)
-                {
-                    this.runSession.BeginRun(kit);
-                }
+                this.BeginSession(this.defaultStarterKit);
 
                 HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
@@ -492,6 +485,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.beginInProgress = false;
             }
+        }
+
+        private void BeginSession(StarterKitDefinition kit)
+        {
+            if (kit == null || this.runSession == null)
+            {
+                return;
+            }
+
+            this.runSession.BeginRun(kit);
+            var equipped = this.runMetaBootstrap != null
+                ? this.runMetaBootstrap.EquippedSignatureAbilityId
+                : SignatureAbilityIds.Pulse;
+            this.runSession.SetAbilityId(equipped);
         }
 
         private void ApplyMetaUpgradesForNewRun()

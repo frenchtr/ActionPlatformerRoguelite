@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using UnityEngine;
 
@@ -16,6 +17,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         private readonly HashSet<string> ownedUpgradeIds = new(StringComparer.Ordinal);
         private IMetaProgressStore store;
         private bool isInitialized;
+        private string equippedSignatureAbilityId = SignatureAbilityIds.Pulse;
+
+        public string EquippedSignatureAbilityId =>
+            string.IsNullOrEmpty(this.equippedSignatureAbilityId)
+                ? SignatureAbilityIds.Pulse
+                : this.equippedSignatureAbilityId;
 
         public IReadOnlyList<MetaUpgradeDefinition> Upgrades => this.upgrades;
 
@@ -51,6 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 }
             }
 
+            this.equippedSignatureAbilityId = SignatureAbilityIds.Normalize(data.equippedSignatureAbilityId);
             this.isInitialized = true;
         }
 
@@ -171,6 +179,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             this.Save();
         }
 
+        public void EquipSignatureAbility(string abilityId)
+        {
+            var next = SignatureAbilityIds.Normalize(abilityId);
+            if (string.Equals(this.EquippedSignatureAbilityId, next, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            this.equippedSignatureAbilityId = next;
+            this.Save();
+        }
+
         public IMetaEffectApplicator CreateEffectApplicator()
         {
             return new MetaEffectApplicator(this.upgrades, this.Owns);
@@ -190,6 +210,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             {
                 balance = this.wallet != null ? this.wallet.Balance : 0,
                 ownedUpgradeIds = owned,
+                equippedSignatureAbilityId = this.EquippedSignatureAbilityId,
             });
         }
 

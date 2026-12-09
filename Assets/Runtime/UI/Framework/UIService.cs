@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
     /// implementation for gameplay callers. <see cref="UIRoot"/> binds itself on Awake and
     /// clears the bind on destroy so domain reload / scene unload cannot leave a stale root.
     /// PushBossOffering / PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop /
-    /// NotifyOfferingClosed forward to the bound root.
+    /// ShowSignatureAbilities / HideSignatureAbilities / NotifyOfferingClosed forward to the bound root.
     /// </summary>
     [CreateAssetMenu(menuName = "Scriptables/Services/UI Service")]
     public sealed class UIService : ScriptableObject, IUIService
@@ -121,6 +121,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public bool HideMetaShop()
         {
             return this.boundRoot != null && this.boundRoot.HideMetaShop();
+        }
+
+        public bool ShowSignatureAbilities()
+        {
+            return this.boundRoot != null && this.boundRoot.ShowSignatureAbilities();
+        }
+
+        public bool HideSignatureAbilities()
+        {
+            return this.boundRoot != null && this.boundRoot.HideSignatureAbilities();
         }
 
         private UIController Controller => this.boundRoot != null ? this.boundRoot.Controller : null;
