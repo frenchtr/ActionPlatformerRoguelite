@@ -1,0 +1,77 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
+{
+    /// <summary>
+    /// Weapon hit: riposte multiplier, then damage from <see cref="WeaponModule"/>.
+    /// Exclusions and presentation stay with the delivery and <see cref="SwingFeedback"/>.
+    /// </summary>
+    public sealed class SwingDamageEffect : MonoBehaviour, IAbilityEffect
+    {
+        [SerializeField]
+        private float damage = 14f;
+
+        [SerializeField]
+        private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
+
+        public float Damage
+        {
+            get => this.damage;
+            set => this.damage = Mathf.Max(0f, value);
+        }
+
+        public float RiposteMultiplier
+        {
+            get => this.riposteDamageMultiplier;
+            set => this.riposteDamageMultiplier = Mathf.Max(0f, value);
+        }
+
+        public void Apply(AbilityContext context)
+        {
+            if (context?.Targets == null || context.Owner == null)
+            {
+                return;
+            }
+
+            var source = context.Owner.GetComponent<WeaponModule>()
+                ?? context.Owner.GetComponentInParent<WeaponModule>();
+            if (source == null)
+            {
+                return;
+            }
+
+            var feedback = this.GetComponent<SwingFeedback>();
+            for (var i = 0; i < context.Targets.Count; i++)
+            {
+                var target = context.Targets[i];
+                if (target?.Health == null)
+                {
+                    continue;
+                }
+
+                var riposteTarget = FindRiposte(target);
+                var amount = RiposteDamage.Resolve(
+                    this.damage,
+                    this.riposteDamageMultiplier,
+                    riposteTarget,
+                    out var wasRiposte);
+                target.Health.TakeDamage(source, amount, null);
+                feedback?.OnHit(wasRiposte);
+            }
+        }
+
+        private static IRiposteVulnerable FindRiposte(IHasHealth target)
+        {
+            if (target is not Component component)
+            {
+                return null;
+            }
+
+            return component.GetComponent<IRiposteVulnerable>()
+                ?? component.GetComponentInParent<IRiposteVulnerable>();
+        }
+    }
+}
