@@ -63,6 +63,121 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void EliteRoomCleared_WithFanfare_WaitsUntilFanfareFinishes()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new EliteClearFlow(
+                bus,
+                tracker,
+                () => offered++,
+                waitForVictoryFanfare: true);
+            bus.Subscribe<EliteVictoryFanfareRequestedSignal>(signal => signal.Request.Accept());
+
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+
+            Assert.That(offered, Is.EqualTo(0));
+            Assert.That(flow.IsWaitingForFanfare, Is.True);
+            Assert.That(flow.IsWaitingForOffering, Is.False);
+            Assert.That(flow.RewardGranted, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+
+            bus.Publish(new EliteVictoryFanfareFinishedSignal());
+
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(flow.IsWaitingForFanfare, Is.False);
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+
+            bus.Publish(new EliteVictoryFanfareFinishedSignal());
+
+            Assert.That(offered, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void EliteRoomCleared_WithFanfare_NoAcceptorPushesImmediately()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new EliteClearFlow(
+                bus,
+                tracker,
+                () => offered++,
+                waitForVictoryFanfare: true);
+
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(flow.IsWaitingForFanfare, Is.False);
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+            Assert.That(flow.RewardGranted, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+        }
+
+        [Test]
+        public void EliteRoomCleared_WithFanfare_SyncFinishPushesOnce()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new EliteClearFlow(
+                bus,
+                tracker,
+                () => offered++,
+                waitForVictoryFanfare: true);
+            bus.Subscribe<EliteVictoryFanfareRequestedSignal>(signal =>
+            {
+                signal.Request.Accept();
+                bus.Publish(new EliteVictoryFanfareFinishedSignal());
+            });
+
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+
+            Assert.That(offered, Is.EqualTo(1));
+            Assert.That(flow.IsWaitingForFanfare, Is.False);
+            Assert.That(flow.IsWaitingForOffering, Is.True);
+            Assert.That(tracker.HasEnded, Is.False);
+        }
+
+        [Test]
+        public void RunEndedDuringFanfare_DoesNotOpenTheOffering()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            var offered = 0;
+            using var flow = new EliteClearFlow(
+                bus,
+                tracker,
+                () => offered++,
+                waitForVictoryFanfare: true);
+            bus.Subscribe<EliteVictoryFanfareRequestedSignal>(signal => signal.Request.Accept());
+
+            bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
+            Assert.That(flow.IsWaitingForFanfare, Is.True);
+
+            bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Death });
+            bus.Publish(new EliteVictoryFanfareFinishedSignal());
+
+            Assert.That(offered, Is.EqualTo(0));
+            Assert.That(flow.IsWaitingForFanfare, Is.False);
+            Assert.That(flow.RewardGranted, Is.False);
+            Assert.That(tracker.HasEnded, Is.False);
+        }
+
+        [Test]
         public void RunEnded_ResetsRewardSoNextEliteClearCanGrantAgain()
         {
             var bus = new SignalBus();
