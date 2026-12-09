@@ -110,6 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             }
 
             this.ClearOfferingBuild();
+            this.ApplyEquippedStartingWeapon();
             wallet.Reset();
             this.ClearShopStock();
             this.playerExperience?.Experience?.Reset();
@@ -128,6 +129,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             Debug.Log(
                 $"[RunMetaBootstrap] Applied meta upgrades. gold={wallet.Balance} maxHp={this.player.Health.Maximum.Value}",
                 this);
+        }
+
+        private void ApplyEquippedStartingWeapon()
+        {
+            var weapon = this.metaProgression != null
+                ? this.metaProgression.EquippedStartingWeapon
+                : null;
+            if (weapon == null || this.player == null)
+            {
+                return;
+            }
+
+            var attack = this.player.GetComponent<AttackModule>()
+                ?? this.player.GetComponentInParent<AttackModule>();
+            if (attack == null)
+            {
+                return;
+            }
+
+            attack.ApplyStartingProfile(
+                weapon.Damage,
+                weapon.ActiveDuration,
+                weapon.RecoveryDuration,
+                weapon.HitboxSize,
+                weapon.HitboxForwardOffset);
         }
 
         public void ClearShopStock()

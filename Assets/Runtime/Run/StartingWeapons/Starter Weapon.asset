@@ -15,3 +15,8 @@ MonoBehaviour:
   id: starter_weapon
   displayName: Starter Sword
   description: A face-aimed swing. This run starts with it.
+  damage: 14
+  activeDuration: 0.12
+  recoveryDuration: 0.23
+  hitboxSize: {x: 2, y: 1.6, z: 1.5}
+  hitboxForwardOffset: 1.3

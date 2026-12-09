@@ -143,6 +143,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 ? this.equippedWeaponId
                 : this.DefaultStartingWeaponId();
 
+        public StartingWeaponDefinition EquippedStartingWeapon
+        {
+            get
+            {
+                var id = this.EquippedStartingWeaponId;
+                if (string.IsNullOrEmpty(id))
+                {
+                    return null;
+                }
+
+                var weapons = this.StartingWeapons;
+                for (var i = 0; i < weapons.Count; i++)
+                {
+                    var weapon = weapons[i];
+                    if (weapon != null && string.Equals(weapon.Id, id, StringComparison.Ordinal))
+                    {
+                        return weapon;
+                    }
+                }
+
+                return null;
+            }
+        }
+
         public bool TryEquipStartingWeapon(string weaponId)
         {
             if (!this.ContainsStartingWeapon(weaponId))

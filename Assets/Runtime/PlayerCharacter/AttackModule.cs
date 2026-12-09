@@ -178,6 +178,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.riposteDamageMultiplier = Mathf.Max(0f, this.riposteDamageMultiplier + amount);
         }
 
+        /// <summary>
+        /// Replaces the swing baselines with a starting-weapon profile.
+        /// Later <see cref="Reset"/> calls restore this profile, not the prefab numbers.
+        /// </summary>
+        public void ApplyStartingProfile(
+            float damage,
+            float activeDuration,
+            float recoveryDuration,
+            Vector3 hitboxSize,
+            float hitboxForwardOffset)
+        {
+            this.CaptureAttackBaselines();
+            this.isEvolved = false;
+            this.damage = Mathf.Max(0f, damage);
+            if (this.damageStat == null)
+            {
+                this.damageStat = new Stat
+                {
+                    Base = this.damage,
+                };
+            }
+            else
+            {
+                this.damageStat.ClearModifiers();
+                this.damageStat.Base = this.damage;
+            }
+
+            this.activeDuration = Mathf.Max(0f, activeDuration);
+            this.recoveryDuration = Mathf.Max(MinimumRecoveryDuration, recoveryDuration);
+            this.hitboxSize = new Vector3(
+                Mathf.Max(0f, hitboxSize.x),
+                Mathf.Max(0f, hitboxSize.y),
+                Mathf.Max(0f, hitboxSize.z));
+            this.hitboxForwardOffset = Mathf.Max(0f, hitboxForwardOffset);
+            this.baselineActiveDuration = this.activeDuration;
+            this.baselineRecoveryDuration = this.recoveryDuration;
+            this.baselineHitboxSize = this.hitboxSize;
+            this.baselineHitboxForwardOffset = this.hitboxForwardOffset;
+        }
+
         public void Reset()
         {
             this.isEvolved = false;
