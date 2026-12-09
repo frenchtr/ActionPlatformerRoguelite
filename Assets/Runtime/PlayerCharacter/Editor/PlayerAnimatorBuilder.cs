@@ -90,10 +90,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var backstep = baseMachine.AddState("Backstep");
             var backstepClip = clips.Backstep != null ? clips.Backstep : clips.Dash;
             backstep.motion = backstepClip;
-            backstep.speed = CharacterAnimationPose.BackstepPlayback(
-                backstepClip != null ? backstepClip.length : 0f,
-                DashHoldOffset(backstepClip));
-            backstep.cycleOffset = 0f;
+            backstep.speed = 0f;
+            backstep.cycleOffset = CharacterAnimationPose.BackstepHold;
             var moveSwing = baseMachine.AddState("MoveSwing");
             moveSwing.motion = clips.MoveAttack;
             moveSwing.speed = 1f;
