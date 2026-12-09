@@ -2,6 +2,7 @@
 using System.IO;
 using System.Reflection;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
@@ -13,7 +14,7 @@ using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// Builds the event dialog prefab, nests it on UIRoot, and writes the Lantern Keeper lines onto the Event NPC.
+/// Builds the event dialog prefab, nests it on UIRoot, and points the Event NPC at the Lantern Keeper conversation.
 /// </summary>
 public static class Apr69BuildEventDialog
 {
@@ -269,13 +270,16 @@ public static class Apr69BuildEventDialog
         }
 
         SetField(npc, "uiService", uiService);
-        SetField(npc, "npcLine", NpcLine);
-        SetField(npc, "optionGrudge", "I carry a grudge.");
-        SetField(npc, "optionWound", "I carry a wound.");
-        SetField(npc, "optionNothing", "I carry nothing at all.");
+        var conversation = LanternKeeperConversationBuilder.EnsureAsset();
+        if (conversation == null)
+        {
+            throw new System.InvalidOperationException("Lantern Keeper conversation did not import.");
+        }
+
+        SetField(npc, "conversation", conversation);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        log.AppendLine("Wired Event NPC dialog copy and UI Service.");
+        log.AppendLine("Wired Event NPC conversation and UI Service.");
     }
 
     private readonly struct BuiltOption

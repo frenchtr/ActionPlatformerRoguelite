@@ -48,6 +48,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             Action<int> onChosen,
             IReadOnlyList<string> replies = null);
 
+        bool PushEventDialog(
+            string line,
+            IReadOnlyList<string> options,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null);
+
         bool ShowMetaShop();
 
         bool HideMetaShop();

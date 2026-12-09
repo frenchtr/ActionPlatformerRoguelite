@@ -48,12 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
         public void Open(EventDialogContent content, IReadOnlyList<string> replies)
         {
             this.line = content.Line ?? string.Empty;
-            this.options = new[]
-            {
-                content.OptionA ?? string.Empty,
-                content.OptionB ?? string.Empty,
-                content.OptionC ?? string.Empty,
-            };
+            this.options = CopyReplies(content.Options);
             this.replies = CopyReplies(replies);
             this.awaitingDismiss = false;
             this.committedIndex = -1;

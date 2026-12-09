@@ -1734,13 +1734,7 @@ MonoBehaviour:
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   playerTag: Player
   promptLabel: Talk
-  npcLine: Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it.
-  optionGrudge: I carry a grudge.
-  optionWound: I carry a wound.
-  optionNothing: I carry nothing at all.
-  replyGrudge: A sharp thing to carry. Let it sharpen what you swing.
-  replyWound: Then let the lantern lick it clean.
-  replyNothing: Ah. Then you have room for something borrowed. Do not ask who it belongs to.
+  conversation: {fileID: 7194093555672020370, guid: 67c8cec89405024a09048b3a25f58089, type: 3}
   offeringPool: {fileID: 11400000, guid: 047bd6be76e943df81fd522eb62cafcf, type: 2}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
 --- !u!65 &2063883664
