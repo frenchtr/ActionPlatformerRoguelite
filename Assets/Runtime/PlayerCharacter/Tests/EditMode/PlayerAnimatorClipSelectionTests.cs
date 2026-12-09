@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void PlayerController_HoldsTheBackwardDashOnBackstep()
+        public void PlayerController_PlaysDashBackwardOnBackstep()
         {
             var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(PlayerAnimatorBuilder.ControllerPath);
             Assert.That(controller, Is.Not.Null);
@@ -43,7 +43,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 .Select(child => child.state)
                 .First(state => state.name == "Backstep");
             Assert.That(AssetDatabase.GetAssetPath(backstep.motion), Does.Contain("Knight@DashBackward.FBX"));
-            Assert.That(backstep.speed, Is.EqualTo(0f));
+            Assert.That(backstep.cycleOffset, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(backstep.speed, Is.GreaterThan(1f));
         }
 
         [Test]
