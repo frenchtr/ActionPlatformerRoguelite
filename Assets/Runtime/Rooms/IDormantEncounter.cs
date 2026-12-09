@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
 
         /// <summary>
         /// Ends dormancy. Idempotent.
-        /// Wave hosts may still hold their clock until the player enters the room.
+        /// Wave hosts may still keep spawned AI idle until the player enters the room.
         /// </summary>
         void Wake();
     }

@@ -21,8 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// </para>
     /// Prefetch may load Horde scenes early. The session stays <see cref="IDormantEncounter">dormant</see>
     /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
-    /// When <see cref="beginOnRoomEnter"/> is set, the wave clock still waits until the player is inside,
-    /// so enemies do not spawn and chase from the gate.
+    /// When <see cref="beginOnRoomEnter"/> is set, spawned enemies stay in place with their AI idle
+    /// until the player is inside.
     /// </summary>
     public class RoomWaveDirector : MonoBehaviour, IDormantEncounter, IEncounterBudgetDebugSource
     {
@@ -171,7 +171,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         /// <summary>
         /// Starts the wave encounter. Safe to call more than once.
-        /// When <see cref="beginOnRoomEnter"/> is set, spawning still waits until the player is inside.
+        /// When <see cref="beginOnRoomEnter"/> is set, spawned AI stays idle until the player is inside.
         /// </summary>
         public void BeginEncounter()
         {

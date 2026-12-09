@@ -15,8 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
     /// Plays the room's formation schedule, then publishes <see cref="RoomClearedSignal"/> when the last wave is empty.
     /// Prefetch may load the Elite scene early. The session stays <see cref="IDormantEncounter">dormant</see>
     /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
-    /// When <see cref="beginOnRoomEnter"/> is set, the wave clock still waits until the player is inside,
-    /// so the squad does not spawn and chase from the gate.
+    /// When <see cref="beginOnRoomEnter"/> is set, the squad spawns in place and keeps its AI idle
+    /// until the player is inside.
     /// </summary>
     public sealed class EliteEncounterDirector : MonoBehaviour, IDormantEncounter, IEncounterBudgetDebugSource
     {

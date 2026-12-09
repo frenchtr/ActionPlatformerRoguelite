@@ -53,11 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnSessionArmed()
         {
-            if (!this.arrival.TryEngageOnArm(this.host.WaitsForRoomEnter, this.host.IsPlayerInsideRoom))
-            {
-                return;
-            }
-
+            this.arrival.TryEngageOnArm(this.host.WaitsForRoomEnter, this.host.IsPlayerInsideRoom);
             this.BeginWaves();
         }
 
@@ -117,7 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 return;
             }
 
-            this.BeginWaves();
+            this.arrival.Release();
         }
 
         private void BeginWaves()
@@ -387,6 +383,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             instance.SetActive(true);
             this.MoveSpawnToDirectorScene(instance);
             SyncSpawnedMotor(instance, pose.Position, pose.Rotation);
+            this.arrival.NoteSpawned(instance);
             return this.RegisterAlive(instance);
         }
 

@@ -48,11 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void OnSessionArmed()
         {
-            if (!this.arrival.TryEngageOnArm(this.host.WaitsForRoomEnter, this.host.IsPlayerInsideRoom))
-            {
-                return;
-            }
-
+            this.arrival.TryEngageOnArm(this.host.WaitsForRoomEnter, this.host.IsPlayerInsideRoom);
             this.BeginWaves();
         }
 
@@ -114,7 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
-            this.BeginWaves();
+            this.arrival.Release();
         }
 
         private void BeginWaves()
@@ -421,6 +417,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     activeCoordinator.Register(squadMember);
                 }
             }
+
+            this.arrival.NoteSpawned(instance);
         }
 
         private void EnsureTelegraphShown()
