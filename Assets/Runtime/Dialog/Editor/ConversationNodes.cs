@@ -1,7 +1,7 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using Unity.GraphToolkit.Editor;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 {
@@ -26,7 +26,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 .WithDefaultValue(string.Empty);
             context.AddOption<string>(ConversationPorts.Line)
                 .WithDisplayName("Line")
-                .WithDefaultValue(string.Empty);
+                .WithDefaultValue(string.Empty)
+                .AsTextArea(3, 8)
+                .Delayed();
         }
 
         protected override void OnDefinePorts(IPortDefinitionContext context)
@@ -44,10 +46,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
         {
             context.AddOption<string>(ConversationPorts.Label)
                 .WithDisplayName("Label")
-                .WithDefaultValue(string.Empty);
+                .WithDefaultValue(string.Empty)
+                .AsTextArea(2, 4)
+                .Delayed();
             context.AddOption<string>(ConversationPorts.Reply)
                 .WithDisplayName("Reply")
-                .WithDefaultValue(string.Empty);
+                .WithDefaultValue(string.Empty)
+                .AsTextArea(2, 6)
+                .Delayed();
         }
 
         protected override void OnDefinePorts(IPortDefinitionContext context)
@@ -57,16 +63,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
     }
 
     [Serializable]
-    [Node("Conversation", null, "Effect")]
-    public sealed class EffectNode : Node
+    [Node("Conversation", null, "Call")]
+    public sealed class CallNode : Node
     {
         protected override void OnDefineOptions(IOptionDefinitionContext context)
         {
-            context.AddOption<OfferingKind>(ConversationPorts.Kind)
-                .WithDisplayName("Kind")
-                .WithDefaultValue(OfferingKind.Sustain);
-            context.AddOption<ScriptableObject>(ConversationPorts.Offering)
-                .WithDisplayName("Specific Offering");
+            context.AddOption<UnityEvent>(ConversationPorts.Call)
+                .WithDisplayName("Call")
+                .WithDefaultValue(new UnityEvent());
         }
 
         protected override void OnDefinePorts(IPortDefinitionContext context)

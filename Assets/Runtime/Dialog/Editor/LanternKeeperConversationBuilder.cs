@@ -1,11 +1,16 @@
+using System.Collections.Generic;
 using System.IO;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards;
 using Unity.GraphToolkit.Editor;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 {
@@ -13,23 +18,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
     {
         public const string AssetPath = "Assets/Runtime/Dialog/Conversations/LanternKeeper.conversation";
 
-        public static ConversationAsset EnsureAsset()
+        public const string RewardServicePath = "Assets/Runtime/Rewards/Reward Service.asset";
+
+        private const string PlayerServicePath = "Assets/Runtime/PlayerCharacter/Player Service.asset";
+
+        private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
+
+        public static RewardService EnsureRewardService()
         {
-            var directory = Path.GetDirectoryName(AssetPath);
+            var directory = Path.GetDirectoryName(RewardServicePath);
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
             {
                 Directory.CreateDirectory(directory);
                 AssetDatabase.Refresh();
             }
 
-            var graph = GraphDatabase.LoadGraph<ConversationGraph>(AssetPath)
-                ?? GraphDatabase.CreateGraph<ConversationGraph>(AssetPath);
-            if (IsEmpty(graph))
+            var service = AssetDatabase.LoadAssetAtPath<RewardService>(RewardServicePath);
+            if (service == null)
+            {
+                service = ScriptableObject.CreateInstance<RewardService>();
+                AssetDatabase.CreateAsset(service, RewardServicePath);
+            }
+
+            var players = AssetDatabase.LoadAssetAtPath<ScriptablePlayerService>(PlayerServicePath);
+            var bus = AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
+            var serialized = new SerializedObject(service);
+            var changed = Assign(serialized.FindProperty("playerService"), players);
+            changed |= Assign(serialized.FindProperty("signalBus"), bus);
+            if (changed)
+            {
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+            }
+
+            return service;
+        }
+
+        public static ConversationAsset EnsureAsset()
+        {
+            var rewards = EnsureRewardService();
+            var graph = LoadOrReplaceGraph();
+            if (IsEmpty(graph) || !HasCall(graph))
             {
                 graph.UndoBeginRecordGraph("Build Lantern Keeper");
                 try
                 {
-                    Build(graph);
+                    Clear(graph);
+                    Build(graph, rewards);
                     GraphDatabase.SaveGraph(graph);
                 }
                 finally
@@ -48,12 +83,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
             const string scenePath = "Assets/Scenes/Gameplay/Rooms/Event.unity";
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
-            // Opening the scene unloads the imported asset. Load it again afterwards.
             var conversation = AssetDatabase.LoadAssetAtPath<ConversationAsset>(AssetPath);
+            var rewards = AssetDatabase.LoadAssetAtPath<RewardService>(RewardServicePath);
             if (conversation == null || !EditorUtility.IsPersistent(conversation))
             {
                 throw new System.InvalidOperationException(
                     "Lantern Keeper conversation did not import at " + AssetPath);
+            }
+
+            if (rewards == null)
+            {
+                throw new System.InvalidOperationException("Reward Service did not import.");
             }
 
             var npc = Object.FindAnyObjectByType<EventNpcInteractable>();
@@ -63,27 +103,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             }
 
             var serialized = new SerializedObject(npc);
-            var property = serialized.FindProperty("conversation");
-            if (property == null)
-            {
-                throw new System.InvalidOperationException("Event NPC has no conversation property.");
-            }
-
-            property.objectReferenceValue = conversation;
+            Assign(serialized.FindProperty("conversation"), conversation);
+            Assign(serialized.FindProperty("rewardService"), rewards);
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            if (property.objectReferenceValue == null)
+            if (serialized.FindProperty("conversation").objectReferenceValue == null
+                || serialized.FindProperty("rewardService").objectReferenceValue == null)
             {
-                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(
-                    conversation,
-                    out var guid,
-                    out long localId);
-                throw new System.InvalidOperationException(
-                    "Unity rejected the conversation reference. guid "
-                    + guid
-                    + " localId "
-                    + localId
-                    + " path "
-                    + AssetDatabase.GetAssetPath(conversation));
+                throw new System.InvalidOperationException("Event NPC did not keep the conversation or reward service.");
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -91,6 +117,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             {
                 throw new System.InvalidOperationException("Failed to save Event.unity.");
             }
+        }
+
+        private static ConversationGraph LoadOrReplaceGraph()
+        {
+            var directory = Path.GetDirectoryName(AssetPath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+                AssetDatabase.Refresh();
+            }
+
+            if (File.Exists(AssetPath) && File.ReadAllText(AssetPath).Contains("class: EffectNode"))
+            {
+                return RecreatePreservingGuid();
+            }
+
+            return GraphDatabase.LoadGraph<ConversationGraph>(AssetPath)
+                ?? GraphDatabase.CreateGraph<ConversationGraph>(AssetPath);
+        }
+
+        private static ConversationGraph RecreatePreservingGuid()
+        {
+            var metaPath = AssetPath + ".meta";
+            var meta = File.Exists(metaPath) ? File.ReadAllText(metaPath) : null;
+            AssetDatabase.DeleteAsset(AssetPath);
+            var graph = GraphDatabase.CreateGraph<ConversationGraph>(AssetPath);
+            if (meta != null)
+            {
+                File.WriteAllText(metaPath, meta);
+                AssetDatabase.ImportAsset(AssetPath, ImportAssetOptions.ForceUpdate);
+                graph = GraphDatabase.LoadGraph<ConversationGraph>(AssetPath) ?? graph;
+            }
+
+            return graph;
+        }
+
+        private static bool Assign(SerializedProperty property, Object value)
+        {
+            if (property == null)
+            {
+                throw new System.InvalidOperationException("Missing serialized property.");
+            }
+
+            if (property.objectReferenceValue == value)
+            {
+                return false;
+            }
+
+            property.objectReferenceValue = value;
+            return true;
         }
 
         private static bool IsEmpty(ConversationGraph graph)
@@ -108,7 +184,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             return true;
         }
 
-        private static void Build(ConversationGraph graph)
+        private static bool HasCall(ConversationGraph graph)
+        {
+            if (graph == null)
+            {
+                return false;
+            }
+
+            foreach (var node in graph.GetNodes())
+            {
+                if (node is CallNode)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void Clear(ConversationGraph graph)
+        {
+            var nodes = new List<INode>();
+            foreach (var node in graph.GetNodes())
+            {
+                nodes.Add(node);
+            }
+
+            for (var i = 0; i < nodes.Count; i++)
+            {
+                graph.RemoveNode(nodes[i]);
+            }
+        }
+
+        private static void Build(ConversationGraph graph, RewardService rewards)
         {
             var start = new StartNode { Position = new Vector2(0f, 0f) };
             graph.AddNode(start);
@@ -124,21 +232,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 beat,
                 LanternKeeperChoices.Grudge,
                 LanternKeeperChoices.GrudgeReply,
-                OfferingKind.WeaponUpgrade,
+                rewards.GrantWeaponUpgrade,
                 new Vector2(680f, 180f));
             LinkChoice(
                 graph,
                 beat,
                 LanternKeeperChoices.Wound,
                 LanternKeeperChoices.WoundReply,
-                OfferingKind.Sustain,
+                rewards.GrantSustain,
                 new Vector2(680f, 0f));
             LinkChoice(
                 graph,
                 beat,
                 LanternKeeperChoices.Nothing,
                 LanternKeeperChoices.NothingReply,
-                OfferingKind.AbilityUpgrade,
+                rewards.GrantAbilityUpgrade,
                 new Vector2(680f, -180f));
         }
 
@@ -147,23 +255,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             BeatNode beat,
             string label,
             string reply,
-            OfferingKind kind,
-            Vector2 effectPosition)
+            UnityAction grant,
+            Vector2 callPosition)
         {
             beat.CreateBlockNode<ChoiceNode>();
             var choice = beat.GetBlock(beat.BlockCount - 1) as ChoiceNode;
             Set(choice, ConversationPorts.Label, label);
             Set(choice, ConversationPorts.Reply, reply);
 
-            var effect = new EffectNode { Position = effectPosition };
-            graph.AddNode(effect);
-            Set(effect, ConversationPorts.Kind, kind);
+            var call = new CallNode { Position = callPosition };
+            graph.AddNode(call);
+            var action = new UnityEvent();
+            UnityEventTools.AddPersistentListener(action, grant);
+            Set(call, ConversationPorts.Call, action);
 
-            var end = new EndNode { Position = effectPosition + new Vector2(280f, 0f) };
+            var end = new EndNode { Position = callPosition + new Vector2(320f, 0f) };
             graph.AddNode(end);
 
-            graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), effect.GetInputPortByName(ConversationPorts.In));
-            graph.Connect(effect.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
+            graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), call.GetInputPortByName(ConversationPorts.In));
+            graph.Connect(call.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
         }
 
         private static void Set<T>(Node node, string optionName, T value)

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using Unity.GraphToolkit.Editor;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 {
@@ -31,8 +31,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             var allowed = from switch
             {
                 StartNode => to is BeatNode,
-                ChoiceNode => to is BeatNode or EffectNode or EndNode,
-                EffectNode => to is BeatNode or EffectNode or EndNode,
+                ChoiceNode => to is BeatNode or CallNode or EndNode,
+                CallNode => to is BeatNode or CallNode or EndNode,
                 _ => false,
             };
 
@@ -92,9 +92,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 {
                     this.ValidateBeat(logger, beat);
                 }
-                else if (node is EffectNode effect)
+                else if (node is CallNode call)
                 {
-                    this.ValidateEffect(logger, effect);
+                    this.ValidateCall(logger, call);
                 }
 
                 if (entry != null && !reachable.Contains(node.ID) && node is not ChoiceNode)
@@ -127,9 +127,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 }
 
                 var next = ConversationGraphWalk.Next(choice);
-                if (next is not (BeatNode or EffectNode or EndNode))
+                if (next is not (BeatNode or CallNode or EndNode))
                 {
-                    logger.LogError("A choice must connect to a Beat, an Effect, or an End.", choice);
+                    logger.LogError("A choice must connect to a Beat, a Call, or an End.", choice);
                 }
             }
 
@@ -139,30 +139,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             }
         }
 
-        private void ValidateEffect(GraphLogger logger, EffectNode effect)
+        private void ValidateCall(GraphLogger logger, CallNode call)
         {
-            var next = ConversationGraphWalk.Next(effect);
-            if (next is not (BeatNode or EffectNode or EndNode))
+            var next = ConversationGraphWalk.Next(call);
+            if (next is not (BeatNode or CallNode or EndNode))
             {
-                logger.LogError("An effect must connect to a Beat, an Effect, or an End.", effect);
+                logger.LogError("A call must connect to a Beat, a Call, or an End.", call);
             }
 
-            if (!ConversationGraphWalk.TryGet(effect, ConversationPorts.Offering, out ScriptableObject offering)
-                || offering == null)
+            if (!ConversationGraphWalk.TryGet(call, ConversationPorts.Call, out UnityEvent action)
+                || action == null
+                || action.GetPersistentEventCount() == 0)
             {
-                return;
-            }
-
-            if (offering is not IOffering specific)
-            {
-                logger.LogError("Specific offering must be an offering asset.", effect);
-                return;
-            }
-
-            if (ConversationGraphWalk.TryGet(effect, ConversationPorts.Kind, out OfferingKind kind)
-                && specific.Kind != kind)
-            {
-                logger.LogWarning("Specific offering kind differs from the Kind field. The asset is granted.", effect);
+                logger.LogWarning("This call has no listeners.", call);
             }
         }
 
@@ -192,7 +181,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 return;
             }
 
-            if (node is StartNode or EffectNode)
+            if (node is StartNode or CallNode)
             {
                 if (ConversationGraphWalk.Next(node) is Node next)
                 {

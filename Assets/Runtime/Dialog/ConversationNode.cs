@@ -1,6 +1,6 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 {
@@ -34,10 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
         private int next = None;
 
         [SerializeField]
-        private OfferingKind offeringKind;
-
-        [SerializeField]
-        private ScriptableObject specificOffering;
+        private UnityEvent action = new UnityEvent();
 
         public ConversationNodeKind Kind => this.kind;
 
@@ -55,9 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 
         public int Next => this.next;
 
-        public OfferingKind OfferingKind => this.offeringKind;
-
-        public ScriptableObject SpecificOffering => this.specificOffering;
+        public UnityEvent Action => this.action;
 
         public static ConversationNode Beat(Hash128 id, string speaker, string line, int[] choiceIndices)
         {
@@ -83,18 +78,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
             };
         }
 
-        public static ConversationNode Effect(
-            Hash128 id,
-            OfferingKind offeringKind,
-            ScriptableObject specificOffering,
-            int next)
+        public static ConversationNode Call(Hash128 id, UnityEvent action, int next)
         {
             return new ConversationNode
             {
-                kind = ConversationNodeKind.Effect,
+                kind = ConversationNodeKind.Call,
                 id = id,
-                offeringKind = offeringKind,
-                specificOffering = specificOffering,
+                action = action ?? new UnityEvent(),
                 next = next,
             };
         }

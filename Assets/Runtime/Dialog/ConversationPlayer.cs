@@ -1,14 +1,12 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
-using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 {
     /// <summary>
     /// Walks a <see cref="ConversationAsset"/> through the event dialog.
-    /// An effect grants an offering and continues. End finishes the conversation.
+    /// A call invokes its event and continues. End finishes the conversation.
     /// The caller decides what finishing means for the room.
     /// </summary>
     public sealed class ConversationPlayer
@@ -18,9 +16,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
         public const string StepCapMessage = "[Conversation] Step cap reached.";
 
         private ConversationAsset conversation;
-        private CompositeOfferingPool pool;
-        private IOfferingHost host;
-        private ISignalBus signalBus;
         private IConversationDialog dialog;
         private Action onFinished;
         private int[] pendingNext = Array.Empty<int>();
@@ -33,9 +28,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 
         public bool TryStart(
             ConversationAsset conversation,
-            CompositeOfferingPool pool,
-            IOfferingHost host,
-            ISignalBus signalBus,
             IConversationDialog dialog,
             Action onFinished)
         {
@@ -50,9 +42,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
             }
 
             this.conversation = conversation;
-            this.pool = pool;
-            this.host = host;
-            this.signalBus = signalBus;
             this.dialog = dialog;
             this.onFinished = onFinished;
             this.pendingNext = Array.Empty<int>();
@@ -82,8 +71,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
                         this.ShowBeat(node);
                         return;
 
-                    case ConversationNodeKind.Effect:
-                        this.Grant(node);
+                    case ConversationNodeKind.Call:
+                        node.Action?.Invoke();
                         index = node.Next;
                         break;
 
@@ -163,34 +152,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
             var next = this.pendingNext[optionIndex];
             this.pendingNext = Array.Empty<int>();
             this.Walk(next);
-        }
-
-        private void Grant(ConversationNode node)
-        {
-            var offering = node.SpecificOffering as IOffering;
-            if (offering == null)
-            {
-                if (this.pool == null)
-                {
-                    Debug.LogWarning($"[Conversation] No pool to draw {node.OfferingKind}.");
-                    return;
-                }
-
-                offering = this.pool.DrawOfKind(node.OfferingKind, this.host);
-                if (offering == null)
-                {
-                    Debug.LogWarning($"[Conversation] No {node.OfferingKind} offering could be drawn.");
-                    return;
-                }
-            }
-
-            if (this.signalBus == null)
-            {
-                Debug.LogWarning("[Conversation] No signal bus, so the offering was not granted.");
-                return;
-            }
-
-            OfferingGrant.ApplyAsRoomReward(offering, this.host, this.signalBus);
         }
 
         private void Finish()

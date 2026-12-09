@@ -2,6 +2,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -14,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 {
     /// <summary>
     /// Event NPC. While the player stands in the trigger, press Interact to play a conversation.
-    /// Effects in that conversation grant offerings. When the conversation ends, the room clears once.
+    /// Calls in that conversation invoke their own listeners. When the conversation ends, the room clears once.
     /// The NPC cannot be used again.
     /// </summary>
     [RequireComponent(typeof(Collider))]
@@ -44,10 +45,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         private ConversationAsset conversation;
 
         [SerializeField]
-        private CompositeOfferingPool offeringPool;
+        private RewardService rewardService;
 
         [SerializeField]
-        private ScriptablePlayerService playerService;
+        private CompositeOfferingPool offeringPool;
 
         private Collider triggerCollider;
         private InputAction interact;
@@ -127,16 +128,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
                 return false;
             }
 
+            this.rewardService?.BindPool(this.offeringPool);
             var player = new ConversationPlayer();
             var started = player.TryStart(
                 this.conversation,
-                this.offeringPool,
-                this.ResolveHost(),
-                this.signalBus,
                 new UiConversationDialog(this.uiService),
                 this.OnConversationFinished);
             if (!started)
             {
+                this.rewardService?.ClearPool(this.offeringPool);
                 return false;
             }
 
@@ -155,6 +155,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
         private void OnConversationFinished()
         {
+            this.rewardService?.ClearPool(this.offeringPool);
             this.dialogOpen = false;
             this.activeConversation = null;
             if (this.choiceSpent)
@@ -164,17 +165,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
             this.choiceSpent = true;
             this.TryClear();
-        }
-
-        private IOfferingHost ResolveHost()
-        {
-            var bound = this.playerService?.Player?.OfferingHost;
-            if (bound != null)
-            {
-                return bound;
-            }
-
-            return Object.FindFirstObjectByType<OfferingHostBehaviour>();
         }
 
         private bool IsUnavailable()

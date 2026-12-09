@@ -277,6 +277,7 @@ public static class Apr69BuildEventDialog
         }
 
         SetField(npc, "conversation", conversation);
+        SetField(npc, "rewardService", LanternKeeperConversationBuilder.EnsureRewardService());
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         log.AppendLine("Wired Event NPC conversation and UI Service.");

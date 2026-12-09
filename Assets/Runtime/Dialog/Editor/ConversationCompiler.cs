@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using Unity.GraphToolkit.Editor;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 {
@@ -135,7 +136,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
                     if (ConversationGraphWalk.Next(choice) is not Node next)
                     {
-                        error = "A choice must connect to a Beat, an Effect, or an End.";
+                        error = "A choice must connect to a Beat, a Call, or an End.";
                         return false;
                     }
 
@@ -148,11 +149,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 return true;
             }
 
-            if (node is EffectNode effect)
+            if (node is CallNode call)
             {
-                if (ConversationGraphWalk.Next(effect) is not Node next)
+                if (ConversationGraphWalk.Next(call) is not Node next)
                 {
-                    error = "An effect must connect to a Beat, an Effect, or an End.";
+                    error = "A call must connect to a Beat, a Call, or an End.";
                     return false;
                 }
 
@@ -196,7 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 case ChoiceNode choice:
                     if (ConversationGraphWalk.Next(choice) is not Node next || !indexOf.TryGetValue(next.ID, out var choiceNext))
                     {
-                        error = "A choice must connect to a Beat, an Effect, or an End.";
+                        error = "A choice must connect to a Beat, a Call, or an End.";
                         return false;
                     }
 
@@ -207,23 +208,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                         choiceNext);
                     return true;
 
-                case EffectNode effect:
-                    if (ConversationGraphWalk.Next(effect) is not Node effectNext
-                        || !indexOf.TryGetValue(effectNext.ID, out var effectIndex))
+                case CallNode call:
+                    if (ConversationGraphWalk.Next(call) is not Node callNext
+                        || !indexOf.TryGetValue(callNext.ID, out var callIndex))
                     {
-                        error = "An effect must connect to a Beat, an Effect, or an End.";
+                        error = "A call must connect to a Beat, a Call, or an End.";
                         return false;
                     }
 
-                    ConversationGraphWalk.TryGet(effect, ConversationPorts.Kind, out OfferingKind kind);
-                    ConversationGraphWalk.TryGet(effect, ConversationPorts.Offering, out ScriptableObject offering);
-                    if (offering != null && offering is not IOffering)
-                    {
-                        error = "Specific offering must be an offering asset.";
-                        return false;
-                    }
-
-                    record = ConversationNode.Effect(effect.ID, kind, offering, effectIndex);
+                    ConversationGraphWalk.TryGet(call, ConversationPorts.Call, out UnityEvent action);
+                    record = ConversationNode.Call(call.ID, CopyCall(action), callIndex);
                     return true;
 
                 case EndNode end:
@@ -234,6 +228,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                     error = "A conversation wire landed on a node the player cannot walk.";
                     return false;
             }
+        }
+
+        private static UnityEvent CopyCall(UnityEvent source)
+        {
+            if (source == null)
+            {
+                return new UnityEvent();
+            }
+
+            var clone = new UnityEvent();
+            EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(source), clone);
+            return clone;
         }
     }
 }

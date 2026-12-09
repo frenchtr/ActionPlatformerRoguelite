@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 {
-    [ScriptedImporter(1, ConversationGraph.AssetExtension)]
+    [ScriptedImporter(2, ConversationGraph.AssetExtension)]
     public sealed class ConversationGraphImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
