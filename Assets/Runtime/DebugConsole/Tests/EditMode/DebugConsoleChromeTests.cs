@@ -2,6 +2,7 @@ using System.Reflection;
 using NUnit.Framework;
 using QFSW.QC;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEditor;
 using UnityEngine;
@@ -12,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
     public sealed class DebugConsoleChromeTests
     {
         private const string PrefabPath = "Assets/Runtime/DebugConsole/Debug Console.prefab";
+
+        private const string ApplicationPath = "Assets/Runtime/Application/Resources/Application.prefab";
 
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
@@ -64,6 +67,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             var blur = FindBlur(console);
             Assert.That(blur, Is.Not.Null);
             Assert.That(blur.enabled, Is.False);
+        }
+
+        [Test]
+        public void ApplicationSpawnsTheStyledConsole()
+        {
+            var application = Load(ApplicationPath);
+            var host = application.GetComponent<DebugConsoleHost>();
+            var prefab = new SerializedObject(host).FindProperty("quantumConsolePrefab").objectReferenceValue as GameObject;
+            Assert.That(prefab, Is.Not.Null);
+            Assert.That(prefab.name, Is.EqualTo("Debug Console"));
+
+            var spawn = new GameObject("debug-console-spawn");
+            spawn.SetActive(false);
+            try
+            {
+                var instance = Object.Instantiate(prefab, spawn.transform);
+                var console = instance.GetComponent<QuantumConsole>();
+                var square = AssetDatabase.LoadAssetAtPath<Sprite>(SquarePath);
+                Assert.That(console.Theme.CommandLogColor, Is.EqualTo(DialogChromePalette.Ink));
+                Assert.That(Panels(console)[0].sprite, Is.EqualTo(square));
+                Assert.That(Panels(console)[0].color, Is.EqualTo(DialogChromePalette.Panel));
+            }
+            finally
+            {
+                Object.DestroyImmediate(spawn);
+            }
         }
 
         [Test]
