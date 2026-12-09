@@ -1,34 +1,47 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 {
     public class BloodVignetteOpacityTests
     {
-        private const float VisibleBelow = 0.5f;
-
         [Test]
-        public void OpacityFor_FullHealth_IsClear()
+        public void OpacityFor_DefaultCurve_IsClearAtFullHealth()
         {
-            Assert.That(BloodVignetteView.OpacityFor(1f, VisibleBelow), Is.EqualTo(0f));
+            Assert.That(BloodVignetteView.OpacityFor(1f, BloodVignetteView.DefaultAlphaByHealth()), Is.EqualTo(0f));
         }
 
         [Test]
-        public void OpacityFor_AtThreshold_IsClear()
+        public void OpacityFor_DefaultCurve_IsClearAtHalfHealth()
         {
-            Assert.That(BloodVignetteView.OpacityFor(0.5f, VisibleBelow), Is.EqualTo(0f));
+            Assert.That(BloodVignetteView.OpacityFor(0.5f, BloodVignetteView.DefaultAlphaByHealth()), Is.EqualTo(0f).Within(0.0001f));
         }
 
         [Test]
-        public void OpacityFor_HalfwayThroughTheWindow_IsHalf()
+        public void OpacityFor_DefaultCurve_IsHalfAtQuarterHealth()
         {
-            Assert.That(BloodVignetteView.OpacityFor(0.25f, VisibleBelow), Is.EqualTo(0.5f).Within(0.0001f));
+            Assert.That(BloodVignetteView.OpacityFor(0.25f, BloodVignetteView.DefaultAlphaByHealth()), Is.EqualTo(0.5f).Within(0.0001f));
         }
 
         [Test]
-        public void OpacityFor_EmptyHealth_IsOpaque()
+        public void OpacityFor_DefaultCurve_IsOpaqueWhenEmpty()
         {
-            Assert.That(BloodVignetteView.OpacityFor(0f, VisibleBelow), Is.EqualTo(1f));
+            Assert.That(BloodVignetteView.OpacityFor(0f, BloodVignetteView.DefaultAlphaByHealth()), Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void OpacityFor_CustomCurve_UsesTheCurve()
+        {
+            var curve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+
+            Assert.That(BloodVignetteView.OpacityFor(0.25f, curve), Is.EqualTo(0.75f).Within(0.0001f));
+        }
+
+        [Test]
+        public void OpacityFor_MissingCurve_IsClear()
+        {
+            Assert.That(BloodVignetteView.OpacityFor(0f, null), Is.EqualTo(0f));
         }
     }
 }

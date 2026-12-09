@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +26,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(image.color.a, Is.EqualTo(0f));
             Assert.That(rect.anchorMin, Is.EqualTo(Vector2.zero));
             Assert.That(rect.anchorMax, Is.EqualTo(Vector2.one));
+
+            var view = prefab.GetComponent<BloodVignetteView>();
+            var curve = new SerializedObject(view).FindProperty("alphaByHealth").animationCurveValue;
+            Assert.That(BloodVignetteView.OpacityFor(0f, curve), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(BloodVignetteView.OpacityFor(0.25f, curve), Is.EqualTo(0.5f).Within(0.0001f));
+            Assert.That(BloodVignetteView.OpacityFor(0.5f, curve), Is.EqualTo(0f).Within(0.0001f));
+            Assert.That(BloodVignetteView.OpacityFor(1f, curve), Is.EqualTo(0f).Within(0.0001f));
         }
 
         [Test]
