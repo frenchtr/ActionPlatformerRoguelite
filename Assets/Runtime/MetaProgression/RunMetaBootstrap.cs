@@ -321,6 +321,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             }
         }
 
+        /// <summary>
+        /// Max health and mana captured before run offerings change them.
+        /// A negative value means that vital was not captured yet.
+        /// </summary>
+        public bool TryGetVitalsBaselines(out float maxHp, out float maxMana)
+        {
+            maxHp = this.baselineMaxHp;
+            maxMana = this.baselineMaxMana;
+            return maxHp >= 0f || maxMana >= 0f;
+        }
+
         private void CaptureBaselines()
         {
             if (this.baselineMaxHp < 0f && this.player != null && this.player.Health != null)

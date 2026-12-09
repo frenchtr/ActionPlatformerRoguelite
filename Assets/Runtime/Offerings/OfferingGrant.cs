@@ -8,6 +8,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
     /// </summary>
     public static class OfferingGrant
     {
+        public static void Apply(IOffering offering, IOfferingHost host)
+        {
+            offering?.Apply(host);
+        }
+
         public static void ApplyAsRoomReward(IOffering offering, IOfferingHost host, ISignalBus signalBus)
         {
             if (offering == null || signalBus == null)
@@ -15,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return;
             }
 
-            offering.Apply(host);
+            Apply(offering, host);
             signalBus.Publish(new OfferingTakenSignal
             {
                 Id = OfferingIds.Of(offering),
