@@ -3,6 +3,7 @@
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode",
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "QFSW.QC",
         "TravisRFrench.ActionPlatformerRoguelite.Editor",
         "TravisRFrench.Signals.Runtime",
         "KinematicCharacterController",
