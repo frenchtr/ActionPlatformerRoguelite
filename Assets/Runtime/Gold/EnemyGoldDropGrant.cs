@@ -65,19 +65,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
                 return;
             }
 
-            var multiplier = Mathf.Max(0f, this.getGoldMultiplier?.Invoke() ?? 1f);
+            var grant = Scale(reading.Amount, this.getGoldMultiplier?.Invoke() ?? 1f);
+            if (grant <= 0 || !this.paid.Add(signal.Target))
+            {
+                return;
+            }
+
+            this.wallet.Add(grant);
+        }
+
+        /// <summary>
+        /// Gold paid for a kill. Zero when the base or the multiplier is not positive.
+        /// Otherwise rounds, and pays at least 1.
+        /// </summary>
+        public static int Scale(int amount, float multiplier)
+        {
+            if (amount <= 0)
+            {
+                return 0;
+            }
+
+            multiplier = Mathf.Max(0f, multiplier);
             if (multiplier <= 0f)
             {
-                return;
+                return 0;
             }
 
-            if (!this.paid.Add(signal.Target))
-            {
-                return;
-            }
-
-            var grant = Mathf.Max(1, Mathf.RoundToInt(reading.Amount * multiplier));
-            this.wallet.Add(grant);
+            return Mathf.Max(1, Mathf.RoundToInt(amount * multiplier));
         }
     }
 }
