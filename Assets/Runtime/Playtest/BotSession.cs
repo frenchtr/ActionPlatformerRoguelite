@@ -64,6 +64,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 
         public bool IsWatching => this.watching;
 
+        /// <summary>
+        /// Sets the speed the watch panel shows and the unpaused gameplay speed.
+        /// A pausing screen still holds the world at 0 until it closes.
+        /// </summary>
+        public void SetWatchTimeScale(float scale)
+        {
+            this.ApplyScale(scale);
+        }
+
         public void Begin()
         {
             if (this.watching)
@@ -572,6 +581,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 scale = 0f;
             }
 
+#if UNITY_EDITOR || DEBUG
+            TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands.TimeCommands.ReleaseFallbackScope();
+#endif
             this.requestedScale = scale;
             if (this.uiRoot == null)
             {

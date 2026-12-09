@@ -59,6 +59,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
         }
 
+        internal bool HasGameplayClock => this.clock != null;
+
+        /// <summary>
+        /// Scale of the running-speed scope. 1 when that scope has not been created.
+        /// Other composed scopes, including pause and hitstop, are not included.
+        /// </summary>
+        internal float RunningTimeScale => this.runningScope != null ? this.runningScope.Scale : 1f;
+
         /// <summary>
         /// Sets the running-speed scope. A pausing screen keeps the world at 0
         /// and the running speed remains when that screen closes.
