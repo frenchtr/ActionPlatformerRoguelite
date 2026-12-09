@@ -32,24 +32,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
                 return $"time.scale must be >= 0. Current={Format(LiveScale(clock))}.";
             }
 
-            var canWriteController = controller != null && controller.HasGameplayClock;
-            if (session == null && !canWriteController && clock == null)
-            {
-                return "Time service is not initialized.";
-            }
-
+            var wroteController = false;
             if (session != null)
             {
-                session.SetWatchTimeScale(value);
+                wroteController = session.SetWatchTimeScale(value);
+                if (controller == null || !controller.HasGameplayClock)
+                {
+                    controller = session.BoundController;
+                }
             }
 
-            if (canWriteController)
+            if (controller != null && controller.HasGameplayClock)
             {
                 ReleaseFallbackScope();
                 controller.SetUnpausedTimeScale(value);
+                wroteController = true;
             }
-            else if (session == null)
+
+            if (!wroteController)
             {
+                if (clock == null)
+                {
+                    return "Time service is not initialized.";
+                }
+
                 ApplyFallback(clock, value);
             }
 
