@@ -1,4 +1,5 @@
 using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -32,6 +33,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private PlayerDefeatSequence defeat;
 
         [SerializeField]
+        private HealthBehaviour health;
+
+        [SerializeField]
         private Transform visualRoot;
 
         [SerializeField]
@@ -55,7 +59,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private float speedDampSeconds = CharacterAnimationPose.SpeedDampSeconds;
 
+        [SerializeField]
+        private float swingStrikeTime = CharacterAnimationPose.ActiveDuration;
+
+        [SerializeField]
+        private float moveSwingStrikeTime = CharacterAnimationPose.ActiveDuration;
+
+        [SerializeField]
+        private float swingWindowSeconds = CharacterAnimationPose.ActiveDuration;
+
         private float groundedWeight = 1f;
+        private ICharacterActionPose[] actionPoses = System.Array.Empty<ICharacterActionPose>();
+        private bool actionPosesResolved;
         private float dampedSpeed;
         private bool moveSwingLatched;
         private int upperLayer = -1;
@@ -71,6 +86,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.animator.applyRootMotion = false;
             }
+
+            this.Apply(0f);
         }
 
         private void LateUpdate()
@@ -97,15 +114,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.speedDampSeconds,
                 this.runReferenceSpeed);
 
+            var aiSwinging = false;
+            var aiDashing = false;
+            var aiWindow = 0f;
+            for (var i = 0; i < this.actionPoses.Length; i++)
+            {
+                this.actionPoses[i]?.Contribute(ref aiSwinging, ref aiDashing, ref aiWindow);
+            }
+
+            var swinging = (this.attack != null && this.attack.IsSwinging) || aiSwinging;
+            var window = aiSwinging && aiWindow > 0f ? aiWindow : this.swingWindowSeconds;
             var input = new CharacterAnimationInput
             {
                 HorizontalSpeed = this.dampedSpeed,
                 VerticalSpeed = velocity.y,
                 Grounded = this.groundedWeight >= 1f,
-                IsDashing = this.dash != null && this.dash.IsDashing,
-                IsSwinging = this.attack != null && this.attack.IsSwinging,
+                IsDashing = (this.dash != null && this.dash.IsDashing) || aiDashing,
+                IsSwinging = swinging,
                 IsBlocking = this.block != null && this.block.IsBlocking,
-                Dead = this.defeat != null && this.defeat.IsPlaying,
+                Dead = (this.defeat != null && this.defeat.IsPlaying) || this.IsHealthDead(),
                 SpeedDeadzone = this.speedDeadzone,
                 RunReferenceSpeed = this.runReferenceSpeed,
                 DashClipLength = this.dashClipLength,
@@ -120,18 +147,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 out sample.AirborneWeight,
                 out sample.LocomotionWeight);
 
-            var swinging = this.attack != null && this.attack.IsSwinging;
             this.moveSwingLatched = CharacterAnimationPose.NextMoveSwing(
                 swinging,
                 this.moveSwingLatched,
                 grounded,
                 rawSpeed);
-            this.Write(sample, this.moveSwingLatched, grounded);
+            this.Write(sample, this.moveSwingLatched, grounded, window);
             this.ApplyVisualYaw();
             return sample;
         }
 
-        private void Write(CharacterAnimationSample sample, bool moveSwinging, bool grounded)
+        private void Write(CharacterAnimationSample sample, bool moveSwinging, bool grounded, float swingWindow)
         {
             if (this.animator == null || this.animator.runtimeAnimatorController == null)
             {
@@ -152,6 +178,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
+            var strike = moveSwinging ? this.moveSwingStrikeTime : this.swingStrikeTime;
+            this.animator.SetFloat(
+                CharacterAnimationParameters.SwingPlayback,
+                CharacterAnimationPose.SwingStateSpeed(strike, swingWindow));
 
             if (this.upperLayer >= 0)
             {
@@ -202,6 +232,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.deathLayer = this.animator.GetLayerIndex(CharacterAnimationParameters.DeathLayer);
         }
 
+        private bool IsHealthDead()
+        {
+            return this.health != null && this.health.Health != null && this.health.Health.IsDead;
+        }
+
         private void ResolveReferences()
         {
             if (this.motor == null)
@@ -232,6 +267,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.defeat == null)
             {
                 this.defeat = this.GetComponent<PlayerDefeatSequence>();
+            }
+
+            if (this.health == null)
+            {
+                this.health = this.GetComponent<HealthBehaviour>();
+            }
+
+            if (!this.actionPosesResolved)
+            {
+                this.actionPoses = this.GetComponents<ICharacterActionPose>();
+                if (this.actionPoses == null)
+                {
+                    this.actionPoses = System.Array.Empty<ICharacterActionPose>();
+                }
+
+                this.actionPosesResolved = true;
             }
 
             if (this.animator == null)

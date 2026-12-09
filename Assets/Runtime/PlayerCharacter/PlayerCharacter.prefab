@@ -1007,6 +1007,7 @@ MonoBehaviour:
   attack: {fileID: 2268831825511481586}
   block: {fileID: 7418293056184729301}
   defeat: {fileID: 979446052673013748}
+  health: {fileID: 0}
   visualRoot: {fileID: 7870643030916850428}
   capsuleRenderer: {fileID: 2695691886983328445}
   speedDeadzone: 0.01
@@ -1015,6 +1016,9 @@ MonoBehaviour:
   dashDuration: 0.12
   groundedDampSeconds: 0.08
   speedDampSeconds: 0.08
+  swingStrikeTime: 0.31199676
+  moveSwingStrikeTime: 0.57391304
+  swingWindowSeconds: 0.08
 --- !u!1001 &1155928989930922966
 PrefabInstance:
   m_ObjectHideFlags: 0

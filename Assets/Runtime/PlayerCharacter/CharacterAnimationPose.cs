@@ -20,6 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string IsGrounded = "IsGrounded";
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
+        public const string SwingPlayback = "SwingPlayback";
 
         public const string BaseLayer = "Base";
         public const string UpperBodyLayer = "Upper Body";
@@ -90,6 +91,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float MinimumAuthoredSpeed = 0.5f;
         public const float SpeedDampSeconds = 0.08f;
         public const float DashHoldFallback = 0.35f;
+
+        /// <summary>How long a non-boss corpse holds the death pose before despawn.</summary>
+        public const float DeathPoseHold = 0.9f;
 
         public static CharacterAnimationSample Map(CharacterAnimationInput input)
         {
@@ -211,16 +215,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// Playback multiplier that puts <paramref name="strikeTime"/> at the end of the active window.
+        /// Playback multiplier that puts <paramref name="strikeTime"/> at the end of <paramref name="window"/>.
+        /// The player window is the active hit. An enemy window is that attack's telegraph, so the strike lands as the hit begins.
         /// </summary>
-        public static float SwingStateSpeed(float strikeTime)
+        public static float SwingStateSpeed(float strikeTime, float window = ActiveDuration)
         {
-            if (strikeTime <= 0f)
+            if (strikeTime <= 0f || window <= 0f)
             {
                 return 1f;
             }
 
-            return strikeTime / ActiveDuration;
+            return strikeTime / window;
         }
 
         public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead, bool moveSwinging = false)
@@ -270,5 +275,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             return 1f - weight;
         }
+    }
+
+    /// <summary>
+    /// Optional pose hints from a character that is not the player. Flags are only raised, never cleared.
+    /// </summary>
+    public interface ICharacterActionPose
+    {
+        void Contribute(ref bool isSwinging, ref bool isDashing, ref float swingWindow);
     }
 }

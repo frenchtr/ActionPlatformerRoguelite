@@ -64,6 +64,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         public void SwingStateSpeed_PutsTheStrikeAtTheEndOfTheActiveWindow()
         {
             Assert.That(CharacterAnimationPose.SwingStateSpeed(0.24f), Is.EqualTo(0.24f / 0.08f).Within(0.0001f));
+            Assert.That(CharacterAnimationPose.SwingStateSpeed(0.24f, 0.55f), Is.EqualTo(0.24f / 0.55f).Within(0.0001f));
         }
 
         [Test]

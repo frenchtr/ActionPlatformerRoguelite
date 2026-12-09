@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
 using UnityEditor;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 {
@@ -24,6 +26,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(clips.Death), Does.Contain("Knight@Death."));
             Assert.That(clips.Attack.length, Is.GreaterThan(0.2f));
             Assert.That(clips.Run.length, Is.GreaterThan(0.2f));
+        }
+
+        [Test]
+        public void CharacterOverrides_ShareThePlayerController()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerAnimatorBuilder.ControllerPath);
+            AssertOverride("Assets/Runtime/Enemy/PatrolSlashEnemy.overrideController", controller, "Attack2");
+            AssertOverride("Assets/Runtime/Elite/Elite.overrideController", controller, "Attack3");
+            AssertOverride("Assets/Runtime/Boss/Boss.overrideController", controller, "SpecialAttack2");
+        }
+
+        private static void AssertOverride(string path, RuntimeAnimatorController controller, string clipName)
+        {
+            var over = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(path);
+            Assert.That(over, Is.Not.Null, path);
+            Assert.That(over.runtimeAnimatorController, Is.SameAs(controller));
+            var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            over.GetOverrides(pairs);
+            Assert.That(
+                pairs.Exists(pair => pair.Value != null && pair.Value != pair.Key && pair.Value.name.Contains(clipName)),
+                Is.True,
+                path);
         }
     }
 }

@@ -29,6 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var mask = BuildUpperBodyMask();
             AssignMask(controller, mask);
             WirePrefab(controller, clips);
+            CharacterPresentationBuilder.WireAll(controller);
             AssetDatabase.SaveAssets();
             Debug.Log(DescribeClips(clips));
         }
@@ -87,7 +88,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             dash.cycleOffset = DashHoldOffset(clips.Dash);
             var moveSwing = baseMachine.AddState("MoveSwing");
             moveSwing.motion = clips.MoveAttack;
-            moveSwing.speed = CharacterAnimationPose.SwingStateSpeed(StrikeTime(clips.MoveAttack));
+            moveSwing.speed = 1f;
+            moveSwing.speedParameterActive = true;
+            moveSwing.speedParameter = CharacterAnimationParameters.SwingPlayback;
             WireBaseTransitions(locomotion, air, dash, moveSwing);
             baseMachine.defaultState = locomotion;
 
@@ -220,6 +223,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("capsuleRenderer").objectReferenceValue = capsuleRenderer;
                 serialized.FindProperty("dashClipLength").floatValue = clips.Dash != null ? clips.Dash.length : CharacterAnimationPose.DashDuration;
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
+                serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
+                serialized.FindProperty("moveSwingStrikeTime").floatValue = StrikeTime(clips.MoveAttack);
+                serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
@@ -464,7 +470,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             machine.defaultState = empty;
 
             swing.motion = clips.Attack;
-            swing.speed = CharacterAnimationPose.SwingStateSpeed(StrikeTime(clips.Attack));
+            swing.speed = 1f;
+            swing.speedParameterActive = true;
+            swing.speedParameter = CharacterAnimationParameters.SwingPlayback;
             block.motion = clips.Block;
 
             AddTransition(empty, swing, AnimatorConditionMode.If, CharacterAnimationParameters.IsSwinging);
@@ -485,6 +493,100 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 empty,
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBlocking));
+        }
+
+        public static float ClipStrikeTime(AnimationClip clip)
+        {
+            return StrikeTime(clip);
+        }
+
+        public static AnimationClip FindImportedClip(string pathFragment)
+        {
+            var guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { ClipSearchRoot });
+            AnimationClip best = null;
+            var bestScore = int.MinValue;
+            for (var i = 0; i < guids.Length; i++)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                if (path.IndexOf(pathFragment, System.StringComparison.Ordinal) < 0)
+                {
+                    continue;
+                }
+
+                var assets = AssetDatabase.LoadAllAssetsAtPath(path);
+                for (var a = 0; a < assets.Length; a++)
+                {
+                    if (assets[a] is not AnimationClip clip || clip.name.StartsWith("__preview__"))
+                    {
+                        continue;
+                    }
+
+                    var score = RoleScore(path, pathFragment);
+                    if (score > bestScore)
+                    {
+                        best = clip;
+                        bestScore = score;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        public static AnimatorOverrideController CreateOverride(
+            AnimatorController source,
+            string path,
+            AnimationClip attack,
+            AnimationClip moveAttack)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Assets");
+            if (AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(path) != null)
+            {
+                AssetDatabase.DeleteAsset(path);
+            }
+
+            var over = new AnimatorOverrideController(source);
+            AssetDatabase.CreateAsset(over, path);
+            var pairs = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>>();
+            over.GetOverrides(pairs);
+            var originalAttack = FindMotion(source, "Swing");
+            var originalMove = FindMotion(source, "MoveSwing");
+            for (var i = 0; i < pairs.Count; i++)
+            {
+                var replacement = pairs[i].Value;
+                if (attack != null && pairs[i].Key == originalAttack)
+                {
+                    replacement = attack;
+                }
+                else if (moveAttack != null && pairs[i].Key == originalMove)
+                {
+                    replacement = moveAttack;
+                }
+
+                pairs[i] = new System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>(pairs[i].Key, replacement);
+            }
+
+            over.ApplyOverrides(pairs);
+            EditorUtility.SetDirty(over);
+            return over;
+        }
+
+        private static Motion FindMotion(AnimatorController controller, string stateName)
+        {
+            var layers = controller.layers;
+            for (var layer = 0; layer < layers.Length; layer++)
+            {
+                var states = layers[layer].stateMachine.states;
+                for (var i = 0; i < states.Length; i++)
+                {
+                    if (states[i].state.name == stateName)
+                    {
+                        return states[i].state.motion;
+                    }
+                }
+            }
+
+            return null;
         }
 
         private static float StrikeTime(AnimationClip clip)
@@ -524,6 +626,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsGrounded));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBlocking));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.Dead));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.SwingPlayback, 1f));
         }
 
         private static AnimatorControllerParameter FloatParameter(string name, float value)

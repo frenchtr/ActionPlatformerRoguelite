@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
@@ -96,11 +97,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             var swing = State(upper, "Swing");
             var block = State(upper, "Block");
             Assert.That(upper.defaultState, Is.SameAs(empty));
-            Assert.That(swing.speed, Is.EqualTo(0.4f / CharacterAnimationPose.ActiveDuration).Within(0.001f));
+            Assert.That(swing.speed, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(swing.speedParameterActive, Is.True);
+            Assert.That(swing.speedParameter, Is.EqualTo(CharacterAnimationParameters.SwingPlayback));
+            var moveSwing = State(machine, "MoveSwing");
+            Assert.That(moveSwing.speedParameterActive, Is.True);
+            Assert.That(moveSwing.speedParameter, Is.EqualTo(CharacterAnimationParameters.SwingPlayback));
             AssertTransition(empty, swing, AnimatorConditionMode.If, CharacterAnimationParameters.IsSwinging);
             AssertTransition(empty, block, AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging);
             Assert.That(upper.anyStateTransitions, Is.Empty);
             Assert.That(controller.layers[2].stateMachine.defaultState.name, Is.EqualTo("Death"));
+        }
+
+        [Test]
+        public void CreateOverride_ReplacesTheSwingAndKeepsTheSharedController()
+        {
+            var set = new PlayerAnimatorClipSet
+            {
+                Idle = Clip("Idle", 1f, loop: true),
+                Run = Clip("Run_S", 0.8f, loop: true),
+                Jump = Clip("Jump_S", 0.4f, loop: false),
+                Fall = Clip("Fall", 0.6f, loop: true),
+                Dash = Clip("DashForward_S", 0.36f, loop: false),
+                Attack = Clip("Attack1", 1f, strikeAt: 0.4f),
+                MoveAttack = Clip("MoveAttack_S", 0.8f, loop: false),
+                Block = Clip("Block", 1f, loop: true),
+                Death = Clip("Death", 1.2f, loop: false),
+            };
+            var controller = PlayerAnimatorBuilder.BuildController(set, this.controllerPath);
+            var replacement = Clip("Attack2", 0.5f, strikeAt: 0.2f);
+            AssetDatabase.AddObjectToAsset(replacement, controller);
+            var moveReplacement = Clip("SpecialAttack", 0.7f);
+            AssetDatabase.AddObjectToAsset(moveReplacement, controller);
+
+            var over = PlayerAnimatorBuilder.CreateOverride(
+                controller,
+                TempDirectory + "/Temp.overrideController",
+                replacement,
+                moveReplacement);
+
+            Assert.That(over.runtimeAnimatorController, Is.SameAs(controller));
+            var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            over.GetOverrides(pairs);
+            Assert.That(pairs.Exists(pair => pair.Key.name == "Attack1" && pair.Value == replacement), Is.True);
+            Assert.That(pairs.Exists(pair => pair.Key.name == "MoveAttack_S" && pair.Value == moveReplacement), Is.True);
+            Assert.That(
+                pairs.Exists(pair => pair.Key.name == "Idle" && (pair.Value == null || pair.Value == pair.Key)),
+                Is.True);
         }
 
         private static void AssertTransition(AnimatorState source, AnimatorState destination, AnimatorConditionMode mode, string parameter)
