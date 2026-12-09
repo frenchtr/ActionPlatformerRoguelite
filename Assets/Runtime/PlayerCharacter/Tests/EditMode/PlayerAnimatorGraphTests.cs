@@ -95,6 +95,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsBackstepping), Is.True);
 
             var backstep = State(machine, "Backstep");
+            var placed = machine.states.ToDictionary(child => child.state.name, child => child.position);
+            Assert.That(Vector3.Distance(placed["Backstep"], placed["Dash"]), Is.GreaterThan(120f));
+            Assert.That(Vector3.Distance(placed["Backstep"], placed["MoveSwing"]), Is.GreaterThan(120f));
             Assert.That(backstep.motion.name, Is.EqualTo("DashBackward_S"));
             Assert.That(backstep.speed, Is.EqualTo(0f));
             Assert.That(backstep.cycleOffset, Is.EqualTo(CharacterAnimationPose.BackstepHold).Within(0.001f));
