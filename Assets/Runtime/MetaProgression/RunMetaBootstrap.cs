@@ -55,6 +55,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         private float baselineMaxHp = -1f;
         private float baselineMaxMana = -1f;
 
+        public MetaProgressionService MetaProgression => this.metaProgression;
+
         public IGoldWallet GoldWallet =>
             (IGoldWallet)this.goldWallet
             ?? this.playerService?.Player?.GoldWallet;

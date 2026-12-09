@@ -231,6 +231,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.EnsureHubChrome().Publish(isAvailable: true);
         }
 
+        private void BeginSession(StarterKitDefinition kit)
+        {
+            if (kit == null || this.runSession == null)
+            {
+                return;
+            }
+
+            this.runSession.BeginRun(kit, this.ResolveEquippedStartingWeaponId());
+        }
+
+        private string ResolveEquippedStartingWeaponId()
+        {
+            var progression = this.runMetaBootstrap != null
+                ? this.runMetaBootstrap.MetaProgression
+                : null;
+            if (progression == null)
+            {
+                return null;
+            }
+
+            var id = progression.EquippedStartingWeaponId;
+            return string.IsNullOrEmpty(id) ? null : id;
+        }
+
         public async Task BeginRunAsync(StarterKitDefinition starterKit)
         {
             if (this.beginInProgress || this.runActive)
@@ -263,10 +287,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.resolveDependencies();
 
                 var kit = starterKit != null ? starterKit : this.defaultStarterKit;
-                if (kit != null && this.runSession != null)
-                {
-                    this.runSession.BeginRun(kit);
-                }
+                this.BeginSession(kit);
 
                 HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
@@ -465,11 +486,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.resolveDependencies();
 
-                var kit = this.defaultStarterKit;
-                if (kit != null && this.runSession != null)
-                {
-                    this.runSession.BeginRun(kit);
-                }
+                this.BeginSession(this.defaultStarterKit);
 
                 HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();

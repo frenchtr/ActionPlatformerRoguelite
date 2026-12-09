@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 {
@@ -25,5 +26,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         IMetaEffectApplicator CreateEffectApplicator();
 
         void Save();
+
+        IReadOnlyList<StartingWeaponDefinition> StartingWeapons { get; }
+
+        /// <summary>
+        /// Weapon id stamped onto the next run. An empty or unknown save falls back to the first catalog entry.
+        /// </summary>
+        string EquippedStartingWeaponId { get; }
+
+        bool TryEquipStartingWeapon(string weaponId);
     }
 }

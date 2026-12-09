@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
+{
+    public sealed class StartingWeaponPresenter
+    {
+        private readonly IStartingWeaponView view;
+        private readonly IMetaProgressionService metaProgression;
+        private readonly Action onCloseRequested;
+
+        public StartingWeaponPresenter(
+            IStartingWeaponView view,
+            IMetaProgressionService metaProgression,
+            Action onCloseRequested = null)
+        {
+            this.view = view ?? throw new ArgumentNullException(nameof(view));
+            this.metaProgression = metaProgression ?? throw new ArgumentNullException(nameof(metaProgression));
+            this.onCloseRequested = onCloseRequested;
+        }
+
+        public void Initialize()
+        {
+            this.view.EquipClicked += this.OnEquipClicked;
+            this.view.CloseClicked += this.OnCloseClicked;
+            this.Refresh();
+        }
+
+        public void Dispose()
+        {
+            this.view.EquipClicked -= this.OnEquipClicked;
+            this.view.CloseClicked -= this.OnCloseClicked;
+        }
+
+        public void Refresh()
+        {
+            var catalog = this.metaProgression.StartingWeapons;
+            var equippedId = this.metaProgression.EquippedStartingWeaponId;
+            var rows = new List<StartingWeaponRowPresentation>(catalog?.Count ?? 0);
+            if (catalog != null)
+            {
+                for (var i = 0; i < catalog.Count; i++)
+                {
+                    var weapon = catalog[i];
+                    if (weapon == null)
+                    {
+                        continue;
+                    }
+
+                    rows.Add(new StartingWeaponRowPresentation
+                    {
+                        Id = weapon.Id,
+                        Title = weapon.DisplayName,
+                        Description = weapon.Description,
+                        IsEquipped = string.Equals(weapon.Id, equippedId, StringComparison.Ordinal),
+                    });
+                }
+            }
+
+            this.view.SetRows(rows);
+        }
+
+        private void OnEquipClicked(string weaponId)
+        {
+            if (string.IsNullOrEmpty(weaponId))
+            {
+                return;
+            }
+
+            if (this.metaProgression.TryEquipStartingWeapon(weaponId))
+            {
+                this.Refresh();
+            }
+        }
+
+        private void OnCloseClicked()
+        {
+            this.onCloseRequested?.Invoke();
+        }
+    }
+}
