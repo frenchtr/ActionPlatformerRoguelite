@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public const string PlayerPrefabPath = "Assets/Runtime/PlayerCharacter/PlayerCharacter.prefab";
         public const string ClipSearchRoot = "Assets/ThirdParty";
 
-        private const float TransitionDuration = 0f;
+        private const float TransitionDuration = CharacterAnimationPose.PoseBlend;
 
         [MenuItem("Tools/Player/Build Mecanim Animator")]
         public static void Build()
@@ -69,19 +69,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             }
 
             AddParameters(controller);
-            var dash = BuildLocomotionTree(controller, clips);
+            var grounded = BuildGroundedTree(controller, clips);
+            var airborne = BuildAirborneTree(controller, clips);
             var baseMachine = controller.layers[0].stateMachine;
             ClearStates(baseMachine);
             var locomotion = baseMachine.AddState("Locomotion");
-            locomotion.motion = dash;
+            locomotion.motion = grounded;
             locomotion.speed = 1f;
             locomotion.speedParameterActive = true;
             locomotion.speedParameter = CharacterAnimationParameters.LocomotionPlayback;
+            var air = baseMachine.AddState("Airborne");
+            air.motion = airborne;
+            air.speed = 1f;
+            var dash = baseMachine.AddState("Dash");
+            dash.motion = clips.Dash;
+            dash.speed = 0f;
+            dash.cycleOffset = DashHoldOffset(clips.Dash);
             var moveSwing = baseMachine.AddState("MoveSwing");
             moveSwing.motion = clips.MoveAttack;
             moveSwing.speed = CharacterAnimationPose.SwingStateSpeed(StrikeTime(clips.MoveAttack));
-            AddTransition(locomotion, moveSwing, AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging);
-            AddTransition(moveSwing, locomotion, AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging);
+            WireBaseTransitions(locomotion, air, dash, moveSwing);
             baseMachine.defaultState = locomotion;
 
             var upperMachine = CreateMachine(controller, CharacterAnimationParameters.UpperBodyLayer);
@@ -297,32 +304,92 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             EditorUtility.SetDirty(controller);
         }
 
-        private static BlendTree BuildLocomotionTree(AnimatorController controller, PlayerAnimatorClipSet clips)
+        private static BlendTree BuildGroundedTree(AnimatorController controller, PlayerAnimatorClipSet clips)
         {
             var grounded = CreateTree(controller, "Grounded", BlendTreeType.Simple1D, CharacterAnimationParameters.Speed);
             Set1D(grounded, GroundedMotions(clips));
+            return grounded;
+        }
 
+        private static BlendTree BuildAirborneTree(AnimatorController controller, PlayerAnimatorClipSet clips)
+        {
             var airborne = CreateTree(controller, "Airborne", BlendTreeType.Simple1D, CharacterAnimationParameters.VerticalSpeed);
             Set1D(
                 airborne,
                 (clips.Fall, CharacterAnimationPose.FallSpeed),
-                (clips.Fall, CharacterAnimationPose.FallHold),
-                (clips.Jump, CharacterAnimationPose.JumpHold),
+                (clips.Fall, CharacterAnimationPose.FallPoseSpeed),
+                (clips.Jump, CharacterAnimationPose.JumpPoseSpeed),
                 (clips.Jump, CharacterAnimationPose.JumpSpeed));
+            return airborne;
+        }
 
-            var groundedAir = CreateTree(controller, "GroundedAir", BlendTreeType.Direct, CharacterAnimationParameters.GroundedWeight);
-            SetDirect(
-                groundedAir,
-                (airborne, CharacterAnimationParameters.AirborneWeight),
-                (grounded, CharacterAnimationParameters.GroundedWeight));
+        private static void WireBaseTransitions(AnimatorState locomotion, AnimatorState air, AnimatorState dash, AnimatorState moveSwing)
+        {
+            AddTransition(locomotion, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
+            AddTransition(air, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
+            AddTransition(moveSwing, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
 
-            var dash = CreateTree(controller, "Dash", BlendTreeType.Direct, CharacterAnimationParameters.DashWeight);
-            SetDirect(
+            AddTransition(
                 dash,
-                (groundedAir, CharacterAnimationParameters.LocomotionWeight),
-                (clips.Dash, CharacterAnimationParameters.DashWeight));
-            HoldDashPose(dash, clips.Dash);
-            return dash;
+                air,
+                CharacterAnimationPose.DashExitBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded));
+            AddTransition(
+                dash,
+                moveSwing,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging));
+            AddTransition(
+                dash,
+                locomotion,
+                CharacterAnimationPose.LandBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging));
+
+            AddTransition(
+                locomotion,
+                air,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+            AddTransition(
+                air,
+                locomotion,
+                CharacterAnimationPose.LandBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging));
+            AddTransition(
+                air,
+                moveSwing,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+
+            AddTransition(
+                locomotion,
+                moveSwing,
+                CharacterAnimationPose.DashEnterBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+            AddTransition(
+                moveSwing,
+                locomotion,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+            AddTransition(
+                moveSwing,
+                air,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
         }
 
         private static (Motion motion, float threshold)[] GroundedMotions(PlayerAnimatorClipSet clips)
@@ -367,18 +434,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             }
 
             return Mathf.Max(fallback, previous + CharacterAnimationPose.SpeedDeadzone);
-        }
-
-        private static void HoldDashPose(BlendTree dash, AnimationClip clip)
-        {
-            var children = dash.children;
-            var held = children[children.Length - 1];
-            // Mecanim rejects a child speed of 0 and clamps it to 0.01. At that
-            // scale the 1.4s dash advances about a millisecond during the dash.
-            held.timeScale = 0.01f;
-            held.cycleOffset = DashHoldOffset(clip);
-            children[children.Length - 1] = held;
-            dash.children = children;
         }
 
         private static float DashHoldOffset(AnimationClip clip)
@@ -465,6 +520,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionPlayback, 1f));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsSwinging));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsMoveSwinging));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsDashing));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsGrounded));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBlocking));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.Dead));
         }
@@ -532,26 +589,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             EditorUtility.SetDirty(tree);
         }
 
-        private static void SetDirect(BlendTree tree, params (Motion motion, string parameter)[] children)
-        {
-            var motions = new ChildMotion[children.Length];
-            for (var i = 0; i < children.Length; i++)
-            {
-                motions[i] = new ChildMotion
-                {
-                    motion = children[i].motion,
-                    directBlendParameter = children[i].parameter,
-                    timeScale = 1f,
-                };
-            }
-
-            tree.children = motions;
-            EditorUtility.SetDirty(tree);
-        }
-
         private static void AddTransition(AnimatorState source, AnimatorState destination, AnimatorConditionMode mode, string parameter)
         {
-            AddTransition(source, destination, (mode, parameter));
+            AddTransition(source, destination, TransitionDuration, (mode, parameter));
         }
 
         private static void AddTransition(
@@ -559,11 +599,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             AnimatorState destination,
             params (AnimatorConditionMode mode, string parameter)[] conditions)
         {
+            AddTransition(source, destination, TransitionDuration, conditions);
+        }
+
+        private static void AddTransition(
+            AnimatorState source,
+            AnimatorState destination,
+            float duration,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
             var transition = source.AddTransition(destination);
             transition.hasExitTime = false;
             transition.exitTime = 0f;
             transition.hasFixedDuration = true;
-            transition.duration = TransitionDuration;
+            transition.duration = duration;
             transition.interruptionSource = TransitionInterruptionSource.Destination;
             transition.orderedInterruption = true;
             for (var i = 0; i < conditions.Length; i++)

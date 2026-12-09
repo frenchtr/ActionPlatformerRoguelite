@@ -126,12 +126,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.moveSwingLatched,
                 grounded,
                 rawSpeed);
-            this.Write(sample, this.moveSwingLatched);
+            this.Write(sample, this.moveSwingLatched, grounded);
             this.ApplyVisualYaw();
             return sample;
         }
 
-        private void Write(CharacterAnimationSample sample, bool moveSwinging)
+        private void Write(CharacterAnimationSample sample, bool moveSwinging, bool grounded)
         {
             if (this.animator == null || this.animator.runtimeAnimatorController == null)
             {
@@ -148,6 +148,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetFloat(CharacterAnimationParameters.LocomotionPlayback, sample.LocomotionPlayback);
             this.animator.SetBool(CharacterAnimationParameters.IsSwinging, sample.IsSwinging);
             this.animator.SetBool(CharacterAnimationParameters.IsMoveSwinging, moveSwinging);
+            this.animator.SetBool(CharacterAnimationParameters.IsDashing, sample.IsDashing);
+            this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
 

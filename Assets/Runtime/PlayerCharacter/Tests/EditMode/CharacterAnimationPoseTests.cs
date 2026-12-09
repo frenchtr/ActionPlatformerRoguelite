@@ -16,16 +16,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void Map_ScalesRunPlaybackAgainstTheReferenceSpeed()
+        public void Map_KeepsPlaybackAtOneUntilSpeedPassesTheRunThreshold()
         {
-            var sample = CharacterAnimationPose.Map(Grounded(horizontalSpeed: 4f));
+            var below = CharacterAnimationPose.Map(Grounded(horizontalSpeed: 4f));
+            Assert.That(below.Speed, Is.EqualTo(4f));
+            Assert.That(below.LocomotionPlayback, Is.EqualTo(1f));
 
-            Assert.That(sample.Speed, Is.EqualTo(4f));
-            Assert.That(sample.LocomotionPlayback, Is.EqualTo(0.5f).Within(0.0001f));
+            var above = CharacterAnimationPose.Map(Grounded(horizontalSpeed: 12f));
+            Assert.That(above.LocomotionPlayback, Is.EqualTo(12f / CharacterAnimationPose.RunReferenceSpeed).Within(0.0001f));
         }
 
         [Test]
-        public void Map_UsesExactDashWeights_AndSpeedsTheDashClipToTheDashDuration()
+        public void Map_UsesExactDashWeights_AndDoesNotSpeedTheDashClip()
         {
             var input = Grounded(horizontalSpeed: 18f);
             input.IsDashing = true;
@@ -36,7 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             Assert.That(sample.DashWeight, Is.EqualTo(1f));
             Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
-            Assert.That(sample.LocomotionPlayback, Is.EqualTo(0.4f / 0.12f).Within(0.0001f));
+            Assert.That(sample.LocomotionPlayback, Is.EqualTo(1f));
         }
 
         [Test]

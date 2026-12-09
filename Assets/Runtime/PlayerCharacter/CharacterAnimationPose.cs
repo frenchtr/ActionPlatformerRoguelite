@@ -16,6 +16,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string LocomotionPlayback = "LocomotionPlayback";
         public const string IsSwinging = "IsSwinging";
         public const string IsMoveSwinging = "IsMoveSwinging";
+        public const string IsDashing = "IsDashing";
+        public const string IsGrounded = "IsGrounded";
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
 
@@ -49,6 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float LocomotionWeight;
         public float LocomotionPlayback;
         public bool IsSwinging;
+        public bool IsDashing;
         public bool IsBlocking;
         public bool Dead;
     }
@@ -68,6 +71,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float JumpHold = 0.5f;
         public const float FallHold = -0.5f;
         public const float FallSpeed = -12f;
+
+        /// <summary>Vertical speed at and below which the fall pose is fully selected.</summary>
+        public const float FallPoseSpeed = 0f;
+
+        /// <summary>Vertical speed at and above which the jump pose is fully selected.</summary>
+        public const float JumpPoseSpeed = 6f;
+
+        public const float PoseBlend = 0.06f;
+        public const float DashEnterBlend = 0.04f;
+        public const float DashExitBlend = 0.14f;
+        public const float LandBlend = 0.1f;
         public const float SpeedDeadzone = 0.01f;
         public const float WeightSnap = 0.001f;
         public const float MoveSwingSpeed = 1.5f;
@@ -103,6 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     speed,
                     input.RunReferenceSpeed),
                 IsSwinging = input.IsSwinging,
+                IsDashing = input.IsDashing,
                 IsBlocking = input.IsBlocking,
                 Dead = input.Dead,
             };

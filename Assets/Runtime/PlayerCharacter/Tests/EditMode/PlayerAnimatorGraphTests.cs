@@ -61,21 +61,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(controller.layers[2].name, Is.EqualTo(CharacterAnimationParameters.DeathLayer));
             Assert.That(controller.layers[2].defaultWeight, Is.EqualTo(0f));
             Assert.That(controller.layers[0].stateMachine.anyStateTransitions, Is.Empty);
-            Assert.That(controller.layers[0].stateMachine.states, Has.Length.EqualTo(1));
+            var machine = controller.layers[0].stateMachine;
+            Assert.That(machine.states, Has.Length.EqualTo(4));
 
-            var locomotion = controller.layers[0].stateMachine.states[0].state;
+            var locomotion = State(machine, "Locomotion");
+            var air = State(machine, "Airborne");
+            var dash = State(machine, "Dash");
+            Assert.That(machine.defaultState, Is.SameAs(locomotion));
             Assert.That(locomotion.speedParameter, Is.EqualTo(CharacterAnimationParameters.LocomotionPlayback));
-            var dash = (BlendTree)locomotion.motion;
-            Assert.That(dash.blendType, Is.EqualTo(BlendTreeType.Direct));
-            Assert.That(dash.children[0].directBlendParameter, Is.EqualTo(CharacterAnimationParameters.LocomotionWeight));
-            Assert.That(dash.children[1].directBlendParameter, Is.EqualTo(CharacterAnimationParameters.DashWeight));
-
-            var groundedAir = (BlendTree)dash.children[0].motion;
-            Assert.That(groundedAir.blendType, Is.EqualTo(BlendTreeType.Direct));
-            Assert.That(groundedAir.children[1].directBlendParameter, Is.EqualTo(CharacterAnimationParameters.GroundedWeight));
-            var grounded = (BlendTree)groundedAir.children[1].motion;
+            var grounded = (BlendTree)locomotion.motion;
             Assert.That(grounded.children.Select(child => child.threshold), Is.EqualTo(new[] { 0f, CharacterAnimationPose.SpeedDeadzone, CharacterAnimationPose.RunReferenceSpeed }));
             Assert.That(grounded.children[0].motion, Is.SameAs(grounded.children[1].motion));
+
+            var airborne = (BlendTree)air.motion;
+            Assert.That(
+                airborne.children.Select(child => child.threshold),
+                Is.EqualTo(new[]
+                {
+                    CharacterAnimationPose.FallSpeed,
+                    CharacterAnimationPose.FallPoseSpeed,
+                    CharacterAnimationPose.JumpPoseSpeed,
+                    CharacterAnimationPose.JumpSpeed,
+                }));
+            Assert.That(dash.speed, Is.EqualTo(0f));
+            Assert.That(dash.cycleOffset, Is.EqualTo(CharacterAnimationPose.DashHoldFallback).Within(0.001f));
+            var dashExit = dash.transitions.First(transition => transition.destinationState == air);
+            Assert.That(dashExit.hasExitTime, Is.False);
+            Assert.That(dashExit.duration, Is.EqualTo(CharacterAnimationPose.DashExitBlend).Within(0.001f));
+            Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsDashing), Is.True);
+            Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsGrounded), Is.True);
 
             var upper = controller.layers[1].stateMachine;
             var empty = State(upper, "Empty");
