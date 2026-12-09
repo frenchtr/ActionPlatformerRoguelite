@@ -144,6 +144,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void Swing_LastsUntilTheActiveWindowCloses()
+        {
+            this.weapon.AddActiveDuration(0.1f);
+
+            this.Swing(facingSign: 1);
+
+            Assert.That(this.weapon.TryCopySwingTiming(out var untilImpact, out var followThrough), Is.True);
+            Assert.That(this.weapon.IsAttacking, Is.True);
+            Assert.That(untilImpact, Is.EqualTo(0.12f + 0.1f - 0.016f).Within(0.0001f));
+            Assert.That(followThrough, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void Recovery_PlaysTheRestOfTheSwingAfterImpact()
+        {
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.2f,
+            });
+
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+            Assert.That(this.weapon.TryCopySwingTiming(out var untilImpact, out var followThrough), Is.True);
+            Assert.That(untilImpact, Is.EqualTo(0f));
+            Assert.That(followThrough, Is.EqualTo(0.23f).Within(0.0001f));
+        }
+
+        [Test]
         public void SuppressAttack_DoesNotEnterFiring()
         {
             this.weapon.BeforeUpdate(new CharacterSimulationContext
@@ -182,6 +211,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
         }
 
+        [Test]
+        public void Idle_HasNoSwingClock()
+        {
+            Assert.That(this.weapon.TryCopySwingTiming(out var untilImpact, out var followThrough), Is.False);
+            Assert.That(untilImpact, Is.EqualTo(0f));
+            Assert.That(followThrough, Is.EqualTo(0f));
+        }
+
         private void PlaceEnemy(float x)
         {
             this.enemy.transform.position = new Vector3(x, 0f, 0f);
@@ -205,6 +242,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             Assert.That(method, Is.Not.Null, methodName);
             method.Invoke(target, null);
+        }
+    }
+
+    public class WeaponSwingClockTests
+    {
+        [Test]
+        public void Windup_ReachesImpactAfterTheActiveWindow()
+        {
+            WeaponSwingClock.Copy(AbilityState.Windup, 0.1f, 0f, 0.12f, out var untilImpact, out var followThrough);
+
+            Assert.That(untilImpact, Is.EqualTo(0.22f).Within(0.0001f));
+            Assert.That(followThrough, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void Idle_LeavesBothClocksAtZero()
+        {
+            WeaponSwingClock.Copy(AbilityState.Idle, 1f, 1f, 1f, out var untilImpact, out var followThrough);
+
+            Assert.That(untilImpact, Is.EqualTo(0f));
+            Assert.That(followThrough, Is.EqualTo(0f));
         }
     }
 }
