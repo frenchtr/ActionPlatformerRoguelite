@@ -112,6 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             SetField(director, "spawnPoints", new[] { eliteSpawn, escort0, escort1, spare0, spare1 });
             SetField(director, "signalBus", busAsset);
             SetField(director, "startOnEnable", false);
+            SetField(director, "beginOnRoomEnter", false);
             SetField(director, "telegraphSeconds", 0f);
 
             // Assign signalBus on prefab HealthBehaviours before instantiate.
