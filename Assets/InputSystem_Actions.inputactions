@@ -351,7 +351,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
-                    "action": "Dash",
+                    "action": "Backstep",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -362,17 +362,6 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
-                    "action": "Backstep",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "9f3b2c71-5a84-4e06-b7d1-2c8a0e6f19d4",
-                    "path": "<Gamepad>/rightStickPress",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Gamepad",
                     "action": "Backstep",
                     "isComposite": false,
                     "isPartOfComposite": false
