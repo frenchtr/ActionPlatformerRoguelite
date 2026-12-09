@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -83,6 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             }
 
             var top = this.DrawBar(12f, current, ceiling);
+            top = this.DrawIntensityBar(top);
             if (this.follow == null)
             {
                 this.DrawPanel(top, "no encounter");
@@ -114,17 +116,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
         private float DrawBar(float top, int current, int ceiling)
         {
+            var span = ceiling > 0 ? ceiling : 1;
+            var fill = Mathf.Clamp01(current / (float)span);
+            var caption = ceiling > 0 ? $"{current}/{ceiling}" : "0/0";
+            return this.DrawFillBar(top, fill, new Color(0.45f, 0.95f, 1f, 0.95f), caption);
+        }
+
+        private float DrawIntensityBar(float top)
+        {
+            var fill = Mathf.Clamp01(RunPacingDebug.Intensity);
+            return this.DrawFillBar(
+                top,
+                fill,
+                new Color(1f, 0.72f, 0.2f, 0.95f),
+                RunPacingDebug.Format(RunPacingDebug.Intensity));
+        }
+
+        private float DrawFillBar(float top, float fill, Color color, string caption)
+        {
             const float Width = 280f;
             const float Height = 18f;
             var rect = new Rect(12f, top, Width, Height);
             this.DrawPlate(rect, 0.78f);
-            var span = ceiling > 0 ? ceiling : 1;
-            var fill = Mathf.Clamp01(current / (float)span);
             var previous = GUI.color;
-            GUI.color = new Color(0.45f, 0.95f, 1f, 0.95f);
-            GUI.DrawTexture(new Rect(rect.x, rect.y, Width * fill, Height), this.pixel);
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(rect.x, rect.y, Width * Mathf.Clamp01(fill), Height), this.pixel);
             GUI.color = previous;
-            var caption = ceiling > 0 ? $"{current}/{ceiling}" : "0/0";
             GUI.Label(new Rect(rect.x + 6f, rect.y - 1f, Width - 12f, Height), caption, this.chip);
             return rect.yMax + 8f;
         }

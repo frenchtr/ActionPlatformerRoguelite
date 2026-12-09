@@ -408,7 +408,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Picks two distinct destination room types for a Crossroads slate.
+        /// Picks the two highest-scoring Crossroads destinations for a neutral portrait.
         /// </summary>
         public static void PickCrossroadsDestinations(
             RunRoomSequenceRecipe recipe,
@@ -418,20 +418,92 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             out string firstScene,
             out string secondScene)
         {
+            PickCrossroadsDestinations(
+                recipe,
+                random,
+                RoomPacingPortrait.Neutral,
+                RoomPacingSettings.Default,
+                out first,
+                out second,
+                out firstScene,
+                out secondScene);
+        }
+
+        /// <summary>
+        /// Picks the two highest-scoring Crossroads destinations.
+        /// Ties break by recipe weight, then by enum order.
+        /// </summary>
+        public static void PickCrossroadsDestinations(
+            RunRoomSequenceRecipe recipe,
+            Random random,
+            in RoomPacingPortrait portrait,
+            RoomPacingSettings settings,
+            out RoomType first,
+            out RoomType second,
+            out string firstScene,
+            out string secondScene)
+        {
             random ??= new Random();
             var sceneByType = BuildSceneLookup(recipe);
-            var types = CrossroadsDestinationTypes;
-            var a = random.Next(0, types.Length);
-            var b = random.Next(0, types.Length - 1);
-            if (b >= a)
-            {
-                b++;
-            }
-
-            first = types[a];
-            second = types[b];
+            RankCrossroadsDestinations(recipe, portrait, settings, out first, out second);
             firstScene = PickSceneName(first, sceneByType, random, midIndex: 1);
             secondScene = PickSceneName(second, sceneByType, random, midIndex: 1);
+        }
+
+        /// <summary>
+        /// Orders Horde, Elite, and Shop by scored weight. Ties break by recipe weight, then enum order.
+        /// </summary>
+        public static void RankCrossroadsDestinations(
+            RunRoomSequenceRecipe recipe,
+            in RoomPacingPortrait portrait,
+            RoomPacingSettings settings,
+            out RoomType first,
+            out RoomType second)
+        {
+            var recipeWeights = CopyBaseWeights(recipe);
+            var scored = (float[])recipeWeights.Clone();
+            RoomOfferUtility.Apply(scored, portrait, settings);
+
+            var types = CrossroadsDestinationTypes;
+            var order = new int[types.Length];
+            for (var i = 0; i < order.Length; i++)
+            {
+                order[i] = i;
+            }
+
+            Array.Sort(order, (a, b) => CompareCrossroadsRank(types, recipeWeights, scored, a, b));
+            first = types[order[0]];
+            second = types.Length > 1 ? types[order[1]] : types[order[0]];
+        }
+
+        private static int CompareCrossroadsRank(RoomType[] types, float[] recipeWeights, float[] scored, int a, int b)
+        {
+            var typeA = types[a];
+            var typeB = types[b];
+            var byScore = WeightAt(scored, typeB).CompareTo(WeightAt(scored, typeA));
+            if (byScore != 0)
+            {
+                return byScore;
+            }
+
+            var byRecipe = WeightAt(recipeWeights, typeB).CompareTo(WeightAt(recipeWeights, typeA));
+            if (byRecipe != 0)
+            {
+                return byRecipe;
+            }
+
+            return ((int)typeA).CompareTo((int)typeB);
+        }
+
+        private static float WeightAt(float[] weights, RoomType type)
+        {
+            var index = (int)type;
+            if (weights == null || (uint)index >= (uint)weights.Length)
+            {
+                return 0f;
+            }
+
+            return weights[index];
         }
 
         public static float[] CopyBaseWeights(RunRoomSequenceRecipe recipe)

@@ -3,7 +3,9 @@ using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
@@ -34,7 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool reanchorInProgress;
         private bool subscribedToRunEnded;
         private bool subscribedToRoomCleared;
-        private HardStretchReliefSettings reliefSettings = HardStretchReliefSettings.Default;
+        private RoomPacingSettings pacingSettings = RoomPacingSettings.Default;
+        private readonly RunPacingSession pacing = new RunPacingSession(RoomPacingSettings.Default);
 
         private EncounterChainDefinition fallbackEncounterChainDefinition;
         private RunSession runSession;
@@ -130,10 +133,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public EncounterWindowCoordinator Window => this.window;
 
-        public HardStretchReliefSettings ReliefSettings
+        public RoomPacingSettings PacingSettings
         {
-            get => this.reliefSettings;
-            set => this.reliefSettings = value;
+            get => this.pacingSettings;
+            set
+            {
+                this.pacingSettings = value.ResolveUnset();
+                this.pacing.Settings = this.pacingSettings;
+                if (this.chainGenerator.Director is RoomPacingWeightDirector director)
+                {
+                    director.Settings = this.pacingSettings;
+                }
+
+                this.PublishPacing();
+            }
         }
 
         public void Configure(
@@ -292,6 +305,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.resolveDependencies();
 
                 this.BeginSession(starterKit != null ? starterKit : this.defaultStarterKit);
+                this.pacing.Reset();
+                this.PublishPacing();
 
                 HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
@@ -360,6 +375,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             this.resolveDependencies();
             this.ClearEndlessState();
+            this.pacing.Reset();
+            this.PublishPacing();
             RunAbandonment.ClearWithoutPayout(this.runSession, this.runEndTracker?.Tracker);
             return this.restoreOnDeath.ExecuteAsync();
         }
@@ -381,9 +398,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             RunThreat.Reset();
             HordeBudgetPace.Reset();
             HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
+            this.pacing.Reset();
+            this.PublishPacing();
             if (this.chainGenerator.Director == null)
             {
-                this.chainGenerator.Director = new RunDepthWeightDirector();
+                this.chainGenerator.Director = new RoomPacingWeightDirector(this.pacingSettings);
+            }
+            else if (this.chainGenerator.Director is RoomPacingWeightDirector pacingDirector)
+            {
+                pacingDirector.Settings = this.pacingSettings;
             }
 
             if (this.chainGenerator.Recipe != null)
@@ -491,6 +514,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.resolveDependencies();
 
                 this.BeginSession(this.defaultStarterKit);
+                this.pacing.Reset();
+                this.PublishPacing();
 
                 HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
                 this.ClearEndlessState();
@@ -707,6 +732,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void OnRunEnded(RunEndedSignal signal)
         {
             this.ClearEndlessState();
+            this.pacing.Reset();
+            this.PublishPacing();
             this.runActive = false;
             Debug.Log($"[RunDriver] Run ended ({signal.Outcome}) — walkout/re-chain remains available.");
 
@@ -739,6 +766,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            if (this.TryReadCurrentRoomType(out var clearedType))
+            {
+                this.pacing.NoteCleared(clearedType, this.ReadHealthFraction());
+                this.PublishPacing();
+            }
+
             if (!this.TryPlanRelief(out var chainIndex, out var roomType, out var sceneName))
             {
                 return;
@@ -758,7 +791,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             Debug.Log(
-                $"[RunDriver] Hard stretch relief retargeted chain index {chainIndex} to {roomType} ({sceneName}).");
+                $"[RunDriver] Room pacing retargeted chain index {chainIndex} to {roomType} ({sceneName}).");
             _ = this.window.ReplaceLoadedModuleAsync(chainIndex, sceneName);
         }
 
@@ -779,21 +812,89 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return false;
             }
 
-            if (!this.TryReadHealthFraction(out var healthFraction))
-            {
-                return false;
-            }
-
+            var portrait = this.pacing.ToPortrait(
+                this.ReadHealthFraction(),
+                this.ReadManaFraction(),
+                this.ReadGold());
             return NextRoomReliefPlanner.TryPlanFromChain(
                 chain,
                 this.navigator.CurrentChainIndex,
-                healthFraction,
-                this.reliefSettings,
+                portrait,
+                this.pacingSettings,
                 this.chainGenerator.Recipe,
                 this.chainGenerator.RunSeed,
                 out chainIndex,
                 out roomType,
                 out sceneName);
+        }
+
+        private void OnRoomEntered(RoomEnteredSignal signal)
+        {
+            if (!this.runActive || signal.Room == null)
+            {
+                return;
+            }
+
+            this.pacing.NoteEntered(signal.Room.RoomType, this.ReadHealthFraction());
+            this.PublishPacing();
+        }
+
+        private bool TryReadCurrentRoomType(out RoomType type)
+        {
+            var chain = this.navigator.Chain;
+            var index = this.navigator.CurrentChainIndex;
+            if (chain == null || index < 0 || index >= chain.Count)
+            {
+                type = default;
+                return false;
+            }
+
+            type = chain.GetRoomType(index);
+            return true;
+        }
+
+        private void PublishPacing()
+        {
+            var portrait = this.pacing.ToPortrait(
+                this.ReadHealthFraction(),
+                this.ReadManaFraction(),
+                this.ReadGold());
+            RunPacingDebug.Publish(portrait, this.pacingSettings);
+        }
+
+        private float ReadHealthFraction()
+        {
+            return this.TryReadHealthFraction(out var fraction) ? fraction : 1f;
+        }
+
+        private float ReadManaFraction()
+        {
+            if (this.playerRoot == null)
+            {
+                return 1f;
+            }
+
+            var hasMana = this.playerRoot.GetComponent<IHasMana>()
+                ?? this.playerRoot.GetComponentInChildren<IHasMana>(true);
+            var mana = hasMana?.Mana;
+            if (mana?.Maximum == null || mana.Maximum.Value <= 0f)
+            {
+                return 1f;
+            }
+
+            return RoomOfferUtility.ResolveVitalFraction(present: true, mana.GetPercentage());
+        }
+
+        private int ReadGold()
+        {
+            if (this.playerRoot == null)
+            {
+                return 0;
+            }
+
+            var wallet = this.playerRoot.GetComponent<GoldWalletBehaviour>()
+                ?? this.playerRoot.GetComponentInChildren<GoldWalletBehaviour>(true);
+            return wallet != null ? wallet.Balance : 0;
         }
 
         private bool ClearMatchesCurrentRoom(RoomClearedSignal signal)
@@ -855,6 +956,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             ((ISignalBus)this.signalBus).Subscribe<RoomClearedSignal>(this.OnRoomCleared);
+            ((ISignalBus)this.signalBus).Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
             ((ISignalBus)this.signalBus).Subscribe<DamagedSignal>(this.OnPlayerDamaged);
             ((ISignalBus)this.signalBus).Subscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.subscribedToRoomCleared = true;
@@ -868,6 +970,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             ((ISignalBus)this.signalBus).Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
+            ((ISignalBus)this.signalBus).Unsubscribe<RoomEnteredSignal>(this.OnRoomEntered);
             ((ISignalBus)this.signalBus).Unsubscribe<DamagedSignal>(this.OnPlayerDamaged);
             ((ISignalBus)this.signalBus).Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.subscribedToRoomCleared = false;
@@ -875,7 +978,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void OnPlayerDamaged(DamagedSignal signal)
         {
-            if (!HordeBudgetPace.IsSampling || !this.IsPlayer(signal.Target))
+            if (!this.IsPlayer(signal.Target))
+            {
+                return;
+            }
+
+            var health = signal.Target.Health;
+            if (health != null)
+            {
+                this.pacing.NoteHealth(health.GetPercentage());
+                this.PublishPacing();
+            }
+
+            if (!HordeBudgetPace.IsSampling)
             {
                 return;
             }

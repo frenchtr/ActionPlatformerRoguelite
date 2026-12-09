@@ -46,11 +46,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [HideInInspector]
         private string hubWestGateSceneName;
 
-        [Header("Hard stretch relief")]
+        [Header("Room pacing")]
         [SerializeField]
-        [Tooltip(
-            "After this many combat rooms in a row, missing health leans the next Horde toward Rest or Shop.")]
-        private HardStretchReliefSettings hardStretchRelief = HardStretchReliefSettings.Default;
+        [Tooltip("Utility scores and intensity for the rooms offered next.")]
+        private RoomPacingSettings roomPacing = RoomPacingSettings.Default;
 
         [Header("Run")]
         [SerializeField]
@@ -186,7 +185,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.runEndTracker,
                 this.runMetaBootstrap,
                 this.signalBus);
-            this.driver.ReliefSettings = this.hardStretchRelief.ResolveUnset();
+            this.driver.PacingSettings = this.roomPacing.ResolveUnset();
         }
 
         private void ResolveDependencies()
