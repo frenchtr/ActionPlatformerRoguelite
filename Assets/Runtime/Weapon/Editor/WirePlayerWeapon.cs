@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEditor;
 using UnityEngine;
@@ -69,6 +70,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
         {
             var root = new GameObject("Weapon");
             WeaponCast.Populate(root);
+            var shake = root.GetComponent<ImpactShakeEffect>();
+            if (shake != null)
+            {
+                shake.SignalBus = AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(
+                    "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset");
+            }
+
             PrefabUtility.SaveAsPrefabAsset(root, WeaponPrefabPath);
             UnityEngine.Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();

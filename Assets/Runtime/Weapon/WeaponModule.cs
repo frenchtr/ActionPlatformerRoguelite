@@ -33,12 +33,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private float baselineRecoveryDuration;
         private Vector3 baselineHitboxSize;
         private float baselineForwardOffset;
+        private float baselineImpactShake;
         private int swingFacingSign = 1;
         private ActiveWindowDelivery window;
         private TimedRecovery recovery;
         private ForwardBoxResolver resolver;
         private SwingDamageEffect damageEffect;
         private SwingFeedback feedback;
+        private ImpactShakeEffect impactShake;
 
         public override int Priority => 30;
 
@@ -150,6 +152,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
         }
 
+        /// <summary>
+        /// Replaces the swing baselines with a starting-weapon profile.
+        /// Later <see cref="Reset"/> calls restore this profile, not the prefab numbers.
+        /// Riposte stays on the weapon prefab.
+        /// </summary>
+        public void ApplyStartingProfile(
+            float damage,
+            float activeDuration,
+            float recoveryDuration,
+            Vector3 hitboxSize,
+            float hitboxForwardOffset,
+            float impactShake)
+        {
+            this.ResolveRefs();
+            this.CaptureBaselines();
+            this.isEvolved = false;
+            this.EnsureStat();
+
+            var nextDamage = Mathf.Max(0f, damage);
+            var nextActive = Mathf.Max(0f, activeDuration);
+            var nextRecovery = Mathf.Max(MinimumRecoveryDuration, recoveryDuration);
+            var nextSize = new Vector3(
+                Mathf.Max(0f, hitboxSize.x),
+                Mathf.Max(0f, hitboxSize.y),
+                Mathf.Max(0f, hitboxSize.z));
+            var nextForward = Mathf.Max(0f, hitboxForwardOffset);
+            var nextShake = Mathf.Max(0f, impactShake);
+
+            this.damageStat.ClearModifiers();
+            this.damageStat.Base = nextDamage;
+            this.window?.SetDuration(nextActive);
+            this.recovery?.SetDuration(nextRecovery);
+            if (this.resolver != null)
+            {
+                this.resolver.HitboxSize = nextSize;
+                this.resolver.ForwardOffset = nextForward;
+            }
+
+            if (this.impactShake != null)
+            {
+                this.impactShake.Force = nextShake;
+            }
+
+            this.baselineDamage = nextDamage;
+            this.baselineActiveDuration = nextActive;
+            this.baselineRecoveryDuration = nextRecovery;
+            this.baselineHitboxSize = nextSize;
+            this.baselineForwardOffset = nextForward;
+            this.baselineImpactShake = nextShake;
+        }
+
         public void Reset()
         {
             this.ResolveRefs();
@@ -170,6 +223,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             if (this.damageEffect != null)
             {
                 this.damageEffect.RiposteMultiplier = this.riposteDamageMultiplier;
+            }
+
+            if (this.impactShake != null)
+            {
+                this.impactShake.Force = this.baselineImpactShake;
             }
         }
 
@@ -239,6 +297,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.resolver = host.GetComponent<ForwardBoxResolver>();
             this.damageEffect = host.GetComponent<SwingDamageEffect>();
             this.feedback = host.GetComponent<SwingFeedback>();
+            this.impactShake = host.GetComponent<ImpactShakeEffect>();
         }
 
         private void EnsureStat()
@@ -281,6 +340,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.baselineRecoveryDuration = this.recovery != null ? this.recovery.Duration : 0.23f;
             this.baselineHitboxSize = this.resolver != null ? this.resolver.HitboxSize : new Vector3(2f, 1.6f, 1.5f);
             this.baselineForwardOffset = this.resolver != null ? this.resolver.ForwardOffset : 1.3f;
+            this.baselineImpactShake = this.impactShake != null ? this.impactShake.Force : 0f;
             this.baselinesCaptured = true;
         }
     }
