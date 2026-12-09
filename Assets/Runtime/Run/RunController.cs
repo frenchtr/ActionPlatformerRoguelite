@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -101,6 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             this.EnsureDriver();
             PlayableBoundsKillShell.EnsureExists(this.transform);
+            RoomEnemyContainment.EnsureExists(this.transform);
         }
 
         private void OnEnable()

@@ -190,6 +190,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return $"{this.host.RoomId}: skipped wave (removed={removed}, waveIndex={state.WaveIndex}, cleared={state.IsCleared}).";
         }
 
+        /// <summary>
+        /// Removes living enemies without death signals and ends the wave state, including endless mode.
+        /// </summary>
+        public int DebugForceClear()
+        {
+            var removed = this.DestroyEnemiesSilent();
+            this.tracker?.ClearAlive();
+            this.ClearTelegraph(dropUnreleased: false);
+            this.host.WaveState?.ForceClear();
+            return removed;
+        }
+
         public void ClearTelegraph(bool dropUnreleased = true)
         {
             if (dropUnreleased)

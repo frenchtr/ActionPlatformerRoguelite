@@ -14,6 +14,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -54,6 +55,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         private float baselineMaxHp = -1f;
         private float baselineMaxMana = -1f;
+
+        public MetaProgressionService MetaProgression => this.metaProgression;
 
         public IGoldWallet GoldWallet =>
             (IGoldWallet)this.goldWallet
@@ -108,6 +111,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             }
 
             this.ClearOfferingBuild();
+            this.ApplyEquippedStartingWeapon();
             wallet.Reset();
             this.ClearShopStock();
             this.playerExperience?.Experience?.Reset();
@@ -126,6 +130,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             Debug.Log(
                 $"[RunMetaBootstrap] Applied meta upgrades. gold={wallet.Balance} maxHp={this.player.Health.Maximum.Value}",
                 this);
+        }
+
+        private void ApplyEquippedStartingWeapon()
+        {
+            var weapon = this.metaProgression != null
+                ? this.metaProgression.EquippedStartingWeapon
+                : null;
+            if (weapon == null || this.player == null)
+            {
+                return;
+            }
+
+            var swing = this.player.GetComponent<WeaponModule>()
+                ?? this.player.GetComponentInChildren<WeaponModule>(true);
+            if (swing == null)
+            {
+                return;
+            }
+
+            swing.ApplyStartingProfile(
+                weapon.Damage,
+                weapon.ActiveDuration,
+                weapon.RecoveryDuration,
+                weapon.HitboxSize,
+                weapon.HitboxForwardOffset,
+                weapon.ImpactShake);
         }
 
         public void ClearShopStock()
@@ -289,6 +319,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             {
                 mana.Maximum.Base = baselineMaxMana;
             }
+        }
+
+        /// <summary>
+        /// Max health and mana captured before run offerings change them.
+        /// A negative value means that vital was not captured yet.
+        /// </summary>
+        public bool TryGetVitalsBaselines(out float maxHp, out float maxMana)
+        {
+            maxHp = this.baselineMaxHp;
+            maxMana = this.baselineMaxMana;
+            return maxHp >= 0f || maxMana >= 0f;
         }
 
         private void CaptureBaselines()

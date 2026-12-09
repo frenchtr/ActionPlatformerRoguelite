@@ -278,6 +278,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.session.Wake();
         }
 
+        /// <summary>
+        /// Ends the fight and publishes one <see cref="RoomClearedSignal"/>.
+        /// </summary>
+        public string DebugForceClear()
+        {
+            if (this.session == null || this.squadScript == null)
+            {
+                return $"No encounter session for '{this.RoomId}'.";
+            }
+
+            var already = this.session.Tracker.HasPublishedCleared;
+            this.session.Configure(this.Bus, this.ReadShellRoomId());
+            if (this.IsDormant)
+            {
+                this.Wake();
+            }
+
+            var removed = this.squadScript.DebugForceClear();
+            if (!already)
+            {
+                this.session.DebugForceCleared();
+            }
+
+            return already
+                ? $"Elite '{this.RoomId}' was already cleared (removed={removed})."
+                : $"Cleared elite '{this.RoomId}' (removed={removed}).";
+        }
+
         private void OnEnable()
         {
             this.EnsureSession();

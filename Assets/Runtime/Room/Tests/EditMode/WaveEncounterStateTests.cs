@@ -251,6 +251,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(looped.Count, Is.EqualTo(1));
         }
 
+        [Test]
+        public void ForceClear_EndsAFiniteEncounter_AndFurtherAdvancesDoNothing()
+        {
+            var state = State(new[] { 3, 1 });
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            Assert.That(state.AliveCount, Is.EqualTo(3));
+
+            state.ForceClear();
+
+            Assert.That(state.IsCleared, Is.True);
+            Assert.That(state.AliveCount, Is.EqualTo(0));
+            Assert.That(state.IsWaitingToSpawn, Is.False);
+            Assert.That(state.WaveIndex, Is.EqualTo(0));
+            Assert.That(state.TryConsumeSpawn(out _), Is.False);
+
+            state.ForceAdvanceWave();
+
+            Assert.That(state.IsCleared, Is.True);
+            Assert.That(state.WaveIndex, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ForceClear_EndsAnEndlessEncounter()
+        {
+            var state = State(new[] { 1, 2 }, endless: true);
+
+            state.Start();
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            state.NotifyEnemyDied();
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            state.NotifyEnemyDied();
+            state.NotifyEnemyDied();
+            Assert.That(state.IsCleared, Is.False);
+            Assert.That(state.LoopsCompleted, Is.EqualTo(1));
+
+            state.ForceClear();
+
+            Assert.That(state.IsCleared, Is.True);
+            Assert.That(state.AliveCount, Is.EqualTo(0));
+            Assert.That(state.IsWaitingToSpawn, Is.False);
+            Assert.That(state.LoopsCompleted, Is.EqualTo(1));
+            Assert.That(state.TryConsumeSpawn(out _), Is.False);
+
+            state.ForceAdvanceWave();
+
+            Assert.That(state.IsCleared, Is.True);
+            Assert.That(state.LoopsCompleted, Is.EqualTo(1));
+        }
+
         private static WaveEncounterState State(
             int[] counts,
             float delay = 0f,

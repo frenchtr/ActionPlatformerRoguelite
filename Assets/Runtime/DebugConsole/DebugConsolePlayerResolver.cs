@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
@@ -416,6 +417,65 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             }
 
             return "Shop";
+        }
+
+        public static bool TryResolveRoom(string roomId, out RoomBehaviour room)
+        {
+            room = null;
+            if (string.IsNullOrEmpty(roomId))
+            {
+                return false;
+            }
+
+            var rooms = Object.FindObjectsByType<RoomBehaviour>(FindObjectsSortMode.None);
+            for (var i = 0; i < rooms.Length; i++)
+            {
+                var candidate = rooms[i];
+                if (candidate == null
+                    || !string.Equals(candidate.RoomId, roomId, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (candidate.IsPlayerInside())
+                {
+                    room = candidate;
+                    return true;
+                }
+
+                room ??= candidate;
+            }
+
+            return room != null;
+        }
+
+        public static bool TryResolveEventNpc(string roomId, out EventNpcInteractable npc)
+        {
+            npc = null;
+            if (string.IsNullOrEmpty(roomId))
+            {
+                return false;
+            }
+
+            var npcs = Object.FindObjectsByType<EventNpcInteractable>(FindObjectsSortMode.None);
+            for (var i = 0; i < npcs.Length; i++)
+            {
+                var candidate = npcs[i];
+                if (candidate == null)
+                {
+                    continue;
+                }
+
+                var room = candidate.GetComponentInParent<RoomBehaviour>(true);
+                if (room != null
+                    && string.Equals(room.RoomId, roomId, StringComparison.OrdinalIgnoreCase))
+                {
+                    npc = candidate;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public static bool TryResolveWaveDirector(string roomId, out RoomWaveDirector director)

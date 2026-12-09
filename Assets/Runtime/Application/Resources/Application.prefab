@@ -61,7 +61,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 499623879b844924b03662e8d91b3098, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.DebugConsoleHost
-  quantumConsolePrefab: {fileID: 4622338881456843899, guid: 2da3dcc22749e7f4280737786d898334, type: 3}
+  quantumConsolePrefab: {fileID: 3715566747604145553, guid: 3017faf30e3810ee0a2da075ab342829, type: 3}
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   keyConfig: {fileID: 11400000, guid: 2d625fde59404770aa34a7af9e415d6d, type: 2}
