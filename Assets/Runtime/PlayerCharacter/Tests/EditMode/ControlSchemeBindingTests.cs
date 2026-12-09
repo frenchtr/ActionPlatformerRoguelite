@@ -43,6 +43,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             AssertHas(bindings, "Dash", "<Gamepad>/rightShoulder");
             AssertHas(bindings, "Dash", "<Gamepad>/buttonEast");
 
+            AssertHas(bindings, "Backstep", "<Keyboard>/leftCtrl");
+            AssertHas(bindings, "Backstep", "<Gamepad>/rightStickPress");
+
             AssertHas(bindings, "Attack", "<Mouse>/leftButton");
             AssertHas(bindings, "Attack", "<Keyboard>/j");
             AssertHas(bindings, "Attack", "<Gamepad>/rightTrigger");
