@@ -10,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
@@ -541,7 +542,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             this.bus.Publish(new DamagedSignal
             {
-                Source = this.playerGo.AddComponent<AttackModule>(),
+                Source = this.playerGo.AddComponent<WeaponModule>(),
                 Target = this.playerHealth,
                 Amount = 5f,
             });
@@ -563,7 +564,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             {
                 this.bus.Publish(new DamagedSignal
                 {
-                    Source = this.playerGo.AddComponent<AttackModule>(),
+                    Source = this.playerGo.AddComponent<WeaponModule>(),
                     Target = enemyHealth,
                     Amount = 5f,
                 });

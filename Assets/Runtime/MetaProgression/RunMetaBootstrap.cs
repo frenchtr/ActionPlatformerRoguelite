@@ -14,6 +14,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -141,14 +142,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
-            var attack = this.player.GetComponent<AttackModule>()
-                ?? this.player.GetComponentInParent<AttackModule>();
-            if (attack == null)
+            var swing = this.player.GetComponent<WeaponModule>()
+                ?? this.player.GetComponentInChildren<WeaponModule>(true);
+            if (swing == null)
             {
                 return;
             }
 
-            attack.ApplyStartingProfile(
+            swing.ApplyStartingProfile(
                 weapon.Damage,
                 weapon.ActiveDuration,
                 weapon.RecoveryDuration,
