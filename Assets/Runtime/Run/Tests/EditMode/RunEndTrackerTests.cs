@@ -418,6 +418,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(experience.Current.Value, Is.EqualTo(0f));
         }
 
+        [Test]
+        public void TryRemoveLatestChoice_DropsNewestNonStarter_AndPublishes()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var builds = new List<OfferingBuildChangedSignal>();
+            bus.Subscribe<OfferingBuildChangedSignal>(builds.Add);
+
+            using var tracker = new RunEndTracker(
+                player,
+                new FakeHasExperience(1),
+                bus,
+                wallet: null,
+                startTimeOverride: 0f);
+            bus.Publish(new OfferingTakenSignal
+            {
+                Id = "sword",
+                DisplayName = "Sword",
+                Source = RunChoiceSource.Starter,
+            });
+            bus.Publish(new OfferingTakenSignal
+            {
+                Id = "IronSkin",
+                DisplayName = "Iron Skin",
+                Source = RunChoiceSource.Offering,
+            });
+            bus.Publish(new OfferingTakenSignal
+            {
+                Id = "ironskin",
+                DisplayName = "Iron Skin Again",
+                Source = RunChoiceSource.Offering,
+            });
+            builds.Clear();
+
+            Assert.That(tracker.TryRemoveLatestChoice("IRONSKIN"), Is.True);
+            Assert.That(tracker.Build.Count, Is.EqualTo(2));
+            Assert.That(tracker.Build[1].Title, Is.EqualTo("Iron Skin"));
+            Assert.That(builds.Count, Is.EqualTo(1));
+            Assert.That(builds[0].Build.Count, Is.EqualTo(2));
+
+            Assert.That(tracker.TryRemoveLatestChoice("ironskin"), Is.True);
+            Assert.That(tracker.Build.Count, Is.EqualTo(1));
+            Assert.That(tracker.Build[0].Source, Is.EqualTo(RunChoiceSource.Starter));
+            Assert.That(tracker.TryRemoveLatestChoice("sword"), Is.False);
+            Assert.That(tracker.Build.Count, Is.EqualTo(1));
+            Assert.That(tracker.TryRemoveLatestChoice("missing"), Is.False);
+        }
+
         private static Sprite CreateSprite()
         {
             var texture = new Texture2D(2, 2);

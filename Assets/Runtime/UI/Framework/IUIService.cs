@@ -55,5 +55,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         bool ShowSignatureAbilities();
 
         bool HideSignatureAbilities();
+
+        bool ShowStartingWeapon();
+
+        bool HideStartingWeapon();
     }
 }

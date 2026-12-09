@@ -19,6 +19,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private const float FullVolumeDb = 0f;
         private const float SilentVolumeDb = -80f;
 
+        /// <summary>
+        /// Linear rolloff inner radius. The side camera sits about 15 units off the play
+        /// plane, so this keeps a step on that plane at full level while stereo pan still tracks X.
+        /// </summary>
+        private const float SpatialMinDistance = 18f;
+
+        private const float SpatialMaxDistance = 45f;
+
         private readonly AudioMixer mixer;
         private readonly IReadOnlyDictionary<AudioSnapshotId, AudioMixerSnapshot> snapshotAssets;
         private readonly Dictionary<AudioBus, List<Voice>> voicesByBus = new();
@@ -110,6 +118,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         public void Play(SoundCue cue)
         {
+            this.Play(cue, spatial: false, worldPosition: default);
+        }
+
+        public void PlayAt(SoundCue cue, Vector3 worldPosition)
+        {
+            this.Play(cue, spatial: true, worldPosition);
+        }
+
+        private void Play(SoundCue cue, bool spatial, Vector3 worldPosition)
+        {
             if (!this.isInitialized || cue == null)
             {
                 return;
@@ -130,7 +148,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 this.FinishMusicFade();
             }
 
-            if (cue.MinInterval > 0f
+            // The cue interval is global. Spatial one-shots (footsteps) debounce per emitter
+            // instead, so two characters can step on the same frame.
+            if (!spatial
+                && cue.MinInterval > 0f
                 && this.lastPlayTime.TryGetValue(cue, out var last)
                 && Time.unscaledTime - last < cue.MinInterval)
             {
@@ -148,7 +169,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
-            this.StartVoice(voice, cue, volume: 1f);
+            this.StartVoice(voice, cue, 1f, spatial, worldPosition);
         }
 
         public void Stop(SoundCue cue)
@@ -326,9 +347,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         /// </summary>
         internal float GetVoiceVolume(SoundCue cue)
         {
+            var source = this.GetVoiceSource(cue);
+            return source != null ? source.volume : 0f;
+        }
+
+        /// <summary>
+        /// Test seam: the first busy voice source claimed by <paramref name="cue"/>.
+        /// </summary>
+        internal AudioSource GetVoiceSource(SoundCue cue)
+        {
             if (!this.isInitialized || cue == null || !this.voicesByBus.TryGetValue(cue.Bus, out var voices))
             {
-                return 0f;
+                return null;
             }
 
             for (var i = 0; i < voices.Count; i++)
@@ -336,11 +366,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 var voice = voices[i];
                 if (IsVoiceBusy(voice) && ReferenceEquals(voice.Cue, cue))
                 {
-                    return voice.Source.volume;
+                    return voice.Source;
                 }
             }
 
-            return 0f;
+            return null;
         }
 
         /// <summary>
@@ -417,10 +447,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             }
         }
 
-        private void StartVoice(Voice voice, SoundCue cue, float volume)
+        private void StartVoice(Voice voice, SoundCue cue, float volume, bool spatial = false, Vector3 worldPosition = default)
         {
             AssignResource(voice.Source, cue.ResolvePlayResource());
-            voice.Source.spatialBlend = 0f;
+            if (spatial)
+            {
+                voice.Source.transform.position = worldPosition;
+                voice.Source.spatialBlend = 1f;
+                voice.Source.rolloffMode = AudioRolloffMode.Linear;
+                voice.Source.minDistance = SpatialMinDistance;
+                voice.Source.maxDistance = SpatialMaxDistance;
+                voice.Source.dopplerLevel = 0f;
+            }
+            else
+            {
+                voice.Source.transform.localPosition = Vector3.zero;
+                voice.Source.spatialBlend = 0f;
+                voice.Source.dopplerLevel = 0f;
+            }
+
             voice.Source.volume = volume;
             voice.Source.mute = false;
             voice.Source.ignoreListenerPause = cue.Bus == AudioBus.Ui || cue.Bus == AudioBus.Stinger;

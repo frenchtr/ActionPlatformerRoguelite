@@ -87,6 +87,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.session.Wake();
         }
 
+        /// <summary>
+        /// Stops combat and publishes one clear without killing the boss, so the death Timeline does not play.
+        /// </summary>
+        public string DebugForceClear()
+        {
+            if (this.session == null)
+            {
+                return "No boss encounter session.";
+            }
+
+            var already = this.session.Tracker.HasPublishedCleared;
+            this.combatBegun = true;
+            this.SetCombatEnabled(false);
+            this.session.Configure(this.Bus, this.ResolveRoomId());
+            if (this.IsDormant)
+            {
+                this.Arm();
+            }
+
+            this.session.Tracker.ClearAlive();
+            if (!already)
+            {
+                this.session.DebugForceCleared();
+            }
+
+            var roomId = this.ResolveRoomId();
+            if (string.IsNullOrEmpty(roomId))
+            {
+                roomId = "Boss";
+            }
+
+            return already
+                ? $"Boss '{roomId}' was already cleared."
+                : $"Cleared boss '{roomId}'.";
+        }
+
         private bool encounterScaleApplied;
 
         private void ApplyEncounterScaleOnce()

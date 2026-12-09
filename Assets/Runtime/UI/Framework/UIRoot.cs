@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbility;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EndlessContinue;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
@@ -20,7 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
     /// <see cref="IUIService"/> reference, not these methods on <see cref="UIRoot"/> directly.
     /// <see cref="UIService"/> binds this root on Awake and forwards PushBossOffering /
     /// PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop /
-    /// ShowSignatureAbilities / HideSignatureAbilities / NotifyOfferingClosed here.
+    /// ShowSignatureAbilities / HideSignatureAbilities / ShowStartingWeapon / HideStartingWeapon /
+    /// NotifyOfferingClosed here.
     /// </summary>
     public sealed class UIRoot : MonoBehaviour
     {
@@ -46,6 +48,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         [SerializeField]
         private SignatureAbilityScreen signatureAbilityScreen;
         [SerializeField]
+        private StartingWeaponScreen startingWeaponScreen;
+        [SerializeField]
         private UIService uiService;
         [SerializeField]
         private GameplayInputGate inputGate;
@@ -65,6 +69,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public UIController Controller => this.controller;
 
         public MetaShopScreen MetaShopScreen => this.metaShopScreen;
+
+        public StartingWeaponScreen StartingWeaponScreen => this.startingWeaponScreen;
 
         private void Awake()
         {
@@ -108,6 +114,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.signatureAbilityScreen != null)
             {
                 this.signatureAbilityScreen.gameObject.SetActive(false);
+            }
+
+            if (this.startingWeaponScreen != null)
+            {
+                this.startingWeaponScreen.gameObject.SetActive(false);
             }
 
             if (this.endlessContinueScreen != null)
@@ -366,6 +377,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.controller == null
                 || this.signatureAbilityScreen == null
                 || this.controller.ActiveScreen != this.signatureAbilityScreen)
+            {
+                return false;
+            }
+
+            this.controller.Hide();
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.ShowStartingWeapon"/>. Prefer the service facade.
+        /// </summary>
+        public bool ShowStartingWeapon()
+        {
+            if (this.controller == null || this.startingWeaponScreen == null)
+            {
+                return false;
+            }
+
+            this.controller.Show(this.startingWeaponScreen);
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.HideStartingWeapon"/>. Prefer the service facade.
+        /// </summary>
+        public bool HideStartingWeapon()
+        {
+            if (this.controller == null
+                || this.startingWeaponScreen == null
+                || this.controller.ActiveScreen != this.startingWeaponScreen)
             {
                 return false;
             }

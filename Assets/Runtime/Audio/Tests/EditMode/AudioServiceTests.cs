@@ -122,6 +122,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void PlayAt_IsSpatialAndIgnoresTheSharedInterval()
+        {
+            this.service.Initialize();
+            var cue = CreateCue(AudioBus.Sfx, voiceCap: 2, minInterval: 10f);
+            var first = new Vector3(4f, 1f, 0f);
+            var second = new Vector3(-7f, 1f, 0f);
+
+            this.service.PlayAt(cue, first);
+            this.service.PlayAt(cue, second);
+
+            Assert.AreEqual(2, this.service.CountActiveVoices(cue));
+            var source = this.service.GetVoiceSource(cue);
+            Assert.IsNotNull(source);
+            Assert.AreEqual(first.x, source.transform.position.x, 0.001f);
+            Assert.AreEqual(1f, source.spatialBlend, 0.001f);
+            Assert.AreEqual(0f, source.dopplerLevel, 0.001f);
+            Assert.AreEqual(18f, source.minDistance, 0.001f);
+            Assert.AreEqual(45f, source.maxDistance, 0.001f);
+            Assert.AreEqual(AudioRolloffMode.Linear, source.rolloffMode);
+
+            var flatCue = CreateCue(AudioBus.Sfx, voiceCap: 1, minInterval: 0f);
+            this.service.PlayAt(flatCue, second);
+            var spatial = this.service.GetVoiceSource(flatCue);
+            this.service.Play(flatCue);
+            Assert.AreEqual(0f, spatial.spatialBlend, 0.001f);
+            Assert.AreEqual(Vector3.zero, spatial.transform.localPosition);
+            Object.DestroyImmediate(cue);
+            Object.DestroyImmediate(flatCue);
+        }
+
+        [Test]
         public void Play_RespectsMinInterval()
         {
             this.service.Initialize();

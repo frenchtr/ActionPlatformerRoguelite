@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -14,10 +15,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         [SerializeField]
         private MetaUpgradeDefinition[] upgrades = Array.Empty<MetaUpgradeDefinition>();
 
+        [SerializeField]
+        private StartingWeaponCatalog startingWeapons;
+
         private readonly HashSet<string> ownedUpgradeIds = new(StringComparer.Ordinal);
         private IMetaProgressStore store;
         private bool isInitialized;
         private string equippedSignatureAbilityId = SignatureAbilityIds.Pulse;
+        private string equippedWeaponId = string.Empty;
 
         public string EquippedSignatureAbilityId =>
             string.IsNullOrEmpty(this.equippedSignatureAbilityId)
@@ -37,8 +42,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             this.store = storeOverride ?? new MetaProgressFileStore();
             this.ownedUpgradeIds.Clear();
+            this.equippedWeaponId = string.Empty;
 
             var data = this.store.Load() ?? new MetaProgressData();
+            this.equippedWeaponId = this.CanonicalEquippedId(data.equippedWeaponId ?? string.Empty);
             if (this.wallet != null)
             {
                 this.wallet.SetBalanceSilent(data.balance);
@@ -134,6 +141,79 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             return total;
         }
 
+        public IReadOnlyList<StartingWeaponDefinition> StartingWeapons =>
+            this.startingWeapons != null
+                ? this.startingWeapons.Weapons
+                : Array.Empty<StartingWeaponDefinition>();
+
+        public string EquippedStartingWeaponId =>
+            this.ContainsStartingWeapon(this.equippedWeaponId)
+                ? this.equippedWeaponId
+                : this.DefaultStartingWeaponId();
+
+        private string CanonicalEquippedId(string weaponId)
+        {
+            if (this.ContainsStartingWeapon(weaponId))
+            {
+                return weaponId;
+            }
+
+            if (string.Equals(weaponId, "starter_weapon", StringComparison.Ordinal)
+                && this.ContainsStartingWeapon("shortsword"))
+            {
+                return "shortsword";
+            }
+
+            if (string.Equals(weaponId, "placeholder_cleaver", StringComparison.Ordinal)
+                && this.ContainsStartingWeapon("cleaver"))
+            {
+                return "cleaver";
+            }
+
+            return weaponId ?? string.Empty;
+        }
+
+        public StartingWeaponDefinition EquippedStartingWeapon
+        {
+            get
+            {
+                var id = this.EquippedStartingWeaponId;
+                if (string.IsNullOrEmpty(id))
+                {
+                    return null;
+                }
+
+                var weapons = this.StartingWeapons;
+                for (var i = 0; i < weapons.Count; i++)
+                {
+                    var weapon = weapons[i];
+                    if (weapon != null && string.Equals(weapon.Id, id, StringComparison.Ordinal))
+                    {
+                        return weapon;
+                    }
+                }
+
+                return null;
+            }
+        }
+
+        public bool TryEquipStartingWeapon(string weaponId)
+        {
+            if (!this.ContainsStartingWeapon(weaponId))
+            {
+                return false;
+            }
+
+            if (string.Equals(this.equippedWeaponId, weaponId, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            this.equippedWeaponId = weaponId;
+            this.Save();
+            return true;
+        }
+
         public bool TryPurchase(MetaUpgradeDefinition upgrade)
         {
             if (upgrade == null || this.wallet == null)
@@ -211,7 +291,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 balance = this.wallet != null ? this.wallet.Balance : 0,
                 ownedUpgradeIds = owned,
                 equippedSignatureAbilityId = this.EquippedSignatureAbilityId,
+                equippedWeaponId = this.equippedWeaponId ?? string.Empty,
             });
+        }
+
+        private bool ContainsStartingWeapon(string weaponId)
+        {
+            if (string.IsNullOrEmpty(weaponId))
+            {
+                return false;
+            }
+
+            var weapons = this.StartingWeapons;
+            for (var i = 0; i < weapons.Count; i++)
+            {
+                var weapon = weapons[i];
+                if (weapon != null && string.Equals(weapon.Id, weaponId, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private string DefaultStartingWeaponId()
+        {
+            var weapons = this.StartingWeapons;
+            for (var i = 0; i < weapons.Count; i++)
+            {
+                var weapon = weapons[i];
+                if (weapon != null && !string.IsNullOrEmpty(weapon.Id))
+                {
+                    return weapon.Id;
+                }
+            }
+
+            return string.Empty;
         }
 
         private void OnWalletBalanceChanged()

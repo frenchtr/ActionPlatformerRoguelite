@@ -7,6 +7,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
@@ -603,7 +604,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private static bool IsPlayerDamageSource(IDamageSource source)
         {
-            return source is AttackModule or AbilityCasterModule;
+            return source is WeaponModule or AbilityCasterModule;
         }
 
         private void Play(SoundCue cue)

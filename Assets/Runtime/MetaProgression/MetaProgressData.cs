@@ -12,5 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         /// Catalog id of the signature ability equipped in the Hub. Empty means the signature pulse.
         /// </summary>
         public string equippedSignatureAbilityId;
+
+        public string equippedWeaponId = string.Empty;
     }
 }

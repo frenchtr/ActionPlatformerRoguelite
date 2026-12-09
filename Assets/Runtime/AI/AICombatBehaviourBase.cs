@@ -141,6 +141,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public override bool IsRunning => this.scheduler.IsBusy;
 
+        /// <summary>
+        /// Raises swing or dash for the shared animator. Idle verbs contribute nothing.
+        /// </summary>
+        public void ContributeActionPose(ref bool isSwinging, ref bool isDashing, ref float swingWindow)
+        {
+            if (!this.isActiveAndEnabled || !this.IsRunning)
+            {
+                return;
+            }
+
+            AiCharacterPose.Apply(
+                this.MoveId,
+                this.scheduler.Phase,
+                this.scheduler.TelegraphDuration,
+                ref isSwinging,
+                ref isDashing,
+                ref swingWindow);
+        }
+
         public virtual bool CanRun => this.isActiveAndEnabled && !this.IsRunning && !this.IsDead();
 
         public override bool CanActivate => this.CanRun;

@@ -232,6 +232,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.EnsureHubChrome().Publish(isAvailable: true);
         }
 
+        private void BeginSession(StarterKitDefinition kit)
+        {
+            if (kit == null || this.runSession == null)
+            {
+                return;
+            }
+
+            this.runSession.BeginRun(kit, this.ResolveEquippedStartingWeaponId());
+            var equipped = this.runMetaBootstrap != null
+                ? this.runMetaBootstrap.EquippedSignatureAbilityId
+                : SignatureAbilityIds.Pulse;
+            this.runSession.SetAbilityId(equipped);
+        }
+
+        private string ResolveEquippedStartingWeaponId()
+        {
+            var progression = this.runMetaBootstrap != null
+                ? this.runMetaBootstrap.MetaProgression
+                : null;
+            if (progression == null)
+            {
+                return null;
+            }
+
+            var id = progression.EquippedStartingWeaponId;
+            return string.IsNullOrEmpty(id) ? null : id;
+        }
+
         public async Task BeginRunAsync(StarterKitDefinition starterKit)
         {
             if (this.beginInProgress || this.runActive)
@@ -485,20 +513,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.beginInProgress = false;
             }
-        }
-
-        private void BeginSession(StarterKitDefinition kit)
-        {
-            if (kit == null || this.runSession == null)
-            {
-                return;
-            }
-
-            this.runSession.BeginRun(kit);
-            var equipped = this.runMetaBootstrap != null
-                ? this.runMetaBootstrap.EquippedSignatureAbilityId
-                : SignatureAbilityIds.Pulse;
-            this.runSession.SetAbilityId(equipped);
         }
 
         private void ApplyMetaUpgradesForNewRun()
