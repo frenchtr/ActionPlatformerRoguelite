@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
@@ -197,7 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             var playerRoot = playerService?.Player?.Root;
             if (playerRoot == null)
             {
-                return source is AttackModule or DashContactDamageModule;
+                return source is WeaponModule or DashContactDamageModule;
             }
 
             return component.transform == playerRoot
