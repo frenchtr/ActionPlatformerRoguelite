@@ -5,6 +5,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public string RoomId { get; init; }
 
         /// <summary>
+        /// When true, the flat room-clear purse pays. Combat rooms leave this false;
+        /// their enemies drop gold on death. Event clears opt in.
+        /// </summary>
+        public bool GrantFlatGold { get; init; }
+
+        /// <summary>
         /// When true, run-gold grant skips this clear (non-combat publishers).
         /// Kitbash Shop never publishes a clear; set this if a beat later does.
         /// </summary>

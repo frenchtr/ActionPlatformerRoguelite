@@ -227,7 +227,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
         /// <summary>
         /// Publishes one <see cref="RoomClearedSignal"/> for the parent room, the same
-        /// clear combat rooms publish, so the banner, stinger, and gold grant run.
+        /// clear combat rooms publish, so the banner and stinger run. Event clears
+        /// opt into the flat gold purse; combat gold is paid per kill.
         /// A second call does nothing.
         /// </summary>
         public bool TryClear()
@@ -250,6 +251,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
             bus.Publish(new RoomClearedSignal
             {
                 RoomId = roomId,
+                GrantFlatGold = true,
             });
             return true;
         }

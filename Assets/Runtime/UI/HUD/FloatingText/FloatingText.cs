@@ -79,6 +79,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
                 return null;
             }
 
+            return this.ProjectWorld(world);
+        }
+
+        private Vector2? ProjectWorld(Vector3 world)
+        {
             var camera = Camera.main;
             if (camera == null)
             {
