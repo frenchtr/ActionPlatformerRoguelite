@@ -67,6 +67,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Experience
         }
 
         [Test]
+        public void Gain_WithOrigin_PublishesThatPosition()
+        {
+            var entity = new FakeEntity();
+            var bus = new TravisRFrench.Signals.SignalBus();
+            using var experience = new ExperienceModel(entity, bus, baseRequired: 100f);
+            entity.Experience = experience;
+            ExperienceGainedSignal received = null;
+            bus.Subscribe<ExperienceGainedSignal>(signal => received = signal);
+
+            var origin = new UnityEngine.Vector3(1f, 2f, 3f);
+            experience.Gain(null, 10f, origin);
+
+            Assert.That(received, Is.Not.Null);
+            Assert.That(received.Origin.HasValue, Is.True);
+            Assert.That(received.Origin.Value, Is.EqualTo(origin));
+            Assert.That(received.Amount, Is.EqualTo(10f));
+        }
+
+        [Test]
+        public void Gain_WithoutOrigin_PublishesNoPosition()
+        {
+            var entity = new FakeEntity();
+            var bus = new TravisRFrench.Signals.SignalBus();
+            using var experience = new ExperienceModel(entity, bus, baseRequired: 100f);
+            entity.Experience = experience;
+            ExperienceGainedSignal received = null;
+            bus.Subscribe<ExperienceGainedSignal>(signal => received = signal);
+
+            experience.Gain(null, 10f);
+
+            Assert.That(received.Origin.HasValue, Is.False);
+        }
+
+        [Test]
         public void Gain_AppliesXpMultiplier()
         {
             var entity = new FakeEntity();
