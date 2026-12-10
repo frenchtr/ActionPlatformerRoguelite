@@ -55,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
             Assert.That(readout.anchorMin, Is.EqualTo(new Vector2(1f, 1f)));
             Assert.That(readout.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
             Assert.That(readout.pivot, Is.EqualTo(new Vector2(1f, 1f)));
-            Assert.That(readout.anchoredPosition, Is.EqualTo(new Vector2(-48f, -40f)));
+            Assert.That(readout.anchoredPosition, Is.EqualTo(new Vector2(-80f, -280f)));
         }
     }
 }

@@ -52,6 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
             Assert.That(view.Fill, Is.EqualTo(1f));
             Assert.That(view.Immediate, Is.False);
             Assert.That(view.Visible, Is.True);
+            Assert.That(view.DismissCount, Is.EqualTo(1));
             presenter.Dispose();
         }
 
@@ -141,6 +142,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
             Assert.That(view.Visible, Is.True);
             Assert.That(view.Completed, Is.EqualTo(2));
             Assert.That(view.Fill, Is.EqualTo(1f));
+            Assert.That(view.DismissCount, Is.EqualTo(1));
             presenter.Dispose();
         }
 
@@ -199,6 +201,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
 
             public bool Visible { get; private set; }
 
+            public int DismissCount { get; private set; }
+
             public void Show(int completed, int total, float fill, bool immediate)
             {
                 this.ShowCount++;
@@ -207,6 +211,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
                 this.Fill = fill;
                 this.Immediate = immediate;
                 this.Visible = true;
+            }
+
+            public void Dismiss()
+            {
+                this.DismissCount++;
             }
 
             public void Hide()
