@@ -32,10 +32,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             "Assets/ThirdParty/ExplosiveLLC/Archer Warrior Mecanim Animation Pack";
         private const string BowClipPath = ArcherFolder + "/Animations/Archer@RangeAttack1.FBX";
         private const string BowMoveClipPath = ArcherFolder + "/Animations/Archer@RangeAttack1_Run.FBX";
-        private const string BowGripPrefabPath = ArcherFolder + "/Characters/Archer-Bow.FBX";
+        private const string BowGripPrefabPath =
+            "Assets/ThirdParty/Synty/PolygonBowCrossbow/Prefabs/SM_Wep_Rigged_Bow_01.prefab";
         private const string BowArrowPrefabPath = ArcherFolder + "/Characters/Archer-Arrow.FBX";
-        private static readonly Vector3 BowGripPosition = new(0.006632328f, 0.01782608f, 0.03994131f);
-        private static readonly Vector3 BowGripEuler = new(270f, 180f, 0f);
         private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
         [MenuItem("APR/Agent/Wire Player Weapon")]
@@ -180,8 +179,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             element.FindPropertyRelative("slot").enumValueIndex = (int)HeldPropSlotId.Shield;
             element.FindPropertyRelative("prefab").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<GameObject>(BowGripPrefabPath);
-            element.FindPropertyRelative("localPosition").vector3Value = BowGripPosition;
-            element.FindPropertyRelative("localEulerAngles").vector3Value = BowGripEuler;
+            element.FindPropertyRelative("localPosition").vector3Value = Vector3.zero;
+            element.FindPropertyRelative("localEulerAngles").vector3Value = Vector3.zero;
             element.FindPropertyRelative("localScale").vector3Value = Vector3.one;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
