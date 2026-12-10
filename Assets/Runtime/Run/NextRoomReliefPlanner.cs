@@ -9,7 +9,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     /// Re-scores the next scheduled Horde after a room clears.
     /// An Elite, Event, Rest, Shop, Crossroads, or Boss already in that slot stays.
     /// The room after a Crossroads stays too — that slot belongs to the path slate.
-    /// A Horde that still wins the score is left alone. Rest, Shop, and Event may replace it.
+    /// A Horde that still wins the score is left alone.
+    /// Rest, Shop, Event, and Crossroads may replace it.
     /// </summary>
     public static class NextRoomReliefPlanner
     {
@@ -53,18 +54,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             RoomOfferUtility.Apply(weights, portrait, settings);
             ZeroIllegal(weights, midRooms, nextMidIndex);
 
-            if (!EncounterChainBuilder.TrySampleMidType(weights, random, out var picked))
+            if (!EncounterChainBuilder.TrySamplePacedOffer(weights, random, out var picked))
             {
                 return false;
             }
 
-            if (picked != RoomType.Rest && picked != RoomType.Shop && picked != RoomType.Event)
+            if (picked != RoomType.Rest
+                && picked != RoomType.Shop
+                && picked != RoomType.Event
+                && picked != RoomType.Crossroads)
             {
                 return false;
             }
 
             replacementType = picked;
-            sceneName = EncounterChainBuilder.PickSceneNameFor(recipe, picked, nextMidIndex, random);
+            sceneName = picked == RoomType.Crossroads
+                ? CrossroadsScene(recipe)
+                : EncounterChainBuilder.PickSceneNameFor(recipe, picked, nextMidIndex, random);
             return !string.IsNullOrEmpty(sceneName);
         }
 
@@ -180,7 +186,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return type == RoomType.Horde
                 || type == RoomType.Rest
                 || type == RoomType.Shop
-                || type == RoomType.Event;
+                || type == RoomType.Event
+                || type == RoomType.Crossroads;
+        }
+
+        private static string CrossroadsScene(RunRoomSequenceRecipe recipe)
+        {
+            var name = recipe != null ? recipe.CrossroadsSceneName : null;
+            return string.IsNullOrEmpty(name) ? "Crossroads" : name;
         }
 
         private static int IndexOf(List<int> chainIndices, int chainIndex)

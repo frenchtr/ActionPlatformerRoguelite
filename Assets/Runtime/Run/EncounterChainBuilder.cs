@@ -56,7 +56,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 if (remaining >= 1 + minStretch)
                 {
                     var stretchCap = Mathf.Min(maxStretch, remaining - 1);
-                    var stretch = random.Next(minStretch, stretchCap + 1);
+                    var intensity = runState is RoomPacingPortrait live ? Mathf.Clamp01(live.Intensity) : 0f;
+                    var stretch = ChoosePathStretch(random, minStretch, stretchCap, intensity);
                     chosen.Add(RoomType.Crossroads);
                     for (var s = 0; s < stretch && chosen.Count < midCount; s++)
                     {
@@ -516,6 +517,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return BuildBaseWeights(recipe);
         }
 
+        /// <summary>
+        /// High intensity shortens the gap between Crossroads. Zero intensity keeps the full range.
+        /// </summary>
+        public static int ChoosePathStretch(Random random, int minStretch, int maxStretch, float intensity)
+        {
+            random ??= new Random();
+            minStretch = Mathf.Max(1, minStretch);
+            maxStretch = Mathf.Max(minStretch, maxStretch);
+            var cap = Mathf.RoundToInt(Mathf.Lerp(maxStretch, minStretch, Mathf.Clamp01(intensity)));
+            cap = Mathf.Clamp(cap, minStretch, maxStretch);
+            return random.Next(minStretch, cap + 1);
+        }
+
+        private static readonly RoomType[] PacedOfferTypes =
+        {
+            RoomType.Horde,
+            RoomType.Elite,
+            RoomType.Shop,
+            RoomType.Rest,
+            RoomType.Event,
+            RoomType.Crossroads,
+        };
+
         public static bool TrySampleMidType(float[] weights, Random random, out RoomType picked)
         {
             if (weights == null)
@@ -525,6 +549,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             return TryWeightedSample(weights, random ?? new Random(), out picked);
+        }
+
+        /// <summary>
+        /// Samples the live retarget set, including Crossroads when it has weight.
+        /// </summary>
+        public static bool TrySamplePacedOffer(float[] weights, Random random, out RoomType picked)
+        {
+            picked = default;
+            if (weights == null)
+            {
+                return false;
+            }
+
+            random ??= new Random();
+            var total = 0f;
+            for (var i = 0; i < PacedOfferTypes.Length; i++)
+            {
+                var weight = WeightAt(weights, PacedOfferTypes[i]);
+                if (weight > 0f)
+                {
+                    total += weight;
+                }
+            }
+
+            if (total <= 0f)
+            {
+                return false;
+            }
+
+            var roll = (float)(random.NextDouble() * total);
+            var cursor = 0f;
+            var lastPositive = PacedOfferTypes[0];
+            for (var i = 0; i < PacedOfferTypes.Length; i++)
+            {
+                var type = PacedOfferTypes[i];
+                var weight = WeightAt(weights, type);
+                if (weight <= 0f)
+                {
+                    continue;
+                }
+
+                lastPositive = type;
+                cursor += weight;
+                if (roll <= cursor)
+                {
+                    picked = type;
+                    return true;
+                }
+            }
+
+            picked = lastPositive;
+            return true;
         }
 
         public static string PickSceneNameFor(

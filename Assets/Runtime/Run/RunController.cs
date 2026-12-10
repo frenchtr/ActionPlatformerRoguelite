@@ -97,6 +97,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public RunRoomSequenceRecipe RoomSequenceRecipe =>
             this.driver?.RoomSequenceRecipe ?? this.roomSequenceRecipe;
 
+        private void LateUpdate()
+        {
+            if (this.driver == null || !this.driver.RunActive)
+            {
+                return;
+            }
+
+            var sample = this.driver.ThreatAllowed
+                ? IntensityField.Measure(this.playerRoot, this.driver.PacingSettings.SurroundRadius)
+                : default;
+            this.driver.TickPacing(
+                Time.deltaTime,
+                sample.SurroundingEnemies,
+                sample.EliteOrBossPresent);
+        }
+
         private void Awake()
         {
             this.EnsureDriver();

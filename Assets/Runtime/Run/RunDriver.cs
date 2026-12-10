@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
@@ -132,6 +133,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public RunRoomSequenceRecipe RoomSequenceRecipe => this.chainGenerator.Recipe;
 
         public EncounterWindowCoordinator Window => this.window;
+
+        public bool ThreatAllowed => this.pacing.ThreatAllowed;
 
         public RoomPacingSettings PacingSettings
         {
@@ -768,7 +771,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (this.TryReadCurrentRoomType(out var clearedType))
             {
-                this.pacing.NoteCleared(clearedType, this.ReadHealthFraction());
+                this.pacing.NoteCleared(clearedType);
                 this.PublishPacing();
             }
 
@@ -777,15 +780,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            if (!this.window.CanReplaceModule(chainIndex))
-            {
-                return;
-            }
-
-            var definition = this.window.EncounterChainDefinition;
-            if (definition == null
-                || !ReferenceEquals(definition, this.chainGenerator.RuntimeDefinition)
-                || !definition.TrySetEntry(chainIndex, new EncounterChainEntry(sceneName, roomType)))
+            if (!this.TryCommitRetarget(chainIndex, roomType, sceneName))
             {
                 return;
             }
@@ -793,6 +788,63 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Debug.Log(
                 $"[RunDriver] Room pacing retargeted chain index {chainIndex} to {roomType} ({sceneName}).");
             _ = this.window.ReplaceLoadedModuleAsync(chainIndex, sceneName);
+            if (roomType == RoomType.Crossroads)
+            {
+                var portal = this.chainGenerator.Recipe.PortalGateSceneName;
+                _ = this.window.ReplaceLoadedModuleAsync(
+                    chainIndex + 1,
+                    string.IsNullOrEmpty(portal) ? "PortalGate" : portal);
+            }
+        }
+
+        private bool TryCommitRetarget(int chainIndex, RoomType roomType, string sceneName)
+        {
+            if (!this.window.CanReplaceModule(chainIndex))
+            {
+                return false;
+            }
+
+            var definition = this.window.EncounterChainDefinition;
+            if (definition == null || !ReferenceEquals(definition, this.chainGenerator.RuntimeDefinition))
+            {
+                return false;
+            }
+
+            var gateIndex = chainIndex + 1;
+            var portal = this.chainGenerator.Recipe != null
+                ? this.chainGenerator.Recipe.PortalGateSceneName
+                : null;
+            if (string.IsNullOrEmpty(portal))
+            {
+                portal = "PortalGate";
+            }
+
+            var writesPortal = false;
+            if (roomType == RoomType.Crossroads)
+            {
+                if (gateIndex >= definition.Count
+                    || definition.GetEntry(gateIndex).RoomType != RoomType.Gate
+                    || !this.window.CanReplaceModule(gateIndex))
+                {
+                    return false;
+                }
+
+                writesPortal = true;
+            }
+
+            var previous = definition.GetEntry(chainIndex);
+            if (!definition.TrySetEntry(chainIndex, new EncounterChainEntry(sceneName, roomType)))
+            {
+                return false;
+            }
+
+            if (writesPortal && !definition.TrySetEntry(gateIndex, new EncounterChainEntry(portal, RoomType.Gate)))
+            {
+                definition.TrySetEntry(chainIndex, previous);
+                return false;
+            }
+
+            return true;
         }
 
         private bool TryPlanRelief(out int chainIndex, out RoomType roomType, out string sceneName)
@@ -835,7 +887,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.pacing.NoteEntered(signal.Room.RoomType, this.ReadHealthFraction());
+            this.pacing.NoteEntered(signal.Room.RoomType);
             this.PublishPacing();
         }
 
@@ -860,6 +912,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.ReadManaFraction(),
                 this.ReadGold());
             RunPacingDebug.Publish(portrait, this.pacingSettings);
+            this.chainGenerator.RunState = portrait;
+        }
+
+        public void TickPacing(float deltaTime, int surroundingEnemies, bool eliteOrBossPresent)
+        {
+            if (!this.runActive)
+            {
+                return;
+            }
+
+            this.pacing.Tick(
+                deltaTime,
+                surroundingEnemies,
+                eliteOrBossPresent,
+                this.ReadHealthFraction());
+            this.PublishPacing();
         }
 
         private float ReadHealthFraction()
@@ -958,7 +1026,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             ((ISignalBus)this.signalBus).Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             ((ISignalBus)this.signalBus).Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
             ((ISignalBus)this.signalBus).Subscribe<DamagedSignal>(this.OnPlayerDamaged);
+            ((ISignalBus)this.signalBus).Subscribe<DamageAvoidedSignal>(this.OnDamageAvoided);
             ((ISignalBus)this.signalBus).Subscribe<CombatImpactSignal>(this.OnCombatImpact);
+            ((ISignalBus)this.signalBus).Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
+            ((ISignalBus)this.signalBus).Subscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
             this.subscribedToRoomCleared = true;
         }
 
@@ -972,7 +1043,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             ((ISignalBus)this.signalBus).Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
             ((ISignalBus)this.signalBus).Unsubscribe<RoomEnteredSignal>(this.OnRoomEntered);
             ((ISignalBus)this.signalBus).Unsubscribe<DamagedSignal>(this.OnPlayerDamaged);
+            ((ISignalBus)this.signalBus).Unsubscribe<DamageAvoidedSignal>(this.OnDamageAvoided);
             ((ISignalBus)this.signalBus).Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
+            ((ISignalBus)this.signalBus).Unsubscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
+            ((ISignalBus)this.signalBus).Unsubscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
             this.subscribedToRoomCleared = false;
         }
 
@@ -983,35 +1057,87 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            var health = signal.Target.Health;
-            if (health != null)
-            {
-                this.pacing.NoteHealth(health.GetPercentage());
-                this.PublishPacing();
-            }
-
-            if (!HordeBudgetPace.IsSampling)
-            {
-                return;
-            }
-
             if (this.IsHoldBlocking())
             {
-                HordeBudgetPace.NoteHoldBlock();
+                this.pacing.NoteDefense(signal.Amount);
+                if (HordeBudgetPace.IsSampling)
+                {
+                    HordeBudgetPace.NoteHoldBlock();
+                }
+
                 return;
             }
 
-            HordeBudgetPace.NoteUnmitigated();
+            if (HordeBudgetPace.IsSampling)
+            {
+                HordeBudgetPace.NoteUnmitigated();
+            }
+        }
+
+        private void OnDamageAvoided(DamageAvoidedSignal signal)
+        {
+            if (!this.IsPlayer(signal.Target))
+            {
+                return;
+            }
+
+            this.pacing.NoteDefense(signal.Amount);
+        }
+
+        private void OnEnemyAttackPhase(EnemyAttackPhaseSignal signal)
+        {
+            if (signal.Phase != AttackExecutionPhase.Active)
+            {
+                return;
+            }
+
+            this.pacing.NoteAttack(PotentialDamageOf(signal.Source));
+        }
+
+        private void OnAttackDeflected(AttackDeflectedSignal signal)
+        {
+            if (!this.IsPlayerComponent(signal.Parrier))
+            {
+                return;
+            }
+
+            this.pacing.NoteDefense(PotentialDamageOf(signal.AttackSource));
         }
 
         private void OnCombatImpact(CombatImpactSignal signal)
         {
-            if (signal.Kind != CombatImpactKind.TimedBlock || !this.IsPlayer(signal.Target))
+            if (!this.IsPlayer(signal.Target))
             {
                 return;
             }
 
-            HordeBudgetPace.NoteTimedBlock();
+            if (signal.Kind == CombatImpactKind.TimedBlock)
+            {
+                HordeBudgetPace.NoteTimedBlock();
+                this.pacing.NoteDefense(signal.Amount);
+                return;
+            }
+
+            if (signal.Kind == CombatImpactKind.ParryDeflect)
+            {
+                this.pacing.NoteDefense(signal.Amount);
+            }
+        }
+
+        private static float PotentialDamageOf(Component source)
+        {
+            return source is AICombatBehaviourBase verb ? Mathf.Max(0f, verb.PotentialDamage) : 0f;
+        }
+
+        private bool IsPlayerComponent(Component component)
+        {
+            if (component == null || this.playerRoot == null)
+            {
+                return false;
+            }
+
+            var transform = component.transform;
+            return transform == this.playerRoot || transform.IsChildOf(this.playerRoot);
         }
 
         private bool IsPlayer(IHasHealth target)

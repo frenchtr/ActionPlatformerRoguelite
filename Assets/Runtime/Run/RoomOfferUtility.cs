@@ -44,7 +44,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 factor *= Mathf.Max(settings.FightIntensityFloor, damp);
             }
 
-            if (type == RoomType.Rest || type == RoomType.Shop || type == RoomType.Event)
+            if (type == RoomType.Rest
+                || type == RoomType.Shop
+                || type == RoomType.Event
+                || type == RoomType.Crossroads)
             {
                 factor *= 1f + (Mathf.Clamp01(portrait.Intensity) * settings.IntensityValleyBoost);
             }
@@ -76,6 +79,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 weights[index] = Mathf.Max(0f, weights[index]) * Multiplier(type, portrait, resolved);
+            }
+
+            var crossroads = (int)RoomType.Crossroads;
+            if ((uint)crossroads < (uint)weights.Length)
+            {
+                var intensity = Mathf.Clamp01(portrait.Intensity);
+                var boost = 1f + (intensity * resolved.IntensityValleyBoost);
+                weights[crossroads] += intensity * resolved.CrossroadsOfferWeight * boost;
             }
         }
     }

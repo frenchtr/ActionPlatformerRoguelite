@@ -24,6 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         private Texture2D pixel;
         private GUIStyle label;
         private GUIStyle chip;
+        private readonly BarFillMotion budgetFill = new BarFillMotion();
+        private readonly BarFillMotion intensityFill = new BarFillMotion();
 
         private void Awake()
         {
@@ -40,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
         private void OnDestroy()
         {
+            this.budgetFill.Stop();
+            this.intensityFill.Stop();
             if (this.pixel != null)
             {
                 Destroy(this.pixel);
@@ -118,18 +122,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         {
             var span = ceiling > 0 ? ceiling : 1;
             var fill = Mathf.Clamp01(current / (float)span);
+            this.budgetFill.SetTarget(fill);
             var caption = ceiling > 0 ? $"{current}/{ceiling}" : "0/0";
-            return this.DrawFillBar(top, fill, new Color(0.45f, 0.95f, 1f, 0.95f), caption);
+            return this.DrawFillBar(top, this.budgetFill.Shown, new Color(0.45f, 0.95f, 1f, 0.95f), caption);
         }
 
         private float DrawIntensityBar(float top)
         {
-            var fill = Mathf.Clamp01(RunPacingDebug.Intensity);
+            var intensity = Mathf.Clamp01(RunPacingDebug.Intensity);
+            this.intensityFill.SetTarget(intensity);
             return this.DrawFillBar(
                 top,
-                fill,
+                this.intensityFill.Shown,
                 new Color(1f, 0.72f, 0.2f, 0.95f),
-                RunPacingDebug.Format(RunPacingDebug.Intensity));
+                RunPacingDebug.Format(intensity));
         }
 
         private float DrawFillBar(float top, float fill, Color color, string caption)

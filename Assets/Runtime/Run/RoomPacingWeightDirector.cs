@@ -1,8 +1,9 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Depth curve first, then utility from rooms already placed.
-    /// Vitals stay neutral here. The live portrait is applied when the next room is offered.
+    /// Depth curve first, then utility. Streak and repeat penalty come from rooms already
+    /// placed in this build. Health, gold, and intensity come from the live portrait on
+    /// <see cref="RoomSequenceWeightContext.RunState"/> when that state is a portrait.
     /// </summary>
     public sealed class RoomPacingWeightDirector : IRoomSequenceWeightDirector
     {
@@ -18,7 +19,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public void ModifyWeights(in RoomSequenceWeightContext context, float[] weightsByRoomType)
         {
             this.depth.ModifyWeights(in context, weightsByRoomType);
-            var portrait = RoomPacingPortrait.FromPlacedRooms(context.ChosenMidRoomsSoFar);
+            var placed = RoomPacingPortrait.FromPlacedRooms(context.ChosenMidRoomsSoFar);
+            var portrait = placed;
+            if (context.RunState is RoomPacingPortrait live)
+            {
+                portrait = new RoomPacingPortrait(
+                    live.HealthFraction,
+                    live.ManaFraction,
+                    live.Gold,
+                    live.Intensity,
+                    placed.ConsecutiveFights,
+                    placed.HasPenalty,
+                    placed.PenalizedType);
+            }
+
             RoomOfferUtility.Apply(weightsByRoomType, portrait, this.Settings);
         }
     }
