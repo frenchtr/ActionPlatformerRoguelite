@@ -135,6 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
         {
             context.AddOption<UnityEvent>(ConversationPorts.Invoke)
                 .WithDisplayName("Invoke")
+                .WithTooltip("Calls these methods, then follows Next. One Invoke can call more than one method. Leave Next unwired to end the conversation.")
                 .WithDefaultValue(new UnityEvent());
         }
 
