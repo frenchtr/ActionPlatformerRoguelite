@@ -168,7 +168,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             SignatureAbilityEquipper.Equip(caster, this.signatureAbilityCatalog, resolved);
         }
 
-        private void ApplyEquippedStartingWeapon()
+        /// <summary>
+        /// Puts the saved starting weapon on the live player. The hub calls this when the
+        /// choice changes, and a new run calls it again.
+        /// </summary>
+        public void ApplyEquippedStartingWeapon()
         {
             var weapon = this.metaProgression != null
                 ? this.metaProgression.EquippedStartingWeapon

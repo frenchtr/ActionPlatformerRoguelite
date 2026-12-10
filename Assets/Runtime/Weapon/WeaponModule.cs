@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
@@ -46,6 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private SwingDamageEffect damageEffect;
         private SwingFeedback feedback;
         private ImpactShakeEffect impactShake;
+        private readonly List<IEquippedWeaponPresentation> presentations = new();
 
         public override int Priority => 30;
 
@@ -193,6 +195,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             var parent = this.ResolveWeaponsRoot();
+            this.RestorePresentation();
             this.ClearWeaponChildren(parent);
 
             var instance = Object.Instantiate(prefab, parent, false);
@@ -225,6 +228,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.ApplyDefense(instance);
+            this.ShowPresentation(instance);
         }
 
         public void Reset()
@@ -323,6 +327,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             created.transform.SetParent(this.transform, false);
             this.weaponsRoot = created.transform;
             return this.weaponsRoot;
+        }
+
+        private void RestorePresentation()
+        {
+            for (var i = 0; i < this.presentations.Count; i++)
+            {
+                this.presentations[i]?.Restore();
+            }
+
+            this.presentations.Clear();
+        }
+
+        private void ShowPresentation(GameObject instance)
+        {
+            var found = instance.GetComponents<IEquippedWeaponPresentation>();
+            for (var i = 0; i < found.Length; i++)
+            {
+                found[i].Show(this.transform);
+                this.presentations.Add(found[i]);
+            }
         }
 
         private void ClearWeaponChildren(Transform parent)
