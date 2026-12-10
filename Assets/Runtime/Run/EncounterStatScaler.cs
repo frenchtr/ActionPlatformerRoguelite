@@ -6,7 +6,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Applies the endless encounter multiplier to a spawned or armed enemy.
+    /// Applies the spawn multiplier to a spawned or armed enemy.
+    /// That multiplier is the endless room factor times the player-level surplus.
     /// </summary>
     public static class EncounterStatScaler
     {
