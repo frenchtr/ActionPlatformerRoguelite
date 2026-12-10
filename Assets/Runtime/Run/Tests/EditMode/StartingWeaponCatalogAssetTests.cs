@@ -58,9 +58,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(audio.DrawCue.name, Is.EqualTo("Bow Draw"));
             Assert.That(audio.ReleaseCue.name, Is.EqualTo("Bow Release"));
             Assert.That(audio.ImpactCue.name, Is.EqualTo("Bow Impact"));
-            Assert.That(audio.DrawCue.Resource, Is.Not.Null);
-            Assert.That(audio.ReleaseCue.Resource, Is.Not.Null);
-            Assert.That(audio.ImpactCue.Resource, Is.Not.Null);
+            Assert.That(audio.SurfaceCue.name, Is.EqualTo("Bow Surface"));
+            Assert.That(((AudioClip)audio.DrawCue.Resource).name, Is.EqualTo("Bow_Draw_01"));
+            Assert.That(audio.DrawCue.Variants.Count, Is.EqualTo(9));
+            Assert.That(((AudioClip)audio.ReleaseCue.Resource).name, Is.EqualTo("Bow_Release_01"));
+            Assert.That(audio.ReleaseCue.Variants.Count, Is.EqualTo(9));
+            Assert.That(((AudioClip)audio.ImpactCue.Resource).name, Is.EqualTo("Arrow_Impact_Flesh_01"));
+            Assert.That(((AudioClip)audio.SurfaceCue.Resource).name, Is.EqualTo("Arrow_Impact_Wood_01"));
             Assert.That(shot.GetComponent<BowHeldProps>().Mesh.vertexCount, Is.GreaterThan(50));
         }
 

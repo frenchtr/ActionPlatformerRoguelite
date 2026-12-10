@@ -162,6 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.PlaceEnemy(6f);
             Physics.SyncTransforms();
 
+            var cues = this.BindAudio();
             this.BeginDraw();
             this.Draw(0.75f);
             this.Release();
@@ -174,6 +175,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(arrow, Is.Null);
             Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(this.recorder.Played, Has.Member(cues.Surface));
+            Assert.That(this.recorder.Played, Has.No.Member(cues.Impact));
         }
 
         [Test]
@@ -347,7 +350,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 arrow = FindArrow();
             }
 
-            Assert.That(this.recorder.Played, Does.Contain(cues.Impact));
+            Assert.That(this.recorder.Played, Has.Member(cues.Impact));
+            Assert.That(this.recorder.Played, Has.No.Member(cues.Surface));
         }
 
         [Test]
@@ -442,18 +446,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 Is.False);
         }
 
-        private (SoundCue Draw, SoundCue Release, SoundCue Impact) BindAudio()
+        private (SoundCue Draw, SoundCue Release, SoundCue Impact, SoundCue Surface) BindAudio()
         {
             this.recorder = new RecordingAudio();
             var draw = ScriptableObject.CreateInstance<SoundCue>();
             var release = ScriptableObject.CreateInstance<SoundCue>();
             var impact = ScriptableObject.CreateInstance<SoundCue>();
+            var surface = ScriptableObject.CreateInstance<SoundCue>();
             var audio = this.player.GetComponentInChildren<BowFeedbackAudio>();
             audio.UseAudio(this.recorder);
             audio.DrawCue = draw;
             audio.ReleaseCue = release;
             audio.ImpactCue = impact;
-            return (draw, release, impact);
+            audio.SurfaceCue = surface;
+            return (draw, release, impact, surface);
         }
 
         private void BeginDraw()
