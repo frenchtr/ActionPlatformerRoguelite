@@ -20,7 +20,7 @@ public static class WireEliteIntoGameplayRooms
     private const string GameplayScenePath = "Assets/Scenes/Gameplay.unity";
     private const string EliteScenePath = "Assets/Scenes/Gameplay/Rooms/Elite.unity";
     private const string TablePath = "Assets/Runtime/Room/SpawnTable.asset";
-    private const string SlashPath = "Assets/Runtime/Room/Formations/Formation_Slash.asset";
+    private const string SlashPath = "Assets/Runtime/Room/Formations/Formation_Melee.asset";
     private const string EliteFormationPath = "Assets/Runtime/Room/Formations/Formation_Elite.asset";
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 

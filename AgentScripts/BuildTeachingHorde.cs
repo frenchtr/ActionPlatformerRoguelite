@@ -94,7 +94,7 @@ public static class BuildTeachingHorde
         directorSo.FindProperty("spawnTable").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
         var slash = AssetDatabase.LoadAssetAtPath<Formation>(
-            "Assets/Runtime/Room/Formations/Formation_Slash.asset");
+            "Assets/Runtime/Room/Formations/Formation_Melee.asset");
         var formations = directorSo.FindProperty("formations");
         formations.arraySize = 1;
         formations.GetArrayElementAtIndex(0).objectReferenceValue = slash;

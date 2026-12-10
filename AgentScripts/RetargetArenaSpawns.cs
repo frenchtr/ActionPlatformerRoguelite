@@ -10,7 +10,7 @@ using UnityEngine;
 public static class RetargetArenaSpawns
 {
     private const string ArenaPrefabPath = "Assets/Runtime/Arena/FirstArenaLevel.prefab";
-    private const string EnemyPrefabPath = "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab";
+    private const string EnemyPrefabPath = "Assets/Runtime/Enemy/MeleeEnemy.prefab";
 
     // Side-view at ~14m / FOV60 frames roughly ±8 around the player. Keep spawns inside that.
     private static readonly Vector3[] SpawnLocals =
