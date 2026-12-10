@@ -54,7 +54,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 
         public UnityEvent Action => this.action;
 
-        public static ConversationNode Beat(Hash128 id, string speaker, string line, int[] choiceIndices)
+        public static ConversationNode Beat(
+            Hash128 id,
+            string speaker,
+            string line,
+            int[] choiceIndices,
+            int continuation = None)
         {
             return new ConversationNode
             {
@@ -63,6 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
                 speaker = speaker ?? string.Empty,
                 line = line ?? string.Empty,
                 choiceIndices = choiceIndices ?? Array.Empty<int>(),
+                next = continuation,
             };
         }
 

@@ -134,7 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                     return;
                 }
 
-                if (node is ChoiceNode or StartNode or BeatNode or InvokeNode or EndNode)
+                if (node is ChoiceNode or StartNode or BeatNode or InvokeNode)
                 {
                     roots.Add(node);
                 }

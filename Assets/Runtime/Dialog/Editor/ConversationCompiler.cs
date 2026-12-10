@@ -107,9 +107,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                     }
                 }
 
-                if (choices.Count != blocks || choices.Count < 1 || choices.Count > 3)
+                if (choices.Count != blocks || choices.Count > 3)
                 {
-                    error = "A beat needs one to three choices.";
+                    error = "A beat needs at most three choices.";
                     return false;
                 }
 
@@ -117,6 +117,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 {
                     error = "A beat needs a line.";
                     return false;
+                }
+
+                if (choices.Count == 0)
+                {
+                    if (ConversationGraphWalk.Next(beat) is Node continuation)
+                    {
+                        return Include(continuation, ordered, seen, out error);
+                    }
+
+                    return true;
                 }
 
                 for (var i = 0; i < choices.Count; i++)
@@ -134,13 +144,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                         return false;
                     }
 
-                    if (ConversationGraphWalk.Next(choice) is not Node next)
-                    {
-                        error = "A choice must connect to a Beat, an Invoke, or an End.";
-                        return false;
-                    }
-
-                    if (!Include(next, ordered, seen, out error))
+                    if (ConversationGraphWalk.Next(choice) is Node next
+                        && !Include(next, ordered, seen, out error))
                     {
                         return false;
                     }
@@ -151,17 +156,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
             if (node is InvokeNode invoke)
             {
-                if (ConversationGraphWalk.Next(invoke) is not Node next)
+                if (ConversationGraphWalk.Next(invoke) is Node next)
                 {
-                    error = "An Invoke must connect to a Beat, an Invoke, or an End.";
-                    return false;
+                    return Include(next, ordered, seen, out error);
                 }
 
-                return Include(next, ordered, seen, out error);
-            }
-
-            if (node is EndNode)
-            {
                 return true;
             }
 
@@ -187,17 +186,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                         indices[i] = indexOf[choices[i].ID];
                     }
 
+                    var continuation = ConversationNode.None;
+                    if (choices.Count == 0
+                        && ConversationGraphWalk.Next(beat) is Node following
+                        && indexOf.TryGetValue(following.ID, out var followingIndex))
+                    {
+                        continuation = followingIndex;
+                    }
+
                     record = ConversationNode.Beat(
                         beat.ID,
                         ConversationGraphWalk.Text(beat, ConversationPorts.Speaker),
                         ConversationGraphWalk.Text(beat, ConversationPorts.Line),
-                        indices);
+                        indices,
+                        continuation);
                     return true;
 
                 case ChoiceNode choice:
-                    if (ConversationGraphWalk.Next(choice) is not Node next || !indexOf.TryGetValue(next.ID, out var choiceNext))
+                    if (!TryIndex(ConversationGraphWalk.Next(choice), indexOf, out var choiceNext, out error))
                     {
-                        error = "A choice must connect to a Beat, an Invoke, or an End.";
                         return false;
                     }
 
@@ -209,10 +216,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                     return true;
 
                 case InvokeNode invoke:
-                    if (ConversationGraphWalk.Next(invoke) is not Node invokeNext
-                        || !indexOf.TryGetValue(invokeNext.ID, out var invokeIndex))
+                    if (!TryIndex(ConversationGraphWalk.Next(invoke), indexOf, out var invokeIndex, out error))
                     {
-                        error = "An Invoke must connect to a Beat, an Invoke, or an End.";
                         return false;
                     }
 
@@ -220,14 +225,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                     record = ConversationNode.Invoke(invoke.ID, CopyInvoke(action), invokeIndex);
                     return true;
 
-                case EndNode end:
-                    record = ConversationNode.End(end.ID);
-                    return true;
-
                 default:
                     error = "A conversation wire landed on a node the player cannot walk.";
                     return false;
             }
+        }
+
+        private static bool TryIndex(INode next, Dictionary<Hash128, int> indexOf, out int index, out string error)
+        {
+            index = ConversationNode.None;
+            error = null;
+            if (next == null)
+            {
+                return true;
+            }
+
+            if (next is Node node && indexOf.TryGetValue(node.ID, out index))
+            {
+                return true;
+            }
+
+            error = "A wire landed on a node the player cannot walk.";
+            return false;
         }
 
         private static UnityEvent CopyInvoke(UnityEvent source)

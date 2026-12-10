@@ -9,6 +9,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
     [Node("Conversation", null, "Start")]
     public sealed class StartNode : Node
     {
+        public override void OnEnable()
+        {
+            base.OnEnable();
+            ConversationStart.Lock(this);
+        }
+
         protected override void OnDefinePorts(IPortDefinitionContext context)
         {
             context.AddOutputPort(ConversationPorts.Next).WithCapacity(PortCapacity.Single).Build();
@@ -32,12 +38,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             context.AddOption<float>(ConversationPorts.Width)
                 .WithDisplayName("Width")
                 .WithDefaultValue(BeatWidth.Default)
-                .WithTooltip("Width of this beat, in pixels. Drag the right edge to resize.");
+                .WithTooltip("Width of this beat, in pixels. Drag the right edge to resize.")
+                .ShowInInspectorOnly();
         }
 
         protected override void OnDefinePorts(IPortDefinitionContext context)
         {
             context.AddInputPort(ConversationPorts.In).WithCapacity(PortCapacity.Multi).Build();
+            context.AddOutputPort(ConversationPorts.Next).WithCapacity(PortCapacity.Single).Build();
         }
     }
 
@@ -81,16 +89,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
         {
             context.AddInputPort(ConversationPorts.In).WithCapacity(PortCapacity.Multi).Build();
             context.AddOutputPort(ConversationPorts.Next).WithCapacity(PortCapacity.Single).Build();
-        }
-    }
-
-    [Serializable]
-    [Node("Conversation", null, "End")]
-    public sealed class EndNode : Node
-    {
-        protected override void OnDefinePorts(IPortDefinitionContext context)
-        {
-            context.AddInputPort(ConversationPorts.In).WithCapacity(PortCapacity.Multi).Build();
         }
     }
 }

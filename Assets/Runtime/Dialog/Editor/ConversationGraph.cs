@@ -31,8 +31,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             var allowed = from switch
             {
                 StartNode => to is BeatNode,
-                ChoiceNode => to is BeatNode or InvokeNode or EndNode,
-                InvokeNode => to is BeatNode or InvokeNode or EndNode,
+                BeatNode => to is BeatNode or InvokeNode,
+                ChoiceNode => to is BeatNode or InvokeNode,
+                InvokeNode => to is BeatNode or InvokeNode,
                 _ => false,
             };
 
@@ -127,24 +128,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 }
 
                 var next = ConversationGraphWalk.Next(choice);
-                if (next is not (BeatNode or InvokeNode or EndNode))
+                if (next != null && next is not (BeatNode or InvokeNode))
                 {
-                    logger.LogError("A choice must connect to a Beat, an Invoke, or an End.", choice);
+                    logger.LogError("A choice must connect to a Beat or an Invoke.", choice);
                 }
             }
 
-            if (choices < 1 || choices > 3)
+            if (choices > 3)
             {
-                logger.LogError("A beat needs one to three choices.", beat);
+                logger.LogError("A beat needs at most three choices.", beat);
+            }
+
+            var continuation = ConversationGraphWalk.Next(beat);
+            if (continuation != null && continuation is not (BeatNode or InvokeNode))
+            {
+                logger.LogError("A beat must connect to a Beat or an Invoke.", beat);
+            }
+            else if (choices > 0 && continuation != null)
+            {
+                logger.LogWarning("A beat with choices leaves through those choices.", beat);
             }
         }
 
         private void ValidateInvoke(GraphLogger logger, InvokeNode invoke)
         {
             var next = ConversationGraphWalk.Next(invoke);
-            if (next is not (BeatNode or InvokeNode or EndNode))
+            if (next != null && next is not (BeatNode or InvokeNode))
             {
-                logger.LogError("An Invoke must connect to a Beat, an Invoke, or an End.", invoke);
+                logger.LogError("An Invoke must connect to a Beat or an Invoke.", invoke);
             }
 
             if (!ConversationGraphWalk.TryGet(invoke, ConversationPorts.Invoke, out UnityEvent action)
@@ -176,6 +187,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                     {
                         Mark(next, reachable);
                     }
+                }
+
+                if (ConversationGraphWalk.Next(beat) is Node continuation)
+                {
+                    Mark(continuation, reachable);
                 }
 
                 return;

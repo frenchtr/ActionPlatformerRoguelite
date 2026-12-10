@@ -660,11 +660,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
             if (node is BeatNode beat)
             {
-                foreach (var block in ConversationGraphWalk.Choices(beat))
+                var choices = ConversationGraphWalk.Choices(beat);
+                if (choices.Count == 0)
+                {
+                    Add(next, ConversationGraphWalk.Next(beat));
+                    return next;
+                }
+
+                foreach (var block in choices)
                 {
                     Add(next, ConversationGraphWalk.Next(block));
                 }
 
+                Add(next, ConversationGraphWalk.Next(beat));
                 return next;
             }
 
@@ -699,7 +707,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         private static bool IsPlaceable(Node node)
         {
-            return node is StartNode or BeatNode or InvokeNode or EndNode;
+            return node is StartNode or BeatNode or InvokeNode;
         }
 
         private static Vector2 SizeOf(Node node, Func<Node, Vector2> size)

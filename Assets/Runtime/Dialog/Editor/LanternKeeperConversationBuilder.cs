@@ -131,7 +131,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             if (File.Exists(AssetPath))
             {
                 var text = File.ReadAllText(AssetPath);
-                if (text.Contains("class: EffectNode") || text.Contains("class: CallNode"))
+                if (text.Contains("class: EffectNode")
+                    || text.Contains("class: CallNode")
+                    || text.Contains("class: EndNode"))
                 {
                     return RecreatePreservingGuid();
                 }
@@ -274,11 +276,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             UnityEventTools.AddPersistentListener(action, grant);
             Set(invoke, ConversationPorts.Invoke, action);
 
-            var end = new EndNode { Position = invokePosition + new Vector2(320f, 0f) };
-            graph.AddNode(end);
-
             graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), invoke.GetInputPortByName(ConversationPorts.In));
-            graph.Connect(invoke.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
         }
 
         private static void Set<T>(Node node, string optionName, T value)

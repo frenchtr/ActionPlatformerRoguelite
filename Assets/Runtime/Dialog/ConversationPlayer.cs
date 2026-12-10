@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 {
     /// <summary>
     /// Walks a <see cref="ConversationAsset"/> through the event dialog.
-    /// An invoke runs its event and continues. End finishes the conversation.
+    /// An invoke runs its event and continues. A missing wire finishes the conversation.
     /// The caller decides what finishing means for the room.
     /// </summary>
     public sealed class ConversationPlayer
@@ -57,6 +57,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
         {
             while (!this.finished && this.running && this.steps < StepCap)
             {
+                if (index == ConversationNode.None)
+                {
+                    this.Finish();
+                    return;
+                }
+
                 if (!this.conversation.TryGetNode(index, out var node))
                 {
                     Debug.LogError("[Conversation] The next node is missing.");
@@ -97,9 +103,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
         private void ShowBeat(ConversationNode beat)
         {
             var indices = beat.ChoiceIndices;
-            if (indices.Length < 1 || indices.Length > EventDialogContent.MaxOptionCount)
+            if (indices.Length == 0)
             {
-                Debug.LogError("[Conversation] A beat needs one to three choices.");
+                this.pendingNext = new[] { beat.Next };
+                this.waiting = true;
+                if (this.dialog.TryShow(
+                    beat.Line,
+                    new[] { EventDialogPresenter.ContinueLabel },
+                    new[] { string.Empty },
+                    this.OnChosen))
+                {
+                    return;
+                }
+
+                this.waiting = false;
+                this.pendingNext = Array.Empty<int>();
+                this.running = false;
+                Debug.LogWarning("[Conversation] The dialog did not open.");
+                return;
+            }
+
+            if (indices.Length > EventDialogContent.MaxOptionCount)
+            {
+                Debug.LogError("[Conversation] A beat needs at most three choices.");
                 this.running = false;
                 return;
             }
