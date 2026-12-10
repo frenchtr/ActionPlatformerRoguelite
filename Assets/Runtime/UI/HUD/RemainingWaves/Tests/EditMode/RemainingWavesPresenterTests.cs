@@ -57,6 +57,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
         }
 
         [Test]
+        public void Enter_NextRoom_ShowsItsCachedOpeningSnapshotWhileThePreviousOutroIsLatest()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new RemainingWavesPresenter(view, bus);
+            presenter.Initialize();
+
+            bus.Publish(Progress("Horde_02", 0, 3, true));
+            bus.Publish(new RoomEnteredSignal { Room = this.CreateRoom(RoomType.Horde, "Horde_01") });
+            bus.Publish(Progress("Horde_01", 0, 2, true));
+            bus.Publish(Progress("Horde_01", 2, 2, true));
+            Assert.That(view.DismissCount, Is.EqualTo(1));
+
+            bus.Publish(new RoomEnteredSignal { Room = this.CreateRoom(RoomType.Horde, "Horde_02") });
+
+            Assert.That(view.Visible, Is.True);
+            Assert.That(view.Completed, Is.EqualTo(0));
+            Assert.That(view.Total, Is.EqualTo(3));
+            Assert.That(view.Fill, Is.EqualTo(0f));
+            Assert.That(view.Immediate, Is.True);
+            presenter.Dispose();
+        }
+
+        [Test]
         public void Horde_StepsTheFillAsWavesAreCompleted()
         {
             var view = new FakeView();

@@ -53,6 +53,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             Object.Destroy(root);
         }
 
+        [UnityTest]
+        public IEnumerator Show_DuringClearFade_ReversesTowardVisible()
+        {
+            var root = new GameObject("RemainingWaves", typeof(RectTransform), typeof(CanvasGroup));
+            var group = root.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            var view = root.AddComponent<RemainingWavesView>();
+            SetField(view, "canvasGroup", group);
+            SetField(view, "showTweenSettings", new TweenSettings(0.15f, Ease.Linear));
+            SetField(view, "hideTweenSettings", new TweenSettings(0.15f, Ease.Linear));
+            SetField(view, "clearFadeTweenSettings", new TweenSettings(0.4f, Ease.Linear));
+            SetField(view, "clearHoldDuration", 0f);
+
+            view.Show(0, 1, 0f, true);
+            yield return new WaitForSeconds(0.2f);
+            Assert.That(group.alpha, Is.EqualTo(1f).Within(0.05f));
+
+            view.Show(1, 1, 1f, false);
+            view.Dismiss();
+            yield return new WaitForSeconds(0.12f);
+            var mid = group.alpha;
+            Assert.That(mid, Is.LessThan(0.9f));
+            Assert.That(mid, Is.GreaterThan(0.05f));
+
+            view.Show(0, 3, 0f, true);
+            yield return null;
+            Assert.That(group.alpha, Is.GreaterThan(mid - 0.08f));
+
+            yield return new WaitForSeconds(0.25f);
+            Assert.That(group.alpha, Is.EqualTo(1f).Within(0.05f));
+
+            Object.Destroy(root);
+        }
+
         private static void SetField(object target, string name, object value)
         {
             var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);

@@ -32,6 +32,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             session.Tick(0.16f);
 
             Assert.That(published, Has.Count.EqualTo(1));
+
+            session.NotifyPlayerEntered();
+
+            Assert.That(published, Has.Count.EqualTo(2));
+            Assert.That(published[1].RoomId, Is.EqualTo("Horde_01"));
+            Assert.That(published[1].Completed, Is.EqualTo(0));
+            Assert.That(published[1].Total, Is.EqualTo(4));
+            Assert.That(published[1].Show, Is.True);
         }
 
         [Test]
