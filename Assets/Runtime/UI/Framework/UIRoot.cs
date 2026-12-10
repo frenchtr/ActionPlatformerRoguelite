@@ -68,6 +68,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         public UIController Controller => this.controller;
 
+        /// <summary>
+        /// Parents developer UI onto the System layer so it draws and raycasts with that layer
+        /// instead of living on a DontDestroyOnLoad canvas of its own.
+        /// </summary>
+        public void AttachSystemContent(RectTransform content)
+        {
+            if (content == null || this.systemLayer == null)
+            {
+                return;
+            }
+
+            this.systemLayer.Attach(content);
+        }
+
         public MetaShopScreen MetaShopScreen => this.metaShopScreen;
 
         public StartingWeaponScreen StartingWeaponScreen => this.startingWeaponScreen;
