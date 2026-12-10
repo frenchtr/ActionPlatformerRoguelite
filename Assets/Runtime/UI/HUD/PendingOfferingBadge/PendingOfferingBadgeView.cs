@@ -23,10 +23,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
         private GameObject bindingRoot;
 
         [SerializeField]
-        private float hotkeyPulseDuration = 0.65f;
+        private float pulseDuration = 0.65f;
 
         [SerializeField]
-        private float hotkeyPulseScale = 1.06f;
+        private float pulseScale = 1.06f;
 
         public event Action Clicked;
 
@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
 
         private DialogOptionChrome chrome;
 
-        private Tween hotkeyPulse;
+        private Sequence attentionPulse;
 
         private void Awake()
         {
@@ -49,17 +49,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
             this.HookClick();
             if (!this.pending)
             {
-                this.StopHotkeyPulse();
+                this.StopAttentionPulse();
                 return;
             }
 
             this.ResolveChrome()?.SetAttention(true);
-            this.PlayHotkeyPulse();
+            this.PlayAttentionPulse();
         }
 
         private void OnDisable()
         {
-            this.StopHotkeyPulse();
+            this.StopAttentionPulse();
         }
 
         private void OnDestroy()
@@ -114,11 +114,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
             this.ResolveChrome()?.SetAttention(visible);
             if (visible && this.isActiveAndEnabled)
             {
-                this.PlayHotkeyPulse();
+                this.PlayAttentionPulse();
                 return;
             }
 
-            this.StopHotkeyPulse();
+            this.StopAttentionPulse();
         }
 
         public void SetBindingPrompt(string prompt)
@@ -156,36 +156,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
             return this.chrome;
         }
 
-        private void PlayHotkeyPulse()
+        private void PlayAttentionPulse()
         {
-            if (this.bindingRoot == null || this.hotkeyPulse.isAlive)
+            if (this.attentionPulse.isAlive)
             {
                 return;
             }
 
-            this.bindingRoot.transform.localScale = Vector3.one;
-            var settings = new TweenSettings(
-                this.hotkeyPulseDuration,
-                Ease.InOutSine,
-                cycles: -1,
-                cycleMode: CycleMode.Yoyo);
-            this.hotkeyPulse = Tween.Scale(
-                this.bindingRoot.transform,
-                Vector3.one * this.hotkeyPulseScale,
-                settings);
+            this.transform.localScale = Vector3.one;
+            var chromeNow = this.ResolveChrome();
+            chromeNow?.Refresh();
+
+            var settings = new TweenSettings(this.pulseDuration, Ease.InOutSine);
+            var highlight = Color.Lerp(DialogChromePalette.Ember, Color.white, 0.4f);
+            var sequence = Sequence.Create(cycles: -1, cycleMode: CycleMode.Yoyo)
+                .Group(Tween.Scale(this.transform, Vector3.one * this.pulseScale, settings));
+            sequence = this.GroupColor(sequence, chromeNow?.StrokeImage, highlight, settings);
+            sequence = this.GroupColor(sequence, chromeNow?.AccentImage, highlight, settings);
+            sequence = this.GroupColor(sequence, chromeNow?.ChipImage, highlight, settings);
+            this.attentionPulse = sequence;
         }
 
-        private void StopHotkeyPulse()
+        private Sequence GroupColor(Sequence sequence, Graphic target, Color highlight, TweenSettings settings)
         {
-            if (this.hotkeyPulse.isAlive)
+            if (target == null)
             {
-                this.hotkeyPulse.Stop();
+                return sequence;
             }
 
-            if (this.bindingRoot != null)
+            return sequence.Group(Tween.Color(target, highlight, settings));
+        }
+
+        private void StopAttentionPulse()
+        {
+            if (this.attentionPulse.isAlive)
             {
-                this.bindingRoot.transform.localScale = Vector3.one;
+                this.attentionPulse.Stop();
             }
+
+            this.transform.localScale = Vector3.one;
+            this.ResolveChrome()?.Refresh();
         }
     }
 }

@@ -60,6 +60,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style
             this.Apply();
         }
 
+        internal Image StrokeImage => this.stroke;
+
+        internal Image AccentImage => this.accent;
+
+        internal Image ChipImage => this.chip;
+
         public void OnSelect(BaseEventData eventData)
         {
             this.SetSelected(true);
