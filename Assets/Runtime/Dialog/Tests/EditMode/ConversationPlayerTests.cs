@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -50,8 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                     ConversationNode.Beat(default, "Keeper", "First.", new[] { 1 }),
                     ConversationNode.Choice(default, "Go on.", "And then.", 2),
                     ConversationNode.Beat(default, "Keeper", "Second.", new[] { 3 }),
-                    ConversationNode.Choice(default, "Done.", string.Empty, 4),
-                    ConversationNode.End(default),
+                    ConversationNode.Choice(default, "Done.", string.Empty, ConversationNode.None),
                 });
             var dialog = new FakeDialog();
             var finished = 0;
@@ -106,7 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
 
         private static ConversationAsset LanternConversation(System.Action onCall)
         {
-            var invoke = ConversationNode.Invoke(default, null, 3);
+            var invoke = ConversationNode.Invoke(default, null, ConversationNode.None);
             invoke.Action.AddListener(() => onCall());
             var asset = ScriptableObject.CreateInstance<ConversationAsset>();
             asset.SetCompiled(
@@ -117,9 +117,79 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                     ConversationNode.Beat(default, "Keeper", "Tell me what you carry.", new[] { 1 }),
                     ConversationNode.Choice(default, "I carry a wound.", "Then let the lantern lick it clean.", 2),
                     invoke,
-                    ConversationNode.End(default),
                 });
             return asset;
+        }
+
+        [Test]
+        public void Statement_ShowsContinue_ThenTheNextBeat()
+        {
+            var conversation = ScriptableObject.CreateInstance<ConversationAsset>();
+            conversation.SetCompiled(
+                default,
+                0,
+                new[]
+                {
+                    ConversationNode.Beat(default, "Keeper", "The dark is hungry.", System.Array.Empty<int>(), 1),
+                    ConversationNode.Beat(default, "Keeper", "What do you carry?", new[] { 2 }),
+                    ConversationNode.Choice(default, "Nothing.", string.Empty, ConversationNode.None),
+                });
+            var dialog = new FakeDialog();
+            var finished = 0;
+
+            try
+            {
+                var player = new ConversationPlayer();
+                Assert.That(player.TryStart(conversation, dialog, () => finished++), Is.True);
+                Assert.That(dialog.Lines, Is.EqualTo(new[] { "The dark is hungry." }));
+                Assert.That(dialog.Options[0], Is.EqualTo(new[] { EventDialogPresenter.ContinueLabel }));
+                Assert.That(finished, Is.EqualTo(0));
+
+                dialog.Choose(0);
+
+                Assert.That(dialog.Lines, Is.EqualTo(new[] { "The dark is hungry.", "What do you carry?" }));
+                Assert.That(dialog.Options[1], Is.EqualTo(new[] { "Nothing." }));
+                Assert.That(finished, Is.EqualTo(0));
+
+                dialog.Choose(0);
+
+                Assert.That(finished, Is.EqualTo(1));
+                Assert.That(player.IsRunning, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(conversation);
+            }
+        }
+
+        [Test]
+        public void End_StillFinishes()
+        {
+            var conversation = ScriptableObject.CreateInstance<ConversationAsset>();
+            conversation.SetCompiled(
+                default,
+                0,
+                new[]
+                {
+                    ConversationNode.Beat(default, "Keeper", "Done.", new[] { 1 }),
+                    ConversationNode.Choice(default, "Leave.", string.Empty, 2),
+                    ConversationNode.End(default),
+                });
+            var dialog = new FakeDialog();
+            var finished = 0;
+
+            try
+            {
+                var player = new ConversationPlayer();
+                Assert.That(player.TryStart(conversation, dialog, () => finished++), Is.True);
+                dialog.Choose(0);
+                Assert.That(finished, Is.EqualTo(1));
+                Assert.That(player.IsRunning, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(conversation);
+            }
         }
 
         private sealed class FakeDialog : IConversationDialog

@@ -49,6 +49,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
         }
 
         [Test]
+        public void Children_OfAStatement_PlacesTheNextBeat()
+        {
+            var graph = CreateGraph();
+            try
+            {
+                BeatNode said = null;
+                BeatNode asked = null;
+                Edit(graph, () =>
+                {
+                    said = new BeatNode { Position = Vector2.zero };
+                    asked = new BeatNode { Position = new Vector2(900f, 900f) };
+                    graph.AddNode(said);
+                    graph.AddNode(asked);
+                    Wire(graph, said, asked);
+                });
+
+                var placed = ConversationAlign.LayoutChildren(new Node[] { said }, Size);
+                Assert.That(placed.Count, Is.EqualTo(1));
+                Assert.That(placed[asked].x, Is.EqualTo(200f + ConversationAlign.ColumnGap).Within(0.01f));
+                AssertCentered(placed[asked], new Vector2(200f, 100f), said.Position, new Vector2(200f, 100f));
+            }
+            finally
+            {
+                DeleteTemp();
+            }
+        }
+
+        [Test]
         public void Children_OfAChoice_MovesOnlyThatTarget()
         {
             var graph = CreateGraph();
@@ -87,12 +115,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             {
                 InvokeNode top = null;
                 InvokeNode bottom = null;
-                EndNode end = null;
+                InvokeNode end = null;
                 Edit(graph, () =>
                 {
                     top = new InvokeNode { Position = new Vector2(0f, 0f) };
                     bottom = new InvokeNode { Position = new Vector2(0f, 200f) };
-                    end = new EndNode { Position = new Vector2(900f, 900f) };
+                    end = new InvokeNode { Position = new Vector2(900f, 900f) };
                     graph.AddNode(top);
                     graph.AddNode(bottom);
                     graph.AddNode(end);
@@ -103,7 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 var placed = ConversationAlign.LayoutChildren(new Node[] { top, bottom }, Size);
                 Assert.That(placed.Count, Is.EqualTo(1));
                 Assert.That(placed[end].x, Is.EqualTo(80f + ConversationAlign.ColumnGap).Within(0.01f));
-                Assert.That(placed[end].y, Is.EqualTo(105f).Within(0.01f));
+                Assert.That(placed[end].y, Is.EqualTo(100f).Within(0.01f));
             }
             finally
             {
@@ -120,13 +148,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 StartNode start = null;
                 BeatNode beat = null;
                 InvokeNode invoke = null;
-                EndNode end = null;
+                InvokeNode end = null;
                 Edit(graph, () =>
                 {
                     start = new StartNode { Position = new Vector2(8f, 16f) };
                     beat = new BeatNode { Position = new Vector2(500f, 500f) };
                     invoke = new InvokeNode { Position = new Vector2(-40f, 90f) };
-                    end = new EndNode { Position = new Vector2(10f, -10f) };
+                    end = new InvokeNode { Position = new Vector2(10f, -10f) };
                     graph.AddNode(start);
                     graph.AddNode(beat);
                     graph.AddNode(invoke);
@@ -144,7 +172,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 Assert.That(placed[invoke].x, Is.EqualTo(placed[beat].x + 200f + ConversationAlign.ColumnGap).Within(0.01f));
                 AssertCentered(placed[invoke], new Vector2(80f, 40f), placed[beat], new Vector2(200f, 100f));
                 Assert.That(placed[end].x, Is.EqualTo(placed[invoke].x + 80f + ConversationAlign.ColumnGap).Within(0.01f));
-                AssertCentered(placed[end], new Vector2(60f, 30f), placed[invoke], new Vector2(80f, 40f));
+                AssertCentered(placed[end], new Vector2(80f, 40f), placed[invoke], new Vector2(80f, 40f));
             }
             finally
             {
@@ -160,15 +188,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             {
                 StartNode start = null;
                 InvokeNode invoke = null;
-                EndNode side = null;
-                EndNode after = null;
+                InvokeNode side = null;
+                InvokeNode after = null;
                 Edit(graph, () =>
                 {
                     start = new StartNode { Position = new Vector2(8f, 16f) };
                     var beat = new BeatNode { Position = new Vector2(1f, 1f) };
                     invoke = new InvokeNode { Position = Vector2.zero };
-                    side = new EndNode { Position = Vector2.zero };
-                    after = new EndNode { Position = Vector2.zero };
+                    side = new InvokeNode { Position = Vector2.zero };
+                    after = new InvokeNode { Position = Vector2.zero };
                     graph.AddNode(start);
                     graph.AddNode(beat);
                     graph.AddNode(invoke);
@@ -200,14 +228,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 StartNode start = null;
                 InvokeNode top = null;
                 InvokeNode bottom = null;
-                EndNode join = null;
+                InvokeNode join = null;
                 Edit(graph, () =>
                 {
                     start = new StartNode { Position = new Vector2(0f, 0f) };
                     var beat = new BeatNode { Position = new Vector2(40f, 40f) };
                     top = new InvokeNode { Position = Vector2.zero };
                     bottom = new InvokeNode { Position = Vector2.zero };
-                    join = new EndNode { Position = new Vector2(700f, 700f) };
+                    join = new InvokeNode { Position = new Vector2(700f, 700f) };
                     graph.AddNode(start);
                     graph.AddNode(beat);
                     graph.AddNode(top);
@@ -225,7 +253,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 Assert.That(placed[join].x, Is.EqualTo(placed[top].x + 80f + ConversationAlign.ColumnGap).Within(0.01f));
                 var topMid = placed[top].y + 20f;
                 var bottomMid = placed[bottom].y + 20f;
-                Assert.That(placed[join].y + 15f, Is.EqualTo((topMid + bottomMid) * 0.5f).Within(0.01f));
+                Assert.That(placed[join].y + 20f, Is.EqualTo((topMid + bottomMid) * 0.5f).Within(0.01f));
             }
             finally
             {
@@ -273,11 +301,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             try
             {
                 StartNode start = null;
-                EndNode orphan = null;
+                InvokeNode orphan = null;
                 Edit(graph, () =>
                 {
                     start = new StartNode { Position = Vector2.zero };
-                    orphan = new EndNode { Position = new Vector2(40f, 50f) };
+                    orphan = new InvokeNode { Position = new Vector2(40f, 50f) };
                     graph.AddNode(start);
                     graph.AddNode(orphan);
                 });
@@ -300,12 +328,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             {
                 StartNode start = null;
                 BeatNode beat = null;
-                EndNode orphan = null;
+                InvokeNode orphan = null;
                 Edit(graph, () =>
                 {
                     start = new StartNode { Position = new Vector2(4f, 6f) };
                     beat = new BeatNode { Position = new Vector2(5000f, 5000f) };
-                    orphan = new EndNode { Position = new Vector2(15f, 25f) };
+                    orphan = new InvokeNode { Position = new Vector2(15f, 25f) };
                     graph.AddNode(start);
                     graph.AddNode(beat);
                     graph.AddNode(orphan);
@@ -340,7 +368,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             {
                 BeatNode => new Vector2(200f, 100f),
                 InvokeNode => new Vector2(80f, 40f),
-                EndNode => new Vector2(60f, 30f),
                 _ => new Vector2(100f, 40f),
             };
         }

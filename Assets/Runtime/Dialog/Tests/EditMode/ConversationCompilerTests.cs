@@ -61,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 graph.UndoBeginRecordGraph("Test conversation");
                 try
                 {
-                    graph.AddNode(new EndNode { Position = Vector2.zero });
+                    graph.AddNode(new BeatNode { Position = Vector2.zero });
                     Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out var error), Is.False);
                     Assert.That(asset, Is.Null);
                     Assert.That(error, Does.Contain("Start"));
@@ -78,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
         }
 
         [Test]
-        public void UnwiredChoice_DoesNotCompile()
+        public void UnwiredChoice_EndsTheConversation()
         {
             var graph = CreateGraph();
             try
@@ -98,13 +98,150 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                         start.GetOutputPortByName(ConversationPorts.Next),
                         beat.GetInputPortByName(ConversationPorts.In));
 
-                    Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out _), Is.False);
-                    Assert.That(asset, Is.Null);
+                    Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out var error), Is.True, error);
+                    try
+                    {
+                        Assert.That(asset.TryGetNode(asset.StartIndex, out var compiled), Is.True);
+                        Assert.That(asset.TryGetNode(compiled.ChoiceIndices[0], out var compiledChoice), Is.True);
+                        Assert.That(compiledChoice.Next, Is.EqualTo(ConversationNode.None));
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(asset);
+                    }
                 }
                 finally
                 {
                     graph.UndoEndRecordGraph();
                 }
+            }
+            finally
+            {
+                DeleteTemp();
+            }
+        }
+
+        [Test]
+        public void Statement_ContinuesIntoTheNextBeat()
+        {
+            var graph = CreateGraph();
+            try
+            {
+                graph.UndoBeginRecordGraph("Test conversation");
+                try
+                {
+                    var start = new StartNode { Position = Vector2.zero };
+                    var said = new BeatNode { Position = new Vector2(200f, 0f) };
+                    var asked = new BeatNode { Position = new Vector2(480f, 0f) };
+                    graph.AddNode(start);
+                    graph.AddNode(said);
+                    graph.AddNode(asked);
+                    Set(said, ConversationPorts.Line, "The dark is hungry.");
+                    Set(asked, ConversationPorts.Line, "What do you carry?");
+                    asked.CreateBlockNode<ChoiceNode>();
+                    Set(asked.GetBlock(0) as ChoiceNode, ConversationPorts.Label, "Nothing.");
+                    graph.Connect(
+                        start.GetOutputPortByName(ConversationPorts.Next),
+                        said.GetInputPortByName(ConversationPorts.In));
+                    graph.Connect(
+                        said.GetOutputPortByName(ConversationPorts.Next),
+                        asked.GetInputPortByName(ConversationPorts.In));
+
+                    Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out var error), Is.True, error);
+                    try
+                    {
+                        Assert.That(asset.TryGetNode(asset.StartIndex, out var first), Is.True);
+                        Assert.That(first.Line, Is.EqualTo("The dark is hungry."));
+                        Assert.That(first.ChoiceIndices.Length, Is.EqualTo(0));
+                        Assert.That(asset.TryGetNode(first.Next, out var second), Is.True);
+                        Assert.That(second.Line, Is.EqualTo("What do you carry?"));
+                        Assert.That(second.ChoiceIndices.Length, Is.EqualTo(1));
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(asset);
+                    }
+                }
+                finally
+                {
+                    graph.UndoEndRecordGraph();
+                }
+            }
+            finally
+            {
+                DeleteTemp();
+            }
+        }
+
+        [Test]
+        public void BeatWithChoices_IgnoresItsOwnWire()
+        {
+            var graph = CreateGraph();
+            try
+            {
+                graph.UndoBeginRecordGraph("Test conversation");
+                try
+                {
+                    var start = new StartNode { Position = Vector2.zero };
+                    var beat = new BeatNode { Position = new Vector2(200f, 0f) };
+                    var aside = new BeatNode { Position = new Vector2(480f, 120f) };
+                    graph.AddNode(start);
+                    graph.AddNode(beat);
+                    graph.AddNode(aside);
+                    Set(beat, ConversationPorts.Line, "Choose.");
+                    Set(aside, ConversationPorts.Line, "Ignored.");
+                    beat.CreateBlockNode<ChoiceNode>();
+                    Set(beat.GetBlock(0) as ChoiceNode, ConversationPorts.Label, "Stay.");
+                    graph.Connect(
+                        start.GetOutputPortByName(ConversationPorts.Next),
+                        beat.GetInputPortByName(ConversationPorts.In));
+                    graph.Connect(
+                        beat.GetOutputPortByName(ConversationPorts.Next),
+                        aside.GetInputPortByName(ConversationPorts.In));
+
+                    Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out var error), Is.True, error);
+                    try
+                    {
+                        Assert.That(asset.NodeCount, Is.EqualTo(2));
+                        Assert.That(asset.TryGetNode(asset.StartIndex, out var compiled), Is.True);
+                        Assert.That(compiled.Next, Is.EqualTo(ConversationNode.None));
+                        Assert.That(compiled.ChoiceIndices.Length, Is.EqualTo(1));
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(asset);
+                    }
+                }
+                finally
+                {
+                    graph.UndoEndRecordGraph();
+                }
+            }
+            finally
+            {
+                DeleteTemp();
+            }
+        }
+
+        [Test]
+        public void Start_IsNotDeletable()
+        {
+            var graph = CreateGraph();
+            try
+            {
+                StartNode start = null;
+                graph.UndoBeginRecordGraph("Test conversation");
+                try
+                {
+                    start = new StartNode { Position = Vector2.zero };
+                    graph.AddNode(start);
+                }
+                finally
+                {
+                    graph.UndoEndRecordGraph();
+                }
+
+                Assert.That(ConversationStart.IsDeletable(start), Is.False);
             }
             finally
             {
@@ -123,6 +260,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             AssertInvoke(asset, beat.ChoiceIndices[0], "GrantWeaponUpgrade");
             AssertInvoke(asset, beat.ChoiceIndices[1], "GrantSustain");
             AssertInvoke(asset, beat.ChoiceIndices[2], "GrantAbilityUpgrade");
+            Assert.That(
+                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out string guid, out long fileId),
+                Is.True);
+            Assert.That(guid, Is.EqualTo("67c8cec89405024a09048b3a25f58089"));
+            Assert.That(fileId, Is.EqualTo(7194093555672020370L));
+        }
+
+        [Test]
+        public void Minimap_MapsADragToTheGraphAndCentersIt()
+        {
+            var graph = new Rect(0f, 0f, 1000f, 500f);
+            var minimap = new Rect(10f, 20f, 100f, 50f);
+            Assert.That(ConversationMinimap.TryGraphPoint(graph, minimap, new Vector2(60f, 45f), out var point), Is.True);
+            Assert.That(point.x, Is.EqualTo(500f).Within(0.01f));
+            Assert.That(point.y, Is.EqualTo(250f).Within(0.01f));
+
+            var pan = ConversationMinimap.PanToCenter(new Vector2(800f, 600f), new Vector3(2f, 2f, 1f), point);
+            Assert.That(pan.x, Is.EqualTo(-600f).Within(0.01f));
+            Assert.That(pan.y, Is.EqualTo(-200f).Within(0.01f));
+            Assert.That(ConversationMinimap.TryGraphPoint(graph, new Rect(0f, 0f, 0f, 10f), Vector2.zero, out _), Is.False);
         }
 
         [Test]
@@ -172,8 +329,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Assert.That(choice.Label, Is.EqualTo(label));
             Assert.That(asset.TryGetNode(choice.Next, out var invoke), Is.True);
             Assert.That(invoke.Kind, Is.EqualTo(ConversationNodeKind.Invoke));
-            Assert.That(asset.TryGetNode(invoke.Next, out var end), Is.True);
-            Assert.That(end.Kind, Is.EqualTo(ConversationNodeKind.End));
+            Assert.That(invoke.Next, Is.EqualTo(ConversationNode.None));
         }
 
         private static void AssertInvoke(ConversationAsset asset, int choiceIndex, string methodName)
@@ -215,11 +371,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Set(choice, ConversationPorts.Reply, reply);
 
             var invoke = new InvokeNode { Position = new Vector2(520f, y) };
-            var end = new EndNode { Position = new Vector2(760f, y) };
             graph.AddNode(invoke);
-            graph.AddNode(end);
             graph.Connect(choice.GetOutputPortByName(ConversationPorts.Next), invoke.GetInputPortByName(ConversationPorts.In));
-            graph.Connect(invoke.GetOutputPortByName(ConversationPorts.Next), end.GetInputPortByName(ConversationPorts.In));
         }
 
         private static void Set<T>(Node node, string optionName, T value)
