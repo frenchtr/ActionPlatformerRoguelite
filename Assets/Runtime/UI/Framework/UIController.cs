@@ -249,6 +249,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             var eventSystem = EventSystem.current;
             if (eventSystem == null)
             {
+                eventSystem = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+            }
+
+            if (eventSystem == null)
+            {
                 return null;
             }
 
