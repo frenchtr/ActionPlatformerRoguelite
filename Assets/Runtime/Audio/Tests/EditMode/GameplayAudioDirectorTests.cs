@@ -815,13 +815,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             public List<SoundCue> Played { get; } = new();
 
+            public List<float> Volumes { get; } = new();
+
             public List<SoundCue> Stopped { get; } = new();
 
             public List<(SoundCue Cue, float Duration)> Crossfades { get; } = new();
 
             public AudioSnapshotId? LastSnapshot { get; set; }
 
-            public void Play(SoundCue cue) => this.Played.Add(cue);
+            public void Play(SoundCue cue) => this.Play(cue, 1f);
+
+            public void Play(SoundCue cue, float volume)
+            {
+                this.Played.Add(cue);
+                this.Volumes.Add(volume);
+            }
 
             public void PlayAt(SoundCue cue, UnityEngine.Vector3 worldPosition) => this.Played.Add(cue);
 

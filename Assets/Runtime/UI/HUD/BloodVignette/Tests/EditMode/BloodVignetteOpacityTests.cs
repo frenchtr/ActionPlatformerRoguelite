@@ -43,5 +43,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             Assert.That(BloodVignetteView.OpacityFor(0f, null), Is.EqualTo(0f));
         }
+
+        [Test]
+        public void DisplayAlpha_AtRest_IsTheHealthCurve()
+        {
+            Assert.That(BloodVignetteView.DisplayAlpha(0.5f, 0.4f, 0f), Is.EqualTo(0.5f).Within(0.0001f));
+        }
+
+        [Test]
+        public void DisplayAlpha_OnTheBeat_SpendsHeadroomAboveTheCurve()
+        {
+            Assert.That(BloodVignetteView.DisplayAlpha(0.5f, 0.4f, 1f), Is.EqualTo(0.7f).Within(0.0001f));
+        }
+
+        [Test]
+        public void DisplayAlpha_WhenAlreadyOpaque_StaysOpaque()
+        {
+            Assert.That(BloodVignetteView.DisplayAlpha(1f, 0.4f, 1f), Is.EqualTo(1f).Within(0.0001f));
+        }
     }
 }
