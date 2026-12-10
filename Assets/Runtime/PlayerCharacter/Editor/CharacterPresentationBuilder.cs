@@ -33,7 +33,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 GoblinWarrior,
                 "Assets/Runtime/Enemy/MeleeEnemy.overrideController",
                 "Knight@Attack2_S.FBX",
-                null,
                 CharacterAnimationPose.DeathPoseHold,
                 shared,
                 rebindDeathColor: false);
@@ -43,7 +42,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 GoblinWarChief,
                 "Assets/Runtime/Elite/Elite.overrideController",
                 "Knight@Attack3_S.FBX",
-                "Knight@SpecialAttack1.FBX",
                 CharacterAnimationPose.DeathPoseHold,
                 shared,
                 rebindDeathColor: false);
@@ -52,7 +50,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 "Assets/Runtime/Boss/Boss.prefab",
                 RockGolem,
                 "Assets/Runtime/Boss/Boss.overrideController",
-                "Knight@SpecialAttack2_S.FBX",
                 "Knight@SpecialAttack2_S.FBX",
                 0f,
                 shared,
@@ -65,7 +62,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             string characterPath,
             string overridePath,
             string attackFragment,
-            string moveAttackFragment,
             float deathPoseSeconds,
             SharedTuning shared,
             bool rebindDeathColor)
@@ -78,16 +74,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             }
 
             var attack = PlayerAnimatorBuilder.FindImportedClip(attackFragment);
-            var moveAttack = string.IsNullOrEmpty(moveAttackFragment)
-                ? null
-                : PlayerAnimatorBuilder.FindImportedClip(moveAttackFragment);
             if (attack == null)
             {
                 Debug.LogError($"[CharacterPresentation] Missing attack clip '{attackFragment}'.");
                 return;
             }
 
-            var over = PlayerAnimatorBuilder.CreateOverride(controller, overridePath, attack, moveAttack);
+            var over = PlayerAnimatorBuilder.CreateOverride(controller, overridePath, attack);
             var root = PrefabUtility.LoadPrefabContents(prefabPath);
             try
             {
@@ -160,7 +153,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     characterAnimator = root.AddComponent<CharacterAnimator>();
                 }
 
-                var moveClip = moveAttack ?? PlayerAnimatorBuilder.FindImportedClip("Knight@MoveAttack1_S.FBX");
                 var serialized = new SerializedObject(characterAnimator);
                 serialized.FindProperty("animator").objectReferenceValue = unityAnimator;
                 serialized.FindProperty("motor").objectReferenceValue = root.GetComponent<KinematicCharacterMotor>();
@@ -175,14 +167,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("runReferenceSpeed").floatValue = shared.RunReferenceSpeed;
                 serialized.FindProperty("dashClipLength").floatValue = shared.DashClipLength;
                 serialized.FindProperty("swingStrikeTime").floatValue = PlayerAnimatorBuilder.ClipStrikeTime(attack);
-                serialized.FindProperty("moveSwingStrikeTime").floatValue = PlayerAnimatorBuilder.ClipStrikeTime(moveClip);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
                 Debug.Log(
                     $"[CharacterPresentation] {prefabPath} uses {over.name}. "
-                    + $"attack={attack.name} move={(moveAttack != null ? moveAttack.name : "shared")} scale={fitted:0.00} height={height:0.00}");
+                    + $"attack={attack.name} scale={fitted:0.00} height={height:0.00}");
             }
             finally
             {

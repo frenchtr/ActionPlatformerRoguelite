@@ -432,7 +432,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void Bow_OverridesSwingAndMoveSwingWithRangeAttack1()
+        public void Bow_OverridesAttackClipsWithRangeAttack1()
         {
             this.weapon.Equip(this.sword);
             this.weapon.Equip(CatalogBow());
@@ -462,7 +462,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 && pair.Key.name.Contains("MoveAttack")
                 && pair.Value.name == "RangeAttack1_Run");
             Assert.That(standing.Count, Is.GreaterThanOrEqualTo(1));
-            Assert.That(moving.Count, Is.GreaterThanOrEqualTo(1));
+            Assert.That(moving.Count, Is.EqualTo(pairs.FindAll(pair => pair.Key != null && pair.Key.name.Contains("MoveAttack")).Count));
             Assert.That(
                 pairs.Exists(pair => pair.Key != null && pair.Key.name.Contains("Idle") && pair.Value != null && pair.Value.name == "RangeAttack1"),
                 Is.False);
