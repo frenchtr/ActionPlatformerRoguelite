@@ -22,16 +22,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             weapon.Equip(cleaver.Root);
 
+            var cleaverProfile = WeaponProfile.Cleaver;
             var stat = weapon.Damage as Stat;
-            Assert.That(stat.Base, Is.EqualTo(36f).Within(0.001f));
-            Assert.That(Swing<SwingDamageEffect>(player).Damage, Is.EqualTo(36f).Within(0.001f));
-            Assert.That(Swing<TimedWindup>(player).Duration, Is.EqualTo(0.24f).Within(0.001f));
-            Assert.That(Swing<ActiveWindowDelivery>(player).Duration, Is.EqualTo(0.2f).Within(0.001f));
-            Assert.That(Swing<TimedRecovery>(player).Duration, Is.EqualTo(0.58f).Within(0.001f));
-            Assert.That(Swing<ForwardBoxResolver>(player).ForwardOffset, Is.EqualTo(2.2f).Within(0.001f));
-            Assert.That(Swing<ForwardBoxResolver>(player).HitboxSize.x, Is.EqualTo(3.6f).Within(0.001f));
-            Assert.That(Swing<ImpactShakeEffect>(player).Force, Is.EqualTo(0.85f).Within(0.001f));
-            Assert.That(Swing<SwingDamageEffect>(player).RiposteMultiplier, Is.EqualTo(1.5f).Within(0.001f));
+            Assert.That(stat.Base, Is.EqualTo(cleaverProfile.Damage).Within(0.001f));
+            Assert.That(Swing<SwingDamageEffect>(player).Damage, Is.EqualTo(cleaverProfile.Damage).Within(0.001f));
+            Assert.That(Swing<TimedWindup>(player).Duration, Is.EqualTo(cleaverProfile.WindupDuration).Within(0.001f));
+            Assert.That(Swing<ActiveWindowDelivery>(player).Duration, Is.EqualTo(cleaverProfile.ActiveDuration).Within(0.001f));
+            Assert.That(Swing<TimedRecovery>(player).Duration, Is.EqualTo(cleaverProfile.RecoveryDuration).Within(0.001f));
+            Assert.That(Swing<ForwardBoxResolver>(player).ForwardOffset, Is.EqualTo(cleaverProfile.ForwardOffset).Within(0.001f));
+            Assert.That(Swing<ForwardBoxResolver>(player).HitboxSize.x, Is.EqualTo(cleaverProfile.HitboxSize.x).Within(0.001f));
+            Assert.That(Swing<ImpactShakeEffect>(player).Force, Is.EqualTo(cleaverProfile.ImpactShake).Within(0.001f));
+            Assert.That(Swing<SwingDamageEffect>(player).RiposteMultiplier, Is.EqualTo(cleaverProfile.RiposteMultiplier).Within(0.001f));
             Assert.That(player.transform.Find("Weapons").childCount, Is.EqualTo(1));
             Assert.That(
                 weapon.ActiveAbility.OwnerOverride,
@@ -47,18 +48,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             weapon.Reset();
 
-            Assert.That(stat.Base, Is.EqualTo(36f).Within(0.001f));
+            Assert.That(stat.Base, Is.EqualTo(cleaverProfile.Damage).Within(0.001f));
             Assert.That(stat.Modifiers.Count, Is.EqualTo(0));
-            Assert.That(Swing<TimedWindup>(player).Duration, Is.EqualTo(0.24f).Within(0.001f));
-            Assert.That(Swing<TimedRecovery>(player).Duration, Is.EqualTo(0.58f).Within(0.001f));
-            Assert.That(Swing<ImpactShakeEffect>(player).Force, Is.EqualTo(0.85f).Within(0.001f));
+            Assert.That(Swing<TimedWindup>(player).Duration, Is.EqualTo(cleaverProfile.WindupDuration).Within(0.001f));
+            Assert.That(Swing<TimedRecovery>(player).Duration, Is.EqualTo(cleaverProfile.RecoveryDuration).Within(0.001f));
+            Assert.That(Swing<ImpactShakeEffect>(player).Force, Is.EqualTo(cleaverProfile.ImpactShake).Within(0.001f));
             Assert.That(weapon.IsEvolved, Is.False);
 
             weapon.Equip(shortsword.Root);
 
-            Assert.That((weapon.Damage as Stat).Base, Is.EqualTo(14f).Within(0.001f));
-            Assert.That(Swing<TimedWindup>(player).Duration, Is.EqualTo(0.08f).Within(0.001f));
-            Assert.That(Swing<TimedRecovery>(player).Duration, Is.EqualTo(0.23f).Within(0.001f));
+            var shortswordProfile = WeaponProfile.Shortsword;
+            Assert.That((weapon.Damage as Stat).Base, Is.EqualTo(shortswordProfile.Damage).Within(0.001f));
+            Assert.That(Swing<TimedWindup>(player).Duration, Is.EqualTo(shortswordProfile.WindupDuration).Within(0.001f));
+            Assert.That(Swing<TimedRecovery>(player).Duration, Is.EqualTo(shortswordProfile.RecoveryDuration).Within(0.001f));
             Assert.That(player.transform.Find("Weapons").childCount, Is.EqualTo(1));
             Assert.That(player.transform.Find("Weapons").GetChild(0).name, Is.EqualTo("Shortsword"));
 
@@ -80,26 +82,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             player.SetActive(true);
 
             weapon.Equip(cleaver.Root);
-            Assert.That(parry.ParryRange, Is.EqualTo(2.4f).Within(0.001f));
-            Assert.That(block.ChipDamageFraction, Is.EqualTo(0.3f).Within(0.001f));
+            Assert.That(parry.ParryRange, Is.EqualTo(WeaponProfile.Cleaver.ParryRange).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(WeaponProfile.Cleaver.ChipDamageFraction).Within(0.001f));
 
             parry.ParryRange = 9f;
             block.ChipDamageFraction = 0.05f;
             parry.ResetTuning();
             block.ResetTuning();
-            Assert.That(parry.ParryRange, Is.EqualTo(2.4f).Within(0.001f));
-            Assert.That(block.ChipDamageFraction, Is.EqualTo(0.3f).Within(0.001f));
+            Assert.That(parry.ParryRange, Is.EqualTo(WeaponProfile.Cleaver.ParryRange).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(WeaponProfile.Cleaver.ChipDamageFraction).Within(0.001f));
 
             weapon.Equip(shortsword.Root);
-            Assert.That(parry.ParryRange, Is.EqualTo(3.6f).Within(0.001f));
-            Assert.That(block.ChipDamageFraction, Is.EqualTo(0.65f).Within(0.001f));
+            Assert.That(parry.ParryRange, Is.EqualTo(WeaponProfile.Shortsword.ParryRange).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(WeaponProfile.Shortsword.ChipDamageFraction).Within(0.001f));
 
             parry.ParryRange = 1f;
             block.ChipDamageFraction = 0.1f;
             parry.ResetTuning();
             block.ResetTuning();
-            Assert.That(parry.ParryRange, Is.EqualTo(3.6f).Within(0.001f));
-            Assert.That(block.ChipDamageFraction, Is.EqualTo(0.65f).Within(0.001f));
+            Assert.That(parry.ParryRange, Is.EqualTo(WeaponProfile.Shortsword.ParryRange).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(WeaponProfile.Shortsword.ChipDamageFraction).Within(0.001f));
 
             Object.DestroyImmediate(player);
             shortsword.Destroy();
