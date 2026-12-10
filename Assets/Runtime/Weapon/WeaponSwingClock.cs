@@ -4,9 +4,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Maps a cast onto the swing clock. The hit pose is the impact, and it arrives
-    /// as the active window closes. Windup, when present, is time before that window.
-    /// Recovery plays the rest of the clip.
+        /// Maps a cast onto the swing clock. The hit pose is the impact, and it arrives
+        /// as the active window closes. Windup, when present, is time before that window.
+        /// Recovery is the follow-through after that hit. The clip plays that tail at authored speed.
     /// </summary>
     public static class WeaponSwingClock
     {

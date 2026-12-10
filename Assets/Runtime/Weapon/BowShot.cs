@@ -9,6 +9,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     public sealed class BowShot : MonoBehaviour
     {
         [SerializeField]
+        private float fullDamage = 12f;
+
+        [SerializeField]
         private float minDamageFraction = 0.35f;
 
         [SerializeField]
@@ -25,6 +28,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         [SerializeField]
         private LayerMask hitMask = ~0;
+
+        public float FullDamage
+        {
+            get => this.fullDamage;
+            set => this.fullDamage = Mathf.Max(0f, value);
+        }
 
         public float MinDamageFraction
         {

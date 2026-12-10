@@ -21,49 +21,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         private WeaponModule weapon;
         private HealthBehaviour playerHealth;
         private HealthBehaviour enemyHealth;
-        private StartingWeaponDefinition bow;
-        private StartingWeaponDefinition sword;
+        private GameObject bow;
+        private GameObject sword;
         private CharacterAnimator animator;
         private RecordingAudio recorder;
 
         [SetUp]
         public void SetUp()
         {
-            this.bow = CreateWeapon(
-                "bow",
-                StartingWeaponAttack.Bow,
-                12f,
-                0.75f,
-                0.35f,
-                new Vector3(0.4f, 0.4f, 0.6f),
-                0f,
-                0.35f,
-                0.75f,
-                0.35f,
-                8f,
-                24f,
-                0.6f,
-                null);
-            this.sword = CreateWeapon(
-                "shortsword",
-                StartingWeaponAttack.Melee,
-                14f,
-                0.12f,
-                0.23f,
-                new Vector3(2f, 1.6f, 1.5f),
-                1.3f,
-                0f,
-                0.75f,
-                0.35f,
-                8f,
-                24f,
-                0.6f,
-                null);
+            this.bow = CreateBowTemplate();
+            this.sword = CreateSwordTemplate();
 
             this.player = new GameObject("BowPlayer");
             this.player.SetActive(false);
             this.weapon = this.player.AddComponent<WeaponModule>();
-            WeaponCast.Populate(this.player);
             var body = this.player.AddComponent<CapsuleCollider>();
             body.radius = 0.35f;
             body.height = 1.4f;
@@ -309,8 +280,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             var catalog = AssetDatabase.LoadAssetAtPath<StartingWeaponCatalog>(
                 "Assets/Runtime/Run/StartingWeapons/Starting Weapon Catalog.asset");
-            var asset = catalog.Weapons[2];
-            Assert.That(asset.BowPrefab, Is.Not.Null);
+            var asset = catalog.Weapons[2].Prefab;
+            Assert.That(asset, Is.Not.Null);
 
             this.weapon.Equip(this.sword);
             this.weapon.Equip(asset);
@@ -320,14 +291,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.RangedAttackClip, Is.Not.Null);
             Assert.That(this.weapon.RangedAttackClip.name, Is.EqualTo("RangeAttack1"));
 
-            var audio = asset.BowPrefab.GetComponent<BowFeedbackAudio>();
+            var audio = asset.GetComponent<BowFeedbackAudio>();
             Assert.That(audio.DrawCue.name, Is.EqualTo("Bow Draw"));
             Assert.That(audio.ReleaseCue.name, Is.EqualTo("Bow Release"));
             Assert.That(audio.ImpactCue.name, Is.EqualTo("Bow Impact"));
             Assert.That(audio.DrawCue.Resource, Is.Not.Null);
             Assert.That(audio.ReleaseCue.Resource, Is.Not.Null);
             Assert.That(audio.ImpactCue.Resource, Is.Not.Null);
-            var mesh = asset.BowPrefab.GetComponent<BowHeldProps>().Mesh;
+            var mesh = asset.GetComponent<BowHeldProps>().Mesh;
             Assert.That(mesh, Is.Not.Null);
             Assert.That(mesh.vertexCount, Is.GreaterThan(50));
         }
@@ -444,7 +415,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var catalog = AssetDatabase.LoadAssetAtPath<StartingWeaponCatalog>(
                 "Assets/Runtime/Run/StartingWeapons/Starting Weapon Catalog.asset");
             this.weapon.Equip(this.sword);
-            this.weapon.Equip(catalog.Weapons[2]);
+            this.weapon.Equip(catalog.Weapons[2].Prefab);
 
             var rig = this.player.AddComponent<Animator>();
             rig.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
@@ -543,41 +514,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             return arrows.Length == 0 ? null : arrows[0];
         }
 
-        private static StartingWeaponDefinition CreateWeapon(
-            string id,
-            StartingWeaponAttack attack,
-            float damage,
-            float activeDuration,
-            float recoveryDuration,
-            Vector3 hitboxSize,
-            float forwardOffset,
-            float impactShake,
-            float maxDraw,
-            float minFraction,
-            float minSpeed,
-            float maxSpeed,
-            float lifetime,
-            GameObject prefab)
+        private static GameObject CreateBowTemplate()
         {
-            var definition = ScriptableObject.CreateInstance<StartingWeaponDefinition>();
-            var serialized = new SerializedObject(definition);
-            serialized.FindProperty("id").stringValue = id;
-            serialized.FindProperty("displayName").stringValue = id;
-            serialized.FindProperty("damage").floatValue = damage;
-            serialized.FindProperty("activeDuration").floatValue = activeDuration;
-            serialized.FindProperty("recoveryDuration").floatValue = recoveryDuration;
-            serialized.FindProperty("hitboxSize").vector3Value = hitboxSize;
-            serialized.FindProperty("hitboxForwardOffset").floatValue = forwardOffset;
-            serialized.FindProperty("impactShake").floatValue = impactShake;
-            serialized.FindProperty("attack").enumValueIndex = (int)attack;
-            serialized.FindProperty("maxDrawSeconds").floatValue = maxDraw;
-            serialized.FindProperty("minDamageFraction").floatValue = minFraction;
-            serialized.FindProperty("minArrowSpeed").floatValue = minSpeed;
-            serialized.FindProperty("maxArrowSpeed").floatValue = maxSpeed;
-            serialized.FindProperty("arrowLifetime").floatValue = lifetime;
-            serialized.FindProperty("bowPrefab").objectReferenceValue = prefab;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            return definition;
+            var template = new GameObject("Bow");
+            WeaponCast.PopulateBow(template);
+            template.GetComponent<ChargeOnHoldTrigger>().SetMaxChargeSeconds(0.75f);
+            template.GetComponent<TimedRecovery>().SetDuration(0.35f);
+            var shot = template.GetComponent<BowShot>();
+            shot.FullDamage = 12f;
+            shot.MinDamageFraction = 0.35f;
+            shot.MinSpeed = 8f;
+            shot.MaxSpeed = 24f;
+            shot.Lifetime = 0.6f;
+            shot.HitboxSize = new Vector3(0.4f, 0.4f, 0.6f);
+            return template;
+        }
+
+        private static GameObject CreateSwordTemplate()
+        {
+            var template = new GameObject("Shortsword");
+            var profile = WeaponProfile.Shortsword;
+            profile.WindupDuration = 0f;
+            profile.ActiveDuration = 0.12f;
+            profile.HitboxSize = new Vector3(2f, 1.6f, 1.5f);
+            profile.ForwardOffset = 1.3f;
+            WeaponCast.ApplyProfile(template, profile);
+            return template;
         }
 
         private static void InvokeMessage(object target, string methodName)

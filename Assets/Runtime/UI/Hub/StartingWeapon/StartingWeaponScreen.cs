@@ -113,9 +113,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
                 return;
             }
 
+            if (weapon.Prefab == null)
+            {
+                return;
+            }
+
             var module = root.GetComponent<WeaponModule>()
                 ?? root.GetComponentInChildren<WeaponModule>(true);
-            module?.Equip(weapon);
+            module?.Equip(weapon.Prefab);
         }
 
         private void RequestClose()

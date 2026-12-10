@@ -15,16 +15,5 @@ MonoBehaviour:
   id: bow
   displayName: Bow
   description: Hold attack to draw, then release to loose an arrow. A full draw hits harder and flies farther.
-  damage: 12
-  activeDuration: 0.75
-  recoveryDuration: 0.35
-  hitboxSize: {x: 0.4, y: 0.4, z: 0.6}
-  hitboxForwardOffset: 0
-  impactShake: 0.35
+  prefab: {fileID: 4123456789012345001, guid: a7b8c9d0e1f24345061728394a5b6c7d, type: 3}
   attack: 1
-  maxDrawSeconds: 0.75
-  minDamageFraction: 0.35
-  minArrowSpeed: 8
-  maxArrowSpeed: 24
-  arrowLifetime: 0.6
-  bowPrefab: {fileID: 4123456789012345001, guid: a7b8c9d0e1f24345061728394a5b6c7d, type: 3}

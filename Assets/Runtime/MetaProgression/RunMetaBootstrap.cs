@@ -185,7 +185,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
-            swing.Equip(weapon);
+            if (weapon.Prefab == null)
+            {
+                Debug.LogWarning(
+                    $"[RunMetaBootstrap] Starting weapon '{weapon.Id}' has no prefab.",
+                    this);
+                return;
+            }
+
+            swing.Equip(weapon.Prefab);
         }
 
         public void ClearShopStock()

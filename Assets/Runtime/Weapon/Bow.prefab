@@ -188,6 +188,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c1a9e4b7d2f4a6e8c0b1d5f7a9e2c41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowShot
+  fullDamage: 12
   minDamageFraction: 0.35
   minSpeed: 8
   maxSpeed: 24

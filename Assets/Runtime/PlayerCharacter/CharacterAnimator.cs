@@ -87,6 +87,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float dampedSpeed;
         private bool moveSwingLatched;
         private bool approachLatched;
+        private bool swingPoseOpen;
+        private AbilityState observedAbilityState = AbilityState.Idle;
         private float latchedApproachSeconds;
         private int upperLayer = -1;
         private int deathLayer = -1;
@@ -150,6 +152,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 deltaTime,
                 this.speedDampSeconds,
                 this.runReferenceSpeed);
+
+            this.NoteCastEdge();
 
             var aiSwinging = false;
             var aiDashing = false;
@@ -221,7 +225,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return aiTiming;
             }
 
-            if (this.IsWeaponSwinging() && this.weapon.TryCopySwingTiming(out var untilImpact, out var followThrough))
+            if (this.WeaponCasting() && this.weapon.TryCopySwingTiming(out var untilImpact, out var followThrough))
             {
                 return new SwingTiming
                 {
@@ -229,6 +233,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     FollowThrough = followThrough,
                     Supplied = true,
                 };
+            }
+
+            if (this.swingPoseOpen)
+            {
+                return SwingTiming.Follow(1f);
             }
 
             if (!swinging)
@@ -392,7 +401,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return true;
         }
 
-        private bool IsWeaponSwinging()
+        private void NoteCastEdge()
+        {
+            var state = this.weapon != null && this.weapon.ActiveAbility != null
+                ? this.weapon.ActiveAbility.State
+                : AbilityState.Idle;
+            var began = this.observedAbilityState == AbilityState.Idle && state != AbilityState.Idle;
+            this.observedAbilityState = state;
+            if (!began)
+            {
+                return;
+            }
+
+            this.approachLatched = false;
+            this.RestartSwingClip();
+        }
+
+        private void RestartSwingClip()
+        {
+            if (this.animator == null || !this.animator.isActiveAndEnabled || !this.animator.isInitialized)
+            {
+                return;
+            }
+
+            this.ReplayIfCurrent(0, CharacterAnimationParameters.MoveSwingState);
+            if (this.upperLayer >= 0)
+            {
+                this.ReplayIfCurrent(this.upperLayer, CharacterAnimationParameters.SwingState);
+            }
+        }
+
+        private void ReplayIfCurrent(int layer, string stateName)
+        {
+            if (layer < 0 || layer >= this.animator.layerCount)
+            {
+                return;
+            }
+
+            if (this.animator.GetCurrentAnimatorStateInfo(layer).IsName(stateName)
+                || (this.animator.IsInTransition(layer) && this.animator.GetNextAnimatorStateInfo(layer).IsName(stateName)))
+            {
+                this.animator.Play(stateName, layer, 0f);
+            }
+        }
+
+        private bool WeaponCasting()
         {
             var ability = this.weapon != null ? this.weapon.ActiveAbility : null;
             return ability != null && ability.State != AbilityState.Idle;
@@ -463,6 +516,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.controllerBeforeBow = null;
             this.bowOverride = null;
             this.appliedRangedClip = null;
+        }
+
+        private bool IsWeaponSwinging()
+        {
+            var casting = this.WeaponCasting();
+            var keep = casting || (this.swingPoseOpen && this.SwingClipHasTail());
+            this.swingPoseOpen = keep;
+            return keep;
+        }
+
+        private bool SwingClipHasTail()
+        {
+            if (this.TryReadSwing(true, out var moveTime, out var moveLength)
+                && moveLength - moveTime > CharacterAnimationPose.WeightSnap)
+            {
+                return true;
+            }
+
+            return this.TryReadSwing(false, out var swingTime, out var swingLength)
+                && swingLength - swingTime > CharacterAnimationPose.WeightSnap;
         }
 
         private void ApplyVisualYaw()

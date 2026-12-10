@@ -2,7 +2,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
@@ -20,6 +19,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private Ability.Ability ability;
 
         [SerializeField]
+        private Transform weaponsRoot;
+
+        [SerializeField]
         private float damage = 14f;
 
         [SerializeField]
@@ -30,6 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private bool baselinesCaptured;
         private float baselineDamage;
         private float baselineRiposte;
+        private float baselineWindupDuration;
         private float baselineActiveDuration;
         private float baselineRecoveryDuration;
         private Vector3 baselineHitboxSize;
@@ -37,6 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private float baselineImpactShake;
         private int swingFacingSign = 1;
         private ActiveWindowDelivery window;
+        private TimedWindup windup;
         private TimedRecovery recovery;
         private ForwardBoxResolver resolver;
         private SwingDamageEffect damageEffect;
@@ -50,10 +54,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private BowHeldProps heldProps;
         private bool attackHeld;
         private bool bowEquipped;
-        private bool meleeRemembered;
-        private Ability.Ability meleeAbility;
-        private GameObject meleeRoot;
-        private GameObject bowInstance;
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
         private float baselineMinSpeed = 8f;
@@ -221,74 +221,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         }
 
         /// <summary>
-        /// Replaces the swing baselines with a starting-weapon profile.
-        /// Later <see cref="Reset"/> calls restore this profile, not the prefab numbers.
-        /// Riposte stays on the weapon prefab.
+        /// Destroys the current weapon under <see cref="weaponsRoot"/> and instances <paramref name="prefab"/>.
+        /// Swing baselines and defense tuning are captured from that instance.
         /// </summary>
-        public void ApplyStartingProfile(
-            float damage,
-            float activeDuration,
-            float recoveryDuration,
-            Vector3 hitboxSize,
-            float hitboxForwardOffset,
-            float impactShake)
+        public void Equip(GameObject prefab)
         {
-            this.ResolveRefs();
-            this.CaptureBaselines();
+            if (prefab == null)
+            {
+                return;
+            }
+
+            var parent = this.ResolveWeaponsRoot();
+            this.heldProps?.Restore();
+            this.ClearWeaponChildren(parent);
+
+            var instance = Object.Instantiate(prefab, parent, false);
+            instance.name = prefab.name;
+            var equipped = instance.GetComponent<Ability.Ability>()
+                ?? instance.GetComponentInChildren<Ability.Ability>(true);
+            if (equipped == null)
+            {
+                DestroyObject(instance);
+                return;
+            }
+
+            equipped.AutoBindFromSiblings();
+            equipped.OwnerOverride = instance;
+            this.ability = equipped;
             this.isEvolved = false;
+            this.baselinesCaptured = false;
+            this.ResolveRefs();
             this.EnsureStat();
-
-            var nextDamage = Mathf.Max(0f, damage);
-            var nextActive = Mathf.Max(0f, activeDuration);
-            var nextRecovery = Mathf.Max(MinimumRecoveryDuration, recoveryDuration);
-            var nextSize = new Vector3(
-                Mathf.Max(0f, hitboxSize.x),
-                Mathf.Max(0f, hitboxSize.y),
-                Mathf.Max(0f, hitboxSize.z));
-            var nextForward = Mathf.Max(0f, hitboxForwardOffset);
-            var nextShake = Mathf.Max(0f, impactShake);
-
-            this.damageStat.ClearModifiers();
-            this.damageStat.Base = nextDamage;
-            this.window?.SetDuration(nextActive);
-            this.recovery?.SetDuration(nextRecovery);
-            if (this.resolver != null)
+            this.CaptureBaselines();
+            if (this.damageStat != null)
             {
-                this.resolver.HitboxSize = nextSize;
-                this.resolver.ForwardOffset = nextForward;
+                this.damageStat.ClearModifiers();
+                this.damageStat.Base = this.baselineDamage;
             }
 
-            if (this.impactShake != null)
+            if (this.damageEffect != null)
             {
-                this.impactShake.Force = nextShake;
+                this.damageEffect.RiposteMultiplier = this.baselineRiposte;
             }
 
-            this.baselineDamage = nextDamage;
-            this.baselineActiveDuration = nextActive;
-            this.baselineRecoveryDuration = nextRecovery;
-            this.baselineHitboxSize = nextSize;
-            this.baselineForwardOffset = nextForward;
-            this.baselineImpactShake = nextShake;
-            this.bowEquipped = false;
-        }
-
-        /// <summary>
-        /// Swaps the melee cast for the bow, or restores the melee cast, then applies the profile.
-        /// </summary>
-        public void Equip(StartingWeaponDefinition definition)
-        {
-            if (definition == null)
-            {
-                return;
-            }
-
-            if (definition.Attack == StartingWeaponAttack.Bow)
-            {
-                this.EquipBow(definition);
-                return;
-            }
-
-            this.EquipMelee(definition);
+            this.ApplyDefense(instance);
+            this.bowEquipped = this.charge != null;
+            this.heldProps?.Show(this.transform);
         }
 
         public void Reset()
@@ -326,6 +304,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 return;
             }
 
+            this.windup?.SetDuration(this.baselineWindupDuration);
             this.window?.SetDuration(this.baselineActiveDuration);
             this.recovery?.SetDuration(this.baselineRecoveryDuration);
             if (this.resolver != null)
@@ -349,31 +328,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.IsSuppressed = context.SuppressAttack;
 
             var wasFiring = this.IsAttacking;
-            if (wasFiring)
+            if (this.charge != null)
             {
-                context.LockFacing = true;
-                context.FacingSign = this.swingFacingSign;
+                this.DriveAttack(context);
+            }
+            else if (context.Command.AttackDown && this.ability?.Trigger != null)
+            {
+                this.ability.Trigger.Pull();
             }
 
-            this.DriveAttack(context);
+            // Windup weapons enter the hit inside Tick. Capture facing after that,
+            // or a left-facing swing locks to the default right sign.
+            this.ability?.Tick(context.DeltaTime);
 
-            var entered = !wasFiring && this.IsAttacking;
-            if (entered)
+            var firing = this.IsAttacking;
+            if (!wasFiring && firing)
             {
                 this.swingFacingSign = incoming;
-                context.LockFacing = true;
-                context.FacingSign = this.swingFacingSign;
                 this.feedback?.Begin(this.gameObject);
             }
 
-            this.ability?.Tick(context.DeltaTime);
-
-            if (wasFiring || entered)
+            if (firing)
             {
+                context.LockFacing = true;
+                context.FacingSign = this.swingFacingSign;
+                this.FacingSign = this.swingFacingSign;
                 this.ShowSwing();
             }
-
-            if ((wasFiring || entered) && !this.IsAttacking)
+            else if (wasFiring)
             {
                 this.feedback?.End();
             }
@@ -437,178 +419,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.feedback.Show(volume.Center, volume.Size);
         }
 
-        private void EquipBow(StartingWeaponDefinition definition)
+        private Transform ResolveWeaponsRoot()
         {
-            this.RememberMelee();
-            this.SetMeleeActive(false);
-            if (this.bowInstance == null)
+            if (this.weaponsRoot != null)
             {
-                this.bowInstance = this.CreateBow(definition.BowPrefab);
-            }
-            else
-            {
-                this.bowInstance.SetActive(true);
+                return this.weaponsRoot;
             }
 
-            var bowAbility = this.bowInstance.GetComponent<Ability.Ability>()
-                ?? this.bowInstance.GetComponentInChildren<Ability.Ability>(true);
-            bowAbility?.AutoBindFromSiblings();
-            this.ability = bowAbility;
-            this.ResolveRefs();
-            this.heldProps?.Show(this.transform);
-            this.ApplyBowProfile(definition);
-            this.bowEquipped = true;
+            var found = this.transform.Find("Weapons");
+            if (found != null)
+            {
+                this.weaponsRoot = found;
+                return found;
+            }
+
+            var created = new GameObject("Weapons");
+            created.transform.SetParent(this.transform, false);
+            this.weaponsRoot = created.transform;
+            return this.weaponsRoot;
         }
 
-        private void EquipMelee(StartingWeaponDefinition definition)
+        private void ClearWeaponChildren(Transform parent)
         {
-            if (this.bowInstance != null)
+            for (var i = parent.childCount - 1; i >= 0; i--)
             {
-                this.bowInstance.GetComponent<BowHeldProps>()?.Restore();
-                DestroyObject(this.bowInstance);
-                this.bowInstance = null;
+                DestroyObject(parent.GetChild(i).gameObject);
             }
-
-            this.bowEquipped = false;
-            if (this.meleeAbility != null)
-            {
-                this.ability = this.meleeAbility;
-                this.SetMeleeActive(true);
-            }
-
-            this.ResolveRefs();
-            this.ApplyStartingProfile(
-                definition.Damage,
-                definition.ActiveDuration,
-                definition.RecoveryDuration,
-                definition.HitboxSize,
-                definition.HitboxForwardOffset,
-                definition.ImpactShake);
         }
 
-        private void ApplyBowProfile(StartingWeaponDefinition definition)
+        private void ApplyDefense(GameObject weaponRoot)
         {
-            this.ResolveRefs();
-            this.CaptureBaselines();
-            this.isEvolved = false;
-            this.EnsureStat();
-
-            var nextDamage = Mathf.Max(0f, definition.Damage);
-            var nextRecovery = Mathf.Max(MinimumRecoveryDuration, definition.RecoveryDuration);
-            var nextDraw = Mathf.Max(0f, definition.MaxDrawSeconds);
-            var nextFraction = Mathf.Clamp01(definition.MinDamageFraction);
-            var nextMinSpeed = Mathf.Max(0f, definition.MinArrowSpeed);
-            var nextMaxSpeed = Mathf.Max(nextMinSpeed, definition.MaxArrowSpeed);
-            var nextLifetime = Mathf.Max(0f, definition.ArrowLifetime);
-            var nextSize = new Vector3(
-                Mathf.Max(0f, definition.HitboxSize.x),
-                Mathf.Max(0f, definition.HitboxSize.y),
-                Mathf.Max(0f, definition.HitboxSize.z));
-            var nextShake = Mathf.Max(0f, definition.ImpactShake);
-
-            this.damageStat.ClearModifiers();
-            this.damageStat.Base = nextDamage;
-            this.recovery?.SetDuration(nextRecovery);
-            this.charge?.SetMaxChargeSeconds(nextDraw);
-            if (this.bowShot != null)
-            {
-                this.bowShot.MinDamageFraction = nextFraction;
-                this.bowShot.MinSpeed = nextMinSpeed;
-                this.bowShot.MaxSpeed = nextMaxSpeed;
-                this.bowShot.Lifetime = nextLifetime;
-                this.bowShot.HitboxSize = nextSize;
-            }
-
-            if (this.impactShake != null)
-            {
-                this.impactShake.Force = nextShake;
-            }
-
-            this.baselineDamage = nextDamage;
-            this.baselineRecoveryDuration = nextRecovery;
-            this.baselineMaxDraw = nextDraw;
-            this.baselineMinDamageFraction = nextFraction;
-            this.baselineMinSpeed = nextMinSpeed;
-            this.baselineMaxSpeed = nextMaxSpeed;
-            this.baselineLifetime = nextLifetime;
-            this.baselineArrowSize = nextSize;
-            this.baselineImpactShake = nextShake;
-        }
-
-        private void RememberMelee()
-        {
-            if (this.meleeRemembered)
+            var defense = weaponRoot.GetComponent<WeaponDefense>();
+            if (defense == null)
             {
                 return;
             }
 
-            this.ResolveRefs();
-            this.meleeAbility = this.ability;
-            this.meleeRoot = this.ability != null ? this.ability.gameObject : this.gameObject;
-            this.meleeRemembered = true;
-        }
+            var parry = this.GetComponent<IParryTuning>();
+            parry?.SetBaseline(defense.ParryRange);
 
-        private void SetMeleeActive(bool active)
-        {
-            if (this.meleeRoot == null)
-            {
-                return;
-            }
-
-            if (this.meleeRoot != this.gameObject)
-            {
-                this.meleeRoot.SetActive(active);
-                return;
-            }
-
-            var behaviours = this.meleeRoot.GetComponents<MonoBehaviour>();
-            for (var i = 0; i < behaviours.Length; i++)
-            {
-                var behaviour = behaviours[i];
-                if (behaviour == null || behaviour is WeaponModule || !IsMeleeCastComponent(behaviour))
-                {
-                    continue;
-                }
-
-                behaviour.enabled = active;
-            }
-        }
-
-        private static bool IsMeleeCastComponent(MonoBehaviour behaviour)
-        {
-            return behaviour is Ability.Ability
-                or PressTrigger
-                or SuppressedCondition
-                or FacingAim
-                or ForwardBoxResolver
-                or ActiveWindowDelivery
-                or TimedRecovery
-                or SwingDamageEffect
-                or SwingFeedback
-                or ImpactShakeEffect;
-        }
-
-        private GameObject CreateBow(GameObject prefab)
-        {
-            var parent = this.meleeRoot != null
-                && this.meleeRoot != this.gameObject
-                && this.meleeRoot.transform.parent != null
-                ? this.meleeRoot.transform.parent
-                : this.transform;
-            GameObject instance;
-            if (prefab != null)
-            {
-                instance = Object.Instantiate(prefab, parent);
-                instance.name = prefab.name;
-            }
-            else
-            {
-                instance = new GameObject("Bow");
-                instance.transform.SetParent(parent, false);
-                WeaponCast.PopulateBow(instance);
-            }
-
-            return instance;
+            var block = this.GetComponent<IBlockTuning>();
+            block?.SetBaseline(defense.ChipDamageFraction);
         }
 
         private static void DestroyObject(Object target)
@@ -637,6 +488,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             var host = this.ability != null ? this.ability.gameObject : this.gameObject;
             this.window = host.GetComponent<ActiveWindowDelivery>();
+            this.windup = host.GetComponent<TimedWindup>();
             this.recovery = host.GetComponent<TimedRecovery>();
             this.resolver = host.GetComponent<ForwardBoxResolver>();
             this.damageEffect = host.GetComponent<SwingDamageEffect>();
@@ -648,6 +500,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.bowPresentation = host.GetComponent<BowPresentation>();
             this.bowAudio = host.GetComponent<BowFeedbackAudio>();
             this.heldProps = host.GetComponent<BowHeldProps>();
+            this.BindSwipeFeedback();
+        }
+
+        /// <summary>
+        /// The swipe volume lives on the player. A freshly equipped weapon does not
+        /// carry that reference, so an attack would play with no visible volume.
+        /// </summary>
+        private void BindSwipeFeedback()
+        {
+            if (this.feedback == null || this.feedback.SwipeFeedback != null)
+            {
+                return;
+            }
+
+            var swipe = this.GetComponent<AttackSwipeFeedback>()
+                ?? this.GetComponentInChildren<AttackSwipeFeedback>(true);
+            if (swipe != null)
+            {
+                this.feedback.SwipeFeedback = swipe;
+            }
         }
 
         private void EnsureStat()
@@ -686,11 +558,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.baselineRiposte = this.damageEffect != null
                 ? this.damageEffect.RiposteMultiplier
                 : this.riposteDamageMultiplier;
+            this.baselineWindupDuration = this.windup != null ? this.windup.Duration : 0f;
             this.baselineActiveDuration = this.window != null ? this.window.Duration : 0.12f;
             this.baselineRecoveryDuration = this.recovery != null ? this.recovery.Duration : 0.23f;
             this.baselineHitboxSize = this.resolver != null ? this.resolver.HitboxSize : new Vector3(2f, 1.6f, 1.5f);
             this.baselineForwardOffset = this.resolver != null ? this.resolver.ForwardOffset : 1.3f;
             this.baselineImpactShake = this.impactShake != null ? this.impactShake.Force : 0f;
+            if (this.bowShot != null)
+            {
+                this.baselineDamage = this.bowShot.FullDamage;
+                this.baselineMaxDraw = this.charge != null ? this.charge.MaxChargeSeconds : this.baselineMaxDraw;
+                this.baselineMinDamageFraction = this.bowShot.MinDamageFraction;
+                this.baselineMinSpeed = this.bowShot.MinSpeed;
+                this.baselineMaxSpeed = this.bowShot.MaxSpeed;
+                this.baselineLifetime = this.bowShot.Lifetime;
+                this.baselineArrowSize = this.bowShot.HitboxSize;
+            }
+
             this.baselinesCaptured = true;
         }
     }
