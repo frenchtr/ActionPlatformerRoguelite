@@ -18,8 +18,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
         private AnimationCurve alphaByHealth = DefaultAlphaByHealth();
 
         [SerializeField]
-        [Tooltip("How PrimeTween eases an In beat up to the health-curve alpha, and an Out beat back to clear.")]
+        [Tooltip("How PrimeTween eases an In beat up to the health-curve alpha, and an Out beat down from it.")]
         private TweenSettings pulseTweenSettings = new(0.08f, Ease.OutQuad);
+
+        [SerializeField]
+        [Range(0f, 1f)]
+        [Tooltip("How far an Out beat fades down from the In-beat alpha. The In beat is the health-curve alpha. 0 holds that alpha. 1 can fade to clear.")]
+        private float outFadeAmount = 0.25f;
 
         private float baseOpacity;
 
@@ -97,13 +102,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
         }
 
         /// <summary>
-        /// Envelope 1 is the health-curve alpha. Envelope 0 is clear.
+        /// Envelope 1 is the health-curve alpha. Envelope 0 is that alpha minus <paramref name="outFadeAmount"/>, clamped at clear.
         /// </summary>
-        public static float DisplayAlpha(float curveOpacity, float envelope)
+        public static float DisplayAlpha(float curveOpacity, float envelope, float outFadeAmount)
         {
             curveOpacity = Mathf.Clamp01(curveOpacity);
             envelope = Mathf.Clamp01(envelope);
-            return curveOpacity * envelope;
+            outFadeAmount = Mathf.Clamp01(outFadeAmount);
+            var outOpacity = Mathf.Max(0f, curveOpacity - outFadeAmount);
+            return Mathf.Lerp(outOpacity, curveOpacity, envelope);
         }
 
         private void TweenEnvelope(float target)
@@ -134,7 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
             }
 
             var color = this.image.color;
-            color.a = DisplayAlpha(this.baseOpacity, this.envelope);
+            color.a = DisplayAlpha(this.baseOpacity, this.envelope, this.outFadeAmount);
             this.image.color = color;
         }
 
