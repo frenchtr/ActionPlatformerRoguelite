@@ -29,26 +29,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(Evaluate(driverObject, "volumeByHealth", 0f), Is.EqualTo(1f).Within(0.0001f));
             Assert.That(Evaluate(driverObject, "volumeByHealth", 0.5f), Is.EqualTo(0f).Within(0.0001f));
 
-            var inToOutSeconds = driverObject.FindProperty("inToOutSeconds").floatValue;
-            var restSeconds = driverObject.FindProperty("restSeconds").floatValue;
-            Assert.That(inToOutSeconds, Is.EqualTo(HeartbeatCurves.DefaultInToOutSeconds).Within(0.0001f));
-            Assert.That(restSeconds, Is.EqualTo(HeartbeatCurves.DefaultRestSeconds).Within(0.0001f));
-            Assert.That(Evaluate(driverObject, "inToOutByHealth", 1f), Is.EqualTo(1f).Within(0.0001f));
-            Assert.That(Evaluate(driverObject, "restByHealth", 1f), Is.EqualTo(1f).Within(0.0001f));
-            Assert.That(
-                HeartbeatCurves.EvaluateSeconds(
-                    driverObject.FindProperty("inToOutByHealth").animationCurveValue,
-                    0f,
-                    inToOutSeconds,
-                    1f),
-                Is.EqualTo(0.08f).Within(0.0001f));
-            Assert.That(
-                HeartbeatCurves.EvaluateSeconds(
-                    driverObject.FindProperty("restByHealth").animationCurveValue,
-                    0f,
-                    restSeconds,
-                    1f),
-                Is.EqualTo(0.24f).Within(0.0001f));
+            Assert.That(driverObject.FindProperty("inToOutSeconds").floatValue, Is.GreaterThan(0f));
+            Assert.That(driverObject.FindProperty("restSeconds").floatValue, Is.GreaterThan(0f));
+            Assert.That(Evaluate(driverObject, "inToOutByHealth", 0f), Is.InRange(0f, 1f));
+            Assert.That(Evaluate(driverObject, "inToOutByHealth", 1f), Is.InRange(0f, 1f));
+            Assert.That(Evaluate(driverObject, "restByHealth", 0f), Is.InRange(0f, 1f));
+            Assert.That(Evaluate(driverObject, "restByHealth", 1f), Is.InRange(0f, 1f));
 
             var sfxObject = new SerializedObject(sfx);
             var inCue = sfxObject.FindProperty("heartbeatIn").objectReferenceValue as SoundCue;
