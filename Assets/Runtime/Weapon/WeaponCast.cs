@@ -10,6 +10,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     {
         public const string SwingChildName = "Swing";
 
+        public const string ShotChildName = "Shot";
+
         public static Ability.Ability Populate(GameObject host)
         {
             if (host.GetComponent<WeaponDefense>() == null)
@@ -75,69 +77,101 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public static Ability.Ability PopulateBow(GameObject host)
         {
-            var ability = host.GetComponent<Ability.Ability>() ?? host.AddComponent<Ability.Ability>();
-            if (host.GetComponent<ChargeOnHoldTrigger>() == null)
+            if (host.GetComponent<WeaponDefense>() == null)
             {
-                host.AddComponent<ChargeOnHoldTrigger>();
+                host.AddComponent<WeaponDefense>();
             }
 
-            if (host.GetComponent<SuppressedCondition>() == null)
+            var shot = FindOrCreateChild(host, ShotChildName);
+            var ability = shot.GetComponent<Ability.Ability>() ?? shot.AddComponent<Ability.Ability>();
+            if (shot.GetComponent<ChargeOnHoldTrigger>() == null)
             {
-                host.AddComponent<SuppressedCondition>();
+                shot.AddComponent<ChargeOnHoldTrigger>();
             }
 
-            if (host.GetComponent<FacingAim>() == null)
+            if (shot.GetComponent<SuppressedCondition>() == null)
             {
-                host.AddComponent<FacingAim>();
+                shot.AddComponent<SuppressedCondition>();
             }
 
-            if (host.GetComponent<InstantDelivery>() == null)
+            if (shot.GetComponent<FacingAim>() == null)
             {
-                host.AddComponent<InstantDelivery>();
+                shot.AddComponent<FacingAim>();
             }
 
-            if (host.GetComponent<TimedRecovery>() == null)
+            if (shot.GetComponent<InstantDelivery>() == null)
             {
-                host.AddComponent<TimedRecovery>();
+                shot.AddComponent<InstantDelivery>();
             }
 
-            if (host.GetComponent<BowLooseEffect>() == null)
+            if (shot.GetComponent<TimedRecovery>() == null)
             {
-                host.AddComponent<BowLooseEffect>();
+                shot.AddComponent<TimedRecovery>();
             }
 
-            if (host.GetComponent<BowDrawFeedback>() == null)
+            if (shot.GetComponent<BowLooseEffect>() == null)
             {
-                host.AddComponent<BowDrawFeedback>();
+                shot.AddComponent<BowLooseEffect>();
             }
 
-            if (host.GetComponent<ImpactShakeEffect>() == null)
+            if (shot.GetComponent<BowDrawFeedback>() == null)
             {
-                host.AddComponent<ImpactShakeEffect>();
+                shot.AddComponent<BowDrawFeedback>();
             }
 
-            if (host.GetComponent<BowShot>() == null)
+            if (shot.GetComponent<ImpactShakeEffect>() == null)
             {
-                host.AddComponent<BowShot>();
+                shot.AddComponent<ImpactShakeEffect>();
             }
 
-            if (host.GetComponent<BowPresentation>() == null)
+            if (shot.GetComponent<BowShot>() == null)
             {
-                host.AddComponent<BowPresentation>();
+                shot.AddComponent<BowShot>();
             }
 
-            if (host.GetComponent<BowFeedbackAudio>() == null)
+            if (shot.GetComponent<BowPresentation>() == null)
             {
-                host.AddComponent<BowFeedbackAudio>();
+                shot.AddComponent<BowPresentation>();
             }
 
-            if (host.GetComponent<BowHeldProps>() == null)
+            if (shot.GetComponent<BowFeedbackAudio>() == null)
             {
-                host.AddComponent<BowHeldProps>();
+                shot.AddComponent<BowFeedbackAudio>();
+            }
+
+            if (shot.GetComponent<BowHeldProps>() == null)
+            {
+                shot.AddComponent<BowHeldProps>();
             }
 
             ability.AutoBindFromSiblings();
             return ability;
+        }
+
+        /// <summary>
+        /// Stamps the charged bow. Defense matches the player's authored parry and block,
+        /// so equipping the bow replaces a sword's defense instead of leaving it on.
+        /// </summary>
+        public static void ApplyBow(GameObject host)
+        {
+            var ability = PopulateBow(host);
+            var shot = ability.gameObject;
+            shot.GetComponent<ChargeOnHoldTrigger>().SetMaxChargeSeconds(0.75f);
+            shot.GetComponent<TimedRecovery>().SetDuration(0.35f);
+
+            var bowShot = shot.GetComponent<BowShot>();
+            bowShot.FullDamage = 12f;
+            bowShot.MinDamageFraction = 0.35f;
+            bowShot.MinSpeed = 8f;
+            bowShot.MaxSpeed = 24f;
+            bowShot.Lifetime = 0.6f;
+            bowShot.HitboxSize = new Vector3(0.4f, 0.4f, 0.6f);
+            shot.GetComponent<ImpactShakeEffect>().Force = 0.35f;
+
+            var defense = host.GetComponent<WeaponDefense>();
+            defense.SetParryRange(3.25f);
+            defense.SetChipDamageFraction(0.5f);
+            ability.AutoBindFromSiblings();
         }
 
         public static void ApplyProfile(GameObject host, WeaponProfile profile)
@@ -168,15 +202,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         private static GameObject FindOrCreateSwing(GameObject host)
         {
-            var existing = host.transform.Find(SwingChildName);
+            return FindOrCreateChild(host, SwingChildName);
+        }
+
+        private static GameObject FindOrCreateChild(GameObject host, string childName)
+        {
+            var existing = host.transform.Find(childName);
             if (existing != null)
             {
                 return existing.gameObject;
             }
 
-            var swing = new GameObject(SwingChildName);
-            swing.transform.SetParent(host.transform, false);
-            return swing;
+            var child = new GameObject(childName);
+            child.transform.SetParent(host.transform, false);
+            return child;
         }
     }
 }

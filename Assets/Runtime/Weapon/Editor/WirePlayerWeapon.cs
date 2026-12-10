@@ -16,8 +16,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
         private const string LegacyWeaponPrefabPath = WeaponFolder + "/Weapon.prefab";
         private const string ShortswordPrefabPath = WeaponFolder + "/Shortsword.prefab";
         private const string CleaverPrefabPath = WeaponFolder + "/Cleaver.prefab";
+        private const string BowPrefabPath = WeaponFolder + "/Bow.prefab";
         private const string ShortswordDefinitionPath = "Assets/Runtime/Run/StartingWeapons/Shortsword.asset";
         private const string CleaverDefinitionPath = "Assets/Runtime/Run/StartingWeapons/Cleaver.asset";
+        private const string BowDefinitionPath = "Assets/Runtime/Run/StartingWeapons/Bow.asset";
+        private const string BowClipPath =
+            "Assets/ThirdParty/ExplosiveLLC/Knight Warrior Mecanim Animation Pack/Animations/Knight@RangeAttack1.FBX";
+        private const string BowMeshPath = WeaponFolder + "/Bow/weapon-bow.obj";
         private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
         [MenuItem("APR/Agent/Wire Player Weapon")]
@@ -80,7 +85,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
                 AssetDatabase.DeleteAsset(LegacyWeaponPrefabPath);
             }
 
+            SaveBow();
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Rewrites the bow prefab in the same shape as the melee weapons:
+        /// defense on the root, the cast on a child. Does not touch the player.
+        /// </summary>
+        public static void SaveBow()
+        {
+            var bus = AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
+            var root = new GameObject("Bow");
+            WeaponCast.ApplyBow(root);
+            var shot = root.transform.Find(WeaponCast.ShotChildName);
+            var shake = shot.GetComponent<ImpactShakeEffect>();
+            if (shake != null)
+            {
+                shake.SignalBus = bus;
+            }
+
+            var audio = shot.GetComponent<BowFeedbackAudio>();
+            audio.DrawCue = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Bow Draw.asset");
+            audio.ReleaseCue = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Bow Release.asset");
+            audio.ImpactCue = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Bow Impact.asset");
+            var serializedAudio = new SerializedObject(audio);
+            serializedAudio.FindProperty("audioService").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<ScriptableAudioService>(
+                    "Assets/Runtime/Audio/Scriptable Audio Service.asset");
+            serializedAudio.ApplyModifiedPropertiesWithoutUndo();
+
+            var presentation = shot.GetComponent<BowPresentation>();
+            var serializedPresentation = new SerializedObject(presentation);
+            serializedPresentation.FindProperty("looseClip").objectReferenceValue = LoadClip("RangeAttack1");
+            serializedPresentation.ApplyModifiedPropertiesWithoutUndo();
+
+            shot.GetComponent<BowHeldProps>().Mesh = LoadMesh();
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, BowPrefabPath);
+            Object.DestroyImmediate(root);
+            AssignPrefab(BowDefinitionPath, prefab);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[WirePlayerWeapon] Bow prefab rebuilt.");
+        }
+
+        private static AnimationClip LoadClip(string clipName)
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath(BowClipPath);
+            for (var i = 0; i < assets.Length; i++)
+            {
+                if (assets[i] is AnimationClip clip && clip.name == clipName)
+                {
+                    return clip;
+                }
+            }
+
+            Debug.LogWarning($"[WirePlayerWeapon] Missing clip {clipName} at {BowClipPath}.");
+            return null;
+        }
+
+        private static Mesh LoadMesh()
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath(BowMeshPath);
+            for (var i = 0; i < assets.Length; i++)
+            {
+                if (assets[i] is Mesh mesh && mesh.vertexCount > 50)
+                {
+                    return mesh;
+                }
+            }
+
+            Debug.LogWarning($"[WirePlayerWeapon] Missing bow mesh at {BowMeshPath}.");
+            return null;
         }
 
         private static GameObject SaveWeaponPrefab(
