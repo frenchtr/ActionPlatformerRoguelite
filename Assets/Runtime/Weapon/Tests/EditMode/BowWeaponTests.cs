@@ -313,6 +313,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.player.GetComponentInChildren<ChargeOnHoldTrigger>(true), Is.Not.Null);
             Assert.That(this.weapon.RangedAttackClip, Is.Not.Null);
             Assert.That(this.weapon.RangedAttackClip.name, Is.EqualTo("RangeAttack1"));
+            Assert.That(this.weapon.RangedMoveClip.name, Is.EqualTo("RangeAttack1_Run"));
+            Assert.That(asset.GetComponentInChildren<BowShot>().ArrowVisual.name, Is.EqualTo("Archer-Arrow"));
 
             var audio = asset.GetComponentInChildren<BowFeedbackAudio>();
             Assert.That(audio.DrawCue.name, Is.EqualTo("Bow Draw"));
@@ -414,9 +416,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(Quaternion.Dot(shieldSlot.localRotation, shieldRotation), Is.EqualTo(1f).Within(0.0001f));
             Assert.That(weaponSlot.childCount, Is.EqualTo(0));
             var bow = shieldSlot.GetChild(0);
-            Assert.That(bow.name, Is.EqualTo("weapon-bow"));
-            Assert.That(bow.localPosition, Is.EqualTo(new Vector3(-0.261f, -0.598f, -0.096f)));
-            Assert.That(bow.localScale, Is.EqualTo(new Vector3(2.5f, 2.5f, 2.5f)));
+            Assert.That(bow.name, Is.EqualTo("Archer-Bow"));
+            Assert.That(bow.localPosition, Is.EqualTo(new Vector3(0.006632328f, 0.01782608f, 0.03994131f)));
+            Assert.That(
+                Quaternion.Angle(bow.localRotation, Quaternion.Euler(270f, 180f, 0f)),
+                Is.EqualTo(0f).Within(0.01f));
+            Assert.That(bow.localScale, Is.EqualTo(Vector3.one));
 
             this.weapon.Equip(this.sword);
             Assert.That(weaponSlot.childCount, Is.EqualTo(1));
@@ -447,13 +452,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(over, Is.Not.Null);
             var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>();
             over.GetOverrides(pairs);
-            var replaced = pairs.FindAll(pair =>
+            var standing = pairs.FindAll(pair =>
                 pair.Key != null
                 && pair.Value != null
-                && pair.Value.name == "RangeAttack1"
-                && !ReferenceEquals(pair.Value, pair.Key));
-            Assert.That(replaced.Count, Is.GreaterThanOrEqualTo(2));
-            Assert.That(replaced.Exists(pair => pair.Key.name.Contains("MoveAttack")), Is.True);
+                && pair.Key.name.Contains("Attack")
+                && !pair.Key.name.Contains("Move")
+                && pair.Value.name == "RangeAttack1");
+            var moving = pairs.FindAll(pair =>
+                pair.Key != null
+                && pair.Value != null
+                && pair.Key.name.Contains("MoveAttack")
+                && pair.Value.name == "RangeAttack1_Run");
+            Assert.That(standing.Count, Is.GreaterThanOrEqualTo(1));
+            Assert.That(moving.Count, Is.GreaterThanOrEqualTo(1));
             Assert.That(
                 pairs.Exists(pair => pair.Key != null && pair.Key.name.Contains("Idle") && pair.Value != null && pair.Value.name == "RangeAttack1"),
                 Is.False);

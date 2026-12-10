@@ -75,6 +75,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(shot.GetComponent<BowShot>().MaxSpeed, Is.EqualTo(24f).Within(0.001f));
             Assert.That(shot.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.35f).Within(0.001f));
             Assert.That(shot.GetComponent<BowPresentation>().LooseClip.name, Is.EqualTo("RangeAttack1"));
+            Assert.That(shot.GetComponent<BowPresentation>().MoveClip.name, Is.EqualTo("RangeAttack1_Run"));
+            Assert.That(shot.GetComponent<BowShot>().ArrowVisual.name, Is.EqualTo("Archer-Arrow"));
+            Assert.That(
+                System.Array.Exists(shot.GetComponent<BowPresentation>().LooseClip.events, entry => entry.functionName == "Shoot"),
+                Is.True);
 
             var audio = shot.GetComponent<BowFeedbackAudio>();
             Assert.That(audio.DrawCue.name, Is.EqualTo("Bow Draw"));
@@ -91,10 +96,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(loadout, Is.Not.Null);
             Assert.That(loadout.Pieces.Count, Is.EqualTo(1));
             Assert.That(loadout.Pieces[0].Slot, Is.EqualTo(HeldPropSlotId.Shield));
-            Assert.That(loadout.Pieces[0].Prefab.name, Is.EqualTo("weapon-bow"));
-            Assert.That(loadout.Pieces[0].LocalPosition, Is.EqualTo(new Vector3(-0.261f, -0.598f, -0.096f)));
-            Assert.That(loadout.Pieces[0].LocalEulerAngles, Is.EqualTo(Vector3.zero));
-            Assert.That(loadout.Pieces[0].LocalScale, Is.EqualTo(new Vector3(2.5f, 2.5f, 2.5f)));
+            Assert.That(loadout.Pieces[0].Prefab.name, Is.EqualTo("Archer-Bow"));
+            Assert.That(loadout.Pieces[0].LocalPosition, Is.EqualTo(new Vector3(0.006632328f, 0.01782608f, 0.03994131f)));
+            Assert.That(loadout.Pieces[0].LocalEulerAngles, Is.EqualTo(new Vector3(270f, 180f, 0f)));
+            Assert.That(loadout.Pieces[0].LocalScale, Is.EqualTo(Vector3.one));
             Assert.That(loadout.Pieces[0].Prefab.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(50));
         }
 
