@@ -265,34 +265,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.IsSuppressed = context.SuppressAttack;
 
             var wasFiring = this.IsAttacking;
-            if (wasFiring)
-            {
-                context.LockFacing = true;
-                context.FacingSign = this.swingFacingSign;
-            }
-
             if (context.Command.AttackDown && this.ability?.Trigger != null)
             {
                 this.ability.Trigger.Pull();
             }
 
-            var entered = !wasFiring && this.IsAttacking;
-            if (entered)
+            // Windup weapons enter the hit inside Tick. Capture facing after that,
+            // or a left-facing swing locks to the default right sign.
+            this.ability?.Tick(context.DeltaTime);
+
+            var firing = this.IsAttacking;
+            if (!wasFiring && firing)
             {
                 this.swingFacingSign = incoming;
-                context.LockFacing = true;
-                context.FacingSign = this.swingFacingSign;
                 this.feedback?.Begin(this.gameObject);
             }
 
-            this.ability?.Tick(context.DeltaTime);
-
-            if (wasFiring || entered)
+            if (firing)
             {
+                context.LockFacing = true;
+                context.FacingSign = this.swingFacingSign;
+                this.FacingSign = this.swingFacingSign;
                 this.ShowSwing();
             }
-
-            if ((wasFiring || entered) && !this.IsAttacking)
+            else if (wasFiring)
             {
                 this.feedback?.End();
             }

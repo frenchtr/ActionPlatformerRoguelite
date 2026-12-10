@@ -247,10 +247,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// Mecanim speed that carries the clip to the strike with the impact, then through the rest of the clip.
+        /// Mecanim speed that carries the clip to the strike with the impact, then plays the tail as authored.
         /// Before impact, <paramref name="clipTime"/> reaches <paramref name="strikeTime"/> in
         /// <paramref name="secondsUntilImpact"/>. Arriving early holds the strike pose.
-        /// After impact, the remainder fills <paramref name="followThrough"/>.
+        /// After impact, the remainder plays at authored speed. A short recovery must not skip it.
         /// </summary>
         public static float SwingPlayback(
             float clipTime,
@@ -277,13 +277,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return untilStrike / secondsUntilImpact;
             }
 
-            var untilEnd = length - time;
-            if (untilEnd <= WeightSnap || followThrough <= 0f)
+            if (followThrough <= 0f)
             {
                 return 0f;
             }
 
-            return untilEnd / followThrough;
+            var untilEnd = length - time;
+            if (untilEnd <= WeightSnap)
+            {
+                return 0f;
+            }
+
+            return 1f;
         }
 
         public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead, bool moveSwinging = false)
