@@ -133,6 +133,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void WindupReduction_ShortensTheDraw_AndAFullHoldStillDealsFullDamage()
+        {
+            var charge = this.player.GetComponentInChildren<ChargeOnHoldTrigger>();
+            this.weapon.ReduceWindupDuration(0.25f);
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.5f).Within(0.001f));
+
+            this.BeginDraw();
+            this.Draw(0.5f);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
+            this.Release();
+            this.FlyUntilHit();
+
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(88f).Within(0.001f));
+
+            this.weapon.ReduceWindupDuration(5f);
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(WeaponModule.MinimumWindupDuration).Within(0.001f));
+
+            this.weapon.Reset();
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
+        }
+
+        [Test]
         public void FullDraw_FliesFartherThanATap()
         {
             this.ReleaseTap();

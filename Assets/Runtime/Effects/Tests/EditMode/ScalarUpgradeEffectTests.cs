@@ -60,6 +60,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
+        public void ReduceAttackWindup_FloorsAtMinimum()
+        {
+            var weapon = new TestWeaponLoadout { WindupDuration = 0.1f };
+            var template = ScriptableObject.CreateInstance<ReduceAttackWindupEffectTemplate>();
+            SetField(template, "amount", 0.2f);
+            var host = new Host().With<IWeaponLoadout>(weapon);
+            template.Create(new EffectSituation(host, template)).Invoke();
+
+            Assert.That(weapon.WindupDuration, Is.EqualTo(WeaponModule.MinimumWindupDuration).Within(0.001f));
+
+            Object.DestroyImmediate(template);
+        }
+
+        [Test]
         public void ReduceBlockChip_FloorsAtZero()
         {
             var block = new TestBlockTuning { ChipDamageFraction = 0.15f };
