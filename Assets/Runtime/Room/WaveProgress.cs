@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// <summary>
     /// Waves already cleared out of a finite fight's total.
     /// <see cref="Show"/> is false before the fight starts and while it is endless.
-    /// A cleared fight stays shown at a full bar until the host disables.
+    /// A cleared fight stays reported at a full bar. The HUD holds that bar, then fades it out.
     /// </summary>
     public readonly struct WaveProgress : IEquatable<WaveProgress>
     {

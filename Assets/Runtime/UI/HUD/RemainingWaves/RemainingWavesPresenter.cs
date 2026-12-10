@@ -110,6 +110,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
             var immediate = !this.shown;
             this.shown = true;
             this.view.Show(completed, signal.Total, fill, immediate);
+            if (completed >= signal.Total)
+            {
+                this.view.Dismiss();
+            }
+
             return true;
         }
 

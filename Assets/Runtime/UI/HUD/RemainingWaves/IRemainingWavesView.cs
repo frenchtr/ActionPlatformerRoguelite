@@ -4,6 +4,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
     {
         void Show(int completed, int total, float fill, bool immediate);
 
+        void Dismiss();
+
         void Hide();
     }
 }

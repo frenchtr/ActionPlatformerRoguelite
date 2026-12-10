@@ -26,6 +26,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
         [SerializeField]
         private TweenSettings fillTweenSettings = new(0.25f, Ease.OutQuad);
 
+        [SerializeField]
+        private TweenSettings showTweenSettings = new(0.35f, Ease.OutQuad);
+
+        [SerializeField]
+        private TweenSettings hideTweenSettings = new(0.35f, Ease.InQuad);
+
+        [SerializeField]
+        private TweenSettings clearFadeTweenSettings = new(2f, Ease.InOutQuad);
+
+        [SerializeField]
+        [Min(0f)]
+        private float clearHoldDuration = 3f;
+
+        private Sequence visibility;
+        private Tween showTween;
+        private bool dismissArmed;
+
         private void Awake()
         {
             this.ApplyChrome();
@@ -33,10 +50,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
 
         private void OnDisable()
         {
-            if (this.fillImage != null)
-            {
-                Tween.StopAll(this.fillImage);
-            }
+            this.StopMotion();
+            this.dismissArmed = false;
+            this.SetHidden();
         }
 
         public void Show(int completed, int total, float fill, bool immediate)
@@ -48,18 +64,63 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
                 this.fractionLabel.text = $"{safeCompleted} / {safeTotal}";
             }
 
-            this.SetVisible(true);
             this.ApplyFill(Mathf.Clamp01(fill), immediate);
+            if (!immediate)
+            {
+                return;
+            }
+
+            this.dismissArmed = false;
+            this.StopMotion();
+            if (this.canvasGroup == null)
+            {
+                return;
+            }
+
+            this.canvasGroup.alpha = 0f;
+            this.canvasGroup.blocksRaycasts = false;
+            this.canvasGroup.interactable = false;
+            this.showTween = Tween.Alpha(this.canvasGroup, 1f, this.showTweenSettings);
+        }
+
+        public void Dismiss()
+        {
+            if (this.dismissArmed || this.canvasGroup == null)
+            {
+                return;
+            }
+
+            this.dismissArmed = true;
+            this.visibility = Sequence.Create()
+                .ChainDelay(this.clearHoldDuration)
+                .Chain(Tween.Alpha(this.canvasGroup, 0f, this.clearFadeTweenSettings))
+                .OnComplete(this, view => view.dismissArmed = false);
         }
 
         public void Hide()
         {
+            this.dismissArmed = false;
+            this.StopMotion();
             if (this.fillImage != null)
             {
                 Tween.StopAll(this.fillImage);
             }
 
-            this.SetVisible(false);
+            if (this.canvasGroup == null)
+            {
+                return;
+            }
+
+            this.canvasGroup.blocksRaycasts = false;
+            this.canvasGroup.interactable = false;
+            if (this.canvasGroup.alpha <= 0.001f)
+            {
+                this.SetHidden();
+                return;
+            }
+
+            this.visibility = Sequence.Create()
+                .Chain(Tween.Alpha(this.canvasGroup, 0f, this.hideTweenSettings));
         }
 
         private void ApplyFill(float fill, bool immediate)
@@ -79,14 +140,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
             Tween.UIFillAmount(this.fillImage, fill, this.fillTweenSettings);
         }
 
-        private void SetVisible(bool visible)
+        private void StopMotion()
+        {
+            if (this.visibility.isAlive)
+            {
+                this.visibility.Stop();
+            }
+
+            this.visibility = default;
+            if (this.showTween.isAlive)
+            {
+                this.showTween.Stop();
+            }
+
+            this.showTween = default;
+        }
+
+        private void SetHidden()
         {
             if (this.canvasGroup == null)
             {
                 return;
             }
 
-            this.canvasGroup.alpha = visible ? 1f : 0f;
+            this.canvasGroup.alpha = 0f;
             this.canvasGroup.blocksRaycasts = false;
             this.canvasGroup.interactable = false;
         }

@@ -81,7 +81,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public int AbsoluteWaveIndex => (this.loopsCompleted * this.waveCount) + Math.Max(0, this.waveIndex);
 
         /// <summary>
-        /// Cleared waves out of the room total. The bar stays up from the opening wave
+        /// Cleared waves out of the room total. A finite fight reports from the opening wave
         /// through the last clear. An endless loop and a fight that has not started stay hidden.
         /// </summary>
         public WaveProgress CopyProgress()
