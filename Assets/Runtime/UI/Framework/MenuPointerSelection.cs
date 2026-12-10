@@ -6,9 +6,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
     /// Repairs controller focus after a mouse press.
-    /// The input module clears the current selection before <see cref="Selectable.OnPointerDown"/>,
-    /// and that method only selects an interactable control whose navigation is not None.
-    /// A press on a sold card, an owned upgrade, or a scrollbar therefore drops focus.
+    /// The input module clears the current selection on pointer down, and
+    /// <see cref="Selectable.OnPointerDown"/> only puts it back when the raycast
+    /// hits an interactable control whose navigation is not None.
+    /// A press on a sold card, a scrollbar, the gap inside a dialog, or a chip
+    /// that does not raycast therefore drops the highlight.
     /// </summary>
     public static class MenuPointerSelection
     {
@@ -19,28 +21,70 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return;
             }
 
-            var selectable = pointerHit != null
-                ? pointerHit.GetComponentInParent<Selectable>()
-                : null;
+            if (pointerHit == null)
+            {
+                KeepOpenMenuFocus(eventSystem, remembered, ScreenOf(remembered));
+                return;
+            }
+
+            var selectable = pointerHit.GetComponentInParent<Selectable>();
             if (TakesFocus(selectable))
             {
                 eventSystem.SetSelectedGameObject(selectable.gameObject);
                 return;
             }
 
-            // A press that did not land on a menu control keeps the background-click deselect.
-            if (selectable == null || remembered == null)
+            if (IsDismissSurface(pointerHit))
             {
                 return;
             }
 
-            if (IsRestorable(remembered))
+            KeepOpenMenuFocus(eventSystem, remembered, pointerHit.GetComponentInParent<UIScreen>());
+        }
+
+        private static void KeepOpenMenuFocus(EventSystem eventSystem, GameObject remembered, UIScreen screen)
+        {
+            if (screen == null || !screen.isActiveAndEnabled)
+            {
+                return;
+            }
+
+            if (IsRestorable(remembered) && remembered.transform.IsChildOf(screen.transform))
             {
                 eventSystem.SetSelectedGameObject(remembered);
                 return;
             }
 
-            UIScreenFocus.EnsureValid(selectable.GetComponentInParent<UIScreen>());
+            UIScreenFocus.EnsureValid(screen);
+        }
+
+        private static UIScreen ScreenOf(GameObject remembered)
+        {
+            return remembered != null ? remembered.GetComponentInParent<UIScreen>() : null;
+        }
+
+        /// <summary>
+        /// Hub and shop dialogs use a full-screen child named Dimmer as the outside-the-window click catcher.
+        /// </summary>
+        private static bool IsDismissSurface(GameObject hit)
+        {
+            var current = hit.transform;
+            while (current != null)
+            {
+                if (current.name == "Dimmer")
+                {
+                    return true;
+                }
+
+                if (current.GetComponent<UIScreen>() != null)
+                {
+                    return false;
+                }
+
+                current = current.parent;
+            }
+
+            return false;
         }
 
         private static bool TakesFocus(Selectable selectable)
