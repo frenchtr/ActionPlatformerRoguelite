@@ -43,15 +43,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void Vignette_AuthoredASmallPulseAboveTheHealthCurve()
+        public void Vignette_FadesToTheHealthCurveOnIn_AndClearOnOut()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(VignettePath);
             var view = prefab.GetComponent<BloodVignetteView>();
-            var strength = new SerializedObject(view).FindProperty("pulseStrength").floatValue;
+            var curve = new SerializedObject(view).FindProperty("alphaByHealth").animationCurveValue;
+            var peak = BloodVignetteView.OpacityFor(0.25f, curve);
 
-            Assert.That(strength, Is.EqualTo(0.4f).Within(0.0001f));
-            Assert.That(BloodVignetteView.DisplayAlpha(0.5f, strength, 1f), Is.EqualTo(0.7f).Within(0.0001f));
-            Assert.That(BloodVignetteView.DisplayAlpha(0.5f, strength, 0f), Is.EqualTo(0.5f).Within(0.0001f));
+            Assert.That(peak, Is.EqualTo(0.5f).Within(0.0001f));
+            Assert.That(BloodVignetteView.DisplayAlpha(peak, 1f), Is.EqualTo(peak).Within(0.0001f));
+            Assert.That(BloodVignetteView.DisplayAlpha(peak, 0f), Is.EqualTo(0f));
         }
 
         private static float Evaluate(SerializedObject owner, string property, float health)
