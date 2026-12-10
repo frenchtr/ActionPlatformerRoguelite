@@ -14,7 +14,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4170409955003208758, guid: a4cd514692e861a4b937ef8ee2e8d4e0, type: 3}
       propertyPath: baseMaximum
-      value: 80
+      value: 8000
       objectReference: {fileID: 0}
     - target: {fileID: 8494842637100591328, guid: a4cd514692e861a4b937ef8ee2e8d4e0, type: 3}
       propertyPath: m_LocalScale.x

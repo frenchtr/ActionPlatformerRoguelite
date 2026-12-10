@@ -15,6 +15,7 @@ MonoBehaviour:
   midRoomCount: 30
   endlessRoomsBetweenBosses: 20
   enemyStatScalePerRoom: 0.04
+  enemyDamageScalePerRoom: 0.015
   midRoomPools:
   - roomType: 0
     weight: 52

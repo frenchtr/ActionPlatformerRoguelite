@@ -23,8 +23,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [SerializeField]
         [Min(0f)]
-        [Tooltip("Added to enemy health and damage per encounter room reached, once endless is active.")]
+        [Tooltip("Added to enemy health per encounter room reached, once endless is active.")]
         private float enemyStatScalePerRoom = 0.04f;
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Added to enemy damage per encounter room reached, once endless is active.")]
+        private float enemyDamageScalePerRoom = 0.015f;
 
         [SerializeField]
         private RunRoomTypePool[] midRoomPools =
@@ -107,10 +112,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.endlessRoomsBetweenBosses < 1 ? 20 : this.endlessRoomsBetweenBosses;
 
         /// <summary>
-        /// Health and damage added per encounter room reached during endless. Unset assets (0) use 0.04.
+        /// Health added per encounter room reached during endless. Unset assets (0) use 0.04.
         /// </summary>
         public float EnemyStatScalePerRoom =>
             this.enemyStatScalePerRoom <= 0f ? 0.04f : this.enemyStatScalePerRoom;
+
+        /// <summary>
+        /// Damage added per encounter room reached during endless. Unset assets (0) use 0.015.
+        /// </summary>
+        public float EnemyDamageScalePerRoom =>
+            this.enemyDamageScalePerRoom <= 0f ? 0.015f : this.enemyDamageScalePerRoom;
 
         public RunRoomTypePool[] MidRoomPools => this.midRoomPools;
 
@@ -137,10 +148,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.midRoomCount = Mathf.Max(1, count);
         }
 
-        public void SetEndlessTuning(int roomsBetweenBosses, float statScalePerRoom)
+        public void SetEndlessTuning(int roomsBetweenBosses, float healthScalePerRoom, float damageScalePerRoom = 0.015f)
         {
             this.endlessRoomsBetweenBosses = Mathf.Max(1, roomsBetweenBosses);
-            this.enemyStatScalePerRoom = Mathf.Max(0f, statScalePerRoom);
+            this.enemyStatScalePerRoom = Mathf.Max(0f, healthScalePerRoom);
+            this.enemyDamageScalePerRoom = Mathf.Max(0f, damageScalePerRoom);
         }
 
         public void SetMidRoomPools(RunRoomTypePool[] pools)

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Dash Veil
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StatUpgradeOffering
   displayName: Dash Veil
-  description: Increase dash invulnerability duration by 0.03 seconds.
+  description: Increase dash invulnerability duration by 0.015 seconds.
   icon: {fileID: 21300000, guid: 87a2feb9014ee7449a535b904ccb322d, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -32,4 +32,4 @@ MonoBehaviour:
   m_Name: Dash Veil Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.AdjustDashTuningEffectTemplate
   field: 3
-  amount: 0.03
+  amount: 0.015

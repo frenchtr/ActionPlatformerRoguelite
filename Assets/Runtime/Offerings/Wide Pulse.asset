@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wide Pulse
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.AbilityCooldownUpgradeOffering
   displayName: Wide Pulse
-  description: Increase ability radius by 0.5.
+  description: Increase ability radius by 0.2.
   icon: {fileID: 21300000, guid: 22e23ddea42967c4f81a14090a482da9, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -33,6 +33,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
   statTarget: 5
   mode: 0
-  value: 0.5
+  value: 0.2
   modifierGroup: {fileID: 0}
   fallbackGroupPriority: 0

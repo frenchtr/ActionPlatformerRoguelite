@@ -228,7 +228,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b24c315bb8c5efd6e8e5ddd991c417a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.SwingDamageEffect
-  damage: 14
+  damage: 140
   riposteDamageMultiplier: 1.75
 --- !u!114 &2546583972119373667
 MonoBehaviour:

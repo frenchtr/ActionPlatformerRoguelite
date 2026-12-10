@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression.MetaUpgradeDefinition
   id: iron-constitution
   displayName: Iron Constitution
-  description: Begin each run with +20 Max HP.
+  description: Begin each run with +80 Max HP.
   cost: 20
   effectType: 1
   effects:
@@ -35,6 +35,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
   statTarget: 1
   mode: 0
-  value: 20
+  value: 80
   modifierGroup: {fileID: 0}
   fallbackGroupPriority: 0

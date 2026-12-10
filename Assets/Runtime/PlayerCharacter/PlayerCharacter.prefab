@@ -656,7 +656,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 70
+  baseMaximum: 700
   isInvulnerable: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &3947216286424238219
@@ -685,7 +685,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9b4e9ef622e499d80b31c5d0ebdda9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana.ManaBehaviour
-  baseMaximum: 80
+  baseMaximum: 800
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &8946501894385580827
 MonoBehaviour:
@@ -736,7 +736,7 @@ MonoBehaviour:
   ability: {fileID: 6245410148184210535}
   abilitiesRoot: {fileID: 6396507398555797209}
   cooldownDuration: 3.5
-  damage: 22
+  damage: 220
   radius: 2.2
   heightOffset: 1
   hitMask:
@@ -944,7 +944,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75a3d68d095b4d7dbd022eb3c3313997, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.IncomingDamageReduction.IncomingDamageReductionModule
-  maxReduction: 0.8
+  maxReduction: 0.4
 --- !u!114 &2187456390123456789
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1161,7 +1161,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponModule
   ability: {fileID: 418320822111589032}
   weaponsRoot: {fileID: 1762628031676211611}
-  damage: 14
+  damage: 140
   riposteDamageMultiplier: 1.5
 --- !u!114 &8620611498795473076
 MonoBehaviour:

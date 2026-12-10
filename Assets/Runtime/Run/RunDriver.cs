@@ -108,19 +108,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public bool EndlessActive { get; private set; }
 
-        public float CurrentEnemyStatMultiplier
-        {
-            get
-            {
-                var scale = this.chainGenerator.Recipe != null
-                    ? this.chainGenerator.Recipe.EnemyStatScalePerRoom
-                    : 0.04f;
-                var rooms = EncounterProgress.CountEncounterRoomsReached(
-                    this.navigator.Chain,
-                    this.navigator.CurrentChainIndex);
-                return EncounterStatScale.ForSpawn(this.EndlessActive, rooms, scale);
-            }
-        }
+        public float CurrentEnemyHealthMultiplier =>
+            this.EnemyStatMultiplier(this.chainGenerator.Recipe != null
+                ? this.chainGenerator.Recipe.EnemyStatScalePerRoom
+                : 0.04f);
+
+        public float CurrentEnemyDamageMultiplier =>
+            this.EnemyStatMultiplier(this.chainGenerator.Recipe != null
+                ? this.chainGenerator.Recipe.EnemyDamageScalePerRoom
+                : 0.015f);
 
         public int CurrentChainIndex => this.navigator.CurrentChainIndex;
 
@@ -924,6 +920,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.pacing.Tick(deltaTime, observation, this.ReadHealthFraction());
             this.PublishPacing();
+        }
+
+        private float EnemyStatMultiplier(float scalePerRoom)
+        {
+            var rooms = EncounterProgress.CountEncounterRoomsReached(
+                this.navigator.Chain,
+                this.navigator.CurrentChainIndex);
+            return EncounterStatScale.ForSpawn(this.EndlessActive, rooms, scalePerRoom);
         }
 
         private float ReadHealthFraction()
