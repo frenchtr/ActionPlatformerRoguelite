@@ -6,7 +6,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Applies the endless health and damage multipliers to a spawned or armed enemy.
+    /// Applies spawn multipliers to a spawned or armed enemy.
+    /// Each one is that stat's endless room factor times the shared player-level surplus.
+    /// Endless damage grows slower than health. The surplus raises both, and never softens a room.
     /// </summary>
     public static class EncounterStatScaler
     {
@@ -28,6 +30,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var healthMultiplier = controller != null ? controller.CurrentEnemyHealthMultiplier : 1f;
             var damageMultiplier = controller != null ? controller.CurrentEnemyDamageMultiplier : 1f;
             Apply(enemy, healthMultiplier, damageMultiplier);
+        }
+
+        /// <summary>
+        /// Applies one factor to health and damage together. Level-surplus checks use this
+        /// when they are proving a shared multiplier.
+        /// </summary>
+        public static void Apply(GameObject enemy, float multiplier)
+        {
+            Apply(enemy, multiplier, multiplier);
         }
 
         public static void Apply(GameObject enemy, float healthMultiplier, float damageMultiplier)

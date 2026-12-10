@@ -4,6 +4,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using ExperienceModel = TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
@@ -108,15 +110,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public bool EndlessActive { get; private set; }
 
+        /// <summary>
+        /// Endless health factor times the player-level surplus. Depth stays on the room stamp.
+        /// A missing player level contributes 1, so it never softens the spawn.
+        /// </summary>
         public float CurrentEnemyHealthMultiplier =>
             this.EnemyStatMultiplier(this.chainGenerator.Recipe != null
                 ? this.chainGenerator.Recipe.EnemyStatScalePerRoom
-                : 0.04f);
+                : 0.04f) * this.CurrentLevelSurplusMultiplier();
 
+        /// <summary>
+        /// Endless damage factor times the same surplus. Damage still grows slower than health
+        /// across endless rooms.
+        /// </summary>
         public float CurrentEnemyDamageMultiplier =>
             this.EnemyStatMultiplier(this.chainGenerator.Recipe != null
                 ? this.chainGenerator.Recipe.EnemyDamageScalePerRoom
-                : 0.015f);
+                : 0.015f) * this.CurrentLevelSurplusMultiplier();
 
         public int CurrentChainIndex => this.navigator.CurrentChainIndex;
 
@@ -930,6 +940,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return EncounterStatScale.ForSpawn(this.EndlessActive, rooms, scalePerRoom);
         }
 
+        private float CurrentLevelSurplusMultiplier()
+        {
+            var recipe = this.chainGenerator.Recipe;
+            var xpPerRoom = recipe != null
+                ? recipe.XpPerCombatRoom
+                : PlayerLevelEnemyScale.DefaultXpPerCombatRoom;
+            var scalePerLevel = recipe != null
+                ? recipe.ScalePerSurplusLevel
+                : PlayerLevelEnemyScale.DefaultScalePerSurplusLevel;
+            var combatBefore = EncounterProgress.CountCombatRoomsBefore(
+                this.navigator.Chain,
+                this.navigator.CurrentChainIndex);
+            return this.LevelSurplusMultiplier(combatBefore, xpPerRoom, scalePerLevel);
+        }
+
         private float ReadHealthFraction()
         {
             return this.TryReadHealthFraction(out var fraction) ? fraction : 1f;
@@ -988,6 +1013,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             return string.Equals(chain.GetSceneName(index), signal.RoomId, StringComparison.Ordinal);
+        }
+
+        private float LevelSurplusMultiplier(
+            int combatRoomsBefore,
+            float xpPerCombatRoom,
+            float scalePerSurplusLevel)
+        {
+            if (!this.TryReadPlayerLevel(out var level, out var baseRequired))
+            {
+                return 1f;
+            }
+
+            return PlayerLevelEnemyScale.ForSpawn(
+                level,
+                combatRoomsBefore,
+                xpPerCombatRoom,
+                baseRequired,
+                scalePerSurplusLevel);
+        }
+
+        private bool TryReadPlayerLevel(out int level, out float baseRequired)
+        {
+            level = 1;
+            baseRequired = PlayerLevelEnemyScale.DefaultBaseRequired;
+            if (this.playerRoot == null)
+            {
+                return false;
+            }
+
+            var hasExperience = this.playerRoot.GetComponent<IHasExperience>()
+                ?? this.playerRoot.GetComponentInChildren<IHasExperience>(true);
+            var experience = hasExperience?.Experience;
+            if (experience == null)
+            {
+                return false;
+            }
+
+            level = experience.Level;
+            if (experience is ExperienceModel concrete)
+            {
+                baseRequired = concrete.BaseRequired;
+            }
+
+            return true;
         }
 
         private bool TryReadHealthFraction(out float fraction)
