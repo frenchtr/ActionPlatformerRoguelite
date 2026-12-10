@@ -59,5 +59,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             ability.AutoBindFromSiblings();
             return ability;
         }
+
+        public static Ability.Ability PopulateBow(GameObject host)
+        {
+            var ability = host.GetComponent<Ability.Ability>() ?? host.AddComponent<Ability.Ability>();
+            if (host.GetComponent<ChargeOnHoldTrigger>() == null)
+            {
+                host.AddComponent<ChargeOnHoldTrigger>();
+            }
+
+            if (host.GetComponent<SuppressedCondition>() == null)
+            {
+                host.AddComponent<SuppressedCondition>();
+            }
+
+            if (host.GetComponent<FacingAim>() == null)
+            {
+                host.AddComponent<FacingAim>();
+            }
+
+            if (host.GetComponent<InstantDelivery>() == null)
+            {
+                host.AddComponent<InstantDelivery>();
+            }
+
+            if (host.GetComponent<TimedRecovery>() == null)
+            {
+                host.AddComponent<TimedRecovery>();
+            }
+
+            if (host.GetComponent<BowLooseEffect>() == null)
+            {
+                host.AddComponent<BowLooseEffect>();
+            }
+
+            if (host.GetComponent<BowDrawFeedback>() == null)
+            {
+                host.AddComponent<BowDrawFeedback>();
+            }
+
+            if (host.GetComponent<ImpactShakeEffect>() == null)
+            {
+                host.AddComponent<ImpactShakeEffect>();
+            }
+
+            if (host.GetComponent<BowShot>() == null)
+            {
+                host.AddComponent<BowShot>();
+            }
+
+            if (host.GetComponent<BowPresentation>() == null)
+            {
+                host.AddComponent<BowPresentation>();
+            }
+
+            ability.AutoBindFromSiblings();
+            return ability;
+        }
     }
 }

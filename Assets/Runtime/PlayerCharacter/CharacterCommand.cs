@@ -11,6 +11,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         /// <summary>Edge: Backstep pressed this consume. Retreat opposite facing.</summary>
         public bool BackstepDown;
         public bool AttackDown;
+        /// <summary>Level: Attack is held. A bow draws while this stays set.</summary>
+        public bool AttackHeld;
+        /// <summary>
+        /// Latched when gameplay input locks during a draw. Drop the draw and do not fire.
+        /// </summary>
+        public bool AttackCancelled;
         public bool AbilityDown;
         public bool AbilityHeld;
         /// <summary>Edge: Block pressed this consume. Used by APR-145 timed-block arming.</summary>

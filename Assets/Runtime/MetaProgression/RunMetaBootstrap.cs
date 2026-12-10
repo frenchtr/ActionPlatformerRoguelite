@@ -185,13 +185,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
-            swing.ApplyStartingProfile(
-                weapon.Damage,
-                weapon.ActiveDuration,
-                weapon.RecoveryDuration,
-                weapon.HitboxSize,
-                weapon.HitboxForwardOffset,
-                weapon.ImpactShake);
+            swing.Equip(weapon);
         }
 
         public void ClearShopStock()

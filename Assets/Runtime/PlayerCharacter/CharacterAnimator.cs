@@ -91,6 +91,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private int upperLayer = -1;
         private int deathLayer = -1;
         private readonly List<AnimatorClipInfo> clipBuffer = new();
+        private readonly List<KeyValuePair<AnimationClip, AnimationClip>> clipOverrides = new();
+        private RuntimeAnimatorController controllerBeforeBow;
+        private AnimatorOverrideController bowOverride;
+        private AnimationClip appliedRangedClip;
 
         public float GroundedWeight => this.groundedWeight;
 
@@ -155,7 +159,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.actionPoses[i]?.Contribute(ref aiSwinging, ref aiDashing, ref aiTiming);
             }
 
-            var swinging = this.IsWeaponSwinging() || aiSwinging;
+            this.ApplyRangedClip();
+            var drawing = this.weapon != null && this.weapon.IsDrawing;
+            var swinging = this.IsWeaponSwinging() || aiSwinging || drawing;
             var timing = this.ResolveSwingTiming(swinging, aiSwinging, aiTiming);
             var input = new CharacterAnimationInput
             {
@@ -194,6 +200,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private SwingTiming ResolveSwingTiming(bool swinging, bool aiSwinging, SwingTiming aiTiming)
         {
+            if (this.weapon != null && this.weapon.IsDrawing)
+            {
+                var remaining = this.weapon.DrawSecondsRemaining;
+                if (this.weapon.DrawCharge >= 1f || remaining <= 0f)
+                {
+                    remaining = 0.0001f;
+                }
+
+                return new SwingTiming
+                {
+                    SecondsUntilImpact = remaining,
+                    FollowThrough = 0f,
+                    Supplied = true,
+                };
+            }
+
             if (aiSwinging && aiTiming.Supplied)
             {
                 return aiTiming;
@@ -374,6 +396,72 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             var ability = this.weapon != null ? this.weapon.ActiveAbility : null;
             return ability != null && ability.State != AbilityState.Idle;
+        }
+
+        private void ApplyRangedClip()
+        {
+            if (this.animator == null)
+            {
+                return;
+            }
+
+            var clip = this.weapon != null && this.weapon.UsesBow ? this.weapon.RangedAttackClip : null;
+            if (clip == null)
+            {
+                this.RestoreMeleeClips();
+                return;
+            }
+
+            if (this.appliedRangedClip == clip
+                && this.bowOverride != null
+                && this.animator.runtimeAnimatorController == this.bowOverride)
+            {
+                return;
+            }
+
+            var current = this.animator.runtimeAnimatorController;
+            if (current == null)
+            {
+                return;
+            }
+
+            if (this.controllerBeforeBow == null || current != this.bowOverride)
+            {
+                this.controllerBeforeBow = current;
+            }
+
+            this.bowOverride = new AnimatorOverrideController(this.controllerBeforeBow);
+            this.clipOverrides.Clear();
+            this.bowOverride.GetOverrides(this.clipOverrides);
+            for (var i = 0; i < this.clipOverrides.Count; i++)
+            {
+                var key = this.clipOverrides[i].Key;
+                if (key != null && key.name.IndexOf("Attack", System.StringComparison.Ordinal) >= 0)
+                {
+                    this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, clip);
+                }
+            }
+
+            this.bowOverride.ApplyOverrides(this.clipOverrides);
+            this.appliedRangedClip = clip;
+            this.animator.runtimeAnimatorController = this.bowOverride;
+        }
+
+        private void RestoreMeleeClips()
+        {
+            if (this.controllerBeforeBow == null || this.animator == null)
+            {
+                return;
+            }
+
+            if (this.animator.runtimeAnimatorController == this.bowOverride)
+            {
+                this.animator.runtimeAnimatorController = this.controllerBeforeBow;
+            }
+
+            this.controllerBeforeBow = null;
+            this.bowOverride = null;
+            this.appliedRangedClip = null;
         }
 
         private void ApplyVisualYaw()

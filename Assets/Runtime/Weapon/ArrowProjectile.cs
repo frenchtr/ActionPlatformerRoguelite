@@ -1,0 +1,222 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake;
+using TravisRFrench.Signals;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
+{
+    /// <summary>
+    /// Face-aimed shot. Travels in a straight line, damages the first other health target, and stops on a wall.
+    /// </summary>
+    public sealed class ArrowProjectile : MonoBehaviour
+    {
+        private static readonly Collider[] Hits = new Collider[16];
+
+        private Vector3 direction = Vector3.right;
+        private float speed;
+        private float lifetime;
+        private float damage;
+        private Vector3 hitboxSize = new(0.4f, 0.4f, 0.6f);
+        private LayerMask hitMask = ~0;
+        private Transform owner;
+        private IDamageSource source;
+        private float shakeForce;
+        private ISignalBus bus;
+        private float age;
+        private bool despawned;
+
+        public float Damage => this.damage;
+
+        public static ArrowProjectile Spawn(ArrowLaunch launch)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Arrow";
+            var collider = go.GetComponent<Collider>();
+            if (collider != null)
+            {
+                DestroyObject(collider);
+            }
+
+            var direction = launch.Direction.sqrMagnitude > 0.0001f
+                ? launch.Direction.normalized
+                : Vector3.right;
+            go.transform.position = launch.Origin;
+            go.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            go.transform.localScale = new Vector3(0.12f, 0.12f, 0.55f);
+            Tint(go, new Color(0.86f, 0.74f, 0.38f));
+
+            var arrow = go.AddComponent<ArrowProjectile>();
+            arrow.direction = direction;
+            arrow.speed = Mathf.Max(0f, launch.Speed);
+            arrow.lifetime = Mathf.Max(0f, launch.Lifetime);
+            arrow.damage = Mathf.Max(0f, launch.Damage);
+            arrow.hitboxSize = launch.HitboxSize;
+            arrow.hitMask = launch.HitMask;
+            arrow.owner = launch.Owner;
+            arrow.source = launch.Source;
+            arrow.shakeForce = Mathf.Max(0f, launch.ShakeForce);
+            arrow.bus = launch.Bus;
+            return arrow;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (this.despawned)
+            {
+                return;
+            }
+
+            var step = Mathf.Max(0f, deltaTime);
+            this.age += step;
+            var distance = this.speed * step;
+            var span = Mathf.Max(0.05f, Mathf.Max(this.hitboxSize.x, this.hitboxSize.z));
+            var steps = Mathf.Max(1, Mathf.CeilToInt(distance / span));
+            var slice = distance / steps;
+            for (var i = 0; i < steps; i++)
+            {
+                this.transform.position += this.direction * slice;
+                if (this.TryHit())
+                {
+                    this.Despawn();
+                    return;
+                }
+            }
+
+            if (this.age >= this.lifetime)
+            {
+                this.Despawn();
+            }
+        }
+
+        private void Update()
+        {
+            this.Tick(Time.deltaTime);
+        }
+
+        private bool TryHit()
+        {
+            var count = Physics.OverlapBoxNonAlloc(
+                this.transform.position,
+                this.hitboxSize * 0.5f,
+                Hits,
+                Quaternion.identity,
+                this.hitMask,
+                QueryTriggerInteraction.Ignore);
+
+            IHasHealth closest = null;
+            var closestAlong = float.PositiveInfinity;
+            var blocked = false;
+            var ownerRoot = this.owner != null ? this.owner.root : null;
+            for (var i = 0; i < count; i++)
+            {
+                var hit = Hits[i];
+                if (hit == null)
+                {
+                    continue;
+                }
+
+                if (ownerRoot != null && hit.transform.root == ownerRoot)
+                {
+                    continue;
+                }
+
+                var health = hit.GetComponentInParent<IHasHealth>();
+                if (health?.Health != null && health.Health.Current.Value > 0f)
+                {
+                    var along = Vector3.Dot(hit.bounds.center - this.transform.position, this.direction);
+                    if (along < closestAlong)
+                    {
+                        closestAlong = along;
+                        closest = health;
+                    }
+
+                    continue;
+                }
+
+                blocked = true;
+            }
+
+            if (closest?.Health == null)
+            {
+                return blocked;
+            }
+
+            closest.Health.TakeDamage(this.source, this.damage, null);
+            this.PublishShake(closest);
+            return true;
+        }
+
+        private void PublishShake(IHasHealth target)
+        {
+            if (this.bus == null || this.shakeForce <= 0f || target == null)
+            {
+                return;
+            }
+
+            this.bus.Publish(new WeaponImpactShakeSignal
+            {
+                Source = this.source,
+                Target = target,
+                Force = this.shakeForce,
+            });
+        }
+
+        private void Despawn()
+        {
+            if (this.despawned)
+            {
+                return;
+            }
+
+            this.despawned = true;
+            DestroyObject(this.gameObject);
+        }
+
+        private static void Tint(GameObject go, Color color)
+        {
+            var renderer = go.GetComponent<MeshRenderer>();
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (renderer == null || shader == null)
+            {
+                return;
+            }
+
+            var material = new Material(shader) { color = color };
+            renderer.sharedMaterial = material;
+        }
+
+        private static void DestroyObject(Object target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (UnityEngine.Application.isPlaying)
+            {
+                Destroy(target);
+            }
+            else
+            {
+                DestroyImmediate(target);
+            }
+        }
+    }
+
+    public struct ArrowLaunch
+    {
+        public Vector3 Origin;
+        public Vector3 Direction;
+        public float Speed;
+        public float Lifetime;
+        public float Damage;
+        public Vector3 HitboxSize;
+        public LayerMask HitMask;
+        public Transform Owner;
+        public IDamageSource Source;
+        public float ShakeForce;
+        public ISignalBus Bus;
+    }
+}
