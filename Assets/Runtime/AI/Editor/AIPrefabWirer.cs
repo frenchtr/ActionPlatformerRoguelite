@@ -129,7 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureActiveFeedback(feedback, slashVisual, slashRenderer, bodyRenderer);
 
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
-                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
+                ConfigureHitFlash(hitFlash, health, signalBus);
 
                 var patrol = GetOrAdd<PatrolBehaviour>(root);
                 SetSerializedEnum(patrol, "facingPolicy", (int)VerbFacingPolicy.None);
@@ -254,7 +254,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureActiveFeedback(feedback, activeVisual: null, activeRenderer: null, bodyRenderer);
 
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
-                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
+                ConfigureHitFlash(hitFlash, health, signalBus);
 
                 var chase = GetOrAdd<ChaseBehaviour>(root);
                 SetSerializedObjectRef(chase, "commandBridge", bridge);
@@ -393,7 +393,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureActiveFeedback(feedback, activeVisual: null, activeRenderer: null, bodyRenderer);
 
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
-                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
+                ConfigureHitFlash(hitFlash, health, signalBus);
 
                 var chase = GetOrAdd<ChaseBehaviour>(root);
                 SetSerializedObjectRef(chase, "commandBridge", bridge);
@@ -711,15 +711,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         private static void ConfigureHitFlash(
             DamageHitFlash hitFlash,
             HealthBehaviour health,
-            ScriptableSignalBus signalBus,
-            Renderer bodyRenderer)
+            ScriptableSignalBus signalBus)
         {
             SetSerializedObjectRef(hitFlash, "healthBehaviour", health);
             SetSerializedObjectRef(hitFlash, "signalBus", signalBus);
-            SetSerializedObjectRefArray(
-                hitFlash,
-                "renderers",
-                bodyRenderer != null ? new UnityEngine.Object[] { bodyRenderer } : Array.Empty<UnityEngine.Object>());
+            var collected = DamageHitFlash.Collect(hitFlash);
+            var renderers = new UnityEngine.Object[collected.Length];
+            for (var i = 0; i < collected.Length; i++)
+            {
+                renderers[i] = collected[i];
+            }
+
+            SetSerializedObjectRefArray(hitFlash, "renderers", renderers);
         }
 
         private static void ConfigureCombatBase(
