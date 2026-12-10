@@ -868,7 +868,6 @@ MonoBehaviour:
   groundedDampSeconds: 0.08
   speedDampSeconds: 0.08
   swingStrikeTime: 0.30333334
-  moveSwingStrikeTime: 0.57391304
   swingWindowSeconds: 0.08
   footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
