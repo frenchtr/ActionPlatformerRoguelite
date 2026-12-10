@@ -225,6 +225,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
         }
 
+        /// <summary>
+        /// Damage one connecting hit of this verb would deal, after phase and encounter scales.
+        /// Verbs that do not deal damage stay at 0.
+        /// </summary>
+        public virtual float PotentialDamage => 0f;
+
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
 
         /// <summary>
