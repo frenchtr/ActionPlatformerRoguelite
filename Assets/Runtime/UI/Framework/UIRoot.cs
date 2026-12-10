@@ -284,12 +284,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             Action<int> onChosen,
             IReadOnlyList<string> replies = null)
         {
+            return this.PushEventDialog(line, new[] { optionA, optionB, optionC }, onChosen, replies);
+        }
+
+        public bool PushEventDialog(
+            string line,
+            IReadOnlyList<string> options,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null,
+            string speaker = null,
+            string role = null,
+            string verb = null)
+        {
             if (this.controller == null || this.eventDialogScreen == null)
             {
                 return false;
             }
 
-            var content = new EventDialogContent(line, optionA, optionB, optionC);
+            var content = new EventDialogContent(line, options, speaker, role, verb);
             if (!content.IsComplete)
             {
                 return false;
