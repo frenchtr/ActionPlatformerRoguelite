@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8897889348329550611}
   - component: {fileID: 4080585826082753449}
+  - component: {fileID: 4080585826082753450}
   m_Layer: 0
   m_Name: Cleaver
   m_TagString: Untagged
@@ -47,6 +48,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponDefense
   parryRange: 2
   chipDamageFraction: 0.25
+--- !u!114 &4080585826082753450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035805548729107784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d5f0b2c3e4a4f7b9c1d6e2f0a3b5c7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
+  pieces:
+  - slot: 0
+    prefab: {fileID: 148790, guid: 92cd70a481699ac4b93380dc1184f864, type: 3}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - slot: 1
+    prefab: {fileID: 129334, guid: 12d8a1596807fc546b7d9ecfb4336e7f, type: 3}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
 --- !u!1 &8776430539684897682
 GameObject:
   m_ObjectHideFlags: 0

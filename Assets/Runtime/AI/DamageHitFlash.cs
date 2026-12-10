@@ -71,6 +71,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.renderers = Collect(this);
         }
 
+        /// <summary>
+        /// Recollects renderers after a held mesh is swapped in or out.
+        /// </summary>
+        public void RefreshRenderers()
+        {
+            this.renderers = Collect(this);
+        }
+
         private void OnEnable()
         {
             this.Bus?.Subscribe<DamagedSignal>(this.OnDamaged);
