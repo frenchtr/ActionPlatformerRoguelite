@@ -384,6 +384,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.damageEffect = host.GetComponent<SwingDamageEffect>();
             this.feedback = host.GetComponent<SwingFeedback>();
             this.impactShake = host.GetComponent<ImpactShakeEffect>();
+            this.BindSwipeFeedback();
+        }
+
+        /// <summary>
+        /// The swipe volume lives on the player. A freshly equipped weapon does not
+        /// carry that reference, so an attack would play with no visible volume.
+        /// </summary>
+        private void BindSwipeFeedback()
+        {
+            if (this.feedback == null || this.feedback.SwipeFeedback != null)
+            {
+                return;
+            }
+
+            var swipe = this.GetComponent<AttackSwipeFeedback>()
+                ?? this.GetComponentInChildren<AttackSwipeFeedback>(true);
+            if (swipe != null)
+            {
+                this.feedback.SwipeFeedback = swipe;
+            }
         }
 
         private void EnsureStat()

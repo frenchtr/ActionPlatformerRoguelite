@@ -243,11 +243,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.SwingFeedback
   swipeFeedback: {fileID: 0}
-  audioService: {fileID: 0}
-  swingCue: {fileID: 0}
-  dashSwingCue: {fileID: 0}
-  hitCue: {fileID: 0}
-  riposteCue: {fileID: 0}
+  audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  swingCue: {fileID: 11400000, guid: 5d674346ded140008c43081777de27bc, type: 2}
+  dashSwingCue: {fileID: 11400000, guid: 2fa4ceeda19d47aca602b5344d150337, type: 2}
+  hitCue: {fileID: 11400000, guid: 825e35eb2e1a4eef880001bf36930590, type: 2}
+  riposteCue: {fileID: 11400000, guid: 5e0c301ddf8b47edbc6cbb760c3f9592, type: 2}
 --- !u!114 &7830217845941989396
 MonoBehaviour:
   m_ObjectHideFlags: 0

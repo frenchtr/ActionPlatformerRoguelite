@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
@@ -94,6 +95,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             if (shake != null)
             {
                 shake.SignalBus = bus;
+            }
+
+            var feedback = root.GetComponentInChildren<SwingFeedback>(true);
+            if (feedback != null)
+            {
+                feedback.AudioService = AssetDatabase.LoadAssetAtPath<ScriptableAudioService>(
+                    "Assets/Runtime/Audio/Scriptable Audio Service.asset");
+                feedback.SwingCue = AssetDatabase.LoadAssetAtPath<SoundCue>(
+                    "Assets/Runtime/Audio/Cues/Player Swing.asset");
+                feedback.DashSwingCue = AssetDatabase.LoadAssetAtPath<SoundCue>(
+                    "Assets/Runtime/Audio/Cues/Player Dash Swing.asset");
+                feedback.HitCue = AssetDatabase.LoadAssetAtPath<SoundCue>(
+                    "Assets/Runtime/Audio/Cues/Hit Confirm.asset");
+                feedback.RiposteCue = AssetDatabase.LoadAssetAtPath<SoundCue>(
+                    "Assets/Runtime/Audio/Cues/Player Riposte.asset");
             }
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
