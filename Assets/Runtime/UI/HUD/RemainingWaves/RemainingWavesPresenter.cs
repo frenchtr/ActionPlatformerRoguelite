@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.Signals;
@@ -13,8 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
         private RoomType roomType;
         private bool hasRoom;
         private bool shown;
-        private bool hasLatest;
-        private WaveProgressSignal latest;
+        private readonly Dictionary<string, WaveProgressSignal> progressByRoom = new();
 
         public RemainingWavesPresenter(IRemainingWavesView view, ISignalBus signalBus)
         {
@@ -67,8 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
 
         private void OnWaveProgress(WaveProgressSignal signal)
         {
-            this.hasLatest = true;
-            this.latest = signal;
+            this.progressByRoom[signal.RoomId ?? string.Empty] = signal;
             if (!this.IsCurrentFight(signal.RoomId))
             {
                 return;
@@ -83,9 +82,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
 
         private bool TryPresentLatest()
         {
-            return this.hasLatest
-                && this.latest.RoomId == this.roomId
-                && this.TryPresent(this.latest);
+            return this.roomId != null
+                && this.progressByRoom.TryGetValue(this.roomId, out var signal)
+                && this.TryPresent(signal);
         }
 
         private bool TryPresent(WaveProgressSignal signal)

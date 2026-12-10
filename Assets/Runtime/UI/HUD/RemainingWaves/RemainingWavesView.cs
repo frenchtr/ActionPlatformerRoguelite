@@ -65,22 +65,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
             }
 
             this.ApplyFill(Mathf.Clamp01(fill), immediate);
-            if (!immediate)
+            if (!this.ShouldFadeIn(immediate))
             {
                 return;
             }
 
-            this.dismissArmed = false;
-            this.StopMotion();
-            if (this.canvasGroup == null)
-            {
-                return;
-            }
-
-            this.canvasGroup.alpha = 0f;
-            this.canvasGroup.blocksRaycasts = false;
-            this.canvasGroup.interactable = false;
-            this.showTween = Tween.Alpha(this.canvasGroup, 1f, this.showTweenSettings);
+            this.FadeIn();
         }
 
         public void Dismiss()
@@ -140,6 +130,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
             Tween.UIFillAmount(this.fillImage, fill, this.fillTweenSettings);
         }
 
+        private bool ShouldFadeIn(bool immediate)
+        {
+            if (immediate)
+            {
+                return true;
+            }
+
+            if (this.canvasGroup == null || this.showTween.isAlive)
+            {
+                return false;
+            }
+
+            return this.canvasGroup.alpha < 0.999f;
+        }
+
+        private void FadeIn()
+        {
+            this.dismissArmed = false;
+            this.StopMotion();
+            if (this.canvasGroup == null)
+            {
+                return;
+            }
+
+            this.canvasGroup.blocksRaycasts = false;
+            this.canvasGroup.interactable = false;
+            if (this.canvasGroup.alpha >= 0.999f)
+            {
+                return;
+            }
+
+            this.showTween = Tween.Alpha(this.canvasGroup, 1f, this.showTweenSettings);
+        }
+
         private void StopMotion()
         {
             if (this.visibility.isAlive)
@@ -154,6 +178,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
             }
 
             this.showTween = default;
+            if (this.canvasGroup != null)
+            {
+                Tween.StopAll(this.canvasGroup);
+            }
         }
 
         private void SetHidden()

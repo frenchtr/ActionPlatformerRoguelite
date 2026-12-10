@@ -147,8 +147,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
+            var alreadyArmed = this.Phase != EncounterSessionPhase.Dormant;
             this.Arm();
             this.script.OnPlayerEnteredRoom();
+            if (alreadyArmed)
+            {
+                this.PublishCurrentWaveProgress();
+            }
         }
 
         public void Tick(float deltaTime)
@@ -311,6 +316,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.script.OnCombatantDied();
             this.PublishIfCleared();
             this.PublishWaveProgressIfChanged();
+        }
+
+        private void PublishCurrentWaveProgress()
+        {
+            if (this.bus == null || this.script is not IWaveProgressSource source)
+            {
+                return;
+            }
+
+            if (!source.TryCopyWaveProgress(out var progress))
+            {
+                return;
+            }
+
+            this.hasWaveProgress = true;
+            this.lastWaveProgress = progress;
+            this.PublishWaveProgress(progress);
         }
 
         private void PublishWaveProgressIfChanged()
