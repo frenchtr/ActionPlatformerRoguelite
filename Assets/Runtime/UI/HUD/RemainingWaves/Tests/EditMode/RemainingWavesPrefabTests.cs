@@ -27,7 +27,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
 
             Assert.That(prefab.GetComponent<RemainingWavesWidget>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<RemainingWavesView>(), Is.Not.Null);
-            Assert.That(caption.text, Is.EqualTo(RemainingWavesView.Caption));
             Assert.That(caption.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Left));
             Assert.That(caption.fontSize, Is.EqualTo(UiTypeScale.Caption));
             Assert.That(fraction.fontSize, Is.EqualTo(UiTypeScale.Readout));

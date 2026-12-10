@@ -8,8 +8,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
 {
     public sealed class RemainingWavesView : MonoBehaviour, IRemainingWavesView
     {
-        public const string Caption = "Waves completed";
-
         [SerializeField]
         private CanvasGroup canvasGroup;
 
@@ -97,7 +95,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
         {
             if (this.captionLabel != null)
             {
-                this.captionLabel.text = Caption;
                 this.captionLabel.fontSize = UiTypeScale.Caption;
                 this.captionLabel.color = DialogChromePalette.Ink;
                 this.captionLabel.alignment = TextAlignmentOptions.MidlineLeft;
