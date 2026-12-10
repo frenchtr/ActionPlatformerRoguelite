@@ -1,6 +1,9 @@
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -21,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         private StartingWeaponDefinition bow;
         private StartingWeaponDefinition sword;
         private CharacterAnimator animator;
+        private RecordingAudio recorder;
 
         [SetUp]
         public void SetUp()
@@ -315,6 +319,170 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.player.GetComponentInChildren<ChargeOnHoldTrigger>(true), Is.Not.Null);
             Assert.That(this.weapon.RangedAttackClip, Is.Not.Null);
             Assert.That(this.weapon.RangedAttackClip.name, Is.EqualTo("RangeAttack1"));
+
+            var audio = asset.BowPrefab.GetComponent<BowFeedbackAudio>();
+            Assert.That(audio.DrawCue.name, Is.EqualTo("Bow Draw"));
+            Assert.That(audio.ReleaseCue.name, Is.EqualTo("Bow Release"));
+            Assert.That(audio.ImpactCue.name, Is.EqualTo("Bow Impact"));
+            Assert.That(audio.DrawCue.Resource, Is.Not.Null);
+            Assert.That(audio.ReleaseCue.Resource, Is.Not.Null);
+            Assert.That(audio.ImpactCue.Resource, Is.Not.Null);
+            var mesh = asset.BowPrefab.GetComponent<BowHeldProps>().Mesh;
+            Assert.That(mesh, Is.Not.Null);
+            Assert.That(mesh.vertexCount, Is.GreaterThan(50));
+        }
+
+        [Test]
+        public void Draw_PlaysOnce_AndReleasePlaysOnlyWhenTheArrowLooses()
+        {
+            var cues = this.BindAudio();
+            this.BeginDraw();
+            Assert.That(this.recorder.Played, Is.EqualTo(new[] { cues.Draw }));
+            this.Draw(0.2f);
+            Assert.That(this.recorder.Played.Count, Is.EqualTo(1));
+
+            this.Release();
+
+            Assert.That(this.recorder.Played, Is.EqualTo(new[] { cues.Draw, cues.Release }));
+        }
+
+        [Test]
+        public void Cancel_DoesNotPlayTheRelease()
+        {
+            var cues = this.BindAudio();
+            this.BeginDraw();
+            this.recorder.Played.Clear();
+
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackCancelled = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+
+            Assert.That(this.recorder.Played, Is.Empty);
+            Assert.That(cues.Release, Is.Not.Null);
+        }
+
+        [Test]
+        public void Arrow_PlaysImpactWhenItHits()
+        {
+            var cues = this.BindAudio();
+            this.ReleaseTap();
+            var arrow = FindArrow();
+            for (var i = 0; i < 12 && arrow != null; i++)
+            {
+                arrow.Tick(0.1f);
+                arrow = FindArrow();
+            }
+
+            Assert.That(this.recorder.Played, Does.Contain(cues.Impact));
+        }
+
+        [Test]
+        public void FullDraw_PulsesASmallShakeOnlyWhileHeldAtMax()
+        {
+            this.BeginDraw();
+            this.Draw(0.2f);
+            var feedback = this.player.GetComponentInChildren<BowDrawFeedback>();
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(0));
+
+            this.Draw(0.75f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
+            this.Draw(0.05f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
+            this.Draw(0.09f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Equip_SwapsSwordAndShieldModels_WithoutMovingTheSlots()
+        {
+            var weaponSlot = new GameObject("WeaponSlot").transform;
+            weaponSlot.SetParent(this.player.transform, false);
+            var weaponRotation = Quaternion.Euler(10f, 20f, 30f);
+            var shieldRotation = Quaternion.Euler(0f, 90f, 0f);
+            weaponSlot.localPosition = new Vector3(1f, 2f, 3f);
+            weaponSlot.localRotation = weaponRotation;
+            weaponSlot.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+            var sword = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            sword.name = "Sword";
+            sword.transform.SetParent(weaponSlot, false);
+
+            var shieldSlot = new GameObject("ArmorSlot").transform;
+            shieldSlot.SetParent(this.player.transform, false);
+            shieldSlot.localPosition = new Vector3(-4f, 5f, 6f);
+            shieldSlot.localRotation = shieldRotation;
+            var shield = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            shield.name = "Shield";
+            shield.transform.SetParent(shieldSlot, false);
+
+            var props = this.player.GetComponentInChildren<BowHeldProps>();
+            props.Mesh = sword.GetComponent<MeshFilter>().sharedMesh;
+            props.Show(this.player.transform);
+
+            Assert.That(weaponSlot.localPosition, Is.EqualTo(new Vector3(1f, 2f, 3f)));
+            Assert.That(Quaternion.Dot(weaponSlot.localRotation, weaponRotation), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(weaponSlot.localScale, Is.EqualTo(new Vector3(1.5f, 1.5f, 1.5f)));
+            Assert.That(shieldSlot.localPosition, Is.EqualTo(new Vector3(-4f, 5f, 6f)));
+            Assert.That(Quaternion.Dot(shieldSlot.localRotation, shieldRotation), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(sword.activeSelf, Is.False);
+            Assert.That(shield.activeSelf, Is.False);
+            Assert.That(weaponSlot.Find("Bow"), Is.Not.Null);
+            Assert.That(shieldSlot.Find("Bow"), Is.Not.Null);
+
+            this.weapon.Equip(this.sword);
+            Assert.That(sword.activeSelf, Is.True);
+            Assert.That(shield.activeSelf, Is.True);
+            Assert.That(weaponSlot.Find("Bow"), Is.Null);
+            Assert.That(shieldSlot.Find("Bow"), Is.Null);
+        }
+
+        [Test]
+        public void Bow_OverridesSwingAndMoveSwingWithRangeAttack1()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StartingWeaponCatalog>(
+                "Assets/Runtime/Run/StartingWeapons/Starting Weapon Catalog.asset");
+            this.weapon.Equip(this.sword);
+            this.weapon.Equip(catalog.Weapons[2]);
+
+            var rig = this.player.AddComponent<Animator>();
+            rig.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+                PlayerAnimatorBuilder.ControllerPath);
+            var serialized = new SerializedObject(this.animator);
+            serialized.FindProperty("animator").objectReferenceValue = rig;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            this.animator.Apply(0.016f);
+
+            var over = rig.runtimeAnimatorController as AnimatorOverrideController;
+            Assert.That(over, Is.Not.Null);
+            var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            over.GetOverrides(pairs);
+            var replaced = pairs.FindAll(pair =>
+                pair.Key != null
+                && pair.Value != null
+                && pair.Value.name == "RangeAttack1"
+                && !ReferenceEquals(pair.Value, pair.Key));
+            Assert.That(replaced.Count, Is.GreaterThanOrEqualTo(2));
+            Assert.That(replaced.Exists(pair => pair.Key.name.Contains("MoveAttack")), Is.True);
+            Assert.That(
+                pairs.Exists(pair => pair.Key != null && pair.Key.name.Contains("Idle") && pair.Value != null && pair.Value.name == "RangeAttack1"),
+                Is.False);
+        }
+
+        private (SoundCue Draw, SoundCue Release, SoundCue Impact) BindAudio()
+        {
+            this.recorder = new RecordingAudio();
+            var draw = ScriptableObject.CreateInstance<SoundCue>();
+            var release = ScriptableObject.CreateInstance<SoundCue>();
+            var impact = ScriptableObject.CreateInstance<SoundCue>();
+            var audio = this.player.GetComponentInChildren<BowFeedbackAudio>();
+            audio.UseAudio(this.recorder);
+            audio.DrawCue = draw;
+            audio.ReleaseCue = release;
+            audio.ImpactCue = impact;
+            return (draw, release, impact);
         }
 
         private void BeginDraw()
@@ -419,6 +587,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             Assert.That(method, Is.Not.Null, methodName);
             method.Invoke(target, null);
+        }
+
+        private sealed class RecordingAudio : IAudioService
+        {
+            public readonly List<SoundCue> Played = new();
+
+            public void Play(SoundCue cue)
+            {
+                this.Played.Add(cue);
+            }
+
+            public void Play(SoundCue cue, float volume)
+            {
+                this.Played.Add(cue);
+            }
+
+            public void PlayAt(SoundCue cue, Vector3 worldPosition)
+            {
+                this.Played.Add(cue);
+            }
+
+            public void Stop(SoundCue cue)
+            {
+            }
+
+            public void Crossfade(SoundCue cue, float durationSeconds)
+            {
+            }
+
+            public void TransitionTo(AudioSnapshotId snapshot)
+            {
+            }
+
+            public void SetBusVolume(AudioBus bus, float linear01)
+            {
+            }
         }
     }
 }
