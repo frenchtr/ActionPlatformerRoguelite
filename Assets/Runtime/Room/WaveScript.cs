@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// Horde wave content: state, spawn, motor sync, scene move, squad register, endless flag.
     /// Reads the director's serialized fields when a method runs.
     /// </summary>
-    public sealed class WaveScript : IEncounterScript
+    public sealed class WaveScript : IEncounterScript, IWaveProgressSource
     {
         private readonly RoomWaveDirector host;
         private EncounterClearTracker tracker;
@@ -45,6 +45,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         }
 
         public bool SuppressClearPublish => this.host.EndlessMode;
+
+        public bool TryCopyWaveProgress(out WaveProgress progress)
+        {
+            var state = this.host.WaveState;
+            if (state == null)
+            {
+                progress = default;
+                return false;
+            }
+
+            progress = state.CopyProgress();
+            return true;
+        }
 
         public void OnSessionArmed()
         {
