@@ -50,6 +50,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
+        public void MenuLayers_RaycastAsScreenSpaceOverlays()
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/UI/UIRoot.prefab");
+            foreach (var layerName in new[] { "Screens", "Overlays", "System" })
+            {
+                var canvas = FindNamed(root.transform, layerName).GetComponent<Canvas>();
+                Assert.That(canvas, Is.Not.Null, layerName);
+                Assert.That(canvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay), layerName);
+                Assert.That(canvas.GetComponent<GraphicRaycaster>(), Is.Not.Null, layerName);
+            }
+        }
+
+        [Test]
         public void BloodVignette_DoesNotRaycast()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
