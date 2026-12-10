@@ -119,6 +119,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
         }
 
         [Test]
+        public void Pulse_ScalesFromTheCenterWithoutMovingTheRect()
+        {
+            var fixture = Fixture.Create();
+            var rect = (RectTransform)fixture.View.transform;
+            var bottomRight = new Vector2(1f, 0f);
+            rect.anchorMin = bottomRight;
+            rect.anchorMax = bottomRight;
+            rect.pivot = new Vector2(1f, 0f);
+            rect.sizeDelta = new Vector2(300f, 52f);
+            rect.anchoredPosition = new Vector2(-120f, 40f);
+
+            try
+            {
+                fixture.View.SetPendingCount(1);
+
+                Assert.That(rect.pivot, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(-270f, 66f)));
+                Assert.That(rect.anchorMin, Is.EqualTo(bottomRight));
+                Assert.That(rect.anchorMax, Is.EqualTo(bottomRight));
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
         public void Disable_ResetsPulseScale()
         {
             var fixture = Fixture.Create();
