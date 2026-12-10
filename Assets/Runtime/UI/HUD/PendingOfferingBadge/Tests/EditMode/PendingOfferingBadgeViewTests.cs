@@ -79,15 +79,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
         }
 
         [Test]
-        public void SetPendingCount_HoldsAttentionAndResetsHotkeyScale()
+        public void SetPendingCount_HoldsAttentionAndResetsPulse()
         {
             var fixture = Fixture.Create();
             var root = fixture.BindingRoot.transform.parent;
             var stroke = CreateImage(root, "Stroke");
             stroke.gameObject.SetActive(false);
+            var accent = CreateImage(root, "Accent");
             var title = CreateText(root, "Title");
             var chrome = root.gameObject.AddComponent<DialogOptionChrome>();
             SetField(chrome, "stroke", stroke);
+            SetField(chrome, "accent", accent);
             SetField(chrome, "title", title);
 
             try
@@ -96,15 +98,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
 
                 Assert.That(stroke.gameObject.activeSelf, Is.True);
                 Assert.That(stroke.color, Is.EqualTo(DialogChromePalette.Ember));
+                Assert.That(accent.color, Is.EqualTo(DialogChromePalette.Ember));
                 Assert.That(title.color, Is.EqualTo(DialogChromePalette.Ink));
 
+                fixture.View.transform.localScale = new Vector3(1.06f, 1.06f, 1.06f);
+                accent.color = Color.white;
                 fixture.View.SetPendingCount(0);
                 fixture.Button.interactable = true;
                 chrome.Refresh();
 
                 Assert.That(stroke.gameObject.activeSelf, Is.False);
                 Assert.That(title.color, Is.EqualTo(DialogChromePalette.InkDim));
-                Assert.That(fixture.BindingRoot.transform.localScale, Is.EqualTo(Vector3.one));
+                Assert.That(accent.color, Is.EqualTo(DialogChromePalette.Option));
+                Assert.That(fixture.View.transform.localScale, Is.EqualTo(Vector3.one));
             }
             finally
             {
@@ -113,21 +119,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
         }
 
         [Test]
-        public void Disable_ResetsHotkeyScale()
+        public void Disable_ResetsPulseScale()
         {
             var fixture = Fixture.Create();
 
             try
             {
                 fixture.View.SetPendingCount(1);
-                fixture.BindingRoot.transform.localScale = new Vector3(1.06f, 1.06f, 1.06f);
+                fixture.View.transform.localScale = new Vector3(1.06f, 1.06f, 1.06f);
 
                 // Batch Edit Mode does not dispatch OnDisable when the behaviour is disabled.
                 typeof(PendingOfferingBadgeView)
                     .GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(fixture.View, null);
 
-                Assert.That(fixture.BindingRoot.transform.localScale, Is.EqualTo(Vector3.one));
+                Assert.That(fixture.View.transform.localScale, Is.EqualTo(Vector3.one));
             }
             finally
             {
