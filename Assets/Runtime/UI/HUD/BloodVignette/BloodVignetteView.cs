@@ -10,20 +10,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
         private Image image;
 
         [SerializeField]
-        [Tooltip("How PrimeTween eases the image alpha toward the curve's target.")]
+        [Tooltip("How PrimeTween eases the In-beat peak when health changes. The peak is the health-curve alpha.")]
         private TweenSettings alphaTweenSettings = new(0.35f, Ease.OutQuad);
 
         [SerializeField]
-        [Tooltip("Target alpha for a health percent. Horizontal axis is health. Vertical axis is alpha.")]
+        [Tooltip("Peak alpha for a health percent. An In beat fades to this. Horizontal axis is health. Vertical axis is alpha.")]
         private AnimationCurve alphaByHealth = DefaultAlphaByHealth();
 
         [SerializeField]
-        [Range(0f, 1f)]
-        [Tooltip("How far an In beat lifts alpha toward opaque, as a fraction of the headroom above the health curve. Out fades that lift away.")]
-        private float pulseStrength = 0.4f;
-
-        [SerializeField]
-        [Tooltip("How PrimeTween eases the heartbeat lift in and back out.")]
+        [Tooltip("How PrimeTween eases an In beat up to the health-curve alpha, and an Out beat back to clear.")]
         private TweenSettings pulseTweenSettings = new(0.08f, Ease.OutQuad);
 
         private float baseOpacity;
@@ -102,15 +97,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
         }
 
         /// <summary>
-        /// Health-curve alpha plus a beat lift. The lift spends <paramref name="pulseStrength"/> of the
-        /// remaining headroom, so a nearly opaque vignette still throbs and a clear one can show the beat.
+        /// Envelope 1 is the health-curve alpha. Envelope 0 is clear.
         /// </summary>
-        public static float DisplayAlpha(float baseOpacity, float pulseStrength, float envelope)
+        public static float DisplayAlpha(float curveOpacity, float envelope)
         {
-            baseOpacity = Mathf.Clamp01(baseOpacity);
-            pulseStrength = Mathf.Clamp01(pulseStrength);
+            curveOpacity = Mathf.Clamp01(curveOpacity);
             envelope = Mathf.Clamp01(envelope);
-            return baseOpacity + ((1f - baseOpacity) * pulseStrength * envelope);
+            return curveOpacity * envelope;
         }
 
         private void TweenEnvelope(float target)
@@ -141,7 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
             }
 
             var color = this.image.color;
-            color.a = DisplayAlpha(this.baseOpacity, this.pulseStrength, this.envelope);
+            color.a = DisplayAlpha(this.baseOpacity, this.envelope);
             this.image.color = color;
         }
 

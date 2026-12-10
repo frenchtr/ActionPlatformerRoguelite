@@ -116,7 +116,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  pulseStrength: 0.4
   pulseTweenSettings:
     duration: 0.08
     ease: 6
