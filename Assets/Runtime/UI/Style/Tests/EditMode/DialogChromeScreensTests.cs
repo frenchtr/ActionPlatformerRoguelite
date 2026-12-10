@@ -36,6 +36,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
                 Assert.That(rowLabel.color, Is.EqualTo(DialogChromePalette.InkDim));
                 Assert.That(rowLabel.fontSize, Is.EqualTo(UiTypeScale.Body));
                 Assert.That(Find(row, "Fill").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
+                var track = Find(row, "Background").GetComponent<RectTransform>();
+                var fillArea = Find(row, "Fill Area").GetComponent<RectTransform>();
+                Assert.That(track.anchorMin.y, Is.EqualTo(fillArea.anchorMin.y));
+                Assert.That(track.anchorMax.y, Is.EqualTo(fillArea.anchorMax.y));
+                Assert.That(track.sizeDelta.y, Is.EqualTo(0f));
+                Assert.That(Find(row, "Background").GetComponent<Image>().raycastTarget, Is.True);
                 Assert.That(Find(row, "Handle").GetComponent<RectTransform>().sizeDelta, Is.EqualTo(new Vector2(8f, 8f)));
                 Assert.That(Find(row, "Slider").GetComponent<VolumeRowChrome>(), Is.Not.Null);
                 var percent = Find(row, "Percent").GetComponent<TMP_Text>();
