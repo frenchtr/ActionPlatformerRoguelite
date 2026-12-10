@@ -25,6 +25,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.raycaster != null)
             {
                 this.raycaster.enabled = enabled;
+                return;
+            }
+
+            // The HUD layer does not own the GraphicRaycaster. The HUD prefab's
+            // overlay canvas does, and that canvas sorts in front of the menus.
+            var raycasters = this.GetComponentsInChildren<GraphicRaycaster>(true);
+            for (var i = 0; i < raycasters.Length; i++)
+            {
+                if (raycasters[i] != null)
+                {
+                    raycasters[i].enabled = enabled;
+                }
             }
         }
 

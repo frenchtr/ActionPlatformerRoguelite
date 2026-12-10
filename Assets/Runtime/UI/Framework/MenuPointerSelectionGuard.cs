@@ -8,7 +8,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
     /// <summary>
     /// APR-227: a mouse press clears EventSystem selection before the control can take it back.
-    /// Remember focus before the input module runs, then repair it after the press.
+    /// Remember focus before the input module runs, then put it back while that menu is open.
+    /// The repair does not wait for the click action: a press can be consumed before this
+    /// component sees it, and the highlight would otherwise stay gone.
     /// A release that closes a menu stays cleared, because that control is no longer active.
     /// </summary>
     [DefaultExecutionOrder(-10000)]
@@ -42,12 +44,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             }
 
             var module = this.GetComponent<InputSystemUIInputModule>();
-            if (!ClickHappened(module))
+            GameObject hit = null;
+            if (ClickHappened(module))
             {
-                return;
+                TryGetClickHit(eventSystem, module, this.raycastResults, out hit);
             }
 
-            TryGetClickHit(eventSystem, module, this.raycastResults, out var hit);
             MenuPointerSelection.Apply(eventSystem, this.remembered, hit);
         }
 
@@ -139,12 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             };
             results.Clear();
             eventSystem.RaycastAll(eventData, results);
-            if (results.Count == 0)
-            {
-                return false;
-            }
-
-            hit = results[0].gameObject;
+            hit = MenuPointerSelection.ChooseHit(results);
             return hit != null;
         }
     }

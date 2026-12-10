@@ -218,7 +218,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private void RefreshLayerRaycasters()
         {
-            this.SetLayerRaycaster(UILayerId.HUD, true);
+            var menuOpen = this.activeScreen != null || this.overlayStack.Count > 0;
+            this.SetLayerRaycaster(UILayerId.HUD, !menuOpen);
             this.SetLayerRaycaster(UILayerId.Screens, this.activeScreen != null);
             this.SetLayerRaycaster(UILayerId.Overlays, this.overlayStack.Count > 0);
             this.SetLayerRaycaster(UILayerId.Background, false);

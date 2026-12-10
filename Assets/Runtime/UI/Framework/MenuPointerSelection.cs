@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -9,8 +10,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
     /// The input module clears the current selection on pointer down, and
     /// <see cref="Selectable.OnPointerDown"/> only puts it back when the raycast
     /// hits an interactable control whose navigation is not None.
-    /// A press on a sold card, a scrollbar, the gap inside a dialog, or a chip
-    /// that does not raycast therefore drops the highlight.
+    /// While a menu is open, a press that does not land on one of its controls
+    /// keeps the highlight, including the dimmer, dialog padding, and HUD graphics
+    /// that sit in front of the menu canvas.
     /// </summary>
     public static class MenuPointerSelection
     {
@@ -21,25 +23,55 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return;
             }
 
-            if (pointerHit == null)
-            {
-                KeepOpenMenuFocus(eventSystem, remembered, ScreenOf(remembered));
-                return;
-            }
-
-            var selectable = pointerHit.GetComponentInParent<Selectable>();
-            if (TakesFocus(selectable))
+            var selectable = pointerHit != null ? pointerHit.GetComponentInParent<Selectable>() : null;
+            if (TakesFocus(selectable) && BelongsToOpenMenu(selectable.gameObject, remembered))
             {
                 eventSystem.SetSelectedGameObject(selectable.gameObject);
                 return;
             }
 
-            if (IsDismissSurface(pointerHit))
+            var screen = pointerHit != null ? pointerHit.GetComponentInParent<UIScreen>() : null;
+            if (screen == null || !screen.isActiveAndEnabled)
             {
-                return;
+                screen = ScreenOf(remembered);
             }
 
-            KeepOpenMenuFocus(eventSystem, remembered, pointerHit.GetComponentInParent<UIScreen>());
+            KeepOpenMenuFocus(eventSystem, remembered, screen);
+        }
+
+        /// <summary>
+        /// Prefers a menu control behind a HUD graphic. The HUD canvas is screen-space
+        /// overlay, so its raycasts sort in front of the world-space menu canvases.
+        /// </summary>
+        public static GameObject ChooseHit(IReadOnlyList<RaycastResult> results)
+        {
+            if (results == null || results.Count == 0)
+            {
+                return null;
+            }
+
+            GameObject front = null;
+            for (var i = 0; i < results.Count; i++)
+            {
+                var candidate = results[i].gameObject;
+                if (candidate == null)
+                {
+                    continue;
+                }
+
+                if (front == null)
+                {
+                    front = candidate;
+                }
+
+                var selectable = candidate.GetComponentInParent<Selectable>();
+                if (TakesFocus(selectable) && selectable.GetComponentInParent<UIScreen>() != null)
+                {
+                    return candidate;
+                }
+            }
+
+            return front;
         }
 
         private static void KeepOpenMenuFocus(EventSystem eventSystem, GameObject remembered, UIScreen screen)
@@ -63,28 +95,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             return remembered != null ? remembered.GetComponentInParent<UIScreen>() : null;
         }
 
-        /// <summary>
-        /// Hub and shop dialogs use a full-screen child named Dimmer as the outside-the-window click catcher.
-        /// </summary>
-        private static bool IsDismissSurface(GameObject hit)
+        private static bool BelongsToOpenMenu(GameObject selectable, GameObject remembered)
         {
-            var current = hit.transform;
-            while (current != null)
+            var screen = selectable.GetComponentInParent<UIScreen>();
+            if (screen != null && screen.isActiveAndEnabled)
             {
-                if (current.name == "Dimmer")
-                {
-                    return true;
-                }
-
-                if (current.GetComponent<UIScreen>() != null)
-                {
-                    return false;
-                }
-
-                current = current.parent;
+                return true;
             }
 
-            return false;
+            var menu = ScreenOf(remembered);
+            return menu == null || !menu.isActiveAndEnabled;
         }
 
         private static bool TakesFocus(Selectable selectable)
