@@ -291,14 +291,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.RangedAttackClip, Is.Not.Null);
             Assert.That(this.weapon.RangedAttackClip.name, Is.EqualTo("RangeAttack1"));
 
-            var audio = asset.GetComponent<BowFeedbackAudio>();
+            var audio = asset.GetComponentInChildren<BowFeedbackAudio>();
             Assert.That(audio.DrawCue.name, Is.EqualTo("Bow Draw"));
             Assert.That(audio.ReleaseCue.name, Is.EqualTo("Bow Release"));
             Assert.That(audio.ImpactCue.name, Is.EqualTo("Bow Impact"));
             Assert.That(audio.DrawCue.Resource, Is.Not.Null);
             Assert.That(audio.ReleaseCue.Resource, Is.Not.Null);
             Assert.That(audio.ImpactCue.Resource, Is.Not.Null);
-            var mesh = asset.GetComponent<BowHeldProps>().Mesh;
+            var mesh = asset.GetComponentInChildren<BowHeldProps>().Mesh;
             Assert.That(mesh, Is.Not.Null);
             Assert.That(mesh.vertexCount, Is.GreaterThan(50));
         }
@@ -517,16 +517,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         private static GameObject CreateBowTemplate()
         {
             var template = new GameObject("Bow");
-            WeaponCast.PopulateBow(template);
-            template.GetComponent<ChargeOnHoldTrigger>().SetMaxChargeSeconds(0.75f);
-            template.GetComponent<TimedRecovery>().SetDuration(0.35f);
-            var shot = template.GetComponent<BowShot>();
-            shot.FullDamage = 12f;
-            shot.MinDamageFraction = 0.35f;
-            shot.MinSpeed = 8f;
-            shot.MaxSpeed = 24f;
-            shot.Lifetime = 0.6f;
-            shot.HitboxSize = new Vector3(0.4f, 0.4f, 0.6f);
+            WeaponCast.ApplyBow(template);
             return template;
         }
 

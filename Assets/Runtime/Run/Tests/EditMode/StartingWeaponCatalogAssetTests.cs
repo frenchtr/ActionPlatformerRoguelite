@@ -41,22 +41,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(bow.Attack, Is.EqualTo(StartingWeaponAttack.Bow));
             Assert.That(bow.Prefab, Is.Not.Null);
             var prefab = bow.Prefab;
-            Assert.That(prefab.GetComponent<ChargeOnHoldTrigger>().MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
-            Assert.That(prefab.GetComponent<BowShot>().FullDamage, Is.EqualTo(12f).Within(0.001f));
-            Assert.That(prefab.GetComponent<BowShot>().MinDamageFraction, Is.EqualTo(0.35f).Within(0.001f));
-            Assert.That(prefab.GetComponent<BowShot>().MinSpeed, Is.EqualTo(8f).Within(0.001f));
-            Assert.That(prefab.GetComponent<BowShot>().MaxSpeed, Is.EqualTo(24f).Within(0.001f));
-            Assert.That(prefab.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.35f).Within(0.001f));
-            Assert.That(prefab.GetComponent<BowPresentation>().LooseClip.name, Is.EqualTo("RangeAttack1"));
+            Assert.That(prefab.GetComponent<Ability>(), Is.Null);
+            Assert.That(prefab.GetComponent<WeaponDefense>().ParryRange, Is.EqualTo(3.25f).Within(0.001f));
+            Assert.That(prefab.GetComponent<WeaponDefense>().ChipDamageFraction, Is.EqualTo(0.5f).Within(0.001f));
+            var shot = prefab.transform.Find(WeaponCast.ShotChildName);
+            Assert.That(shot, Is.Not.Null);
+            Assert.That(shot.GetComponent<ChargeOnHoldTrigger>().MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowShot>().FullDamage, Is.EqualTo(12f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowShot>().MinDamageFraction, Is.EqualTo(0.35f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowShot>().MinSpeed, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowShot>().MaxSpeed, Is.EqualTo(24f).Within(0.001f));
+            Assert.That(shot.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.35f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowPresentation>().LooseClip.name, Is.EqualTo("RangeAttack1"));
 
-            var audio = prefab.GetComponent<BowFeedbackAudio>();
+            var audio = shot.GetComponent<BowFeedbackAudio>();
             Assert.That(audio.DrawCue.name, Is.EqualTo("Bow Draw"));
             Assert.That(audio.ReleaseCue.name, Is.EqualTo("Bow Release"));
             Assert.That(audio.ImpactCue.name, Is.EqualTo("Bow Impact"));
             Assert.That(audio.DrawCue.Resource, Is.Not.Null);
             Assert.That(audio.ReleaseCue.Resource, Is.Not.Null);
             Assert.That(audio.ImpactCue.Resource, Is.Not.Null);
-            Assert.That(prefab.GetComponent<BowHeldProps>().Mesh.vertexCount, Is.GreaterThan(50));
+            Assert.That(shot.GetComponent<BowHeldProps>().Mesh.vertexCount, Is.GreaterThan(50));
         }
 
         private static void AssertProfile(
