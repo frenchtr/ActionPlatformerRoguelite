@@ -98,11 +98,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void SwingPlayback_FillsTheRestOfTheClipAcrossRecovery()
+        public void SwingPlayback_PlaysTheTailAtAuthoredSpeed()
         {
-            Assert.That(
-                CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.28f),
-                Is.EqualTo(0.56f / 0.28f).Within(0.0001f));
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.28f), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.05f), Is.EqualTo(1f));
             Assert.That(CharacterAnimationPose.SwingPlayback(0.8f, 0.24f, 0.8f, 0f, 0.1f), Is.EqualTo(0f));
         }
 

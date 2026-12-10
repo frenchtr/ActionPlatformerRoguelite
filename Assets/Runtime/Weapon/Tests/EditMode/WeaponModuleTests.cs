@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.player.SetActive(false);
             this.weapon = this.player.AddComponent<WeaponModule>();
             WeaponCast.Populate(this.player);
-            var resolver = this.player.GetComponent<ForwardBoxResolver>();
+            var resolver = this.player.GetComponentInChildren<ForwardBoxResolver>(true);
             resolver.HitboxSize = new Vector3(2f, 1.6f, 1.5f);
             resolver.ForwardOffset = 1.3f;
             resolver.HeightOffset = 1f;
@@ -209,6 +209,74 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(this.weapon.IsAttacking, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+        }
+
+        [Test]
+        public void Swing_FacingLeft_LocksThatSideWhenTheHitOpens()
+        {
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = -1,
+                DeltaTime = 0.016f,
+            };
+
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(this.weapon.IsAttacking, Is.True);
+            Assert.That(context.LockFacing, Is.True);
+            Assert.That(context.FacingSign, Is.EqualTo(-1));
+            Assert.That(this.weapon.FacingSign, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void Windup_FacingLeft_LocksTheHitToThatSide()
+        {
+            var windup = this.player.GetComponentInChildren<TimedWindup>(true);
+            windup.SetDuration(0.05f);
+
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = -1,
+                DeltaTime = 0.016f,
+            };
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Windup));
+            Assert.That(context.LockFacing, Is.False);
+            Assert.That(context.FacingSign, Is.EqualTo(-1));
+
+            context.Command = default;
+            context.DeltaTime = 0.05f;
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(this.weapon.IsAttacking, Is.True);
+            Assert.That(context.LockFacing, Is.True);
+            Assert.That(context.FacingSign, Is.EqualTo(-1));
+            Assert.That(this.weapon.FacingSign, Is.EqualTo(-1));
+
+            context.DeltaTime = 0.016f;
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(this.weapon.IsAttacking, Is.True);
+            Assert.That(context.LockFacing, Is.True);
+            Assert.That(context.FacingSign, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void Windup_DelaysFiringUntilTheWindupElapses()
+        {
+            var windup = this.player.GetComponentInChildren<TimedWindup>(true);
+            windup.SetDuration(0.08f);
+
+            this.Swing(facingSign: 1);
+
+            Assert.That(this.weapon.IsAttacking, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Windup));
+            Assert.That(this.weapon.TryCopySwingTiming(out var untilImpact, out var followThrough), Is.True);
+            Assert.That(untilImpact, Is.EqualTo(0.08f - 0.016f + 0.12f).Within(0.0001f));
+            Assert.That(followThrough, Is.EqualTo(0f));
         }
 
         [Test]

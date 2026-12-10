@@ -385,6 +385,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             {
             }
 
+            public void SetBaseline(float chipDamageFraction)
+            {
+                this.ChipDamageFraction = chipDamageFraction;
+            }
+
             public void ResetTuning()
             {
                 this.ResetCalls++;
