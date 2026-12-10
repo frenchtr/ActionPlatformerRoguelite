@@ -84,5 +84,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Paus
                 returningHome: false,
                 openedThisFrame: false));
         }
+
+        [Test]
+        public void ResumeOnCancel_WhenSettingsAreOpen_DoesNotResume()
+        {
+            Assert.IsFalse(PauseMenuPolicy.ResumeOnCancel(
+                pauseIsActive: true,
+                returningHome: false,
+                openedThisFrame: false,
+                settingsOpen: true));
+        }
+
+        [Test]
+        public void CloseSettingsOnCancel_WhenSettingsAreOpen_ClosesSettings()
+        {
+            Assert.IsTrue(PauseMenuPolicy.CloseSettingsOnCancel(
+                pauseIsActive: true,
+                settingsOpen: true,
+                openedThisFrame: false));
+        }
+
+        [Test]
+        public void CloseSettingsOnCancel_OnTheFramePauseOpened_DoesNotClose()
+        {
+            Assert.IsFalse(PauseMenuPolicy.CloseSettingsOnCancel(
+                pauseIsActive: true,
+                settingsOpen: true,
+                openedThisFrame: true));
+        }
+
+        [Test]
+        public void CloseSettingsOnCancel_WhenSettingsAreClosed_DoesNothing()
+        {
+            Assert.IsFalse(PauseMenuPolicy.CloseSettingsOnCancel(
+                pauseIsActive: true,
+                settingsOpen: false,
+                openedThisFrame: false));
+        }
     }
 }

@@ -594,7 +594,8 @@ MonoBehaviour:
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   renderers:
   - {fileID: 4814151824754306353}
-  flashColor: {r: 1, g: 0.35, b: 0.2, a: 1}
+  - {fileID: 3337872985965430069}
+  - {fileID: 3539146582242755831}
   flashDuration: 0.12
 --- !u!114 &6222146351061077084
 MonoBehaviour:
@@ -901,6 +902,21 @@ MonoBehaviour:
   swingWindowSeconds: 0.08
   footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
+--- !u!114 &8801950000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908715471982574841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f3a1c9e4b2d4a6f8e0c1d5b9a274631, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.EnemyGoldValue
+  amount: 8
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
 --- !u!1 &2190505469875902691
 GameObject:
   m_ObjectHideFlags: 0
@@ -1231,6 +1247,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+--- !u!23 &3337872985965430069 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2352266, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
+  m_PrefabInstance: {fileID: 3337872985967321535}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3337872985967171071 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
@@ -1293,6 +1314,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 020a0313a7a871140859265074b193d0, type: 3}
+--- !u!23 &3539146582242755831 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2321616, guid: 020a0313a7a871140859265074b193d0, type: 3}
+  m_PrefabInstance: {fileID: 3539146582244812839}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3539146582244650713 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 493310, guid: 020a0313a7a871140859265074b193d0, type: 3}
@@ -1420,18 +1446,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4760297846129222, guid: 9877270705d01b540aeaa38895b9f95b, type: 3}
   m_PrefabInstance: {fileID: 4839389302806287017}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8801950000000000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1908715471982574841}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7f3a1c9e4b2d4a6f8e0c1d5b9a274631, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.EnemyGoldValue
-  amount: 8
-  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
-  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}

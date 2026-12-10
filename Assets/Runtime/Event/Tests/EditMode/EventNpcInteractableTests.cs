@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -13,6 +15,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.Signals;
 using UnityEngine;
+using UnityEngine.TestTools;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
@@ -108,6 +111,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var root = CreateBoundRoot(layers, service, clock, gate);
             var dialog = CreateDialog(service);
             SetField(root, "eventDialogScreen", dialog);
+            var conversation = CreateLanternKeeperConversation();
 
             var roomObject = new GameObject("EventRoom");
             var npcObject = new GameObject("EventNpc");
@@ -120,6 +124,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 var npc = npcObject.AddComponent<EventNpcInteractable>();
                 SetField(npc, "signalBus", bus);
                 SetField(npc, "uiService", service);
+                SetField(npc, "conversation", conversation);
 
                 var clears = 0;
                 ISignalBus listener = bus;
@@ -159,6 +164,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(clears, Is.EqualTo(1));
                 Assert.That(npc.IsCleared, Is.True);
                 Assert.That(dialog.IsOpen, Is.False);
+                for (var frame = 0; frame < GameplayInputGate.DefaultUiReleaseHoldFrames; frame++)
+                {
+                    gate.Tick();
+                }
+
                 Assert.That(gate.IsLocked, Is.False);
                 Assert.That(Time.timeScale, Is.EqualTo(1f));
 
@@ -169,6 +179,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             finally
             {
                 Object.DestroyImmediate(dialog.gameObject);
+                Object.DestroyImmediate(conversation);
                 Object.DestroyImmediate(roomObject);
                 Object.DestroyImmediate(root.gameObject);
                 DestroyLayers(layers);
@@ -202,6 +213,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var sustain = CreateStub("Mending", OfferingKind.Sustain);
             var ability = CreateStub("Quickened Focus", OfferingKind.AbilityUpgrade);
             var pool = CreatePool(weapon, sustain, ability);
+            var rewards = CreateRewards(bus, pool);
+            var conversation = CreateLanternKeeperConversation(rewards);
             var expected = kind switch
             {
                 OfferingKind.WeaponUpgrade => weapon,
@@ -221,6 +234,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 SetField(npc, "signalBus", bus);
                 SetField(npc, "uiService", service);
                 SetField(npc, "offeringPool", pool);
+                SetField(npc, "rewardService", rewards);
+                SetField(npc, "conversation", conversation);
 
                 var clears = 0;
                 OfferingTakenSignal? taken = null;
@@ -261,6 +276,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             {
                 Object.DestroyImmediate(dialog.gameObject);
                 Object.DestroyImmediate(roomObject);
+                Object.DestroyImmediate(conversation);
+                Object.DestroyImmediate(rewards);
                 DestroyPool(pool);
                 Object.DestroyImmediate(root.gameObject);
                 DestroyLayers(layers);
@@ -285,6 +302,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var dialog = CreateDialog(service);
             SetField(root, "eventDialogScreen", dialog);
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+            var rewards = CreateRewards(bus, pool);
+            var conversation = CreateLanternKeeperConversation(rewards);
 
             var roomObject = new GameObject("EventRoom");
             var npcObject = new GameObject("EventNpc");
@@ -298,6 +317,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 SetField(npc, "signalBus", bus);
                 SetField(npc, "uiService", service);
                 SetField(npc, "offeringPool", pool);
+                SetField(npc, "rewardService", rewards);
+                SetField(npc, "conversation", conversation);
 
                 var clears = 0;
                 var taken = 0;
@@ -307,6 +328,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 
                 Assert.That(npc.TryOpenDialog(), Is.True);
                 Assert.That(dialog.TryChoose(1), Is.True);
+                LogAssert.Expect(LogType.Warning, "[Reward] No Sustain offering could be drawn.");
                 Assert.That(dialog.TryChoose(0), Is.True);
                 Assert.That(clears, Is.EqualTo(1));
                 Assert.That(taken, Is.EqualTo(0));
@@ -317,6 +339,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             {
                 Object.DestroyImmediate(dialog.gameObject);
                 Object.DestroyImmediate(roomObject);
+                Object.DestroyImmediate(conversation);
+                Object.DestroyImmediate(rewards);
                 Object.DestroyImmediate(pool);
                 Object.DestroyImmediate(root.gameObject);
                 DestroyLayers(layers);
@@ -327,6 +351,63 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Object.DestroyImmediate(bus);
                 Time.timeScale = 1f;
             }
+        }
+
+        private static RewardService CreateRewards(ScriptableSignalBus bus, CompositeOfferingPool pool)
+        {
+            var rewards = ScriptableObject.CreateInstance<RewardService>();
+            SetField(rewards, "signalBus", bus);
+            rewards.BindPool(pool);
+            return rewards;
+        }
+
+        private static ConversationAsset CreateLanternKeeperConversation(RewardService rewards = null)
+        {
+            var grudge = ConversationNode.Invoke(default, null, 3);
+            var wound = ConversationNode.Invoke(default, null, 6);
+            var nothing = ConversationNode.Invoke(default, null, 9);
+            if (rewards != null)
+            {
+                grudge.Action.AddListener(rewards.GrantWeaponUpgrade);
+                wound.Action.AddListener(rewards.GrantSustain);
+                nothing.Action.AddListener(rewards.GrantAbilityUpgrade);
+            }
+
+            var asset = ScriptableObject.CreateInstance<ConversationAsset>();
+            asset.SetCompiled(
+                default,
+                0,
+                new[]
+                {
+                    ConversationNode.Beat(
+                        default,
+                        null,
+                        LanternKeeperChoices.Line,
+                        string.Empty,
+                        new[] { 1, 4, 7 }),
+                    ConversationNode.Choice(
+                        default,
+                        LanternKeeperChoices.Grudge,
+                        LanternKeeperChoices.GrudgeReply,
+                        2),
+                    grudge,
+                    ConversationNode.End(default),
+                    ConversationNode.Choice(
+                        default,
+                        LanternKeeperChoices.Wound,
+                        LanternKeeperChoices.WoundReply,
+                        5),
+                    wound,
+                    ConversationNode.End(default),
+                    ConversationNode.Choice(
+                        default,
+                        LanternKeeperChoices.Nothing,
+                        LanternKeeperChoices.NothingReply,
+                        8),
+                    nothing,
+                    ConversationNode.End(default),
+                });
+            return asset;
         }
 
         private static void AssertOptionDoesNotNameTheReward(string option)
