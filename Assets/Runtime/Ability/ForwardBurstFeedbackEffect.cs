@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             Play(volume.Center, volume.Size, this.burstColor, this.burstDuration);
         }
 
-        public static void Play(Vector3 center, Vector3 size, Color color, float duration, string objectName = "ArcFeedback")
+        public static void Play(Vector3 center, Vector3 size, Color color, float duration)
         {
             duration = Mathf.Max(0.05f, duration);
             size.x = Mathf.Max(0.05f, size.x);
@@ -44,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             size.z = Mathf.Max(0.05f, size.z);
 
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = string.IsNullOrEmpty(objectName) ? "ArcFeedback" : objectName;
+            go.name = "ArcFeedback";
             Object.Destroy(go.GetComponent<Collider>());
             go.transform.SetPositionAndRotation(center, Quaternion.identity);
             var start = size;

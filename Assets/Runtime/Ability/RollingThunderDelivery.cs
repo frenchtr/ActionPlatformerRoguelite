@@ -19,7 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         private static readonly RaycastHit[] CastBuffer = new RaycastHit[32];
 
         [SerializeField]
-        private Vector3 segmentSize = new(2f, 1.6f, 1.2f);
+        [Tooltip("Wider than Step so each box overlaps the previous one. Step is still how far the line advances per box.")]
+        private Vector3 segmentSize = new(2.5f, 1.6f, 1.2f);
 
         [SerializeField]
         private float step = 2f;
@@ -95,6 +96,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             get => this.spawnInterval;
             set => this.spawnInterval = Mathf.Max(0f, value);
         }
+
+        /// <summary>How long a box stays live. Spawn cadence times the live cap.</summary>
+        public float SegmentLifetime =>
+            this.spawnInterval <= 0f ? 0f : this.spawnInterval * this.maxActive;
 
         public int MaxSegments
         {
@@ -245,7 +250,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             var segment = new LiveSegment
             {
                 Center = center,
-                Remaining = this.spawnInterval <= 0f ? 0f : this.spawnInterval * this.maxActive,
+                Remaining = this.SegmentLifetime,
             };
             this.live.Add(segment);
             this.spawnedCenters.Add(center);
