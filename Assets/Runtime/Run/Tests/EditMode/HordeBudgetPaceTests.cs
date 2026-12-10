@@ -98,8 +98,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         [Test]
         public void ExpectedDuration_IsPartialTimeCredit_AndScalesWithTheFightCap()
         {
-            Assert.That(HordeBudgetScore.ExpectedSeconds(8), Is.EqualTo(50f).Within(0.0001f));
-            Assert.That(HordeBudgetScore.ExpectedSeconds(16), Is.EqualTo(100f).Within(0.0001f));
+            Assert.That(HordeBudgetScore.ExpectedSeconds(8), Is.EqualTo(30f).Within(0.0001f));
+            Assert.That(HordeBudgetScore.ExpectedSeconds(16), Is.EqualTo(60f).Within(0.0001f));
             Assert.That(
                 HordeBudgetScore.TimeScore(HordeBudgetScore.ExpectedSeconds(8), 8),
                 Is.EqualTo(HordeBudgetScore.ExpectedTimeScore).Within(0.0001f));

@@ -329,7 +329,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 2600
+  baseMaximum: 100
   isInvulnerable: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &6515881011068613504
@@ -728,7 +728,7 @@ MonoBehaviour:
   telegraphDuration: 0.25
   activeDuration: 0.25
   recoveryDuration: 0.35
-  damage: 40
+  damage: 20
   hitboxSize: {x: 1.1, y: 1.1, z: 1}
   hitboxOffset: {x: 0.75, y: 0.7, z: 0}
   lungeDistance: 0

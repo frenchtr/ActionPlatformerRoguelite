@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Iron Heart.asset");
             AssertIdentity(relic, "iron-heart", false);
-            AssertMaxHealthThenHeal(relic, 25f);
+            AssertMaxHealthThenHeal(relic, 6f);
         }
 
         [Test]
@@ -24,7 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Blood Oak.asset");
             AssertIdentity(relic, "blood-oak", false);
-            AssertMaxHealthThenHeal(relic, 40f);
+            AssertMaxHealthThenHeal(relic, 10f);
         }
 
         [Test]
@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Keen Blade.asset");
             AssertIdentity(relic, "keen-blade", false);
-            AssertWeaponDamage(relic, 8f);
+            AssertWeaponDamage(relic, 2f);
         }
 
         [Test]
@@ -40,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Glass Fang.asset");
             AssertIdentity(relic, "glass-fang", false);
-            AssertWeaponDamage(relic, 14f);
+            AssertWeaponDamage(relic, 4f);
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
             var dash = relic.Effects[0] as EnableDashContactDamageEffectTemplate;
             Assert.That(dash, Is.Not.Null);
-            Assert.That(dash.Damage, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(dash.Damage, Is.EqualTo(25f).Within(0.001f));
         }
 
         [Test]

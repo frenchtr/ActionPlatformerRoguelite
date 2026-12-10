@@ -162,7 +162,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
-  baseMaximum: 22000
+  baseMaximum: 900
   isInvulnerable: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &88666063648110449
@@ -645,7 +645,7 @@ MonoBehaviour:
   telegraphDuration: 0.65
   activeDuration: 0.2
   recoveryDuration: 0.45
-  damage: 120
+  damage: 20
   hitboxSize: {x: 2.2, y: 1.8, z: 1.2}
   hitboxOffset: {x: 1.3, y: 1.2, z: 0}
   lungeDistance: 1.8
@@ -688,7 +688,7 @@ MonoBehaviour:
   chargeSpeed: 24
   chargeDistance: 9
   recoveryDuration: 0.9
-  damage: 120
+  damage: 20
   hitboxSize: {x: 2.4, y: 2.2, z: 1.2}
   hitboxOffset: {x: 0, y: 1.2, z: 0}
   usePhaseDistanceScale: 1
@@ -725,7 +725,7 @@ MonoBehaviour:
   telegraphDuration: 1
   activeDuration: 0.25
   recoveryDuration: 0.7
-  damage: 140
+  damage: 24
   hitboxSize: {x: 3.2, y: 1.2, z: 1.5}
   slamHeight: 0.6
 --- !u!114 &6636071305883265492
@@ -762,7 +762,7 @@ MonoBehaviour:
   airDuration: 0.55
   recoveryDuration: 0.9
   jumpHeight: 3.5
-  damage: 160
+  damage: 28
   landingHitboxSize: {x: 4.2, y: 1.4, z: 1.5}
   slamHeight: 0.6
   usePhaseJumpCount: 1

@@ -79,9 +79,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(damage, Is.EqualTo((1f + (0.015f * 5f)) * 1.16f).Within(0.0001f));
             Assert.That(damage, Is.LessThan(health));
 
-            AssertHealthUntouched(2600f, 1f);
-            AssertHealthUntouched(64000f, 1f);
-            AssertHealthScaled(2600f, 1.16f);
+            AssertHealthUntouched(100f, 1f);
+            AssertHealthUntouched(2700f, 1f);
+            AssertHealthScaled(100f, 1.16f);
         }
 
         [Test]
