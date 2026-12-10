@@ -66,6 +66,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public AbilityState State => this.state;
 
+        /// <summary>
+        /// Seconds left in windup or recovery. The active hit keeps its own clock on the delivery.
+        /// </summary>
+        public float PhaseTimeRemaining =>
+            this.state == AbilityState.Windup || this.state == AbilityState.Recovery
+                ? Mathf.Max(0f, this.stateTimeRemaining)
+                : 0f;
+
         public AbilityTrigger Trigger => this.trigger;
 
         public CooldownCost CooldownCost { get; private set; }

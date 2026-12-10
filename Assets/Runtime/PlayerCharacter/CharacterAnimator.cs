@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
@@ -85,8 +86,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool actionPosesResolved;
         private float dampedSpeed;
         private bool moveSwingLatched;
+        private bool approachLatched;
+        private float latchedApproachSeconds;
         private int upperLayer = -1;
         private int deathLayer = -1;
+        private readonly List<AnimatorClipInfo> clipBuffer = new();
 
         public float GroundedWeight => this.groundedWeight;
 
@@ -145,14 +149,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             var aiSwinging = false;
             var aiDashing = false;
-            var aiWindow = 0f;
+            var aiTiming = default(SwingTiming);
             for (var i = 0; i < this.actionPoses.Length; i++)
             {
-                this.actionPoses[i]?.Contribute(ref aiSwinging, ref aiDashing, ref aiWindow);
+                this.actionPoses[i]?.Contribute(ref aiSwinging, ref aiDashing, ref aiTiming);
             }
 
             var swinging = this.IsWeaponSwinging() || aiSwinging;
-            var window = aiSwinging && aiWindow > 0f ? aiWindow : this.swingWindowSeconds;
+            var timing = this.ResolveSwingTiming(swinging, aiSwinging, aiTiming);
             var input = new CharacterAnimationInput
             {
                 HorizontalSpeed = this.dampedSpeed,
@@ -183,12 +187,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.moveSwingLatched,
                 grounded,
                 rawSpeed);
-            this.Write(sample, this.moveSwingLatched, grounded, window);
+            this.Write(sample, this.moveSwingLatched, grounded, timing);
             this.ApplyVisualYaw();
             return sample;
         }
 
-        private void Write(CharacterAnimationSample sample, bool moveSwinging, bool grounded, float swingWindow)
+        private SwingTiming ResolveSwingTiming(bool swinging, bool aiSwinging, SwingTiming aiTiming)
+        {
+            if (aiSwinging && aiTiming.Supplied)
+            {
+                return aiTiming;
+            }
+
+            if (this.IsWeaponSwinging() && this.weapon.TryCopySwingTiming(out var untilImpact, out var followThrough))
+            {
+                return new SwingTiming
+                {
+                    SecondsUntilImpact = untilImpact,
+                    FollowThrough = followThrough,
+                    Supplied = true,
+                };
+            }
+
+            if (!swinging)
+            {
+                return default;
+            }
+
+            return SwingTiming.Approach(this.swingWindowSeconds);
+        }
+
+        private void Write(CharacterAnimationSample sample, bool moveSwinging, bool grounded, SwingTiming timing)
         {
             if (this.animator == null || this.animator.runtimeAnimatorController == null)
             {
@@ -213,7 +242,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             var strike = moveSwinging ? this.moveSwingStrikeTime : this.swingStrikeTime;
             this.animator.SetFloat(
                 CharacterAnimationParameters.SwingPlayback,
-                CharacterAnimationPose.SwingStateSpeed(strike, swingWindow));
+                this.SwingPlayback(sample.IsSwinging, moveSwinging, strike, timing));
 
             if (this.upperLayer >= 0)
             {
@@ -232,6 +261,113 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     this.deathLayer,
                     CharacterAnimationPose.DeathWeight(sample.Dead));
             }
+        }
+
+        private float SwingPlayback(bool swinging, bool moveSwinging, float strike, SwingTiming timing)
+        {
+            if (!swinging)
+            {
+                this.approachLatched = false;
+                return 1f;
+            }
+
+            if (!this.approachLatched)
+            {
+                this.latchedApproachSeconds = timing.SecondsUntilImpact;
+                this.approachLatched = true;
+            }
+
+            if (this.TryReadSwing(moveSwinging, out var clipTime, out var clipLength))
+            {
+                if (clipLength > 0f)
+                {
+                    strike = Mathf.Min(strike, clipLength);
+                }
+
+                return CharacterAnimationPose.SwingPlayback(
+                    clipTime,
+                    strike,
+                    clipLength,
+                    timing.SecondsUntilImpact,
+                    timing.FollowThrough);
+            }
+
+            if (timing.SecondsUntilImpact > 0f)
+            {
+                var window = Mathf.Max(this.latchedApproachSeconds, timing.SecondsUntilImpact);
+                return CharacterAnimationPose.SwingPlayback(0f, strike, strike, window, 0f);
+            }
+
+            return CharacterAnimationPose.SwingPlayback(strike, strike, strike, 0f, timing.FollowThrough);
+        }
+
+        private bool TryReadSwing(bool moveSwinging, out float clipTime, out float clipLength)
+        {
+            clipTime = 0f;
+            clipLength = 0f;
+            if (this.animator == null || !this.animator.isActiveAndEnabled || !this.animator.isInitialized)
+            {
+                return false;
+            }
+
+            var layer = moveSwinging ? 0 : this.upperLayer;
+            if (layer < 0 || layer >= this.animator.layerCount)
+            {
+                return false;
+            }
+
+            var stateName = moveSwinging
+                ? CharacterAnimationParameters.MoveSwingState
+                : CharacterAnimationParameters.SwingState;
+            var inTransition = this.animator.IsInTransition(layer);
+            var info = inTransition
+                ? this.animator.GetNextAnimatorStateInfo(layer)
+                : this.animator.GetCurrentAnimatorStateInfo(layer);
+            if (!info.IsName(stateName))
+            {
+                if (!inTransition)
+                {
+                    return false;
+                }
+
+                info = this.animator.GetCurrentAnimatorStateInfo(layer);
+                if (!info.IsName(stateName))
+                {
+                    return false;
+                }
+
+                inTransition = false;
+            }
+
+            this.clipBuffer.Clear();
+            if (inTransition)
+            {
+                this.animator.GetNextAnimatorClipInfo(layer, this.clipBuffer);
+            }
+            else
+            {
+                this.animator.GetCurrentAnimatorClipInfo(layer, this.clipBuffer);
+            }
+
+            if (this.clipBuffer.Count == 0 || this.clipBuffer[0].clip == null)
+            {
+                return false;
+            }
+
+            clipLength = this.clipBuffer[0].clip.length;
+            if (clipLength <= 0f)
+            {
+                return false;
+            }
+
+            var normalized = info.normalizedTime;
+            if (float.IsNaN(normalized) || normalized < 0f)
+            {
+                normalized = 0f;
+            }
+
+            clipTime = normalized >= 1f ? clipLength : normalized * clipLength;
+            return true;
         }
 
         private bool IsWeaponSwinging()

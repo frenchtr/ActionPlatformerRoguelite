@@ -22,6 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
         public const string SwingPlayback = "SwingPlayback";
+        public const string SwingState = "Swing";
+        public const string MoveSwingState = "MoveSwing";
 
         public const string BaseLayer = "Base";
         public const string UpperBodyLayer = "Upper Body";
@@ -232,8 +234,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// Playback multiplier that puts <paramref name="strikeTime"/> at the end of <paramref name="window"/>.
-        /// The player window is the active hit. An enemy window is that attack's telegraph, so the strike lands as the hit begins.
+        /// Playback from the start of the clip. <paramref name="window"/> is the time until impact.
         /// </summary>
         public static float SwingStateSpeed(float strikeTime, float window = ActiveDuration)
         {
@@ -242,7 +243,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return 1f;
             }
 
-            return strikeTime / window;
+            return SwingPlayback(0f, strikeTime, strikeTime, window, 0f);
+        }
+
+        /// <summary>
+        /// Mecanim speed that carries the clip to the strike with the impact, then through the rest of the clip.
+        /// Before impact, <paramref name="clipTime"/> reaches <paramref name="strikeTime"/> in
+        /// <paramref name="secondsUntilImpact"/>. Arriving early holds the strike pose.
+        /// After impact, the remainder fills <paramref name="followThrough"/>.
+        /// </summary>
+        public static float SwingPlayback(
+            float clipTime,
+            float strikeTime,
+            float clipLength,
+            float secondsUntilImpact,
+            float followThrough)
+        {
+            if (strikeTime <= 0f)
+            {
+                return 1f;
+            }
+
+            var length = Mathf.Max(clipLength, strikeTime);
+            var time = Mathf.Clamp(clipTime, 0f, length);
+            if (secondsUntilImpact > 0f)
+            {
+                var untilStrike = strikeTime - time;
+                if (untilStrike <= WeightSnap)
+                {
+                    return 0f;
+                }
+
+                return untilStrike / secondsUntilImpact;
+            }
+
+            var untilEnd = length - time;
+            if (untilEnd <= WeightSnap || followThrough <= 0f)
+            {
+                return 0f;
+            }
+
+            return untilEnd / followThrough;
         }
 
         public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead, bool moveSwinging = false)
@@ -295,10 +336,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     }
 
     /// <summary>
+    /// Live swing clock. <see cref="SecondsUntilImpact"/> stretches the clip up to the strike.
+    /// <see cref="FollowThrough"/> plays the rest of the clip after the hit.
+    /// </summary>
+    public struct SwingTiming
+    {
+        public float SecondsUntilImpact;
+        public float FollowThrough;
+        public bool Supplied;
+
+        public static SwingTiming Approach(float seconds)
+        {
+            return new SwingTiming
+            {
+                SecondsUntilImpact = Mathf.Max(0f, seconds),
+                Supplied = true,
+            };
+        }
+
+        public static SwingTiming Follow(float seconds)
+        {
+            return new SwingTiming
+            {
+                FollowThrough = Mathf.Max(0f, seconds),
+                Supplied = true,
+            };
+        }
+    }
+
+    /// <summary>
     /// Optional pose hints from a character that is not the player. Flags are only raised, never cleared.
     /// </summary>
     public interface ICharacterActionPose
     {
-        void Contribute(ref bool isSwinging, ref bool isDashing, ref float swingWindow);
+        void Contribute(ref bool isSwinging, ref bool isDashing, ref SwingTiming timing);
     }
 }

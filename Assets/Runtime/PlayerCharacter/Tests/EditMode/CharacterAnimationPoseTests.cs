@@ -84,6 +84,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void SwingPlayback_TracksTheTimeStillLeftUntilImpact()
+        {
+            Assert.That(
+                CharacterAnimationPose.SwingPlayback(0.12f, 0.24f, 0.8f, 0.04f, 0f),
+                Is.EqualTo(0.12f / 0.04f).Within(0.0001f));
+        }
+
+        [Test]
+        public void SwingPlayback_HoldsTheStrikeUntilImpact()
+        {
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0.05f, 0f), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void SwingPlayback_FillsTheRestOfTheClipAcrossRecovery()
+        {
+            Assert.That(
+                CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.28f),
+                Is.EqualTo(0.56f / 0.28f).Within(0.0001f));
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.8f, 0.24f, 0.8f, 0f, 0.1f), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void UpperBodyWeight_IsZeroWhileEmpty_AndWhileDead()
         {
             Assert.That(CharacterAnimationPose.UpperBodyWeight(false, false, false), Is.EqualTo(0f));
