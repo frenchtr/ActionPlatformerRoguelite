@@ -27,6 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private ISignalBus bus;
         private IAudioService audio;
         private SoundCue impactCue;
+        private SoundCue surfaceCue;
         private float age;
         private bool despawned;
 
@@ -63,6 +64,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             arrow.bus = launch.Bus;
             arrow.audio = launch.Audio;
             arrow.impactCue = launch.ImpactCue;
+            arrow.surfaceCue = launch.SurfaceCue;
             return arrow;
         }
 
@@ -147,7 +149,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 if (blocked)
                 {
-                    this.PlayImpact();
+                    this.PlayCue(this.surfaceCue != null ? this.surfaceCue : this.impactCue);
                 }
 
                 return blocked;
@@ -155,18 +157,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             closest.Health.TakeDamage(this.source, this.damage, null);
             this.PublishShake(closest);
-            this.PlayImpact();
+            this.PlayCue(this.impactCue);
             return true;
         }
 
-        private void PlayImpact()
+        private void PlayCue(SoundCue cue)
         {
-            if (this.impactCue == null)
+            if (cue == null)
             {
                 return;
             }
 
-            this.audio?.Play(this.impactCue);
+            this.audio?.Play(cue);
         }
 
         private void PublishShake(IHasHealth target)
@@ -241,5 +243,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public ISignalBus Bus;
         public IAudioService Audio;
         public SoundCue ImpactCue;
+        public SoundCue SurfaceCue;
     }
 }

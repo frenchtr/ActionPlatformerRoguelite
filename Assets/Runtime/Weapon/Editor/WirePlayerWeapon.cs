@@ -109,6 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             audio.DrawCue = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Bow Draw.asset");
             audio.ReleaseCue = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Bow Release.asset");
             audio.ImpactCue = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Bow Impact.asset");
+            audio.SurfaceCue = AssetDatabase.LoadAssetAtPath<SoundCue>("Assets/Runtime/Audio/Cues/Bow Surface.asset");
             var serializedAudio = new SerializedObject(audio);
             serializedAudio.FindProperty("audioService").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<ScriptableAudioService>(

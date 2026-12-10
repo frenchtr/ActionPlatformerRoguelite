@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Draw, release, and impact cues for the bow. Playback goes through the shared audio service.
+    /// Draw, release, flesh-impact, and wall-surface cues for the bow. Playback goes through the shared audio service.
     /// </summary>
     public sealed class BowFeedbackAudio : MonoBehaviour
     {
@@ -19,6 +19,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         [SerializeField]
         private SoundCue impactCue;
+
+        [SerializeField]
+        private SoundCue surfaceCue;
 
         private IAudioService audioOverride;
 
@@ -38,6 +41,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             get => this.impactCue;
             set => this.impactCue = value;
+        }
+
+        public SoundCue SurfaceCue
+        {
+            get => this.surfaceCue;
+            set => this.surfaceCue = value;
         }
 
         public IAudioService Playback => this.audioOverride ?? this.audioService;

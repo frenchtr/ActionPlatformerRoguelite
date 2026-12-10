@@ -226,6 +226,7 @@ MonoBehaviour:
   drawCue: {fileID: 11400000, guid: e55a427e8f904a1b9c0d1e2f3a4b5c6d, type: 2}
   releaseCue: {fileID: 11400000, guid: f66b538f90054b2cad1e2f3a4b5c6d7e, type: 2}
   impactCue: {fileID: 11400000, guid: a77c6490a1164c3dbe2f3a4b5c6d7e8f, type: 2}
+  surfaceCue: {fileID: 11400000, guid: c88d75a1b2274d4ecf3a4b5c6d7e8f90, type: 2}
 --- !u!114 &407615393200544607
 MonoBehaviour:
   m_ObjectHideFlags: 0

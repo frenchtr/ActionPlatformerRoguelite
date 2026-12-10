@@ -14,8 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 6
   volumeDb: -4
-  resource: {fileID: 8300000, guid: c33e205c6d7f408192a3b4c5d6e7f809, type: 3}
+  resource: {fileID: 8300000, guid: a1b7655805667f948a95e0619e46e1de, type: 3}
   variants:
-  - {fileID: 8300000, guid: d44f316d7e804192a3b4c5d6e7f8091a, type: 3}
+  - {fileID: 8300000, guid: 8f5caf4cf6dab3e409d3ed68c601b8a4, type: 3}
+  - {fileID: 8300000, guid: 665121da705a1684b9c96c436de2bd7f, type: 3}
+  - {fileID: 8300000, guid: 8d3c12eba7e51da40afed1b686882e51, type: 3}
+  - {fileID: 8300000, guid: 0d0033c1798004f4bb718e6df6a1ca58, type: 3}
+  - {fileID: 8300000, guid: 140fb9fe015006c42b82acb837140e25, type: 3}
+  - {fileID: 8300000, guid: 47ff3daa6d79574488530848a65fc4bd, type: 3}
+  - {fileID: 8300000, guid: dec6a88aadfe6da40b45ed999d84605b, type: 3}
+  - {fileID: 8300000, guid: bb090e86137c5a74ea0f31c18f7b7c9c, type: 3}
+  - {fileID: 8300000, guid: e46bb33676a09b74a92583b3baed71c3, type: 3}
   voiceCap: 4
   minInterval: 0.04

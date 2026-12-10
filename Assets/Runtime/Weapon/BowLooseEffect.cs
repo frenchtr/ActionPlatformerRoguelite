@@ -42,6 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 Bus = shake != null ? shake.SignalBus : null,
                 Audio = audio != null ? audio.Playback : null,
                 ImpactCue = audio != null ? audio.ImpactCue : null,
+                SurfaceCue = audio != null ? audio.SurfaceCue : null,
             });
         }
     }
