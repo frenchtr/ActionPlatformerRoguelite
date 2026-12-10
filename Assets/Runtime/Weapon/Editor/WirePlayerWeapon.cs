@@ -18,6 +18,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
         private const string CleaverPrefabPath = WeaponFolder + "/Cleaver.prefab";
         private const string BowPrefabPath = WeaponFolder + "/Bow.prefab";
         private const string GreatswordPrefabPath = WeaponFolder + "/Greatsword.prefab";
+        private const string StraightswordMeshPath =
+            "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Weapons/SM_Wep_Straightsword_01.prefab";
+        private const string HeaterShieldMeshPath =
+            "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Weapons/SM_Wep_Shield_Heater_01.prefab";
         private const string GreatswordMeshPath =
             "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Weapons/SM_Wep_Greatsword_Straight_01.prefab";
         private const string ShortswordDefinitionPath = "Assets/Runtime/Run/StartingWeapons/Shortsword.asset";
@@ -26,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
         private const string GreatswordDefinitionPath = "Assets/Runtime/Run/StartingWeapons/Greatsword.asset";
         private const string BowClipPath =
             "Assets/ThirdParty/ExplosiveLLC/Knight Warrior Mecanim Animation Pack/Animations/Knight@RangeAttack1.FBX";
-        private const string BowMeshPath = WeaponFolder + "/Bow/weapon-bow.obj";
+        private const string BowGripPrefabPath = WeaponFolder + "/Bow/weapon-bow.prefab";
         private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
         [MenuItem("APR/Agent/Wire Player Weapon")]
@@ -77,6 +81,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
                 moduleObject.FindProperty("ability").objectReferenceValue = ability;
                 moduleObject.FindProperty("weaponsRoot").objectReferenceValue = weapons;
                 moduleObject.ApplyModifiedPropertiesWithoutUndo();
+                EnsureSlot(player.transform, "WeaponSlot", HeldPropSlotId.Weapon);
+                EnsureSlot(player.transform, "ArmorSlot", HeldPropSlotId.Shield);
 
                 PrefabUtility.SaveAsPrefabAsset(player, PlayerPrefabPath);
                 Debug.Log("[WirePlayerWeapon] Player prefab wired to Shortsword.");
@@ -97,7 +103,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
 
         /// <summary>
         /// Rewrites the bow prefab in the same shape as the melee weapons:
-        /// defense on the root, the cast on a child. Does not touch the player.
+        /// defense and the held-prop loadout on the root, the cast on a child.
+        /// The bow mounts in the shield slot. Does not touch the player.
         /// </summary>
         public static void SaveBow()
         {
@@ -127,7 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             serializedPresentation.FindProperty("looseClip").objectReferenceValue = LoadClip("RangeAttack1");
             serializedPresentation.ApplyModifiedPropertiesWithoutUndo();
 
-            shot.GetComponent<BowHeldProps>().Mesh = LoadMesh();
+            AssignBowLoadout(root);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, BowPrefabPath);
             Object.DestroyImmediate(root);
@@ -151,19 +158,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             return null;
         }
 
-        private static Mesh LoadMesh()
+        private static void AssignBowLoadout(GameObject root)
         {
-            var assets = AssetDatabase.LoadAllAssetsAtPath(BowMeshPath);
-            for (var i = 0; i < assets.Length; i++)
-            {
-                if (assets[i] is Mesh mesh && mesh.vertexCount > 50)
-                {
-                    return mesh;
-                }
-            }
-
-            Debug.LogWarning($"[WirePlayerWeapon] Missing bow mesh at {BowMeshPath}.");
-            return null;
+            var loadout = root.GetComponent<HeldPropLoadout>() ?? root.AddComponent<HeldPropLoadout>();
+            var serialized = new SerializedObject(loadout);
+            var list = serialized.FindProperty("pieces");
+            list.arraySize = 1;
+            var element = list.GetArrayElementAtIndex(0);
+            element.FindPropertyRelative("slot").enumValueIndex = (int)HeldPropSlotId.Shield;
+            element.FindPropertyRelative("prefab").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>(BowGripPrefabPath);
+            element.FindPropertyRelative("localPosition").vector3Value = new Vector3(-0.261f, -0.598f, -0.096f);
+            element.FindPropertyRelative("localEulerAngles").vector3Value = Vector3.zero;
+            element.FindPropertyRelative("localScale").vector3Value = new Vector3(2.5f, 2.5f, 2.5f);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>
@@ -191,11 +199,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
                 }
 
                 AssignSwingAudio(root);
-                var props = root.GetComponent<GreatswordHeldProps>() ?? root.AddComponent<GreatswordHeldProps>();
-                var mesh = AssetDatabase.LoadAssetAtPath<GameObject>(GreatswordMeshPath);
-                var serialized = new SerializedObject(props);
-                serialized.FindProperty("meshPrefab").objectReferenceValue = mesh;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssignLoadout(root, (HeldPropSlotId.Weapon, GreatswordMeshPath));
                 return PrefabUtility.SaveAsPrefabAsset(root, GreatswordPrefabPath);
             }
             finally
@@ -219,6 +223,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             }
 
             AssignSwingAudio(root);
+            AssignLoadout(
+                root,
+                (HeldPropSlotId.Weapon, StraightswordMeshPath),
+                (HeldPropSlotId.Shield, HeaterShieldMeshPath));
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
@@ -243,6 +251,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
                 "Assets/Runtime/Audio/Cues/Hit Confirm.asset");
             feedback.RiposteCue = AssetDatabase.LoadAssetAtPath<SoundCue>(
                 "Assets/Runtime/Audio/Cues/Player Riposte.asset");
+        }
+
+        private static void EnsureSlot(Transform player, string name, HeldPropSlotId id)
+        {
+            var slotTransform = player.Find(name);
+            if (slotTransform == null)
+            {
+                Debug.LogWarning($"[WirePlayerWeapon] Player prefab has no {name}.");
+                return;
+            }
+
+            var slot = slotTransform.GetComponent<HeldPropSlot>() ?? slotTransform.gameObject.AddComponent<HeldPropSlot>();
+            var serialized = new SerializedObject(slot);
+            serialized.FindProperty("id").enumValueIndex = (int)id;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void AssignLoadout(GameObject root, params (HeldPropSlotId Slot, string Path)[] pieces)
+        {
+            var loadout = root.GetComponent<HeldPropLoadout>() ?? root.AddComponent<HeldPropLoadout>();
+            var serialized = new SerializedObject(loadout);
+            var list = serialized.FindProperty("pieces");
+            list.arraySize = pieces.Length;
+            for (var i = 0; i < pieces.Length; i++)
+            {
+                var element = list.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("slot").enumValueIndex = (int)pieces[i].Slot;
+                element.FindPropertyRelative("prefab").objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<GameObject>(pieces[i].Path);
+                element.FindPropertyRelative("localPosition").vector3Value = Vector3.zero;
+                element.FindPropertyRelative("localEulerAngles").vector3Value = Vector3.zero;
+                element.FindPropertyRelative("localScale").vector3Value = Vector3.one;
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void AssignPrefab(string definitionPath, GameObject prefab)

@@ -53,7 +53,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(
                 greatsword.Prefab.GetComponent<WeaponDefense>().ParryRange,
                 Is.LessThan(cleaver.Prefab.GetComponent<WeaponDefense>().ParryRange));
-            Assert.That(greatsword.Prefab.GetComponent<GreatswordHeldProps>(), Is.Not.Null);
+            AssertHeldProps(sword.Prefab, "SM_Wep_Straightsword_01", "SM_Wep_Shield_Heater_01");
+            AssertHeldProps(cleaver.Prefab, "SM_Wep_Straightsword_01", "SM_Wep_Shield_Heater_01");
+            AssertHeldProps(greatsword.Prefab, "SM_Wep_Greatsword_Straight_01");
 
             var bow = catalog.Weapons[3];
             Assert.That(bow.Id, Is.EqualTo("bow"));
@@ -85,7 +87,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(audio.ReleaseCue.Variants.Count, Is.EqualTo(9));
             Assert.That(((AudioClip)audio.ImpactCue.Resource).name, Is.EqualTo("Arrow_Impact_Flesh_01"));
             Assert.That(((AudioClip)audio.SurfaceCue.Resource).name, Is.EqualTo("Arrow_Impact_Wood_01"));
-            Assert.That(shot.GetComponent<BowHeldProps>().Mesh.vertexCount, Is.GreaterThan(50));
+            var loadout = prefab.GetComponent<HeldPropLoadout>();
+            Assert.That(loadout, Is.Not.Null);
+            Assert.That(loadout.Pieces.Count, Is.EqualTo(1));
+            Assert.That(loadout.Pieces[0].Slot, Is.EqualTo(HeldPropSlotId.Shield));
+            Assert.That(loadout.Pieces[0].Prefab.name, Is.EqualTo("weapon-bow"));
+            Assert.That(loadout.Pieces[0].LocalPosition, Is.EqualTo(new Vector3(-0.261f, -0.598f, -0.096f)));
+            Assert.That(loadout.Pieces[0].LocalEulerAngles, Is.EqualTo(Vector3.zero));
+            Assert.That(loadout.Pieces[0].LocalScale, Is.EqualTo(new Vector3(2.5f, 2.5f, 2.5f)));
+            Assert.That(loadout.Pieces[0].Prefab.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(50));
+        }
+
+        private static void AssertHeldProps(GameObject prefab, params string[] meshNames)
+        {
+            var loadout = prefab.GetComponent<HeldPropLoadout>();
+            Assert.That(loadout, Is.Not.Null, prefab.name);
+            Assert.That(loadout.Pieces.Count, Is.EqualTo(meshNames.Length), prefab.name);
+            for (var i = 0; i < meshNames.Length; i++)
+            {
+                var piece = loadout.Pieces[i];
+                Assert.That(piece.Prefab, Is.Not.Null, prefab.name);
+                Assert.That(piece.Prefab.name, Is.EqualTo(meshNames[i]));
+                Assert.That(piece.LocalPosition, Is.EqualTo(Vector3.zero));
+                Assert.That(piece.LocalEulerAngles, Is.EqualTo(Vector3.zero));
+                Assert.That(piece.LocalScale, Is.EqualTo(Vector3.one));
+            }
+
+            Assert.That(loadout.Pieces[0].Slot, Is.EqualTo(HeldPropSlotId.Weapon));
+            if (meshNames.Length > 1)
+            {
+                Assert.That(loadout.Pieces[1].Slot, Is.EqualTo(HeldPropSlotId.Shield));
+            }
         }
 
         private static float LeadingEdge(GameObject prefab)

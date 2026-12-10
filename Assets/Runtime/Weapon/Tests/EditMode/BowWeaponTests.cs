@@ -321,9 +321,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(audio.DrawCue.Resource, Is.Not.Null);
             Assert.That(audio.ReleaseCue.Resource, Is.Not.Null);
             Assert.That(audio.ImpactCue.Resource, Is.Not.Null);
-            var mesh = asset.GetComponentInChildren<BowHeldProps>().Mesh;
-            Assert.That(mesh, Is.Not.Null);
-            Assert.That(mesh.vertexCount, Is.GreaterThan(50));
+            var grip = asset.GetComponent<HeldPropLoadout>().Pieces[0].Prefab;
+            Assert.That(grip.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(50));
         }
 
         [Test]
@@ -391,46 +390,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void Equip_SwapsSwordAndShieldModels_WithoutMovingTheSlots()
+        public void Equip_MountsTheBowInTheShieldSlot_AndASwordLoadoutReplacesIt()
         {
-            var weaponSlot = new GameObject("WeaponSlot").transform;
-            weaponSlot.SetParent(this.player.transform, false);
             var weaponRotation = Quaternion.Euler(10f, 20f, 30f);
             var shieldRotation = Quaternion.Euler(0f, 90f, 0f);
-            weaponSlot.localPosition = new Vector3(1f, 2f, 3f);
-            weaponSlot.localRotation = weaponRotation;
+            var weaponSlot = AddSlot("WeaponSlot", HeldPropSlotId.Weapon, new Vector3(1f, 2f, 3f), weaponRotation);
             weaponSlot.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-            var sword = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            sword.name = "Sword";
-            sword.transform.SetParent(weaponSlot, false);
+            var shieldSlot = AddSlot("ArmorSlot", HeldPropSlotId.Shield, new Vector3(-4f, 5f, 6f), shieldRotation);
+            var authored = new GameObject("AuthoredSword");
+            authored.transform.SetParent(weaponSlot, false);
+            var swordMesh = new GameObject("Sword");
+            var shieldMesh = new GameObject("Shield");
+            this.sword.AddComponent<HeldPropLoadout>().SetPieces(
+                new HeldPropLoadout.Piece(HeldPropSlotId.Weapon, swordMesh, Vector3.zero, Vector3.zero, Vector3.one),
+                new HeldPropLoadout.Piece(HeldPropSlotId.Shield, shieldMesh, Vector3.zero, Vector3.zero, Vector3.one));
 
-            var shieldSlot = new GameObject("ArmorSlot").transform;
-            shieldSlot.SetParent(this.player.transform, false);
-            shieldSlot.localPosition = new Vector3(-4f, 5f, 6f);
-            shieldSlot.localRotation = shieldRotation;
-            var shield = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            shield.name = "Shield";
-            shield.transform.SetParent(shieldSlot, false);
-
-            var props = this.player.GetComponentInChildren<BowHeldProps>();
-            props.Mesh = sword.GetComponent<MeshFilter>().sharedMesh;
-            props.Show(this.player.transform);
+            this.weapon.Equip(CatalogBow());
 
             Assert.That(weaponSlot.localPosition, Is.EqualTo(new Vector3(1f, 2f, 3f)));
             Assert.That(Quaternion.Dot(weaponSlot.localRotation, weaponRotation), Is.EqualTo(1f).Within(0.0001f));
             Assert.That(weaponSlot.localScale, Is.EqualTo(new Vector3(1.5f, 1.5f, 1.5f)));
             Assert.That(shieldSlot.localPosition, Is.EqualTo(new Vector3(-4f, 5f, 6f)));
             Assert.That(Quaternion.Dot(shieldSlot.localRotation, shieldRotation), Is.EqualTo(1f).Within(0.0001f));
-            Assert.That(sword.activeSelf, Is.False);
-            Assert.That(shield.activeSelf, Is.False);
-            Assert.That(weaponSlot.Find("Bow"), Is.Null);
-            Assert.That(shieldSlot.Find("Bow"), Is.Not.Null);
+            Assert.That(weaponSlot.childCount, Is.EqualTo(0));
+            var bow = shieldSlot.GetChild(0);
+            Assert.That(bow.name, Is.EqualTo("weapon-bow"));
+            Assert.That(bow.localPosition, Is.EqualTo(new Vector3(-0.261f, -0.598f, -0.096f)));
+            Assert.That(bow.localScale, Is.EqualTo(new Vector3(2.5f, 2.5f, 2.5f)));
 
             this.weapon.Equip(this.sword);
-            Assert.That(sword.activeSelf, Is.True);
-            Assert.That(shield.activeSelf, Is.True);
-            Assert.That(weaponSlot.Find("Bow"), Is.Null);
-            Assert.That(shieldSlot.Find("Bow"), Is.Null);
+            Assert.That(weaponSlot.childCount, Is.EqualTo(1));
+            Assert.That(weaponSlot.GetChild(0).name, Is.EqualTo("Sword"));
+            Assert.That(shieldSlot.childCount, Is.EqualTo(1));
+            Assert.That(shieldSlot.GetChild(0).name, Is.EqualTo("Shield"));
+
+            Object.DestroyImmediate(swordMesh);
+            Object.DestroyImmediate(shieldMesh);
         }
 
         [Test]
@@ -530,6 +525,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.enemy.transform.position = new Vector3(x, 0f, 0f);
             Physics.SyncTransforms();
+        }
+
+        private Transform AddSlot(string name, HeldPropSlotId id, Vector3 position, Quaternion rotation)
+        {
+            var slot = new GameObject(name).transform;
+            slot.SetParent(this.player.transform, false);
+            slot.localPosition = position;
+            slot.localRotation = rotation;
+            slot.gameObject.AddComponent<HeldPropSlot>().SetId(id);
+            return slot;
         }
 
         private static GameObject CatalogBow()

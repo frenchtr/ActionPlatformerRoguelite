@@ -21,7 +21,6 @@ GameObject:
   - component: {fileID: 6980158231898391567}
   - component: {fileID: 5895531441385543069}
   - component: {fileID: 4117311666196392178}
-  - component: {fileID: 407615393200544607}
   m_Layer: 0
   m_Name: Shot
   m_TagString: Untagged
@@ -227,19 +226,6 @@ MonoBehaviour:
   releaseCue: {fileID: 11400000, guid: f66b538f90054b2cad1e2f3a4b5c6d7e, type: 2}
   impactCue: {fileID: 11400000, guid: a77c6490a1164c3dbe2f3a4b5c6d7e8f, type: 2}
   surfaceCue: {fileID: 11400000, guid: c88d75a1b2274d4ecf3a4b5c6d7e8f90, type: 2}
---- !u!114 &407615393200544607
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2961769302721694449}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9c7a5e0f3d8b4c2091f4e6d7b8c90a2d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowHeldProps
-  bowMesh: {fileID: -2432090755550338912, guid: 53f8a73a283e9c0b3a5fda3a3d4e14e6, type: 3}
 --- !u!1 &4123456789012345001
 GameObject:
   m_ObjectHideFlags: 0
@@ -250,6 +236,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4123456789012345002}
   - component: {fileID: 982889685188007316}
+  - component: {fileID: 982889685188007317}
   m_Layer: 0
   m_Name: Bow
   m_TagString: Untagged
@@ -287,3 +274,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponDefense
   parryRange: 3.25
   chipDamageFraction: 0.5
+--- !u!114 &982889685188007317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4123456789012345001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d5f0b2c3e4a4f7b9c1d6e2f0a3b5c7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
+  pieces:
+  - slot: 1
+    prefab: {fileID: 100000, guid: b2c3d4e5f6074890a1b2c3d4e5f60718, type: 3}
+    localPosition: {x: -0.261, y: -0.598, z: -0.096}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    localScale: {x: 2.5, y: 2.5, z: 2.5}

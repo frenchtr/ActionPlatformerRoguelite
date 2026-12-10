@@ -139,11 +139,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 shot.AddComponent<BowFeedbackAudio>();
             }
 
-            if (shot.GetComponent<BowHeldProps>() == null)
-            {
-                shot.AddComponent<BowHeldProps>();
-            }
-
             ability.AutoBindFromSiblings();
             return ability;
         }
