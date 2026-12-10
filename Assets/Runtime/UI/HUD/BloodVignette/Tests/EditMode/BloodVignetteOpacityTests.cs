@@ -45,21 +45,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void DisplayAlpha_OnOut_IsClear()
-        {
-            Assert.That(BloodVignetteView.DisplayAlpha(0.5f, 0f), Is.EqualTo(0f));
-        }
-
-        [Test]
         public void DisplayAlpha_OnIn_IsTheHealthCurveTarget()
         {
-            Assert.That(BloodVignetteView.DisplayAlpha(0.5f, 1f), Is.EqualTo(0.5f).Within(0.0001f));
+            Assert.That(BloodVignetteView.DisplayAlpha(0.5f, 1f, 0.25f), Is.EqualTo(0.5f).Within(0.0001f));
         }
 
         [Test]
         public void DisplayAlpha_OnIn_WhenTheCurveIsOpaque_IsOpaque()
         {
-            Assert.That(BloodVignetteView.DisplayAlpha(1f, 1f), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(BloodVignetteView.DisplayAlpha(1f, 1f, 0.25f), Is.EqualTo(1f).Within(0.0001f));
+        }
+
+        [Test]
+        public void DisplayAlpha_OnOut_DropsFromThePeakByTheConfiguredAmount()
+        {
+            Assert.That(BloodVignetteView.DisplayAlpha(0.5f, 0f, 0.25f), Is.EqualTo(0.25f).Within(0.0001f));
+        }
+
+        [Test]
+        public void DisplayAlpha_OnOut_ClampsAtClearWhenTheDropExceedsThePeak()
+        {
+            Assert.That(BloodVignetteView.DisplayAlpha(0.1f, 0f, 0.25f), Is.EqualTo(0f));
         }
     }
 }

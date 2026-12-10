@@ -43,16 +43,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void Vignette_FadesToTheHealthCurveOnIn_AndClearOnOut()
+        public void Vignette_ReachesTheHealthCurveOnIn_AndDropsByTheConfiguredAmountOnOut()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(VignettePath);
             var view = prefab.GetComponent<BloodVignetteView>();
-            var curve = new SerializedObject(view).FindProperty("alphaByHealth").animationCurveValue;
+            var serialized = new SerializedObject(view);
+            var curve = serialized.FindProperty("alphaByHealth").animationCurveValue;
+            var fade = serialized.FindProperty("outFadeAmount").floatValue;
             var peak = BloodVignetteView.OpacityFor(0.25f, curve);
 
             Assert.That(peak, Is.EqualTo(0.5f).Within(0.0001f));
-            Assert.That(BloodVignetteView.DisplayAlpha(peak, 1f), Is.EqualTo(peak).Within(0.0001f));
-            Assert.That(BloodVignetteView.DisplayAlpha(peak, 0f), Is.EqualTo(0f));
+            Assert.That(fade, Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That(BloodVignetteView.DisplayAlpha(peak, 1f, fade), Is.EqualTo(peak).Within(0.0001f));
+            Assert.That(BloodVignetteView.DisplayAlpha(peak, 0f, fade), Is.EqualTo(0.25f).Within(0.0001f));
         }
 
         private static float Evaluate(SerializedObject owner, string property, float health)
