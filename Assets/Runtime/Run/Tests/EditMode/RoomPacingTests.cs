@@ -130,17 +130,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void PenalizedType_StaysUntilADifferentTypeIsCleared()
         {
             var session = new RunPacingSession(RoomPacingSettings.Default);
-            session.NoteEntered(RoomType.Horde, 1f);
+            session.NoteEntered(RoomType.Horde);
             var during = session.ToPortrait(1f, 1f, 0);
             Assert.That(
                 RoomOfferUtility.Multiplier(RoomType.Horde, during, RoomPacingSettings.Default),
                 Is.EqualTo(0.4f).Within(0.0001f));
 
-            session.NoteCleared(RoomType.Horde, 1f);
+            session.NoteCleared(RoomType.Horde);
             Assert.That(session.HasPenalty, Is.True);
             Assert.That(session.PenalizedType, Is.EqualTo(RoomType.Horde));
 
-            session.NoteCleared(RoomType.Shop, 1f);
+            session.NoteCleared(RoomType.Shop);
             Assert.That(session.HasPenalty, Is.False);
             var after = session.ToPortrait(1f, 1f, 0);
             Assert.That(
@@ -163,6 +163,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(RoomOfferUtility.Multiplier(RoomType.Rest, hot, settings), Is.EqualTo(2.25f).Within(0.0001f));
             Assert.That(RoomOfferUtility.Multiplier(RoomType.Shop, hot, settings), Is.EqualTo(2.25f).Within(0.0001f));
             Assert.That(RoomOfferUtility.Multiplier(RoomType.Event, hot, settings), Is.EqualTo(2.25f).Within(0.0001f));
+            Assert.That(
+                RoomOfferUtility.Multiplier(RoomType.Crossroads, hot, settings),
+                Is.EqualTo(2.25f).Within(0.0001f));
+
+            var weights = new float[System.Enum.GetValues(typeof(RoomType)).Length];
+            RoomOfferUtility.Apply(weights, hot, settings);
+            var boost = 1f + settings.IntensityValleyBoost;
+            Assert.That(
+                weights[(int)RoomType.Crossroads],
+                Is.EqualTo(settings.CrossroadsOfferWeight * boost).Within(0.0001f));
+            Assert.That(weights[(int)RoomType.Crossroads], Is.GreaterThan(weights[(int)RoomType.Horde]));
         }
 
         [Test]
@@ -183,13 +194,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void HordeBetweenRestAndShop_StaysHorde()
+        public void HordeBetweenRestAndShop_IsNotReplacedByAnotherReliefRoom()
         {
             var recipe = this.ReliefHeavyRecipe();
             try
             {
                 var mids = new List<RoomType> { RoomType.Rest, RoomType.Horde, RoomType.Shop };
-                AssertNeverReplaces(recipe, mids, nextMidIndex: 1);
+                AssertOnlyCrossroadsMayReplace(recipe, mids, nextMidIndex: 1);
             }
             finally
             {
@@ -210,7 +221,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                     RoomType.Rest,
                     RoomType.Horde,
                 };
-                AssertNeverReplaces(recipe, rests, nextMidIndex: 3);
+                AssertOnlyCrossroadsMayReplace(recipe, rests, nextMidIndex: 3);
 
                 var shops = new List<RoomType>
                 {
@@ -219,7 +230,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                     RoomType.Shop,
                     RoomType.Horde,
                 };
-                AssertNeverReplaces(recipe, shops, nextMidIndex: 3);
+                AssertOnlyCrossroadsMayReplace(recipe, shops, nextMidIndex: 3);
             }
             finally
             {
@@ -293,7 +304,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                     Assert.That(chainIndex, Is.EqualTo(6));
                     Assert.That(
                         roomType,
-                        Is.EqualTo(RoomType.Rest).Or.EqualTo(RoomType.Shop).Or.EqualTo(RoomType.Event));
+                        Is.EqualTo(RoomType.Rest)
+                            .Or.EqualTo(RoomType.Shop)
+                            .Or.EqualTo(RoomType.Event)
+                            .Or.EqualTo(RoomType.Crossroads));
                     Assert.That(definition.TrySetEntry(chainIndex, new EncounterChainEntry(sceneName, roomType)), Is.True);
                     replaced = true;
                 }
@@ -312,43 +326,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void Closeness_RaisesIntensity_AndAValleyLowersIt()
+        public void ClearingAFight_DoesNotDumpIntensity_AndAValleyResetsTheStreak()
         {
-            var settings = RoomPacingSettings.Default;
-            var flawless = new RunPacingSession(settings);
-            flawless.NoteEntered(RoomType.Horde, 1f);
-            flawless.NoteCleared(RoomType.Horde, 1f);
-            Assert.That(flawless.Intensity, Is.EqualTo(0f));
+            var session = new RunPacingSession(RoomPacingSettings.Default);
+            session.NoteEntered(RoomType.Horde);
+            session.NoteAttack(40f);
+            session.Tick(1f, surroundingEnemies: 0, eliteOrBossPresent: false, healthFraction: 1f);
+            var during = session.Intensity;
+            Assert.That(during, Is.GreaterThan(0f));
 
-            var close = new RunPacingSession(settings);
-            close.NoteEntered(RoomType.Horde, 1f);
-            close.NoteHealth(0f);
-            close.NoteCleared(RoomType.Horde, 0f);
-            Assert.That(close.Intensity, Is.EqualTo(0.35f).Within(0.0001f));
+            session.NoteCleared(RoomType.Horde);
+            Assert.That(session.Intensity, Is.EqualTo(during).Within(0.0001f));
+            Assert.That(session.ConsecutiveFights, Is.EqualTo(1));
+            Assert.That(session.ThreatAllowed, Is.False);
 
-            close.NoteCleared(RoomType.Rest, 1f);
-            Assert.That(close.Intensity, Is.EqualTo(0.10f).Within(0.0001f));
-            Assert.That(close.ConsecutiveFights, Is.EqualTo(0));
+            session.NoteAttack(80f);
+            session.Tick(0.5f, surroundingEnemies: 4, eliteOrBossPresent: true, healthFraction: 0f);
+            Assert.That(session.Intensity, Is.LessThan(during));
 
-            for (var i = 0; i < 4; i++)
-            {
-                close.NoteCleared(RoomType.Shop, 1f);
-            }
+            session.NoteCleared(RoomType.Rest);
+            Assert.That(session.ConsecutiveFights, Is.EqualTo(0));
 
-            Assert.That(close.Intensity, Is.EqualTo(0f));
-
-            var stacked = new RunPacingSession(settings);
-            for (var i = 0; i < 4; i++)
-            {
-                stacked.NoteEntered(RoomType.Elite, 1f);
-                stacked.NoteHealth(0f);
-                stacked.NoteCleared(RoomType.Elite, 0f);
-            }
-
-            Assert.That(stacked.Intensity, Is.EqualTo(1f));
-            stacked.NoteCleared(RoomType.Crossroads, 1f);
-            Assert.That(stacked.ConsecutiveFights, Is.EqualTo(4));
-            Assert.That(stacked.Intensity, Is.EqualTo(1f));
+            session.NoteEntered(RoomType.Elite);
+            session.NoteEntered(RoomType.Elite);
+            session.NoteCleared(RoomType.Elite);
+            session.NoteCleared(RoomType.Elite);
+            session.NoteCleared(RoomType.Crossroads);
+            Assert.That(session.ConsecutiveFights, Is.EqualTo(2));
         }
 
         [Test]
@@ -503,9 +507,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(unset.ManaRestWeight, Is.EqualTo(1f));
             Assert.That(unset.GoldHalfSaturation, Is.EqualTo(30f));
             Assert.That(unset.RepeatPenalty, Is.EqualTo(0.4f));
-            Assert.That(unset.IntensityGainPerCloseFight, Is.EqualTo(0.35f));
-            Assert.That(unset.IntensityDropPerValley, Is.EqualTo(0.25f));
+            Assert.That(unset.IntensityDecayPerSecond, Is.EqualTo(0.08f));
+            Assert.That(unset.IntensityRisePerSecond, Is.EqualTo(0.5f));
+            Assert.That(unset.CrossroadsOfferWeight, Is.EqualTo(20f));
             Assert.That(unset.FightIntensityFloor, Is.EqualTo(0.05f));
+            Assert.That(unset.LowHealthExponent, Is.EqualTo(1.6f));
 
             var floorOff = RoomPacingSettings.Default;
             floorOff.fightIntensityFloor = 0f;
@@ -530,6 +536,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                         out _),
                     Is.False,
                     $"rewrote a scheduled {scheduled} at seed {seed}");
+            }
+        }
+
+        private static void AssertOnlyCrossroadsMayReplace(
+            RunRoomSequenceRecipe recipe,
+            List<RoomType> mids,
+            int nextMidIndex)
+        {
+            var portrait = Portrait(health: 0f, intensity: 1f, fights: 4, penalty: true, penalized: RoomType.Horde);
+            for (var seed = 0; seed < 15; seed++)
+            {
+                var replaced = NextRoomReliefPlanner.TryPlan(
+                    mids,
+                    nextMidIndex,
+                    portrait,
+                    RoomPacingSettings.Default,
+                    recipe,
+                    new Random(seed),
+                    out var picked,
+                    out _);
+                if (!replaced)
+                {
+                    continue;
+                }
+
+                Assert.That(picked, Is.EqualTo(RoomType.Crossroads), $"seed {seed} replaced with {picked}");
             }
         }
 
@@ -590,7 +622,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 }
             }
 
-            return EncounterChainBuilder.TrySampleMidType(copy, random, out picked);
+            return EncounterChainBuilder.TrySamplePacedOffer(copy, random, out picked);
         }
 
         private static RoomPacingPortrait Portrait(
