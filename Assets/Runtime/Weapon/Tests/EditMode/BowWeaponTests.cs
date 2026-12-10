@@ -399,7 +399,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(Quaternion.Dot(shieldSlot.localRotation, shieldRotation), Is.EqualTo(1f).Within(0.0001f));
             Assert.That(sword.activeSelf, Is.False);
             Assert.That(shield.activeSelf, Is.False);
-            Assert.That(weaponSlot.Find("Bow"), Is.Not.Null);
+            Assert.That(weaponSlot.Find("Bow"), Is.Null);
             Assert.That(shieldSlot.Find("Bow"), Is.Not.Null);
 
             this.weapon.Equip(this.sword);
