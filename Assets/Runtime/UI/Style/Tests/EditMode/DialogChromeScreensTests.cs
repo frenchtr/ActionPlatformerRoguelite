@@ -23,6 +23,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             var resume = Find(card, "ResumeButton").GetComponent<Button>();
             Assert.That(resume.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(resume.GetComponent<DialogOptionChrome>(), Is.Not.Null);
+            var settings = Find(card, "SettingsButton").GetComponent<Button>();
+            Assert.That(settings.colors.normalColor, Is.EqualTo(DialogChromePalette.Option));
+            Assert.That(settings.GetComponent<DialogOptionChrome>(), Is.Not.Null);
+            Assert.That(Find(settings.transform, "Label").GetComponent<TMP_Text>().text, Is.EqualTo("Settings"));
+
+            foreach (var rowName in new[] { "MasterRow", "MusicRow", "AmbienceRow", "SfxRow" })
+            {
+                var row = Find(card, rowName);
+                var rowLabel = Find(row, "Label").GetComponent<TMP_Text>();
+                Assert.That(rowLabel.color, Is.EqualTo(DialogChromePalette.InkDim));
+                Assert.That(rowLabel.fontSize, Is.EqualTo(UiTypeScale.Body));
+                Assert.That(Find(row, "Fill").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
+                var percent = Find(row, "Percent").GetComponent<TMP_Text>();
+                Assert.That(percent.color, Is.EqualTo(DialogChromePalette.Ink));
+                Assert.That(percent.fontSize, Is.EqualTo(UiTypeScale.Readout));
+            }
+
+            var back = Find(card, "BackButton").GetComponent<Button>();
+            Assert.That(back.GetComponent<DialogOptionChrome>(), Is.Not.Null);
+            Assert.That(Find(back.transform, "Label").GetComponent<TMP_Text>().text, Is.EqualTo("Back"));
         }
 
         [Test]
