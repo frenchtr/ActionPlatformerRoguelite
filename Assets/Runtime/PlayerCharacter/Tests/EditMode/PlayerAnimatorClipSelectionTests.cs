@@ -51,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         public void CharacterOverrides_ShareThePlayerController()
         {
             var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerAnimatorBuilder.ControllerPath);
-            AssertOverride("Assets/Runtime/Enemy/PatrolSlashEnemy.overrideController", controller, "Attack2");
+            AssertOverride("Assets/Runtime/Enemy/MeleeEnemy.overrideController", controller, "Attack2");
             AssertOverride("Assets/Runtime/Elite/Elite.overrideController", controller, "Attack3");
             AssertOverride("Assets/Runtime/Boss/Boss.overrideController", controller, "SpecialAttack2");
         }
