@@ -535,7 +535,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.DashModule
   DashSpeed: 18
   Duration: 0.12
-  Cooldown: 0.35
+  Cooldown: 0.85
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   dashCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
   InvulnerabilityDelay: 0
@@ -558,7 +558,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.BackstepModule
   BackstepSpeed: 14
   Duration: 0.08
-  Cooldown: 0.45
+  Cooldown: 0.85
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   backstepCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
   InvulnerabilityDelay: 0
@@ -615,9 +615,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfc3300ca07b1994e8fda97472b31811, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.MoveModule
-  MaxStableSpeed: 8
-  StableMovementSharpness: 15
-  AirAcceleration: 40
+  MaxStableSpeed: 6
+  StableMovementSharpness: 6
+  AirAcceleration: 16
 --- !u!114 &4789971507031764044
 MonoBehaviour:
   m_ObjectHideFlags: 0
