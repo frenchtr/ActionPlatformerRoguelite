@@ -9,6 +9,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public const string Arc = "arc";
 
+        public const string RollingThunder = "rolling-thunder";
+
         public static string Normalize(string abilityId)
         {
             if (string.IsNullOrEmpty(abilityId))
