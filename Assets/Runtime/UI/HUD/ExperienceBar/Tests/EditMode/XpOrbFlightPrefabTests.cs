@@ -23,6 +23,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Experien
             Assert.That(flight, Is.Not.Null);
             Assert.That(wired.GetValue(bar), Is.SameAs(flight));
             Assert.That(flight.GetComponent<Canvas>(), Is.Not.Null);
+            var service = typeof(ExperienceBarWidget).GetField(
+                "playerService",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(service.GetValue(bar), Is.Not.Null);
         }
     }
 }
