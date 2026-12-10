@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
 {
@@ -9,15 +10,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
         private readonly IStartingWeaponView view;
         private readonly IMetaProgressionService metaProgression;
         private readonly Action onCloseRequested;
+        private readonly Action<StartingWeaponDefinition> onEquipped;
 
         public StartingWeaponPresenter(
             IStartingWeaponView view,
             IMetaProgressionService metaProgression,
-            Action onCloseRequested = null)
+            Action onCloseRequested = null,
+            Action<StartingWeaponDefinition> onEquipped = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.metaProgression = metaProgression ?? throw new ArgumentNullException(nameof(metaProgression));
             this.onCloseRequested = onCloseRequested;
+            this.onEquipped = onEquipped;
         }
 
         public void Initialize()
@@ -71,7 +75,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             if (this.metaProgression.TryEquipStartingWeapon(weaponId))
             {
                 this.Refresh();
+                this.onEquipped?.Invoke(this.Find(weaponId));
             }
+        }
+
+        private StartingWeaponDefinition Find(string weaponId)
+        {
+            var catalog = this.metaProgression.StartingWeapons;
+            if (catalog == null || string.IsNullOrEmpty(weaponId))
+            {
+                return null;
+            }
+
+            for (var i = 0; i < catalog.Count; i++)
+            {
+                var weapon = catalog[i];
+                if (weapon != null && string.Equals(weapon.Id, weaponId, StringComparison.Ordinal))
+                {
+                    return weapon;
+                }
+            }
+
+            return null;
         }
 
         private void OnCloseClicked()

@@ -63,5 +63,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             ParryRange = 2f,
             ChipDamageFraction = 0.25f,
         };
+
+        /// <summary>
+        /// Committed overhead. The windup is the longest, the hit is the hardest,
+        /// and the reach is a line in front of the body. It parries poorly.
+        /// </summary>
+        public static WeaponProfile Greatsword { get; } = new WeaponProfile
+        {
+            WindupDuration = 0.55f,
+            ActiveDuration = 0.22f,
+            RecoveryDuration = 0.90f,
+            Damage = 58f,
+            HitboxSize = new Vector3(4.0f, 2.6f, 1.3f),
+            ForwardOffset = 3.2f,
+            ImpactShake = 1.75f,
+            RiposteMultiplier = 1.1f,
+            ParryRange = 1.4f,
+            ChipDamageFraction = 0.4f,
+        };
     }
 }
