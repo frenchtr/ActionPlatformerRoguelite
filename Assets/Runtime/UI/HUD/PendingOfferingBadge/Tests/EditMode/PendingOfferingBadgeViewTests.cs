@@ -2,6 +2,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOfferingBadge;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -75,6 +76,84 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.PendingO
             Assert.IsFalse(fixture.BindingRoot.activeSelf);
 
             fixture.Destroy();
+        }
+
+        [Test]
+        public void SetPendingCount_HoldsAttentionAndResetsHotkeyScale()
+        {
+            var fixture = Fixture.Create();
+            var root = fixture.BindingRoot.transform.parent;
+            var stroke = CreateImage(root, "Stroke");
+            stroke.gameObject.SetActive(false);
+            var title = CreateText(root, "Title");
+            var chrome = root.gameObject.AddComponent<DialogOptionChrome>();
+            SetField(chrome, "stroke", stroke);
+            SetField(chrome, "title", title);
+
+            try
+            {
+                fixture.View.SetPendingCount(1);
+
+                Assert.That(stroke.gameObject.activeSelf, Is.True);
+                Assert.That(stroke.color, Is.EqualTo(DialogChromePalette.Ember));
+                Assert.That(title.color, Is.EqualTo(DialogChromePalette.Ink));
+
+                fixture.View.SetPendingCount(0);
+                fixture.Button.interactable = true;
+                chrome.Refresh();
+
+                Assert.That(stroke.gameObject.activeSelf, Is.False);
+                Assert.That(title.color, Is.EqualTo(DialogChromePalette.InkDim));
+                Assert.That(fixture.BindingRoot.transform.localScale, Is.EqualTo(Vector3.one));
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
+        public void Disable_ResetsHotkeyScale()
+        {
+            var fixture = Fixture.Create();
+
+            try
+            {
+                fixture.View.SetPendingCount(1);
+                fixture.BindingRoot.transform.localScale = new Vector3(1.06f, 1.06f, 1.06f);
+
+                // Batch Edit Mode does not dispatch OnDisable when the behaviour is disabled.
+                typeof(PendingOfferingBadgeView)
+                    .GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(fixture.View, null);
+
+                Assert.That(fixture.BindingRoot.transform.localScale, Is.EqualTo(Vector3.one));
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, fieldName);
+            field.SetValue(target, value);
+        }
+
+        private static Image CreateImage(Transform parent, string name)
+        {
+            var imageObject = new GameObject(name, typeof(RectTransform), typeof(Image));
+            imageObject.transform.SetParent(parent, false);
+            return imageObject.GetComponent<Image>();
+        }
+
+        private static TMP_Text CreateText(Transform parent, string name)
+        {
+            var textObject = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            textObject.transform.SetParent(parent, false);
+            return textObject.GetComponent<TMP_Text>();
         }
 
         private sealed class Fixture
