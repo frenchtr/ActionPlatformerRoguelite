@@ -153,7 +153,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                 top,
                 this.tensionFill.Shown,
                 new Color(0.95f, 0.38f, 0.34f, 0.95f),
-                RunPacingDebug.FormatTension(tension, RunPacingDebug.Behavior));
+                RunPacingDebug.FormatTension(tension));
         }
 
         private float DrawFatigueBar(float top)

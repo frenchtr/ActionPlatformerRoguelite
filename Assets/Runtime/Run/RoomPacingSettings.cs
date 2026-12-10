@@ -19,13 +19,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private const float DefaultFatigueTelegraphWeight = 0.45f;
         private const float DefaultFatigueSurroundedWeight = 0.4f;
         private const float DefaultFatigueChoiceWeight = 0.55f;
-        private const float DefaultTensionSpacingWeight = 0.5f;
-        private const float DefaultTensionRetreatWeight = 0.45f;
-        private const float DefaultTensionDodgeWeight = 0.55f;
-        private const float DefaultTensionBlockWeight = 0.5f;
-        private const float DefaultTensionHesitationWeight = 0.5f;
-        private const float DefaultTensionHealWeight = 0.6f;
-        private const float DefaultTensionFlightWeight = 0.75f;
+        private const float DefaultDamageHeatSaturation = 80f;
+        private const float DefaultDamageWeight = 0.5f;
+        private const float DefaultEliteWeight = 0.4f;
+        private const float DefaultLowHealthWeight = 0.45f;
+        private const float DefaultLowHealthExponent = 1.6f;
 
         [Header("Room scores")]
         [Min(0f)]
@@ -78,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [Header("Meters")]
         [Min(0f)]
-        [Tooltip("How fast a meter falls toward a quieter target, per second. 0.08 clears a full bar in about 12 seconds of safety, so a rest, shop, event, or crossroads can cool a fight and a short gate cannot.")]
+        [Tooltip("How fast a meter falls toward a quieter target, per second. 0.008 clears a full bar in about two minutes, so a fight stays warm through the next gate.")]
         public float intensityDecayPerSecond;
 
         [Min(0f)]
@@ -86,7 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public float intensityRisePerSecond;
 
         [Min(0f)]
-        [Tooltip("How quickly recent action and behavior are forgotten, per second.")]
+        [Tooltip("How quickly recent attacks, damage, telegraphs, and defenses are forgotten, per second.")]
         public float threatMemoryDecayPerSecond;
 
         [Header("Intensity")]
@@ -127,7 +125,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public int surroundCountForDuration;
 
         [Min(0f)]
-        [Tooltip("Distance, in metres, that counts as surrounding the player. Tension treats an enemy inside this as near.")]
+        [Tooltip("Distance, in metres, that counts as surrounding the player.")]
         public float surroundRadius;
 
         [Min(0f)]
@@ -157,32 +155,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [Header("Tension")]
         [Min(0f)]
-        [Tooltip("Share of tension filled when the gap to the nearest enemy opens by a few metres.")]
-        public float tensionSpacingWeight;
+        [Tooltip("Recent potential damage that fills the damage contribution.")]
+        public float damageHeatSaturation;
 
         [Min(0f)]
-        [Tooltip("Share of tension filled by a backstep or by moving away from the nearest enemy.")]
-        public float tensionRetreatWeight;
+        [Tooltip("Share of tension filled by potential damage at saturation.")]
+        public float damageWeight;
 
         [Min(0f)]
-        [Tooltip("Share of tension filled when dashes outrun the player's own attacks. One dash does not fill it.")]
-        public float tensionDodgeWeight;
+        [Tooltip("Share of tension filled while a living elite or boss is present.")]
+        public float eliteWeight;
 
         [Min(0f)]
-        [Tooltip("Share of tension filled by holding block while attacks drop.")]
-        public float tensionBlockWeight;
+        [Tooltip("Share of tension filled at empty health. The curve is quiet near full.")]
+        public float lowHealthWeight;
 
         [Min(0f)]
-        [Tooltip("Share of tension filled when the attack rate falls below the player's recent rate, with an enemy still near.")]
-        public float tensionHesitationWeight;
-
-        [Min(0f)]
-        [Tooltip("Share of tension filled by an in-combat heal taken at high health.")]
-        public float tensionHealWeight;
-
-        [Min(0f)]
-        [Tooltip("Share of tension filled by moving away from the fight and staying away.")]
-        public float tensionFlightWeight;
+        [Tooltip("Exponent on missing health. Above 1 stays quiet until health is actually low.")]
+        public float lowHealthExponent;
 
         public static RoomPacingSettings Default => new RoomPacingSettings
         {
@@ -198,7 +188,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             restFatigueWeight = DefaultRestFatigueWeight,
             crossroadsOfferWeight = 20f,
             repeatPenalty = 0.4f,
-            intensityDecayPerSecond = 0.08f,
+            intensityDecayPerSecond = 0.008f,
             intensityRisePerSecond = 0.5f,
             threatMemoryDecayPerSecond = 0.35f,
             attackHeatSaturation = 6f,
@@ -217,13 +207,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             fatigueTelegraphWeight = DefaultFatigueTelegraphWeight,
             fatigueSurroundedWeight = DefaultFatigueSurroundedWeight,
             fatigueChoiceWeight = DefaultFatigueChoiceWeight,
-            tensionSpacingWeight = DefaultTensionSpacingWeight,
-            tensionRetreatWeight = DefaultTensionRetreatWeight,
-            tensionDodgeWeight = DefaultTensionDodgeWeight,
-            tensionBlockWeight = DefaultTensionBlockWeight,
-            tensionHesitationWeight = DefaultTensionHesitationWeight,
-            tensionHealWeight = DefaultTensionHealWeight,
-            tensionFlightWeight = DefaultTensionFlightWeight,
+            damageHeatSaturation = DefaultDamageHeatSaturation,
+            damageWeight = DefaultDamageWeight,
+            eliteWeight = DefaultEliteWeight,
+            lowHealthWeight = DefaultLowHealthWeight,
+            lowHealthExponent = DefaultLowHealthExponent,
         };
 
         public float HealthRestWeight => Mathf.Max(0f, this.healthRestWeight);
@@ -294,26 +282,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public float FatigueChoiceWeight =>
             this.fatigueChoiceWeight > 0f ? this.fatigueChoiceWeight : DefaultFatigueChoiceWeight;
 
-        public float TensionSpacingWeight =>
-            this.tensionSpacingWeight > 0f ? this.tensionSpacingWeight : DefaultTensionSpacingWeight;
+        public float DamageHeatSaturation =>
+            this.damageHeatSaturation > 0f ? this.damageHeatSaturation : DefaultDamageHeatSaturation;
 
-        public float TensionRetreatWeight =>
-            this.tensionRetreatWeight > 0f ? this.tensionRetreatWeight : DefaultTensionRetreatWeight;
+        public float DamageWeight => this.damageWeight > 0f ? this.damageWeight : DefaultDamageWeight;
 
-        public float TensionDodgeWeight =>
-            this.tensionDodgeWeight > 0f ? this.tensionDodgeWeight : DefaultTensionDodgeWeight;
+        public float EliteWeight => this.eliteWeight > 0f ? this.eliteWeight : DefaultEliteWeight;
 
-        public float TensionBlockWeight =>
-            this.tensionBlockWeight > 0f ? this.tensionBlockWeight : DefaultTensionBlockWeight;
+        public float LowHealthWeight => this.lowHealthWeight > 0f ? this.lowHealthWeight : DefaultLowHealthWeight;
 
-        public float TensionHesitationWeight =>
-            this.tensionHesitationWeight > 0f ? this.tensionHesitationWeight : DefaultTensionHesitationWeight;
-
-        public float TensionHealWeight =>
-            this.tensionHealWeight > 0f ? this.tensionHealWeight : DefaultTensionHealWeight;
-
-        public float TensionFlightWeight =>
-            this.tensionFlightWeight > 0f ? this.tensionFlightWeight : DefaultTensionFlightWeight;
+        public float LowHealthExponent =>
+            this.lowHealthExponent > 0f ? this.lowHealthExponent : DefaultLowHealthExponent;
 
         /// <summary>
         /// A scene that predates this field deserializes as zeros. That is the default policy.
@@ -351,13 +330,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 && this.fatigueTelegraphWeight == 0f
                 && this.fatigueSurroundedWeight == 0f
                 && this.fatigueChoiceWeight == 0f
-                && this.tensionSpacingWeight == 0f
-                && this.tensionRetreatWeight == 0f
-                && this.tensionDodgeWeight == 0f
-                && this.tensionBlockWeight == 0f
-                && this.tensionHesitationWeight == 0f
-                && this.tensionHealWeight == 0f
-                && this.tensionFlightWeight == 0f)
+                && this.damageHeatSaturation == 0f
+                && this.damageWeight == 0f
+                && this.eliteWeight == 0f
+                && this.lowHealthWeight == 0f
+                && this.lowHealthExponent == 0f)
             {
                 return Default;
             }

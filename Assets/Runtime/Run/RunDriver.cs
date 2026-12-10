@@ -911,7 +911,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.ReadHealthFraction(),
                 this.ReadManaFraction(),
                 this.ReadGold());
-            RunPacingDebug.Publish(portrait, this.pacingSettings, this.pacing.TensionBehavior);
+            RunPacingDebug.Publish(portrait, this.pacingSettings);
             this.chainGenerator.RunState = portrait;
         }
 
@@ -922,7 +922,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.pacing.Tick(deltaTime, observation);
+            this.pacing.Tick(deltaTime, observation, this.ReadHealthFraction());
             this.PublishPacing();
         }
 
@@ -1026,7 +1026,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             ((ISignalBus)this.signalBus).Subscribe<CombatImpactSignal>(this.OnCombatImpact);
             ((ISignalBus)this.signalBus).Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
             ((ISignalBus)this.signalBus).Subscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
-            ((ISignalBus)this.signalBus).Subscribe<HealedSignal>(this.OnPlayerHealed);
             this.subscribedToRoomCleared = true;
         }
 
@@ -1044,7 +1043,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             ((ISignalBus)this.signalBus).Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
             ((ISignalBus)this.signalBus).Unsubscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
             ((ISignalBus)this.signalBus).Unsubscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
-            ((ISignalBus)this.signalBus).Unsubscribe<HealedSignal>(this.OnPlayerHealed);
             this.subscribedToRoomCleared = false;
         }
 
@@ -1082,16 +1080,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.pacing.NoteDefense();
         }
 
-        private void OnPlayerHealed(HealedSignal signal)
-        {
-            if (!this.IsPlayer(signal.Target))
-            {
-                return;
-            }
-
-            this.pacing.NoteHeal(this.HealthBefore(signal));
-        }
-
         private void OnEnemyAttackPhase(EnemyAttackPhaseSignal signal)
         {
             if (signal.Phase == AttackExecutionPhase.Telegraph)
@@ -1102,8 +1090,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (signal.Phase == AttackExecutionPhase.Active)
             {
-                this.pacing.NoteAttack();
+                this.pacing.NoteAttack(PotentialDamageOf(signal.Source));
             }
+        }
+
+        private static float PotentialDamageOf(Component source)
+        {
+            return source is AICombatBehaviourBase verb ? Mathf.Max(0f, verb.PotentialDamage) : 0f;
         }
 
         private void OnAttackDeflected(AttackDeflectedSignal signal)
@@ -1134,17 +1127,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.pacing.NoteDefense();
             }
-        }
-
-        private float HealthBefore(HealedSignal signal)
-        {
-            var health = signal.Target?.Health;
-            if (health?.Maximum == null || health.Current == null || health.Maximum.Value <= 0f)
-            {
-                return 0f;
-            }
-
-            return Mathf.Clamp01((health.Current.Value - Mathf.Max(0f, signal.Amount)) / health.Maximum.Value);
         }
 
         private bool IsPlayerComponent(Component component)

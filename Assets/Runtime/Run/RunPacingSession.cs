@@ -4,8 +4,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Live pacing for one run. Intensity is the action, tension is what the player does,
-    /// and fatigue is the load. Combat inputs do nothing in a safe room. Decay still runs.
+    /// Live pacing for one run. Intensity is the action, tension is the danger the fight
+    /// presents, and fatigue is the load. Combat inputs do nothing in a safe room. Decay still runs.
     /// </summary>
     public sealed class RunPacingSession
     {
@@ -23,8 +23,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public float Tension => this.meters.Tension;
 
         public float Fatigue => this.meters.Fatigue;
-
-        public TensionBehavior TensionBehavior => this.meters.Behavior;
 
         public int ConsecutiveFights { get; private set; }
 
@@ -69,9 +67,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
-        public void NoteAttack()
+        public void NoteAttack(float potentialDamage = 0f)
         {
-            this.meters.NoteAttack(this.ThreatAllowed);
+            this.meters.NoteAttack(potentialDamage, this.ThreatAllowed);
         }
 
         public void NoteTelegraph()
@@ -84,14 +82,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.meters.NoteDefense(this.ThreatAllowed);
         }
 
-        public void NoteHeal(float healthBefore)
+        public void Tick(float deltaTime, in PacingObservation observation, float healthFraction = 1f)
         {
-            this.meters.NoteHeal(healthBefore, this.ThreatAllowed);
-        }
-
-        public void Tick(float deltaTime, in PacingObservation observation)
-        {
-            this.meters.Tick(deltaTime, this.ThreatAllowed, observation, this.Settings);
+            this.meters.Tick(deltaTime, this.ThreatAllowed, observation, healthFraction, this.Settings);
         }
 
         public void NoteCleared(RoomType type)
