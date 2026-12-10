@@ -163,6 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
                 return;
             }
 
+            this.AnchorPulseToCenter();
             this.transform.localScale = Vector3.one;
             var chromeNow = this.ResolveChrome();
             chromeNow?.Refresh();
@@ -185,6 +186,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
             }
 
             return sequence.Group(Tween.Color(target, highlight, settings));
+        }
+
+        private void AnchorPulseToCenter()
+        {
+            if (this.transform is not RectTransform rect)
+            {
+                return;
+            }
+
+            var center = new Vector2(0.5f, 0.5f);
+            var pivot = rect.pivot;
+            if (pivot == center)
+            {
+                return;
+            }
+
+            var size = rect.anchorMin == rect.anchorMax ? rect.sizeDelta : rect.rect.size;
+            rect.pivot = center;
+            rect.anchoredPosition += new Vector2((center.x - pivot.x) * size.x, (center.y - pivot.y) * size.y);
         }
 
         private void StopAttentionPulse()
