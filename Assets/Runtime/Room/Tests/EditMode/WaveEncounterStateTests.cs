@@ -302,6 +302,80 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(state.LoopsCompleted, Is.EqualTo(1));
         }
 
+        [Test]
+        public void Progress_OpensAtFullRemaining_StepsWhenAWaveClears_HidesOnTheLastClear()
+        {
+            var state = State(new[] { 1, 1, 1, 1 });
+
+            state.Start();
+            var open = state.CopyProgress();
+            Assert.That(open.Show, Is.True);
+            Assert.That(open.Remaining, Is.EqualTo(4));
+            Assert.That(open.Total, Is.EqualTo(4));
+            Assert.That(open.ClearedCount, Is.EqualTo(0));
+            Assert.That(open.Fill, Is.EqualTo(0f));
+
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            state.NotifyEnemyDied();
+
+            var stepped = state.CopyProgress();
+            Assert.That(stepped.Show, Is.True);
+            Assert.That(stepped.Remaining, Is.EqualTo(3));
+            Assert.That(stepped.Total, Is.EqualTo(4));
+            Assert.That(stepped.ClearedCount, Is.EqualTo(1));
+            Assert.That(stepped.Fill, Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That(state.IsWaitingToSpawn, Is.False);
+
+            for (var i = 0; i < 3; i++)
+            {
+                Assert.That(state.TryConsumeSpawn(out _), Is.True);
+                state.NotifyEnemyDied();
+            }
+
+            var done = state.CopyProgress();
+            Assert.That(state.IsCleared, Is.True);
+            Assert.That(done.Show, Is.False);
+            Assert.That(done.Remaining, Is.EqualTo(0));
+            Assert.That(done.ClearedCount, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void Progress_OneWave_ShowsOneOfOneUntilThatWaveClears()
+        {
+            var state = State(new[] { 2 });
+
+            state.Start();
+            var open = state.CopyProgress();
+            Assert.That(open.Show, Is.True);
+            Assert.That(open.Remaining, Is.EqualTo(1));
+            Assert.That(open.Total, Is.EqualTo(1));
+
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            state.NotifyEnemyDied();
+            Assert.That(state.CopyProgress().Show, Is.True);
+            state.NotifyEnemyDied();
+
+            Assert.That(state.IsCleared, Is.True);
+            Assert.That(state.CopyProgress().Show, Is.False);
+        }
+
+        [Test]
+        public void Progress_Endless_StaysHidden()
+        {
+            var state = State(new[] { 1 }, endless: true);
+
+            state.Start();
+            Assert.That(state.CopyProgress().Show, Is.False);
+            Assert.That(state.CopyProgress().Endless, Is.True);
+
+            Assert.That(state.TryConsumeSpawn(out _), Is.True);
+            state.NotifyEnemyDied();
+
+            Assert.That(state.IsCleared, Is.False);
+            Assert.That(state.CopyProgress().Show, Is.False);
+            Assert.That(state.LoopsCompleted, Is.EqualTo(1));
+        }
+
         private static WaveEncounterState State(
             int[] counts,
             float delay = 0f,
