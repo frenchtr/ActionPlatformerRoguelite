@@ -2,7 +2,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Depth curve first, then utility. Streak and repeat penalty come from rooms already
-    /// placed in this build. Health, gold, and intensity come from the live portrait on
+    /// placed in this build. Health, gold, and the three meters come from the live portrait on
     /// <see cref="RoomSequenceWeightContext.RunState"/> when that state is a portrait.
     /// </summary>
     public sealed class RoomPacingWeightDirector : IRoomSequenceWeightDirector
@@ -28,9 +28,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     live.ManaFraction,
                     live.Gold,
                     live.Intensity,
+                    live.Tension,
+                    live.Fatigue,
                     placed.ConsecutiveFights,
                     placed.HasPenalty,
-                    placed.PenalizedType);
+                    placed.PenalizedType,
+                    live.HasLastRoom,
+                    live.LastRoomType);
             }
 
             RoomOfferUtility.Apply(weightsByRoomType, portrait, this.Settings);

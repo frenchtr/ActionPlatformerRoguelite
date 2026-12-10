@@ -4,12 +4,12 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Live pacing for one run: intensity, the fight streak, and the repeat penalty.
-    /// Intensity rises from combat pressure and decays over time. Safe rooms add nothing.
+    /// Live pacing for one run. Intensity is the action, tension is what the player does,
+    /// and fatigue is the load. Combat inputs do nothing in a safe room. Decay still runs.
     /// </summary>
     public sealed class RunPacingSession
     {
-        private readonly IntensityMeter meter = new IntensityMeter();
+        private readonly PacingMeters meters = new PacingMeters();
 
         public RunPacingSession(RoomPacingSettings settings)
         {
@@ -18,13 +18,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public RoomPacingSettings Settings { get; set; }
 
-        public float Intensity => this.meter.Value;
+        public float Intensity => this.meters.Intensity;
+
+        public float Tension => this.meters.Tension;
+
+        public float Fatigue => this.meters.Fatigue;
+
+        public TensionBehavior TensionBehavior => this.meters.Behavior;
 
         public int ConsecutiveFights { get; private set; }
 
         public bool HasPenalty { get; private set; }
 
         public RoomType PenalizedType { get; private set; }
+
+        public bool HasLastRoom { get; private set; }
+
+        public RoomType LastRoomType { get; private set; }
 
         /// <summary>
         /// True in a horde, elite, or boss. Home, gates, rests, shops, events, and crossroads are safe.
@@ -33,15 +43,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public void Reset()
         {
-            this.meter.Reset();
+            this.meters.Reset();
             this.ConsecutiveFights = 0;
             this.HasPenalty = false;
             this.PenalizedType = default;
+            this.HasLastRoom = false;
+            this.LastRoomType = default;
             this.ThreatAllowed = false;
         }
 
         public void NoteEntered(RoomType type)
         {
+            this.HasLastRoom = true;
+            this.LastRoomType = type;
             if (RoomPacingPortrait.IsPenaltyType(type))
             {
                 this.HasPenalty = true;
@@ -49,31 +63,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             this.ThreatAllowed = RoomPacingPortrait.IsFight(type);
+            if (type == RoomType.Event || type == RoomType.Crossroads)
+            {
+                this.meters.NoteChoice();
+            }
         }
 
-        public void NoteAttack(float potentialDamage)
+        public void NoteAttack()
         {
-            this.meter.NoteAttack(potentialDamage, this.ThreatAllowed);
+            this.meters.NoteAttack(this.ThreatAllowed);
         }
 
-        public void NoteDefense(float avoidedDamage)
+        public void NoteTelegraph()
         {
-            this.meter.NoteDefense(avoidedDamage, this.ThreatAllowed, this.Settings);
+            this.meters.NoteTelegraph(this.ThreatAllowed);
         }
 
-        public void Tick(
-            float deltaTime,
-            int surroundingEnemies,
-            bool eliteOrBossPresent,
-            float healthFraction)
+        public void NoteDefense()
         {
-            this.meter.Tick(
-                deltaTime,
-                this.ThreatAllowed,
-                surroundingEnemies,
-                eliteOrBossPresent,
-                healthFraction,
-                this.Settings);
+            this.meters.NoteDefense(this.ThreatAllowed);
+        }
+
+        public void NoteHeal(float healthBefore)
+        {
+            this.meters.NoteHeal(healthBefore, this.ThreatAllowed);
+        }
+
+        public void Tick(float deltaTime, in PacingObservation observation)
+        {
+            this.meters.Tick(deltaTime, this.ThreatAllowed, observation, this.Settings);
         }
 
         public void NoteCleared(RoomType type)
@@ -103,10 +121,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Mathf.Clamp01(healthFraction),
                 Mathf.Clamp01(manaFraction),
                 gold,
-                this.Intensity,
+                Mathf.Clamp01(this.Intensity),
+                Mathf.Clamp01(this.Tension),
+                Mathf.Clamp01(this.Fatigue),
                 this.ConsecutiveFights,
                 this.HasPenalty,
-                this.PenalizedType);
+                this.PenalizedType,
+                this.HasLastRoom,
+                this.LastRoomType);
         }
     }
 }

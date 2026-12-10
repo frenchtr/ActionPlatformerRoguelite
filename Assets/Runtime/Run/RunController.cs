@@ -104,13 +104,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            var sample = this.driver.ThreatAllowed
-                ? IntensityField.Measure(this.playerRoot, this.driver.PacingSettings.SurroundRadius)
-                : default;
-            this.driver.TickPacing(
-                Time.deltaTime,
-                sample.SurroundingEnemies,
-                sample.EliteOrBossPresent);
+            var observation = default(PacingObservation);
+            if (this.driver.ThreatAllowed)
+            {
+                var sample = IntensityField.Measure(this.playerRoot, this.driver.PacingSettings.SurroundRadius);
+                observation = PacingObservation.FromSample(sample).WithCommand(this.ReadCommand());
+            }
+
+            this.driver.TickPacing(Time.deltaTime, observation);
         }
 
         private void Awake()
@@ -228,6 +229,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.playerRoot = this.playerService?.Player?.Root;
             }
+        }
+
+        private CharacterCommand ReadCommand()
+        {
+            if (this.playerRoot == null)
+            {
+                return default;
+            }
+
+            var movement = this.playerRoot.GetComponent<CharacterMovementController>()
+                ?? this.playerRoot.GetComponentInChildren<CharacterMovementController>(true);
+            var source = movement != null ? movement.CommandSource : null;
+            if (source == null)
+            {
+                source = this.playerRoot.GetComponent<CharacterCommandSource>()
+                    ?? this.playerRoot.GetComponentInChildren<CharacterCommandSource>(true);
+            }
+
+            return source != null ? source.LastCommand : default;
         }
 
         private void EnsureRoomSequenceRecipe()

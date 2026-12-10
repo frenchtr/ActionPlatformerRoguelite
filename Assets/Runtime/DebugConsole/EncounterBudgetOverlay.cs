@@ -26,6 +26,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         private GUIStyle chip;
         private readonly BarFillMotion budgetFill = new BarFillMotion();
         private readonly BarFillMotion intensityFill = new BarFillMotion();
+        private readonly BarFillMotion tensionFill = new BarFillMotion();
+        private readonly BarFillMotion fatigueFill = new BarFillMotion();
 
         private void Awake()
         {
@@ -44,6 +46,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
         {
             this.budgetFill.Stop();
             this.intensityFill.Stop();
+            this.tensionFill.Stop();
+            this.fatigueFill.Stop();
             if (this.pixel != null)
             {
                 Destroy(this.pixel);
@@ -89,6 +93,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
 
             var top = this.DrawBar(12f, current, ceiling);
             top = this.DrawIntensityBar(top);
+            top = this.DrawTensionBar(top);
+            top = this.DrawFatigueBar(top);
+            top = this.DrawPanel(top, RunPacingDebug.FormatReadings(RunPacingDebug.Portrait));
             if (this.follow == null)
             {
                 this.DrawPanel(top, "no encounter");
@@ -138,9 +145,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                 RunPacingDebug.Format(intensity));
         }
 
+        private float DrawTensionBar(float top)
+        {
+            var tension = Mathf.Clamp01(RunPacingDebug.Tension);
+            this.tensionFill.SetTarget(tension);
+            return this.DrawFillBar(
+                top,
+                this.tensionFill.Shown,
+                new Color(0.95f, 0.38f, 0.34f, 0.95f),
+                RunPacingDebug.FormatTension(tension, RunPacingDebug.Behavior));
+        }
+
+        private float DrawFatigueBar(float top)
+        {
+            var fatigue = Mathf.Clamp01(RunPacingDebug.Fatigue);
+            this.fatigueFill.SetTarget(fatigue);
+            return this.DrawFillBar(
+                top,
+                this.fatigueFill.Shown,
+                new Color(0.72f, 0.55f, 1f, 0.95f),
+                RunPacingDebug.FormatFatigue(fatigue));
+        }
+
         private float DrawFillBar(float top, float fill, Color color, string caption)
         {
-            const float Width = 280f;
+            const float Width = 420f;
             const float Height = 18f;
             var rect = new Rect(12f, top, Width, Height);
             this.DrawPlate(rect, 0.78f);
@@ -152,7 +181,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             return rect.yMax + 8f;
         }
 
-        private void DrawPanel(float top, string text)
+        private float DrawPanel(float top, string text)
         {
             var content = new GUIContent(text);
             var width = this.label.CalcSize(content).x;
@@ -160,6 +189,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             var rect = new Rect(12f, top, width + 20f, height + 16f);
             this.DrawPlate(rect, 0.78f);
             GUI.Label(new Rect(rect.x + 10f, rect.y + 8f, width, height), content, this.label);
+            return rect.yMax + 8f;
         }
 
         private void DrawPlate(Rect rect, float alpha)

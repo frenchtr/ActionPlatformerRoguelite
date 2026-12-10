@@ -13,6 +13,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public int SurroundingEnemies { get; init; }
 
         public bool EliteOrBossPresent { get; init; }
+
+        public bool HasNearest { get; init; }
+
+        public float NearestDistance { get; init; }
+
+        public float NearestOffsetX { get; init; }
     }
 
     public static class IntensityField
@@ -59,6 +65,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public static IntensityFieldSample Measure(Vector3 playerPosition, float radius)
         {
             var surrounding = 0;
+            var eliteOrBoss = false;
+            var bestSqr = float.PositiveInfinity;
+            var bestOffset = Vector3.zero;
+            var radiusSqr = radius > 0f ? radius * radius : 0f;
+
             var enemies = Object.FindObjectsByType<EnemyDeath>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (var i = 0; i < enemies.Length; i++)
             {
@@ -68,13 +79,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     continue;
                 }
 
-                if (IsWithin(playerPosition, enemy.transform.position, radius))
+                ConsiderNearest(playerPosition, enemy.transform.position, ref bestSqr, ref bestOffset);
+                if (radiusSqr > 0f && (enemy.transform.position - playerPosition).sqrMagnitude <= radiusSqr)
                 {
                     surrounding++;
                 }
             }
 
-            var eliteOrBoss = false;
             var bosses = Object.FindObjectsByType<BossMarker>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (var i = 0; i < bosses.Length; i++)
             {
@@ -85,8 +96,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
 
                 eliteOrBoss = true;
+                ConsiderNearest(playerPosition, boss.transform.position, ref bestSqr, ref bestOffset);
                 if (boss.GetComponent<EnemyDeath>() == null
-                    && IsWithin(playerPosition, boss.transform.position, radius))
+                    && radiusSqr > 0f
+                    && (boss.transform.position - playerPosition).sqrMagnitude <= radiusSqr)
                 {
                     surrounding++;
                 }
@@ -95,18 +108,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var elites = Object.FindObjectsByType<EliteMarker>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (var i = 0; i < elites.Length; i++)
             {
-                if (IsLiving(elites[i]))
+                var elite = elites[i];
+                if (!IsLiving(elite))
                 {
-                    eliteOrBoss = true;
-                    break;
+                    continue;
                 }
+
+                eliteOrBoss = true;
+                ConsiderNearest(playerPosition, elite.transform.position, ref bestSqr, ref bestOffset);
             }
 
+            var hasNearest = bestSqr < float.PositiveInfinity;
             return new IntensityFieldSample
             {
                 SurroundingEnemies = surrounding,
                 EliteOrBossPresent = eliteOrBoss,
+                HasNearest = hasNearest,
+                NearestDistance = hasNearest ? Mathf.Sqrt(bestSqr) : 0f,
+                NearestOffsetX = hasNearest ? bestOffset.x : 0f,
             };
+        }
+
+        private static void ConsiderNearest(Vector3 origin, Vector3 point, ref float bestSqr, ref Vector3 bestOffset)
+        {
+            var offset = point - origin;
+            var sqr = offset.sqrMagnitude;
+            if (sqr < bestSqr)
+            {
+                bestSqr = sqr;
+                bestOffset = offset;
+            }
         }
 
         private static bool IsLiving(Component combatant)

@@ -14,17 +14,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             float manaFraction,
             int gold,
             float intensity,
+            float tension,
+            float fatigue,
             int consecutiveFights,
             bool hasPenalty,
-            RoomType penalizedType)
+            RoomType penalizedType,
+            bool hasLastRoom = false,
+            RoomType lastRoomType = default)
         {
             this.HealthFraction = healthFraction;
             this.ManaFraction = manaFraction;
             this.Gold = gold;
             this.Intensity = intensity;
+            this.Tension = tension;
+            this.Fatigue = fatigue;
             this.ConsecutiveFights = consecutiveFights;
             this.HasPenalty = hasPenalty;
             this.PenalizedType = penalizedType;
+            this.HasLastRoom = hasLastRoom;
+            this.LastRoomType = lastRoomType;
         }
 
         public static RoomPacingPortrait Neutral { get; } = new RoomPacingPortrait(
@@ -32,6 +40,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             manaFraction: 1f,
             gold: 0,
             intensity: 0f,
+            tension: 0f,
+            fatigue: 0f,
             consecutiveFights: 0,
             hasPenalty: false,
             penalizedType: default);
@@ -44,11 +54,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public float Intensity { get; }
 
+        public float Tension { get; }
+
+        public float Fatigue { get; }
+
         public int ConsecutiveFights { get; }
 
         public bool HasPenalty { get; }
 
         public RoomType PenalizedType { get; }
+
+        public bool HasLastRoom { get; }
+
+        public RoomType LastRoomType { get; }
 
         public static bool IsFight(RoomType type)
         {
@@ -90,6 +108,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var consecutive = 0;
             var hasPenalty = false;
             var penalized = default(RoomType);
+            var hasLast = placed != null && placed.Count > 0;
+            var last = default(RoomType);
             if (placed != null)
             {
                 for (var i = 0; i < placed.Count; i++)
@@ -109,6 +129,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                         hasPenalty = true;
                         penalized = type;
                     }
+
+                    last = type;
                 }
             }
 
@@ -117,9 +139,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 manaFraction: 1f,
                 gold: 0,
                 intensity: 0f,
+                tension: 0f,
+                fatigue: 0f,
                 consecutiveFights: consecutive,
                 hasPenalty: hasPenalty,
-                penalizedType: penalized);
+                penalizedType: penalized,
+                hasLastRoom: hasLast,
+                lastRoomType: last);
         }
     }
 }

@@ -911,22 +911,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.ReadHealthFraction(),
                 this.ReadManaFraction(),
                 this.ReadGold());
-            RunPacingDebug.Publish(portrait, this.pacingSettings);
+            RunPacingDebug.Publish(portrait, this.pacingSettings, this.pacing.TensionBehavior);
             this.chainGenerator.RunState = portrait;
         }
 
-        public void TickPacing(float deltaTime, int surroundingEnemies, bool eliteOrBossPresent)
+        public void TickPacing(float deltaTime, in PacingObservation observation)
         {
             if (!this.runActive)
             {
                 return;
             }
 
-            this.pacing.Tick(
-                deltaTime,
-                surroundingEnemies,
-                eliteOrBossPresent,
-                this.ReadHealthFraction());
+            this.pacing.Tick(deltaTime, observation);
             this.PublishPacing();
         }
 
@@ -1030,6 +1026,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             ((ISignalBus)this.signalBus).Subscribe<CombatImpactSignal>(this.OnCombatImpact);
             ((ISignalBus)this.signalBus).Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
             ((ISignalBus)this.signalBus).Subscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
+            ((ISignalBus)this.signalBus).Subscribe<HealedSignal>(this.OnPlayerHealed);
             this.subscribedToRoomCleared = true;
         }
 
@@ -1047,6 +1044,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             ((ISignalBus)this.signalBus).Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
             ((ISignalBus)this.signalBus).Unsubscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
             ((ISignalBus)this.signalBus).Unsubscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
+            ((ISignalBus)this.signalBus).Unsubscribe<HealedSignal>(this.OnPlayerHealed);
             this.subscribedToRoomCleared = false;
         }
 
@@ -1059,7 +1057,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             if (this.IsHoldBlocking())
             {
-                this.pacing.NoteDefense(signal.Amount);
+                this.pacing.NoteDefense();
                 if (HordeBudgetPace.IsSampling)
                 {
                     HordeBudgetPace.NoteHoldBlock();
@@ -1081,17 +1079,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.pacing.NoteDefense(signal.Amount);
+            this.pacing.NoteDefense();
         }
 
-        private void OnEnemyAttackPhase(EnemyAttackPhaseSignal signal)
+        private void OnPlayerHealed(HealedSignal signal)
         {
-            if (signal.Phase != AttackExecutionPhase.Active)
+            if (!this.IsPlayer(signal.Target))
             {
                 return;
             }
 
-            this.pacing.NoteAttack(PotentialDamageOf(signal.Source));
+            this.pacing.NoteHeal(this.HealthBefore(signal));
+        }
+
+        private void OnEnemyAttackPhase(EnemyAttackPhaseSignal signal)
+        {
+            if (signal.Phase == AttackExecutionPhase.Telegraph)
+            {
+                this.pacing.NoteTelegraph();
+                return;
+            }
+
+            if (signal.Phase == AttackExecutionPhase.Active)
+            {
+                this.pacing.NoteAttack();
+            }
         }
 
         private void OnAttackDeflected(AttackDeflectedSignal signal)
@@ -1101,7 +1113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
-            this.pacing.NoteDefense(PotentialDamageOf(signal.AttackSource));
+            this.pacing.NoteDefense();
         }
 
         private void OnCombatImpact(CombatImpactSignal signal)
@@ -1114,19 +1126,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (signal.Kind == CombatImpactKind.TimedBlock)
             {
                 HordeBudgetPace.NoteTimedBlock();
-                this.pacing.NoteDefense(signal.Amount);
+                this.pacing.NoteDefense();
                 return;
             }
 
             if (signal.Kind == CombatImpactKind.ParryDeflect)
             {
-                this.pacing.NoteDefense(signal.Amount);
+                this.pacing.NoteDefense();
             }
         }
 
-        private static float PotentialDamageOf(Component source)
+        private float HealthBefore(HealedSignal signal)
         {
-            return source is AICombatBehaviourBase verb ? Mathf.Max(0f, verb.PotentialDamage) : 0f;
+            var health = signal.Target?.Health;
+            if (health?.Maximum == null || health.Current == null || health.Maximum.Value <= 0f)
+            {
+                return 0f;
+            }
+
+            return Mathf.Clamp01((health.Current.Value - Mathf.Max(0f, signal.Amount)) / health.Maximum.Value);
         }
 
         private bool IsPlayerComponent(Component component)
