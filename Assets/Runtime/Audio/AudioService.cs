@@ -14,7 +14,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private const int MusicVoiceCount = 2;
         private const int AmbienceVoiceCount = 1;
         private const int StingerVoiceCount = 2;
-        private const int SfxVoiceCount = 16;
+        private const int SfxVoiceCount = 2;
+        private const int SfxImpactVoiceCount = 8;
+        private const int SfxWhooshVoiceCount = 4;
+        private const int SfxFoleyVoiceCount = 4;
         private const int UiVoiceCount = 4;
         private const float FullVolumeDb = 0f;
         private const float SilentVolumeDb = -80f;
@@ -70,6 +73,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.BuildPool(AudioBus.Ambience, AmbienceVoiceCount);
             this.BuildPool(AudioBus.Stinger, StingerVoiceCount);
             this.BuildPool(AudioBus.Sfx, SfxVoiceCount);
+            this.BuildPool(AudioBus.SfxImpact, SfxImpactVoiceCount);
+            this.BuildPool(AudioBus.SfxWhoosh, SfxWhooshVoiceCount);
+            this.BuildPool(AudioBus.SfxFoley, SfxFoleyVoiceCount);
             this.BuildPool(AudioBus.Ui, UiVoiceCount);
             this.ResetExposedVolumes();
             // Snapshot transitions follow this clock. Pause sets timeScale to 0, and the
@@ -471,7 +477,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 voice.Source.dopplerLevel = 0f;
             }
 
-            voice.Source.volume = volume;
+            voice.Source.volume = volume * DecibelsToLinear(cue.VolumeDb);
             voice.Source.mute = false;
             voice.Source.ignoreListenerPause = cue.Bus == AudioBus.Ui || cue.Bus == AudioBus.Stinger;
             var looping = cue.Bus == AudioBus.Music || cue.Bus == AudioBus.Ambience;
@@ -667,6 +673,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             }
 
             return voice.Source.isPlaying;
+        }
+
+        private static float DecibelsToLinear(float decibels)
+        {
+            return Mathf.Pow(10f, decibels / 20f);
         }
 
         private static float LinearToDecibels(float linear01)
