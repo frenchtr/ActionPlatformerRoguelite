@@ -126,7 +126,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
             var written = this.motes.GetParticles(this.buffer);
             for (var i = 0; i < written; i++)
             {
-                into.Add(this.buffer[i].position);
+                into.Add(WorldPosition(this.motes, this.buffer[i]));
             }
         }
 
@@ -158,7 +158,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
                     material,
                     lifetime: 1.2f,
                     speed: new ParticleSystem.MinMaxCurve(0.6f, 1.6f),
-                    size: new ParticleSystem.MinMaxCurve(0.12f, 0.2f),
+                    size: new ParticleSystem.MinMaxCurve(0.45f, 0.7f),
                     gravity: -0.45f,
                     radius: 0.2f,
                     bursts: 0);
@@ -171,7 +171,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
                     material,
                     lifetime: this.sparkLifetime,
                     speed: new ParticleSystem.MinMaxCurve(1.4f, 3.2f),
-                    size: new ParticleSystem.MinMaxCurve(0.04f, 0.08f),
+                    size: new ParticleSystem.MinMaxCurve(0.12f, 0.22f),
                     gravity: 0.35f,
                     radius: 0.12f,
                     bursts: 14);
@@ -328,11 +328,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
 
             if (sharedMaterial.HasProperty("_Blend"))
             {
-                sharedMaterial.SetFloat("_Blend", 2f);
+                sharedMaterial.SetFloat("_Blend", 0f);
+            }
+
+            if (sharedMaterial.HasProperty("_SrcBlend"))
+            {
+                sharedMaterial.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            }
+
+            if (sharedMaterial.HasProperty("_DstBlend"))
+            {
+                sharedMaterial.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            }
+
+            if (sharedMaterial.HasProperty("_ZWrite"))
+            {
+                sharedMaterial.SetFloat("_ZWrite", 0f);
             }
 
             sharedMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            sharedMaterial.DisableKeyword("_ALPHATEST_ON");
+            sharedMaterial.DisableKeyword("_ALPHAPREMULTIPLY_ON");
             return sharedMaterial;
+        }
+
+        private static Vector3 WorldPosition(ParticleSystem system, ParticleSystem.Particle particle)
+        {
+            var space = system.main.simulationSpace;
+            if (space == ParticleSystemSimulationSpace.Local)
+            {
+                return system.transform.TransformPoint(particle.position);
+            }
+
+            if (space == ParticleSystemSimulationSpace.Custom && system.main.customSimulationSpace != null)
+            {
+                return system.main.customSimulationSpace.TransformPoint(particle.position);
+            }
+
+            return particle.position;
         }
     }
 }

@@ -74,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             Action onFirstArrived,
             Action onOrbFinished)
         {
-            if (orbCount <= 0 || onFirstArrived == null || !this.TryProject(origin, out _))
+            if (orbCount <= 0 || onFirstArrived == null || !this.TryProject(origin, out var originPoint))
             {
                 return false;
             }
@@ -88,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
                     return;
                 }
 
-                this.Handoff(positions, orbCount, scale, onFirstArrived, onOrbFinished);
+                this.Handoff(positions, originPoint, orbCount, scale, onFirstArrived, onOrbFinished);
             });
             return true;
         }
@@ -147,12 +147,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
                 rect.rect.center.y,
                 0f);
             var screen = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(localTip));
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, null, out var tip);
-            return tip;
+            return this.ScreenToLayer(screen, layer);
         }
 
         private void Handoff(
             IReadOnlyList<Vector3> worldPoints,
+            Vector2 originPoint,
             int count,
             float scale,
             Action onFirstArrived,
@@ -174,11 +174,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             {
                 for (var i = 0; i < count; i++)
                 {
-                    onOrbFinished?.Invoke();
+                    points.Add(originPoint);
                 }
-
-                onFirstArrived?.Invoke();
-                return;
             }
 
             for (var i = 0; i < points.Count; i++)
@@ -243,6 +240,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
 
             var layer = this.OrbLayer();
             var orb = new GameObject("XpOrb", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            orb.layer = 5;
             var rect = orb.GetComponent<RectTransform>();
             rect.SetParent(layer, false);
             rect.sizeDelta = new Vector2(this.orbSize, this.orbSize);
@@ -291,13 +289,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             var rootCanvas = this.GetComponentInParent<Canvas>()?.rootCanvas;
             var parent = rootCanvas != null ? rootCanvas.transform : this.transform;
             var layerObject = new GameObject("XpOrbs", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+            layerObject.layer = 5;
             this.orbLayer = layerObject.GetComponent<RectTransform>();
             this.orbLayer.SetParent(parent, false);
-            this.orbLayer.anchorMin = Vector2.zero;
-            this.orbLayer.anchorMax = Vector2.one;
-            this.orbLayer.offsetMin = Vector2.zero;
-            this.orbLayer.offsetMax = Vector2.zero;
+            this.orbLayer.anchorMin = new Vector2(0.5f, 0.5f);
+            this.orbLayer.anchorMax = new Vector2(0.5f, 0.5f);
             this.orbLayer.pivot = new Vector2(0.5f, 0.5f);
+            this.orbLayer.anchoredPosition = Vector2.zero;
+            var rootRect = parent as RectTransform;
+            var size = rootRect != null ? rootRect.rect.size : Vector2.zero;
+            if (size.x < 1f || size.y < 1f)
+            {
+                Canvas.ForceUpdateCanvases();
+                size = rootRect != null ? rootRect.rect.size : Vector2.zero;
+            }
+
+            if (size.x < 1f || size.y < 1f)
+            {
+                size = new Vector2(Mathf.Max(1f, Screen.width), Mathf.Max(1f, Screen.height));
+            }
+
+            this.orbLayer.sizeDelta = size;
             var canvas = layerObject.GetComponent<Canvas>();
             canvas.overrideSorting = true;
             canvas.sortingOrder = 80;
@@ -323,8 +335,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
                 return false;
             }
 
-            var screen = camera.WorldToScreenPoint(world);
-            return RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, null, out canvasPoint);
+            canvasPoint = this.ScreenToLayer(camera.WorldToScreenPoint(world), layer);
+            return true;
+        }
+
+        private Vector2 ScreenToLayer(Vector3 screen, RectTransform layer)
+        {
+            var size = layer.rect.size;
+            if (size.x < 1f || size.y < 1f)
+            {
+                size = layer.sizeDelta;
+            }
+
+            return FloatingTextProjection.ScreenToCanvasCenter(
+                screen,
+                new Vector2(Screen.width, Screen.height),
+                size);
         }
 
         private Color OrbColor()
@@ -373,8 +399,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             }
 
             this.spriteTexture.SetPixels32(pixels);
-            this.spriteTexture.Apply(false, true);
-            this.sprite = Sprite.Create(this.spriteTexture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 32f);
+            this.spriteTexture.Apply(false, false);
+            this.sprite = Sprite.Create(this.spriteTexture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
             return this.sprite;
         }
 
