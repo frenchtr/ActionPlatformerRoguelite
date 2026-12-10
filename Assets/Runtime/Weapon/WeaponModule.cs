@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
@@ -48,12 +49,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private SwingDamageEffect damageEffect;
         private SwingFeedback feedback;
         private ImpactShakeEffect impactShake;
+        private readonly List<IEquippedWeaponPresentation> presentations = new();
         private ChargeOnHoldTrigger charge;
         private BowShot bowShot;
         private BowDrawFeedback drawFeedback;
         private BowPresentation bowPresentation;
         private BowFeedbackAudio bowAudio;
-        private BowHeldProps heldProps;
         private bool attackHeld;
         private bool bowEquipped;
         private float baselineMaxDraw = 0.75f;
@@ -258,7 +259,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             var parent = this.ResolveWeaponsRoot();
-            this.heldProps?.Restore();
+            this.RestorePresentation();
             this.ClearWeaponChildren(parent);
 
             var instance = Object.Instantiate(prefab, parent, false);
@@ -292,7 +293,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             this.ApplyDefense(instance);
             this.bowEquipped = this.charge != null;
-            this.heldProps?.Show(this.transform);
+            this.ShowPresentation(instance);
         }
 
         public void Reset()
@@ -465,6 +466,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             return this.weaponsRoot;
         }
 
+        private void RestorePresentation()
+        {
+            for (var i = 0; i < this.presentations.Count; i++)
+            {
+                this.presentations[i]?.Restore();
+            }
+
+            this.presentations.Clear();
+        }
+
+        private void ShowPresentation(GameObject instance)
+        {
+            var found = instance.GetComponentsInChildren<IEquippedWeaponPresentation>(true);
+            for (var i = 0; i < found.Length; i++)
+            {
+                found[i].Show(this.transform);
+                this.presentations.Add(found[i]);
+            }
+        }
+
         private void ClearWeaponChildren(Transform parent)
         {
             for (var i = parent.childCount - 1; i >= 0; i--)
@@ -525,7 +546,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.drawFeedback = host.GetComponent<BowDrawFeedback>();
             this.bowPresentation = host.GetComponent<BowPresentation>();
             this.bowAudio = host.GetComponent<BowFeedbackAudio>();
-            this.heldProps = host.GetComponent<BowHeldProps>();
             this.BindSwipeFeedback();
         }
 

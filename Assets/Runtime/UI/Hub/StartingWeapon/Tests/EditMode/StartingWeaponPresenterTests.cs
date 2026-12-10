@@ -63,6 +63,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Starting
             UnityEngine.Object.DestroyImmediate(bow);
         }
 
+        [Test]
+        public void ChoosingGreatsword_EquipsIt_AndNotifiesWithThatDefinition()
+        {
+            var sword = ScriptableObject.CreateInstance<StartingWeaponDefinition>();
+            SetId(sword, "shortsword", "Shortsword", "A quick cut.");
+            var greatsword = ScriptableObject.CreateInstance<StartingWeaponDefinition>();
+            SetId(
+                greatsword,
+                "greatsword",
+                "Greatsword",
+                "A slow overhead with the longest windup. The hit reaches farthest and hits hardest. It parries poorly.");
+            var progression = new FakeProgression(sword, greatsword);
+            var view = new FakeView();
+            StartingWeaponDefinition notified = null;
+            var presenter = new StartingWeaponPresenter(
+                view,
+                progression,
+                onEquipped: weapon => notified = weapon);
+            presenter.Initialize();
+
+            view.Click("greatsword");
+
+            Assert.That(progression.EquipCalls, Is.EqualTo(1));
+            Assert.That(progression.LastEquipped, Is.EqualTo("greatsword"));
+            Assert.That(notified, Is.SameAs(greatsword));
+            Assert.That(view.LastRows[1].IsEquipped, Is.True);
+            Assert.That(view.LastRows[0].IsEquipped, Is.False);
+
+            presenter.Dispose();
+            Object.DestroyImmediate(sword);
+            Object.DestroyImmediate(greatsword);
+        }
+
         private static void SetId(
             StartingWeaponDefinition weapon,
             string id,

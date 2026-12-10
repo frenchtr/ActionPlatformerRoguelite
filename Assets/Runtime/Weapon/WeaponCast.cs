@@ -160,7 +160,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             shot.GetComponent<TimedRecovery>().SetDuration(0.35f);
 
             var bowShot = shot.GetComponent<BowShot>();
-            bowShot.FullDamage = 12f;
+            bowShot.FullDamage = 30f;
             bowShot.MinDamageFraction = 0.35f;
             bowShot.MinSpeed = 8f;
             bowShot.MaxSpeed = 24f;

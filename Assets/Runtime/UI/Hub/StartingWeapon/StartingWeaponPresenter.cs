@@ -87,11 +87,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             }
         }
 
-        private void OnCloseClicked()
-        {
-            this.onCloseRequested?.Invoke();
-        }
-
         private StartingWeaponDefinition Find(string weaponId)
         {
             var catalog = this.metaProgression.StartingWeapons;
@@ -110,6 +105,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             }
 
             return null;
+        }
+
+        private void OnCloseClicked()
+        {
+            this.onCloseRequested?.Invoke();
         }
     }
 }

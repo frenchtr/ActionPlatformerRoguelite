@@ -29,6 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
         [SerializeField]
         private InputActionAsset actions;
 
+        [SerializeField]
+        private RunMetaBootstrap runMetaBootstrap;
+
         private StartingWeaponPresenter presenter;
         private InputActionAsset runtimeActions;
         private InputAction cancelAction;
@@ -96,31 +99,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
                 this.view,
                 this.metaProgression,
                 onCloseRequested: this.RequestClose,
-                onEquipped: this.EquipOnPlayer);
+                onEquipped: _ => this.EquipSavedWeapon());
             this.presenter.Initialize();
         }
 
-        private void EquipOnPlayer(StartingWeaponDefinition weapon)
+        private void EquipSavedWeapon()
         {
-            if (weapon == null)
+            if (this.runMetaBootstrap == null)
             {
-                return;
+                this.runMetaBootstrap = Object.FindAnyObjectByType<RunMetaBootstrap>();
             }
 
-            var root = this.playerService?.Player?.Root;
-            if (root == null)
-            {
-                return;
-            }
-
-            if (weapon.Prefab == null)
-            {
-                return;
-            }
-
-            var module = root.GetComponent<WeaponModule>()
-                ?? root.GetComponentInChildren<WeaponModule>(true);
-            module?.Equip(weapon.Prefab);
+            this.runMetaBootstrap?.ApplyEquippedStartingWeapon();
         }
 
         private void RequestClose()

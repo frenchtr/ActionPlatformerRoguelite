@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     /// There is no ShieldSlot; the shield is the child of ArmorSlot.
     /// Slot transforms stay as they are.
     /// </summary>
-    public sealed class BowHeldProps : MonoBehaviour
+    public sealed class BowHeldProps : MonoBehaviour, IEquippedWeaponPresentation
     {
         [SerializeField]
         private Mesh bowMesh;

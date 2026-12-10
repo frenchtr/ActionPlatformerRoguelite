@@ -10,24 +10,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
     public class StartingWeaponCatalogAssetTests
     {
         [Test]
-        public void Catalog_ListsShortswordCleaverThenBow()
+        public void Catalog_ListsShortswordCleaverGreatswordThenBow()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<StartingWeaponCatalog>(
                 "Assets/Runtime/Run/StartingWeapons/Starting Weapon Catalog.asset");
             Assert.That(catalog, Is.Not.Null);
-            Assert.That(catalog.Weapons.Count, Is.EqualTo(3));
+            Assert.That(catalog.Weapons.Count, Is.EqualTo(4));
 
             var sword = catalog.Weapons[0];
             var cleaver = catalog.Weapons[1];
+            var greatsword = catalog.Weapons[2];
             Assert.That(sword.Id, Is.EqualTo("shortsword"));
             Assert.That(sword.DisplayName, Is.EqualTo("Shortsword"));
             Assert.That(sword.Prefab, Is.Not.Null);
-            AssertProfile(sword.Prefab, 0.05f, 0.10f, 0.16f, 14f, 1.15f, 1.6f, 0f, 3.8f, 0.7f, 1.75f);
+            AssertProfile(sword.Prefab, 0.05f, 0.10f, 0.16f, 35f, 1.15f, 1.6f, 0f, 3.8f, 0.7f, 1.75f);
 
             Assert.That(cleaver.Id, Is.EqualTo("cleaver"));
             Assert.That(cleaver.DisplayName, Is.EqualTo("Cleaver"));
             Assert.That(cleaver.Prefab, Is.Not.Null);
-            AssertProfile(cleaver.Prefab, 0.30f, 0.16f, 0.64f, 36f, 2.4f, 3.4f, 1f, 2f, 0.25f, 1.25f);
+            AssertProfile(cleaver.Prefab, 0.30f, 0.16f, 0.64f, 90f, 2.4f, 3.4f, 1f, 2f, 0.25f, 1.25f);
             Assert.That(
                 cleaver.Prefab.GetComponentInChildren<ForwardBoxResolver>(true).ForwardOffset,
                 Is.GreaterThan(sword.Prefab.GetComponentInChildren<ForwardBoxResolver>(true).ForwardOffset));
@@ -35,7 +36,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 cleaver.Prefab.GetComponentInChildren<ImpactShakeEffect>(true).Force,
                 Is.GreaterThan(sword.Prefab.GetComponentInChildren<ImpactShakeEffect>(true).Force));
 
-            var bow = catalog.Weapons[2];
+            Assert.That(greatsword.Id, Is.EqualTo("greatsword"));
+            Assert.That(greatsword.DisplayName, Is.EqualTo("Greatsword"));
+            Assert.That(
+                greatsword.Description,
+                Is.EqualTo("A slow overhead with the longest windup. The hit reaches farthest and hits hardest. It parries poorly."));
+            Assert.That(greatsword.Prefab, Is.Not.Null);
+            AssertProfile(greatsword.Prefab, 0.55f, 0.22f, 0.90f, 58f, 3.2f, 4.0f, 1.75f, 1.4f, 0.4f, 1.1f);
+            Assert.That(LeadingEdge(greatsword.Prefab), Is.GreaterThan(LeadingEdge(cleaver.Prefab)));
+            Assert.That(
+                greatsword.Prefab.GetComponentInChildren<TimedWindup>(true).Duration,
+                Is.GreaterThan(cleaver.Prefab.GetComponentInChildren<TimedWindup>(true).Duration));
+            Assert.That(
+                greatsword.Prefab.GetComponentInChildren<ImpactShakeEffect>(true).Force,
+                Is.GreaterThan(cleaver.Prefab.GetComponentInChildren<ImpactShakeEffect>(true).Force));
+            Assert.That(
+                greatsword.Prefab.GetComponent<WeaponDefense>().ParryRange,
+                Is.LessThan(cleaver.Prefab.GetComponent<WeaponDefense>().ParryRange));
+            Assert.That(greatsword.Prefab.GetComponent<GreatswordHeldProps>(), Is.Not.Null);
+
+            var bow = catalog.Weapons[3];
             Assert.That(bow.Id, Is.EqualTo("bow"));
             Assert.That(bow.DisplayName, Is.EqualTo("Bow"));
             Assert.That(bow.Attack, Is.EqualTo(StartingWeaponAttack.Bow));
@@ -47,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             var shot = prefab.transform.Find(WeaponCast.ShotChildName);
             Assert.That(shot, Is.Not.Null);
             Assert.That(shot.GetComponent<ChargeOnHoldTrigger>().MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
-            Assert.That(shot.GetComponent<BowShot>().FullDamage, Is.EqualTo(12f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowShot>().FullDamage, Is.EqualTo(30f).Within(0.001f));
             Assert.That(shot.GetComponent<BowShot>().MinDamageFraction, Is.EqualTo(0.35f).Within(0.001f));
             Assert.That(shot.GetComponent<BowShot>().MinSpeed, Is.EqualTo(8f).Within(0.001f));
             Assert.That(shot.GetComponent<BowShot>().MaxSpeed, Is.EqualTo(24f).Within(0.001f));
@@ -66,6 +86,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(((AudioClip)audio.ImpactCue.Resource).name, Is.EqualTo("Arrow_Impact_Flesh_01"));
             Assert.That(((AudioClip)audio.SurfaceCue.Resource).name, Is.EqualTo("Arrow_Impact_Wood_01"));
             Assert.That(shot.GetComponent<BowHeldProps>().Mesh.vertexCount, Is.GreaterThan(50));
+        }
+
+        private static float LeadingEdge(GameObject prefab)
+        {
+            var resolver = prefab.GetComponentInChildren<ForwardBoxResolver>(true);
+            return resolver.ForwardOffset + (resolver.HitboxSize.x * 0.5f);
         }
 
         private static void AssertProfile(

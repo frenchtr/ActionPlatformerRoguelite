@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
     public sealed class ReduceAttackWindupEffectTemplate : EffectTemplate
     {
         [SerializeField]
-        private float amount = 0.05f;
+        private float amount = 0.02f;
 
         public float Amount => this.amount;
 

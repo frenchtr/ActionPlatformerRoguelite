@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             var arrow = FindArrow();
             Assert.That(arrow, Is.Not.Null);
-            Assert.That(arrow.Damage, Is.EqualTo(12f * 0.35f).Within(0.001f));
+            Assert.That(arrow.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
             Object.DestroyImmediate(arrow.gameObject);
 
@@ -128,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.Release();
             this.FlyUntilHit();
 
-            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(88f).Within(0.001f));
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(70f).Within(0.001f));
             Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
         }
 
@@ -145,7 +145,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.Release();
             this.FlyUntilHit();
 
-            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(88f).Within(0.001f));
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(70f).Within(0.001f));
 
             this.weapon.ReduceWindupDuration(5f);
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(WeaponModule.MinimumWindupDuration).Within(0.001f));
@@ -269,7 +269,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var charge = this.player.GetComponentInChildren<ChargeOnHoldTrigger>();
             var shot = charge.GetComponent<BowShot>();
             Assert.That(this.weapon.UsesBow, Is.True);
-            Assert.That(this.weapon.Damage.Value, Is.EqualTo(12f).Within(0.001f));
+            Assert.That(this.weapon.Damage.Value, Is.EqualTo(30f).Within(0.001f));
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
             Assert.That(shot.MinSpeed, Is.EqualTo(8f).Within(0.001f));
             Assert.That(shot.MaxSpeed, Is.EqualTo(24f).Within(0.001f));
@@ -303,9 +303,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         [Test]
         public void CatalogPrefab_EquipsAChargedBow()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<StartingWeaponCatalog>(
-                "Assets/Runtime/Run/StartingWeapons/Starting Weapon Catalog.asset");
-            var asset = catalog.Weapons[2].Prefab;
+            var asset = CatalogBow();
             Assert.That(asset, Is.Not.Null);
 
             this.weapon.Equip(this.sword);
@@ -438,10 +436,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         [Test]
         public void Bow_OverridesSwingAndMoveSwingWithRangeAttack1()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<StartingWeaponCatalog>(
-                "Assets/Runtime/Run/StartingWeapons/Starting Weapon Catalog.asset");
             this.weapon.Equip(this.sword);
-            this.weapon.Equip(catalog.Weapons[2].Prefab);
+            this.weapon.Equip(CatalogBow());
 
             var rig = this.player.AddComponent<Animator>();
             rig.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
@@ -534,6 +530,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.enemy.transform.position = new Vector3(x, 0f, 0f);
             Physics.SyncTransforms();
+        }
+
+        private static GameObject CatalogBow()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StartingWeaponCatalog>(
+                "Assets/Runtime/Run/StartingWeapons/Starting Weapon Catalog.asset");
+            for (var i = 0; i < catalog.Weapons.Count; i++)
+            {
+                if (catalog.Weapons[i].Id == "bow")
+                {
+                    return catalog.Weapons[i].Prefab;
+                }
+            }
+
+            return null;
         }
 
         private static ArrowProjectile FindArrow()
