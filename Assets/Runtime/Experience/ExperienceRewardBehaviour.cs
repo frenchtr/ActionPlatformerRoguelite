@@ -56,6 +56,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
                 return;
             }
 
+            if (hasExperience is ExperienceBehaviour behaviour && behaviour.Experience != null)
+            {
+                behaviour.Experience.Gain(this, this.amount, this.transform.position);
+                return;
+            }
+
             hasExperience.Experience.Gain(this, this.amount);
         }
     }

@@ -1,3 +1,4 @@
+using System;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -34,20 +35,82 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private bool isPlayingLevelUpSequence;
         private int pendingFullFills;
         private float pendingSettlePercentage;
+        private Tween fillTween;
+
+        public bool IsCelebratingLevelUp => this.isPlayingLevelUpSequence;
 
         private void Awake()
         {
             this.CacheNormalColors();
         }
 
-        public void AnimateTo(float percentage)
+        public void ReserveGain(float percentage)
         {
-            if (this.isPlayingLevelUpSequence)
+            if (this.isPlayingLevelUpSequence || this.fillImage == null || this.gainTrailImage == null)
             {
                 return;
             }
 
-            this.AnimateToInternal(percentage);
+            percentage = Mathf.Clamp01(percentage);
+            if (percentage + 0.0001f < this.gainTrailImage.fillAmount)
+            {
+                return;
+            }
+
+            if (percentage < this.fillImage.fillAmount)
+            {
+                return;
+            }
+
+            var gain = this.gainTrailImage.fillAmount;
+            var drop = this.dropTrailImage != null ? this.dropTrailImage.fillAmount : percentage;
+            var gainReduction = Mathf.Max(0f, gain - percentage);
+            this.gainTrailImage.fillAmount = percentage;
+            if (this.dropTrailImage != null)
+            {
+                this.dropTrailImage.fillAmount = Mathf.Max(percentage, drop - gainReduction);
+            }
+        }
+
+        public void ReleaseFill(float percentage)
+        {
+            if (this.fillImage == null)
+            {
+                return;
+            }
+
+            percentage = Mathf.Clamp01(percentage);
+            if (this.isPlayingLevelUpSequence)
+            {
+                this.pendingSettlePercentage = percentage;
+                return;
+            }
+
+            this.PlayFillTween(percentage, this.fillTweenSettings, null);
+        }
+
+        public void AnimateTo(float percentage)
+        {
+            if (this.fillImage == null)
+            {
+                return;
+            }
+
+            if (this.isPlayingLevelUpSequence)
+            {
+                this.pendingSettlePercentage = Mathf.Clamp01(percentage);
+                return;
+            }
+
+            percentage = Mathf.Clamp01(percentage);
+            if (percentage < this.fillImage.fillAmount)
+            {
+                this.AnimateDrop(percentage);
+                return;
+            }
+
+            this.ReserveGain(percentage);
+            this.ReleaseFill(percentage);
         }
 
         public void AnimateLevelUp(float settlePercentage)
@@ -128,48 +191,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             var settle = this.pendingSettlePercentage;
             if (settle > 0f)
             {
-                this.AnimateToInternal(settle);
+                this.AnimateTo(settle);
             }
         }
 
-        private void AnimateToInternal(float percentage)
+        private void AnimateDrop(float percentage)
         {
-            percentage = Mathf.Clamp01(percentage);
-
             var fill = this.fillImage.fillAmount;
             var gain = this.gainTrailImage.fillAmount;
             var drop = this.dropTrailImage.fillAmount;
+            var whiteWidth = Mathf.Max(0f, drop - gain);
+            this.dropTrailImage.fillAmount = fill + whiteWidth;
+            this.fillImage.fillAmount = percentage;
+            this.gainTrailImage.fillAmount = percentage;
 
-            // Layer order (left → right): fill ≤ gain ≤ drop.
-            if (percentage >= fill)
+            this.StopFillTween();
+            Tween.StopAll(this.fillImage);
+            Tween.StopAll(this.gainTrailImage);
+            Tween.UIFillAmount(this.dropTrailImage, percentage, this.dropTrailTweenSettings);
+        }
+
+        private void PlayFillTween(float percentage, TweenSettings settings, Action onComplete)
+        {
+            this.StopFillTween();
+            this.fillTween = Tween.UIFillAmount(this.fillImage, percentage, settings);
+            if (onComplete == null)
             {
-                // Gain, or a drop that only eats the pending gain trail.
-                var gainReduction = Mathf.Max(0f, gain - percentage);
-                this.gainTrailImage.fillAmount = percentage;
-                this.dropTrailImage.fillAmount = Mathf.Max(percentage, drop - gainReduction);
-
-                Tween.UIFillAmount(this.fillImage, percentage, this.fillTweenSettings);
-
-                if (this.dropTrailImage.fillAmount > percentage)
-                {
-                    Tween.UIFillAmount(this.dropTrailImage, percentage, this.dropTrailTweenSettings);
-                }
-                else
-                {
-                    Tween.StopAll(this.dropTrailImage);
-                }
+                return;
             }
-            else
-            {
-                // Drop past the gain trail — reduce fill and show a white trail.
-                var whiteWidth = Mathf.Max(0f, drop - gain);
-                this.dropTrailImage.fillAmount = fill + whiteWidth;
-                this.fillImage.fillAmount = percentage;
-                this.gainTrailImage.fillAmount = percentage;
 
-                Tween.StopAll(this.fillImage);
-                Tween.StopAll(this.gainTrailImage);
-                Tween.UIFillAmount(this.dropTrailImage, percentage, this.dropTrailTweenSettings);
+            this.fillTween = this.fillTween.OnComplete(this, _ => onComplete());
+        }
+
+        private void StopFillTween()
+        {
+            if (this.fillTween.isAlive)
+            {
+                this.fillTween.Stop();
             }
         }
 
@@ -179,7 +237,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             this.gainTrailImage.fillAmount = 1f;
             this.dropTrailImage.fillAmount = Mathf.Max(1f, this.dropTrailImage.fillAmount);
 
-            Tween.StopAll(this.fillImage);
+            this.StopFillTween();
             Tween.StopAll(this.dropTrailImage);
 
             if (this.fillImage.fillAmount >= 0.999f)
@@ -189,13 +247,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
                 return;
             }
 
-            Tween.UIFillAmount(this.fillImage, 1f, this.fillTweenSettings)
-                .OnComplete(this, _ => onComplete?.Invoke());
+            this.PlayFillTween(1f, this.fillTweenSettings, onComplete);
         }
 
         private void SnapTo(float percentage)
         {
             percentage = Mathf.Clamp01(percentage);
+            this.StopFillTween();
             this.RestoreNormalColors();
 
             Tween.StopAll(this.fillImage);
@@ -247,6 +305,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private void OnDisable()
         {
             this.CancelLevelUpSequence();
+            this.StopFillTween();
             Tween.StopAll(this.fillImage);
             Tween.StopAll(this.dropTrailImage);
             Tween.StopAll(this.gainTrailImage);

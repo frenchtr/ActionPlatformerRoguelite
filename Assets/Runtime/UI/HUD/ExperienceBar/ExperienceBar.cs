@@ -11,13 +11,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         [SerializeField]
         private ExperienceBarView view;
         [SerializeField]
+        private XpOrbFlight flight;
+        [SerializeField]
         private ScriptableSignalBus signalBus;
 
         private ExperienceBarPresenter presenter;
 
         private void Awake()
         {
-            this.presenter = new ExperienceBarPresenter(this.view, this.signalBus, this.entity);
+            if (this.flight == null)
+            {
+                this.flight = this.GetComponent<XpOrbFlight>();
+            }
+
+            this.presenter = new ExperienceBarPresenter(this.view, this.signalBus, this.entity, this.flight);
             this.presenter.Initialize();
         }
 

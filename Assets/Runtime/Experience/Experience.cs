@@ -53,6 +53,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
 
         public void Gain(IExperienceSource source, float amount)
         {
+            this.Gain(source, amount, null);
+        }
+
+        public void Gain(IExperienceSource source, float amount, Vector3? origin)
+        {
             if (amount <= 0f)
             {
                 return;
@@ -72,6 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
                 Source = source,
                 Target = this.entity,
                 Amount = amount,
+                Origin = origin,
             };
 
             this.signalBus?.Publish(signal);
