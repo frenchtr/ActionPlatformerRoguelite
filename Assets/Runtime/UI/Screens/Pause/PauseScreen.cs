@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
@@ -11,15 +12,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
         private PauseMenuView view;
 
         [SerializeField]
+        private PauseAudioSettingsView audioSettingsView;
+
+        [SerializeField]
+        private ScriptableAudioService audio;
+
+        [SerializeField]
         private UIService uiService;
 
         [SerializeField]
         private RunController runController;
 
         private PauseMenuPresenter presenter;
+        private PauseAudioSettingsPresenter audioSettingsPresenter;
         private bool isReturningHome;
 
         public bool IsReturningHome => this.isReturningHome;
+
+        public bool IsSettingsOpen => this.audioSettingsPresenter != null && this.audioSettingsPresenter.IsOpen;
 
         private void Awake()
         {
@@ -29,24 +39,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
                 return;
             }
 
-            this.presenter = new PauseMenuPresenter(this.view, this.OnResume, this.OnReturnHome);
+            this.presenter = new PauseMenuPresenter(this.view, this.OnResume, this.OnReturnHome, this.OpenSettings);
             this.presenter.Initialize();
+
+            if (this.audioSettingsView == null)
+            {
+                Debug.LogError("[PauseScreen] PauseAudioSettingsView is not assigned.", this);
+                return;
+            }
+
+            this.audioSettingsPresenter = new PauseAudioSettingsPresenter(
+                this.audioSettingsView,
+                this.audio,
+                new PlayerAudioSettingsPrefsStore(),
+                this.CloseSettings);
+            this.audioSettingsPresenter.Initialize();
         }
 
         private void OnDestroy()
         {
             this.presenter?.Dispose();
+            this.audioSettingsPresenter?.Dispose();
         }
 
         protected override void OnShown()
         {
-            var runActive = this.ResolveLifecycle()?.RunActive ?? false;
-            this.presenter?.Present(runActive);
+            this.audioSettingsPresenter?.Hide();
+            this.ShowActions();
         }
 
         protected override void OnHidden()
         {
+            this.audioSettingsPresenter?.Hide();
             this.view?.Hide();
+        }
+
+        public void CloseSettings()
+        {
+            if (this.audioSettingsPresenter == null || !this.audioSettingsPresenter.IsOpen || this.isReturningHome)
+            {
+                return;
+            }
+
+            this.audioSettingsPresenter.Hide();
+            this.ShowActions();
         }
 
         private void OnResume()
@@ -70,19 +106,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
             _ = this.ReturnHomeAsync();
         }
 
+        private void OpenSettings()
+        {
+            if (this.isReturningHome || this.audioSettingsPresenter == null)
+            {
+                return;
+            }
+
+            this.view.HideActions();
+            this.audioSettingsPresenter.Present();
+        }
+
+        private void ShowActions()
+        {
+            var runActive = this.ResolveLifecycle()?.RunActive ?? false;
+            this.presenter?.Present(runActive);
+        }
+
         private async Task ReturnHomeAsync()
         {
             try
             {
                 await PauseReturnHome.ReturnUnderCoverAsync(
                     this.ResolveLifecycle(),
-                    interactable => this.view?.SetInteractable(interactable),
+                    this.SetInteractable,
                     this.Dismiss);
             }
             finally
             {
                 this.isReturningHome = false;
             }
+        }
+
+        private void SetInteractable(bool interactable)
+        {
+            this.view?.SetInteractable(interactable);
+            this.audioSettingsView?.SetInteractable(interactable);
         }
 
         private IRunLifecycle ResolveLifecycle()

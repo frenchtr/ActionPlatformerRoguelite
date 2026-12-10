@@ -29,9 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var shared = ReadSharedTuning();
             Wire(
                 controller,
-                "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab",
+                "Assets/Runtime/Enemy/MeleeEnemy.prefab",
                 GoblinWarrior,
-                "Assets/Runtime/Enemy/PatrolSlashEnemy.overrideController",
+                "Assets/Runtime/Enemy/MeleeEnemy.overrideController",
                 "Knight@Attack2_S.FBX",
                 null,
                 CharacterAnimationPose.DeathPoseHold,
@@ -120,7 +120,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 
                 var skinRoot = visual != null ? visual : unityAnimator.transform;
                 var meshes = ActiveSkins(skinRoot, out var primary);
-                AssignRenderers(root.GetComponent<DamageHitFlash>(), "renderers", meshes);
+                var hitFlash = root.GetComponent<DamageHitFlash>();
+                if (hitFlash != null)
+                {
+                    AssignRenderers(hitFlash, "renderers", DamageHitFlash.Collect(hitFlash));
+                }
                 AssignRenderers(root.GetComponent<AttackActiveFeedback>(), "bodyRenderers", meshes);
                 if (rebindDeathColor)
                 {

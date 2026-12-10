@@ -58,6 +58,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public Ability.Ability ActiveAbility => this.ability;
 
+        /// <summary>
+        /// Seconds until the hit pose, then the follow-through after it.
+        /// The hit pose arrives as the active window closes.
+        /// </summary>
+        public bool TryCopySwingTiming(out float secondsUntilImpact, out float followThrough)
+        {
+            this.ResolveRefs();
+            if (this.ability == null || this.ability.State == AbilityState.Idle)
+            {
+                secondsUntilImpact = 0f;
+                followThrough = 0f;
+                return false;
+            }
+
+            WeaponSwingClock.Copy(
+                this.ability.State,
+                this.ability.PhaseTimeRemaining,
+                this.window != null ? this.window.Remaining : 0f,
+                this.window != null ? this.window.Duration : 0f,
+                out secondsUntilImpact,
+                out followThrough);
+            return true;
+        }
+
         private void Awake()
         {
             this.ResolveRefs();

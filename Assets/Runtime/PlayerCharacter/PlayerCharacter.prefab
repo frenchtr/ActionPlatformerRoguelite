@@ -386,6 +386,7 @@ GameObject:
   - component: {fileID: 184184184184184101}
   - component: {fileID: 22089980668779661}
   - component: {fileID: 3985084959001399241}
+  - component: {fileID: 8620611498795473076}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -1161,6 +1162,25 @@ MonoBehaviour:
   ability: {fileID: 2025025444870768593}
   damage: 14
   riposteDamageMultiplier: 1.5
+--- !u!114 &8620611498795473076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e82a089c9a893c8bae1ab07370818c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.DamageHitFlash
+  healthBehaviour: {fileID: 4262198056626182989}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  renderers:
+  - {fileID: 3755642138764948201}
+  - {fileID: 6174021678463425861}
+  - {fileID: 493609050637563956}
+  flashDuration: 0.12
 --- !u!1001 &493609050635292676
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1221,6 +1241,11 @@ PrefabInstance:
 --- !u!4 &493609050635665634 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 413926, guid: 12d8a1596807fc546b7d9ecfb4336e7f, type: 3}
+  m_PrefabInstance: {fileID: 493609050635292676}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &493609050637563956 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2336816, guid: 12d8a1596807fc546b7d9ecfb4336e7f, type: 3}
   m_PrefabInstance: {fileID: 493609050635292676}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &879620746022805636
@@ -1455,6 +1480,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a96b63f27d072234bbc3d7818166e4eb, type: 3}
+--- !u!137 &3755642138764948201 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 137354848389747224, guid: a96b63f27d072234bbc3d7818166e4eb, type: 3}
+  m_PrefabInstance: {fileID: 3889213563346116849}
+  m_PrefabAsset: {fileID: 0}
 --- !u!95 &3795036681185267663 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 95682664710827838, guid: a96b63f27d072234bbc3d7818166e4eb, type: 3}
@@ -1610,6 +1640,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 92cd70a481699ac4b93380dc1184f864, type: 3}
+--- !u!23 &6174021678463425861 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2383060, guid: 92cd70a481699ac4b93380dc1184f864, type: 3}
+  m_PrefabInstance: {fileID: 6174021678465270161}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6174021678465394703 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 420254, guid: 92cd70a481699ac4b93380dc1184f864, type: 3}

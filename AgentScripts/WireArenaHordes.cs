@@ -8,12 +8,12 @@ using UnityEngine;
 
 /// <summary>
 /// Places RoomWaveDirector + spawn points on FirstArenaLevel and adds KillableBehaviour
-/// to PatrolSlashEnemy so RunEndTracker can count kills via KilledSignal.
+/// to MeleeEnemy so RunEndTracker can count kills via KilledSignal.
 /// </summary>
 public static class WireArenaHordes
 {
     private const string ArenaPrefabPath = "Assets/Runtime/Arena/FirstArenaLevel.prefab";
-    private const string EnemyPrefabPath = "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab";
+    private const string EnemyPrefabPath = "Assets/Runtime/Enemy/MeleeEnemy.prefab";
     private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
     private const string RunScenePath = "Assets/Scenes/Run.unity";
 
@@ -132,7 +132,7 @@ public static class WireArenaHordes
             so.FindProperty("spawnTable").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
             var slash = AssetDatabase.LoadAssetAtPath<Formation>(
-                "Assets/Runtime/Room/Formations/Formation_Slash.asset");
+                "Assets/Runtime/Room/Formations/Formation_Melee.asset");
             var formations = so.FindProperty("formations");
             formations.arraySize = 1;
             formations.GetArrayElementAtIndex(0).objectReferenceValue = slash;

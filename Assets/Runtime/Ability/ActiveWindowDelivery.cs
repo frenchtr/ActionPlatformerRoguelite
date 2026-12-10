@@ -23,6 +23,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public float Duration => this.duration;
 
+        public float Remaining => this.active ? Mathf.Max(0f, this.remaining) : 0f;
+
         public bool IsActive => this.active;
 
         public void SetDuration(float value)

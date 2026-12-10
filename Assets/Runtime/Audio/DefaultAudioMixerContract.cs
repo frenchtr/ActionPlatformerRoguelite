@@ -16,6 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 AudioBus.Ambience => "Ambience Trim",
                 AudioBus.Stinger => "Stinger Trim",
                 AudioBus.Sfx => "SFX Trim",
+                AudioBus.SfxImpact => "Impacts",
+                AudioBus.SfxWhoosh => "Whooshes",
+                AudioBus.SfxFoley => "Foley",
                 AudioBus.Ui => "UI Trim",
                 _ => throw new ArgumentOutOfRangeException(nameof(bus), bus, "Master is not a playback output."),
             };
@@ -29,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 AudioBus.Music => "MusicTrim",
                 AudioBus.Ambience => "AmbienceTrim",
                 AudioBus.Stinger => "StingerTrim",
-                AudioBus.Sfx => "SFXTrim",
+                AudioBus.Sfx or AudioBus.SfxImpact or AudioBus.SfxWhoosh or AudioBus.SfxFoley => "SFXTrim",
                 AudioBus.Ui => "UITrim",
                 _ => throw new ArgumentOutOfRangeException(nameof(bus), bus, null),
             };

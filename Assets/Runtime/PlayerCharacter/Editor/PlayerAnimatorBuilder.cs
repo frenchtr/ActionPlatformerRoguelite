@@ -92,7 +92,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             backstep.motion = backstepClip;
             backstep.speed = 0f;
             backstep.cycleOffset = CharacterAnimationPose.BackstepHold;
-            var moveSwing = baseMachine.AddState("MoveSwing", new Vector3(560f, 380f, 0f));
+            var moveSwing = baseMachine.AddState(CharacterAnimationParameters.MoveSwingState, new Vector3(560f, 380f, 0f));
             moveSwing.motion = clips.MoveAttack;
             moveSwing.speed = 1f;
             moveSwing.speedParameterActive = true;
@@ -538,7 +538,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         private static void BuildSwing(AnimatorStateMachine machine, PlayerAnimatorClipSet clips)
         {
             var empty = machine.AddState("Empty", new Vector3(280f, 40f, 0f));
-            var swing = machine.AddState("Swing", new Vector3(280f, 220f, 0f));
+            var swing = machine.AddState(CharacterAnimationParameters.SwingState, new Vector3(280f, 220f, 0f));
             var block = machine.AddState("Block", new Vector3(560f, 130f, 0f));
             machine.defaultState = empty;
 
@@ -622,8 +622,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             AssetDatabase.CreateAsset(over, path);
             var pairs = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>>();
             over.GetOverrides(pairs);
-            var originalAttack = FindMotion(source, "Swing");
-            var originalMove = FindMotion(source, "MoveSwing");
+            var originalAttack = FindMotion(source, CharacterAnimationParameters.SwingState);
+            var originalMove = FindMotion(source, CharacterAnimationParameters.MoveSwingState);
             for (var i = 0; i < pairs.Count; i++)
             {
                 var replacement = pairs[i].Value;

@@ -14,11 +14,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
         private float riseDistance = 48f;
 
         [SerializeField]
+        private Vector2 staggerStep = new(80f, 0f);
+
+        [SerializeField]
         private TweenSettings motionSettings = new(0.65f, Ease.OutQuad);
 
         private readonly List<Entry> pool = new();
 
-        public void Show(Vector2 canvasPoint, string label, FloatingTextStyle style)
+        private readonly List<int> occupiedLanes = new();
+
+        public void Show(Vector2 canvasPoint, string label, FloatingTextStyle style, object stackKey)
         {
             if (this.template == null || style == null)
             {
@@ -28,21 +33,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
             var entry = this.Rent();
             entry.Token++;
             var token = entry.Token;
+            var lane = this.LowestFreeLane(stackKey);
+            var origin = canvasPoint + FloatingTextStack.Offset(lane, this.staggerStep);
+            entry.StackKey = stackKey;
+            entry.Lane = lane;
             entry.Text.text = label ?? string.Empty;
             style.Apply(entry.Text);
             entry.Text.raycastTarget = false;
-            entry.Rect.anchoredPosition = canvasPoint;
+            entry.Rect.anchoredPosition = origin;
             entry.Group.alpha = 1f;
             entry.Group.blocksRaycasts = false;
             entry.Group.interactable = false;
             entry.Root.SetActive(true);
             this.Stop(entry);
 
-            var end = canvasPoint + Vector2.up * this.riseDistance;
+            var end = origin + Vector2.up * this.riseDistance;
             entry.Motion = Sequence.Create()
                 .Group(Tween.UIAnchoredPosition(entry.Rect, end, this.motionSettings))
                 .Group(Tween.Alpha(entry.Group, 0f, this.motionSettings))
                 .OnComplete(this, view => view.Release(entry, token));
+        }
+
+        internal void Complete(object stackKey, int lane)
+        {
+            for (var i = 0; i < this.pool.Count; i++)
+            {
+                var entry = this.pool[i];
+                if (entry.Root == null || !entry.Root.activeSelf)
+                {
+                    continue;
+                }
+
+                if (!ReferenceEquals(entry.StackKey, stackKey) || entry.Lane != lane)
+                {
+                    continue;
+                }
+
+                if (entry.Motion.isAlive)
+                {
+                    entry.Motion.Complete();
+                }
+
+                return;
+            }
         }
 
         private void OnDisable()
@@ -51,6 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
             {
                 var entry = this.pool[i];
                 entry.Token++;
+                entry.StackKey = null;
                 this.Stop(entry);
                 if (entry.Root != null)
                 {
@@ -77,6 +111,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
             return created;
         }
 
+        private int LowestFreeLane(object stackKey)
+        {
+            if (stackKey == null)
+            {
+                return 0;
+            }
+
+            this.occupiedLanes.Clear();
+            for (var i = 0; i < this.pool.Count; i++)
+            {
+                var entry = this.pool[i];
+                if (entry.Root == null || !entry.Root.activeSelf || !ReferenceEquals(entry.StackKey, stackKey))
+                {
+                    continue;
+                }
+
+                this.occupiedLanes.Add(entry.Lane);
+            }
+
+            return FloatingTextStack.LowestFreeLane(this.occupiedLanes);
+        }
+
         private void Release(Entry entry, int token)
         {
             if (entry.Token != token || entry.Root == null)
@@ -84,6 +140,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
                 return;
             }
 
+            entry.StackKey = null;
             entry.Root.SetActive(false);
         }
 
@@ -114,6 +171,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
             public TMP_Text Text { get; }
 
             public int Token { get; set; }
+
+            public object StackKey { get; set; }
+
+            public int Lane { get; set; }
 
             public Sequence Motion { get; set; }
         }

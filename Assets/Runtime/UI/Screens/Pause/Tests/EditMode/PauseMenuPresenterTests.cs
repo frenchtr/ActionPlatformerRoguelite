@@ -46,6 +46,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Paus
             Assert.That(returned, Is.True);
         }
 
+        [Test]
+        public void Settings_InvokesCallback()
+        {
+            var view = new FakeView();
+            var opened = false;
+            using var presenter = new PauseMenuPresenter(view, () => { }, () => { }, () => opened = true);
+            presenter.Initialize();
+
+            view.ClickSettings();
+
+            Assert.That(opened, Is.True);
+        }
+
         private sealed class FakeView : IPauseMenuView
         {
             public bool? LastShowReturnHome { get; private set; }
@@ -53,6 +66,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Paus
             public int HideCalls { get; private set; }
 
             public event Action ResumeClicked;
+
+            public event Action SettingsClicked;
 
             public event Action ReturnHomeClicked;
 
@@ -73,6 +88,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Paus
             public void ClickResume()
             {
                 this.ResumeClicked?.Invoke();
+            }
+
+            public void ClickSettings()
+            {
+                this.SettingsClicked?.Invoke();
             }
 
             public void ClickReturnHome()

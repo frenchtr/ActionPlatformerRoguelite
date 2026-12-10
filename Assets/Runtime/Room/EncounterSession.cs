@@ -18,6 +18,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private ISignalBus subscribedBus;
         private bool deathSubscribed;
         private bool enterListening;
+        private bool hasWaveProgress;
+        private WaveProgress lastWaveProgress;
         private System.Func<string> roomIdSource;
 
         public EncounterSession(IEncounterScript script, EncounterClearTracker tracker = null)
@@ -145,8 +147,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 return;
             }
 
+            var alreadyArmed = this.Phase != EncounterSessionPhase.Dormant;
             this.Arm();
             this.script.OnPlayerEnteredRoom();
+            if (alreadyArmed)
+            {
+                this.PublishCurrentWaveProgress();
+            }
         }
 
         public void Tick(float deltaTime)
@@ -162,6 +169,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             this.PublishIfCleared();
+            this.PublishWaveProgressIfChanged();
         }
 
         public void PublishIfCleared()
@@ -214,6 +222,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             this.UnsubscribeDeath();
             this.StopListeningForEnter();
+            this.PublishWaveProgressHide();
         }
 
         private void RefreshRoomId()
@@ -238,6 +247,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.tracker.Reset();
             this.script.OnSessionArmed();
             this.PublishIfCleared();
+            this.PublishWaveProgressIfChanged();
         }
 
         private void AttachView(IRoomArmingView roomView)
@@ -305,6 +315,77 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             this.script.OnCombatantDied();
             this.PublishIfCleared();
+            this.PublishWaveProgressIfChanged();
+        }
+
+        private void PublishCurrentWaveProgress()
+        {
+            if (this.bus == null || this.script is not IWaveProgressSource source)
+            {
+                return;
+            }
+
+            if (!source.TryCopyWaveProgress(out var progress))
+            {
+                return;
+            }
+
+            this.hasWaveProgress = true;
+            this.lastWaveProgress = progress;
+            this.PublishWaveProgress(progress);
+        }
+
+        private void PublishWaveProgressIfChanged()
+        {
+            if (this.bus == null || this.script is not IWaveProgressSource source)
+            {
+                return;
+            }
+
+            if (!source.TryCopyWaveProgress(out var progress))
+            {
+                return;
+            }
+
+            if (this.hasWaveProgress && progress.Equals(this.lastWaveProgress))
+            {
+                return;
+            }
+
+            this.hasWaveProgress = true;
+            this.lastWaveProgress = progress;
+            this.PublishWaveProgress(progress);
+        }
+
+        private void PublishWaveProgressHide()
+        {
+            if (this.bus == null || this.script is not IWaveProgressSource)
+            {
+                return;
+            }
+
+            if (this.hasWaveProgress && !this.lastWaveProgress.Show)
+            {
+                return;
+            }
+
+            var total = this.hasWaveProgress ? this.lastWaveProgress.Total : 0;
+            var hidden = WaveProgress.Hidden(total);
+            this.hasWaveProgress = true;
+            this.lastWaveProgress = hidden;
+            this.PublishWaveProgress(hidden);
+        }
+
+        private void PublishWaveProgress(WaveProgress progress)
+        {
+            this.RefreshRoomId();
+            this.bus.Publish(new WaveProgressSignal
+            {
+                RoomId = this.tracker.RoomId,
+                Completed = progress.ClearedCount,
+                Total = progress.Total,
+                Show = progress.Show,
+            });
         }
     }
 }

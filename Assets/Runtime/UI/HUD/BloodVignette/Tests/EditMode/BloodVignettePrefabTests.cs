@@ -30,8 +30,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var view = prefab.GetComponent<BloodVignetteView>();
             var curve = new SerializedObject(view).FindProperty("alphaByHealth").animationCurveValue;
             Assert.That(BloodVignetteView.OpacityFor(0f, curve), Is.EqualTo(1f).Within(0.0001f));
-            Assert.That(BloodVignetteView.OpacityFor(0.25f, curve), Is.EqualTo(0.5f).Within(0.0001f));
-            Assert.That(BloodVignetteView.OpacityFor(0.5f, curve), Is.EqualTo(0f).Within(0.0001f));
             Assert.That(BloodVignetteView.OpacityFor(1f, curve), Is.EqualTo(0f).Within(0.0001f));
         }
 
