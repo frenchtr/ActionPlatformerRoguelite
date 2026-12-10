@@ -7,7 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style
 {
     /// <summary>
     /// Hover and select treatment for a choice row: hairline stroke, ember accent,
-    /// and ink that brightens when the row is chosen.
+    /// and ink that brightens when the row is chosen. Attention holds that chosen
+    /// look while a prompt is waiting, without a hover or selection.
     /// </summary>
     public sealed class DialogOptionChrome : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
     {
@@ -30,6 +31,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style
 
         private bool hovered;
 
+        private bool attention;
+
         private void OnEnable()
         {
             this.Apply();
@@ -48,6 +51,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style
                 this.hovered = false;
             }
 
+            this.Apply();
+        }
+
+        public void SetAttention(bool value)
+        {
+            this.attention = value;
             this.Apply();
         }
 
@@ -77,23 +86,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style
         {
             var button = this.GetComponent<Button>();
             var enabled = button == null || button.interactable;
-            var showStroke = enabled && (this.selected || this.hovered);
+            var emphasized = this.selected || this.attention;
+            var showStroke = enabled && (emphasized || this.hovered);
             if (this.stroke != null)
             {
                 this.stroke.gameObject.SetActive(showStroke);
-                this.stroke.color = this.selected ? DialogChromePalette.Ember : DialogChromePalette.Hairline;
+                this.stroke.color = emphasized ? DialogChromePalette.Ember : DialogChromePalette.Hairline;
             }
 
             if (this.accent != null)
             {
-                this.accent.color = this.selected && enabled
+                this.accent.color = emphasized && enabled
                     ? DialogChromePalette.Ember
                     : DialogChromePalette.Option;
             }
 
             if (this.title != null)
             {
-                this.title.color = this.selected && enabled
+                this.title.color = emphasized && enabled
                     ? DialogChromePalette.Ink
                     : DialogChromePalette.InkDim;
             }
@@ -104,7 +114,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style
                 {
                     this.chip.color = DialogChromePalette.Hairline;
                 }
-                else if (this.selected)
+                else if (emphasized)
                 {
                     this.chip.color = DialogChromePalette.Ember;
                 }

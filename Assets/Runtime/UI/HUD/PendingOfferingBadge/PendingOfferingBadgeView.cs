@@ -1,5 +1,7 @@
 using System;
+using PrimeTween;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,9 +22,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
         [SerializeField]
         private GameObject bindingRoot;
 
+        [SerializeField]
+        private float hotkeyPulseDuration = 0.65f;
+
+        [SerializeField]
+        private float hotkeyPulseScale = 1.06f;
+
         public event Action Clicked;
 
         private bool clickHooked;
+
+        private bool pending;
+
+        private DialogOptionChrome chrome;
+
+        private Tween hotkeyPulse;
 
         private void Awake()
         {
@@ -33,6 +47,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
         private void OnEnable()
         {
             this.HookClick();
+            if (!this.pending)
+            {
+                this.StopHotkeyPulse();
+                return;
+            }
+
+            this.ResolveChrome()?.SetAttention(true);
+            this.PlayHotkeyPulse();
+        }
+
+        private void OnDisable()
+        {
+            this.StopHotkeyPulse();
         }
 
         private void OnDestroy()
@@ -82,6 +109,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
             {
                 this.button.interactable = visible;
             }
+
+            this.pending = visible;
+            this.ResolveChrome()?.SetAttention(visible);
+            if (visible && this.isActiveAndEnabled)
+            {
+                this.PlayHotkeyPulse();
+                return;
+            }
+
+            this.StopHotkeyPulse();
         }
 
         public void SetBindingPrompt(string prompt)
@@ -107,6 +144,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
         private void OnClicked()
         {
             this.Clicked?.Invoke();
+        }
+
+        private DialogOptionChrome ResolveChrome()
+        {
+            if (this.chrome == null)
+            {
+                this.chrome = this.GetComponent<DialogOptionChrome>();
+            }
+
+            return this.chrome;
+        }
+
+        private void PlayHotkeyPulse()
+        {
+            if (this.bindingRoot == null || this.hotkeyPulse.isAlive)
+            {
+                return;
+            }
+
+            this.bindingRoot.transform.localScale = Vector3.one;
+            var settings = new TweenSettings(
+                this.hotkeyPulseDuration,
+                Ease.InOutSine,
+                cycles: -1,
+                cycleMode: CycleMode.Yoyo);
+            this.hotkeyPulse = Tween.Scale(
+                this.bindingRoot.transform,
+                Vector3.one * this.hotkeyPulseScale,
+                settings);
+        }
+
+        private void StopHotkeyPulse()
+        {
+            if (this.hotkeyPulse.isAlive)
+            {
+                this.hotkeyPulse.Stop();
+            }
+
+            if (this.bindingRoot != null)
+            {
+                this.bindingRoot.transform.localScale = Vector3.one;
+            }
         }
     }
 }
