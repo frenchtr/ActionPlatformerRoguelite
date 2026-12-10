@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.StartingWeaponDefinition
   id: cleaver
   displayName: Cleaver
-  description: A slow, heavy swing that reaches farther. Hits shake the camera.
+  description: A heavy chop with a long windup and recovery. It reaches far, and the hit shakes the camera.
   prefab: {fileID: 2035805548729107784, guid: 821e4761f6f682dd99fe94a486bf0964, type: 3}

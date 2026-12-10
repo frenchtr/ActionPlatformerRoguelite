@@ -45,8 +45,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4e8a1b73f2d4a6e9c0b5d8f1a7e3c42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponDefense
-  parryRange: 2.4
-  chipDamageFraction: 0.3
+  parryRange: 2
+  chipDamageFraction: 0.25
 --- !u!1 &8776430539684897682
 GameObject:
   m_ObjectHideFlags: 0
@@ -169,8 +169,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c97fe78228c63613981d19720f607b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.ForwardBoxResolver
-  hitboxSize: {x: 3.6, y: 2, z: 1.5}
-  forwardOffset: 2.2
+  hitboxSize: {x: 3.4, y: 2.2, z: 1.6}
+  forwardOffset: 2.4
   heightOffset: 1
   hitMask:
     serializedVersion: 2
@@ -189,7 +189,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 700ba435c5dc058cd8d3550e6d43ff2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.ActiveWindowDelivery
-  duration: 0.2
+  duration: 0.16
 --- !u!114 &1144236128236499712
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -202,7 +202,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b1e9c4a2d6f4e8b9a3c5d1f0e7a4b28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.TimedWindup
-  duration: 0.24
+  duration: 0.3
 --- !u!114 &566119498889946616
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -215,7 +215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a58f0a2c9c015cb7f96ae3eb0bf1f6ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.TimedRecovery
-  duration: 0.58
+  duration: 0.64
 --- !u!114 &5261220342784248405
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -229,7 +229,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.SwingDamageEffect
   damage: 36
-  riposteDamageMultiplier: 1.5
+  riposteDamageMultiplier: 1.25
 --- !u!114 &947203801621462703
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -261,4 +261,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.ImpactShakeEffect
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
-  force: 0.85
+  force: 1

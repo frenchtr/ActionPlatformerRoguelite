@@ -28,32 +28,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public float ChipDamageFraction;
 
+        /// <summary>
+        /// Quick cut. Windup, active, and recovery together are about a third of a second.
+        /// It parries well and blocks poorly.
+        /// </summary>
         public static WeaponProfile Shortsword { get; } = new WeaponProfile
         {
-            WindupDuration = 0.08f,
-            ActiveDuration = 0.12f,
-            RecoveryDuration = 0.23f,
+            WindupDuration = 0.05f,
+            ActiveDuration = 0.10f,
+            RecoveryDuration = 0.16f,
             Damage = 14f,
-            HitboxSize = new Vector3(2f, 1.6f, 1.5f),
-            ForwardOffset = 1.3f,
+            HitboxSize = new Vector3(1.6f, 1.35f, 1.2f),
+            ForwardOffset = 1.15f,
             ImpactShake = 0f,
-            RiposteMultiplier = 1.5f,
-            ParryRange = 3.6f,
-            ChipDamageFraction = 0.65f,
+            RiposteMultiplier = 1.75f,
+            ParryRange = 3.8f,
+            ChipDamageFraction = 0.7f,
         };
 
+        /// <summary>
+        /// Heavy chop. The windup is readable and the recovery is the cost of the hit.
+        /// It reaches farther, shakes on impact, and blocks better than it parries.
+        /// </summary>
         public static WeaponProfile Cleaver { get; } = new WeaponProfile
         {
-            WindupDuration = 0.24f,
-            ActiveDuration = 0.2f,
-            RecoveryDuration = 0.58f,
+            WindupDuration = 0.30f,
+            ActiveDuration = 0.16f,
+            RecoveryDuration = 0.64f,
             Damage = 36f,
-            HitboxSize = new Vector3(3.6f, 2f, 1.5f),
-            ForwardOffset = 2.2f,
-            ImpactShake = 0.85f,
-            RiposteMultiplier = 1.5f,
-            ParryRange = 2.4f,
-            ChipDamageFraction = 0.3f,
+            HitboxSize = new Vector3(3.4f, 2.2f, 1.6f),
+            ForwardOffset = 2.4f,
+            ImpactShake = 1f,
+            RiposteMultiplier = 1.25f,
+            ParryRange = 2f,
+            ChipDamageFraction = 0.25f,
         };
     }
 }

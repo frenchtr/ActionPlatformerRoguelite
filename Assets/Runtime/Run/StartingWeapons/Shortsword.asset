@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.StartingWeaponDefinition
   id: shortsword
   displayName: Shortsword
-  description: A quick face-aimed swing.
+  description: A quick cut with a short windup and recovery. It parries well and blocks poorly.
   prefab: {fileID: 397193941276586194, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
