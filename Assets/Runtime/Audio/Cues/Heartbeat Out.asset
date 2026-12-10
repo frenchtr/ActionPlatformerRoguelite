@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Heartbeat Out
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
   bus: 4
-  resource: {fileID: 0}
+  resource: {fileID: 6418180475301049370, guid: fc7f301ef2005694389c58d7912e409b, type: 2}
   variants: []
   voiceCap: 4
   minInterval: 0

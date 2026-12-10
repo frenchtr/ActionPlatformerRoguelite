@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1233149941 &-3124467688321893990
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Heartbeat2Out_{-3124467688321893990}
+  m_AudioClip: {fileID: 8300000, guid: c88a07c9b551fcb43b8ebba52ab01091, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &-1445114525329972335
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Heartbeat1Out_{-1445114525329972335}
+  m_AudioClip: {fileID: 8300000, guid: 9702248f78a347048a9861325ae6f5eb, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &1684795450271181661
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Heartbeat4Out_{1684795450271181661}
+  m_AudioClip: {fileID: 8300000, guid: 5ab0503cfb25245478f3b5743d1b1298, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &1924357393532848706
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Heartbeat3Out_{1924357393532848706}
+  m_AudioClip: {fileID: 8300000, guid: 1ebc6e0abeab097449049e2b0b136ad6, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1307931743 &6418180475301049370
+AudioRandomContainer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: HeartbeatOut
+  m_Volume: 0
+  m_Pitch: 0
+  m_AutomaticTriggerTime: 0
+  m_LoopCount: 1
+  m_VolumeRandomizationRange: {x: 0, y: 0}
+  m_PitchRandomizationRange: {x: -9.816027, y: 10}
+  m_AutomaticTriggerTimeRandomizationRange: {x: 0, y: 0}
+  m_LoopCountRandomizationRange: {x: 0, y: 0}
+  m_Elements:
+  - {fileID: -1445114525329972335}
+  - {fileID: -3124467688321893990}
+  - {fileID: 1924357393532848706}
+  - {fileID: 1684795450271181661}
+  m_AvoidRepeatingLast: 0
+  m_PlaybackMode: 2
+  m_TriggerMode: 0
+  m_AutomaticTriggerMode: 1
+  m_LoopMode: 2
+  m_VolumeRandomizationEnabled: 0
+  m_PitchRandomizationEnabled: 1
+  m_AutomaticTriggerTimeRandomizationEnabled: 0
+  m_LoopCountRandomizationEnabled: 0
