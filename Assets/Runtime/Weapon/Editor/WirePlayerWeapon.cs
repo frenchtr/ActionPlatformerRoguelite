@@ -28,9 +28,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
         private const string CleaverDefinitionPath = "Assets/Runtime/Run/StartingWeapons/Cleaver.asset";
         private const string BowDefinitionPath = "Assets/Runtime/Run/StartingWeapons/Bow.asset";
         private const string GreatswordDefinitionPath = "Assets/Runtime/Run/StartingWeapons/Greatsword.asset";
-        private const string BowClipPath =
-            "Assets/ThirdParty/ExplosiveLLC/Knight Warrior Mecanim Animation Pack/Animations/Knight@RangeAttack1.FBX";
-        private const string BowGripPrefabPath = WeaponFolder + "/Bow/weapon-bow.prefab";
+        private const string ArcherFolder =
+            "Assets/ThirdParty/ExplosiveLLC/Archer Warrior Mecanim Animation Pack";
+        private const string BowClipPath = ArcherFolder + "/Animations/Archer@RangeAttack1.FBX";
+        private const string BowMoveClipPath = ArcherFolder + "/Animations/Archer@RangeAttack1_Run.FBX";
+        private const string BowGripPrefabPath = ArcherFolder + "/Characters/Archer-Bow.FBX";
+        private const string BowArrowPrefabPath = ArcherFolder + "/Characters/Archer-Arrow.FBX";
+        private static readonly Vector3 BowGripPosition = new(0.006632328f, 0.01782608f, 0.03994131f);
+        private static readonly Vector3 BowGripEuler = new(270f, 180f, 0f);
         private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
         [MenuItem("APR/Agent/Wire Player Weapon")]
@@ -131,8 +136,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
 
             var presentation = shot.GetComponent<BowPresentation>();
             var serializedPresentation = new SerializedObject(presentation);
-            serializedPresentation.FindProperty("looseClip").objectReferenceValue = LoadClip("RangeAttack1");
+            serializedPresentation.FindProperty("looseClip").objectReferenceValue = LoadClip(BowClipPath, "RangeAttack1");
+            serializedPresentation.FindProperty("moveClip").objectReferenceValue = LoadClip(BowMoveClipPath, "RangeAttack1_Run");
             serializedPresentation.ApplyModifiedPropertiesWithoutUndo();
+
+            var bowShot = shot.GetComponent<BowShot>();
+            var serializedShot = new SerializedObject(bowShot);
+            serializedShot.FindProperty("arrowVisual").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>(BowArrowPrefabPath);
+            serializedShot.ApplyModifiedPropertiesWithoutUndo();
 
             AssignBowLoadout(root);
 
@@ -143,9 +155,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             Debug.Log("[WirePlayerWeapon] Bow prefab rebuilt.");
         }
 
-        private static AnimationClip LoadClip(string clipName)
+        private static AnimationClip LoadClip(string path, string clipName)
         {
-            var assets = AssetDatabase.LoadAllAssetsAtPath(BowClipPath);
+            var assets = AssetDatabase.LoadAllAssetsAtPath(path);
             for (var i = 0; i < assets.Length; i++)
             {
                 if (assets[i] is AnimationClip clip && clip.name == clipName)
@@ -154,7 +166,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
                 }
             }
 
-            Debug.LogWarning($"[WirePlayerWeapon] Missing clip {clipName} at {BowClipPath}.");
+            Debug.LogWarning($"[WirePlayerWeapon] Missing clip {clipName} at {path}.");
             return null;
         }
 
@@ -168,9 +180,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             element.FindPropertyRelative("slot").enumValueIndex = (int)HeldPropSlotId.Shield;
             element.FindPropertyRelative("prefab").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<GameObject>(BowGripPrefabPath);
-            element.FindPropertyRelative("localPosition").vector3Value = new Vector3(-0.261f, -0.598f, -0.096f);
-            element.FindPropertyRelative("localEulerAngles").vector3Value = Vector3.zero;
-            element.FindPropertyRelative("localScale").vector3Value = new Vector3(2.5f, 2.5f, 2.5f);
+            element.FindPropertyRelative("localPosition").vector3Value = BowGripPosition;
+            element.FindPropertyRelative("localEulerAngles").vector3Value = BowGripEuler;
+            element.FindPropertyRelative("localScale").vector3Value = Vector3.one;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

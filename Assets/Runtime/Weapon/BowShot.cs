@@ -29,6 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         [SerializeField]
         private LayerMask hitMask = ~0;
 
+        [SerializeField]
+        private GameObject arrowVisual;
+
         public float FullDamage
         {
             get => this.fullDamage;
@@ -69,6 +72,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             get => this.hitMask;
             set => this.hitMask = value;
+        }
+
+        public GameObject ArrowVisual
+        {
+            get => this.arrowVisual;
+            set => this.arrowVisual = value;
         }
 
         public void AddHitboxSize(float additive)

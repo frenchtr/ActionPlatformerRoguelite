@@ -35,21 +35,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public static ArrowProjectile Spawn(ArrowLaunch launch)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Arrow";
-            var collider = go.GetComponent<Collider>();
-            if (collider != null)
-            {
-                DestroyObject(collider);
-            }
-
+            var go = new GameObject("Arrow");
             var direction = launch.Direction.sqrMagnitude > 0.0001f
                 ? launch.Direction.normalized
                 : Vector3.right;
             go.transform.position = launch.Origin;
             go.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
-            go.transform.localScale = new Vector3(0.12f, 0.12f, 0.55f);
-            Tint(go, new Color(0.86f, 0.74f, 0.38f));
+            if (launch.Visual != null)
+            {
+                MountVisual(go.transform, launch.Visual);
+            }
+            else
+            {
+                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cube.name = "ArrowMesh";
+                cube.transform.SetParent(go.transform, false);
+                cube.transform.localScale = new Vector3(0.12f, 0.12f, 0.55f);
+                var collider = cube.GetComponent<Collider>();
+                if (collider != null)
+                {
+                    DestroyObject(collider);
+                }
+
+                Tint(cube, new Color(0.86f, 0.74f, 0.38f));
+            }
 
             var arrow = go.AddComponent<ArrowProjectile>();
             arrow.direction = direction;
@@ -210,6 +219,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             renderer.sharedMaterial = material;
         }
 
+        private static void MountVisual(Transform root, GameObject prefab)
+        {
+            var visual = Object.Instantiate(prefab, root, false);
+            visual.name = prefab.name;
+            // The shaft runs along mesh -X. Yaw it onto flight forward and center the bounds on the hit.
+            visual.transform.localPosition = new Vector3(-0.04f, -0.04f, -0.91f);
+            visual.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            visual.transform.localScale = Vector3.one;
+            var colliders = visual.GetComponentsInChildren<Collider>(true);
+            for (var i = 0; i < colliders.Length; i++)
+            {
+                DestroyObject(colliders[i]);
+            }
+        }
+
         private static void DestroyObject(Object target)
         {
             if (target == null)
@@ -244,5 +268,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public IAudioService Audio;
         public SoundCue ImpactCue;
         public SoundCue SurfaceCue;
+        public GameObject Visual;
     }
 }

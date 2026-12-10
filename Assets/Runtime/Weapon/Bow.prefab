@@ -196,6 +196,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  arrowVisual: {fileID: 100000, guid: a0d6a56298571f1429658686f72d02d7, type: 3}
 --- !u!114 &5895531441385543069
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -208,7 +209,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a5e3c8f1b6d4e02b04f5b9d1e3c6085, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowPresentation
-  looseClip: {fileID: 7400000, guid: 5234db6bec2e0d84094bd1dfc0ee2269, type: 3}
+  looseClip: {fileID: 7400000, guid: 326202b2343de92418b4d103b1460e35, type: 3}
+  moveClip: {fileID: 7400000, guid: 98f64d0b20e23ec4e9c0e835cd41888e, type: 3}
 --- !u!114 &4117311666196392178
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -288,7 +290,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
   pieces:
   - slot: 1
-    prefab: {fileID: 100000, guid: b2c3d4e5f6074890a1b2c3d4e5f60718, type: 3}
-    localPosition: {x: -0.261, y: -0.598, z: -0.096}
-    localEulerAngles: {x: 0, y: 0, z: 0}
-    localScale: {x: 2.5, y: 2.5, z: 2.5}
+    prefab: {fileID: 100000, guid: c3972562e865e5d4c84dff2ee012a91d, type: 3}
+    localPosition: {x: 0.006632328, y: 0.01782608, z: 0.03994131}
+    localEulerAngles: {x: 270, y: 180, z: 0}
+    localScale: {x: 1, y: 1, z: 1}

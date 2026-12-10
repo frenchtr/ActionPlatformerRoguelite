@@ -97,6 +97,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private RuntimeAnimatorController controllerBeforeBow;
         private AnimatorOverrideController bowOverride;
         private AnimationClip appliedRangedClip;
+        private AnimationClip appliedRangedMoveClip;
 
         public float GroundedWeight => this.groundedWeight;
 
@@ -270,7 +271,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
-            var strike = moveSwinging ? this.moveSwingStrikeTime : this.swingStrikeTime;
+            var strike = this.StrikeTime(moveSwinging);
             this.animator.SetFloat(
                 CharacterAnimationParameters.SwingPlayback,
                 this.SwingPlayback(sample.IsSwinging, moveSwinging, strike, timing));
@@ -459,6 +460,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             var clip = this.weapon != null && this.weapon.UsesBow ? this.weapon.RangedAttackClip : null;
+            var moveClip = this.weapon != null && this.weapon.UsesBow ? this.weapon.RangedMoveClip : null;
             if (clip == null)
             {
                 this.RestoreMeleeClips();
@@ -466,6 +468,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             if (this.appliedRangedClip == clip
+                && this.appliedRangedMoveClip == moveClip
                 && this.bowOverride != null
                 && this.animator.runtimeAnimatorController == this.bowOverride)
             {
@@ -489,15 +492,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             for (var i = 0; i < this.clipOverrides.Count; i++)
             {
                 var key = this.clipOverrides[i].Key;
-                // Swing and MoveSwing play the Explosive attack takes. RangeAttack1 is the pack's bow clip.
+                // Standing swings use the archer's RangeAttack1. Move swings use RangeAttack1_Run.
                 if (key != null && key.name.IndexOf("Attack", System.StringComparison.Ordinal) >= 0)
                 {
-                    this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, clip);
+                    var replacement = moveClip != null
+                        && key.name.IndexOf("Move", System.StringComparison.Ordinal) >= 0
+                        ? moveClip
+                        : clip;
+                    this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, replacement);
                 }
             }
 
             this.bowOverride.ApplyOverrides(this.clipOverrides);
             this.appliedRangedClip = clip;
+            this.appliedRangedMoveClip = moveClip;
             this.animator.runtimeAnimatorController = this.bowOverride;
         }
 
@@ -516,6 +524,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.controllerBeforeBow = null;
             this.bowOverride = null;
             this.appliedRangedClip = null;
+            this.appliedRangedMoveClip = null;
+        }
+
+        private float StrikeTime(bool moveSwinging)
+        {
+            var authored = moveSwinging ? this.moveSwingStrikeTime : this.swingStrikeTime;
+            if (this.weapon == null || !this.weapon.UsesBow)
+            {
+                return authored;
+            }
+
+            var clip = moveSwinging ? this.weapon.RangedMoveClip : this.weapon.RangedAttackClip;
+            return ShootTime(clip, authored);
+        }
+
+        private static float ShootTime(AnimationClip clip, float fallback)
+        {
+            if (clip == null)
+            {
+                return fallback;
+            }
+
+            var events = clip.events;
+            for (var i = 0; i < events.Length; i++)
+            {
+                if (events[i].functionName == "Shoot")
+                {
+                    return events[i].time;
+                }
+            }
+
+            return Mathf.Min(fallback, clip.length);
         }
 
         private bool IsWeaponSwinging()

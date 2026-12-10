@@ -1,4 +1,4 @@
-CC0 sources for the bow feedback clips and mesh.
+CC0 sources for the retired bow feedback clips.
 
 Draw: creak3.ogg
   Kenney RPG Audio (https://kenney.nl/assets/rpg-audio), CC0 1.0.
@@ -11,7 +11,3 @@ Release: Bow.wav
 
 Impact: impactWood_medium_000.ogg, impactSoft_medium_000.ogg
   Kenney Impact Sounds (https://kenney.nl/assets/impact-sounds), CC0 1.0.
-
-Mesh: weapon-bow.obj
-  Kenney Mini Forest "weapon-bow" (https://kenney.nl/assets/mini-forest), CC0 1.0.
-  Vertices are yawed 90 degrees so the limb curve sits on local X.

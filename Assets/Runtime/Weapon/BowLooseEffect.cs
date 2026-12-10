@@ -43,6 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 Audio = audio != null ? audio.Playback : null,
                 ImpactCue = audio != null ? audio.ImpactCue : null,
                 SurfaceCue = audio != null ? audio.SurfaceCue : null,
+                Visual = shot.ArrowVisual,
             });
         }
     }
