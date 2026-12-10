@@ -212,6 +212,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void Swing_FacingLeft_LocksThatSideWhenTheHitOpens()
+        {
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = -1,
+                DeltaTime = 0.016f,
+            };
+
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(this.weapon.IsAttacking, Is.True);
+            Assert.That(context.LockFacing, Is.True);
+            Assert.That(context.FacingSign, Is.EqualTo(-1));
+            Assert.That(this.weapon.FacingSign, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void Windup_FacingLeft_LocksTheHitToThatSide()
+        {
+            var windup = this.player.GetComponentInChildren<TimedWindup>(true);
+            windup.SetDuration(0.05f);
+
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = -1,
+                DeltaTime = 0.016f,
+            };
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Windup));
+            Assert.That(context.LockFacing, Is.False);
+            Assert.That(context.FacingSign, Is.EqualTo(-1));
+
+            context.Command = default;
+            context.DeltaTime = 0.05f;
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(this.weapon.IsAttacking, Is.True);
+            Assert.That(context.LockFacing, Is.True);
+            Assert.That(context.FacingSign, Is.EqualTo(-1));
+            Assert.That(this.weapon.FacingSign, Is.EqualTo(-1));
+
+            context.DeltaTime = 0.016f;
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(this.weapon.IsAttacking, Is.True);
+            Assert.That(context.LockFacing, Is.True);
+            Assert.That(context.FacingSign, Is.EqualTo(-1));
+        }
+
+        [Test]
         public void Windup_DelaysFiringUntilTheWindupElapses()
         {
             var windup = this.player.GetComponentInChildren<TimedWindup>(true);
