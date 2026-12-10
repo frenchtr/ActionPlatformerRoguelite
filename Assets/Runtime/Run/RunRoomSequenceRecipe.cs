@@ -27,6 +27,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private float enemyStatScalePerRoom = 0.04f;
 
         [SerializeField]
+        [Min(0f)]
+        [Tooltip("XP a cleared combat room is assumed to pay when judging whether the player is ahead. Unset assets (0) use 120.")]
+        private float xpPerCombatRoom = PlayerLevelEnemyScale.DefaultXpPerCombatRoom;
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Enemy health and damage added per level the player is ahead of the combat rooms already cleared. Unset assets (0) use 0.08. Never reduces a room.")]
+        private float scalePerSurplusLevel = PlayerLevelEnemyScale.DefaultScalePerSurplusLevel;
+
+        [SerializeField]
         private RunRoomTypePool[] midRoomPools =
         {
             // TeachingHorde stays in the pool for now but EncounterChainBuilder only allows it as mid[0].
@@ -111,6 +121,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// </summary>
         public float EnemyStatScalePerRoom =>
             this.enemyStatScalePerRoom <= 0f ? 0.04f : this.enemyStatScalePerRoom;
+
+        /// <summary>
+        /// XP a combat room is assumed to pay for the level-surplus check. Unset assets (0) use 120.
+        /// </summary>
+        public float XpPerCombatRoom =>
+            this.xpPerCombatRoom <= 0f
+                ? PlayerLevelEnemyScale.DefaultXpPerCombatRoom
+                : this.xpPerCombatRoom;
+
+        /// <summary>
+        /// Health and damage added per level above the pace those rooms imply. Unset assets (0) use 0.08.
+        /// </summary>
+        public float ScalePerSurplusLevel =>
+            this.scalePerSurplusLevel <= 0f
+                ? PlayerLevelEnemyScale.DefaultScalePerSurplusLevel
+                : this.scalePerSurplusLevel;
 
         public RunRoomTypePool[] MidRoomPools => this.midRoomPools;
 
