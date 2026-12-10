@@ -1,12 +1,20 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
+using UnityEditor.Events;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.TestTools;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
@@ -70,6 +78,189 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         }
 
         [Test]
+        public void GrantFromPool_DrawsThatPool_AndLeavesTheBoundPool()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var bound = CreateStub("Room Sustain", OfferingKind.Sustain);
+            var letter = CreateStub("Sealed Record", OfferingKind.Relic);
+            var roomPool = CreatePool(bound);
+            var letterPool = CreatePool(letter);
+            var rewards = CreateService(bus, roomPool);
+
+            try
+            {
+                rewards.GrantFromPool(letterPool);
+
+                Assert.That(letter.ApplyCount, Is.EqualTo(1));
+                Assert.That(bound.ApplyCount, Is.EqualTo(0));
+            }
+            finally
+            {
+                DestroyPool(letterPool, letter);
+                DestroyPool(roomPool, bound);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void GrantGold_AddsToThePlayer_AndIgnoresANonPositiveAmount()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var rewards = CreateService(bus, null);
+            var player = BindPlayer(rewards, out var root);
+
+            try
+            {
+                rewards.GrantGold(0);
+                rewards.GrantGold(-4);
+                Assert.That(player.GoldWallet.Balance, Is.EqualTo(0));
+
+                rewards.GrantGold(35);
+                Assert.That(player.GoldWallet.Balance, Is.EqualTo(35));
+            }
+            finally
+            {
+                DestroyPlayer(rewards, root);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void GrantExperience_AddsToThePlayer()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var rewards = CreateService(bus, null);
+            BindPlayer(rewards, out var root);
+            var experience = root.GetComponent<ExperienceBehaviour>();
+
+            try
+            {
+                rewards.GrantExperience(40f);
+                Assert.That(experience.Experience.Current.Base, Is.EqualTo(40f));
+            }
+            finally
+            {
+                DestroyPlayer(rewards, root);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void GrantMetaCurrency_AddsToTheWallet()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var rewards = CreateService(bus, null);
+            SetField(rewards, "metaCurrency", wallet);
+
+            try
+            {
+                rewards.GrantMetaCurrency(7);
+                Assert.That(wallet.Balance, Is.EqualTo(7));
+            }
+            finally
+            {
+                Object.DestroyImmediate(wallet);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void InflictDamage_ReducesHealth()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var rewards = CreateService(bus, null);
+            var player = BindPlayer(rewards, out var root);
+
+            try
+            {
+                rewards.InflictDamage(15f);
+                Assert.That(player.Health.Health.Current.Base, Is.EqualTo(85f));
+            }
+            finally
+            {
+                DestroyPlayer(rewards, root);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void ApplyCondition_AppliesTheTemplate()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var rewards = CreateService(bus, null);
+            BindPlayer(rewards, out var root);
+            var condition = ConditionTemplate.CreateRuntime("marked", "Marked", 5f, 1, false, default);
+            var bank = root.GetComponent<ConditionBank>();
+
+            try
+            {
+                rewards.ApplyCondition(condition);
+                Assert.That(bank.Conditions.Count, Is.EqualTo(1));
+                Assert.That(bank.Conditions[0].Template.Id, Is.EqualTo("marked"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(condition);
+                DestroyPlayer(rewards, root);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void OneInvoke_CanGrantGoldAndAnOffering()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var offering = CreateStub("Savings", OfferingKind.Relic);
+            var pool = CreatePool(offering);
+            var rewards = CreateService(bus, null);
+            var player = BindPlayer(rewards, out var root);
+            var action = new UnityEvent();
+            UnityEventTools.AddIntPersistentListener(action, rewards.GrantGold, 20);
+            UnityEventTools.AddObjectPersistentListener(action, rewards.GrantFromPool, pool);
+            action.SetPersistentListenerState(0, UnityEventCallState.EditorAndRuntime);
+            action.SetPersistentListenerState(1, UnityEventCallState.EditorAndRuntime);
+
+            try
+            {
+                action.Invoke();
+                Assert.That(player.GoldWallet.Balance, Is.EqualTo(20));
+                Assert.That(offering.ApplyCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                DestroyPool(pool, offering);
+                DestroyPlayer(rewards, root);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void MissingPlayer_DoesNotGrantGold()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var rewards = CreateService(bus, null);
+            LogAssert.Expect(LogType.Warning, "[Reward] No player gold to grant.");
+
+            try
+            {
+                rewards.GrantGold(10);
+            }
+            finally
+            {
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
         public void MissingPool_DoesNotGrant()
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
@@ -118,12 +309,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         private static RewardService CreateService(ScriptableSignalBus bus, CompositeOfferingPool pool)
         {
             var rewards = ScriptableObject.CreateInstance<RewardService>();
-            var field = typeof(RewardService).GetField(
-                "signalBus",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            field.SetValue(rewards, bus);
+            SetField(rewards, "signalBus", bus);
             rewards.BindPool(pool);
             return rewards;
+        }
+
+        private static RewardPlayer BindPlayer(RewardService rewards, out GameObject root)
+        {
+            root = new GameObject(nameof(RewardServiceTests));
+            var health = root.AddComponent<HealthBehaviour>();
+            var wallet = root.AddComponent<GoldWalletBehaviour>();
+            var experience = root.AddComponent<ExperienceBehaviour>();
+            root.AddComponent<ConditionBank>();
+            if (health.Health == null)
+            {
+                InvokeMessage(health, "Awake");
+            }
+
+            if (experience.Experience == null)
+            {
+                InvokeMessage(experience, "Awake");
+            }
+
+            var player = new RewardPlayer(root.transform, health, wallet);
+            var service = ScriptableObject.CreateInstance<ScriptablePlayerService>();
+            service.Bind(player);
+            SetField(rewards, "playerService", service);
+            return player;
         }
 
         private static RewardStub CreateStub(string displayName, OfferingKind kind)
@@ -174,6 +386,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
                 fieldName,
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             return (T)field.GetValue(target);
+        }
+
+        private static void InvokeMessage(Object target, string method)
+        {
+            var message = target.GetType().GetMethod(
+                method,
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            message?.Invoke(target, null);
+        }
+
+        private static void DestroyPlayer(RewardService rewards, GameObject root)
+        {
+            var service = GetField<ScriptablePlayerService>(rewards, "playerService");
+            if (service != null)
+            {
+                Object.DestroyImmediate(service);
+            }
+
+            if (root != null)
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private sealed class RewardPlayer : IPlayer
+        {
+            public RewardPlayer(Transform root, HealthBehaviour health, GoldWalletBehaviour wallet)
+            {
+                this.Root = root;
+                this.Health = health;
+                this.GoldWallet = wallet;
+            }
+
+            public Transform Root { get; }
+
+            public HealthBehaviour Health { get; }
+
+            public OfferingHostBehaviour OfferingHost => null;
+
+            public GoldWalletBehaviour GoldWallet { get; }
         }
 
         private sealed class RewardStub : ScriptableObject, IOffering
