@@ -4,9 +4,10 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Replaces the sword under WeaponSlot and the shield under the shield slot
-    /// with the bow mesh. The slot transforms stay as they are; only their child models change.
-    /// There is no ShieldSlot on the player; the shield is parented to ArmorSlot (Hand_L).
+    /// Hides the sword and the shield, then parents one bow under the left hand.
+    /// The bow is two-handed, and RangeAttack1 grips it in Hand_L.
+    /// There is no ShieldSlot; the shield is the child of ArmorSlot.
+    /// Slot transforms stay as they are.
     /// </summary>
     public sealed class BowHeldProps : MonoBehaviour
     {
@@ -36,14 +37,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             var weaponSlot = FindSlot(player, "WeaponSlot");
-            var shieldSlot = FindSlot(player, "ShieldSlot") ?? FindSlot(player, "ArmorSlot");
+            var gripSlot = FindSlot(player, "ShieldSlot") ?? FindSlot(player, "ArmorSlot");
             this.HideModels(weaponSlot);
-            this.HideModels(shieldSlot);
-            this.Spawn(weaponSlot);
-            if (shieldSlot != null && shieldSlot != weaponSlot)
-            {
-                this.Spawn(shieldSlot);
-            }
+            this.HideModels(gripSlot);
+            this.Spawn(gripSlot);
         }
 
         public void Restore()
