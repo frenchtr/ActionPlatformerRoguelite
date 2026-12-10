@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2471948991900170159}
   - component: {fileID: 7217863122733177270}
+  - component: {fileID: 8802410000000000002}
   m_Layer: 0
   m_Name: ArmorSlot
   m_TagString: Untagged
@@ -60,6 +61,19 @@ ParentConstraint:
   m_Sources:
   - sourceTransform: {fileID: 3888849405642428749}
     weight: 1
+--- !u!114 &8802410000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 197996119621234222}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c4e9a1b2d3f4e6a8b0c5d1e9f2a4b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropSlot
+  id: 1
 --- !u!1 &2862729197901527503
 GameObject:
   m_ObjectHideFlags: 0
@@ -134,6 +148,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3035892970866986180}
   - component: {fileID: 8790861160264503777}
+  - component: {fileID: 8802410000000000001}
   m_Layer: 0
   m_Name: WeaponSlot
   m_TagString: Untagged
@@ -184,6 +199,19 @@ ParentConstraint:
   m_Sources:
   - sourceTransform: {fileID: 3884728331409354591}
     weight: 1
+--- !u!114 &8802410000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5940762907546468786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c4e9a1b2d3f4e6a8b0c5d1e9f2a4b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropSlot
+  id: 0
 --- !u!1 &6411907622548583713
 GameObject:
   m_ObjectHideFlags: 0
@@ -1143,7 +1171,6 @@ MonoBehaviour:
   groundedDampSeconds: 0.08
   speedDampSeconds: 0.08
   swingStrikeTime: 0.31199676
-  moveSwingStrikeTime: 0.57391304
   swingWindowSeconds: 0.08
   footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}

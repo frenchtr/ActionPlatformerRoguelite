@@ -57,10 +57,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 7100000000000000001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8d4f2e05c3a4f7b9d1e6a2c4f8b0d35, type: 3}
+  m_Script: {fileID: 11500000, guid: 8d5f0b2c3e4a4f7b9c1d6e2f0a3b5c7d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.GreatswordHeldProps
-  meshPrefab: {fileID: 195570, guid: e7196d0541b91bf4f8cab39924cb6d49, type: 3}
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
+  pieces:
+  - slot: 0
+    prefab: {fileID: 195570, guid: e7196d0541b91bf4f8cab39924cb6d49, type: 3}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
 --- !u!1 &7100000000000000011
 GameObject:
   m_ObjectHideFlags: 0

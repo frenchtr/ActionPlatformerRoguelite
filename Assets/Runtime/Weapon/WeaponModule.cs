@@ -62,7 +62,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private Vector3 restoreHitbox;
         private float restoreForward;
         private float restoreShake;
-        private readonly List<IEquippedWeaponPresentation> presentations = new();
+        private readonly List<HeldPropLoadout> presentations = new();
 
         public override int Priority => 30;
 
@@ -201,6 +201,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         /// <summary>
         /// Destroys the current weapon under <see cref="weaponsRoot"/> and instances <paramref name="prefab"/>.
         /// Swing baselines and defense tuning are captured from that instance.
+        /// A <see cref="HeldPropLoadout"/> on the prefab replaces the meshes in the knight's slots.
         /// </summary>
         public void Equip(GameObject prefab)
         {
@@ -507,7 +508,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         private void ShowPresentation(GameObject instance)
         {
-            var found = instance.GetComponents<IEquippedWeaponPresentation>();
+            var found = instance.GetComponents<HeldPropLoadout>();
             for (var i = 0; i < found.Length; i++)
             {
                 found[i].Show(this.transform);
