@@ -692,7 +692,6 @@ MonoBehaviour:
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   renderers:
   - {fileID: 3080938800399042900}
-  flashColor: {r: 1, g: 0.35, b: 0.2, a: 1}
   flashDuration: 0.12
 --- !u!114 &8024871795619181741
 MonoBehaviour:
@@ -1292,6 +1291,21 @@ MonoBehaviour:
   swingWindowSeconds: 0.08
   footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
+--- !u!114 &8801950000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f3a1c9e4b2d4a6f8e0c1d5b9a274631, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.EnemyGoldValue
+  amount: 25
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
 --- !u!1 &4477986079289388326
 GameObject:
   m_ObjectHideFlags: 0
@@ -1851,18 +1865,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4933758990339224, guid: beba2944035d3c54abd09d3d023aa9a8, type: 3}
   m_PrefabInstance: {fileID: 3109287039834816630}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8801950000000000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2234114887408636796}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7f3a1c9e4b2d4a6f8e0c1d5b9a274631, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.EnemyGoldValue
-  amount: 25
-  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
-  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}

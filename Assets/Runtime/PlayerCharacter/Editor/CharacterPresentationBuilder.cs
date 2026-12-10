@@ -120,7 +120,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 
                 var skinRoot = visual != null ? visual : unityAnimator.transform;
                 var meshes = ActiveSkins(skinRoot, out var primary);
-                AssignRenderers(root.GetComponent<DamageHitFlash>(), "renderers", meshes);
+                var hitFlash = root.GetComponent<DamageHitFlash>();
+                if (hitFlash != null)
+                {
+                    AssignRenderers(hitFlash, "renderers", DamageHitFlash.Collect(hitFlash));
+                }
                 AssignRenderers(root.GetComponent<AttackActiveFeedback>(), "bodyRenderers", meshes);
                 if (rebindDeathColor)
                 {

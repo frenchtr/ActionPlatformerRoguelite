@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using PrimeTween;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.Signals;
@@ -6,12 +8,14 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
-    /// Flashes renderers briefly when the entity receives damage.
+    /// Washes renderers white briefly when this entity takes damage.
     /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
     public sealed class DamageHitFlash : MonoBehaviour
     {
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        public const float DefaultDuration = 0.12f;
+
+        private static readonly int HitFlashId = Shader.PropertyToID("_HitFlash");
 
         [SerializeField]
         private HealthBehaviour healthBehaviour;
@@ -23,16 +27,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private Renderer[] renderers;
 
         [SerializeField]
-        private Color flashColor = new(1f, 0.35f, 0.2f, 1f);
-
-        [SerializeField]
-        private float flashDuration = 0.12f;
+        private float flashDuration = DefaultDuration;
 
         private MaterialPropertyBlock propertyBlock;
-        private Color[] baseColors;
-        private float flashRemaining;
+        private Tween flashTween;
 
         private ISignalBus Bus => this.signalBus;
+
+        /// <summary>
+        /// Enabled renderers under <paramref name="root"/> whose material exposes <c>_HitFlash</c>.
+        /// </summary>
+        public static Renderer[] Collect(Component root)
+        {
+            if (root == null)
+            {
+                return System.Array.Empty<Renderer>();
+            }
+
+            var found = root.GetComponentsInChildren<Renderer>(false);
+            var matches = new List<Renderer>(found.Length);
+            for (var i = 0; i < found.Length; i++)
+            {
+                var renderer = found[i];
+                if (renderer != null && renderer.enabled && UsesHitFlash(renderer))
+                {
+                    matches.Add(renderer);
+                }
+            }
+
+            return matches.ToArray();
+        }
 
         private void Awake()
         {
@@ -43,12 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.healthBehaviour = this.GetComponent<HealthBehaviour>();
             }
 
-            if (this.renderers == null || this.renderers.Length == 0)
-            {
-                this.renderers = this.GetComponentsInChildren<Renderer>();
-            }
-
-            this.CacheBaseColors();
+            this.renderers = Collect(this);
         }
 
         private void OnEnable()
@@ -59,21 +78,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private void OnDisable()
         {
             this.Bus?.Unsubscribe<DamagedSignal>(this.OnDamaged);
-            this.RestoreColors();
-        }
-
-        private void Update()
-        {
-            if (this.flashRemaining <= 0f)
-            {
-                return;
-            }
-
-            this.flashRemaining -= Time.unscaledDeltaTime;
-            if (this.flashRemaining <= 0f)
-            {
-                this.RestoreColors();
-            }
+            this.StopFlash();
+            this.ApplyAmount(0f);
         }
 
         private void OnDamaged(DamagedSignal signal)
@@ -83,56 +89,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return;
             }
 
-            this.flashRemaining = this.flashDuration;
-            for (var i = 0; i < this.renderers.Length; i++)
+            this.StopFlash();
+            this.ApplyAmount(1f);
+            if (this.flashDuration <= 0f)
             {
-                this.SetRendererColor(this.renderers[i], this.flashColor);
-            }
-        }
-
-        private void CacheBaseColors()
-        {
-            this.baseColors = new Color[this.renderers.Length];
-            for (var i = 0; i < this.renderers.Length; i++)
-            {
-                var r = this.renderers[i];
-                if (r == null || r.sharedMaterial == null)
-                {
-                    this.baseColors[i] = Color.white;
-                    continue;
-                }
-
-                var material = r.sharedMaterial;
-                this.baseColors[i] = material.HasProperty(BaseColorId)
-                    ? material.GetColor(BaseColorId)
-                    : material.color;
-            }
-        }
-
-        private void RestoreColors()
-        {
-            if (this.baseColors == null)
-            {
+                this.ApplyAmount(0f);
                 return;
             }
 
-            for (var i = 0; i < this.renderers.Length; i++)
+            this.flashTween = Tween.Custom(
+                this,
+                1f,
+                0f,
+                this.flashDuration,
+                static (flash, amount) => flash.ApplyAmount(amount),
+                Ease.Linear);
+        }
+
+        private void StopFlash()
+        {
+            if (this.flashTween.isAlive)
             {
-                this.SetRendererColor(this.renderers[i], this.baseColors[i]);
+                this.flashTween.Stop();
             }
         }
 
-        private void SetRendererColor(Renderer target, Color color)
+        private void ApplyAmount(float amount)
         {
-            if (target == null)
+            if (this.renderers == null)
             {
                 return;
             }
 
             this.propertyBlock ??= new MaterialPropertyBlock();
-            target.GetPropertyBlock(this.propertyBlock);
-            this.propertyBlock.SetColor(BaseColorId, color);
-            target.SetPropertyBlock(this.propertyBlock);
+            for (var i = 0; i < this.renderers.Length; i++)
+            {
+                var renderer = this.renderers[i];
+                if (renderer == null)
+                {
+                    continue;
+                }
+
+                renderer.GetPropertyBlock(this.propertyBlock);
+                this.propertyBlock.SetFloat(HitFlashId, amount);
+                renderer.SetPropertyBlock(this.propertyBlock);
+            }
+        }
+
+        private static bool UsesHitFlash(Renderer renderer)
+        {
+            var materials = renderer.sharedMaterials;
+            if (materials == null)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < materials.Length; i++)
+            {
+                var material = materials[i];
+                if (material != null && material.HasProperty(HitFlashId))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }
