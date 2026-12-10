@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Broader Blade
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.WeaponDamageUpgradeOffering
   displayName: Broader Blade
-  description: Increase weapon hitbox size by 0.15.
+  description: Increase weapon hitbox size by 0.08.
   icon: {fileID: 21300000, guid: 4845503893b188a44b4c5ceab51b54dc, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -31,4 +31,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7862f55128c4436a8c634e2dd8373eff, type: 3}
   m_Name: Broader Blade Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.AddWeaponHitboxSizeEffectTemplate
-  amount: 0.15
+  amount: 0.08

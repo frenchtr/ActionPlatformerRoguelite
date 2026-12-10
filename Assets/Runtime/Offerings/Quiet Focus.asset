@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Quiet Focus
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StatUpgradeOffering
   displayName: Quiet Focus
-  description: Regenerate 2 mana per second.
+  description: Regenerate 1 mana per second.
   icon: {fileID: 21300000, guid: 4725493e1d4f1ca4595593b1854cd7b1, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -31,4 +31,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f11657c33c1445484099eec1a564a14, type: 3}
   m_Name: Quiet Focus Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.AddManaRegenEffectTemplate
-  manaPerSecond: 2
+  manaPerSecond: 1

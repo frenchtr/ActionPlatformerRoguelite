@@ -111,31 +111,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public bool EndlessActive { get; private set; }
 
         /// <summary>
-        /// Endless room factor times the player-level surplus. Depth stays on the room stamp.
+        /// Endless health factor times the player-level surplus. Depth stays on the room stamp.
         /// A missing player level contributes 1, so it never softens the spawn.
         /// </summary>
-        public float CurrentEnemyStatMultiplier
-        {
-            get
-            {
-                var recipe = this.chainGenerator.Recipe;
-                var scale = recipe != null ? recipe.EnemyStatScalePerRoom : 0.04f;
-                var rooms = EncounterProgress.CountEncounterRoomsReached(
-                    this.navigator.Chain,
-                    this.navigator.CurrentChainIndex);
-                var endless = EncounterStatScale.ForSpawn(this.EndlessActive, rooms, scale);
-                var xpPerRoom = recipe != null
-                    ? recipe.XpPerCombatRoom
-                    : PlayerLevelEnemyScale.DefaultXpPerCombatRoom;
-                var scalePerLevel = recipe != null
-                    ? recipe.ScalePerSurplusLevel
-                    : PlayerLevelEnemyScale.DefaultScalePerSurplusLevel;
-                var combatBefore = EncounterProgress.CountCombatRoomsBefore(
-                    this.navigator.Chain,
-                    this.navigator.CurrentChainIndex);
-                return endless * this.LevelSurplusMultiplier(combatBefore, xpPerRoom, scalePerLevel);
-            }
-        }
+        public float CurrentEnemyHealthMultiplier =>
+            this.EnemyStatMultiplier(this.chainGenerator.Recipe != null
+                ? this.chainGenerator.Recipe.EnemyStatScalePerRoom
+                : 0.04f) * this.CurrentLevelSurplusMultiplier();
+
+        /// <summary>
+        /// Endless damage factor times the same surplus. Damage still grows slower than health
+        /// across endless rooms.
+        /// </summary>
+        public float CurrentEnemyDamageMultiplier =>
+            this.EnemyStatMultiplier(this.chainGenerator.Recipe != null
+                ? this.chainGenerator.Recipe.EnemyDamageScalePerRoom
+                : 0.015f) * this.CurrentLevelSurplusMultiplier();
 
         public int CurrentChainIndex => this.navigator.CurrentChainIndex;
 
@@ -939,6 +930,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.pacing.Tick(deltaTime, observation, this.ReadHealthFraction());
             this.PublishPacing();
+        }
+
+        private float EnemyStatMultiplier(float scalePerRoom)
+        {
+            var rooms = EncounterProgress.CountEncounterRoomsReached(
+                this.navigator.Chain,
+                this.navigator.CurrentChainIndex);
+            return EncounterStatScale.ForSpawn(this.EndlessActive, rooms, scalePerRoom);
+        }
+
+        private float CurrentLevelSurplusMultiplier()
+        {
+            var recipe = this.chainGenerator.Recipe;
+            var xpPerRoom = recipe != null
+                ? recipe.XpPerCombatRoom
+                : PlayerLevelEnemyScale.DefaultXpPerCombatRoom;
+            var scalePerLevel = recipe != null
+                ? recipe.ScalePerSurplusLevel
+                : PlayerLevelEnemyScale.DefaultScalePerSurplusLevel;
+            var combatBefore = EncounterProgress.CountCombatRoomsBefore(
+                this.navigator.Chain,
+                this.navigator.CurrentChainIndex);
+            return this.LevelSurplusMultiplier(combatBefore, xpPerRoom, scalePerLevel);
         }
 
         private float ReadHealthFraction()

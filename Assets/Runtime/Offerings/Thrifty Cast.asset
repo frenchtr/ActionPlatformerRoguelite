@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Thrifty Cast
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.AbilityCooldownUpgradeOffering
   displayName: Thrifty Cast
-  description: Reduce ability cost by 5.
+  description: Reduce ability cost by 1.
   icon: {fileID: 21300000, guid: ce4d428abab056a4fbcf57fcb0d7a07e, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -31,4 +31,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cd8750ae7421481fae948edd047c90ba, type: 3}
   m_Name: Thrifty Cast Cost
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ReduceAbilityCostEffectTemplate
-  amount: 5
+  amount: 1

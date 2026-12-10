@@ -72,13 +72,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 * PlayerLevelEnemyScale.ForSpawn(2, 1, 120f, 100f, 0.08f);
             Assert.That(onPace, Is.EqualTo(1f).Within(0.0001f));
 
-            var ahead = EncounterStatScale.ForSpawn(true, 5, 0.04f)
-                * PlayerLevelEnemyScale.Multiplier(6, 4, 0.08f);
-            Assert.That(ahead, Is.EqualTo(1.2f * 1.16f).Within(0.0001f));
+            var surplus = PlayerLevelEnemyScale.Multiplier(6, 4, 0.08f);
+            var health = EncounterStatScale.ForSpawn(true, 5, 0.04f) * surplus;
+            var damage = EncounterStatScale.ForSpawn(true, 5, 0.015f) * surplus;
+            Assert.That(health, Is.EqualTo(1.2f * 1.16f).Within(0.0001f));
+            Assert.That(damage, Is.EqualTo((1f + (0.015f * 5f)) * 1.16f).Within(0.0001f));
+            Assert.That(damage, Is.LessThan(health));
 
-            AssertHealthUntouched(26f, 1f);
-            AssertHealthUntouched(640f, 1f);
-            AssertHealthScaled(26f, 1.16f);
+            AssertHealthUntouched(100f, 1f);
+            AssertHealthUntouched(2700f, 1f);
+            AssertHealthScaled(100f, 1.16f);
         }
 
         [Test]

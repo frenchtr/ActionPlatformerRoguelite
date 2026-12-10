@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Long Arm
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.WeaponDamageUpgradeOffering
   displayName: Long Arm
-  description: Increase weapon reach by 0.15.
+  description: Increase weapon reach by 0.08.
   icon: {fileID: 21300000, guid: 29ad30149723d4b4c943199305a807dc, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -31,4 +31,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e3093d2f6bd4867a00fea25030882b9, type: 3}
   m_Name: Long Arm Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.AddWeaponReachEffectTemplate
-  amount: 0.15
+  amount: 0.08

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Kill Feast
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StatUpgradeOffering
   displayName: Kill Feast
-  description: Restore 8 health on kill.
+  description: Restore 2 health on kill.
   icon: {fileID: 21300000, guid: 5ce6e2c166b0e014098f45740f9e3952, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -31,5 +31,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b8fe6402fa64cbebb50188c47833701, type: 3}
   m_Name: Kill Feast Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.RegisterSustainOnKillEffectTemplate
-  healthAmount: 8
+  healthAmount: 2
   manaAmount: 0

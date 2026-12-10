@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Dash Force
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StatUpgradeOffering
   displayName: Dash Force
-  description: Increase dash speed by 2.
+  description: Increase dash speed by 1.
   icon: {fileID: 21300000, guid: a770db206c859094aa913d9adae7b518, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -32,4 +32,4 @@ MonoBehaviour:
   m_Name: Dash Force Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.AdjustDashTuningEffectTemplate
   field: 0
-  amount: 2
+  amount: 1

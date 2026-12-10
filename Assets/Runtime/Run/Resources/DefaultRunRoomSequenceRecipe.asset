@@ -15,6 +15,7 @@ MonoBehaviour:
   midRoomCount: 30
   endlessRoomsBetweenBosses: 20
   enemyStatScalePerRoom: 0.04
+  enemyDamageScalePerRoom: 0.015
   xpPerCombatRoom: 120
   scalePerSurplusLevel: 0.08
   midRoomPools:
