@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Heartbeat;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
@@ -22,6 +23,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
             this.signalBus.Subscribe<DamagedSignal>(this.OnDamaged);
             this.signalBus.Subscribe<HealthSpentSignal>(this.OnHealthSpent);
             this.signalBus.Subscribe<HealedSignal>(this.OnHealed);
+            this.signalBus.Subscribe<DiedSignal>(this.OnDied);
+            this.signalBus.Subscribe<HeartbeatBeatSignal>(this.OnHeartbeat);
         }
 
         public void Dispose()
@@ -30,6 +33,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
             this.signalBus.Unsubscribe<DamagedSignal>(this.OnDamaged);
             this.signalBus.Unsubscribe<HealthSpentSignal>(this.OnHealthSpent);
             this.signalBus.Unsubscribe<HealedSignal>(this.OnHealed);
+            this.signalBus.Unsubscribe<DiedSignal>(this.OnDied);
+            this.signalBus.Unsubscribe<HeartbeatBeatSignal>(this.OnHeartbeat);
         }
 
         private void OnHealthReset(HealthResetSignal signal)
@@ -70,6 +75,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette
             }
 
             this.view.AnimateTo(signal.Target.Health.GetPercentage());
+        }
+
+        private void OnDied(DiedSignal signal)
+        {
+            if (signal.Target != this.entity)
+            {
+                return;
+            }
+
+            this.view.PulseOut();
+        }
+
+        private void OnHeartbeat(HeartbeatBeatSignal signal)
+        {
+            if (signal.Beat == HeartbeatBeat.In)
+            {
+                this.view.PulseIn();
+                return;
+            }
+
+            this.view.PulseOut();
         }
     }
 }

@@ -153,6 +153,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void Play_WithVolume_SetsTheVoiceAndClamps()
+        {
+            this.service.Initialize();
+            var cue = CreateCue(AudioBus.Sfx, voiceCap: 1, minInterval: 0f);
+
+            this.service.Play(cue, 0.35f);
+            Assert.AreEqual(0.35f, this.service.GetVoiceVolume(cue), 0.001f);
+
+            this.service.Play(cue, 2f);
+            Assert.AreEqual(1f, this.service.GetVoiceVolume(cue), 0.001f);
+
+            Object.DestroyImmediate(cue);
+        }
+
+        [Test]
         public void Play_RespectsMinInterval()
         {
             this.service.Initialize();

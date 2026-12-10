@@ -118,15 +118,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         public void Play(SoundCue cue)
         {
-            this.Play(cue, spatial: false, worldPosition: default);
+            this.Play(cue, 1f);
+        }
+
+        public void Play(SoundCue cue, float volume)
+        {
+            this.Play(cue, spatial: false, worldPosition: default, volume);
         }
 
         public void PlayAt(SoundCue cue, Vector3 worldPosition)
         {
-            this.Play(cue, spatial: true, worldPosition);
+            this.Play(cue, spatial: true, worldPosition, volume: 1f);
         }
 
-        private void Play(SoundCue cue, bool spatial, Vector3 worldPosition)
+        private void Play(SoundCue cue, bool spatial, Vector3 worldPosition, float volume)
         {
             if (!this.isInitialized || cue == null)
             {
@@ -169,7 +174,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
-            this.StartVoice(voice, cue, 1f, spatial, worldPosition);
+            this.StartVoice(voice, cue, Mathf.Clamp01(volume), spatial, worldPosition);
         }
 
         public void Stop(SoundCue cue)
