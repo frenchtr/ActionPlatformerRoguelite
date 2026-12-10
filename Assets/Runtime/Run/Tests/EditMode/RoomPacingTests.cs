@@ -102,7 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void ConsecutiveFights_LowerHordeAndEliteOnly()
+        public void ConsecutiveFights_LowerHorde_AndRaiseEventAndCrossroads()
         {
             var settings = RoomPacingSettings.Default;
             var none = RoomOfferUtility.Multiplier(RoomType.Horde, Portrait(), settings);
@@ -114,7 +114,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(two, Is.LessThan(one));
             Assert.That(
                 RoomOfferUtility.Multiplier(RoomType.Elite, Portrait(fights: 2), settings),
-                Is.EqualTo(two).Within(0.0001f));
+                Is.EqualTo(1f).Within(0.0001f));
             Assert.That(
                 RoomOfferUtility.Multiplier(RoomType.Rest, Portrait(fights: 2), settings),
                 Is.EqualTo(RoomOfferUtility.Multiplier(RoomType.Rest, Portrait(), settings)));
@@ -123,7 +123,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 Is.EqualTo(RoomOfferUtility.Multiplier(RoomType.Shop, Portrait(), settings)));
             Assert.That(
                 RoomOfferUtility.Multiplier(RoomType.Event, Portrait(fights: 2), settings),
-                Is.EqualTo(RoomOfferUtility.Multiplier(RoomType.Event, Portrait(), settings)));
+                Is.GreaterThan(RoomOfferUtility.Multiplier(RoomType.Event, Portrait(), settings)));
         }
 
         [Test]
@@ -149,7 +149,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void HighIntensity_LowersFights_RaisesValleys_AndDoesNotZeroAFight()
+        public void Meters_ScoreTheNextRoom_AndDoNotZeroAFight()
         {
             var settings = RoomPacingSettings.Default;
             var hot = Portrait(intensity: 1f);
@@ -157,23 +157,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 
             Assert.That(fight, Is.EqualTo(0.25f).Within(0.0001f));
             Assert.That(fight, Is.GreaterThan(0f));
-            Assert.That(
-                RoomOfferUtility.Multiplier(RoomType.Elite, hot, settings),
-                Is.EqualTo(fight).Within(0.0001f));
-            Assert.That(RoomOfferUtility.Multiplier(RoomType.Rest, hot, settings), Is.EqualTo(2.25f).Within(0.0001f));
-            Assert.That(RoomOfferUtility.Multiplier(RoomType.Shop, hot, settings), Is.EqualTo(2.25f).Within(0.0001f));
+            Assert.That(RoomOfferUtility.Multiplier(RoomType.Elite, hot, settings), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(RoomOfferUtility.Multiplier(RoomType.Rest, hot, settings), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(RoomOfferUtility.Multiplier(RoomType.Shop, hot, settings), Is.EqualTo(1f).Within(0.0001f));
             Assert.That(RoomOfferUtility.Multiplier(RoomType.Event, hot, settings), Is.EqualTo(2.25f).Within(0.0001f));
             Assert.That(
                 RoomOfferUtility.Multiplier(RoomType.Crossroads, hot, settings),
                 Is.EqualTo(2.25f).Within(0.0001f));
 
+            var afraid = Portrait(tension: 1f, fatigue: 1f);
+            Assert.That(RoomOfferUtility.Multiplier(RoomType.Rest, afraid, settings), Is.EqualTo(3f).Within(0.0001f));
+            Assert.That(RoomOfferUtility.Multiplier(RoomType.Shop, afraid, settings), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(RoomOfferUtility.Multiplier(RoomType.Elite, afraid, settings), Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That(
+                RoomOfferUtility.Multiplier(RoomType.Event, Portrait(intensity: 1f, fatigue: 1f), settings),
+                Is.LessThan(RoomOfferUtility.Multiplier(RoomType.Event, hot, settings)));
+
             var weights = new float[System.Enum.GetValues(typeof(RoomType)).Length];
             RoomOfferUtility.Apply(weights, hot, settings);
-            var boost = 1f + settings.IntensityValleyBoost;
             Assert.That(
                 weights[(int)RoomType.Crossroads],
-                Is.EqualTo(settings.CrossroadsOfferWeight * boost).Within(0.0001f));
+                Is.EqualTo(settings.CrossroadsOfferWeight).Within(0.0001f));
             Assert.That(weights[(int)RoomType.Crossroads], Is.GreaterThan(weights[(int)RoomType.Horde]));
+
+            var streak = new float[weights.Length];
+            RoomOfferUtility.Apply(streak, Portrait(fights: 3), settings);
+            Assert.That(
+                streak[(int)RoomType.Crossroads],
+                Is.EqualTo(settings.CrossroadsOfferWeight).Within(0.0001f));
         }
 
         [Test]
@@ -330,8 +341,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         {
             var session = new RunPacingSession(RoomPacingSettings.Default);
             session.NoteEntered(RoomType.Horde);
-            session.NoteAttack(40f);
-            session.Tick(1f, surroundingEnemies: 0, eliteOrBossPresent: false, healthFraction: 1f);
+            session.NoteAttack();
+            session.Tick(1f, default);
             var during = session.Intensity;
             Assert.That(during, Is.GreaterThan(0f));
 
@@ -340,8 +351,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(session.ConsecutiveFights, Is.EqualTo(1));
             Assert.That(session.ThreatAllowed, Is.False);
 
-            session.NoteAttack(80f);
-            session.Tick(0.5f, surroundingEnemies: 4, eliteOrBossPresent: true, healthFraction: 0f);
+            session.NoteAttack();
+            session.Tick(0.5f, new PacingObservation { SurroundingEnemies = 4 });
             Assert.That(session.Intensity, Is.LessThan(during));
 
             session.NoteCleared(RoomType.Rest);
@@ -415,10 +426,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(RunPacingDebug.Format(0.42f), Is.EqualTo("intensity 0.42"));
             Assert.That(RunPacingDebug.Format(1.4f), Is.EqualTo("intensity 1.00"));
             Assert.That(RunPacingDebug.Format(-0.25f), Is.EqualTo("intensity 0.00"));
+            Assert.That(
+                RunPacingDebug.FormatTension(0.42f, TensionBehavior.Retreat),
+                Is.EqualTo("tension 0.42 · retreat"));
+            Assert.That(RunPacingDebug.FormatTension(0f, TensionBehavior.None), Is.EqualTo("tension 0.00"));
+            Assert.That(RunPacingDebug.FormatFatigue(1.2f), Is.EqualTo("fatigue 1.00"));
 
-            RunPacingDebug.Publish(Portrait(intensity: 1.4f), RoomPacingSettings.Default);
-            Assert.That(RunPacingDebug.Intensity, Is.EqualTo(1f));
-            Assert.That(RunPacingDebug.Format(RunPacingDebug.Intensity), Is.EqualTo("intensity 1.00"));
+            var portrait = Portrait(health: 0.4f, mana: 0.8f, gold: 12, fights: 2);
+            RunPacingDebug.Publish(portrait, RoomPacingSettings.Default, TensionBehavior.Flight);
+            Assert.That(RunPacingDebug.Intensity, Is.EqualTo(0f));
+            Assert.That(RunPacingDebug.Behavior, Is.EqualTo(TensionBehavior.Flight));
+            Assert.That(
+                RunPacingDebug.FormatReadings(RunPacingDebug.Portrait),
+                Is.EqualTo("health 0.40 · mana 0.80 · gold 12 · fights 2 · last none"));
         }
 
         [Test]
@@ -511,7 +531,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(unset.IntensityRisePerSecond, Is.EqualTo(0.5f));
             Assert.That(unset.CrossroadsOfferWeight, Is.EqualTo(20f));
             Assert.That(unset.FightIntensityFloor, Is.EqualTo(0.05f));
-            Assert.That(unset.LowHealthExponent, Is.EqualTo(1.6f));
+            Assert.That(unset.TelegraphWeight, Is.EqualTo(0.25f));
+            Assert.That(unset.EventStreakWeight, Is.EqualTo(0.75f));
+            Assert.That(unset.RestTensionWeight, Is.EqualTo(1f));
 
             var floorOff = RoomPacingSettings.Default;
             floorOff.fightIntensityFloor = 0f;
@@ -630,11 +652,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             float mana = 1f,
             int gold = 0,
             float intensity = 0f,
+            float tension = 0f,
+            float fatigue = 0f,
             int fights = 0,
             bool penalty = false,
             RoomType penalized = default)
         {
-            return new RoomPacingPortrait(health, mana, gold, intensity, fights, penalty, penalized);
+            return new RoomPacingPortrait(
+                health,
+                mana,
+                gold,
+                intensity,
+                tension,
+                fatigue,
+                fights,
+                penalty,
+                penalized);
         }
 
         private static RoomSequenceWeightContext Context(

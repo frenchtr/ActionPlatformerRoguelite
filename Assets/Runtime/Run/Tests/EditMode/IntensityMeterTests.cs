@@ -21,56 +21,168 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void LowHealth_IsACurve_NotAThreshold()
-        {
-            var exponent = RoomPacingSettings.Default.LowHealthExponent;
-            Assert.That(IntensityMeter.LowHealthCurve(1f, exponent), Is.EqualTo(0f));
-            Assert.That(IntensityMeter.LowHealthCurve(0f, exponent), Is.EqualTo(1f).Within(0.0001f));
-            Assert.That(IntensityMeter.LowHealthCurve(0.99f, exponent), Is.GreaterThan(0f));
-
-            var half = IntensityMeter.LowHealthCurve(0.5f, exponent);
-            Assert.That(half, Is.GreaterThan(0f));
-            Assert.That(half, Is.LessThan(0.5f));
-            Assert.That(
-                IntensityMeter.LowHealthCurve(0.2f, exponent),
-                Is.GreaterThan(IntensityMeter.LowHealthCurve(0.8f, exponent)));
-
-            var empty = Fight(health: 0f);
-            var halfHealth = Fight(health: 0.5f);
-            var full = Fight(health: 1f);
-            Assert.That(empty.Intensity, Is.GreaterThan(halfHealth.Intensity));
-            Assert.That(halfHealth.Intensity, Is.GreaterThan(full.Intensity));
-        }
-
-        [Test]
-        public void AttackFrequency_AndPotentialDamage_RaiseIntensity()
+        public void AttackFrequency_RaisesIntensity_AndEnemyDamageDoesNotRaiseTension()
         {
             var quiet = Fight();
             var attacking = Fight(attacks: 8);
-            var heavier = Fight(attacks: 8, damage: 80f);
             Assert.That(attacking.Intensity, Is.GreaterThan(quiet.Intensity));
-            Assert.That(heavier.Intensity, Is.GreaterThan(attacking.Intensity));
+            Assert.That(attacking.Tension, Is.EqualTo(0f));
+
+            var far = new RunPacingSession(RoomPacingSettings.Default);
+            far.NoteEntered(RoomType.Horde);
+            far.NoteAttack();
+            far.Tick(1f, Seen(distance: 30f, offsetX: 30f));
+            Assert.That(far.Tension, Is.EqualTo(0f));
+            Assert.That(far.Intensity, Is.GreaterThan(0f));
         }
 
         [Test]
-        public void ElitesBosses_Surrounding_AndDuration_RaiseIntensity()
+        public void Telegraphs_RaiseIntensityAndFatigue_NotTension()
+        {
+            var quiet = Fight();
+            var telling = Fight(telegraphs: 4);
+            Assert.That(telling.Intensity, Is.GreaterThan(quiet.Intensity));
+            Assert.That(telling.Fatigue, Is.GreaterThan(quiet.Fatigue));
+            Assert.That(telling.Tension, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void CrowdAndTimeSurrounded_RaiseIntensity_AndTimeAlsoRaisesFatigue()
         {
             var alone = Fight();
-            var elite = Fight(elite: true);
             var crowd = Fight(surrounding: 6);
             var surrounded = Fight(surrounding: 3, seconds: 6f);
             var nearby = Fight(surrounding: 2, seconds: 6f);
-            Assert.That(elite.Intensity, Is.GreaterThan(alone.Intensity));
             Assert.That(crowd.Intensity, Is.GreaterThan(alone.Intensity));
             Assert.That(surrounded.Intensity, Is.GreaterThan(nearby.Intensity));
+            Assert.That(surrounded.Fatigue, Is.GreaterThan(nearby.Fatigue));
+            Assert.That(nearby.Fatigue, Is.EqualTo(0f));
         }
 
         [Test]
-        public void DodgesParriesAndBlocks_RaiseIntensity()
+        public void Defenses_RaiseIntensityAndFatigue_AndOneDodgeDoesNotRaiseTension()
         {
             var idle = Fight();
-            var defending = Fight(defenses: 4, defenseAmount: 20f);
+            var defending = Fight(defenses: 4);
             Assert.That(defending.Intensity, Is.GreaterThan(idle.Intensity));
+            Assert.That(defending.Fatigue, Is.GreaterThan(idle.Fatigue));
+            Assert.That(defending.Tension, Is.EqualTo(0f));
+
+            var oneDash = new RunPacingSession(RoomPacingSettings.Default);
+            oneDash.NoteEntered(RoomType.Horde);
+            oneDash.Tick(1f, Seen(dash: true));
+            Assert.That(oneDash.Tension, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void OpeningDistance_RaisesTension()
+        {
+            var session = new RunPacingSession(RoomPacingSettings.Default);
+            session.NoteEntered(RoomType.Horde);
+            session.Tick(0.2f, Seen(distance: 2f, offsetX: 2f));
+            session.Tick(1f, Seen(distance: 6f, offsetX: 6f));
+            Assert.That(session.Tension, Is.GreaterThan(0f));
+            Assert.That(session.TensionBehavior, Is.EqualTo(TensionBehavior.Spacing));
+        }
+
+        [Test]
+        public void Retreat_RaisesTension()
+        {
+            var backstep = new RunPacingSession(RoomPacingSettings.Default);
+            backstep.NoteEntered(RoomType.Horde);
+            backstep.Tick(1f, Seen(backstep: true));
+            Assert.That(backstep.Tension, Is.GreaterThan(0f));
+            Assert.That(backstep.TensionBehavior, Is.EqualTo(TensionBehavior.Retreat));
+
+            var step = new RunPacingSession(RoomPacingSettings.Default);
+            step.NoteEntered(RoomType.Horde);
+            step.Tick(0.2f, Seen(moveX: -1f));
+            Assert.That(step.Tension, Is.GreaterThan(0f));
+            Assert.That(step.TensionBehavior, Is.EqualTo(TensionBehavior.Retreat));
+        }
+
+        [Test]
+        public void DashRateAboveAttacks_RaisesTension()
+        {
+            var session = new RunPacingSession(RoomPacingSettings.Default);
+            session.NoteEntered(RoomType.Horde);
+            session.Tick(0.1f, Seen(dash: true));
+            session.Tick(0.1f, Seen(dash: true));
+            session.Tick(1f, Seen());
+            Assert.That(session.Tension, Is.GreaterThan(0f));
+            Assert.That(session.TensionBehavior, Is.EqualTo(TensionBehavior.Dodge));
+        }
+
+        [Test]
+        public void BlockingWhileAttacksDrop_RaisesTension()
+        {
+            var blocking = new RunPacingSession(RoomPacingSettings.Default);
+            blocking.NoteEntered(RoomType.Horde);
+            blocking.Tick(1f, Seen(block: true));
+            Assert.That(blocking.Tension, Is.GreaterThan(0f));
+            Assert.That(blocking.TensionBehavior, Is.EqualTo(TensionBehavior.Block));
+
+            var swinging = new RunPacingSession(RoomPacingSettings.Default);
+            swinging.NoteEntered(RoomType.Horde);
+            swinging.Tick(1f, Seen(block: true, attack: true));
+            Assert.That(swinging.Tension, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void AttackRateFallingNearAnEnemy_RaisesTension_AndASteadyRateDoesNot()
+        {
+            var hesitating = new RunPacingSession(RoomPacingSettings.Default);
+            hesitating.NoteEntered(RoomType.Horde);
+            for (var i = 0; i < 6; i++)
+            {
+                hesitating.Tick(0.05f, Seen(attack: true));
+            }
+
+            hesitating.Tick(3f, Seen());
+            Assert.That(hesitating.Tension, Is.GreaterThan(0f));
+            Assert.That(hesitating.TensionBehavior, Is.EqualTo(TensionBehavior.Hesitation));
+
+            var steady = new RunPacingSession(RoomPacingSettings.Default);
+            steady.NoteEntered(RoomType.Horde);
+            for (var i = 0; i < 8; i++)
+            {
+                steady.Tick(0.05f, Seen(attack: true));
+                steady.Tick(0.95f, Seen());
+            }
+
+            Assert.That(steady.Tension, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void EarlyHeal_RaisesTensionMoreThanAHealAtTheBottom()
+        {
+            var early = new RunPacingSession(RoomPacingSettings.Default);
+            early.NoteEntered(RoomType.Horde);
+            early.NoteHeal(0.9f);
+            early.Tick(1f, Seen());
+            Assert.That(early.TensionBehavior, Is.EqualTo(TensionBehavior.Heal));
+
+            var late = new RunPacingSession(RoomPacingSettings.Default);
+            late.NoteEntered(RoomType.Horde);
+            late.NoteHeal(0.05f);
+            late.Tick(1f, Seen());
+            Assert.That(early.Tension, Is.GreaterThan(late.Tension));
+
+            var resting = new RunPacingSession(RoomPacingSettings.Default);
+            resting.NoteEntered(RoomType.Rest);
+            resting.NoteHeal(1f);
+            resting.Tick(1f, Seen());
+            Assert.That(resting.Tension, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void SustainedFlight_RaisesTension()
+        {
+            var session = new RunPacingSession(RoomPacingSettings.Default);
+            session.NoteEntered(RoomType.Horde);
+            session.Tick(2f, Seen(moveX: -1f));
+            Assert.That(session.Tension, Is.GreaterThan(0f));
+            Assert.That(session.TensionBehavior, Is.EqualTo(TensionBehavior.Flight));
         }
 
         [Test]
@@ -88,11 +200,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             {
                 var session = new RunPacingSession(RoomPacingSettings.Default);
                 session.NoteEntered(safe);
-                session.NoteAttack(200f);
-                session.NoteDefense(40f);
-                session.Tick(3f, surroundingEnemies: 6, eliteOrBossPresent: true, healthFraction: 0f);
+                session.NoteAttack();
+                session.NoteTelegraph();
+                session.NoteDefense();
+                session.Tick(3f, Seen(surrounding: 6, moveX: -1f));
                 Assert.That(session.Intensity, Is.EqualTo(0f), safe.ToString());
+                Assert.That(session.Tension, Is.EqualTo(0f), safe.ToString());
             }
+
+            var choice = new RunPacingSession(RoomPacingSettings.Default);
+            choice.NoteEntered(RoomType.Crossroads);
+            choice.Tick(1f, default);
+            Assert.That(choice.Fatigue, Is.GreaterThan(0f));
+            Assert.That(choice.Intensity, Is.EqualTo(0f));
 
             var settings = RoomPacingSettings.Default;
             settings.intensityDecayPerSecond = 0.5f;
@@ -101,16 +221,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             hot.NoteEntered(RoomType.Boss);
             for (var i = 0; i < 30; i++)
             {
-                hot.NoteAttack(200f);
-                hot.NoteDefense(80f);
+                hot.NoteAttack();
+                hot.NoteDefense();
             }
 
-            hot.Tick(1f, surroundingEnemies: 6, eliteOrBossPresent: true, healthFraction: 0f);
+            hot.Tick(1f, new PacingObservation { SurroundingEnemies = 6 });
             Assert.That(hot.Intensity, Is.EqualTo(1f).Within(0.01f));
 
             hot.NoteEntered(RoomType.Rest);
-            hot.NoteAttack(500f);
-            hot.Tick(1f, surroundingEnemies: 6, eliteOrBossPresent: true, healthFraction: 0f);
+            hot.NoteAttack();
+            hot.Tick(1f, new PacingObservation { SurroundingEnemies = 6 });
             Assert.That(hot.Intensity, Is.EqualTo(0.5f).Within(0.01f));
         }
 
@@ -197,6 +317,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 var crowded = IntensityField.Measure(origin, 4f);
                 Assert.That(crowded.SurroundingEnemies, Is.EqualTo(before.SurroundingEnemies + 1));
                 Assert.That(crowded.EliteOrBossPresent, Is.True);
+                Assert.That(crowded.HasNearest, Is.True);
+                Assert.That(crowded.NearestDistance, Is.EqualTo(2f).Within(0.001f));
                 Assert.That(IntensityField.IsWithin(origin, near.transform.position, 4f), Is.True);
                 Assert.That(IntensityField.IsWithin(origin, far.transform.position, 4f), Is.False);
 
@@ -221,33 +343,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 
         private static RunPacingSession Fight(
             int attacks = 0,
-            float damage = 0f,
+            int telegraphs = 0,
             int defenses = 0,
-            float defenseAmount = 0f,
             int surrounding = 0,
-            bool elite = false,
-            float health = 1f,
             float seconds = 1f)
         {
             var session = new RunPacingSession(RoomPacingSettings.Default);
             session.NoteEntered(RoomType.Horde);
             for (var i = 0; i < attacks; i++)
             {
-                session.NoteAttack(damage);
+                session.NoteAttack();
+            }
+
+            for (var i = 0; i < telegraphs; i++)
+            {
+                session.NoteTelegraph();
             }
 
             for (var i = 0; i < defenses; i++)
             {
-                session.NoteDefense(defenseAmount);
+                session.NoteDefense();
             }
 
-            session.Tick(seconds, surrounding, elite, health);
+            session.Tick(seconds, new PacingObservation { SurroundingEnemies = surrounding });
             return session;
+        }
+
+        private static PacingObservation Seen(
+            float distance = 2f,
+            float offsetX = 2f,
+            int surrounding = 1,
+            float moveX = 0f,
+            bool dash = false,
+            bool backstep = false,
+            bool attack = false,
+            bool block = false)
+        {
+            return new PacingObservation
+            {
+                HasNearest = true,
+                NearestDistance = distance,
+                NearestOffsetX = offsetX,
+                SurroundingEnemies = surrounding,
+                MoveX = moveX,
+                DashDown = dash,
+                BackstepDown = backstep,
+                AttackDown = attack,
+                BlockHeld = block,
+            };
         }
 
         private static RoomPacingPortrait Portrait(float intensity)
         {
-            return new RoomPacingPortrait(1f, 1f, 0, intensity, 0, false, default);
+            return new RoomPacingPortrait(1f, 1f, 0, intensity, 0f, 0f, 0, false, default);
         }
 
         private static bool Offer(
