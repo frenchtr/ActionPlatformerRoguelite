@@ -50,19 +50,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
                 return;
             }
 
-            var hasExperience = killerComponent.GetComponentInParent<IHasExperience>();
-            if (hasExperience?.Experience == null)
-            {
-                return;
-            }
-
-            if (hasExperience is ExperienceBehaviour behaviour && behaviour.Experience != null)
+            var behaviour = killerComponent.GetComponentInParent<ExperienceBehaviour>();
+            if (behaviour != null && behaviour.Experience != null)
             {
                 behaviour.Experience.Gain(this, this.amount, this.transform.position);
                 return;
             }
 
-            hasExperience.Experience.Gain(this, this.amount);
+            var hasExperience = killerComponent.GetComponentInParent<IHasExperience>();
+            hasExperience?.Experience?.Gain(this, this.amount);
         }
     }
 }

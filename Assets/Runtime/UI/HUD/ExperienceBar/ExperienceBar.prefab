@@ -254,6 +254,7 @@ MonoBehaviour:
   view: {fileID: 4058041428221647459}
   flight: {fileID: 8123456789012345678}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
 --- !u!114 &8123456789012345678
 MonoBehaviour:
   m_ObjectHideFlags: 0
