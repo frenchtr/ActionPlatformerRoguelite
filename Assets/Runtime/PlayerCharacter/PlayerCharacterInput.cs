@@ -41,6 +41,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private bool attackDown;
 
+        private bool attackWasHeld;
+
         private bool abilityDown;
 
         private bool blockDown;
@@ -89,6 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.dashDown = false;
                 this.backstepDown = false;
                 this.attackDown = false;
+                this.attackWasHeld = false;
                 this.abilityDown = false;
                 this.blockDown = false;
                 this.interactDown = false;
@@ -139,12 +142,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.dashDown = false;
                 this.backstepDown = false;
                 this.attackDown = false;
+                this.attackWasHeld = false;
                 this.abilityDown = false;
                 this.blockDown = false;
                 this.interactDown = false;
                 this.Current = default;
                 return default;
             }
+
+            var attackHeld = this.attack != null && this.attack.IsPressed();
+            var attackReleased = this.attackWasHeld && !attackHeld;
+            this.attackWasHeld = attackHeld;
 
             var command = new CharacterCommand
             {
@@ -155,6 +163,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 DashDown = this.dashDown,
                 BackstepDown = this.backstepDown,
                 AttackDown = this.attackDown,
+                AttackHeld = attackHeld,
+                AttackReleased = attackReleased,
                 AbilityDown = this.abilityDown,
                 AbilityHeld = this.ability != null && this.ability.IsPressed(),
                 BlockDown = this.blockDown,
@@ -266,6 +276,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.dashDown = false;
                 this.backstepDown = false;
                 this.attackDown = false;
+                this.attackWasHeld = false;
                 this.abilityDown = false;
                 this.blockDown = false;
                 this.interactDown = false;

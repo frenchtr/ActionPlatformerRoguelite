@@ -67,6 +67,7 @@ GameObject:
   - component: {fileID: 5261220342784248405}
   - component: {fileID: 947203801621462703}
   - component: {fileID: 1746737725811146116}
+  - component: {fileID: 1746737725811147001}
   m_Layer: 0
   m_Name: Swing
   m_TagString: Untagged
@@ -262,3 +263,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.ImpactShakeEffect
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   force: 1
+--- !u!114 &1746737725811147001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8776430539684897682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3a91e7b4d2f4a6e8b0c5d1f7a9e3b24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeavySwing
+  windupDuration: 0.42
+  activeDuration: 0.2
+  recoveryDuration: 0.82
+  damage: 106
+  hitboxSize: {x: 3.8, y: 2.4, z: 1.6}
+  forwardOffset: 2.8
+  impactShake: 1.45

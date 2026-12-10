@@ -11,6 +11,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         /// <summary>Edge: Backstep pressed this consume. Retreat opposite facing.</summary>
         public bool BackstepDown;
         public bool AttackDown;
+        /// <summary>Level: Attack held. A hold past the weapon threshold is the heavy swing.</summary>
+        public bool AttackHeld;
+        /// <summary>Edge: Attack released this consume. A release before the hold threshold is the light swing. Input lock does not set this.</summary>
+        public bool AttackReleased;
         public bool AbilityDown;
         public bool AbilityHeld;
         /// <summary>Edge: Block pressed this consume. Used by APR-145 timed-block arming.</summary>

@@ -92,6 +92,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             swing.GetComponent<ImpactShakeEffect>().Force = profile.ImpactShake;
 
+            var heavy = swing.GetComponent<HeavySwing>() ?? swing.AddComponent<HeavySwing>();
+            heavy.Stamp(profile);
+
             var defense = host.GetComponent<WeaponDefense>();
             defense.SetParryRange(profile.ParryRange);
             defense.SetChipDamageFraction(profile.ChipDamageFraction);
