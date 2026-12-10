@@ -28,6 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
             Assert.That(prefab.GetComponent<RemainingWavesWidget>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<RemainingWavesView>(), Is.Not.Null);
             Assert.That(caption.text, Is.EqualTo(RemainingWavesView.Caption));
+            Assert.That(caption.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Left));
             Assert.That(caption.fontSize, Is.EqualTo(UiTypeScale.Caption));
             Assert.That(fraction.fontSize, Is.EqualTo(UiTypeScale.Readout));
             Assert.That(caption.raycastTarget, Is.False);
@@ -39,21 +40,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Remainin
             Assert.That(fill.fillAmount, Is.EqualTo(0f));
             Assert.That(group.blocksRaycasts, Is.False);
             Assert.That(group.alpha, Is.EqualTo(0f));
-            Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(0.5f, 1f)));
-            Assert.That(rect.anchorMax, Is.EqualTo(new Vector2(0.5f, 1f)));
-            Assert.That(rect.pivot, Is.EqualTo(new Vector2(0.5f, 1f)));
+            Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(rect.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(rect.pivot, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(-48f, -40f)));
         }
 
         [Test]
-        public void Hud_HostsTheReadoutAtTheTopCenter()
+        public void Hud_HostsTheReadoutInTheUpperRight()
         {
             var hud = AssetDatabase.LoadAssetAtPath<GameObject>(HudPath);
             var readout = hud.transform.Find("RemainingWaves").GetComponent<RectTransform>();
 
             Assert.That(readout, Is.Not.Null);
-            Assert.That(readout.anchorMin, Is.EqualTo(new Vector2(0.5f, 1f)));
-            Assert.That(readout.anchorMax, Is.EqualTo(new Vector2(0.5f, 1f)));
-            Assert.That(readout.pivot, Is.EqualTo(new Vector2(0.5f, 1f)));
+            Assert.That(readout.anchorMin, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(readout.anchorMax, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(readout.pivot, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(readout.anchoredPosition, Is.EqualTo(new Vector2(-48f, -40f)));
         }
     }
 }

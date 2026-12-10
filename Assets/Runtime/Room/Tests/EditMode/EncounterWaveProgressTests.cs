@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(published, Has.Count.EqualTo(1));
             Assert.That(published[0].RoomId, Is.EqualTo("Horde_01"));
             Assert.That(published[0].Show, Is.True);
-            Assert.That(published[0].Remaining, Is.EqualTo(4));
+            Assert.That(published[0].Completed, Is.EqualTo(0));
             Assert.That(published[0].Total, Is.EqualTo(4));
 
             session.Tick(0.16f);
@@ -35,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
-        public void WaveEndingDeath_PublishesTheNextFraction_AndClearPublishesHide()
+        public void WaveEndingDeath_PublishesCompletedCount_AndTheFullBarStaysShown()
         {
             var script = new FakeWaveScript
             {
@@ -59,17 +59,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
 
                 Assert.That(published, Has.Count.EqualTo(2));
                 Assert.That(published[1].Show, Is.True);
-                Assert.That(published[1].Remaining, Is.EqualTo(1));
+                Assert.That(published[1].Completed, Is.EqualTo(1));
                 Assert.That(published[1].Total, Is.EqualTo(2));
                 Assert.That(published[1].RoomId, Is.EqualTo("Elite_01"));
 
                 session.Tracker.Register(health.GetEntityId());
-                script.OnDied = () => script.Progress = new WaveProgress(0, 2, 2, false, false);
+                script.OnDied = () => script.Progress = new WaveProgress(0, 2, 2, false, true);
                 bus.Publish(new DiedSignal { Target = health });
 
                 Assert.That(published, Has.Count.EqualTo(3));
-                Assert.That(published[2].Show, Is.False);
-                Assert.That(published[2].Remaining, Is.EqualTo(0));
+                Assert.That(published[2].Show, Is.True);
+                Assert.That(published[2].Completed, Is.EqualTo(2));
                 Assert.That(published[2].RoomId, Is.EqualTo("Elite_01"));
             }
             finally
