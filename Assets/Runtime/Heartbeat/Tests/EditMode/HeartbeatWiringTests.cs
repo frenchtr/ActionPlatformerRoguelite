@@ -28,8 +28,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(driverObject.FindProperty("playerService").objectReferenceValue, Is.Not.Null);
             Assert.That(Evaluate(driverObject, "volumeByHealth", 0f), Is.EqualTo(1f).Within(0.0001f));
             Assert.That(Evaluate(driverObject, "volumeByHealth", 0.5f), Is.EqualTo(0f).Within(0.0001f));
-            Assert.That(Evaluate(driverObject, "inToOutSecondsByHealth", 0f), Is.EqualTo(0.08f).Within(0.0001f));
-            Assert.That(Evaluate(driverObject, "restSecondsByHealth", 0f), Is.EqualTo(0.24f).Within(0.0001f));
+
+            var inToOutSeconds = driverObject.FindProperty("inToOutSeconds").floatValue;
+            var restSeconds = driverObject.FindProperty("restSeconds").floatValue;
+            Assert.That(inToOutSeconds, Is.EqualTo(HeartbeatCurves.DefaultInToOutSeconds).Within(0.0001f));
+            Assert.That(restSeconds, Is.EqualTo(HeartbeatCurves.DefaultRestSeconds).Within(0.0001f));
+            Assert.That(Evaluate(driverObject, "inToOutByHealth", 1f), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(Evaluate(driverObject, "restByHealth", 1f), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(
+                HeartbeatCurves.EvaluateSeconds(
+                    driverObject.FindProperty("inToOutByHealth").animationCurveValue,
+                    0f,
+                    inToOutSeconds,
+                    1f),
+                Is.EqualTo(0.08f).Within(0.0001f));
+            Assert.That(
+                HeartbeatCurves.EvaluateSeconds(
+                    driverObject.FindProperty("restByHealth").animationCurveValue,
+                    0f,
+                    restSeconds,
+                    1f),
+                Is.EqualTo(0.24f).Within(0.0001f));
 
             var sfxObject = new SerializedObject(sfx);
             var inCue = sfxObject.FindProperty("heartbeatIn").objectReferenceValue as SoundCue;
@@ -50,12 +69,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var serialized = new SerializedObject(view);
             var curve = serialized.FindProperty("alphaByHealth").animationCurveValue;
             var fade = serialized.FindProperty("outFadeAmount").floatValue;
-            var peak = BloodVignetteView.OpacityFor(0.25f, curve);
+            var peak = BloodVignetteView.OpacityFor(0f, curve);
 
-            Assert.That(peak, Is.EqualTo(0.5f).Within(0.0001f));
-            Assert.That(fade, Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That(peak, Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(BloodVignetteView.OpacityFor(1f, curve), Is.EqualTo(0f).Within(0.0001f));
             Assert.That(BloodVignetteView.DisplayAlpha(peak, 1f, fade), Is.EqualTo(peak).Within(0.0001f));
-            Assert.That(BloodVignetteView.DisplayAlpha(peak, 0f, fade), Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That(
+                BloodVignetteView.DisplayAlpha(peak, 0f, fade),
+                Is.EqualTo(Mathf.Max(0f, peak - fade)).Within(0.0001f));
         }
 
         private static float Evaluate(SerializedObject owner, string property, float health)

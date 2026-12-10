@@ -158,19 +158,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(HeartbeatCurves.EvaluateVolume(volume, 0.5f), Is.EqualTo(0f).Within(0.0001f));
             Assert.That(HeartbeatCurves.EvaluateVolume(volume, 1f), Is.EqualTo(0f).Within(0.0001f));
 
-            var gapCurve = HeartbeatCurves.InToOutSecondsByHealth();
-            Assert.That(HeartbeatCurves.EvaluateSeconds(gapCurve, 0f, 1f), Is.EqualTo(0.08f).Within(0.0001f));
-            Assert.That(HeartbeatCurves.EvaluateSeconds(gapCurve, 1f, 1f), Is.EqualTo(0.3f).Within(0.0001f));
+            var gapCurve = HeartbeatCurves.InToOutByHealth();
+            Assert.That(gapCurve.Evaluate(0f), Is.InRange(0f, 1f));
+            Assert.That(gapCurve.Evaluate(1f), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(
+                HeartbeatCurves.EvaluateSeconds(gapCurve, 0f, HeartbeatCurves.DefaultInToOutSeconds, 1f),
+                Is.EqualTo(0.08f).Within(0.0001f));
+            Assert.That(
+                HeartbeatCurves.EvaluateSeconds(gapCurve, 1f, HeartbeatCurves.DefaultInToOutSeconds, 1f),
+                Is.EqualTo(0.3f).Within(0.0001f));
 
-            var restCurve = HeartbeatCurves.RestSecondsByHealth();
-            Assert.That(HeartbeatCurves.EvaluateSeconds(restCurve, 0f, 1f), Is.EqualTo(0.24f).Within(0.0001f));
-            Assert.That(HeartbeatCurves.EvaluateSeconds(restCurve, 1f, 1f), Is.EqualTo(1.5f).Within(0.0001f));
+            var restCurve = HeartbeatCurves.RestByHealth();
+            Assert.That(restCurve.Evaluate(0f), Is.InRange(0f, 1f));
+            Assert.That(restCurve.Evaluate(1f), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(
+                HeartbeatCurves.EvaluateSeconds(restCurve, 0f, HeartbeatCurves.DefaultRestSeconds, 1f),
+                Is.EqualTo(0.24f).Within(0.0001f));
+            Assert.That(
+                HeartbeatCurves.EvaluateSeconds(restCurve, 1f, HeartbeatCurves.DefaultRestSeconds, 1f),
+                Is.EqualTo(1.5f).Within(0.0001f));
+        }
+
+        [Test]
+        public void EvaluateSeconds_ScalesTheNormalizedCurve()
+        {
+            var partial = AnimationCurve.Constant(0f, 1f, 0.16f);
+
+            Assert.That(HeartbeatCurves.EvaluateSeconds(partial, 0f, 1.5f, 9f), Is.EqualTo(0.24f).Within(0.0001f));
+        }
+
+        [Test]
+        public void EvaluateSeconds_ClampsTheCurveAtOne()
+        {
+            var over = AnimationCurve.Constant(0f, 1f, 4f);
+
+            Assert.That(HeartbeatCurves.EvaluateSeconds(over, 0f, 1.5f, 9f), Is.EqualTo(1.5f).Within(0.0001f));
+        }
+
+        [Test]
+        public void EvaluateSeconds_MissingCurve_UsesTheFallbackSeconds()
+        {
+            Assert.That(HeartbeatCurves.EvaluateSeconds(null, 0f, 1.5f, 0.75f), Is.EqualTo(0.75f).Within(0.0001f));
         }
 
         [Test]
         public void Tick_NullBeatList_DoesNotThrow()
         {
-            Assert.DoesNotThrow(() => this.clock.Tick(1f, 0f, this.audible, this.gap, this.rest, null));
+            Assert.DoesNotThrow(() => this.clock.Tick(1f, 0f, this.audible, this.gap, 1f, this.rest, 1f, null));
         }
 
         private void Tick(float deltaTime, AnimationCurve volume)
@@ -180,7 +214,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
         private void Tick(float deltaTime, AnimationCurve volume, AnimationCurve inToOut, AnimationCurve restDuration)
         {
-            this.clock.Tick(deltaTime, healthPercentage: 0.2f, volume, inToOut, restDuration, this.beats);
+            this.clock.Tick(deltaTime, healthPercentage: 0.2f, volume, inToOut, 1f, restDuration, 1f, this.beats);
         }
     }
 }
