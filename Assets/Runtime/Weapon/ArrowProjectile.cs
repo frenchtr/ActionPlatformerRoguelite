@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake;
@@ -24,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private IDamageSource source;
         private float shakeForce;
         private ISignalBus bus;
+        private IAudioService audio;
+        private SoundCue impactCue;
         private float age;
         private bool despawned;
 
@@ -58,6 +61,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             arrow.source = launch.Source;
             arrow.shakeForce = Mathf.Max(0f, launch.ShakeForce);
             arrow.bus = launch.Bus;
+            arrow.audio = launch.Audio;
+            arrow.impactCue = launch.ImpactCue;
             return arrow;
         }
 
@@ -140,12 +145,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             if (closest?.Health == null)
             {
+                if (blocked)
+                {
+                    this.PlayImpact();
+                }
+
                 return blocked;
             }
 
             closest.Health.TakeDamage(this.source, this.damage, null);
             this.PublishShake(closest);
+            this.PlayImpact();
             return true;
+        }
+
+        private void PlayImpact()
+        {
+            if (this.impactCue == null)
+            {
+                return;
+            }
+
+            this.audio?.Play(this.impactCue);
         }
 
         private void PublishShake(IHasHealth target)
@@ -218,5 +239,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public IDamageSource Source;
         public float ShakeForce;
         public ISignalBus Bus;
+        public IAudioService Audio;
+        public SoundCue ImpactCue;
     }
 }

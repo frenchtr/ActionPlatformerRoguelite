@@ -1,4 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
@@ -8,24 +10,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     /// </summary>
     public sealed class BowDrawFeedback : MonoBehaviour
     {
+        [SerializeField]
+        private float holdShakeForce = 0.1f;
+
+        [SerializeField]
+        private float holdShakeInterval = 0.09f;
+
         private Transform marker;
 
+        private float holdShakeDebt;
+
         public bool IsShowing => this.marker != null && this.marker.gameObject.activeSelf;
+
+        public int MaxHoldShakes { get; private set; }
 
         public float ShownLength => this.marker != null && this.marker.gameObject.activeSelf
             ? this.marker.localScale.x
             : 0f;
 
-        public void Present(int facingSign)
+        public void Present(int facingSign, float deltaTime)
         {
             var trigger = this.GetComponent<ChargeOnHoldTrigger>();
             var shot = this.GetComponent<BowShot>();
             if (trigger == null || shot == null || !trigger.IsHolding)
             {
+                this.holdShakeDebt = 0f;
                 this.Hide();
                 return;
             }
 
+            this.PulseHoldShake(trigger, deltaTime);
             this.EnsureMarker();
             var range = Mathf.Lerp(shot.MinSpeed, shot.MaxSpeed, trigger.ChargeLevel) * shot.Lifetime;
             var length = Mathf.Max(0.05f, range);
@@ -33,6 +47,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.marker.localScale = new Vector3(length, 0.06f, 0.06f);
             this.marker.localPosition = new Vector3(sign * length * 0.5f, 1f, 0f);
             this.marker.gameObject.SetActive(true);
+        }
+
+        private void PulseHoldShake(ChargeOnHoldTrigger trigger, float deltaTime)
+        {
+            if (trigger.ChargeLevel < 1f)
+            {
+                this.holdShakeDebt = 0f;
+                return;
+            }
+
+            this.holdShakeDebt += Mathf.Max(0f, deltaTime);
+            var interval = Mathf.Max(0.02f, this.holdShakeInterval);
+            if (this.holdShakeDebt < interval)
+            {
+                return;
+            }
+
+            this.holdShakeDebt = 0f;
+            this.MaxHoldShakes++;
+            var shake = this.GetComponent<ImpactShakeEffect>();
+            var bus = shake != null ? shake.Bus : null;
+            if (bus == null || this.holdShakeForce <= 0f)
+            {
+                return;
+            }
+
+            bus.Publish(new WeaponImpactShakeSignal
+            {
+                Source = this.GetComponentInParent<WeaponModule>(),
+                Target = this.GetComponentInParent<IHasHealth>(),
+                Force = this.holdShakeForce,
+            });
         }
 
         private void Hide()

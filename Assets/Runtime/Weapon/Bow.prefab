@@ -20,6 +20,8 @@ GameObject:
   - component: {fileID: 4123456789012345011}
   - component: {fileID: 4123456789012345012}
   - component: {fileID: 4123456789012345013}
+  - component: {fileID: 4123456789012345014}
+  - component: {fileID: 4123456789012345015}
   m_Layer: 0
   m_Name: Bow
   m_TagString: Untagged
@@ -158,6 +160,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f4d2b7e0a5c4d91af3e4a8c0d2b5f74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowDrawFeedback
+  holdShakeForce: 0.1
+  holdShakeInterval: 0.09
 --- !u!114 &4123456789012345011
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -205,3 +209,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowPresentation
   looseClip: {fileID: 7400000, guid: 5234db6bec2e0d84094bd1dfc0ee2269, type: 3}
+--- !u!114 &4123456789012345014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4123456789012345001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b6f4d9e2c7a4b1f90e3d5c6a7b8091c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowFeedbackAudio
+  audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
+  drawCue: {fileID: 11400000, guid: e55a427e8f904a1b9c0d1e2f3a4b5c6d, type: 2}
+  releaseCue: {fileID: 11400000, guid: f66b538f90054b2cad1e2f3a4b5c6d7e, type: 2}
+  impactCue: {fileID: 11400000, guid: a77c6490a1164c3dbe2f3a4b5c6d7e8f, type: 2}
+--- !u!114 &4123456789012345015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4123456789012345001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c7a5e0f3d8b4c2091f4e6d7b8c90a2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowHeldProps
+  bowMesh: {fileID: -2432090755550338912, guid: 53f8a73a283e9c0b3a5fda3a3d4e14e6, type: 3}

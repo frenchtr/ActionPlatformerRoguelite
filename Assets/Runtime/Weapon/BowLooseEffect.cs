@@ -25,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 ? context.AimData.Direction
                 : Vector3.right;
             var shake = this.GetComponent<ImpactShakeEffect>();
+            var audio = this.GetComponent<BowFeedbackAudio>();
+            audio?.PlayRelease();
             ArrowProjectile.Spawn(new ArrowLaunch
             {
                 Origin = context.AimData.Origin,
@@ -38,6 +40,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 Source = weapon,
                 ShakeForce = shake != null ? shake.Force * charge : 0f,
                 Bus = shake != null ? shake.SignalBus : null,
+                Audio = audio != null ? audio.Playback : null,
+                ImpactCue = audio != null ? audio.ImpactCue : null,
             });
         }
     }

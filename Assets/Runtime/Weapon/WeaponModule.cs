@@ -46,6 +46,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private BowShot bowShot;
         private BowDrawFeedback drawFeedback;
         private BowPresentation bowPresentation;
+        private BowFeedbackAudio bowAudio;
+        private BowHeldProps heldProps;
         private bool attackHeld;
         private bool bowEquipped;
         private bool meleeRemembered;
@@ -376,7 +378,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 this.feedback?.End();
             }
 
-            this.drawFeedback?.Present(this.FacingSign);
+            this.drawFeedback?.Present(this.FacingSign, context.DeltaTime);
         }
 
         private void DriveAttack(CharacterSimulationContext context)
@@ -407,6 +409,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 trigger.Pull();
                 started = true;
+                this.bowAudio?.PlayDraw();
             }
 
             var released = this.attackHeld && !context.Command.AttackHeld;
@@ -452,6 +455,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             bowAbility?.AutoBindFromSiblings();
             this.ability = bowAbility;
             this.ResolveRefs();
+            this.heldProps?.Show(this.transform);
             this.ApplyBowProfile(definition);
             this.bowEquipped = true;
         }
@@ -460,6 +464,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             if (this.bowInstance != null)
             {
+                this.bowInstance.GetComponent<BowHeldProps>()?.Restore();
                 DestroyObject(this.bowInstance);
                 this.bowInstance = null;
             }
@@ -641,6 +646,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.bowShot = host.GetComponent<BowShot>();
             this.drawFeedback = host.GetComponent<BowDrawFeedback>();
             this.bowPresentation = host.GetComponent<BowPresentation>();
+            this.bowAudio = host.GetComponent<BowFeedbackAudio>();
+            this.heldProps = host.GetComponent<BowHeldProps>();
         }
 
         private void EnsureStat()

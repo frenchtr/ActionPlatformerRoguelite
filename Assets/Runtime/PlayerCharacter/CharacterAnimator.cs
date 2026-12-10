@@ -436,6 +436,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             for (var i = 0; i < this.clipOverrides.Count; i++)
             {
                 var key = this.clipOverrides[i].Key;
+                // Swing and MoveSwing play the Explosive attack takes. RangeAttack1 is the pack's bow clip.
                 if (key != null && key.name.IndexOf("Attack", System.StringComparison.Ordinal) >= 0)
                 {
                     this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, clip);
