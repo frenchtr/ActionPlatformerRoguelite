@@ -29,9 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var shared = ReadSharedTuning();
             Wire(
                 controller,
-                "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab",
+                "Assets/Runtime/Enemy/MeleeEnemy.prefab",
                 GoblinWarrior,
-                "Assets/Runtime/Enemy/PatrolSlashEnemy.overrideController",
+                "Assets/Runtime/Enemy/MeleeEnemy.overrideController",
                 "Knight@Attack2_S.FBX",
                 null,
                 CharacterAnimationPose.DeathPoseHold,

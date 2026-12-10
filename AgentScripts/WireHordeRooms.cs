@@ -128,7 +128,7 @@ public static class WireHordeRooms
         so.FindProperty("spawnTable").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<SpawnTable>("Assets/Runtime/Room/SpawnTable.asset");
         var slash = AssetDatabase.LoadAssetAtPath<Formation>(
-            "Assets/Runtime/Room/Formations/Formation_Slash.asset");
+            "Assets/Runtime/Room/Formations/Formation_Melee.asset");
         var formations = so.FindProperty("formations");
         formations.arraySize = 1;
         formations.GetArrayElementAtIndex(0).objectReferenceValue = slash;

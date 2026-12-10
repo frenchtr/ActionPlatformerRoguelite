@@ -189,7 +189,7 @@ GameObject:
   - component: {fileID: 2324664824438410476}
   - component: {fileID: 8801950000000000001}
   m_Layer: 0
-  m_Name: PatrolSlashEnemy
+  m_Name: MeleeEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
