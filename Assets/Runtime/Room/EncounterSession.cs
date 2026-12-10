@@ -360,7 +360,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.bus.Publish(new WaveProgressSignal
             {
                 RoomId = this.tracker.RoomId,
-                Remaining = progress.Remaining,
+                Completed = progress.ClearedCount,
                 Total = progress.Total,
                 Show = progress.Show,
             });

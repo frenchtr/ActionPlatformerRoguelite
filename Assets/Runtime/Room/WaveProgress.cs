@@ -3,8 +3,9 @@ using System;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
-    /// How many waves of a finite fight are still ahead, including the one in progress.
-    /// <see cref="Show"/> is false before the fight starts, while it is endless, and after the last wave clears.
+    /// Waves already cleared out of a finite fight's total.
+    /// <see cref="Show"/> is false before the fight starts and while it is endless.
+    /// A cleared fight stays shown at a full bar until the host disables.
     /// </summary>
     public readonly struct WaveProgress : IEquatable<WaveProgress>
     {

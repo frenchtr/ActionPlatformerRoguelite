@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
 {
     public sealed class RemainingWavesView : MonoBehaviour, IRemainingWavesView
     {
-        public const string Caption = "Waves remaining";
+        public const string Caption = "Waves completed";
 
         [SerializeField]
         private CanvasGroup canvasGroup;
@@ -41,13 +41,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
             }
         }
 
-        public void Show(int remaining, int total, float fill, bool immediate)
+        public void Show(int completed, int total, float fill, bool immediate)
         {
             if (this.fractionLabel != null)
             {
-                var safeRemaining = Mathf.Max(0, remaining);
+                var safeCompleted = Mathf.Max(0, completed);
                 var safeTotal = Mathf.Max(0, total);
-                this.fractionLabel.text = $"{safeRemaining} / {safeTotal}";
+                this.fractionLabel.text = $"{safeCompleted} / {safeTotal}";
             }
 
             this.SetVisible(true);
@@ -100,6 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
                 this.captionLabel.text = Caption;
                 this.captionLabel.fontSize = UiTypeScale.Caption;
                 this.captionLabel.color = DialogChromePalette.Ink;
+                this.captionLabel.alignment = TextAlignmentOptions.MidlineLeft;
                 this.captionLabel.raycastTarget = false;
             }
 

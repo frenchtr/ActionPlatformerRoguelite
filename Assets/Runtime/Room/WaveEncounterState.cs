@@ -81,8 +81,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public int AbsoluteWaveIndex => (this.loopsCompleted * this.waveCount) + Math.Max(0, this.waveIndex);
 
         /// <summary>
-        /// Remaining waves include the one in progress. The bar stays hidden until
-        /// <see cref="Start"/>, for an endless loop, and after the last wave clears.
+        /// Cleared waves out of the room total. The bar stays up from the opening wave
+        /// through the last clear. An endless loop and a fight that has not started stay hidden.
         /// </summary>
         public WaveProgress CopyProgress()
         {
@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             var clearedCount = this.cleared ? this.waveCount : this.waveIndex;
             var remaining = this.cleared ? 0 : this.waveCount - clearedCount;
-            return new WaveProgress(remaining, this.waveCount, clearedCount, false, !this.cleared);
+            return new WaveProgress(remaining, this.waveCount, clearedCount, false, true);
         }
 
         public void Start()

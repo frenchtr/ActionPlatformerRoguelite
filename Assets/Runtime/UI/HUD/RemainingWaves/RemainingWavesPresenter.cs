@@ -13,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
         private RoomType roomType;
         private bool hasRoom;
         private bool shown;
+        private bool hasLatest;
+        private WaveProgressSignal latest;
 
         public RemainingWavesPresenter(IRemainingWavesView view, ISignalBus signalBus)
         {
@@ -57,40 +59,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
             this.hasRoom = true;
             this.roomId = room.RoomId;
             this.roomType = room.RoomType;
-            this.view.Hide();
+            if (!this.IsWaveRoom() || !this.TryPresentLatest())
+            {
+                this.view.Hide();
+            }
         }
 
         private void OnWaveProgress(WaveProgressSignal signal)
         {
+            this.hasLatest = true;
+            this.latest = signal;
             if (!this.IsCurrentFight(signal.RoomId))
             {
                 return;
             }
 
-            if (!signal.Show || signal.Total <= 0)
+            if (!this.TryPresent(signal))
             {
                 this.shown = false;
                 this.view.Hide();
-                return;
             }
+        }
 
-            var cleared = signal.Total - signal.Remaining;
-            if (cleared < 0)
+        private bool TryPresentLatest()
+        {
+            return this.hasLatest
+                && this.latest.RoomId == this.roomId
+                && this.TryPresent(this.latest);
+        }
+
+        private bool TryPresent(WaveProgressSignal signal)
+        {
+            if (!signal.Show || signal.Total <= 0)
             {
-                cleared = 0;
+                return false;
             }
 
-            var fill = (float)cleared / signal.Total;
+            var completed = signal.Completed;
+            if (completed < 0)
+            {
+                completed = 0;
+            }
+
+            if (completed > signal.Total)
+            {
+                completed = signal.Total;
+            }
+
+            var fill = (float)completed / signal.Total;
             var immediate = !this.shown;
             this.shown = true;
-            this.view.Show(signal.Remaining, signal.Total, fill, immediate);
+            this.view.Show(completed, signal.Total, fill, immediate);
+            return true;
+        }
+
+        private bool IsWaveRoom()
+        {
+            return this.roomType == RoomType.Horde || this.roomType == RoomType.Elite;
         }
 
         private bool IsCurrentFight(string id)
         {
-            return this.hasRoom
-                && (this.roomType == RoomType.Horde || this.roomType == RoomType.Elite)
-                && this.roomId == id;
+            return this.hasRoom && this.IsWaveRoom() && this.roomId == id;
         }
     }
 }

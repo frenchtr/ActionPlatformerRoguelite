@@ -2,7 +2,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RemainingWaves
 {
     public interface IRemainingWavesView
     {
-        void Show(int remaining, int total, float fill, bool immediate);
+        void Show(int completed, int total, float fill, bool immediate);
 
         void Hide();
     }
