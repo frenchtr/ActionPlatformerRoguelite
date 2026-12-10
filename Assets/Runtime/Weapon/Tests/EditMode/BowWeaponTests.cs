@@ -324,7 +324,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(audio.ReleaseCue.Resource, Is.Not.Null);
             Assert.That(audio.ImpactCue.Resource, Is.Not.Null);
             var grip = asset.GetComponent<HeldPropLoadout>().Pieces[0].Prefab;
-            Assert.That(grip.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(50));
+            Assert.That(grip.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh.vertexCount, Is.GreaterThan(50));
         }
 
         [Test]
@@ -416,11 +416,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(Quaternion.Dot(shieldSlot.localRotation, shieldRotation), Is.EqualTo(1f).Within(0.0001f));
             Assert.That(weaponSlot.childCount, Is.EqualTo(0));
             var bow = shieldSlot.GetChild(0);
-            Assert.That(bow.name, Is.EqualTo("Archer-Bow"));
-            Assert.That(bow.localPosition, Is.EqualTo(new Vector3(0.006632328f, 0.01782608f, 0.03994131f)));
-            Assert.That(
-                Quaternion.Angle(bow.localRotation, Quaternion.Euler(270f, 180f, 0f)),
-                Is.EqualTo(0f).Within(0.01f));
+            Assert.That(bow.name, Is.EqualTo("SM_Wep_Rigged_Bow_01"));
+            Assert.That(bow.localPosition, Is.EqualTo(Vector3.zero));
+            Assert.That(Quaternion.Angle(bow.localRotation, Quaternion.identity), Is.EqualTo(0f).Within(0.01f));
             Assert.That(bow.localScale, Is.EqualTo(Vector3.one));
 
             this.weapon.Equip(this.sword);

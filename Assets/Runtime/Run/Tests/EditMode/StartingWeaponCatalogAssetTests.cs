@@ -96,11 +96,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(loadout, Is.Not.Null);
             Assert.That(loadout.Pieces.Count, Is.EqualTo(1));
             Assert.That(loadout.Pieces[0].Slot, Is.EqualTo(HeldPropSlotId.Shield));
-            Assert.That(loadout.Pieces[0].Prefab.name, Is.EqualTo("Archer-Bow"));
-            Assert.That(loadout.Pieces[0].LocalPosition, Is.EqualTo(new Vector3(0.006632328f, 0.01782608f, 0.03994131f)));
-            Assert.That(loadout.Pieces[0].LocalEulerAngles, Is.EqualTo(new Vector3(270f, 180f, 0f)));
+            Assert.That(loadout.Pieces[0].Prefab.name, Is.EqualTo("SM_Wep_Rigged_Bow_01"));
+            Assert.That(loadout.Pieces[0].LocalPosition, Is.EqualTo(Vector3.zero));
+            Assert.That(loadout.Pieces[0].LocalEulerAngles, Is.EqualTo(Vector3.zero));
             Assert.That(loadout.Pieces[0].LocalScale, Is.EqualTo(Vector3.one));
-            Assert.That(loadout.Pieces[0].Prefab.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(50));
+            Assert.That(
+                loadout.Pieces[0].Prefab.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh.vertexCount,
+                Is.GreaterThan(50));
         }
 
         private static void AssertHeldProps(GameObject prefab, params string[] meshNames)
