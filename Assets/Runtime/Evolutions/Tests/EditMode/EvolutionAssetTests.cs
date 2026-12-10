@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             Assert.That(evolution.Effects.Count, Is.EqualTo(1));
             var cooldown = evolution.Effects[0] as ReduceAbilityCooldownEffectTemplate;
             Assert.That(cooldown, Is.Not.Null);
-            Assert.That(cooldown.Amount, Is.EqualTo(0.85f).Within(0.001f));
+            Assert.That(cooldown.Amount, Is.EqualTo(0.3f).Within(0.001f));
         }
 
         private static EvolutionDefinition Load(string fileName)

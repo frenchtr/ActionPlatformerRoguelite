@@ -22,12 +22,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(sword.Id, Is.EqualTo("shortsword"));
             Assert.That(sword.DisplayName, Is.EqualTo("Shortsword"));
             Assert.That(sword.Prefab, Is.Not.Null);
-            AssertProfile(sword.Prefab, 0.05f, 0.10f, 0.16f, 14f, 1.15f, 1.6f, 0f, 3.8f, 0.7f, 1.75f);
+            AssertProfile(sword.Prefab, 0.05f, 0.10f, 0.16f, 140f, 1.15f, 1.6f, 0f, 3.8f, 0.7f, 1.75f);
 
             Assert.That(cleaver.Id, Is.EqualTo("cleaver"));
             Assert.That(cleaver.DisplayName, Is.EqualTo("Cleaver"));
             Assert.That(cleaver.Prefab, Is.Not.Null);
-            AssertProfile(cleaver.Prefab, 0.30f, 0.16f, 0.64f, 36f, 2.4f, 3.4f, 1f, 2f, 0.25f, 1.25f);
+            AssertProfile(cleaver.Prefab, 0.30f, 0.16f, 0.64f, 360f, 2.4f, 3.4f, 1f, 2f, 0.25f, 1.25f);
             Assert.That(
                 cleaver.Prefab.GetComponentInChildren<ForwardBoxResolver>(true).ForwardOffset,
                 Is.GreaterThan(sword.Prefab.GetComponentInChildren<ForwardBoxResolver>(true).ForwardOffset));

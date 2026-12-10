@@ -48,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Long Breath.asset");
             AssertIdentity(relic, "long-breath", true);
-            AssertCooldown(relic, 0.6f);
+            AssertCooldown(relic, 0.2f);
         }
 
         [Test]
@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Swift Mind.asset");
             AssertIdentity(relic, "swift-mind", false);
-            AssertCooldown(relic, 0.45f);
+            AssertCooldown(relic, 0.15f);
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
             var dash = relic.Effects[0] as EnableDashContactDamageEffectTemplate;
             Assert.That(dash, Is.Not.Null);
-            Assert.That(dash.Damage, Is.EqualTo(10f).Within(0.001f));
+            Assert.That(dash.Damage, Is.EqualTo(100f).Within(0.001f));
         }
 
         [Test]

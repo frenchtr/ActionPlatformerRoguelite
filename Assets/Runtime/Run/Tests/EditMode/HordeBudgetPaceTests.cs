@@ -51,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         {
             var fightCap = HordeBudgetPace.Cap;
             HordeBudgetPace.BeginSample(fightCap, 0f);
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; i < HordeBudgetScore.HitLoadForNoCredit; i++)
             {
                 HordeBudgetPace.NoteUnmitigated();
             }
@@ -98,8 +98,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         [Test]
         public void ExpectedDuration_IsPartialTimeCredit_AndScalesWithTheFightCap()
         {
-            Assert.That(HordeBudgetScore.ExpectedSeconds(8), Is.EqualTo(18f).Within(0.0001f));
-            Assert.That(HordeBudgetScore.ExpectedSeconds(16), Is.EqualTo(36f).Within(0.0001f));
+            Assert.That(HordeBudgetScore.ExpectedSeconds(8), Is.EqualTo(50f).Within(0.0001f));
+            Assert.That(HordeBudgetScore.ExpectedSeconds(16), Is.EqualTo(100f).Within(0.0001f));
             Assert.That(
                 HordeBudgetScore.TimeScore(HordeBudgetScore.ExpectedSeconds(8), 8),
                 Is.EqualTo(HordeBudgetScore.ExpectedTimeScore).Within(0.0001f));
@@ -136,7 +136,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
 
             var fightCap = HordeBudgetPace.Cap;
             HordeBudgetPace.BeginSample(fightCap, 0f);
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; i < HordeBudgetScore.HitLoadForNoCredit; i++)
             {
                 HordeBudgetPace.NoteUnmitigated();
             }
@@ -153,7 +153,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             {
                 var fightCap = HordeBudgetPace.Cap;
                 HordeBudgetPace.BeginSample(fightCap, 0f);
-                for (var hit = 0; hit < 4; hit++)
+                for (var hit = 0; hit < HordeBudgetScore.HitLoadForNoCredit; hit++)
                 {
                     HordeBudgetPace.NoteUnmitigated();
                 }

@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEditor;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
@@ -15,6 +16,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(EncounterStatScale.Multiplier(0, scale), Is.EqualTo(1f).Within(0.0001f));
             Assert.That(EncounterStatScale.Multiplier(31, scale), Is.EqualTo(1f + (scale * 31f)).Within(0.0001f));
             Assert.That(EncounterStatScale.Multiplier(52, scale), Is.EqualTo(1f + (scale * 52f)).Within(0.0001f));
+        }
+
+        [Test]
+        public void DefaultRecipe_ScalesHealthFasterThanDamage()
+        {
+            var recipe = AssetDatabase.LoadAssetAtPath<RunRoomSequenceRecipe>(
+                "Assets/Runtime/Run/Resources/DefaultRunRoomSequenceRecipe.asset");
+            Assert.That(recipe, Is.Not.Null);
+            Assert.That(recipe.EnemyStatScalePerRoom, Is.EqualTo(0.04f).Within(0.0001f));
+            Assert.That(recipe.EnemyDamageScalePerRoom, Is.EqualTo(0.015f).Within(0.0001f));
+            Assert.That(
+                EncounterStatScale.ForSpawn(true, 31, recipe.EnemyDamageScalePerRoom),
+                Is.LessThan(EncounterStatScale.ForSpawn(true, 31, recipe.EnemyStatScalePerRoom)));
+            Assert.That(RunThreatCurve.MaxHealthMultiplier, Is.EqualTo(1.4f).Within(0.0001f));
+            Assert.That(RunThreatCurve.MaxDamageMultiplier, Is.EqualTo(1.7f).Within(0.0001f));
         }
 
         [Test]

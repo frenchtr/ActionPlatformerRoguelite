@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             Assert.That(modify, Is.Not.Null);
             Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.MaximumHealth));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
-            Assert.That(modify.Value, Is.EqualTo(20f).Within(0.001f));
+            Assert.That(modify.Value, Is.EqualTo(80f).Within(0.001f));
             Assert.That(modify, Is.Not.InstanceOf<HealEffectTemplate>());
         }
 
