@@ -37,8 +37,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Heartbeat
             float deltaTime,
             float healthPercentage,
             AnimationCurve volumeByHealth,
-            AnimationCurve inToOutSecondsByHealth,
-            AnimationCurve restSecondsByHealth,
+            AnimationCurve inToOutByHealth,
+            float inToOutSeconds,
+            AnimationCurve restByHealth,
+            float restSeconds,
             List<HeartbeatPulse> beats)
         {
             if (beats == null)
@@ -86,12 +88,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Heartbeat
 
                 var duration = this.phase == Phase.AfterIn
                     ? HeartbeatCurves.EvaluateSeconds(
-                        inToOutSecondsByHealth,
+                        inToOutByHealth,
                         healthPercentage,
+                        inToOutSeconds,
                         HeartbeatCurves.FallbackInToOutSeconds)
                     : HeartbeatCurves.EvaluateSeconds(
-                        restSecondsByHealth,
+                        restByHealth,
                         healthPercentage,
+                        restSeconds,
                         HeartbeatCurves.FallbackRestSeconds);
 
                 var needed = duration - this.elapsed;

@@ -27,12 +27,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Heartbeat
         private AnimationCurve volumeByHealth = HeartbeatCurves.VolumeByHealth();
 
         [SerializeField]
-        [Tooltip("Health percent to seconds between an In and its Out.")]
-        private AnimationCurve inToOutSecondsByHealth = HeartbeatCurves.InToOutSecondsByHealth();
+        [Tooltip("Health percent to the in-to-out gap. 0 is no gap. 1 is In To Out Seconds.")]
+        private AnimationCurve inToOutByHealth = HeartbeatCurves.InToOutByHealth();
 
         [SerializeField]
-        [Tooltip("Health percent to seconds of rest after an Out, before the next In.")]
-        private AnimationCurve restSecondsByHealth = HeartbeatCurves.RestSecondsByHealth();
+        [Min(0f)]
+        [Tooltip("Seconds between an In and its Out when In To Out By Health is 1.")]
+        private float inToOutSeconds = HeartbeatCurves.DefaultInToOutSeconds;
+
+        [SerializeField]
+        [Tooltip("Health percent to the rest after an Out. 0 is no rest. 1 is Rest Seconds.")]
+        private AnimationCurve restByHealth = HeartbeatCurves.RestByHealth();
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Seconds of rest after an Out when Rest By Health is 1.")]
+        private float restSeconds = HeartbeatCurves.DefaultRestSeconds;
 
         private readonly HeartbeatClock clock = new();
 
@@ -66,8 +76,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Heartbeat
                 delta,
                 ((IHealth)health).GetPercentage(),
                 this.volumeByHealth,
-                this.inToOutSecondsByHealth,
-                this.restSecondsByHealth,
+                this.inToOutByHealth,
+                this.inToOutSeconds,
+                this.restByHealth,
+                this.restSeconds,
                 this.pulses);
 
             if (this.signalBus == null || this.pulses.Count == 0)
