@@ -19,6 +19,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private Ability.Ability ability;
 
         [SerializeField]
+        private Transform weaponsRoot;
+
+        [SerializeField]
         private float damage = 14f;
 
         [SerializeField]
@@ -29,6 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private bool baselinesCaptured;
         private float baselineDamage;
         private float baselineRiposte;
+        private float baselineWindupDuration;
         private float baselineActiveDuration;
         private float baselineRecoveryDuration;
         private Vector3 baselineHitboxSize;
@@ -36,6 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private float baselineImpactShake;
         private int swingFacingSign = 1;
         private ActiveWindowDelivery window;
+        private TimedWindup windup;
         private TimedRecovery recovery;
         private ForwardBoxResolver resolver;
         private SwingDamageEffect damageEffect;
@@ -177,54 +182,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         }
 
         /// <summary>
-        /// Replaces the swing baselines with a starting-weapon profile.
-        /// Later <see cref="Reset"/> calls restore this profile, not the prefab numbers.
-        /// Riposte stays on the weapon prefab.
+        /// Destroys the current weapon under <see cref="weaponsRoot"/> and instances <paramref name="prefab"/>.
+        /// Swing baselines and defense tuning are captured from that instance.
         /// </summary>
-        public void ApplyStartingProfile(
-            float damage,
-            float activeDuration,
-            float recoveryDuration,
-            Vector3 hitboxSize,
-            float hitboxForwardOffset,
-            float impactShake)
+        public void Equip(GameObject prefab)
         {
-            this.ResolveRefs();
-            this.CaptureBaselines();
+            if (prefab == null)
+            {
+                return;
+            }
+
+            var parent = this.ResolveWeaponsRoot();
+            this.ClearWeaponChildren(parent);
+
+            var instance = Object.Instantiate(prefab, parent, false);
+            instance.name = prefab.name;
+            var equipped = instance.GetComponent<Ability.Ability>()
+                ?? instance.GetComponentInChildren<Ability.Ability>(true);
+            if (equipped == null)
+            {
+                DestroyObject(instance);
+                return;
+            }
+
+            equipped.AutoBindFromSiblings();
+            equipped.OwnerOverride = instance;
+            this.ability = equipped;
             this.isEvolved = false;
+            this.baselinesCaptured = false;
+            this.ResolveRefs();
             this.EnsureStat();
-
-            var nextDamage = Mathf.Max(0f, damage);
-            var nextActive = Mathf.Max(0f, activeDuration);
-            var nextRecovery = Mathf.Max(MinimumRecoveryDuration, recoveryDuration);
-            var nextSize = new Vector3(
-                Mathf.Max(0f, hitboxSize.x),
-                Mathf.Max(0f, hitboxSize.y),
-                Mathf.Max(0f, hitboxSize.z));
-            var nextForward = Mathf.Max(0f, hitboxForwardOffset);
-            var nextShake = Mathf.Max(0f, impactShake);
-
-            this.damageStat.ClearModifiers();
-            this.damageStat.Base = nextDamage;
-            this.window?.SetDuration(nextActive);
-            this.recovery?.SetDuration(nextRecovery);
-            if (this.resolver != null)
+            this.CaptureBaselines();
+            if (this.damageStat != null)
             {
-                this.resolver.HitboxSize = nextSize;
-                this.resolver.ForwardOffset = nextForward;
+                this.damageStat.ClearModifiers();
+                this.damageStat.Base = this.baselineDamage;
             }
 
-            if (this.impactShake != null)
+            if (this.damageEffect != null)
             {
-                this.impactShake.Force = nextShake;
+                this.damageEffect.RiposteMultiplier = this.baselineRiposte;
             }
 
-            this.baselineDamage = nextDamage;
-            this.baselineActiveDuration = nextActive;
-            this.baselineRecoveryDuration = nextRecovery;
-            this.baselineHitboxSize = nextSize;
-            this.baselineForwardOffset = nextForward;
-            this.baselineImpactShake = nextShake;
+            this.ApplyDefense(instance);
         }
 
         public void Reset()
@@ -236,6 +236,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.damageStat.ClearModifiers();
             this.damageStat.Base = this.baselineDamage;
             this.riposteDamageMultiplier = this.baselineRiposte;
+            this.windup?.SetDuration(this.baselineWindupDuration);
             this.window?.SetDuration(this.baselineActiveDuration);
             this.recovery?.SetDuration(this.baselineRecoveryDuration);
             if (this.resolver != null)
@@ -308,6 +309,66 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.feedback.Show(volume.Center, volume.Size);
         }
 
+        private Transform ResolveWeaponsRoot()
+        {
+            if (this.weaponsRoot != null)
+            {
+                return this.weaponsRoot;
+            }
+
+            var found = this.transform.Find("Weapons");
+            if (found != null)
+            {
+                this.weaponsRoot = found;
+                return found;
+            }
+
+            var created = new GameObject("Weapons");
+            created.transform.SetParent(this.transform, false);
+            this.weaponsRoot = created.transform;
+            return this.weaponsRoot;
+        }
+
+        private void ClearWeaponChildren(Transform parent)
+        {
+            for (var i = parent.childCount - 1; i >= 0; i--)
+            {
+                DestroyObject(parent.GetChild(i).gameObject);
+            }
+        }
+
+        private void ApplyDefense(GameObject weaponRoot)
+        {
+            var defense = weaponRoot.GetComponent<WeaponDefense>();
+            if (defense == null)
+            {
+                return;
+            }
+
+            var parry = this.GetComponent<IParryTuning>();
+            parry?.SetBaseline(defense.ParryRange);
+
+            var block = this.GetComponent<IBlockTuning>();
+            block?.SetBaseline(defense.ChipDamageFraction);
+        }
+
+        private static void DestroyObject(Object target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (UnityEngine.Application.isPlaying)
+            {
+                Object.Destroy(target);
+            }
+            else
+            {
+                Object.DestroyImmediate(target);
+            }
+        }
+
         private void ResolveRefs()
         {
             if (this.ability == null)
@@ -317,6 +378,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             var host = this.ability != null ? this.ability.gameObject : this.gameObject;
             this.window = host.GetComponent<ActiveWindowDelivery>();
+            this.windup = host.GetComponent<TimedWindup>();
             this.recovery = host.GetComponent<TimedRecovery>();
             this.resolver = host.GetComponent<ForwardBoxResolver>();
             this.damageEffect = host.GetComponent<SwingDamageEffect>();
@@ -360,6 +422,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.baselineRiposte = this.damageEffect != null
                 ? this.damageEffect.RiposteMultiplier
                 : this.riposteDamageMultiplier;
+            this.baselineWindupDuration = this.windup != null ? this.windup.Duration : 0f;
             this.baselineActiveDuration = this.window != null ? this.window.Duration : 0.12f;
             this.baselineRecoveryDuration = this.recovery != null ? this.recovery.Duration : 0.23f;
             this.baselineHitboxSize = this.resolver != null ? this.resolver.HitboxSize : new Vector3(2f, 1.6f, 1.5f);

@@ -250,6 +250,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             {
             }
 
+            public void SetBaseline(float chipDamageFraction)
+            {
+                this.ChipDamageFraction = chipDamageFraction;
+            }
+
             public void ResetTuning()
             {
             }

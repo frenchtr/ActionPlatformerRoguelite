@@ -4,60 +4,112 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Adds the weapon cast components. The player instance is saved from this list.
+    /// Builds a weapon root with defense on the root and the swing pipeline on a child.
     /// </summary>
     public static class WeaponCast
     {
+        public const string SwingChildName = "Swing";
+
         public static Ability.Ability Populate(GameObject host)
         {
-            var ability = host.GetComponent<Ability.Ability>() ?? host.AddComponent<Ability.Ability>();
-            if (host.GetComponent<PressTrigger>() == null)
+            if (host.GetComponent<WeaponDefense>() == null)
             {
-                host.AddComponent<PressTrigger>();
+                host.AddComponent<WeaponDefense>();
             }
 
-            if (host.GetComponent<SuppressedCondition>() == null)
+            var swing = FindOrCreateSwing(host);
+            var ability = swing.GetComponent<Ability.Ability>() ?? swing.AddComponent<Ability.Ability>();
+            if (swing.GetComponent<PressTrigger>() == null)
             {
-                host.AddComponent<SuppressedCondition>();
+                swing.AddComponent<PressTrigger>();
             }
 
-            if (host.GetComponent<FacingAim>() == null)
+            if (swing.GetComponent<SuppressedCondition>() == null)
             {
-                host.AddComponent<FacingAim>();
+                swing.AddComponent<SuppressedCondition>();
             }
 
-            if (host.GetComponent<ForwardBoxResolver>() == null)
+            if (swing.GetComponent<FacingAim>() == null)
             {
-                host.AddComponent<ForwardBoxResolver>();
+                swing.AddComponent<FacingAim>();
             }
 
-            if (host.GetComponent<ActiveWindowDelivery>() == null)
+            if (swing.GetComponent<ForwardBoxResolver>() == null)
             {
-                host.AddComponent<ActiveWindowDelivery>();
+                swing.AddComponent<ForwardBoxResolver>();
             }
 
-            if (host.GetComponent<TimedRecovery>() == null)
+            if (swing.GetComponent<ActiveWindowDelivery>() == null)
             {
-                host.AddComponent<TimedRecovery>();
+                swing.AddComponent<ActiveWindowDelivery>();
             }
 
-            if (host.GetComponent<SwingDamageEffect>() == null)
+            if (swing.GetComponent<TimedWindup>() == null)
             {
-                host.AddComponent<SwingDamageEffect>();
+                swing.AddComponent<TimedWindup>();
             }
 
-            if (host.GetComponent<SwingFeedback>() == null)
+            if (swing.GetComponent<TimedRecovery>() == null)
             {
-                host.AddComponent<SwingFeedback>();
+                swing.AddComponent<TimedRecovery>();
             }
 
-            if (host.GetComponent<ImpactShakeEffect>() == null)
+            if (swing.GetComponent<SwingDamageEffect>() == null)
             {
-                host.AddComponent<ImpactShakeEffect>();
+                swing.AddComponent<SwingDamageEffect>();
+            }
+
+            if (swing.GetComponent<SwingFeedback>() == null)
+            {
+                swing.AddComponent<SwingFeedback>();
+            }
+
+            if (swing.GetComponent<ImpactShakeEffect>() == null)
+            {
+                swing.AddComponent<ImpactShakeEffect>();
             }
 
             ability.AutoBindFromSiblings();
             return ability;
+        }
+
+        public static void ApplyProfile(GameObject host, WeaponProfile profile)
+        {
+            var ability = Populate(host);
+            var swing = ability.gameObject;
+
+            swing.GetComponent<TimedWindup>().SetDuration(profile.WindupDuration);
+            swing.GetComponent<ActiveWindowDelivery>().SetDuration(profile.ActiveDuration);
+            swing.GetComponent<TimedRecovery>().SetDuration(profile.RecoveryDuration);
+
+            var damage = swing.GetComponent<SwingDamageEffect>();
+            damage.Damage = profile.Damage;
+            damage.RiposteMultiplier = profile.RiposteMultiplier;
+
+            var resolver = swing.GetComponent<ForwardBoxResolver>();
+            resolver.HitboxSize = profile.HitboxSize;
+            resolver.ForwardOffset = profile.ForwardOffset;
+
+            swing.GetComponent<ImpactShakeEffect>().Force = profile.ImpactShake;
+
+            var defense = host.GetComponent<WeaponDefense>();
+            defense.SetParryRange(profile.ParryRange);
+            defense.SetChipDamageFraction(profile.ChipDamageFraction);
+
+            ability.AutoBindFromSiblings();
+        }
+
+        private static GameObject FindOrCreateSwing(GameObject host)
+        {
+            var existing = host.transform.Find(SwingChildName);
+            if (existing != null)
+            {
+                return existing.gameObject;
+            }
+
+            var swing = new GameObject(SwingChildName);
+            swing.transform.SetParent(host.transform, false);
+            return swing;
         }
     }
 }

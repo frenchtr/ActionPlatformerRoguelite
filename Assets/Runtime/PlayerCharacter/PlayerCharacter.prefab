@@ -89,7 +89,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4103708836544862511}
+  - {fileID: 7289065546403561235}
   m_Father: {fileID: 6861730630016510851}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3813840731599144848
@@ -1158,7 +1158,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 028a710716311f39e9d8b57715f43202, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponModule
-  ability: {fileID: 2025025444870768593}
+  ability: {fileID: 418320822111589032}
+  weaponsRoot: {fileID: 1762628031676211611}
   damage: 14
   riposteDamageMultiplier: 1.5
 --- !u!1001 &493609050635292676
@@ -1222,103 +1223,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 413926, guid: 12d8a1596807fc546b7d9ecfb4336e7f, type: 3}
   m_PrefabInstance: {fileID: 493609050635292676}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &879620746022805636
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1762628031676211611}
-    m_Modifications:
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5903446872601935012, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: hitCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 825e35eb2e1a4eef880001bf36930590, type: 2}
-    - target: {fileID: 5903446872601935012, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: swingCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 5d674346ded140008c43081777de27bc, type: 2}
-    - target: {fileID: 5903446872601935012, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: riposteCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 5e0c301ddf8b47edbc6cbb760c3f9592, type: 2}
-    - target: {fileID: 5903446872601935012, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: audioService
-      value: 
-      objectReference: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
-    - target: {fileID: 5903446872601935012, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: dashSwingCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 2fa4ceeda19d47aca602b5344d150337, type: 2}
-    - target: {fileID: 5903446872601935012, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: swipeFeedback
-      value: 
-      objectReference: {fileID: 8140775602214217601}
-    - target: {fileID: 6831903953836683963, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-      propertyPath: m_Name
-      value: Weapon
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
---- !u!114 &2025025444870768593 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1166255839546615637, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-  m_PrefabInstance: {fileID: 879620746022805636}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 04fccf7e51b740628f50a5fdd3c6718b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.Ability
---- !u!4 &4103708836544862511 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3802805111015848363, guid: 686837007c5f5ef0ebfe6abe22121964, type: 3}
-  m_PrefabInstance: {fileID: 879620746022805636}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1155928989930922966
 PrefabInstance:
@@ -1614,6 +1518,79 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 420254, guid: 92cd70a481699ac4b93380dc1184f864, type: 3}
   m_PrefabInstance: {fileID: 6174021678465270161}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6492137950845093499
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1762628031676211611}
+    m_Modifications:
+    - target: {fileID: 397193941276586194, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_Name
+      value: Shortsword
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+--- !u!114 &418320822111589032 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6905875868903019731, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+  m_PrefabInstance: {fileID: 6492137950845093499}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04fccf7e51b740628f50a5fdd3c6718b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.Ability
+--- !u!4 &7289065546403561235 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4557435492028152168, guid: aac6f2b0de7e1f38c83ccf3c571c6775, type: 3}
+  m_PrefabInstance: {fileID: 6492137950845093499}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7562838447121210307
 PrefabInstance:
