@@ -426,16 +426,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(RunPacingDebug.Format(0.42f), Is.EqualTo("intensity 0.42"));
             Assert.That(RunPacingDebug.Format(1.4f), Is.EqualTo("intensity 1.00"));
             Assert.That(RunPacingDebug.Format(-0.25f), Is.EqualTo("intensity 0.00"));
-            Assert.That(
-                RunPacingDebug.FormatTension(0.42f, TensionBehavior.Retreat),
-                Is.EqualTo("tension 0.42 · retreat"));
-            Assert.That(RunPacingDebug.FormatTension(0f, TensionBehavior.None), Is.EqualTo("tension 0.00"));
+            Assert.That(RunPacingDebug.FormatTension(0.42f), Is.EqualTo("tension 0.42"));
+            Assert.That(RunPacingDebug.FormatTension(1.4f), Is.EqualTo("tension 1.00"));
             Assert.That(RunPacingDebug.FormatFatigue(1.2f), Is.EqualTo("fatigue 1.00"));
 
             var portrait = Portrait(health: 0.4f, mana: 0.8f, gold: 12, fights: 2);
-            RunPacingDebug.Publish(portrait, RoomPacingSettings.Default, TensionBehavior.Flight);
+            RunPacingDebug.Publish(portrait, RoomPacingSettings.Default);
             Assert.That(RunPacingDebug.Intensity, Is.EqualTo(0f));
-            Assert.That(RunPacingDebug.Behavior, Is.EqualTo(TensionBehavior.Flight));
+            Assert.That(RunPacingDebug.Tension, Is.EqualTo(0f));
             Assert.That(
                 RunPacingDebug.FormatReadings(RunPacingDebug.Portrait),
                 Is.EqualTo("health 0.40 · mana 0.80 · gold 12 · fights 2 · last none"));
@@ -527,7 +525,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(unset.ManaRestWeight, Is.EqualTo(1f));
             Assert.That(unset.GoldHalfSaturation, Is.EqualTo(30f));
             Assert.That(unset.RepeatPenalty, Is.EqualTo(0.4f));
-            Assert.That(unset.IntensityDecayPerSecond, Is.EqualTo(0.08f));
+            Assert.That(unset.IntensityDecayPerSecond, Is.EqualTo(0.008f));
             Assert.That(unset.IntensityRisePerSecond, Is.EqualTo(0.5f));
             Assert.That(unset.CrossroadsOfferWeight, Is.EqualTo(20f));
             Assert.That(unset.FightIntensityFloor, Is.EqualTo(0.05f));
