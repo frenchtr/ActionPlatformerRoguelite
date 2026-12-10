@@ -174,6 +174,179 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
         }
 
         [Test]
+        public void Beat_KeepsItsNameOffTheSpokenLine()
+        {
+            var graph = CreateGraph();
+            var speaker = ScriptableObject.CreateInstance<Speaker>();
+            speaker.name = "Keeper";
+            try
+            {
+                graph.UndoBeginRecordGraph("Test conversation");
+                try
+                {
+                    var start = new StartNode { Position = Vector2.zero };
+                    var beat = new BeatNode { Position = new Vector2(200f, 0f) };
+                    graph.AddNode(start);
+                    graph.AddNode(beat);
+                    Set(beat, ConversationPorts.Name, "Final act");
+                    Set(beat, ConversationPorts.Speaker, speaker);
+                    Set(beat, ConversationPorts.Line, "Then perhaps my final act won't be another death.");
+                    Set(beat, ConversationPorts.Verb, "He hands you the sealed letter.");
+                    beat.ApplyTitle();
+                    graph.Connect(
+                        start.GetOutputPortByName(ConversationPorts.Next),
+                        beat.GetInputPortByName(ConversationPorts.In));
+
+                    Assert.That(beat.Title, Is.EqualTo("Final act"));
+                    Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out var error), Is.True, error);
+                    try
+                    {
+                        Assert.That(asset.TryGetNode(asset.StartIndex, out var compiled), Is.True);
+                        Assert.That(compiled.Speaker, Is.SameAs(speaker));
+                        Assert.That(compiled.Line, Is.EqualTo("Then perhaps my final act won't be another death."));
+                        Assert.That(compiled.Verb, Is.EqualTo("He hands you the sealed letter."));
+                        Assert.That(compiled.Line, Is.Not.EqualTo(beat.Title));
+                        Assert.That(compiled.Verb, Is.Not.EqualTo(beat.Title));
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(asset);
+                    }
+                }
+                finally
+                {
+                    graph.UndoEndRecordGraph();
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(speaker);
+                DeleteTemp();
+            }
+        }
+
+        [Test]
+        public void VerbOnlyBeat_Compiles()
+        {
+            var graph = CreateGraph();
+            try
+            {
+                graph.UndoBeginRecordGraph("Test conversation");
+                try
+                {
+                    var start = new StartNode { Position = Vector2.zero };
+                    var beat = new BeatNode { Position = new Vector2(200f, 0f) };
+                    graph.AddNode(start);
+                    graph.AddNode(beat);
+                    Set(beat, ConversationPorts.Verb, "He hands you the sealed letter.");
+                    graph.Connect(
+                        start.GetOutputPortByName(ConversationPorts.Next),
+                        beat.GetInputPortByName(ConversationPorts.In));
+
+                    Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out var error), Is.True, error);
+                    try
+                    {
+                        Assert.That(asset.TryGetNode(asset.StartIndex, out var compiled), Is.True);
+                        Assert.That(compiled.Line, Is.Empty);
+                        Assert.That(compiled.Verb, Is.EqualTo("He hands you the sealed letter."));
+                    }
+                    finally
+                    {
+                        Object.DestroyImmediate(asset);
+                    }
+                }
+                finally
+                {
+                    graph.UndoEndRecordGraph();
+                }
+            }
+            finally
+            {
+                DeleteTemp();
+            }
+        }
+
+        [Test]
+        public void BeatWithoutLineOrVerb_DoesNotCompile()
+        {
+            var graph = CreateGraph();
+            try
+            {
+                graph.UndoBeginRecordGraph("Test conversation");
+                try
+                {
+                    var start = new StartNode { Position = Vector2.zero };
+                    var beat = new BeatNode { Position = new Vector2(200f, 0f) };
+                    graph.AddNode(start);
+                    graph.AddNode(beat);
+                    graph.Connect(
+                        start.GetOutputPortByName(ConversationPorts.Next),
+                        beat.GetInputPortByName(ConversationPorts.In));
+
+                    Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out var error), Is.False);
+                    Assert.That(asset, Is.Null);
+                    Assert.That(error, Does.Contain("line or a verb"));
+                }
+                finally
+                {
+                    graph.UndoEndRecordGraph();
+                }
+            }
+            finally
+            {
+                DeleteTemp();
+            }
+        }
+
+        [Test]
+        public void KingsApology_ShowsTheLetterAsAVerbOnTheSpokenBeat()
+        {
+            const string path = "Assets/Runtime/Dialog/Conversations/The King's Apology.conversation";
+            var graph = GraphDatabase.LoadGraph<ConversationGraph>(path);
+            Assert.That(graph, Is.Not.Null);
+
+            BeatNode spoken = null;
+            var verbOnItsOwnBeat = false;
+            foreach (var node in graph.GetNodes())
+            {
+                if (node is not BeatNode beat)
+                {
+                    continue;
+                }
+
+                var line = Option<string>(beat, ConversationPorts.Line);
+                if (line == "He hands you the sealed letter.")
+                {
+                    verbOnItsOwnBeat = true;
+                }
+
+                if (line != "Then perhaps my final act won't be another death.")
+                {
+                    continue;
+                }
+
+                spoken = beat;
+                Assert.That(Option<string>(beat, ConversationPorts.Verb), Is.EqualTo("He hands you the sealed letter."));
+                var speaker = Option<Speaker>(beat, ConversationPorts.Speaker);
+                Assert.That(speaker, Is.Not.Null);
+                Assert.That(speaker.DisplayName, Is.EqualTo("Executioner"));
+                Assert.That(
+                    beat.GetOutputPortByName(ConversationPorts.Next).FirstConnectedPort.GetNode(),
+                    Is.InstanceOf<InvokeNode>());
+            }
+
+            Assert.That(spoken, Is.Not.Null);
+            Assert.That(verbOnItsOwnBeat, Is.False);
+        }
+
+        [Test]
+        public void Invoke_DefaultWidthFitsAnObjectField()
+        {
+            Assert.That(ConversationAlign.DefaultSize(new InvokeNode()).x, Is.EqualTo(InvokeNode.MinWidth));
+            Assert.That(InvokeNode.MinWidth, Is.GreaterThanOrEqualTo(640f));
+        }
+
+        [Test]
         public void BeatWithChoices_IgnoresItsOwnWire()
         {
             var graph = CreateGraph();
@@ -256,6 +429,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Assert.That(asset, Is.Not.Null);
             Assert.That(asset.TryGetNode(asset.StartIndex, out var beat), Is.True);
             Assert.That(beat.Line, Is.EqualTo(LanternKeeperChoices.Line));
+            Assert.That(beat.Verb, Is.Empty);
+            Assert.That(beat.Speaker, Is.Not.Null);
+            Assert.That(beat.Speaker.DisplayName, Is.EqualTo("The Lantern Keeper"));
+            Assert.That(beat.Speaker.Role, Is.EqualTo("One light left"));
             Assert.That(beat.ChoiceIndices.Length, Is.EqualTo(3));
             AssertInvoke(asset, beat.ChoiceIndices[0], "GrantWeaponUpgrade");
             AssertInvoke(asset, beat.ChoiceIndices[1], "GrantSustain");
@@ -320,6 +497,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             {
                 DeleteTemp();
             }
+        }
+
+        private static T Option<T>(Node node, string optionName)
+        {
+            var option = node.GetNodeOptionByName(optionName);
+            Assert.That(option, Is.Not.Null, optionName);
+            Assert.That(option.TryGetValue(out T value), Is.True, optionName);
+            return value;
         }
 
         private static void AssertChoice(ConversationAsset asset, int choiceIndex, string label)

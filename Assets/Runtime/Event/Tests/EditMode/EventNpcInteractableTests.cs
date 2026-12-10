@@ -381,8 +381,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 {
                     ConversationNode.Beat(
                         default,
-                        "Lantern Keeper",
+                        null,
                         LanternKeeperChoices.Line,
+                        string.Empty,
                         new[] { 1, 4, 7 }),
                     ConversationNode.Choice(
                         default,

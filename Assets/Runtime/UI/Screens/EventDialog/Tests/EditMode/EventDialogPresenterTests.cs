@@ -24,7 +24,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
 
             Assert.That(presenter.IsOpen, Is.True);
             Assert.That(view.IsVisible, Is.True);
+            Assert.That(view.LastSpeaker, Is.Empty);
+            Assert.That(view.LastRole, Is.Empty);
             Assert.That(view.LastLine, Is.EqualTo(Line));
+            Assert.That(view.LastVerb, Is.Empty);
             Assert.That(view.LastOptions, Is.Not.Null);
             Assert.That(view.LastOptions.Count, Is.EqualTo(3));
             Assert.That(view.LastOptions[0], Is.EqualTo("I carry a grudge."));
@@ -93,6 +96,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
         }
 
         [Test]
+        public void Open_ShowsSpeakerLineAndVerbApart_ReplyClearsTheVerb()
+        {
+            var view = new FakeView();
+            int? chosen = null;
+            var presenter = new EventDialogPresenter(view, index => chosen = index);
+            presenter.Initialize();
+            presenter.Open(
+                new EventDialogContent(
+                    "Then perhaps my final act won't be another death.",
+                    new[] { "Take it." },
+                    "The Lantern Keeper",
+                    "One light left",
+                    "He hands you the sealed letter."),
+                new[] { "Keep it close." });
+
+            Assert.That(view.LastSpeaker, Is.EqualTo("The Lantern Keeper"));
+            Assert.That(view.LastRole, Is.EqualTo("One light left"));
+            Assert.That(view.LastLine, Is.EqualTo("Then perhaps my final act won't be another death."));
+            Assert.That(view.LastVerb, Is.EqualTo("He hands you the sealed letter."));
+            Assert.That(presenter.Speaker, Is.EqualTo("The Lantern Keeper"));
+            Assert.That(presenter.Verb, Is.EqualTo("He hands you the sealed letter."));
+
+            view.Raise(0);
+
+            Assert.That(chosen.HasValue, Is.False);
+            Assert.That(view.LastSpeaker, Is.EqualTo("The Lantern Keeper"));
+            Assert.That(view.LastRole, Is.EqualTo("One light left"));
+            Assert.That(view.LastLine, Is.EqualTo("Keep it close."));
+            Assert.That(view.LastVerb, Is.Empty);
+            Assert.That(presenter.Verb, Is.Empty);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Content_AcceptsAVerbWithoutALine()
+        {
+            Assert.That(
+                new EventDialogContent(string.Empty, new[] { "Continue" }, verb: "He hands you the sealed letter.").IsComplete,
+                Is.True);
+            Assert.That(
+                new EventDialogContent(" ", new[] { "Continue" }, verb: " ").IsComplete,
+                Is.False);
+        }
+
+        [Test]
         public void Content_AcceptsOneToThreeOptions()
         {
             Assert.That(new EventDialogContent(Line, new[] { "Stay." }).IsComplete, Is.True);
@@ -111,13 +159,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
 
             public bool IsVisible { get; private set; }
 
+            public string LastSpeaker { get; private set; }
+
+            public string LastRole { get; private set; }
+
             public string LastLine { get; private set; }
+
+            public string LastVerb { get; private set; }
 
             public IReadOnlyList<string> LastOptions { get; private set; }
 
-            public void Show(string line, IReadOnlyList<string> options)
+            public void Show(string speaker, string role, string line, string verb, IReadOnlyList<string> options)
             {
+                this.LastSpeaker = speaker;
+                this.LastRole = role;
                 this.LastLine = line;
+                this.LastVerb = verb;
                 this.LastOptions = options;
                 this.IsVisible = true;
             }
