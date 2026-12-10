@@ -253,6 +253,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(entry.AbilityPrefab.GetComponent<ManaCost>().Amount, Is.EqualTo(30f).Within(0.001f));
             Assert.That(entry.AbilityPrefab.GetComponent<CooldownCost>().Duration, Is.EqualTo(3.5f).Within(0.001f));
             Assert.That(entry.AbilityPrefab.GetComponent<DamageEffect>().Damage, Is.EqualTo(Damage).Within(0.001f));
+            var thunder = entry.AbilityPrefab.GetComponent<RollingThunderDelivery>();
+            Assert.That(thunder.Step, Is.EqualTo(Step).Within(0.001f));
+            Assert.That(thunder.SpawnInterval, Is.EqualTo(0.08f).Within(0.001f));
+            Assert.That(thunder.SegmentSize.x - thunder.Step, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(thunder.SegmentLifetime, Is.EqualTo(0.32f).Within(0.001f));
             Assert.That(
                 entry.AbilityPrefab.GetComponent<SignatureAbilityIdentity>().Id,
                 Is.EqualTo(SignatureAbilityIds.RollingThunder));
@@ -298,7 +303,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             delivery.SpawnInterval = 0f;
             delivery.Step = Step;
-            delivery.SegmentSize = new Vector3(Step, 1.6f, 1.2f);
+            delivery.SegmentSize = new Vector3(2.5f, 1.6f, 1.2f);
             delivery.MaxActive = 4;
 
             owner.SetActive(true);
