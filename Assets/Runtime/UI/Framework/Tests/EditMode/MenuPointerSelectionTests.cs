@@ -7,9 +7,9 @@ using UnityEngine.UI;
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 {
     /// <summary>
-    /// APR-227: a click inside an open menu keeps the highlight.
-    /// A chip, a gap, or a control that cannot take focus must not clear it.
-    /// The dimmer and a click outside the menu still do.
+    /// APR-227: a click while a menu is open keeps the highlight.
+    /// A chip moves it. Padding, the dimmer, and a HUD graphic in front leave it.
+    /// Closing the menu stays cleared.
     /// </summary>
     public class MenuPointerSelectionTests
     {
@@ -116,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
-        public void PressOnDimmer_LeavesSelectionCleared()
+        public void PressOnDimmer_RestoresPreviousSelection()
         {
             var dimmerGo = new GameObject("Dimmer", typeof(RectTransform), typeof(Image));
             dimmerGo.transform.SetParent(this.screenGo.transform, false);
@@ -124,19 +124,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 
             MenuPointerSelection.Apply(this.eventSystem, this.previousGo, dimmerGo);
 
-            Assert.That(this.eventSystem.currentSelectedGameObject, Is.Null);
+            Assert.That(this.eventSystem.currentSelectedGameObject, Is.SameAs(this.previousGo));
         }
 
         [Test]
-        public void PressOutsideMenu_LeavesSelectionCleared()
+        public void PressOutsideMenu_RestoresPreviousSelection()
         {
-            var outsideGo = new GameObject("Outside", typeof(RectTransform), typeof(Image));
+            var outsideGo = new GameObject("Outside", typeof(RectTransform), typeof(Image), typeof(Button));
             this.eventSystem.SetSelectedGameObject(null);
 
             MenuPointerSelection.Apply(this.eventSystem, this.previousGo, outsideGo);
 
             Object.DestroyImmediate(outsideGo);
+            Assert.That(this.eventSystem.currentSelectedGameObject, Is.SameAs(this.previousGo));
+        }
+
+        [Test]
+        public void PressAfterMenuClosed_StaysCleared()
+        {
+            this.screenGo.SetActive(false);
+            this.eventSystem.SetSelectedGameObject(null);
+
+            MenuPointerSelection.Apply(this.eventSystem, this.previousGo, null);
+
             Assert.That(this.eventSystem.currentSelectedGameObject, Is.Null);
+        }
+
+        [Test]
+        public void ChooseHit_PrefersTheMenuButtonBehindAHudGraphic()
+        {
+            var hudGo = new GameObject("Vignette", typeof(RectTransform), typeof(Image));
+            var rowGo = this.CreateButton("Arc");
+            var results = new System.Collections.Generic.List<RaycastResult>
+            {
+                new RaycastResult { gameObject = hudGo },
+                new RaycastResult { gameObject = rowGo },
+            };
+
+            var hit = MenuPointerSelection.ChooseHit(results);
+
+            Object.DestroyImmediate(hudGo);
+            Assert.That(hit, Is.SameAs(rowGo));
         }
 
         [Test]

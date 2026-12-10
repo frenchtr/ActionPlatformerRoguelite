@@ -34,6 +34,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void Vignette_DoesNotBlockClicks()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var image = prefab.GetComponentInChildren<Image>(true);
+            var group = prefab.GetComponent<CanvasGroup>();
+
+            Assert.That(image, Is.Not.Null);
+            Assert.That(image.raycastTarget, Is.False);
+            Assert.That(group, Is.Not.Null);
+            Assert.That(group.blocksRaycasts, Is.False);
+            Assert.That(group.interactable, Is.False);
+            Assert.That(group.ignoreParentGroups, Is.True);
+            Assert.That(group.alpha, Is.EqualTo(1f));
+        }
+
+        [Test]
         public void Hud_HostsTheVignetteBehindOtherWidgets()
         {
             var hud = AssetDatabase.LoadAssetAtPath<GameObject>(HudPath);

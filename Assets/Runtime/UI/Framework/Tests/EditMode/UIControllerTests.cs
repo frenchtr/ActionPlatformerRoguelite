@@ -3,6 +3,7 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 {
@@ -130,6 +131,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 
             debug.Dispose();
             Object.DestroyImmediate(overlay.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void Show_DisablesHudRaycasterUntilTheMenuCloses()
+        {
+            var layers = CreateLayers();
+            var canvasGo = new GameObject(
+                "HUDCanvas",
+                typeof(RectTransform),
+                typeof(Canvas),
+                typeof(GraphicRaycaster));
+            canvasGo.transform.SetParent(layers[UILayerId.HUD].transform, false);
+            var raycaster = canvasGo.GetComponent<GraphicRaycaster>();
+            var controller = new UIController(layers, this.clock);
+            var screen = CreateScreen("abilities", pauses: false);
+
+            Assert.IsTrue(raycaster.enabled);
+
+            controller.Show(screen);
+            Assert.IsFalse(raycaster.enabled);
+
+            controller.Hide();
+            Assert.IsTrue(raycaster.enabled);
+
+            Object.DestroyImmediate(screen.gameObject);
             DestroyLayers(layers);
         }
 
