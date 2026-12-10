@@ -8,7 +8,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
-    /// Washes renderers white briefly when this entity takes damage.
+    /// Drives <c>_HitFlash</c> when this entity takes damage. Generic_Basic fades the lit
+    /// surface out and an unlit white in, so the body reads as a flat white overlay.
     /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
     public sealed class DamageHitFlash : MonoBehaviour
