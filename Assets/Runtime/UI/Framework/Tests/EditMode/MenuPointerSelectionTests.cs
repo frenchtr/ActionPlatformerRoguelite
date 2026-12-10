@@ -7,7 +7,9 @@ using UnityEngine.UI;
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 {
     /// <summary>
-    /// APR-227: clicking a menu control that cannot take focus must not drop controller selection.
+    /// APR-227: a click inside an open menu keeps the highlight.
+    /// A chip, a gap, or a control that cannot take focus must not clear it.
+    /// The dimmer and a click outside the menu still do.
     /// </summary>
     public class MenuPointerSelectionTests
     {
@@ -79,7 +81,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
-        public void PressOffAnyControl_LeavesSelectionCleared()
+        public void PressOnMenuPadding_RestoresPreviousSelection()
         {
             var labelGo = new GameObject("Label", typeof(RectTransform), typeof(Image));
             labelGo.transform.SetParent(this.screenGo.transform, false);
@@ -87,6 +89,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 
             MenuPointerSelection.Apply(this.eventSystem, this.previousGo, labelGo);
 
+            Assert.That(this.eventSystem.currentSelectedGameObject, Is.SameAs(this.previousGo));
+        }
+
+        [Test]
+        public void PressOnRowChip_SelectsThatRow()
+        {
+            var rowGo = this.CreateButton("Arc");
+            var chipGo = new GameObject("Buy", typeof(RectTransform), typeof(Image));
+            chipGo.transform.SetParent(rowGo.transform, false);
+            this.eventSystem.SetSelectedGameObject(null);
+
+            MenuPointerSelection.Apply(this.eventSystem, this.previousGo, chipGo);
+
+            Assert.That(this.eventSystem.currentSelectedGameObject, Is.SameAs(rowGo));
+        }
+
+        [Test]
+        public void PressWithNoHit_RestoresSelectionInsideOpenMenu()
+        {
+            this.eventSystem.SetSelectedGameObject(null);
+
+            MenuPointerSelection.Apply(this.eventSystem, this.previousGo, null);
+
+            Assert.That(this.eventSystem.currentSelectedGameObject, Is.SameAs(this.previousGo));
+        }
+
+        [Test]
+        public void PressOnDimmer_LeavesSelectionCleared()
+        {
+            var dimmerGo = new GameObject("Dimmer", typeof(RectTransform), typeof(Image));
+            dimmerGo.transform.SetParent(this.screenGo.transform, false);
+            this.eventSystem.SetSelectedGameObject(null);
+
+            MenuPointerSelection.Apply(this.eventSystem, this.previousGo, dimmerGo);
+
+            Assert.That(this.eventSystem.currentSelectedGameObject, Is.Null);
+        }
+
+        [Test]
+        public void PressOutsideMenu_LeavesSelectionCleared()
+        {
+            var outsideGo = new GameObject("Outside", typeof(RectTransform), typeof(Image));
+            this.eventSystem.SetSelectedGameObject(null);
+
+            MenuPointerSelection.Apply(this.eventSystem, this.previousGo, outsideGo);
+
+            Object.DestroyImmediate(outsideGo);
             Assert.That(this.eventSystem.currentSelectedGameObject, Is.Null);
         }
 
@@ -111,6 +160,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
+        public void HubRow_EquipChip_ReceivesRaycasts()
+        {
+            AssertChipRaycasts("Runtime/UI/Hub/SignatureAbility/SignatureAbilityRow.prefab");
+            AssertChipRaycasts("Runtime/UI/Hub/StartingWeapon/StartingWeaponRow.prefab");
+            AssertChipRaycasts("Runtime/UI/Hub/MetaShop/MetaShopRow.prefab");
+        }
+
+        [Test]
         public void UIRoot_EventSystem_HasMenuPointerSelectionGuard()
         {
             var yaml = System.IO.File.ReadAllText(
@@ -119,6 +176,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                     "Runtime/UI/UIRoot.prefab"));
 
             Assert.That(yaml, Does.Contain("a7c3e91d4b2f4e6a8c1d5f0e9b3a7c41"));
+        }
+
+        private static void AssertChipRaycasts(string assetPath)
+        {
+            var yaml = System.IO.File.ReadAllText(
+                System.IO.Path.Combine(UnityEngine.Application.dataPath, assetPath));
+            var buy = yaml.IndexOf("m_Name: Buy", System.StringComparison.Ordinal);
+            Assert.That(buy, Is.GreaterThanOrEqualTo(0), assetPath);
+            var image = yaml.IndexOf("m_RaycastTarget:", buy, System.StringComparison.Ordinal);
+            Assert.That(image, Is.GreaterThanOrEqualTo(0), assetPath);
+            Assert.That(yaml.Substring(image, "m_RaycastTarget: 1".Length), Is.EqualTo("m_RaycastTarget: 1"), assetPath);
         }
 
         private GameObject CreateButton(string name)
