@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEditor;
 using UnityEngine;
@@ -35,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
                 Assert.That(rowLabel.color, Is.EqualTo(DialogChromePalette.InkDim));
                 Assert.That(rowLabel.fontSize, Is.EqualTo(UiTypeScale.Body));
                 Assert.That(Find(row, "Fill").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
+                Assert.That(Find(row, "Handle").GetComponent<RectTransform>().sizeDelta, Is.EqualTo(new Vector2(8f, 8f)));
+                Assert.That(Find(row, "Slider").GetComponent<VolumeRowChrome>(), Is.Not.Null);
                 var percent = Find(row, "Percent").GetComponent<TMP_Text>();
                 Assert.That(percent.color, Is.EqualTo(DialogChromePalette.Ink));
                 Assert.That(percent.fontSize, Is.EqualTo(UiTypeScale.Readout));
