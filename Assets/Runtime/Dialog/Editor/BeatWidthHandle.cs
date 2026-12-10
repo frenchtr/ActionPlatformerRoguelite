@@ -52,10 +52,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         private static void Attach(VisualElement beatElement)
         {
-            if (beatElement == null || ResolveBeat(beatElement) == null)
+            var beat = ResolveBeat(beatElement);
+            if (beatElement == null || beat == null)
             {
                 return;
             }
+
+            beat.ApplyTitle();
 
             var handle = beatElement.Q<WidthDragHandle>(HandleName);
             if (handle == null)

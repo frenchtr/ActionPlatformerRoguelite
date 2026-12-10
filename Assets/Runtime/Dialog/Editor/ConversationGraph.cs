@@ -91,6 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 var node = all[i];
                 if (node is BeatNode beat)
                 {
+                    beat.ApplyTitle();
                     this.ValidateBeat(logger, beat);
                 }
                 else if (node is InvokeNode invoke)
@@ -107,9 +108,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         private void ValidateBeat(GraphLogger logger, BeatNode beat)
         {
-            if (string.IsNullOrWhiteSpace(ConversationGraphWalk.Text(beat, ConversationPorts.Line)))
+            if (string.IsNullOrWhiteSpace(ConversationGraphWalk.Text(beat, ConversationPorts.Line))
+                && string.IsNullOrWhiteSpace(ConversationGraphWalk.Text(beat, ConversationPorts.Verb)))
             {
-                logger.LogError("A beat needs a line.", beat);
+                logger.LogError("A beat needs a line or a verb.", beat);
             }
 
             var choices = 0;

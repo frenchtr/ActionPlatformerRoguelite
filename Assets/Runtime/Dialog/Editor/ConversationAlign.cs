@@ -27,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
             if (node is InvokeNode)
             {
-                return new Vector2(240f, 96f);
+                return new Vector2(InvokeNode.MinWidth, 200f);
             }
 
             return new Vector2(180f, 56f);

@@ -6,9 +6,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         public const string In = "In";
 
+        public const string Name = "Name";
+
         public const string Speaker = "Speaker";
 
         public const string Line = "Line";
+
+        public const string Verb = "Verb";
 
         public const string Label = "Label";
 

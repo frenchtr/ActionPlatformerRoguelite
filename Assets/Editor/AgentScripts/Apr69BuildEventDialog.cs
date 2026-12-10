@@ -5,6 +5,7 @@ using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
 using UnityEditor;
@@ -150,19 +151,24 @@ public static class Apr69BuildEventDialog
         nameLayout.childControlHeight = true;
         nameLayout.childForceExpandWidth = false;
         nameLayout.childForceExpandHeight = false;
-        var name = CreateText(nameBlock.transform, "Speaker", font, 22, TextAlignmentOptions.MidlineLeft, FontStyles.Normal);
+        var name = CreateText(nameBlock.transform, "Speaker", font, UiTypeScale.DialogLine, TextAlignmentOptions.MidlineLeft, FontStyles.Normal);
         name.text = "The Lantern Keeper";
         name.color = EventDialogPalette.Ink;
         name.textWrappingMode = TextWrappingModes.NoWrap;
-        var role = CreateText(nameBlock.transform, "Role", font, 13, TextAlignmentOptions.MidlineLeft, FontStyles.Normal);
+        var role = CreateText(nameBlock.transform, "Role", font, UiTypeScale.Caption, TextAlignmentOptions.MidlineLeft, FontStyles.Normal);
         role.text = "One light left";
         role.color = EventDialogPalette.Ember;
         role.textWrappingMode = TextWrappingModes.NoWrap;
 
-        var line = CreateText(body.transform, "Line", font, 22, TextAlignmentOptions.TopLeft, FontStyles.Italic);
+        var line = CreateText(body.transform, "Line", font, UiTypeScale.DialogLine, TextAlignmentOptions.TopLeft, FontStyles.Italic);
         line.color = EventDialogPalette.Ink;
         line.text = NpcLine;
         line.lineSpacing = 6f;
+
+        var verb = CreateText(body.transform, "Verb", font, UiTypeScale.Body, TextAlignmentOptions.TopLeft, FontStyles.Normal);
+        verb.color = EventDialogPalette.InkDim;
+        verb.lineSpacing = 4f;
+        verb.gameObject.SetActive(false);
 
         var options = CreateUiChild(body.transform, "Options");
         var optionsLayout = options.AddComponent<VerticalLayoutGroup>();
@@ -207,7 +213,11 @@ public static class Apr69BuildEventDialog
         LayoutRebuilder.ForceRebuildLayoutImmediate(windowRect);
 
         SetField(view, "root", panel);
+        SetField(view, "speakerRow", speaker);
+        SetField(view, "speakerText", name);
+        SetField(view, "roleText", role);
         SetField(view, "lineText", line);
+        SetField(view, "verbText", verb);
         SetField(view, "optionButtons", buttons);
         SetField(view, "optionLabels", labels);
 

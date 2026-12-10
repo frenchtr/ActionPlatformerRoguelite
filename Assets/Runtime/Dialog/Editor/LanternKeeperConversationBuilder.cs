@@ -20,6 +20,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         public const string RewardServicePath = "Assets/Runtime/Rewards/Reward Service.asset";
 
+        public const string SpeakerPath = "Assets/Runtime/Dialog/Speakers/Lantern Keeper.asset";
+
         private const string PlayerServicePath = "Assets/Runtime/PlayerCharacter/Player Service.asset";
 
         private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
@@ -57,6 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
         public static ConversationAsset EnsureAsset()
         {
             var rewards = EnsureRewardService();
+            var speaker = EnsureSpeaker();
             var graph = LoadOrReplaceGraph();
             if (IsEmpty(graph) || !HasInvoke(graph))
             {
@@ -64,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 try
                 {
                     Clear(graph);
-                    Build(graph, rewards);
+                    Build(graph, rewards, speaker);
                     GraphDatabase.SaveGraph(graph);
                 }
                 finally
@@ -133,7 +136,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 var text = File.ReadAllText(AssetPath);
                 if (text.Contains("class: EffectNode")
                     || text.Contains("class: CallNode")
-                    || text.Contains("class: EndNode"))
+                    || text.Contains("class: EndNode")
+                    || !text.Contains("__option_Name")
+                    || !text.Contains("__option_Verb"))
                 {
                     return RecreatePreservingGuid();
                 }
@@ -222,16 +227,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             }
         }
 
-        private static void Build(ConversationGraph graph, RewardService rewards)
+        private static Speaker EnsureSpeaker()
+        {
+            var directory = Path.GetDirectoryName(SpeakerPath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+                AssetDatabase.Refresh();
+            }
+
+            var speaker = AssetDatabase.LoadAssetAtPath<Speaker>(SpeakerPath);
+            if (speaker == null)
+            {
+                speaker = ScriptableObject.CreateInstance<Speaker>();
+                AssetDatabase.CreateAsset(speaker, SpeakerPath);
+            }
+
+            var serialized = new SerializedObject(speaker);
+            var changed = AssignString(serialized.FindProperty("displayName"), "The Lantern Keeper");
+            changed |= AssignString(serialized.FindProperty("role"), "One light left");
+            if (changed)
+            {
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+            }
+
+            return speaker;
+        }
+
+        private static bool AssignString(SerializedProperty property, string value)
+        {
+            if (property == null)
+            {
+                throw new System.InvalidOperationException("Missing serialized property.");
+            }
+
+            if (property.stringValue == value)
+            {
+                return false;
+            }
+
+            property.stringValue = value;
+            return true;
+        }
+
+        private static void Build(ConversationGraph graph, RewardService rewards, Speaker speaker)
         {
             var start = new StartNode { Position = new Vector2(0f, 0f) };
             graph.AddNode(start);
 
             var beat = new BeatNode { Position = new Vector2(280f, 0f) };
             graph.AddNode(beat);
-            Set(beat, ConversationPorts.Speaker, "Lantern Keeper");
+            Set(beat, ConversationPorts.Name, "What you carry");
+            Set(beat, ConversationPorts.Speaker, speaker);
             Set(beat, ConversationPorts.Line, LanternKeeperChoices.Line);
             Set(beat, ConversationPorts.Width, BeatWidth.Default);
+            beat.ApplyTitle();
             graph.Connect(start.GetOutputPortByName(ConversationPorts.Next), beat.GetInputPortByName(ConversationPorts.In));
 
             LinkChoice(

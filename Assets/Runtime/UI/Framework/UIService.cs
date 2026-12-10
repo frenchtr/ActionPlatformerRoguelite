@@ -116,10 +116,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             string line,
             IReadOnlyList<string> options,
             Action<int> onChosen,
-            IReadOnlyList<string> replies = null)
+            IReadOnlyList<string> replies = null,
+            string speaker = null,
+            string role = null,
+            string verb = null)
         {
             return this.boundRoot != null
-                && this.boundRoot.PushEventDialog(line, options, onChosen, replies);
+                && this.boundRoot.PushEventDialog(line, options, onChosen, replies, speaker, role, verb);
         }
 
         public bool ShowMetaShop()

@@ -113,9 +113,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                     return false;
                 }
 
-                if (string.IsNullOrWhiteSpace(ConversationGraphWalk.Text(beat, ConversationPorts.Line)))
+                if (string.IsNullOrWhiteSpace(ConversationGraphWalk.Text(beat, ConversationPorts.Line))
+                    && string.IsNullOrWhiteSpace(ConversationGraphWalk.Text(beat, ConversationPorts.Verb)))
                 {
-                    error = "A beat needs a line.";
+                    error = "A beat needs a line or a verb.";
                     return false;
                 }
 
@@ -194,10 +195,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                         continuation = followingIndex;
                     }
 
+                    ConversationGraphWalk.TryGet(beat, ConversationPorts.Speaker, out Speaker speaker);
                     record = ConversationNode.Beat(
                         beat.ID,
-                        ConversationGraphWalk.Text(beat, ConversationPorts.Speaker),
+                        speaker,
                         ConversationGraphWalk.Text(beat, ConversationPorts.Line),
+                        ConversationGraphWalk.Text(beat, ConversationPorts.Verb),
                         indices,
                         continuation);
                     return true;

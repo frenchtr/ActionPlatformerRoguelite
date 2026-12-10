@@ -13,9 +13,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
         {
         }
 
-        public EventDialogContent(string line, IReadOnlyList<string> options)
+        public EventDialogContent(
+            string line,
+            IReadOnlyList<string> options,
+            string speaker = null,
+            string role = null,
+            string verb = null)
         {
+            this.Speaker = speaker ?? string.Empty;
+            this.Role = role ?? string.Empty;
             this.Line = line ?? string.Empty;
+            this.Verb = verb ?? string.Empty;
             var count = options != null ? options.Count : 0;
             this.options = new string[count];
             for (var i = 0; i < count; i++)
@@ -24,7 +32,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
             }
         }
 
+        public string Speaker { get; }
+
+        public string Role { get; }
+
         public string Line { get; }
+
+        public string Verb { get; }
 
         public IReadOnlyList<string> Options => this.options ?? System.Array.Empty<string>();
 
@@ -38,7 +52,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
         {
             get
             {
-                if (string.IsNullOrWhiteSpace(this.Line) || this.options == null)
+                if ((string.IsNullOrWhiteSpace(this.Line) && string.IsNullOrWhiteSpace(this.Verb))
+                    || this.options == null)
                 {
                     return false;
                 }

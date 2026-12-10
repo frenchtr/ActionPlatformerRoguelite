@@ -14,13 +14,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
         }
 
         public bool TryShow(
+            Speaker speaker,
             string line,
+            string verb,
             IReadOnlyList<string> options,
             IReadOnlyList<string> replies,
             Action<int> onChosen)
         {
             return this.uiService != null
-                && this.uiService.PushEventDialog(line, options, onChosen, replies);
+                && this.uiService.PushEventDialog(
+                    line,
+                    options,
+                    onChosen,
+                    replies,
+                    speaker != null ? speaker.DisplayName : string.Empty,
+                    speaker != null ? speaker.Role : string.Empty,
+                    verb);
         }
     }
 }

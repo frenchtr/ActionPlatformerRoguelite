@@ -108,7 +108,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
                 this.pendingNext = new[] { beat.Next };
                 this.waiting = true;
                 if (this.dialog.TryShow(
+                    beat.Speaker,
                     beat.Line,
+                    beat.Verb,
                     new[] { EventDialogPresenter.ContinueLabel },
                     new[] { string.Empty },
                     this.OnChosen))
@@ -150,7 +152,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 
             this.pendingNext = next;
             this.waiting = true;
-            if (this.dialog.TryShow(beat.Line, labels, replies, this.OnChosen))
+            if (this.dialog.TryShow(beat.Speaker, beat.Line, beat.Verb, labels, replies, this.OnChosen))
             {
                 return;
             }

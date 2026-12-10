@@ -16,10 +16,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
         private Hash128 id;
 
         [SerializeField]
-        private string speaker = string.Empty;
+        private Speaker speaker;
 
         [SerializeField]
         private string line = string.Empty;
+
+        [SerializeField]
+        private string verb = string.Empty;
 
         [SerializeField]
         private string label = string.Empty;
@@ -40,9 +43,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 
         public Hash128 Id => this.id;
 
-        public string Speaker => this.speaker ?? string.Empty;
+        public Speaker Speaker => this.speaker;
 
         public string Line => this.line ?? string.Empty;
+
+        public string Verb => this.verb ?? string.Empty;
 
         public string Label => this.label ?? string.Empty;
 
@@ -56,8 +61,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
 
         public static ConversationNode Beat(
             Hash128 id,
-            string speaker,
+            Speaker speaker,
             string line,
+            string verb,
             int[] choiceIndices,
             int continuation = None)
         {
@@ -65,8 +71,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog
             {
                 kind = ConversationNodeKind.Beat,
                 id = id,
-                speaker = speaker ?? string.Empty,
+                speaker = speaker,
                 line = line ?? string.Empty,
+                verb = verb ?? string.Empty,
                 choiceIndices = choiceIndices ?? Array.Empty<int>(),
                 next = continuation,
             };

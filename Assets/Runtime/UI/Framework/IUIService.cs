@@ -52,7 +52,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             string line,
             IReadOnlyList<string> options,
             Action<int> onChosen,
-            IReadOnlyList<string> replies = null);
+            IReadOnlyList<string> replies = null,
+            string speaker = null,
+            string role = null,
+            string verb = null);
 
         bool ShowMetaShop();
 
