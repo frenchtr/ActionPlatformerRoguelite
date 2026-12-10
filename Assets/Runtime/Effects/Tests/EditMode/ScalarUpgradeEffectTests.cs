@@ -202,6 +202,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         {
             public float RecoveryDuration { get; set; }
 
+            public float WindupDuration { get; set; }
+
             public IStat Damage { get; } = new Stat();
 
             public bool IsEvolved => false;
@@ -219,6 +221,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
                 this.RecoveryDuration = Mathf.Max(
                     WeaponModule.MinimumRecoveryDuration,
                     this.RecoveryDuration - amount);
+            }
+
+            public void ReduceWindupDuration(float amount)
+            {
+                this.WindupDuration = Mathf.Max(
+                    WeaponModule.MinimumWindupDuration,
+                    this.WindupDuration - amount);
             }
 
             public void AddActiveDuration(float amount)

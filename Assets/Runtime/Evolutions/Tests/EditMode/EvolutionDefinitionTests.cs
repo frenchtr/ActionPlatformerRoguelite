@@ -204,6 +204,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             {
             }
 
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
             public void AddActiveDuration(float amount)
             {
             }
@@ -268,6 +272,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 
 
             public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
             {
             }
 

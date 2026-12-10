@@ -15,6 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     {
         public const float MinimumRecoveryDuration = 0.05f;
 
+        public const float MinimumWindupDuration = 0.05f;
+
         [SerializeField]
         private Ability.Ability ability;
 
@@ -158,6 +160,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.recovery.SetDuration(Mathf.Max(MinimumRecoveryDuration, this.recovery.Duration - amount));
+        }
+
+        public void ReduceWindupDuration(float amount)
+        {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            this.ResolveRefs();
+            this.CaptureBaselines();
+            if (this.charge != null)
+            {
+                this.charge.SetMaxChargeSeconds(
+                    Mathf.Max(MinimumWindupDuration, this.charge.MaxChargeSeconds - amount));
+                return;
+            }
+
+            if (this.windup == null)
+            {
+                return;
+            }
+
+            this.windup.SetDuration(Mathf.Max(MinimumWindupDuration, this.windup.Duration - amount));
         }
 
         public void AddActiveDuration(float amount)
