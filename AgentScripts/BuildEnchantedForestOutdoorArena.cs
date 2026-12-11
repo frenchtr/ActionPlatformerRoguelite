@@ -11,7 +11,8 @@ using UnityEngine;
 public static class BuildEnchantedForestOutdoorArena
 {
     const string ScenePath = "Assets/Scenes/SyntyKitbash/EnchantedForestOutdoorArena.unity";
-    const float HalfWidth = 18f;
+    // ~4× prior HalfWidth 18 → width ~144 with gates at x≈±72.
+    const float HalfWidth = 72f;
     static readonly List<string> Missing = new List<string>();
 
     public static string All()
@@ -48,20 +49,22 @@ public static class BuildEnchantedForestOutdoorArena
     static void BuildGround(Transform parent)
     {
         var sky = Place("SM_Env_Skydome_01", new Vector3(0f, -2f, 0f), Vector3.zero, parent, "PolygonElvenRealm");
-        sky.transform.localScale = Vector3.one * 3.5f;
+        sky.transform.localScale = Vector3.one * 5.5f;
 
         var plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
         plane.name = "GroundFill";
         plane.transform.SetParent(parent, false);
+        // Default plane is 10×10; scale covers fight floor + camera approach.
         plane.transform.position = new Vector3(0f, -0.4f, -2f);
-        plane.transform.localScale = new Vector3(14f, 1f, 12f);
+        plane.transform.localScale = new Vector3(22f, 1f, 12f);
         var material = AssetDatabase.LoadAssetAtPath<Material>(
             "Assets/Synty/PolygonNatureBiomes/PNB_Enchanted_Forest/Materials/Dirt_Grass_Triplanar_01.mat");
         var renderer = plane.GetComponent<Renderer>();
         renderer.sharedMaterial = material;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        for (var x = -28f; x <= 28f; x += 6f)
+        var grassExtentX = HalfWidth + 14f;
+        for (var x = -grassExtentX; x <= grassExtentX; x += 6f)
         {
             for (var z = -20f; z <= 18f; z += 6f)
             {
@@ -108,19 +111,23 @@ public static class BuildEnchantedForestOutdoorArena
 
     static void BuildShoulders(Transform parent)
     {
+        // Gate flanks — Travis sunk a few south rocks so mesh bottoms sit flush / out of eyeline.
         Place("SM_Env_Rock_01", new Vector3(-HalfWidth - 1.3f, 0f, -3.4f), new Vector3(0f, 18f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_Round_01", new Vector3(-HalfWidth - 2f, 0f, -6.6f), new Vector3(0f, -24f, 0f), parent, "PolygonElvenRealm");
-        Place("SM_Env_Rock_02", new Vector3(-HalfWidth - 1.4f, 0f, -10.6f), new Vector3(0f, 32f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_02", new Vector3(-HalfWidth - 1.4f, -3.8f, -10.6f), new Vector3(0f, 32f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_01", new Vector3(-HalfWidth - 1.3f, 0f, 3.35f), new Vector3(0f, 160f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_02", new Vector3(-HalfWidth - 1.6f, 0f, 7.2f), new Vector3(0f, -12f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_01", new Vector3(-HalfWidth - 1.5f, 0f, 11f), new Vector3(0f, 40f, 0f), parent, "PolygonElvenRealm");
 
         Place("SM_Env_Rock_02", new Vector3(HalfWidth + 1.4f, 0f, -3.5f), new Vector3(0f, -20f, 0f), parent, "PolygonElvenRealm");
-        Place("SM_Env_Rock_01", new Vector3(HalfWidth + 1.5f, 0f, -7.3f), new Vector3(0f, 28f, 0f), parent, "PolygonElvenRealm");
-        Place("SM_Env_Rock_Round_01", new Vector3(HalfWidth + 2.1f, 0f, -10.9f), new Vector3(0f, 14f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_01", new Vector3(HalfWidth + 1.5f, -1.18f, -7.3f), new Vector3(0f, 28f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_Round_01", new Vector3(HalfWidth + 2.1f, -1f, -10.9f), new Vector3(0f, 14f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_01", new Vector3(HalfWidth + 1.2f, 0f, 3.35f), new Vector3(0f, 200f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_02", new Vector3(HalfWidth + 2f, 0f, 7.1f), new Vector3(0f, 8f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_01", new Vector3(HalfWidth + 1.6f, 0f, 11.2f), new Vector3(0f, -30f, 0f), parent, "PolygonElvenRealm");
+
+        // Travis gap fill west of the south-west shoulder (offset from old HalfWidth 18).
+        Place("SM_Env_Rock_02", new Vector3(-HalfWidth - 4.73f, -1f, -9.18f), new Vector3(0f, -70.939f, 0f), parent, "PolygonElvenRealm");
 
         Place("SM_Env_Hedge_Bush_01", new Vector3(-HalfWidth + 0.45f, 0f, -1.85f), new Vector3(0f, 20f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Hedge_Bush_01", new Vector3(-HalfWidth + 0.55f, 0f, 1.9f), new Vector3(0f, -15f, 0f), parent, "PolygonElvenRealm");
@@ -139,47 +146,64 @@ public static class BuildEnchantedForestOutdoorArena
             index++;
         }
 
+        Place("SM_Env_Rock_Cliff_02", new Vector3(-40f, 1.2f, 15.5f), new Vector3(0f, 8f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_Cliff_02", new Vector3(32f, 1.2f, 16f), new Vector3(0f, -10f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_Cliff_02", new Vector3(-10f, 1.2f, 15.5f), new Vector3(0f, 8f, 0f), parent, "PolygonElvenRealm");
         Place("SM_Env_Rock_Cliff_02", new Vector3(8f, 1.2f, 16f), new Vector3(0f, -10f, 0f), parent, "PolygonElvenRealm");
 
-        // Camera-side rim stays low and out to the edges so it does not wall off the fight.
-        Place("SM_Env_Rock_02", new Vector3(-14f, 0f, -11f), new Vector3(0f, 22f, 0f), parent, "PolygonElvenRealm");
-        Place("SM_Env_Rock_01", new Vector3(-8f, 0f, -12.5f), new Vector3(0f, -16f, 0f), parent, "PolygonElvenRealm");
-        Place("SM_Env_Rock_Round_01", new Vector3(0f, 0f, -13f), new Vector3(0f, 8f, 0f), parent, "PolygonElvenRealm");
-        Place("SM_Env_Rock_01", new Vector3(8f, 0f, -12.2f), new Vector3(0f, 30f, 0f), parent, "PolygonElvenRealm");
-        Place("SM_Env_Rock_02", new Vector3(14f, 0f, -11.2f), new Vector3(0f, -20f, 0f), parent, "PolygonElvenRealm");
+        // Camera-side rim: low / sunk (Travis) so rocks do not wall off the fight or sit in eyeline.
+        // Extend with width; keep center sparse and buried.
+        Place("SM_Env_Rock_02", new Vector3(-56f, -4.03f, -11f), new Vector3(0f, 22f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_01", new Vector3(-40f, -1.5f, -12.5f), new Vector3(0f, -16f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_02", new Vector3(-28f, -4.03f, -11.2f), new Vector3(0f, -20f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_01", new Vector3(-14f, -1.5f, -12.5f), new Vector3(0f, -16f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_Round_01", new Vector3(0f, -1f, -13f), new Vector3(0f, 8f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_01", new Vector3(14f, -2.51f, -12.2f), new Vector3(0f, 30f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_02", new Vector3(28f, -4.21f, -11.2f), new Vector3(0f, -20f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_01", new Vector3(40f, -2.51f, -12.2f), new Vector3(0f, 30f, 0f), parent, "PolygonElvenRealm");
+        Place("SM_Env_Rock_02", new Vector3(56f, -4.21f, -11f), new Vector3(0f, 22f, 0f), parent, "PolygonElvenRealm");
     }
 
     static void BuildForest(Transform parent)
     {
-        // Canopy behind / around — trunks stay off the fight plane.
-        Place("SM_Env_Tree_Giant_01", new Vector3(-8f, 11f, 28f), new Vector3(0f, 20f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Giant_02", new Vector3(12f, 11f, 30f), new Vector3(0f, -15f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Large_01", new Vector3(-14f, 0f, 20f), new Vector3(0f, 25f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Large_02", new Vector3(4f, 0f, 22f), new Vector3(0f, -18f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Large_01", new Vector3(18f, 0f, 18f), new Vector3(0f, 40f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Large_02", new Vector3(-22f, 0f, 16f), new Vector3(0f, 12f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Medium_01", new Vector3(-6f, 0f, 14f), new Vector3(0f, -30f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Medium_02", new Vector3(10f, 0f, 14.5f), new Vector3(0f, 16f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Small_01", new Vector3(-24f, 0f, 4f), new Vector3(0f, 20f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Small_02", new Vector3(24f, 0f, 3.5f), new Vector3(0f, -25f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Small_01", new Vector3(-22f, 0f, -8f), new Vector3(0f, 55f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Tree_Small_02", new Vector3(23f, 0f, -7f), new Vector3(0f, 10f, 0f), parent, "Enchanted_Forest");
+        // Canopy behind / around — trunks stay off the fight plane; side trees track width.
+        Place("SM_Env_Tree_Giant_01", new Vector3(-32f, 11f, 28f), new Vector3(0f, 20f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Giant_02", new Vector3(36f, 11f, 30f), new Vector3(0f, -15f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Giant_01", new Vector3(-8f, 11f, 32f), new Vector3(0f, -8f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Giant_02", new Vector3(12f, 11f, 34f), new Vector3(0f, 22f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Large_01", new Vector3(-56f, 0f, 20f), new Vector3(0f, 25f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Large_02", new Vector3(-20f, 0f, 22f), new Vector3(0f, -18f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Large_01", new Vector3(16f, 0f, 22f), new Vector3(0f, 40f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Large_02", new Vector3(52f, 0f, 18f), new Vector3(0f, 12f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Large_01", new Vector3(-40f, 0f, 18f), new Vector3(0f, -12f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Large_02", new Vector3(40f, 0f, 20f), new Vector3(0f, 28f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Medium_01", new Vector3(-24f, 0f, 14f), new Vector3(0f, -30f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Medium_02", new Vector3(28f, 0f, 14.5f), new Vector3(0f, 16f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Medium_01", new Vector3(-6f, 0f, 15f), new Vector3(0f, 18f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Medium_02", new Vector3(10f, 0f, 15.5f), new Vector3(0f, -22f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Small_01", new Vector3(-HalfWidth - 6f, 0f, 4f), new Vector3(0f, 20f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Small_02", new Vector3(HalfWidth + 6f, 0f, 3.5f), new Vector3(0f, -25f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Small_01", new Vector3(-HalfWidth - 4f, 0f, -8f), new Vector3(0f, 55f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Small_02", new Vector3(HalfWidth + 5f, 0f, -7f), new Vector3(0f, 10f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Small_01", new Vector3(-48f, 0f, 6f), new Vector3(0f, 30f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Tree_Small_02", new Vector3(48f, 0f, 5f), new Vector3(0f, -18f, 0f), parent, "Enchanted_Forest");
 
-        // Sparse edge dressing only — clear kite space in the middle.
-        Place("SM_Env_Mushroom_01", new Vector3(-15f, 0f, 5.5f), new Vector3(0f, 15f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Mushroom_03", new Vector3(15.2f, 0f, 5.8f), new Vector3(0f, -20f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Mushroom_Small_Group_01", new Vector3(-12f, 0f, 4.2f), new Vector3(0f, 28f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Mushroom_Small_Group_02", new Vector3(12.4f, 0f, 4.1f), new Vector3(0f, -14f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Fern_01", new Vector3(-10f, 0f, 4.4f), new Vector3(0f, 20f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Fern_02", new Vector3(9.5f, 0f, 4.3f), new Vector3(0f, -16f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Moss_Lumps_02", new Vector3(-8f, 0f, 4.6f), new Vector3(0f, 12f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Env_Moss_Lumps_01", new Vector3(7.5f, 0f, 4.55f), new Vector3(0f, -8f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Prop_Crystal_02", new Vector3(-14.5f, 0f, 3.2f), new Vector3(0f, 25f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Prop_Crystal_04", new Vector3(14.8f, 0f, 3.4f), new Vector3(0f, -20f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Prop_Lantern_Stand_02", new Vector3(-16f, 0f, -2.5f), new Vector3(0f, 15f, 0f), parent, "Enchanted_Forest");
-        Place("SM_Prop_Lantern_02", new Vector3(16.2f, 1.4f, 2.2f), new Vector3(0f, -70f, 0f), parent, "PolygonElvenRealm");
+        // Sparse edge dressing only — clear kite space in the middle. Gate-adjacent props track HalfWidth.
+        var edge = HalfWidth - 3f;
+        Place("SM_Env_Mushroom_01", new Vector3(-edge, 0f, 5.5f), new Vector3(0f, 15f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Mushroom_03", new Vector3(edge + 0.2f, 0f, 5.8f), new Vector3(0f, -20f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Mushroom_Small_Group_01", new Vector3(-edge + 3f, 0f, 4.2f), new Vector3(0f, 28f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Mushroom_Small_Group_02", new Vector3(edge - 2.6f, 0f, 4.1f), new Vector3(0f, -14f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Fern_01", new Vector3(-edge + 5f, 0f, 4.4f), new Vector3(0f, 20f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Fern_02", new Vector3(edge - 5.5f, 0f, 4.3f), new Vector3(0f, -16f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Moss_Lumps_02", new Vector3(-edge + 7f, 0f, 4.6f), new Vector3(0f, 12f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Moss_Lumps_01", new Vector3(edge - 7.5f, 0f, 4.55f), new Vector3(0f, -8f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Prop_Crystal_02", new Vector3(-edge + 0.5f, 0f, 3.2f), new Vector3(0f, 25f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Prop_Crystal_04", new Vector3(edge + 0.8f, 0f, 3.4f), new Vector3(0f, -20f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Prop_Lantern_Stand_02", new Vector3(-edge - 1f, 0f, -2.5f), new Vector3(0f, 15f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Prop_Lantern_02", new Vector3(edge + 1.2f, 1.4f, 2.2f), new Vector3(0f, -70f, 0f), parent, "PolygonElvenRealm");
 
+        // Low mid-field dressing stays near center / slightly south — not between camera and play plane as tall props.
         Place("SM_Env_Fern_01", new Vector3(-6f, 0f, -4.5f), new Vector3(0f, 14f, 0f), parent, "Enchanted_Forest");
         Place("SM_Env_Fern_02", new Vector3(5.5f, 0f, -5f), new Vector3(0f, -24f, 0f), parent, "Enchanted_Forest");
         Place("SM_Env_Mushroom_Small_05", new Vector3(-3f, 0f, -5.5f), new Vector3(0f, 18f, 0f), parent, "Enchanted_Forest");
@@ -187,6 +211,10 @@ public static class BuildEnchantedForestOutdoorArena
         Place("SM_Env_Moss_Lumps_03", new Vector3(0.5f, 0f, -6.5f), new Vector3(0f, 10f, 0f), parent, "Enchanted_Forest");
         Place("SM_Env_Roots_Low_01", new Vector3(-4f, 0f, -7.5f), new Vector3(0f, 25f, 0f), parent, "Enchanted_Forest");
         Place("SM_Env_Roots_Low_02", new Vector3(4.5f, 0f, -7.8f), new Vector3(0f, -18f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Fern_01", new Vector3(-36f, 0f, -4.5f), new Vector3(0f, 14f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Fern_02", new Vector3(36f, 0f, -5f), new Vector3(0f, -24f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Moss_Lumps_03", new Vector3(-24f, 0f, -6.5f), new Vector3(0f, 10f, 0f), parent, "Enchanted_Forest");
+        Place("SM_Env_Moss_Lumps_01", new Vector3(24f, 0f, -6.2f), new Vector3(0f, -8f, 0f), parent, "Enchanted_Forest");
     }
 
     static void BuildLighting(Transform parent)
@@ -200,11 +228,14 @@ public static class BuildEnchantedForestOutdoorArena
         directional.intensity = 1.05f;
         directional.shadows = LightShadows.Soft;
 
-        Point(parent, "WestLantern", new Vector3(-16f, 1.3f, -2.4f), new Color(1f, 0.72f, 0.4f), 1.4f, 5.5f);
-        Point(parent, "EastLantern", new Vector3(16.2f, 1.5f, 2.1f), new Color(0.55f, 0.85f, 1f), 1.3f, 5.5f);
-        Point(parent, "CrystalWest", new Vector3(-14.5f, 1.5f, 3.2f), new Color(0.5f, 0.7f, 1f), 1.3f, 4.5f);
-        Point(parent, "CrystalEast", new Vector3(14.8f, 1.3f, 3.4f), new Color(0.7f, 0.5f, 1f), 1.2f, 4.5f);
-        Point(parent, "Clearing", new Vector3(0f, 5f, 1f), new Color(1f, 0.9f, 0.7f), 1.5f, 16f);
+        var edge = HalfWidth - 3f;
+        Point(parent, "WestLantern", new Vector3(-edge - 1f, 1.3f, -2.4f), new Color(1f, 0.72f, 0.4f), 1.4f, 5.5f);
+        Point(parent, "EastLantern", new Vector3(edge + 1.2f, 1.5f, 2.1f), new Color(0.55f, 0.85f, 1f), 1.3f, 5.5f);
+        Point(parent, "CrystalWest", new Vector3(-edge + 0.5f, 1.5f, 3.2f), new Color(0.5f, 0.7f, 1f), 1.3f, 4.5f);
+        Point(parent, "CrystalEast", new Vector3(edge + 0.8f, 1.3f, 3.4f), new Color(0.7f, 0.5f, 1f), 1.2f, 4.5f);
+        Point(parent, "Clearing", new Vector3(0f, 5f, 1f), new Color(1f, 0.9f, 0.7f), 1.5f, 28f);
+        Point(parent, "WestClearing", new Vector3(-36f, 5f, 1f), new Color(1f, 0.9f, 0.7f), 1.2f, 22f);
+        Point(parent, "EastClearing", new Vector3(36f, 5f, 1f), new Color(1f, 0.9f, 0.7f), 1.2f, 22f);
     }
 
     static void Point(Transform parent, string name, Vector3 position, Color color, float intensity, float range)

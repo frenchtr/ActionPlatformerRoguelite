@@ -29,8 +29,8 @@ public static class FrameOutdoorArena
         doorCamera.fieldOfView = 40f;
         doorCamera.nearClipPlane = 0.1f;
         doorCamera.clearFlags = CameraClearFlags.Skybox;
-        door.transform.position = new Vector3(-14f, 1.6f, -6f);
-        door.transform.LookAt(new Vector3(-18f, 1.4f, 0f));
+        door.transform.position = new Vector3(-68f, 1.6f, -6f);
+        door.transform.LookAt(new Vector3(-72f, 1.4f, 0f));
         return "framed";
     }
 
