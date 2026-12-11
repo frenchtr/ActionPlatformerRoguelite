@@ -30,7 +30,7 @@ Source: Will Armstrong, [Unite 2016 — Mecanim Bonsai: Lessons from Firewatch a
 
 Rebuild with **Tools/Player/Build Mecanim Animator**. That menu also rewires the player, horde, elite, and boss prefabs.
 
-The motor owns velocity. `applyRootMotion` stays off. The dash pose is the in-place clip, and dash travel comes from the sampled horizontal curve on `DashModule`. Locomotion, jump, and backstep stay on the motor.
+The motor owns velocity. `applyRootMotion` stays off. The dash pose is the in-place clip, and dash travel is constant `DashSpeed` for the whole window. Locomotion, jump, and backstep stay on the motor.
 
 ## The graph already here
 

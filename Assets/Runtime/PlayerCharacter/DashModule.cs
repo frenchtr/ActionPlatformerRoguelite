@@ -32,6 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private LayerMask exitClearanceMask = ~0;
 
+        // Sampled dash-clip curve. Play ignores it and holds DashSpeed for the whole dash.
         [SerializeField]
         private AnimationCurve travel = new AnimationCurve();
 
@@ -217,33 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.FacingSign = this.dashDirection;
             velocity.y = 0f;
             velocity.z = 0f;
-            velocity.x = this.DashVelocityX(context.DeltaTime);
-        }
-
-        private float DashVelocityX(float deltaTime)
-        {
-            if (this.Duration <= DashRootMotion.DeltaEpsilon)
-            {
-                return this.dashDirection * this.DashSpeed;
-            }
-
-            var elapsed = this.Duration - this.timeRemaining;
-            var u0 = Mathf.Clamp01(elapsed / this.Duration);
-            var u1 = Mathf.Clamp01((elapsed + deltaTime) / this.Duration);
-            if (!DashRootMotion.TryCurveVelocityX(
-                    this.travel,
-                    u0,
-                    u1,
-                    deltaTime,
-                    this.dashDirection,
-                    this.DashSpeed,
-                    this.Duration,
-                    out var velocityX))
-            {
-                return this.dashDirection * this.DashSpeed;
-            }
-
-            return velocityX;
+            velocity.x = this.dashDirection * this.DashSpeed;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)
