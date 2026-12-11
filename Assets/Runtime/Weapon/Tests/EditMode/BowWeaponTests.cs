@@ -157,6 +157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         [Test]
         public void FullDraw_FliesFartherThanATap()
         {
+            this.PlaceEnemy(80f);
             this.ReleaseTap();
             var tap = FindArrow();
             tap.Tick(0.1f);
@@ -173,6 +174,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(full.transform.position.x - origin, Is.GreaterThan(tapX + 1f));
             Object.DestroyImmediate(full.gameObject);
+        }
+
+        [Test]
+        public void MidDraw_FliesBetweenATapAndAFullDraw()
+        {
+            this.PlaceEnemy(80f);
+
+            this.ReleaseTap();
+            var tap = FindArrow();
+            var tapOrigin = tap.transform.position.x;
+            tap.Tick(0.05f);
+            var tapTravel = tap.transform.position.x - tapOrigin;
+            Object.DestroyImmediate(tap.gameObject);
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.Draw(0.375f);
+            this.Release();
+            var mid = FindArrow();
+            var midOrigin = mid.transform.position.x;
+            mid.Tick(0.05f);
+            var midTravel = mid.transform.position.x - midOrigin;
+            Object.DestroyImmediate(mid.gameObject);
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.Draw(0.75f);
+            this.Release();
+            var full = FindArrow();
+            var fullOrigin = full.transform.position.x;
+            full.Tick(0.05f);
+            var fullTravel = full.transform.position.x - fullOrigin;
+            Object.DestroyImmediate(full.gameObject);
+
+            Assert.That(tapTravel, Is.EqualTo(16f * 0.05f).Within(0.02f));
+            Assert.That(midTravel, Is.GreaterThan(tapTravel));
+            Assert.That(midTravel, Is.LessThan(fullTravel));
+            Assert.That(fullTravel, Is.EqualTo(48f * 0.05f).Within(0.02f));
         }
 
         [Test]
@@ -359,20 +398,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.UsesBow, Is.True);
             Assert.That(this.weapon.Damage.Value, Is.EqualTo(30f).Within(0.001f));
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
-            Assert.That(shot.MinSpeed, Is.EqualTo(8f).Within(0.001f));
-            Assert.That(shot.MaxSpeed, Is.EqualTo(24f).Within(0.001f));
+            Assert.That(shot.MinSpeed, Is.EqualTo(16f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(48f).Within(0.001f));
             Assert.That(charge.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.35f).Within(0.001f));
 
             this.weapon.AddActiveDuration(0.1f);
             this.weapon.AddForwardReach(2f);
             this.weapon.AddHitboxSize(0.2f);
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.85f).Within(0.001f));
-            Assert.That(shot.MaxSpeed, Is.EqualTo(26f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(50f).Within(0.001f));
             Assert.That(shot.HitboxSize.x, Is.EqualTo(0.6f).Within(0.001f));
 
             this.weapon.Reset();
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
-            Assert.That(shot.MaxSpeed, Is.EqualTo(24f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(48f).Within(0.001f));
 
             this.weapon.Equip(this.sword);
             this.PlaceEnemy(1.5f);
