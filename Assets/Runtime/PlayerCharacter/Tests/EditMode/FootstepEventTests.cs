@@ -72,6 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.Tests.
 
         [TestCase("Assets/Runtime/PlayerCharacter/PlayerCharacter.prefab")]
         [TestCase("Assets/Runtime/Enemy/MeleeEnemy.prefab")]
+        [TestCase("Assets/Runtime/Enemy/RangedEnemy.prefab")]
         [TestCase("Assets/Runtime/Elite/Elite.prefab")]
         [TestCase("Assets/Runtime/Boss/Boss.prefab")]
         public void Character_UsesTheSharedFootstepCue(string path)
