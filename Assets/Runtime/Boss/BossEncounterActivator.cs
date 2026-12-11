@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using Unity.Behavior;
 using UnityEngine;
@@ -15,7 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
     /// Keeps boss combat dormant until the run unlocks the boss room (preceding Gate)
     /// or the player enters an already-unlocked room. Prefetch can load Boss early;
     /// without this the Behavior graph would fight off-screen.
-    /// Publishes <see cref="BossEncounterStartedSignal"/> once the boss is armed and the player is in the room.
+    /// The fight itself waits for <see cref="BossEncounterBuildUp"/>: combat stays off
+    /// until that Timeline ends. <see cref="BossEncounterStartedSignal"/> is published
+    /// when the build-up starts (armed and the player is in the room).
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class BossEncounterActivator : MonoBehaviour, IDormantEncounter
@@ -39,6 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         private EncounterSession session;
         private BossArmScript armScript;
         private RoomArmingView armingView;
+        private bool combatBegun;
 
         private ISignalBus Bus => this.signalBus;
 
@@ -54,6 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.session.SuppressClearFanfare = true;
             this.session.SetRoomIdSource(this.ResolveRoomId);
             this.ResolveReferences();
+            this.SetCombatEnabled(false);
 
             if (this.room == null)
             {
@@ -64,7 +69,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return;
             }
 
-            this.SetCombatEnabled(false);
             this.session.Configure(this.Bus, this.ResolveRoomId());
         }
 
@@ -74,12 +78,82 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         }
 
         /// <summary>
-        /// Enables boss combat. Safe to call more than once.
+        /// Arms the encounter. Safe to call more than once. Combat stays off until the build-up ends.
         /// </summary>
         public void Arm()
         {
+            this.ApplyEncounterScaleOnce();
             this.session.Configure(this.Bus, this.ResolveRoomId());
             this.session.Wake();
+        }
+
+        /// <summary>
+        /// Stops combat and publishes one clear without killing the boss, so the death Timeline does not play.
+        /// </summary>
+        public string DebugForceClear()
+        {
+            if (this.session == null)
+            {
+                return "No boss encounter session.";
+            }
+
+            var already = this.session.Tracker.HasPublishedCleared;
+            this.combatBegun = true;
+            this.SetCombatEnabled(false);
+            this.session.Configure(this.Bus, this.ResolveRoomId());
+            if (this.IsDormant)
+            {
+                this.Arm();
+            }
+
+            this.session.Tracker.ClearAlive();
+            if (!already)
+            {
+                this.session.DebugForceCleared();
+            }
+
+            var roomId = this.ResolveRoomId();
+            if (string.IsNullOrEmpty(roomId))
+            {
+                roomId = "Boss";
+            }
+
+            return already
+                ? $"Boss '{roomId}' was already cleared."
+                : $"Cleared boss '{roomId}'.";
+        }
+
+        private bool encounterScaleApplied;
+
+        private void ApplyEncounterScaleOnce()
+        {
+            if (this.encounterScaleApplied)
+            {
+                return;
+            }
+
+            this.encounterScaleApplied = true;
+            EncounterStatScaler.ApplyTo(this.gameObject);
+        }
+
+        /// <summary>
+        /// Enables boss combat behaviours. Safe to call more than once.
+        /// </summary>
+        public void BeginCombat()
+        {
+            if (this.combatBegun)
+            {
+                return;
+            }
+
+            this.combatBegun = true;
+            this.SetCombatEnabled(true);
+
+            // Disabled from Awake, so the graph has not been ticking. Restart
+            // initialises it when Awake was skipped and starts it before the
+            // sensors write the player into the blackboard.
+            this.GetComponent<BehaviorGraphAgent>()?.Restart();
+            this.RefreshCombatSensors();
         }
 
         private void OnEnable()
@@ -224,12 +298,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             if (phaseSensor != null)
             {
                 list.Add(phaseSensor);
-            }
-
-            var contact = this.GetComponent<ContactDamageBehaviour>();
-            if (contact != null)
-            {
-                list.Add(contact);
             }
 
             return list.ToArray();

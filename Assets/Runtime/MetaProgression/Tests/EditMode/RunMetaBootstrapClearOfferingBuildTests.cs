@@ -1,21 +1,28 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.IncomingDamageReduction;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 {
-    public class RunMetaBootstrapClearOfferingBuildTests
+    public class RunMetaBootstrapClearBoonBuildTests
     {
         [Test]
-        public void ClearOfferingBuild_ClearsRelicsEvolutionsAndLoadouts()
+        public void ClearBoonBuild_ClearsRelicsEvolutionsAndLoadouts()
         {
             var inventory = new RelicInventory();
             var relic = CreateRelic("iron-heart");
@@ -34,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
             var host = new FakeHost(inventory, evolutions, weapon, ability);
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
             Assert.AreEqual(0, inventory.Relics.Count);
             Assert.IsFalse(inventory.Owns(relic));
@@ -46,7 +53,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
         }
 
         [Test]
-        public void ClearOfferingBuild_AllowsPreviouslyOwnedRelicAndEvolutionAgain()
+        public void ClearBoonBuild_ClearsMoveSpeedModifiersAndBlockTuning()
+        {
+            var move = new FakeMoveSpeed(8f);
+            move.MoveSpeed.AddModifier(
+                new StatModifier(new PriorityModifierGroup(0), ModifierStackingMode.Additive, 2f, this));
+            var block = new FakeBlockTuning(0.5f) { ChipDamageFraction = 0.15f };
+            var host = new CapabilityHost()
+                .With<IHasMoveSpeed>(move)
+                .With<IBlockTuning>(block);
+
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(10f).Within(0.001f));
+
+            RunMetaBootstrap.ClearBoonBuild(host);
+
+            Assert.That(move.MoveSpeed.Modifiers.Count, Is.EqualTo(0));
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(block.ResetCalls, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ClearBoonBuild_AllowsPreviouslyOwnedRelicAndEvolutionAgain()
         {
             var inventory = new RelicInventory();
             var relic = CreateRelic("keen-blade");
@@ -59,21 +87,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             weapon.Evolve(10f);
 
             var host = new FakeHost(inventory, evolutions, weapon, new FakeAbility(3f));
-            Assert.IsFalse(relic.CanOffer(host));
+            Assert.IsFalse(relic.CanApply(host));
             Assert.IsFalse(evolutions.TryAcquire("crimson-arc"));
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
-            Assert.IsTrue(relic.CanOffer(host));
+            Assert.IsTrue(relic.CanApply(host));
             Assert.IsTrue(evolutions.TryAcquire("crimson-arc"));
             Assert.IsFalse(weapon.IsEvolved);
         }
 
         [Test]
-        public void ClearOfferingBuild_ClearsTakenUniqueOfferings()
+        public void ClearBoonBuild_ClearsScalarsSustainAndTuning()
         {
-            var taken = new TakenOfferingSet();
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var scalars = new FakeRunRewardScalars();
+            scalars.XpGain.AddModifier(
+                new StatModifier(new PriorityModifierGroup(0), ModifierStackingMode.Additive, 0.5f, this));
+
+            var sustainKill = new FakeSustainRelay();
+            var sustainHit = new FakeSustainRelay();
+            sustainKill.Add(1f, 2f);
+            sustainHit.Add(3f, 0f);
+
+            var vitalRegen = new FakeVitalRegen { HealthPerSecond = 4f };
+            var damageReduction = new FakeIncomingDamageReduction { ReductionFraction = 0.4f };
+
+            var host = new CapabilityHost()
+                .With<IRunRewardScalars>(scalars)
+                .With<ISustainOnKillRelay>(sustainKill)
+                .With<ISustainOnWeaponHitRelay>(sustainHit)
+                .With<IVitalRegen>(vitalRegen)
+                .With<IIncomingDamageReduction>(damageReduction);
+
+            RunMetaBootstrap.ClearBoonBuild(host);
+
+            Assert.That(scalars.XpGain.Value, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(sustainKill.EntryCount, Is.EqualTo(0));
+            Assert.That(sustainHit.EntryCount, Is.EqualTo(0));
+            Assert.That(vitalRegen.HealthPerSecond, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(damageReduction.ReductionFraction, Is.EqualTo(0f).Within(0.001f));
+        }
+
+        [Test]
+        public void ClearBoonBuild_ClearsTakenUniqueOfferings()
+        {
+            var taken = new TakenHealSet();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = "Second Wind";
             SetField(offering, "displayName", "Second Wind");
             SetField(offering, "isUnique", true);
@@ -90,7 +149,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             Assert.IsTrue(taken.Contains(offering));
             Assert.IsFalse(offering.CanOffer(host));
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
             Assert.IsFalse(taken.Contains(offering));
             Assert.IsTrue(offering.CanOffer(host));
@@ -143,6 +202,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 this.AddDamageBonus(damageBonus);
             }
 
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
             public void Reset()
             {
                 this.IsEvolved = false;
@@ -167,6 +250,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             public IAbilityCooldown Cooldown => null;
 
             public float CooldownDuration => this.duration;
+
+            
+            public IStat Damage { get; } = null;
+
+            public IStat Radius { get; } = null;
+
+            public void ReduceCost(float amount)
+            {
+            }
+
+            public float GetAbilityCostAmount()
+            {
+                return 0f;
+            }
 
             public bool IsEvolved { get; private set; }
 
@@ -196,18 +293,151 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             }
         }
 
+        private sealed class FakeMoveSpeed : IHasMoveSpeed
+        {
+            public FakeMoveSpeed(float baseSpeed)
+            {
+                this.MoveSpeed = new Stat { Base = baseSpeed };
+            }
+
+            public IStat MoveSpeed { get; }
+        }
+
+        private sealed class FakeRunRewardScalars : IRunRewardScalars
+        {
+            public FakeRunRewardScalars()
+            {
+                this.XpGain = new Stat { Base = 1f };
+                this.GoldGain = new Stat { Base = 1f };
+                this.ShopPrice = new Stat { Base = 1f };
+            }
+
+            public IStat XpGain { get; }
+
+            public IStat GoldGain { get; }
+
+            public IStat ShopPrice { get; }
+
+            public void Reset()
+            {
+                (this.XpGain as Stat)?.ClearModifiers();
+                (this.GoldGain as Stat)?.ClearModifiers();
+                (this.ShopPrice as Stat)?.ClearModifiers();
+            }
+        }
+
+        private sealed class FakeSustainRelay : ISustainOnKillRelay, ISustainOnWeaponHitRelay
+        {
+            public int EntryCount { get; private set; }
+
+            public void Add(float health, float mana)
+            {
+                this.EntryCount++;
+            }
+
+            public void Clear()
+            {
+                this.EntryCount = 0;
+            }
+        }
+
+        private sealed class FakeVitalRegen : IVitalRegen
+        {
+            private float baseline;
+
+            public float HealthPerSecond { get; set; }
+
+            public float ManaPerSecond { get; set; }
+
+            public void AddHealthRegen(float amount) => this.HealthPerSecond += amount;
+
+            public void AddManaRegen(float amount) => this.ManaPerSecond += amount;
+
+            public void CaptureBaseline() => this.baseline = this.HealthPerSecond;
+
+            public void ResetTuning() => this.HealthPerSecond = this.baseline;
+        }
+
+        private sealed class FakeIncomingDamageReduction : IIncomingDamageReduction
+        {
+            private float baseline;
+
+            public float ReductionFraction { get; set; }
+
+            public float MaxReduction => 0.8f;
+
+            public void AddReduction(float amount) => this.ReductionFraction += amount;
+
+            public void CaptureBaseline() => this.baseline = this.ReductionFraction;
+
+            public void ResetTuning() => this.ReductionFraction = this.baseline;
+        }
+
+        private sealed class FakeBlockTuning : IBlockTuning
+        {
+            private readonly float baseline;
+
+            public FakeBlockTuning(float baseline)
+            {
+                this.baseline = baseline;
+                this.ChipDamageFraction = baseline;
+            }
+
+            public float ChipDamageFraction { get; set; }
+
+            public int ResetCalls { get; private set; }
+
+            public void CaptureBaseline()
+            {
+            }
+
+            public void SetBaseline(float chipDamageFraction)
+            {
+                this.ChipDamageFraction = chipDamageFraction;
+            }
+
+            public void ResetTuning()
+            {
+                this.ResetCalls++;
+                this.ChipDamageFraction = this.baseline;
+            }
+        }
+
+        private sealed class CapabilityHost : IRunHost
+        {
+            private readonly System.Collections.Generic.Dictionary<System.Type, object> map = new();
+
+            public CapabilityHost With<T>(T capability) where T : class
+            {
+                this.map[typeof(T)] = capability;
+                return this;
+            }
+
+            public bool TryGet<T>(out T capability) where T : class
+            {
+                if (this.map.TryGetValue(typeof(T), out var value) && value is T typed)
+                {
+                    capability = typed;
+                    return true;
+                }
+
+                capability = null;
+                return false;
+            }
+        }
+
         private sealed class FakeHasHealth : IHasHealth
         {
             public IHealth Health => null;
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IEvolutionState evolutions;
             private readonly IWeaponLoadout weapon;
             private readonly IAbilityLoadout ability;
-            private readonly ITakenOfferings taken;
+            private readonly ITakenHeals taken;
             private readonly IHasHealth health;
 
             public FakeHost(
@@ -215,7 +445,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 IEvolutionState evolutions,
                 IWeaponLoadout weapon,
                 IAbilityLoadout ability,
-                ITakenOfferings taken = null,
+                ITakenHeals taken = null,
                 IHasHealth health = null)
             {
                 this.inventory = inventory;

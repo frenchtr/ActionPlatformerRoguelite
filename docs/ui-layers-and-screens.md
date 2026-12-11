@@ -58,14 +58,15 @@ Lifecycle on `UIScreen`: `OnWillShow` → `OnShown` → `OnWillHide` → `OnHidd
 | Overlay screen | Offering (level-up choice) | `Assets/Runtime/UI/Screens/<Name>/`, hosted on Overlays at runtime |
 | Exclusive screen | Pause, Run Summary (end of run) | `Assets/Runtime/UI/Screens/<Name>/`, hosted on Screens |
 
-Offering is an **Overlay**, not an exclusive Screen: modal, pauses gameplay, HUD remains.
+Offering is an **Overlay**, not an exclusive Screen: modal, pauses gameplay, HUD remains. The window title stays "Choose an Offering". A card in that window is an Offering. Accepting a lasting card grants a **Boon** (relic, evolution, stat, weapon, ability, or max-health upgrade) that stays on the character for the run. Accepting a heal applies the instant and grants nothing. The active-icon HUD (`Assets/Runtime/UI/HUD/ActiveBoons/`) shows Boons taken this run, including ones granted by the shop, the starter kit, or an event without opening the window. Heals do not appear there. `PendingOfferingBadge` stays an Offering widget: it counts window choices still waiting.
 
 ### Deferred offering queue (APR-138)
 
 `RunUiCoordinator` owns a tagged queue (`LevelUp` / `Elite` / `Boss`):
 
-- **Level-up:** enqueue only. `PendingOfferingBadge` is a standalone HUD widget (sibling of Experience Bar, prefab at `Assets/Runtime/UI/HUD/PendingOfferingBadge/`). It shows the pending level-up count; clicking opens the next level-up overlay and pauses gameplay.
-- **Elite / boss:** enqueue on room clear via `PushEliteOffering` / `PushBossOffering`, then open immediately when idle. If another offering is already open, they wait and drain ahead of level-ups when the open overlay closes.
+- **Level-up:** enqueue only. `PendingOfferingBadge` is a standalone HUD widget (sibling of Experience Bar, prefab at `Assets/Runtime/UI/HUD/PendingOfferingBadge/`). It shows the pending level-up count and the Player/Select glyph for the device in use (the Tab key, or the gamepad View button). Clicking or pressing that binding opens the next level-up overlay and pauses gameplay. The same glyphs appear on the interact prompt, the pause Resume button, shop Leave, meta-shop Close, the offering title, each offering reroll plate, and the event-dialog hint. The reroll plate is a hint for the Secondary binding; clicking a card, or confirming it, accepts that offering. Prompt text uses the dialog ink or ember colors. The level-up button uses the same dialog option chrome as the other buttons, with an ember-deep count chip. While a level-up is waiting, it holds the ember selected look without a hover, and the button breathes: the ember chrome brightens and the button grows and shrinks from its center until the count returns to zero. The widget stays anchored to the bottom right of the screen.
+- **Elite:** enqueue on room clear via `PushEliteOffering`, then open immediately when idle. If another offering is already open, it waits and drains ahead of level-ups when the open overlay closes.
+- **Boss:** clearing the boss banks meta currency and ends the run. It does not enqueue an offering. `PushBossOffering` remains for the debug console.
 - Opening still uses the Offering overlay (and APR-48 entrance gate when present). Pending level-up drafts carry across rooms; there is no “must draft to exit” gate.
 
 ## Folder layout

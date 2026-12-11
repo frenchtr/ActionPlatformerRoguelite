@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -104,17 +105,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
             var inventory = new RelicInventory();
             var host = new FakeHost(inventory);
-            var provider = ScriptableObject.CreateInstance<RelicOfferingProvider>();
+            var provider = ScriptableObject.CreateInstance<RelicBoonProvider>();
             SetField(provider, "relics", new[] { relic });
             SetField(provider, "metaProgression", service);
 
-            var into = new List<IOffering>();
-            provider.CollectCandidates(host, into);
+            var into = new List<IBoon>();
+            provider.CollectBoons(host, into);
             Assert.That(into, Is.Empty);
 
             Assert.That(service.TryPurchase(unlock), Is.True);
             into.Clear();
-            provider.CollectCandidates(host, into);
+            provider.CollectBoons(host, into);
             Assert.That(into.Count, Is.EqualTo(1));
             Assert.That(into[0], Is.SameAs(relic));
 
@@ -160,6 +161,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             Assert.That(reloaded.Owns("starting-gold"), Is.False);
             Assert.That(wallet.Balance, Is.EqualTo(35));
             reloaded.Dispose();
+        }
+
+        [Test]
+        public void GetAdditionalOfferingRerolls_SumsOwnedAmounts()
+        {
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var first = CreateUpgrade("offering-reroll", MetaUpgradeEffectType.AdditionalOfferingRerolls, 30, 1);
+            var second = CreateUpgrade("offering-reroll-plus", MetaUpgradeEffectType.AdditionalOfferingRerolls, 40, 2);
+            var service = CreateService(wallet, first, second);
+            service.Initialize(new MetaProgressFileStore(this.tempPath));
+            wallet.Add(100);
+
+            Assert.That(service.GetAdditionalOfferingRerollsPerOffering(), Is.EqualTo(0));
+
+            Assert.That(service.TryPurchase(first), Is.True);
+            Assert.That(service.GetAdditionalOfferingRerollsPerOffering(), Is.EqualTo(1));
+
+            Assert.That(service.TryPurchase(second), Is.True);
+            Assert.That(service.GetAdditionalOfferingRerollsPerOffering(), Is.EqualTo(3));
+
+            var gold = new GoldWallet();
+            service.CreateEffectApplicator().ApplyOwnedUpgrades(gold, null);
+            Assert.That(gold.Balance, Is.EqualTo(0));
+            service.Dispose();
         }
 
         [Test]
@@ -241,7 +266,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             public IHealth Health { get; set; }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
 

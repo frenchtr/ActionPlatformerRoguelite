@@ -24,17 +24,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public void BeginRun(StarterKitDefinition kit)
         {
+            this.BeginRun(kit, null);
+        }
+
+        public void BeginRun(StarterKitDefinition kit, string weaponIdOverride)
+        {
             this.Clear();
 
             if (kit != null)
             {
-                this.weaponId = kit.WeaponId ?? string.Empty;
+                var weaponId = string.IsNullOrEmpty(weaponIdOverride)
+                    ? kit.WeaponId
+                    : weaponIdOverride;
+                this.weaponId = weaponId ?? string.Empty;
                 this.abilityId = kit.AbilityId ?? string.Empty;
             }
 
             this.isActive = true;
             Debug.Log(
                 $"[RunSession] BeginRun wipe+kit weapon={this.weaponId} ability={this.abilityId}");
+        }
+
+        public void SetAbilityId(string abilityId)
+        {
+            this.abilityId = abilityId ?? string.Empty;
         }
 
         public void EndRun()
