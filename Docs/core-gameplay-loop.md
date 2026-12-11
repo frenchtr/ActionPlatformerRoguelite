@@ -151,6 +151,8 @@ Repeat across ~2–3 regions → final boss for full-length runs.
 
 **Heal.** An Offering with an instant effect and no Boon. Mending, Second Wind, and Vital Surge stay heals. They leave the run-build list and the active-icon HUD.
 
+A prerequisite can require an owned boon, a unique heal, or the equipped starting weapon. Until it is met, the choice stays hidden from the window, the shop, and event rewards.
+
 Meta upgrades stay between-run purchases. The meta asset "Offering Reroll" stays an Offering, because it adds rerolls to the window.
 
 First-pass reward vocabulary:

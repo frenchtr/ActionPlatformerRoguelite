@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
@@ -62,8 +63,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
                 Assert.AreEqual(2, drawCount);
                 Assert.AreNotSame(a, b);
-                Assert.AreEqual("Item1", a[0].Offering.DisplayName);
-                Assert.AreEqual("Item2", b[0].Offering.DisplayName);
+                Assert.AreEqual("Item1", a[0].Choice.DisplayName);
+                Assert.AreEqual("Item2", b[0].Choice.DisplayName);
             }
             finally
             {
@@ -120,7 +121,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
                 var second = ledger.GetOrCreate("Shop", Draw);
                 Assert.AreEqual(1, second.Count);
                 Assert.AreEqual(2, drawCount);
-                Assert.AreEqual("Recovered", second[0].Offering.DisplayName);
+                Assert.AreEqual("Recovered", second[0].Choice.DisplayName);
             }
             finally
             {
@@ -149,8 +150,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
                 var redrawA = ledger.GetOrCreate("Shop_A", Draw);
                 var keepB = ledger.GetOrCreate("Shop_B", Draw);
                 Assert.AreEqual(3, drawCount);
-                Assert.AreEqual("Item3", redrawA[0].Offering.DisplayName);
-                Assert.AreEqual("Item2", keepB[0].Offering.DisplayName);
+                Assert.AreEqual("Item3", redrawA[0].Choice.DisplayName);
+                Assert.AreEqual("Item2", keepB[0].Choice.DisplayName);
             }
             finally
             {
@@ -158,17 +159,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             }
         }
 
-        private static IOffering FakeOffering(string name)
+        private static OfferingChoice FakeOffering(string name)
         {
-            return new NamedOffering(name);
+            return OfferingChoice.FromBoon(new NamedBoon(name));
         }
 
-        private sealed class NamedOffering : IOffering
+        private sealed class NamedBoon : IBoon
         {
-            public NamedOffering(string displayName)
+            public NamedBoon(string displayName)
             {
+                this.Id = displayName;
                 this.DisplayName = displayName;
             }
+
+            public string Id { get; }
 
             public string DisplayName { get; }
 
@@ -176,11 +180,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
             public Sprite Icon => null;
 
-            public OfferingKind Kind => OfferingKind.Sustain;
+            public BoonKind Kind => BoonKind.StatUpgrade;
 
             public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
 
-            public bool CanOffer(IRunHost host) => true;
+            public bool CanApply(IRunHost host) => true;
 
             public void Apply(IRunHost host)
             {

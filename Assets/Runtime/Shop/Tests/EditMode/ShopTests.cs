@@ -33,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var shop = new ShopVisit(
                 wallet,
                 host,
-                new List<ShopStockItem> { new(offering, 20) });
+                new List<ShopStockItem> { new(OfferingChoice.FromHeal(offering), 20) });
 
             var before = health.Current.Value;
             Assert.IsTrue(shop.TryBuy(0));
@@ -55,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var shop = new ShopVisit(
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                new List<ShopStockItem> { new(offering, 20) });
+                new List<ShopStockItem> { new(OfferingChoice.FromHeal(offering), 20) });
 
             Assert.IsFalse(shop.TryBuy(0));
             Assert.AreEqual(5, wallet.Balance);
@@ -82,7 +82,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var shop = new ShopVisit(
                 wallet,
                 host,
-                new List<ShopStockItem> { new(offering, 20) });
+                new List<ShopStockItem> { new(OfferingChoice.FromHeal(offering), 20) });
 
             Assert.AreEqual(15, shop.GetPrice(0));
             Assert.IsTrue(shop.TryBuy(0));
@@ -106,7 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var shop = new ShopVisit(
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                new List<ShopStockItem> { new(offering, 20) });
+                new List<ShopStockItem> { new(OfferingChoice.FromHeal(offering), 20) });
 
             Assert.AreEqual(40, shop.GoldBalance);
             Assert.IsFalse(shop.Stock[0].IsSold);
@@ -118,15 +118,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         {
             var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
             var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
-            var item = new ShopStockItem(bought, 20, restocks: 1);
+            var item = new ShopStockItem(OfferingChoice.FromHeal(bought), 20, restocks: 1);
             item.MarkSold();
 
-            Assert.IsTrue(item.TryRestock(replacement, 15));
+            Assert.IsTrue(item.TryRestock(OfferingChoice.FromHeal(replacement), 15));
             Assert.IsFalse(item.IsSold);
-            Assert.AreSame(replacement, item.Offering);
+            Assert.AreSame(replacement, item.Choice.Heal);
             Assert.AreEqual(15, item.Price);
             Assert.AreEqual(0, item.RestocksRemaining);
-            Assert.IsFalse(item.TryRestock(bought, 20));
+            Assert.IsFalse(item.TryRestock(OfferingChoice.FromHeal(bought), 20));
 
             Object.DestroyImmediate(bought);
             Object.DestroyImmediate(replacement);
@@ -137,14 +137,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         {
             var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
             var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
-            var unsold = new ShopStockItem(bought, 20, restocks: 1);
-            var spent = new ShopStockItem(bought, 20, restocks: 0);
+            var unsold = new ShopStockItem(OfferingChoice.FromHeal(bought), 20, restocks: 1);
+            var spent = new ShopStockItem(OfferingChoice.FromHeal(bought), 20, restocks: 0);
             spent.MarkSold();
 
-            Assert.IsFalse(unsold.TryRestock(replacement, 15));
-            Assert.AreSame(bought, unsold.Offering);
+            Assert.IsFalse(unsold.TryRestock(OfferingChoice.FromHeal(replacement), 15));
+            Assert.AreSame(bought, unsold.Choice.Heal);
             Assert.AreEqual(1, unsold.RestocksRemaining);
-            Assert.IsFalse(spent.TryRestock(replacement, 15));
+            Assert.IsFalse(spent.TryRestock(OfferingChoice.FromHeal(replacement), 15));
             Assert.IsTrue(spent.IsSold);
             Assert.AreEqual(0, spent.RestocksRemaining);
 
@@ -159,24 +159,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             wallet.Add(50);
             var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
             var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
-            var item = new ShopStockItem(bought, 20, restocks: 1);
+            var item = new ShopStockItem(OfferingChoice.FromHeal(bought), 20, restocks: 1);
             var shop = new ShopVisit(
                 wallet,
                 new FakeHost(new FakeHasHealth()),
                 new List<ShopStockItem> { item },
-                slot => slot.TryRestock(replacement, 15));
+                slot => slot.TryRestock(OfferingChoice.FromHeal(replacement), 15));
 
             Assert.IsTrue(shop.TryBuy(0));
             Assert.AreEqual(30, wallet.Balance);
             Assert.IsFalse(shop.Stock[0].IsSold);
-            Assert.AreSame(replacement, shop.Stock[0].Offering);
+            Assert.AreSame(replacement, shop.Stock[0].Choice.Heal);
             Assert.AreEqual(15, shop.GetPrice(0));
             Assert.AreEqual(0, shop.Stock[0].RestocksRemaining);
 
             Assert.IsTrue(shop.TryBuy(0));
             Assert.AreEqual(15, wallet.Balance);
             Assert.IsTrue(shop.Stock[0].IsSold);
-            Assert.AreSame(replacement, shop.Stock[0].Offering);
+            Assert.AreSame(replacement, shop.Stock[0].Choice.Heal);
 
             Object.DestroyImmediate(bought);
             Object.DestroyImmediate(replacement);
@@ -190,7 +190,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
             var first = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
             var second = CreateOffering("Third Wind", OfferingEffectType.Heal, 10f);
-            var item = new ShopStockItem(bought, 20, ShopStockItem.UnlimitedRestocks);
+            var item = new ShopStockItem(OfferingChoice.FromHeal(bought), 20, ShopStockItem.UnlimitedRestocks);
             var purchases = 0;
             var shop = new ShopVisit(
                 wallet,
@@ -199,18 +199,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
                 slot =>
                 {
                     purchases++;
-                    slot.TryRestock(purchases == 1 ? first : second, 15);
+                    slot.TryRestock(OfferingChoice.FromHeal(purchases == 1 ? first : second), 15);
                 });
 
             Assert.IsTrue(shop.TryBuy(0));
             Assert.IsFalse(shop.Stock[0].IsSold);
-            Assert.AreSame(first, shop.Stock[0].Offering);
+            Assert.AreSame(first, shop.Stock[0].Choice.Heal);
             Assert.AreEqual(ShopStockItem.UnlimitedRestocks, shop.Stock[0].RestocksRemaining);
 
             Assert.IsTrue(shop.TryBuy(0));
             Assert.AreEqual(45, wallet.Balance);
             Assert.IsFalse(shop.Stock[0].IsSold);
-            Assert.AreSame(second, shop.Stock[0].Offering);
+            Assert.AreSame(second, shop.Stock[0].Choice.Heal);
             Assert.AreEqual(ShopStockItem.UnlimitedRestocks, shop.Stock[0].RestocksRemaining);
 
             Object.DestroyImmediate(bought);
@@ -225,7 +225,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             wallet.Add(50);
             var bought = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
             var replacement = CreateOffering("Second Wind", OfferingEffectType.Heal, 10f);
-            var item = new ShopStockItem(bought, 20, restocks: 1);
+            var item = new ShopStockItem(OfferingChoice.FromHeal(bought), 20, restocks: 1);
             var attempts = 0;
             var shop = new ShopVisit(
                 wallet,
@@ -239,18 +239,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
                         return;
                     }
 
-                    slot.TryRestock(replacement, 15);
+                    slot.TryRestock(OfferingChoice.FromHeal(replacement), 15);
                 });
 
             Assert.IsTrue(shop.TryBuy(0));
             Assert.IsTrue(shop.Stock[0].IsSold);
             Assert.AreEqual(1, shop.Stock[0].RestocksRemaining);
-            Assert.AreSame(bought, shop.Stock[0].Offering);
+            Assert.AreSame(bought, shop.Stock[0].Choice.Heal);
 
             shop.RestockSoldSlots();
             Assert.AreEqual(2, attempts);
             Assert.IsFalse(shop.Stock[0].IsSold);
-            Assert.AreSame(replacement, shop.Stock[0].Offering);
+            Assert.AreSame(replacement, shop.Stock[0].Choice.Heal);
             Assert.AreEqual(0, shop.Stock[0].RestocksRemaining);
 
             Object.DestroyImmediate(bought);
@@ -268,7 +268,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var shop = new ShopVisit(
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                new List<ShopStockItem> { new(bought, 20, restocks: 1) },
+                new List<ShopStockItem> { new(OfferingChoice.FromHeal(bought), 20, restocks: 1) },
                 _ => calls++);
 
             Assert.IsFalse(shop.TryBuy(0));
@@ -281,9 +281,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             Object.DestroyImmediate(replacement);
         }
 
-        private static OfferingDefinition CreateOffering(string displayName, OfferingEffectType type, float amount)
+        private static HealOffering CreateOffering(string displayName, OfferingEffectType type, float amount)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = displayName;
             SetField(offering, "displayName", displayName);
             SetField(offering, "description", $"{displayName} description");

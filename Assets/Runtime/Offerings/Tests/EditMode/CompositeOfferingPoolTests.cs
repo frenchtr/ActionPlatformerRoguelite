@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -27,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var drawn = pool.Draw(3, CreateFullHost(), new System.Random(7));
 
             Assert.AreEqual(3, drawn.Count);
-            Assert.AreEqual(3, new HashSet<IOffering>(drawn).Count);
+            Assert.AreEqual(3, AssetsOf(drawn).Count);
         }
 
         [Test]
@@ -47,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.AreEqual(first.Count, second.Count);
             for (var i = 0; i < first.Count; i++)
             {
-                Assert.AreSame(first[i], second[i]);
+                Assert.AreSame(first[i].Asset, second[i].Asset);
             }
         }
 
@@ -74,10 +75,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var e = CreateSustain("E");
             var pool = CreateComposite(CreateSustainPool(a, b, c, d, e));
 
-            var drawn = pool.Draw(3, CreateFullHost(), new System.Random(1), new[] { a, b, c });
+            var drawn = pool.Draw(
+                3,
+                CreateFullHost(),
+                new System.Random(1),
+                new[] { OfferingChoice.FromHeal(a), OfferingChoice.FromHeal(b), OfferingChoice.FromHeal(c) });
 
             Assert.AreEqual(2, drawn.Count);
-            var drawnSet = new HashSet<IOffering>(drawn);
+            var drawnSet = AssetsOf(drawn);
             Assert.IsFalse(drawnSet.Contains(a));
             Assert.IsFalse(drawnSet.Contains(b));
             Assert.IsFalse(drawnSet.Contains(c));
@@ -93,21 +98,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             var pool = CreateComposite(
                 CreateSustainPool(sustain),
-                CreateStaticProvider(OfferingKind.WeaponUpgrade, weapon),
-                CreateStaticProvider(OfferingKind.AbilityUpgrade, ability));
+                CreateStaticProvider(BoonKind.WeaponUpgrade, weapon),
+                CreateStaticProvider(BoonKind.AbilityUpgrade, ability));
 
             var drawn = pool.Draw(3, CreateFullHost(), new System.Random(3));
 
             Assert.AreEqual(3, drawn.Count);
-            var kinds = new HashSet<OfferingKind>();
+            var sawHeal = false;
+            var kinds = new HashSet<BoonKind>();
             for (var i = 0; i < drawn.Count; i++)
             {
-                kinds.Add(drawn[i].Kind);
+                if (drawn[i].IsHeal)
+                {
+                    sawHeal = true;
+                }
+                else if (drawn[i].Boon != null)
+                {
+                    kinds.Add(drawn[i].Boon.Kind);
+                }
             }
 
-            Assert.That(kinds, Does.Contain(OfferingKind.Sustain));
-            Assert.That(kinds, Does.Contain(OfferingKind.WeaponUpgrade));
-            Assert.That(kinds, Does.Contain(OfferingKind.AbilityUpgrade));
+            Assert.IsTrue(sawHeal);
+            Assert.That(kinds, Does.Contain(BoonKind.WeaponUpgrade));
+            Assert.That(kinds, Does.Contain(BoonKind.AbilityUpgrade));
         }
 
         [Test]
@@ -118,23 +131,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var ability = CreateAbilityUpgrade("Quickened Focus");
             var pool = CreateComposite(
                 CreateSustainPool(sustain),
-                CreateStaticProvider(OfferingKind.WeaponUpgrade, weapon),
-                CreateStaticProvider(OfferingKind.AbilityUpgrade, ability));
+                CreateStaticProvider(BoonKind.WeaponUpgrade, weapon),
+                CreateStaticProvider(BoonKind.AbilityUpgrade, ability));
             var host = CreateFullHost();
 
-            Assert.AreSame(weapon, pool.DrawOfKind(OfferingKind.WeaponUpgrade, host, new System.Random(1)));
-            Assert.AreSame(sustain, pool.DrawOfKind(OfferingKind.Sustain, host, new System.Random(1)));
-            Assert.AreSame(ability, pool.DrawOfKind(OfferingKind.AbilityUpgrade, host, new System.Random(1)));
-            Assert.IsNull(pool.DrawOfKind(OfferingKind.Relic, host, new System.Random(1)));
+            Assert.AreSame(weapon, pool.DrawBoon(BoonKind.WeaponUpgrade, host, new System.Random(1)));
+            Assert.AreSame(sustain, pool.DrawHeal(host, new System.Random(1)));
+            Assert.AreSame(ability, pool.DrawBoon(BoonKind.AbilityUpgrade, host, new System.Random(1)));
+            Assert.IsNull(pool.DrawBoon(BoonKind.Relic, host, new System.Random(1)));
         }
 
         [Test]
         public void DrawOfKind_WhenNoneCanOffer_ReturnsNull()
         {
             var weapon = CreateWeaponUpgrade("Sharpened Edge");
-            var pool = CreateComposite(CreateStaticProvider(OfferingKind.WeaponUpgrade, weapon));
+            var pool = CreateComposite(CreateStaticProvider(BoonKind.WeaponUpgrade, weapon));
 
-            Assert.IsNull(pool.DrawOfKind(OfferingKind.WeaponUpgrade, new MultiHost(), new System.Random(1)));
+            Assert.IsNull(pool.DrawBoon(BoonKind.WeaponUpgrade, new MultiHost(), new System.Random(1)));
         }
 
         private static CompositeOfferingPool CreateComposite(params ScriptableObject[] providers)
@@ -144,24 +157,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return pool;
         }
 
-        private static OfferingPool CreateSustainPool(params OfferingDefinition[] offerings)
+        private static OfferingPool CreateSustainPool(params HealOffering[] offerings)
         {
             var pool = ScriptableObject.CreateInstance<OfferingPool>();
             SetField(pool, "offerings", offerings);
             return pool;
         }
 
-        private static StaticOfferingProvider CreateStaticProvider(OfferingKind kind, params ScriptableObject[] offerings)
+        private static StaticBoonProvider CreateStaticProvider(BoonKind kind, params ScriptableObject[] offerings)
         {
-            var provider = ScriptableObject.CreateInstance<StaticOfferingProvider>();
+            var provider = ScriptableObject.CreateInstance<StaticBoonProvider>();
             SetField(provider, "kind", kind);
             SetField(provider, "offerings", offerings);
             return provider;
         }
 
-        private static OfferingDefinition CreateSustain(string name)
+        private static HealOffering CreateSustain(string name)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = name;
             SetField(offering, "displayName", name);
             SetField(offering, "effectType", OfferingEffectType.Heal);
@@ -169,18 +182,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return offering;
         }
 
-        private static WeaponDamageUpgradeOffering CreateWeaponUpgrade(string name)
+        private static WeaponDamageBoon CreateWeaponUpgrade(string name)
         {
-            var offering = ScriptableObject.CreateInstance<WeaponDamageUpgradeOffering>();
+            var offering = ScriptableObject.CreateInstance<WeaponDamageBoon>();
             offering.name = name;
             SetField(offering, "displayName", name);
             SetField(offering, "amount", 10f);
             return offering;
         }
 
-        private static AbilityCooldownUpgradeOffering CreateAbilityUpgrade(string name)
+        private static AbilityCooldownBoon CreateAbilityUpgrade(string name)
         {
-            var offering = ScriptableObject.CreateInstance<AbilityCooldownUpgradeOffering>();
+            var offering = ScriptableObject.CreateInstance<AbilityCooldownBoon>();
             offering.name = name;
             SetField(offering, "displayName", name);
             SetField(offering, "amount", 0.5f);
@@ -193,6 +206,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 .With<IHasHealth>(new FakeHasHealth())
                 .With<IWeaponLoadout>(new FakeWeaponLoadout())
                 .With<IAbilityLoadout>(new FakeAbilityLoadout());
+        }
+
+        private static HashSet<UnityEngine.Object> AssetsOf(IReadOnlyList<OfferingChoice> drawn)
+        {
+            var assets = new HashSet<UnityEngine.Object>();
+            for (var i = 0; i < drawn.Count; i++)
+            {
+                assets.Add(drawn[i].Asset);
+            }
+
+            return assets;
         }
 
         private static void SetField(object target, string fieldName, object value)

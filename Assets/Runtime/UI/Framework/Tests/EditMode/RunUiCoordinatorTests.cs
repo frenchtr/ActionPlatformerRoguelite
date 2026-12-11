@@ -305,9 +305,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 return pool;
             }
 
-            private static OfferingDefinition CreateOffering(string displayName)
+            private static HealOffering CreateOffering(string displayName)
             {
-                var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+                var offering = ScriptableObject.CreateInstance<HealOffering>();
                 offering.name = displayName;
                 SetField(offering, "displayName", displayName);
                 SetField(offering, "description", $"{displayName} description");

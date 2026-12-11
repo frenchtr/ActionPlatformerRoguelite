@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -54,18 +55,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         {
             var offering = CreateWeaponUpgrade(isUnique: true, amount: 10f);
             var damage = new Stat { Base = 20f };
-            var taken = new TakenOfferingSet();
+            var taken = new TakenBoonSet();
             var host = new CapabilityHost()
                 .With<IWeaponLoadout>(new FakeWeaponLoadout(damage))
-                .With<ITakenOfferings>(taken);
+                .With<ITakenBoons>(taken);
 
-            Assert.IsTrue(offering.CanOffer(host));
+            Assert.IsTrue(offering.CanApply(host));
 
             offering.Apply(host);
 
             Assert.That(damage.Base, Is.EqualTo(30f));
             Assert.IsTrue(taken.Contains(offering));
-            Assert.IsFalse(offering.CanOffer(host));
+            Assert.IsFalse(offering.CanApply(host));
         }
 
         [Test]
@@ -87,21 +88,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var drawn = pool.Draw(2, host, new System.Random(1));
 
             Assert.AreEqual(1, drawn.Count);
-            Assert.AreSame(repeatable, drawn[0]);
+            Assert.AreSame(repeatable, drawn[0].Heal);
         }
 
         [Test]
-        public void PlayerPrefab_HasTakenOfferingBehaviour()
+        public void PlayerPrefab_HasTakenBoonBehaviour()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
 
             Assert.IsNotNull(prefab);
-            Assert.IsNotNull(prefab.GetComponent<TakenOfferingBehaviour>());
+            Assert.IsNotNull(prefab.GetComponent<TakenBoonBehaviour>());
         }
 
-        private static OfferingDefinition CreateSustain(string name, bool isUnique, float amount)
+        private static HealOffering CreateSustain(string name, bool isUnique, float amount)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = name;
             SetField(offering, "displayName", name);
             SetField(offering, "effectType", OfferingEffectType.Heal);
@@ -110,9 +111,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return offering;
         }
 
-        private static WeaponDamageUpgradeOffering CreateWeaponUpgrade(bool isUnique, float amount)
+        private static WeaponDamageBoon CreateWeaponUpgrade(bool isUnique, float amount)
         {
-            var offering = ScriptableObject.CreateInstance<WeaponDamageUpgradeOffering>();
+            var offering = ScriptableObject.CreateInstance<WeaponDamageBoon>();
             offering.name = "Sharpened Edge";
             SetField(offering, "displayName", "Sharpened Edge");
             SetField(offering, "amount", amount);
@@ -133,11 +134,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         {
             public SustainHost()
             {
-                this.Taken = new TakenOfferingSet();
+                this.Taken = new TakenHealSet();
                 this.Health = new Health(this, null, 100f);
             }
 
-            public TakenOfferingSet Taken { get; }
+            public TakenHealSet Taken { get; }
 
             public Health Health { get; }
 

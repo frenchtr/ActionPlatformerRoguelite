@@ -27,6 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         private bool isUnique;
         [SerializeField]
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
 
         public string Id => this.name;
 
@@ -51,7 +53,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
                 return false;
             }
 
-            return UniqueBoonRules.Allows(this.isUnique, this, host);
+            return UniqueBoonRules.Allows(this.isUnique, this, host)
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
         }
 
         public void Apply(IRunHost host)

@@ -21,11 +21,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             };
             SetOfferings(pool, offerings);
 
-            var into = new List<IOffering>();
-            pool.CollectCandidates(new FakeHost(hasHealth: true), into);
+            var into = new List<HealOffering>();
+            pool.CollectHeals(new FakeHost(hasHealth: true), into);
 
             Assert.AreEqual(3, into.Count);
-            Assert.AreEqual(OfferingKind.Sustain, pool.Kind);
         }
 
         [Test]
@@ -38,8 +37,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 CreateOffering("B"),
             });
 
-            var into = new List<IOffering>();
-            pool.CollectCandidates(new FakeHost(hasHealth: false), into);
+            var into = new List<HealOffering>();
+            pool.CollectHeals(new FakeHost(hasHealth: false), into);
 
             Assert.AreEqual(0, into.Count);
         }
@@ -55,20 +54,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 CreateOffering("C"),
             });
 
-            var into = new List<IOffering>();
-            pool.CollectCandidates(new FakeHost(hasHealth: true), into);
+            var into = new List<HealOffering>();
+            pool.CollectHeals(new FakeHost(hasHealth: true), into);
 
             Assert.AreEqual(2, into.Count);
         }
 
-        private static OfferingDefinition CreateOffering(string name)
+        private static HealOffering CreateOffering(string name)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = name;
             return offering;
         }
 
-        private static void SetOfferings(OfferingPool pool, OfferingDefinition[] offerings)
+        private static void SetOfferings(OfferingPool pool, HealOffering[] offerings)
         {
             var field = typeof(OfferingPool).GetField(
                 "offerings",

@@ -123,7 +123,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             for (var i = candidates.Count - 1; i >= 0; i--)
             {
                 var boon = candidates[i];
-                if (boon == null || !boon.CanApply(host) || IsExcluded(boon, exclude))
+                if (boon == null || !boon.CanApply(host) || IsExcluded(boon as UnityEngine.Object, exclude))
                 {
                     candidates.RemoveAt(i);
                 }

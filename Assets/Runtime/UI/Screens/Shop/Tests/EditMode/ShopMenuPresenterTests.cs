@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -360,13 +361,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             var wallet = new GoldWallet();
             wallet.Add(100);
             var bus = new SignalBus();
-            OfferingTakenSignal? taken = null;
-            bus.Subscribe<OfferingTakenSignal>(signal => taken = signal);
+            BoonGrantedSignal? taken = null;
+            bus.Subscribe<BoonGrantedSignal>(signal => taken = signal);
             var pool = CreateStockPool(
-                CreateOffering("A"),
-                CreateOffering("B"),
-                CreateOffering("C"),
-                CreateOffering("D"));
+                CreateBoon("A"),
+                CreateBoon("B"),
+                CreateBoon("C"),
+                CreateBoon("D"));
             var presenter = new ShopMenuPresenter(
                 view,
                 pool,
@@ -387,7 +388,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             presenter.Dispose();
         }
 
-        private static ShopStockPool CreateStockPool(params OfferingDefinition[] offerings)
+        private static MaxHealthBoon CreateBoon(string displayName)
+        {
+            var boon = ScriptableObject.CreateInstance<MaxHealthBoon>();
+            boon.name = displayName;
+            SetField(boon, "displayName", displayName);
+            SetField(boon, "description", displayName);
+            SetField(boon, "amount", 10f);
+            return boon;
+        }
+
+        private static ShopStockPool CreateStockPool(params ScriptableObject[] offerings)
         {
             var provider = ScriptableObject.CreateInstance<OfferingPool>();
             SetField(provider, "offerings", offerings);
@@ -403,9 +414,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             return pool;
         }
 
-        private static OfferingDefinition CreateOffering(string displayName)
+        private static HealOffering CreateOffering(string displayName)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = displayName;
             SetField(offering, "displayName", displayName);
             SetField(offering, "description", displayName);

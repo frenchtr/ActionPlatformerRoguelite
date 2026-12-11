@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
@@ -25,14 +26,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         public void GrantWeaponUpgrade_DrawsThatKind_AndDoesNotClearTheRoom()
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
-            var offering = CreateStub("Sharpened Edge", OfferingKind.WeaponUpgrade);
+            var offering = CreateStub("Sharpened Edge", BoonKind.WeaponUpgrade);
             var pool = CreatePool(offering);
             var rewards = CreateService(bus, pool);
             var clears = 0;
-            OfferingTakenSignal? taken = null;
+            BoonGrantedSignal? taken = null;
             ISignalBus listener = bus;
             listener.Subscribe<RoomClearedSignal>(_ => clears++);
-            listener.Subscribe<OfferingTakenSignal>(signal => taken = signal);
+            listener.Subscribe<BoonGrantedSignal>(signal => taken = signal);
 
             try
             {
@@ -56,8 +57,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         public void GrantSpecific_SkipsThePool()
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
-            var pooled = CreateStub("Pooled", OfferingKind.Sustain);
-            var specific = CreateStub("Promised", OfferingKind.WeaponUpgrade);
+            var pooled = CreateStub("Pooled", BoonKind.StatUpgrade);
+            var specific = CreateStub("Promised", BoonKind.WeaponUpgrade);
             var pool = CreatePool(pooled);
             var rewards = CreateService(bus, pool);
 
@@ -81,8 +82,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         public void GrantFromPool_DrawsThatPool_AndLeavesTheBoundPool()
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
-            var bound = CreateStub("Room Sustain", OfferingKind.Sustain);
-            var letter = CreateStub("Sealed Record", OfferingKind.Relic);
+            var bound = CreateStub("Room Sustain", BoonKind.StatUpgrade);
+            var letter = CreateStub("Sealed Record", BoonKind.Relic);
             var roomPool = CreatePool(bound);
             var letterPool = CreatePool(letter);
             var rewards = CreateService(bus, roomPool);
@@ -217,7 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         public void OneInvoke_CanGrantGoldAndAnOffering()
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
-            var offering = CreateStub("Savings", OfferingKind.Relic);
+            var offering = CreateStub("Savings", BoonKind.Relic);
             var pool = CreatePool(offering);
             var rewards = CreateService(bus, null);
             var player = BindPlayer(rewards, out var root);
@@ -267,7 +268,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             var rewards = CreateService(bus, null);
             var taken = 0;
             ISignalBus listener = bus;
-            listener.Subscribe<OfferingTakenSignal>(_ => taken++);
+            listener.Subscribe<BoonGrantedSignal>(_ => taken++);
             LogAssert.Expect(LogType.Warning, "[Reward] No pool to draw WeaponUpgrade.");
 
             try
@@ -290,8 +291,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             var rewards = CreateService(bus, pool);
             var taken = 0;
             ISignalBus listener = bus;
-            listener.Subscribe<OfferingTakenSignal>(_ => taken++);
-            LogAssert.Expect(LogType.Warning, "[Reward] No Relic offering could be drawn.");
+            listener.Subscribe<BoonGrantedSignal>(_ => taken++);
+            LogAssert.Expect(LogType.Warning, "[Reward] No Relic boon could be drawn.");
 
             try
             {
@@ -338,7 +339,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             return player;
         }
 
-        private static RewardStub CreateStub(string displayName, OfferingKind kind)
+        private static RewardStub CreateStub(string displayName, BoonKind kind)
         {
             var offering = ScriptableObject.CreateInstance<RewardStub>();
             offering.name = displayName;
@@ -349,7 +350,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
 
         private static CompositeOfferingPool CreatePool(RewardStub offering)
         {
-            var provider = ScriptableObject.CreateInstance<StaticOfferingProvider>();
+            var provider = ScriptableObject.CreateInstance<StaticBoonProvider>();
             SetField(provider, "kind", offering.Kind);
             SetField(provider, "offerings", new ScriptableObject[] { offering });
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
@@ -428,21 +429,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             public GoldWalletBehaviour GoldWallet { get; }
         }
 
-        private sealed class RewardStub : ScriptableObject, IOffering
+        private sealed class RewardStub : ScriptableObject, IBoon
         {
+            public string Id => this.name;
+
             public string DisplayName { get; set; } = string.Empty;
 
             public string Description => this.DisplayName;
 
             public Sprite Icon => null;
 
-            public OfferingKind Kind { get; set; }
+            public BoonKind Kind { get; set; }
 
             public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
 
             public int ApplyCount { get; private set; }
 
-            public bool CanOffer(IRunHost host) => true;
+            public bool CanApply(IRunHost host) => true;
 
             public void Apply(IRunHost host)
             {

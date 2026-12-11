@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -86,12 +87,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             weapon.Evolve(10f);
 
             var host = new FakeHost(inventory, evolutions, weapon, new FakeAbility(3f));
-            Assert.IsFalse(relic.CanOffer(host));
+            Assert.IsFalse(relic.CanApply(host));
             Assert.IsFalse(evolutions.TryAcquire("crimson-arc"));
 
             RunMetaBootstrap.ClearBoonBuild(host);
 
-            Assert.IsTrue(relic.CanOffer(host));
+            Assert.IsTrue(relic.CanApply(host));
             Assert.IsTrue(evolutions.TryAcquire("crimson-arc"));
             Assert.IsFalse(weapon.IsEvolved);
         }
@@ -130,8 +131,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
         [Test]
         public void ClearBoonBuild_ClearsTakenUniqueOfferings()
         {
-            var taken = new TakenOfferingSet();
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var taken = new TakenHealSet();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = "Second Wind";
             SetField(offering, "displayName", "Second Wind");
             SetField(offering, "isUnique", true);
@@ -432,7 +433,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             private readonly IEvolutionState evolutions;
             private readonly IWeaponLoadout weapon;
             private readonly IAbilityLoadout ability;
-            private readonly ITakenOfferings taken;
+            private readonly ITakenHeals taken;
             private readonly IHasHealth health;
 
             public FakeHost(
@@ -440,7 +441,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 IEvolutionState evolutions,
                 IWeaponLoadout weapon,
                 IAbilityLoadout ability,
-                ITakenOfferings taken = null,
+                ITakenHeals taken = null,
                 IHasHealth health = null)
             {
                 this.inventory = inventory;

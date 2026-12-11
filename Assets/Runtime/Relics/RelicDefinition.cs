@@ -32,6 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         private BuildTag[] leanToward = System.Array.Empty<BuildTag>();
         [SerializeField]
         private BuildTag[] drop = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -62,7 +64,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
                 return false;
             }
 
-            return !inventory.Owns(this);
+            return !inventory.Owns(this)
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
         }
 
         public void Apply(IRunHost host)

@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             Assert.AreEqual(4, stock.Count);
             for (var i = 0; i < stock.Count; i++)
             {
-                Assert.IsNotNull(stock[i].Offering);
+                Assert.IsNotNull(stock[i].Choice);
                 Assert.AreEqual(30, stock[i].Price);
                 Assert.IsFalse(stock[i].IsSold);
             }
@@ -81,10 +81,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var pool = CreateStockPool(offerings, stockCount: 4, defaultPrice: 30);
             var host = new FakeHost();
             var stock = pool.Draw(host, new System.Random(4));
-            var original = new IOffering[stock.Count];
+            var original = new OfferingChoice[stock.Count];
             for (var i = 0; i < stock.Count; i++)
             {
-                original[i] = stock[i].Offering;
+                original[i] = stock[i].Choice;
             }
 
             stock[0].MarkSold();
@@ -94,7 +94,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             Assert.AreEqual(30, stock[0].Price);
             for (var i = 0; i < original.Length; i++)
             {
-                Assert.AreNotSame(original[i], stock[0].Offering);
+                Assert.AreNotSame(original[i].Asset, stock[0].Choice.Asset);
             }
 
             Object.DestroyImmediate(pool);
@@ -125,11 +125,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             Assert.IsFalse(stock[0].IsSold);
             Assert.AreEqual(ShopStockItem.UnlimitedRestocks, stock[0].RestocksRemaining);
 
-            var firstReplacement = stock[0].Offering;
+            var firstReplacement = stock[0].Choice;
             stock[0].MarkSold();
             Assert.IsTrue(pool.TryRestockSlot(stock[0], host, new System.Random(4), stock));
             Assert.IsFalse(stock[0].IsSold);
-            Assert.AreNotSame(firstReplacement, stock[0].Offering);
+            Assert.AreNotSame(firstReplacement.Asset, stock[0].Choice.Asset);
             Assert.AreEqual(ShopStockItem.UnlimitedRestocks, stock[0].RestocksRemaining);
 
             Object.DestroyImmediate(pool);
@@ -146,13 +146,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var prices = ScriptableObject.CreateInstance<ShopPriceTable>();
             SetField(pool, "priceTable", prices);
             var offering = CreateOffering("A");
-            var item = new ShopStockItem(offering, 10, restocks: 1);
+            var item = new ShopStockItem(OfferingChoice.FromHeal(offering), 10, restocks: 1);
             item.MarkSold();
 
             Assert.IsFalse(pool.TryRestockSlot(item, new FakeHost(), new System.Random(1), new[] { item }));
             Assert.IsTrue(item.IsSold);
             Assert.AreEqual(1, item.RestocksRemaining);
-            Assert.AreSame(offering, item.Offering);
+            Assert.AreSame(offering, item.Choice.Heal);
 
             Object.DestroyImmediate(pool);
             Object.DestroyImmediate(prices);
@@ -166,10 +166,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             var pool = CreateStockPool(offerings, stockCount: 1, defaultPrice: 30);
             var host = new FakeHost();
             var stock = pool.Draw(host, new System.Random(1));
-            var original = stock[0].Offering;
+            var original = stock[0].Choice;
 
             Assert.IsFalse(pool.TryRestockSlot(stock[0], host, new System.Random(2), stock));
-            Assert.AreSame(original, stock[0].Offering);
+            Assert.AreSame(original, stock[0].Choice);
             Assert.AreEqual(1, stock[0].RestocksRemaining);
 
             stock[0].MarkSold();
@@ -178,7 +178,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             spent.MarkSold();
             Assert.IsFalse(pool.TryRestockSlot(spent, host, new System.Random(3), stock));
             Assert.IsTrue(spent.IsSold);
-            Assert.AreSame(original, spent.Offering);
+            Assert.AreSame(original, spent.Choice);
 
             Object.DestroyImmediate(pool);
             foreach (var offering in offerings)
@@ -188,7 +188,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         }
 
         private static ShopStockPool CreateStockPool(
-            OfferingDefinition[] offerings,
+            HealOffering[] offerings,
             int stockCount,
             int defaultPrice)
         {
@@ -209,9 +209,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             return pool;
         }
 
-        private static OfferingDefinition CreateOffering(string displayName)
+        private static HealOffering CreateOffering(string displayName)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = displayName;
             SetField(offering, "displayName", displayName);
             SetField(offering, "description", displayName);
