@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4e8a1b27d6f4e0a9b3c5d7e1f204869, type: 3}
   m_Name: Iron Skin
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.MaxHealthBoon
-  displayName: Iron Skin
-  description: Increase maximum health by 5.
+  displayName: Ironhide
+  description: "Maximum health +12, then heal 12."
   icon: {fileID: 21300000, guid: 068b3d4669e32a046b419fbcdfce8d99, type: 3}
   effects:
   - {fileID: 2000000001}

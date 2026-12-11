@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Long Breath
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: long-breath
-  displayName: Long Breath
-  description: Reduce ability cooldown by 0.2s.
-  icon: {fileID: 21300000, guid: a049e92b7fb73784da5ed6da8fa99fc7, type: 3}
+  displayName: Deep Focus
+  description: Ability cooldown is 0.2 seconds shorter.
+  icon: {fileID: 21300000, guid: 0de8aac38d7e9ef458e0981d7aa6ae5b, type: 3}
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 1

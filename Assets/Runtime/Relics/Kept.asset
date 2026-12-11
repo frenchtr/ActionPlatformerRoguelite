@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Kept
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: kept
-  displayName: Kept
-  description: Health returns on its own. The dash grants no safety.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Trollblood
+  description: Regenerate 1 health per second. Dashes grant no invulnerability.
+  icon: {fileID: 21300000, guid: ec966bb8f465b204794b24e3123c95d9, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 48

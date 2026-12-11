@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Patient Guard
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
-  displayName: Patient Guard
-  description: The parry and timed-block window stays open a little longer.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Sentinel
+  description: The parry and timed-block window lasts 0.04 seconds longer.
+  icon: {fileID: 21300000, guid: bfd070ef6ed8bd14782dad230ac8b645, type: 3}
   effects:
   - {fileID: 2000000001}
   kind: 5

@@ -17,7 +17,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
     [RequireComponent(typeof(Collider))]
     public sealed class RestHealInteractable : MonoBehaviour, IHealingSource, IManaRestoreSource
     {
-        private static readonly Collider[] OverlapBuffer = new Collider[16];
+        // Every loaded Rest used to share one static buffer. A later room's refresh
+        // could overwrite it before this rest read the player back out, so the
+        // interact press was consumed and nothing was restored.
+        private readonly Collider[] overlapBuffer = new Collider[16];
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -34,6 +37,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
         private Collider triggerCollider;
         private bool playerInRange;
         private CharacterCommandSource playerSource;
+        private HealthBehaviour playerHealth;
+        private ManaBehaviour playerMana;
         private bool promptPublished;
         private bool spent;
 
@@ -54,6 +59,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
         {
             this.playerInRange = false;
             this.playerSource = null;
+            this.playerHealth = null;
+            this.playerMana = null;
             this.PublishPrompt(false);
         }
 
@@ -83,11 +90,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
                 return;
             }
 
-            if (this.playerSource != null
-                && this.playerSource.isActiveAndEnabled
-                && this.playerSource.TryTakeInteract())
+            if (this.playerSource == null || !this.playerSource.isActiveAndEnabled)
             {
-                this.TryRestoreFromOverlap();
+                return;
+            }
+
+            var health = this.playerHealth != null ? this.playerHealth.Health : null;
+            var mana = this.playerMana != null ? this.playerMana.Mana : null;
+            if (health == null && mana == null)
+            {
+                return;
+            }
+
+            if (this.playerSource.TryTakeInteract())
+            {
+                this.TryRestore(health, mana);
             }
         }
 
@@ -143,38 +160,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
             return this.TryRestore(health, mana: null);
         }
 
-        private void TryRestoreFromOverlap()
-        {
-            if (this.spent || this.IsInputLocked() || !this.playerInRange)
-            {
-                return;
-            }
-
-            HealthBehaviour healthBehaviour = null;
-            ManaBehaviour manaBehaviour = null;
-            for (var i = 0; i < OverlapBuffer.Length; i++)
-            {
-                var hit = OverlapBuffer[i];
-                if (hit == null || !this.IsPlayer(hit))
-                {
-                    continue;
-                }
-
-                healthBehaviour ??= hit.GetComponentInParent<HealthBehaviour>();
-                manaBehaviour ??= hit.GetComponentInParent<ManaBehaviour>();
-                if (healthBehaviour != null && manaBehaviour != null)
-                {
-                    break;
-                }
-            }
-
-            this.TryRestore(healthBehaviour?.Health, manaBehaviour?.Mana);
-        }
-
         private void RefreshPlayerInRange()
         {
             this.playerInRange = false;
             this.playerSource = null;
+            this.playerHealth = null;
+            this.playerMana = null;
             if (this.triggerCollider == null)
             {
                 return;
@@ -189,7 +180,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
                 hitCount = Physics.OverlapBoxNonAlloc(
                     worldCenter,
                     halfExtents,
-                    OverlapBuffer,
+                    this.overlapBuffer,
                     this.transform.rotation,
                     ~0,
                     QueryTriggerInteraction.Collide);
@@ -199,20 +190,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
                 hitCount = Physics.OverlapSphereNonAlloc(
                     this.triggerCollider.bounds.center,
                     this.triggerCollider.bounds.extents.magnitude,
-                    OverlapBuffer,
+                    this.overlapBuffer,
                     ~0,
                     QueryTriggerInteraction.Collide);
             }
 
             for (var i = 0; i < hitCount; i++)
             {
-                var hit = OverlapBuffer[i];
-                if (hit != null && this.IsPlayer(hit))
+                var hit = this.overlapBuffer[i];
+                this.overlapBuffer[i] = null;
+                if (this.playerInRange || hit == null || !this.IsPlayer(hit))
                 {
-                    this.playerInRange = true;
-                    this.playerSource = FindActiveCommandSource(hit);
-                    return;
+                    continue;
                 }
+
+                var source = FindActiveCommandSource(hit);
+                if (source == null)
+                {
+                    continue;
+                }
+
+                this.playerInRange = true;
+                this.playerSource = source;
+                this.playerHealth = source.GetComponentInParent<HealthBehaviour>();
+                this.playerMana = source.GetComponentInParent<ManaBehaviour>();
             }
         }
 

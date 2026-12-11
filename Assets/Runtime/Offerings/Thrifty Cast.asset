@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93b9facdf40e419ba6e0568c808d0462, type: 3}
   m_Name: Thrifty Cast
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.AbilityCooldownBoon
-  displayName: Thrifty Cast
-  description: Reduce ability cost by 1.
-  icon: {fileID: 21300000, guid: ce4d428abab056a4fbcf57fcb0d7a07e, type: 3}
+  displayName: Frugal Mage
+  description: Abilities cost 1 less mana.
+  icon: {fileID: 21300000, guid: 82b132a1ea27d4a49bb007722b1e7bd6, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0

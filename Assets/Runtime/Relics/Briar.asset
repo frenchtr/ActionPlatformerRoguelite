@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Briar
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: briar
-  displayName: Briar
-  description: You take a heavier blow, and a heavy blow comes back.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Thorns
+  description: "You take 25% more damage, and the attacker takes the hit's damage back."
+  icon: {fileID: 21300000, guid: fddced1f3741fd24fa8fd77fbf3803cc, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 25

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: All In
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: all-in
-  displayName: All In
-  description: No parry and no backstep. Weapon hits land twice as hard.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Berserker
+  description: Weapon hits deal double damage. You can no longer parry or backstep.
+  icon: {fileID: 21300000, guid: b37b61abfdb6b1c47a0f6ad5c7c9466f, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 44

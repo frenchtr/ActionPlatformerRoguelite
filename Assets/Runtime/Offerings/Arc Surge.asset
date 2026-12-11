@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93b9facdf40e419ba6e0568c808d0462, type: 3}
   m_Name: Arc Surge
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.AbilityCooldownBoon
-  displayName: Arc Surge
-  description: Increase ability damage by 2.
+  displayName: Evoker
+  description: Ability damage +6.
   icon: {fileID: 21300000, guid: 2ec298e3c1a106b4f803ce8057413601, type: 3}
   effects:
   - {fileID: 2000000001}
