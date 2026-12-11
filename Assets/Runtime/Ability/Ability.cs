@@ -298,6 +298,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
         }
 
+        /// <summary>
+        /// Leaves recovery so the next cast can begin in this same call.
+        /// A follow-up that is not asked for still waits out the recovery.
+        /// </summary>
+        public bool TryChainFromRecovery()
+        {
+            if (this.state != AbilityState.Recovery)
+            {
+                return false;
+            }
+
+            this.ExitRecovery();
+            this.EndCast(cancelled: false);
+            return true;
+        }
+
         public void ResolveTargets(AbilityContext ctx)
         {
             ctx.Phase = AbilityPhase.Resolving;

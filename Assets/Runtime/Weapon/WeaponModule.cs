@@ -440,11 +440,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             var chargeHold = trigger as ChargeOnHoldTrigger;
+            var wantsShot = context.Command.AttackDown || (context.Command.AttackHeld && !this.attackHeld);
+            if (chargeHold != null
+                && !context.SuppressAttack
+                && wantsShot
+                && this.ability.State == AbilityState.Recovery)
+            {
+                this.ability.TryChainFromRecovery();
+            }
+
             var canStart = this.ability.State == AbilityState.Idle
                 && !context.SuppressAttack
                 && (chargeHold == null || !chargeHold.IsHolding);
             var started = false;
-            if (canStart && (context.Command.AttackDown || (context.Command.AttackHeld && !this.attackHeld)))
+            if (canStart && wantsShot)
             {
                 trigger.Pull();
                 started = true;
