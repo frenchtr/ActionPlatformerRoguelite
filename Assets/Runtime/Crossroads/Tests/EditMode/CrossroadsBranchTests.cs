@@ -34,6 +34,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
         }
 
         [Test]
+        public void DestinationInteractable_SetHighlighted_TogglesFeedbackLights()
+        {
+            var go = new GameObject("Destination");
+            var lightGo = new GameObject("FeedbackLight");
+            try
+            {
+                lightGo.transform.SetParent(go.transform, false);
+                var light = lightGo.AddComponent<Light>();
+                light.enabled = true;
+
+                var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
+                interactable.SetFeedbackLights(light);
+
+                Assert.That(light.enabled, Is.False, "Idle path pads keep feedback lights off.");
+
+                interactable.SetHighlighted(true);
+                Assert.That(light.enabled, Is.True, "Selected path enables runestone feedback lights.");
+
+                interactable.SetHighlighted(false);
+                Assert.That(light.enabled, Is.False, "Unselected path disables feedback lights.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void Gate_SetGateKind_Portal_IsPortal()
         {
             var go = new GameObject("PortalGate");

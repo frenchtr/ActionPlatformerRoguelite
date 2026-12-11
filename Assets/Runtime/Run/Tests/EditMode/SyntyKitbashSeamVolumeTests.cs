@@ -147,8 +147,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                     Is.True,
                     "Crossroads keeps Synty west door + east tree portal visuals (not competing Gate modules).");
 
-                Assert.That(FindChildNamed(root.transform, "DestinationA"), Is.Not.Null);
-                Assert.That(FindChildNamed(root.transform, "DestinationB"), Is.Not.Null);
+                var destA = FindChildNamed(root.transform, "DestinationA");
+                var destB = FindChildNamed(root.transform, "DestinationB");
+                Assert.That(destA, Is.Not.Null);
+                Assert.That(destB, Is.Not.Null);
+
+                var interactableA = destA.GetComponent<CrossroadsDestinationInteractable>();
+                var interactableB = destB.GetComponent<CrossroadsDestinationInteractable>();
+                Assert.That(interactableA, Is.Not.Null);
+                Assert.That(interactableB, Is.Not.Null);
+                Assert.That(destA.GetComponent<Collider>(), Is.Not.Null);
+                Assert.That(destB.GetComponent<Collider>(), Is.Not.Null);
+
+                var lightA = FindChildNamed(root.transform, "RuneA")?.GetComponent<Light>();
+                var lightB = FindChildNamed(root.transform, "RuneD")?.GetComponent<Light>();
+                Assert.That(lightA, Is.Not.Null, "Outer left runestone switch light (DestinationA feedback).");
+                Assert.That(lightB, Is.Not.Null, "Outer right runestone switch light (DestinationB feedback).");
+                Assert.That(
+                    GetFeedbackLight(interactableA),
+                    Is.SameAs(lightA),
+                    "DestinationA must toggle Lighting/RuneA.");
+                Assert.That(
+                    GetFeedbackLight(interactableB),
+                    Is.SameAs(lightB),
+                    "DestinationB must toggle Lighting/RuneD.");
+                Assert.That(lightA.enabled, Is.False, "Unselected path pad lights start disabled.");
+                Assert.That(lightB.enabled, Is.False, "Unselected path pad lights start disabled.");
+
+                interactableA.SetHighlighted(true);
+                interactableB.SetHighlighted(false);
+                Assert.That(lightA.enabled, Is.True);
+                Assert.That(lightB.enabled, Is.False);
+
+                interactableA.SetHighlighted(false);
+                interactableB.SetHighlighted(true);
+                Assert.That(lightA.enabled, Is.False);
+                Assert.That(lightB.enabled, Is.True);
             }
             finally
             {
@@ -385,6 +419,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        private static Light GetFeedbackLight(CrossroadsDestinationInteractable interactable)
+        {
+            var serialized = new SerializedObject(interactable);
+            var lights = serialized.FindProperty("feedbackLights");
+            Assert.That(lights, Is.Not.Null);
+            Assert.That(lights.arraySize, Is.GreaterThanOrEqualTo(1));
+            return lights.GetArrayElementAtIndex(0).objectReferenceValue as Light;
         }
 
         private static Vector3 FindEnterSize(GameObject root)

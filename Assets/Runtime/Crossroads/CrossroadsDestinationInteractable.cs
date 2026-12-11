@@ -40,6 +40,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         [SerializeField]
         private MeshRenderer pedestalRenderer;
 
+        [SerializeField]
+        private Light[] feedbackLights;
+
         private Collider triggerCollider;
         private InputAction interact;
         private bool playerInRange;
@@ -75,8 +78,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             if (renderer != null)
             {
                 this.pedestalBaseScale = renderer.transform.localScale;
-                this.ApplyPedestalVisual();
             }
+
+            this.ApplySelectionVisual();
+        }
+
+        /// <summary>
+        /// Kitbash / art path: enable these lights when selected, disable when idle.
+        /// </summary>
+        public void SetFeedbackLights(params Light[] lights)
+        {
+            this.feedbackLights = lights;
+            this.ApplySelectionVisual();
         }
 
         public void SetLabel(TextMesh mesh)
@@ -112,10 +125,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         public void SetHighlighted(bool highlighted)
         {
             this.selected = highlighted;
-            this.ApplyPedestalVisual();
+            this.ApplySelectionVisual();
         }
 
-        /// <summary>Audio via <see cref="InteractAcceptedSignal"/> + pedestal flash.</summary>
+        /// <summary>
+        /// Audio via <see cref="InteractAcceptedSignal"/> + light / pedestal selection feedback.
+        /// </summary>
         public void PlaySelectedFeedback()
         {
             this.SetHighlighted(true);
@@ -139,6 +154,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             {
                 this.triggerCollider.isTrigger = true;
             }
+
+            if (this.pedestalRenderer != null)
+            {
+                this.pedestalBaseScale = this.pedestalRenderer.transform.localScale;
+            }
+
+            // Idle until branch controller highlights a path (lights start disabled).
+            this.ApplySelectionVisual();
         }
 
         private void OnEnable()
@@ -188,18 +211,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
         }
 
-        private void ApplyPedestalVisual()
+        private void ApplySelectionVisual()
         {
-            if (this.pedestalRenderer == null)
+            if (this.pedestalRenderer != null)
+            {
+                this.pedestalRenderer.material.color =
+                    this.selected ? SelectedPedestalColor : IdlePedestalColor;
+                this.pedestalRenderer.transform.localScale = this.selected
+                    ? this.pedestalBaseScale * 1.15f
+                    : this.pedestalBaseScale;
+            }
+
+            if (this.feedbackLights == null)
             {
                 return;
             }
 
-            this.pedestalRenderer.material.color =
-                this.selected ? SelectedPedestalColor : IdlePedestalColor;
-            this.pedestalRenderer.transform.localScale = this.selected
-                ? this.pedestalBaseScale * 1.15f
-                : this.pedestalBaseScale;
+            for (var i = 0; i < this.feedbackLights.Length; i++)
+            {
+                var light = this.feedbackLights[i];
+                if (light != null)
+                {
+                    light.enabled = this.selected;
+                }
+            }
         }
 
         private void RefreshPlayerInRange()

@@ -543,7 +543,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2415752880674943776}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 0.75, b: 0.45, a: 1}
@@ -2227,7 +2227,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6646685736895351961}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 13
   m_Type: 2
   m_Color: {r: 0.55, g: 0.7, b: 1, a: 1}
@@ -12294,6 +12294,8 @@ MonoBehaviour:
   promptPrefix: 'Path:'
   label: {fileID: 1139080690680366390}
   pedestalRenderer: {fileID: 0}
+  feedbackLights:
+  - {fileID: 4581505646609349939}
 --- !u!114 &9022002002002002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12313,6 +12315,8 @@ MonoBehaviour:
   promptPrefix: 'Path:'
   label: {fileID: 7828948729864727502}
   pedestalRenderer: {fileID: 0}
+  feedbackLights:
+  - {fileID: 5675893003731611862}
 --- !u!114 &9022002002002003
 MonoBehaviour:
   m_ObjectHideFlags: 0

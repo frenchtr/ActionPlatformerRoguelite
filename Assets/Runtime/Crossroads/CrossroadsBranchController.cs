@@ -125,6 +125,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
             var pedestalRenderer = pedestal.GetComponent<MeshRenderer>();
 
+            var lightGo = new GameObject("FeedbackLight");
+            lightGo.transform.SetParent(go.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 1.75f, 0f);
+            var feedbackLight = lightGo.AddComponent<Light>();
+            feedbackLight.type = LightType.Point;
+            feedbackLight.color = new Color(1f, 0.85f, 0.35f);
+            feedbackLight.intensity = 1.6f;
+            feedbackLight.range = 4.5f;
+            feedbackLight.shadows = LightShadows.None;
+            feedbackLight.enabled = false;
+
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true;
             box.center = new Vector3(0f, 1f, 0f);
@@ -132,6 +143,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
             interactable.Wire(this.actions, this.signalBus, this.inputGate);
             interactable.SetPedestalRenderer(pedestalRenderer);
+            interactable.SetFeedbackLights(feedbackLight);
 
             var labelGo = new GameObject("Label");
             labelGo.transform.SetParent(go.transform, false);
