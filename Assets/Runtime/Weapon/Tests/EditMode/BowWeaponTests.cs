@@ -1,0 +1,649 @@
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
+using UnityEditor;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
+{
+    public class BowWeaponTests
+    {
+        private GameObject player;
+        private GameObject enemy;
+        private GameObject wall;
+        private WeaponModule weapon;
+        private HealthBehaviour playerHealth;
+        private HealthBehaviour enemyHealth;
+        private GameObject bow;
+        private GameObject sword;
+        private CharacterAnimator animator;
+        private RecordingAudio recorder;
+
+        [SetUp]
+        public void SetUp()
+        {
+            this.bow = CreateBowTemplate();
+            this.sword = CreateSwordTemplate();
+
+            this.player = new GameObject("BowPlayer");
+            this.player.SetActive(false);
+            this.weapon = this.player.AddComponent<WeaponModule>();
+            var body = this.player.AddComponent<CapsuleCollider>();
+            body.radius = 0.35f;
+            body.height = 1.4f;
+            body.center = new Vector3(0f, 0.7f, 0f);
+            this.playerHealth = this.player.AddComponent<HealthBehaviour>();
+            InvokeMessage(this.playerHealth, "Awake");
+            this.animator = this.player.AddComponent<CharacterAnimator>();
+            this.player.SetActive(true);
+
+            this.enemy = new GameObject("BowTarget");
+            this.enemy.SetActive(false);
+            var capsule = this.enemy.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.35f;
+            capsule.height = 1.4f;
+            capsule.center = new Vector3(0f, 0.7f, 0f);
+            this.enemyHealth = this.enemy.AddComponent<HealthBehaviour>();
+            InvokeMessage(this.enemyHealth, "Awake");
+            this.enemy.SetActive(true);
+            this.PlaceEnemy(3f);
+
+            this.weapon.Equip(this.bow);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            var arrows = Object.FindObjectsByType<ArrowProjectile>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (var i = 0; i < arrows.Length; i++)
+            {
+                if (arrows[i] != null)
+                {
+                    Object.DestroyImmediate(arrows[i].gameObject);
+                }
+            }
+
+            if (this.wall != null)
+            {
+                Object.DestroyImmediate(this.wall);
+            }
+
+            if (this.player != null)
+            {
+                Object.DestroyImmediate(this.player);
+            }
+
+            if (this.enemy != null)
+            {
+                Object.DestroyImmediate(this.enemy);
+            }
+
+            if (this.bow != null)
+            {
+                Object.DestroyImmediate(this.bow);
+            }
+
+            if (this.sword != null)
+            {
+                Object.DestroyImmediate(this.sword);
+            }
+        }
+
+        [Test]
+        public void Tap_DealsTheMinimumFraction_AndDoesNotFireAgainDuringRecovery()
+        {
+            this.ReleaseTap();
+
+            var arrow = FindArrow();
+            Assert.That(arrow, Is.Not.Null);
+            Assert.That(arrow.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+            Object.DestroyImmediate(arrow.gameObject);
+
+            this.ReleaseTap();
+
+            Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+        }
+
+        [Test]
+        public void FullDraw_DealsFullDamage_AndHoldingLongerDoesNotFire()
+        {
+            this.BeginDraw();
+            this.Draw(0.75f);
+            this.Draw(0.5f);
+
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(FindArrow(), Is.Null);
+
+            this.Release();
+            this.FlyUntilHit();
+
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(70f).Within(0.001f));
+            Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+        }
+
+        [Test]
+        public void WindupReduction_ShortensTheDraw_AndAFullHoldStillDealsFullDamage()
+        {
+            var charge = this.player.GetComponentInChildren<ChargeOnHoldTrigger>();
+            this.weapon.ReduceWindupDuration(0.25f);
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.5f).Within(0.001f));
+
+            this.BeginDraw();
+            this.Draw(0.5f);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
+            this.Release();
+            this.FlyUntilHit();
+
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(70f).Within(0.001f));
+
+            this.weapon.ReduceWindupDuration(5f);
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(WeaponModule.MinimumWindupDuration).Within(0.001f));
+
+            this.weapon.Reset();
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
+        }
+
+        [Test]
+        public void FullDraw_FliesFartherThanATap()
+        {
+            this.ReleaseTap();
+            var tap = FindArrow();
+            tap.Tick(0.1f);
+            var tapX = tap.transform.position.x;
+            Object.DestroyImmediate(tap.gameObject);
+
+            this.Step(0.35f);
+            this.BeginDraw();
+            this.Draw(0.75f);
+            this.Release();
+            var full = FindArrow();
+            var origin = full.transform.position.x;
+            full.Tick(0.1f);
+
+            Assert.That(full.transform.position.x - origin, Is.GreaterThan(tapX + 1f));
+            Object.DestroyImmediate(full.gameObject);
+        }
+
+        [Test]
+        public void Arrow_StopsOnAWall_AndDoesNotHitTheEnemyBehindIt()
+        {
+            this.wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            this.wall.name = "Wall";
+            this.wall.transform.position = new Vector3(2f, 1f, 0f);
+            this.PlaceEnemy(6f);
+            Physics.SyncTransforms();
+
+            var cues = this.BindAudio();
+            this.BeginDraw();
+            this.Draw(0.75f);
+            this.Release();
+            var arrow = FindArrow();
+            for (var i = 0; i < 8 && arrow != null; i++)
+            {
+                arrow.Tick(0.1f);
+                arrow = FindArrow();
+            }
+
+            Assert.That(arrow, Is.Null);
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(this.recorder.Played, Has.Member(cues.Surface));
+            Assert.That(this.recorder.Played, Has.No.Member(cues.Impact));
+        }
+
+        [Test]
+        public void SuppressAttack_DoesNotStartADraw()
+        {
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true, AttackHeld = true },
+                FacingSign = 1,
+                SuppressAttack = true,
+                DeltaTime = 0.016f,
+            });
+            this.Release();
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void Cancel_DropsTheDraw_AndDoesNotLoose()
+        {
+            this.BeginDraw();
+            Assert.That(this.weapon.IsDrawing, Is.True);
+
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackCancelled = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+            this.Release();
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void DrawMarker_GrowsWithCharge()
+        {
+            this.BeginDraw();
+            var feedback = this.player.GetComponentInChildren<BowDrawFeedback>();
+            Assert.That(feedback.IsShowing, Is.True);
+            var shortLength = feedback.ShownLength;
+
+            this.Draw(0.75f);
+
+            Assert.That(feedback.ShownLength, Is.GreaterThan(shortLength + 5f));
+        }
+
+        [Test]
+        public void Draw_PosesTheSwing_AndATapDoesNot()
+        {
+            var idle = this.animator.Apply(0.016f);
+            Assert.That(idle.IsSwinging, Is.False);
+
+            this.BeginDraw();
+            var drawing = this.animator.Apply(0.016f);
+
+            Assert.That(drawing.IsSwinging, Is.True);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+        }
+
+        [Test]
+        public void Equip_AppliesBowNumbers_AndShortswordRestoresTheSwing()
+        {
+            var charge = this.player.GetComponentInChildren<ChargeOnHoldTrigger>();
+            var shot = charge.GetComponent<BowShot>();
+            Assert.That(this.weapon.UsesBow, Is.True);
+            Assert.That(this.weapon.Damage.Value, Is.EqualTo(30f).Within(0.001f));
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
+            Assert.That(shot.MinSpeed, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(24f).Within(0.001f));
+            Assert.That(charge.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.35f).Within(0.001f));
+
+            this.weapon.AddActiveDuration(0.1f);
+            this.weapon.AddForwardReach(2f);
+            this.weapon.AddHitboxSize(0.2f);
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.85f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(26f).Within(0.001f));
+            Assert.That(shot.HitboxSize.x, Is.EqualTo(0.6f).Within(0.001f));
+
+            this.weapon.Reset();
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(24f).Within(0.001f));
+
+            this.weapon.Equip(this.sword);
+            this.PlaceEnemy(1.5f);
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+
+            Assert.That(this.weapon.UsesBow, Is.False);
+            Assert.That(this.player.GetComponentInChildren<ChargeOnHoldTrigger>(true), Is.Null);
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.LessThan(100f));
+        }
+
+        [Test]
+        public void CatalogPrefab_EquipsAChargedBow()
+        {
+            var asset = CatalogBow();
+            Assert.That(asset, Is.Not.Null);
+
+            this.weapon.Equip(this.sword);
+            this.weapon.Equip(asset);
+
+            Assert.That(this.weapon.UsesBow, Is.True);
+            Assert.That(this.player.GetComponentInChildren<ChargeOnHoldTrigger>(true), Is.Not.Null);
+            Assert.That(this.weapon.RangedAttackClip, Is.Not.Null);
+            Assert.That(this.weapon.RangedAttackClip.name, Is.EqualTo("RangeAttack1"));
+            Assert.That(this.weapon.RangedMoveClip.name, Is.EqualTo("RangeAttack1_Run"));
+            Assert.That(asset.GetComponentInChildren<BowShot>().ArrowVisual.name, Is.EqualTo("Archer-Arrow"));
+
+            var audio = asset.GetComponentInChildren<BowFeedbackAudio>();
+            Assert.That(audio.DrawCue.name, Is.EqualTo("Bow Draw"));
+            Assert.That(audio.ReleaseCue.name, Is.EqualTo("Bow Release"));
+            Assert.That(audio.ImpactCue.name, Is.EqualTo("Bow Impact"));
+            Assert.That(audio.DrawCue.Resource, Is.Not.Null);
+            Assert.That(audio.ReleaseCue.Resource, Is.Not.Null);
+            Assert.That(audio.ImpactCue.Resource, Is.Not.Null);
+            var grip = asset.GetComponent<HeldPropLoadout>().Pieces[0].Prefab;
+            Assert.That(grip.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh.vertexCount, Is.GreaterThan(50));
+        }
+
+        [Test]
+        public void Draw_PlaysOnce_AndReleasePlaysOnlyWhenTheArrowLooses()
+        {
+            var cues = this.BindAudio();
+            this.BeginDraw();
+            Assert.That(this.recorder.Played, Is.EqualTo(new[] { cues.Draw }));
+            this.Draw(0.2f);
+            Assert.That(this.recorder.Played.Count, Is.EqualTo(1));
+
+            this.Release();
+
+            Assert.That(this.recorder.Played, Is.EqualTo(new[] { cues.Draw, cues.Release }));
+        }
+
+        [Test]
+        public void Cancel_DoesNotPlayTheRelease()
+        {
+            var cues = this.BindAudio();
+            this.BeginDraw();
+            this.recorder.Played.Clear();
+
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackCancelled = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+
+            Assert.That(this.recorder.Played, Is.Empty);
+            Assert.That(cues.Release, Is.Not.Null);
+        }
+
+        [Test]
+        public void Arrow_PlaysImpactWhenItHits()
+        {
+            var cues = this.BindAudio();
+            this.ReleaseTap();
+            var arrow = FindArrow();
+            for (var i = 0; i < 12 && arrow != null; i++)
+            {
+                arrow.Tick(0.1f);
+                arrow = FindArrow();
+            }
+
+            Assert.That(this.recorder.Played, Has.Member(cues.Impact));
+            Assert.That(this.recorder.Played, Has.No.Member(cues.Surface));
+        }
+
+        [Test]
+        public void FullDraw_PulsesASmallShakeOnlyWhileHeldAtMax()
+        {
+            this.BeginDraw();
+            this.Draw(0.2f);
+            var feedback = this.player.GetComponentInChildren<BowDrawFeedback>();
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(0));
+
+            this.Draw(0.75f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
+            this.Draw(0.05f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
+            this.Draw(0.09f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Equip_MountsTheBowOnTheLeftBowGrip_AndASwordLoadoutReplacesIt()
+        {
+            var weaponRotation = Quaternion.Euler(10f, 20f, 30f);
+            var shieldRotation = Quaternion.Euler(0f, 90f, 0f);
+            var weaponSlot = AddSlot("RightHandSlot", HandSide.Right, new Vector3(1f, 2f, 3f), weaponRotation);
+            weaponSlot.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+            var shieldSlot = AddSlot("LeftHandSlot", HandSide.Left, new Vector3(-4f, 5f, 6f), shieldRotation);
+            var authored = new GameObject("AuthoredSword");
+            authored.transform.SetParent(weaponSlot, false);
+            var swordMesh = new GameObject("Sword");
+            var shieldMesh = new GameObject("Shield");
+            this.sword.AddComponent<HeldPropLoadout>().SetPieces(
+                Wield(swordMesh, WieldHands.Right, GripClass.Sword, HandSide.Right),
+                Wield(shieldMesh, WieldHands.Left, GripClass.Shield, HandSide.Left));
+
+            this.weapon.Equip(CatalogBow());
+
+            Assert.That(weaponSlot.localPosition, Is.EqualTo(new Vector3(1f, 2f, 3f)));
+            Assert.That(Quaternion.Dot(weaponSlot.localRotation, weaponRotation), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(weaponSlot.localScale, Is.EqualTo(new Vector3(1.5f, 1.5f, 1.5f)));
+            Assert.That(shieldSlot.localPosition, Is.EqualTo(new Vector3(-4f, 5f, 6f)));
+            Assert.That(Quaternion.Dot(shieldSlot.localRotation, shieldRotation), Is.EqualTo(1f).Within(0.0001f));
+            AssertGripsEmpty(weaponSlot);
+            var bowGrip = shieldSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Bow).transform;
+            Assert.That(bowGrip.childCount, Is.EqualTo(1));
+            var bow = bowGrip.GetChild(0);
+            Assert.That(bow.name, Is.EqualTo("RiggedBow"));
+            Assert.That(bow.localPosition, Is.EqualTo(Vector3.zero));
+            Assert.That(Quaternion.Angle(bow.localRotation, Quaternion.identity), Is.EqualTo(0f).Within(0.01f));
+            Assert.That(bow.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(shieldSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Shield).transform.childCount, Is.EqualTo(0));
+
+            this.weapon.Equip(this.sword);
+            Assert.That(weaponSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Sword).transform.GetChild(0).name, Is.EqualTo("Sword"));
+            Assert.That(shieldSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Shield).transform.GetChild(0).name, Is.EqualTo("Shield"));
+            Assert.That(bowGrip.childCount, Is.EqualTo(0));
+
+            Object.DestroyImmediate(swordMesh);
+            Object.DestroyImmediate(shieldMesh);
+        }
+
+        [Test]
+        public void Bow_SelectsTheArcherWeaponType()
+        {
+            this.weapon.Equip(this.sword);
+            this.weapon.Equip(CatalogBow());
+
+            var rig = this.player.AddComponent<Animator>();
+            rig.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+                PlayerAnimatorBuilder.ControllerPath);
+            var serialized = new SerializedObject(this.animator);
+            serialized.FindProperty("animator").objectReferenceValue = rig;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            this.animator.Apply(0.016f);
+
+            Assert.That(rig.runtimeAnimatorController, Is.SameAs(AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerAnimatorBuilder.ControllerPath)));
+            Assert.That(rig.GetInteger(CharacterAnimationParameters.WeaponType), Is.EqualTo(CharacterAnimationParameters.ArcherWeapon));
+            var set = CatalogBow().GetComponent<WeaponAnimationSet>();
+            Assert.That(set.WeaponType, Is.EqualTo(CharacterAnimationParameters.ArcherWeapon));
+            Assert.That(set.Attack.name, Is.EqualTo("RangeAttack1"));
+        }
+
+        private (SoundCue Draw, SoundCue Release, SoundCue Impact, SoundCue Surface) BindAudio()
+        {
+            this.recorder = new RecordingAudio();
+            var draw = ScriptableObject.CreateInstance<SoundCue>();
+            var release = ScriptableObject.CreateInstance<SoundCue>();
+            var impact = ScriptableObject.CreateInstance<SoundCue>();
+            var surface = ScriptableObject.CreateInstance<SoundCue>();
+            var audio = this.player.GetComponentInChildren<BowFeedbackAudio>();
+            audio.UseAudio(this.recorder);
+            audio.DrawCue = draw;
+            audio.ReleaseCue = release;
+            audio.ImpactCue = impact;
+            audio.SurfaceCue = surface;
+            return (draw, release, impact, surface);
+        }
+
+        private void BeginDraw()
+        {
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackDown = true, AttackHeld = true }, 0f));
+        }
+
+        private void Draw(float deltaTime)
+        {
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, deltaTime));
+        }
+
+        private void Release()
+        {
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+        }
+
+        private void ReleaseTap()
+        {
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackDown = true }, 0f));
+        }
+
+        private void Step(float deltaTime)
+        {
+            this.weapon.BeforeUpdate(this.Context(default, deltaTime));
+        }
+
+        private CharacterSimulationContext Context(CharacterCommand command, float deltaTime)
+        {
+            return new CharacterSimulationContext
+            {
+                Command = command,
+                FacingSign = 1,
+                DeltaTime = deltaTime,
+            };
+        }
+
+        private void FlyUntilHit()
+        {
+            var arrow = FindArrow();
+            Assert.That(arrow, Is.Not.Null);
+            for (var i = 0; i < 12 && arrow != null && this.enemyHealth.Health.Current.Value >= 100f; i++)
+            {
+                arrow.Tick(0.1f);
+                arrow = FindArrow();
+            }
+        }
+
+        private void PlaceEnemy(float x)
+        {
+            this.enemy.transform.position = new Vector3(x, 0f, 0f);
+            Physics.SyncTransforms();
+        }
+
+        private Transform AddSlot(string name, HandSide hand, Vector3 position, Quaternion rotation)
+        {
+            var slot = new GameObject(name).transform;
+            slot.SetParent(this.player.transform, false);
+            slot.localPosition = position;
+            slot.localRotation = rotation;
+            slot.gameObject.AddComponent<HeldPropSlot>().SetHand(hand);
+            var classes = new[] { GripClass.Sword, GripClass.Shield, GripClass.Greatsword, GripClass.Bow };
+            for (var i = 0; i < classes.Length; i++)
+            {
+                var grip = new GameObject(classes[i].ToString());
+                grip.transform.SetParent(slot, false);
+                grip.AddComponent<HandGrip>().SetGrip(classes[i]);
+            }
+
+            return slot;
+        }
+
+        private static HeldPropLoadout.Piece Wield(
+            GameObject mesh,
+            WieldHands hands,
+            GripClass grip,
+            HandSide mountHand)
+        {
+            var wieldable = mesh.GetComponent<Wieldable>() ?? mesh.AddComponent<Wieldable>();
+            wieldable.Configure(hands, grip, mountHand);
+            return new HeldPropLoadout.Piece(mesh);
+        }
+
+        private static void AssertGripsEmpty(Transform hand)
+        {
+            var classes = new[] { GripClass.Sword, GripClass.Shield, GripClass.Greatsword, GripClass.Bow };
+            for (var i = 0; i < classes.Length; i++)
+            {
+                Assert.That(hand.GetComponent<HeldPropSlot>().FindGrip(classes[i]).transform.childCount, Is.EqualTo(0));
+            }
+        }
+
+        private static GameObject CatalogBow()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StartingWeaponCatalog>(
+                "Assets/Runtime/Run/StartingWeapons/Starting Weapon Catalog.asset");
+            for (var i = 0; i < catalog.Weapons.Count; i++)
+            {
+                if (catalog.Weapons[i].Id == "bow")
+                {
+                    return catalog.Weapons[i].Prefab;
+                }
+            }
+
+            return null;
+        }
+
+        private static ArrowProjectile FindArrow()
+        {
+            var arrows = Object.FindObjectsByType<ArrowProjectile>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            return arrows.Length == 0 ? null : arrows[0];
+        }
+
+        private static GameObject CreateBowTemplate()
+        {
+            var template = new GameObject("Bow");
+            WeaponCast.ApplyBow(template);
+            return template;
+        }
+
+        private static GameObject CreateSwordTemplate()
+        {
+            var template = new GameObject("Shortsword");
+            var profile = WeaponProfile.Shortsword;
+            profile.WindupDuration = 0f;
+            profile.ActiveDuration = 0.12f;
+            profile.HitboxSize = new Vector3(2f, 1.6f, 1.5f);
+            profile.ForwardOffset = 1.3f;
+            WeaponCast.ApplyProfile(template, profile);
+            return template;
+        }
+
+        private static void InvokeMessage(object target, string methodName)
+        {
+            var method = target.GetType().GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.That(method, Is.Not.Null, methodName);
+            method.Invoke(target, null);
+        }
+
+        private sealed class RecordingAudio : IAudioService
+        {
+            public readonly List<SoundCue> Played = new();
+
+            public void Play(SoundCue cue)
+            {
+                this.Played.Add(cue);
+            }
+
+            public void Play(SoundCue cue, float volume)
+            {
+                this.Played.Add(cue);
+            }
+
+            public void PlayAt(SoundCue cue, Vector3 worldPosition)
+            {
+                this.Played.Add(cue);
+            }
+
+            public void Stop(SoundCue cue)
+            {
+            }
+
+            public void Crossfade(SoundCue cue, float durationSeconds)
+            {
+            }
+
+            public void TransitionTo(AudioSnapshotId snapshot)
+            {
+            }
+
+            public void SetBusVolume(AudioBus bus, float linear01)
+            {
+            }
+        }
+    }
+}

@@ -70,9 +70,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float swingStrikeTime = CharacterAnimationPose.ActiveDuration;
 
         [SerializeField]
-        private float moveSwingStrikeTime = CharacterAnimationPose.ActiveDuration;
-
-        [SerializeField]
         private float swingWindowSeconds = CharacterAnimationPose.ActiveDuration;
 
         [SerializeField]
@@ -85,7 +82,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private ICharacterActionPose[] actionPoses = System.Array.Empty<ICharacterActionPose>();
         private bool actionPosesResolved;
         private float dampedSpeed;
-        private bool moveSwingLatched;
         private bool approachLatched;
         private bool swingPoseOpen;
         private AbilityState observedAbilityState = AbilityState.Idle;
@@ -159,7 +155,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.actionPoses[i]?.Contribute(ref aiSwinging, ref aiDashing, ref aiTiming);
             }
 
-            var swinging = this.IsWeaponSwinging() || aiSwinging;
+            var drawing = this.weapon != null && this.weapon.IsDrawing;
+            var swinging = this.IsWeaponSwinging() || aiSwinging || drawing;
             var timing = this.ResolveSwingTiming(swinging, aiSwinging, aiTiming);
             var input = new CharacterAnimationInput
             {
@@ -186,18 +183,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 out sample.LocomotionWeight,
                 sample.IsBackstepping);
 
-            this.moveSwingLatched = CharacterAnimationPose.NextMoveSwing(
-                swinging,
-                this.moveSwingLatched,
-                grounded,
-                rawSpeed);
-            this.Write(sample, this.moveSwingLatched, grounded, timing);
+            this.Write(sample, grounded, timing);
             this.ApplyVisualYaw();
             return sample;
         }
 
         private SwingTiming ResolveSwingTiming(bool swinging, bool aiSwinging, SwingTiming aiTiming)
         {
+            if (this.weapon != null && this.weapon.IsDrawing)
+            {
+                var remaining = this.weapon.DrawSecondsRemaining;
+                if (this.weapon.DrawCharge >= 1f || remaining <= 0f)
+                {
+                    remaining = 0.0001f;
+                }
+
+                return new SwingTiming
+                {
+                    SecondsUntilImpact = remaining,
+                    FollowThrough = 0f,
+                    Supplied = true,
+                };
+            }
+
             if (aiSwinging && aiTiming.Supplied)
             {
                 return aiTiming;
@@ -226,7 +234,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return SwingTiming.Approach(this.swingWindowSeconds);
         }
 
-        private void Write(CharacterAnimationSample sample, bool moveSwinging, bool grounded, SwingTiming timing)
+        private void Write(CharacterAnimationSample sample, bool grounded, SwingTiming timing)
         {
             if (this.animator == null || this.animator.runtimeAnimatorController == null)
             {
@@ -242,7 +250,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetFloat(CharacterAnimationParameters.LocomotionWeight, sample.LocomotionWeight);
             this.animator.SetFloat(CharacterAnimationParameters.LocomotionPlayback, sample.LocomotionPlayback);
             this.animator.SetBool(CharacterAnimationParameters.IsSwinging, sample.IsSwinging);
-            this.animator.SetBool(CharacterAnimationParameters.IsMoveSwinging, moveSwinging);
             this.animator.SetBool(CharacterAnimationParameters.IsDashing, sample.IsDashing);
             this.animator.SetBool(CharacterAnimationParameters.IsBackstepping, sample.IsBackstepping);
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
@@ -252,10 +259,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetInteger(
                 CharacterAnimationParameters.WeaponType,
                 weaponSet != null ? weaponSet.WeaponType : CharacterAnimationParameters.KnightWeapon);
-            var strike = this.StrikeSeconds(weaponSet, moveSwinging);
             this.animator.SetFloat(
                 CharacterAnimationParameters.SwingPlayback,
-                this.SwingPlayback(sample.IsSwinging, moveSwinging, strike, timing));
+                this.SwingPlayback(sample.IsSwinging, this.StrikeSeconds(weaponSet), timing));
 
             if (this.upperLayer >= 0)
             {
@@ -264,8 +270,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     CharacterAnimationPose.UpperBodyWeight(
                         sample.IsSwinging,
                         sample.IsBlocking,
-                        sample.Dead,
-                        moveSwinging));
+                        sample.Dead));
             }
 
             if (this.deathLayer >= 0)
@@ -276,7 +281,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
         }
 
-        private float SwingPlayback(bool swinging, bool moveSwinging, float strike, SwingTiming timing)
+        private float SwingPlayback(bool swinging, float strike, SwingTiming timing)
         {
             if (!swinging)
             {
@@ -290,7 +295,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.approachLatched = true;
             }
 
-            if (this.TryReadSwing(moveSwinging, out var clipTime, out var clipLength))
+            if (this.TryReadSwing(out var clipTime, out var clipLength))
             {
                 if (clipLength > 0f)
                 {
@@ -314,7 +319,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return CharacterAnimationPose.SwingPlayback(strike, strike, strike, 0f, timing.FollowThrough);
         }
 
-        private bool TryReadSwing(bool moveSwinging, out float clipTime, out float clipLength)
+        private bool TryReadSwing(out float clipTime, out float clipLength)
         {
             clipTime = 0f;
             clipLength = 0f;
@@ -323,18 +328,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return false;
             }
 
-            var layer = moveSwinging ? 0 : this.upperLayer;
+            var layer = this.upperLayer;
             if (layer < 0 || layer >= this.animator.layerCount)
             {
                 return false;
             }
 
-            var stateName = moveSwinging
-                ? CharacterAnimationParameters.MoveSwingState
-                : CharacterAnimationParameters.SwingState;
-            var layerName = moveSwinging
-                ? CharacterAnimationParameters.BaseLayer
-                : CharacterAnimationParameters.UpperBodyLayer;
+            var stateName = CharacterAnimationParameters.SwingState;
+            var layerName = CharacterAnimationParameters.UpperBodyLayer;
             var inTransition = this.animator.IsInTransition(layer);
             var info = inTransition
                 ? this.animator.GetNextAnimatorStateInfo(layer)
@@ -409,7 +410,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            this.ReplayIfCurrent(0, CharacterAnimationParameters.MoveSwingState);
             if (this.upperLayer >= 0)
             {
                 this.ReplayIfCurrent(this.upperLayer, CharacterAnimationParameters.SwingState);
@@ -444,22 +444,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 : null;
         }
 
-        private float StrikeSeconds(WeaponAnimationSet set, bool moveSwing)
+        private float StrikeSeconds(WeaponAnimationSet set)
         {
-            var fallback = moveSwing ? this.moveSwingStrikeTime : this.swingStrikeTime;
-            if (set == null)
+            if (set != null && set.SwingStrikeTime > 0f)
             {
-                return fallback;
+                return set.SwingStrikeTime;
             }
 
-            var authored = moveSwing ? set.MoveSwingStrikeTime : set.SwingStrikeTime;
-            return authored > 0f ? authored : fallback;
+            if (this.weapon != null && this.weapon.UsesBow)
+            {
+                return ShootTime(this.weapon.RangedAttackClip, this.swingStrikeTime);
+            }
+
+            return this.swingStrikeTime;
         }
 
         private bool WeaponCasting()
         {
             var ability = this.weapon != null ? this.weapon.ActiveAbility : null;
             return ability != null && ability.State != AbilityState.Idle;
+        }
+
+        private static float ShootTime(AnimationClip clip, float fallback)
+        {
+            if (clip == null)
+            {
+                return fallback;
+            }
+
+            var events = clip.events;
+            for (var i = 0; i < events.Length; i++)
+            {
+                if (events[i].functionName == "Shoot")
+                {
+                    return events[i].time;
+                }
+            }
+
+            return Mathf.Min(fallback, clip.length);
         }
 
         private bool IsWeaponSwinging()
@@ -472,13 +494,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private bool SwingClipHasTail()
         {
-            if (this.TryReadSwing(true, out var moveTime, out var moveLength)
-                && moveLength - moveTime > CharacterAnimationPose.WeightSnap)
-            {
-                return true;
-            }
-
-            return this.TryReadSwing(false, out var swingTime, out var swingLength)
+            return this.TryReadSwing(out var swingTime, out var swingLength)
                 && swingLength - swingTime > CharacterAnimationPose.WeightSnap;
         }
 

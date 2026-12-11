@@ -26,6 +26,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 CharacterAnimationParameters.TwoHandedWeapon,
                 "2Handed@Attack1_S",
                 "2Handed@Idle.");
+            AssertSet(
+                "Assets/Runtime/Weapon/Bow.prefab",
+                CharacterAnimationParameters.ArcherWeapon,
+                "Archer@RangeAttack1.FBX",
+                "Archer@Idle1.");
             var greatsword = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/Weapon/Greatsword.prefab")
                 .GetComponent<WeaponAnimationSet>();
             Assert.That(AssetDatabase.GetAssetPath(greatsword.Block), Does.Contain("2Handed@Block."));

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7100000000000000002}
   - component: {fileID: 7100000000000000003}
   - component: {fileID: 7100000000000000004}
-  - component: {fileID: 7592914865265385154}
+  - component: {fileID: 5903679569709717892}
   m_Layer: 0
   m_Name: Greatsword
   m_TagString: Untagged
@@ -62,12 +62,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
   pieces:
-  - slot: 0
-    prefab: {fileID: 195570, guid: e7196d0541b91bf4f8cab39924cb6d49, type: 3}
-    localPosition: {x: 0, y: 0, z: 0}
-    localEulerAngles: {x: 0, y: 0, z: 0}
-    localScale: {x: 1, y: 1, z: 1}
---- !u!114 &7592914865265385154
+  - prefab: {fileID: 2933001009987689707, guid: 5407ae2a2fdf0718b9e8f15107d60d1a, type: 3}
+--- !u!114 &5903679569709717892
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

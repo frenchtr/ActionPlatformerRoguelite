@@ -64,8 +64,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(controller.layers[2].defaultWeight, Is.EqualTo(0f));
             Assert.That(controller.parameters.Any(parameter => parameter.name == CharacterAnimationParameters.WeaponType && parameter.type == AnimatorControllerParameterType.Int), Is.True);
             Assert.That(controller.layers[0].stateMachine.anyStateTransitions, Is.Empty);
+            Assert.That(controller.parameters.Any(parameter => parameter.name == "IsMoveSwinging"), Is.False);
             var machine = controller.layers[0].stateMachine;
-            Assert.That(machine.stateMachines, Has.Length.EqualTo(5));
+            Assert.That(machine.stateMachines, Has.Length.EqualTo(4));
+            Assert.That(
+                machine.stateMachines.Select(child => child.stateMachine.name),
+                Is.EquivalentTo(new[] { "Locomotion", "Airborne", "Dash", "Backstep" }));
             Assert.That(machine.entryTransitions, Has.Length.EqualTo(1));
 
             var locomotion = Machine(machine, "Locomotion");
@@ -103,7 +107,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             var backstep = Machine(machine, "Backstep");
             var placed = machine.stateMachines.ToDictionary(child => child.stateMachine.name, child => child.position);
             Assert.That(Vector3.Distance(placed["Backstep"], placed["Dash"]), Is.GreaterThan(120f));
-            Assert.That(Vector3.Distance(placed["Backstep"], placed["MoveSwing"]), Is.GreaterThan(120f));
             var knightBackstep = State(backstep, CharacterAnimationParameters.WeaponStateName(0));
             Assert.That(knightBackstep.motion.name, Is.EqualTo("DashBackward_S"));
             Assert.That(knightBackstep.speed, Is.EqualTo(0f));
@@ -127,9 +130,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(knightSwing.speed, Is.EqualTo(1f).Within(0.001f));
             Assert.That(knightSwing.speedParameterActive, Is.True);
             Assert.That(knightSwing.speedParameter, Is.EqualTo(CharacterAnimationParameters.SwingPlayback));
-            var moveSwing = State(Machine(machine, "MoveSwing"), CharacterAnimationParameters.WeaponStateName(0));
-            Assert.That(moveSwing.speedParameterActive, Is.True);
-            Assert.That(moveSwing.speedParameter, Is.EqualTo(CharacterAnimationParameters.SwingPlayback));
+            Assert.That(controller.layers[1].blendingMode, Is.EqualTo(AnimatorLayerBlendingMode.Override));
+            Assert.That(controller.layers[2].avatarMask, Is.Null);
+            var mask = controller.layers[1].avatarMask;
+            Assert.That(mask, Is.Not.Null);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.Root), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftLeg), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightLeg), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftFootIK), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightFootIK), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftHandIK), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightHandIK), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.Body), Is.True);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.Head), Is.True);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm), Is.True);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightArm), Is.True);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftFingers), Is.True);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightFingers), Is.True);
             AssertTransition(empty, swing, AnimatorConditionMode.If, CharacterAnimationParameters.IsSwinging);
             AssertTransition(empty, block, AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging);
             Assert.That(upper.anyStateTransitions, Is.Empty);
@@ -194,20 +211,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             var controller = PlayerAnimatorBuilder.BuildController(set, this.controllerPath);
             var replacement = Clip("Attack2", 0.5f, strikeAt: 0.2f);
             AssetDatabase.AddObjectToAsset(replacement, controller);
-            var moveReplacement = Clip("SpecialAttack", 0.7f);
-            AssetDatabase.AddObjectToAsset(moveReplacement, controller);
 
             var over = PlayerAnimatorBuilder.CreateOverride(
                 controller,
                 TempDirectory + "/Temp.overrideController",
-                replacement,
-                moveReplacement);
+                replacement);
 
             Assert.That(over.runtimeAnimatorController, Is.SameAs(controller));
             var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>();
             over.GetOverrides(pairs);
             Assert.That(pairs.Exists(pair => pair.Key.name == "Attack1" && pair.Value == replacement), Is.True);
-            Assert.That(pairs.Exists(pair => pair.Key.name == "MoveAttack_S" && pair.Value == moveReplacement), Is.True);
+            Assert.That(pairs.Exists(pair => pair.Key.name == "MoveAttack_S"), Is.False);
             Assert.That(
                 pairs.Exists(pair => pair.Key.name == "Idle" && (pair.Value == null || pair.Value == pair.Key)),
                 Is.True);

@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
@@ -12,9 +13,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     /// Sim driver for the weapon cast. The prefab owns the pipeline; this module owns
     /// the attack button, facing lock, loadout numbers, and the damage source.
     /// </summary>
-    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IDamageSource, IAbilityFacing, IAbilitySuppression
+    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IDamageSource, IAbilityFacing, IAbilitySuppression
     {
         public const float MinimumRecoveryDuration = 0.05f;
+
+        public const float MinimumWindupDuration = 0.05f;
 
         [SerializeField]
         private Ability.Ability ability;
@@ -40,6 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private float baselineForwardOffset;
         private float baselineImpactShake;
         private int swingFacingSign = 1;
+        private string equippedWeaponId = string.Empty;
         private ActiveWindowDelivery window;
         private TimedWindup windup;
         private TimedRecovery recovery;
@@ -48,6 +52,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private SwingFeedback feedback;
         private ImpactShakeEffect impactShake;
         private readonly List<HeldPropLoadout> presentations = new();
+        private ChargeOnHoldTrigger charge;
+        private BowShot bowShot;
+        private BowDrawFeedback drawFeedback;
+        private BowPresentation bowPresentation;
+        private BowFeedbackAudio bowAudio;
+        private bool attackHeld;
+        private bool bowEquipped;
+        private float baselineMaxDraw = 0.75f;
+        private float baselineMinDamageFraction = 0.35f;
+        private float baselineMinSpeed = 8f;
+        private float baselineMaxSpeed = 24f;
+        private float baselineLifetime = 0.6f;
+        private Vector3 baselineArrowSize = new(0.4f, 0.4f, 0.6f);
 
         public override int Priority => 30;
 
@@ -55,7 +72,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public bool IsEvolved => this.isEvolved;
 
+        public string Id => this.equippedWeaponId ?? string.Empty;
+
         public bool IsAttacking => this.ability != null && this.ability.State == AbilityState.Firing;
+
+        public bool IsDrawing => this.charge != null && this.charge.IsHolding;
+
+        public float DrawCharge => this.charge != null ? this.charge.ChargeLevel : 0f;
+
+        public float DrawSecondsRemaining => this.charge == null
+            ? 0f
+            : Mathf.Max(0f, this.charge.MaxChargeSeconds * (1f - this.charge.ChargeLevel));
+
+        public bool UsesBow => this.bowEquipped;
+
+        public AnimationClip RangedAttackClip => this.bowPresentation != null ? this.bowPresentation.LooseClip : null;
+
+        public AnimationClip RangedMoveClip => this.bowPresentation != null ? this.bowPresentation.MoveClip : null;
 
         public int FacingSign { get; private set; } = 1;
 
@@ -136,6 +169,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.recovery.SetDuration(Mathf.Max(MinimumRecoveryDuration, this.recovery.Duration - amount));
         }
 
+        public void ReduceWindupDuration(float amount)
+        {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            this.ResolveRefs();
+            this.CaptureBaselines();
+            if (this.charge != null)
+            {
+                this.charge.SetMaxChargeSeconds(
+                    Mathf.Max(MinimumWindupDuration, this.charge.MaxChargeSeconds - amount));
+                return;
+            }
+
+            if (this.windup == null)
+            {
+                return;
+            }
+
+            this.windup.SetDuration(Mathf.Max(MinimumWindupDuration, this.windup.Duration - amount));
+        }
+
         public void AddActiveDuration(float amount)
         {
             if (amount == 0f)
@@ -145,26 +202,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             this.ResolveRefs();
             this.CaptureBaselines();
-            if (this.window == null)
+            if (this.window != null)
             {
+                this.window.SetDuration(Mathf.Max(0f, this.window.Duration + amount));
                 return;
             }
 
-            this.window.SetDuration(Mathf.Max(0f, this.window.Duration + amount));
+            this.charge?.SetMaxChargeSeconds(this.charge.MaxChargeSeconds + amount);
         }
 
         public void AddHitboxSize(float additive)
         {
             this.ResolveRefs();
             this.CaptureBaselines();
-            this.resolver?.AddHitboxSize(additive);
+            if (this.resolver != null)
+            {
+                this.resolver.AddHitboxSize(additive);
+                return;
+            }
+
+            this.bowShot?.AddHitboxSize(additive);
         }
 
         public void AddForwardReach(float amount)
         {
             this.ResolveRefs();
             this.CaptureBaselines();
-            this.resolver?.AddForwardReach(amount);
+            if (this.resolver != null)
+            {
+                this.resolver.AddForwardReach(amount);
+                return;
+            }
+
+            this.bowShot?.AddSpeed(amount);
         }
 
         public void AddRiposteMultiplier(float amount)
@@ -190,9 +260,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         /// </summary>
         public void Equip(GameObject prefab)
         {
-            if (prefab == null)
+            this.equippedWeaponId = string.Empty;
+            this.TryEquipPrefab(prefab);
+        }
+
+        public void Equip(StartingWeaponDefinition definition)
+        {
+            if (definition == null)
             {
                 return;
+            }
+
+            this.equippedWeaponId = string.Empty;
+            if (!this.TryEquipPrefab(definition.Prefab))
+            {
+                return;
+            }
+
+            this.equippedWeaponId = definition.Id;
+        }
+
+        private bool TryEquipPrefab(GameObject prefab)
+        {
+            if (prefab == null)
+            {
+                return false;
             }
 
             var parent = this.ResolveWeaponsRoot();
@@ -206,7 +298,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             if (equipped == null)
             {
                 DestroyObject(instance);
-                return;
+                return false;
             }
 
             equipped.AutoBindFromSiblings();
@@ -229,7 +321,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.ApplyDefense(instance);
+            this.bowEquipped = this.charge != null;
             this.ShowPresentation(instance);
+            return true;
         }
 
         public void Reset()
@@ -241,6 +335,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.damageStat.ClearModifiers();
             this.damageStat.Base = this.baselineDamage;
             this.riposteDamageMultiplier = this.baselineRiposte;
+            if (this.damageEffect != null)
+            {
+                this.damageEffect.RiposteMultiplier = this.riposteDamageMultiplier;
+            }
+
+            if (this.bowEquipped)
+            {
+                this.charge?.SetMaxChargeSeconds(this.baselineMaxDraw);
+                this.recovery?.SetDuration(this.baselineRecoveryDuration);
+                if (this.bowShot != null)
+                {
+                    this.bowShot.MinDamageFraction = this.baselineMinDamageFraction;
+                    this.bowShot.MinSpeed = this.baselineMinSpeed;
+                    this.bowShot.MaxSpeed = this.baselineMaxSpeed;
+                    this.bowShot.Lifetime = this.baselineLifetime;
+                    this.bowShot.HitboxSize = this.baselineArrowSize;
+                }
+
+                if (this.impactShake != null)
+                {
+                    this.impactShake.Force = this.baselineImpactShake;
+                }
+
+                return;
+            }
+
             this.windup?.SetDuration(this.baselineWindupDuration);
             this.window?.SetDuration(this.baselineActiveDuration);
             this.recovery?.SetDuration(this.baselineRecoveryDuration);
@@ -248,11 +368,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 this.resolver.HitboxSize = this.baselineHitboxSize;
                 this.resolver.ForwardOffset = this.baselineForwardOffset;
-            }
-
-            if (this.damageEffect != null)
-            {
-                this.damageEffect.RiposteMultiplier = this.riposteDamageMultiplier;
             }
 
             if (this.impactShake != null)
@@ -270,7 +385,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.IsSuppressed = context.SuppressAttack;
 
             var wasFiring = this.IsAttacking;
-            if (context.Command.AttackDown && this.ability?.Trigger != null)
+            if (this.charge != null)
+            {
+                this.DriveAttack(context);
+            }
+            else if (context.Command.AttackDown && this.ability?.Trigger != null)
             {
                 this.ability.Trigger.Pull();
             }
@@ -297,6 +416,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 this.feedback?.End();
             }
+
+            this.drawFeedback?.Present(this.FacingSign, context.DeltaTime);
+        }
+
+        private void DriveAttack(CharacterSimulationContext context)
+        {
+            var trigger = this.ability?.Trigger;
+            if (trigger == null)
+            {
+                return;
+            }
+
+            if (context.Command.AttackCancelled)
+            {
+                if (trigger is ChargeOnHoldTrigger cancelled)
+                {
+                    cancelled.Cancel();
+                }
+
+                this.attackHeld = false;
+                return;
+            }
+
+            var chargeHold = trigger as ChargeOnHoldTrigger;
+            var canStart = this.ability.State == AbilityState.Idle
+                && !context.SuppressAttack
+                && (chargeHold == null || !chargeHold.IsHolding);
+            var started = false;
+            if (canStart && (context.Command.AttackDown || (context.Command.AttackHeld && !this.attackHeld)))
+            {
+                trigger.Pull();
+                started = true;
+                this.bowAudio?.PlayDraw();
+            }
+
+            var released = this.attackHeld && !context.Command.AttackHeld;
+            if (started && !context.Command.AttackHeld)
+            {
+                released = true;
+            }
+
+            if (released)
+            {
+                trigger.Release();
+            }
+
+            this.attackHeld = context.Command.AttackHeld;
         }
 
         private void ShowSwing()
@@ -405,6 +571,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.damageEffect = host.GetComponent<SwingDamageEffect>();
             this.feedback = host.GetComponent<SwingFeedback>();
             this.impactShake = host.GetComponent<ImpactShakeEffect>();
+            this.charge = host.GetComponent<ChargeOnHoldTrigger>();
+            this.bowShot = host.GetComponent<BowShot>();
+            this.drawFeedback = host.GetComponent<BowDrawFeedback>();
+            this.bowPresentation = host.GetComponent<BowPresentation>();
+            this.bowAudio = host.GetComponent<BowFeedbackAudio>();
             this.BindSwipeFeedback();
         }
 
@@ -469,6 +640,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.baselineHitboxSize = this.resolver != null ? this.resolver.HitboxSize : new Vector3(2f, 1.6f, 1.5f);
             this.baselineForwardOffset = this.resolver != null ? this.resolver.ForwardOffset : 1.3f;
             this.baselineImpactShake = this.impactShake != null ? this.impactShake.Force : 0f;
+            if (this.bowShot != null)
+            {
+                this.baselineDamage = this.bowShot.FullDamage;
+                this.baselineMaxDraw = this.charge != null ? this.charge.MaxChargeSeconds : this.baselineMaxDraw;
+                this.baselineMinDamageFraction = this.bowShot.MinDamageFraction;
+                this.baselineMinSpeed = this.bowShot.MinSpeed;
+                this.baselineMaxSpeed = this.bowShot.MaxSpeed;
+                this.baselineLifetime = this.bowShot.Lifetime;
+                this.baselineArrowSize = this.bowShot.HitboxSize;
+            }
+
             this.baselinesCaptured = true;
         }
     }

@@ -10,8 +10,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 {
     /// <summary>
-    /// Builds the player Mecanim graph. Each clip-bearing state is a sub-state whose
-    /// entry order is WeaponType: Knight, then Swordsman, Hammer, and 2 Handed.
+    /// Builds the player Mecanim graph. Locomotion stays on the base layer. Swing and
+    /// block stay on the masked upper body. Each clip state is a sub-state whose entry
+    /// order is WeaponType: Knight, Swordsman, Hammer, 2 Handed, then Archer.
     /// </summary>
     public static class PlayerAnimatorBuilder
     {
@@ -25,6 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         private const string ShortswordPrefabPath = "Assets/Runtime/Weapon/Shortsword.prefab";
         private const string CleaverPrefabPath = "Assets/Runtime/Weapon/Cleaver.prefab";
         private const string GreatswordPrefabPath = "Assets/Runtime/Weapon/Greatsword.prefab";
+        private const string BowPrefabPath = "Assets/Runtime/Weapon/Bow.prefab";
 
         [MenuItem("Tools/Player/Build Mecanim Animator")]
         public static void Build()
@@ -33,8 +35,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var weapons = ResolveStartingWeapons();
             StampStartingWeapons(weapons);
             var controller = BuildController(clips, ControllerPath, weapons);
-            var mask = BuildUpperBodyMask();
-            AssignMask(controller, mask);
             WirePrefab(controller, clips);
             CharacterPresentationBuilder.WireAll(controller);
             AssetDatabase.SaveAssets();
@@ -53,6 +53,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 ResolvePack("Swordsman Warrior Mecanim Animation Pack", "Swordsman"),
                 ResolvePack("Hammer Warrior Mecanim Animation Pack", "Hammer"),
                 ResolvePack("2 Handed Warrior Mecanim Animation Pack", "2Handed"),
+                ResolveArcher(),
+            };
+        }
+
+        public static PlayerAnimatorClipSet ResolveArcher()
+        {
+            const string pack = "Archer Warrior Mecanim Animation Pack";
+            var byName = FindNamedClips("Assets/ThirdParty/ExplosiveLLC/" + pack);
+            return new PlayerAnimatorClipSet
+            {
+                Idle = PickRole(byName, new[] { "Idle1", "Idle" }, "Archer@Idle1.", pack),
+                WalkSlow = PickRole(byName, new[] { "WalkSlow" }, "Archer@WalkSlow.", pack),
+                Walk = PickRole(byName, new[] { "Walk" }, "Archer@Walk.", pack),
+                Run = PickRole(byName, new[] { "Run_S", "Run" }, "Archer@Run.", pack),
+                Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Archer@Jump.", pack),
+                Fall = PickRole(byName, new[] { "Fall" }, "Archer@Fall.", pack),
+                Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "Archer@DashForward_S", pack),
+                Backstep = PickRole(byName, new[] { "DashBackward" }, "Archer@DashBackward.FBX", pack),
+                Attack = PickRole(byName, new[] { "RangeAttack1" }, "Archer@RangeAttack1.FBX", pack),
+                MoveAttack = PickRole(byName, new[] { "RangeAttack1_Run" }, "Archer@RangeAttack1_Run.FBX", pack),
+                Block = PickRole(byName, new[] { "Block" }, "Archer@Block.", pack),
+                Death = PickRole(byName, new[] { "Death" }, "Archer@Death.", pack),
             };
         }
 
@@ -62,6 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             StampWeaponPrefab(ShortswordPrefabPath, CharacterAnimationParameters.SwordsmanWeapon, weapons[0]);
             StampWeaponPrefab(CleaverPrefabPath, CharacterAnimationParameters.HammerWeapon, weapons[1]);
             StampWeaponPrefab(GreatswordPrefabPath, CharacterAnimationParameters.TwoHandedWeapon, weapons[2]);
+            StampWeaponPrefab(BowPrefabPath, CharacterAnimationParameters.ArcherWeapon, weapons[3]);
         }
 
         public static PlayerAnimatorClipSet ResolvePack(string packFolder, string filePrefix)
@@ -94,11 +117,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             if (!clips.IsComplete)
             {
                 clips = WithStandIns(clips);
-            }
-
-            if (clips.MoveAttack == null)
-            {
-                clips.MoveAttack = clips.Attack;
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Assets");
@@ -161,24 +179,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     state.speed = 0f;
                     state.cycleOffset = CharacterAnimationPose.BackstepHold;
                 });
-            var moveSwing = AddVariantMachine(
-                baseMachine,
-                CharacterAnimationParameters.MoveSwingState,
-                new Vector3(560f, 380f, 0f),
-                families,
-                set => set.MoveAttack != null ? set.MoveAttack : set.Attack,
-                (state, set) =>
-                {
-                    state.speed = 1f;
-                    state.speedParameterActive = true;
-                    state.speedParameter = CharacterAnimationParameters.SwingPlayback;
-                });
-            WireBaseTransitions(locomotion, air, dash, backstep, moveSwing);
+            WireBaseTransitions(locomotion, air, dash, backstep);
             WireWeaponSelection(locomotion);
             WireWeaponSelection(air);
             WireWeaponSelection(dash);
             WireWeaponSelection(backstep);
-            WireWeaponSelection(moveSwing);
             baseMachine.AddEntryTransition(locomotion);
 
             var upperMachine = CreateMachine(controller, CharacterAnimationParameters.UpperBodyLayer);
@@ -216,6 +221,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 blendingMode = AnimatorLayerBlendingMode.Override,
             };
             controller.layers = layers;
+            AssignMask(controller, BuildUpperBodyMask());
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
@@ -318,7 +324,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("dashClipLength").floatValue = clips.Dash != null ? clips.Dash.length : CharacterAnimationPose.DashDuration;
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
                 serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
-                serialized.FindProperty("moveSwingStrikeTime").floatValue = StrikeTime(clips.MoveAttack);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
                 CharacterPresentationBuilder.AssignFootsteps(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -429,12 +434,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             AnimatorStateMachine locomotion,
             AnimatorStateMachine air,
             AnimatorStateMachine dash,
-            AnimatorStateMachine backstep,
-            AnimatorStateMachine moveSwing)
+            AnimatorStateMachine backstep)
         {
             AddTransition(locomotion, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
             AddTransition(air, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
-            AddTransition(moveSwing, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
             AddTransition(backstep, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
 
             AddTransition(
@@ -450,12 +453,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 (AnimatorConditionMode.If, CharacterAnimationParameters.IsBackstepping),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
             AddTransition(
-                moveSwing,
-                backstep,
-                CharacterAnimationPose.DashEnterBlend,
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsBackstepping),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
-            AddTransition(
                 dash,
                 backstep,
                 CharacterAnimationPose.DashEnterBlend,
@@ -471,19 +468,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
             AddTransition(
                 dash,
-                moveSwing,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-            AddTransition(
-                dash,
                 locomotion,
                 CharacterAnimationPose.LandBlend,
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
                 (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
 
             AddTransition(
@@ -495,19 +483,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
             AddTransition(
                 backstep,
-                moveSwing,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
-            AddTransition(
-                backstep,
                 locomotion,
                 CharacterAnimationPose.LandBlend,
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping),
                 (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
 
             AddTransition(
@@ -522,38 +501,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 locomotion,
                 CharacterAnimationPose.LandBlend,
                 (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-            AddTransition(
-                air,
-                moveSwing,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-
-            AddTransition(
-                locomotion,
-                moveSwing,
-                CharacterAnimationPose.DashEnterBlend,
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-            AddTransition(
-                moveSwing,
-                locomotion,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-            AddTransition(
-                moveSwing,
-                air,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
         }
@@ -711,8 +658,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public static AnimatorOverrideController CreateOverride(
             AnimatorController source,
             string path,
-            AnimationClip attack,
-            AnimationClip moveAttack)
+            AnimationClip attack)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Assets");
             if (AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(path) != null)
@@ -725,17 +671,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var pairs = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>>();
             over.GetOverrides(pairs);
             var originalAttack = FindMotion(source, CharacterAnimationParameters.SwingState);
-            var originalMove = FindMotion(source, CharacterAnimationParameters.MoveSwingState);
             for (var i = 0; i < pairs.Count; i++)
             {
                 var replacement = pairs[i].Value;
                 if (attack != null && pairs[i].Key == originalAttack)
                 {
                     replacement = attack;
-                }
-                else if (moveAttack != null && pairs[i].Key == originalMove)
-                {
-                    replacement = moveAttack;
                 }
 
                 pairs[i] = new System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>(pairs[i].Key, replacement);
@@ -811,7 +752,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             for (var i = 0; i < events.Length; i++)
             {
                 var name = events[i].functionName ?? string.Empty;
-                if (name.IndexOf("hit", System.StringComparison.OrdinalIgnoreCase) >= 0
+                if (name.IndexOf("shoot", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("hit", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || name.IndexOf("impact", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || name.IndexOf("attack", System.StringComparison.OrdinalIgnoreCase) >= 0)
                 {
@@ -832,7 +774,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionWeight, 1f));
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionPlayback, 1f));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsSwinging));
-            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsMoveSwinging));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsDashing));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBackstepping));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsGrounded));
@@ -1021,13 +962,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             PlayerAnimatorClipSet knight,
             IReadOnlyList<PlayerAnimatorClipSet> weaponSets)
         {
-            var families = new List<PlayerAnimatorClipSet> { knight, null, null, null };
+            var families = new List<PlayerAnimatorClipSet> { knight, null, null, null, null };
             if (weaponSets == null)
             {
                 return families;
             }
 
-            for (var i = 0; i < weaponSets.Count && i < 3; i++)
+            for (var i = 0; i < weaponSets.Count && i < 4; i++)
             {
                 var set = weaponSets[i];
                 families[i + 1] = set != null && set.IsComplete ? set : null;
@@ -1080,7 +1021,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 return;
             }
 
-            for (var type = CharacterAnimationParameters.KnightWeapon; type <= CharacterAnimationParameters.TwoHandedWeapon; type++)
+            for (var type = CharacterAnimationParameters.KnightWeapon; type <= CharacterAnimationParameters.ArcherWeapon; type++)
             {
                 var child = FindState(machine, CharacterAnimationParameters.WeaponStateName(type));
                 if (child == null)

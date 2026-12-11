@@ -88,13 +88,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
             return "Offering closed.";
         }
 
-        [Command("offering.catalog", "List offering ids. Optional text filter.")]
+        [Command("boon.catalog", "List boon ids. Optional text filter.")]
         private static string Catalog(string filter = null)
         {
-            return OfferingDebugCatalog.Describe(filter);
+            return BoonDebugCatalog.Describe(filter);
         }
 
-        [Command("offering.build", "List offerings taken this run.")]
+        [Command("boon.build", "List boons taken this run.")]
         private static string Build()
         {
             if (!DebugConsolePlayerResolver.TryResolveRunEndTracker(out var tracker))
@@ -102,15 +102,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
                 return "Run tracker not found.";
             }
 
-            return OfferingDebugGrant.DescribeBuild(tracker);
+            return BoonDebugGrant.DescribeBuild(tracker);
         }
 
-        [Command("offering.add", "Grant an offering by id.")]
+        [Command("boon.add", "Grant a boon by id.")]
         private static string Add(string id)
         {
-            if (!DebugConsolePlayerResolver.TryResolveOfferingHost(out var host))
+            if (!DebugConsolePlayerResolver.TryResolveRunHost(out var host))
             {
-                return "Offering host not found.";
+                return "Run host not found.";
             }
 
             if (!DebugConsolePlayerResolver.TryResolveSignalBus(out var bus))
@@ -118,15 +118,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
                 return "Signal bus not found.";
             }
 
-            return OfferingDebugGrant.Add(host, bus, id);
+            return BoonDebugGrant.Add(host, bus, id);
         }
 
-        [Command("offering.remove", "Remove the newest taken offering with this id and rebuild the rest.")]
+        [Command("boon.remove", "Remove the newest taken boon with this id and rebuild the rest.")]
         private static string Remove(string id)
         {
-            if (!DebugConsolePlayerResolver.TryResolveOfferingHost(out var host))
+            if (!DebugConsolePlayerResolver.TryResolveRunHost(out var host))
             {
-                return "Offering host not found.";
+                return "Run host not found.";
             }
 
             if (!DebugConsolePlayerResolver.TryResolveRunEndTracker(out var tracker))
@@ -135,7 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
             }
 
             ReadVitalsBaselines(out var maxHp, out var maxMana);
-            return OfferingDebugGrant.Remove(host, tracker, id, maxHp, maxMana);
+            return BoonDebugGrant.Remove(host, tracker, id, maxHp, maxMana);
         }
 
         private static void ReadVitalsBaselines(out float maxHp, out float maxMana)
