@@ -1,9 +1,11 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -43,37 +45,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards
 
         public void GrantSustain()
         {
-            this.GrantKind(OfferingKind.Sustain);
+            this.GrantHeal();
         }
 
         public void GrantRelic()
         {
-            this.GrantKind(OfferingKind.Relic);
+            this.GrantKind(BoonKind.Relic);
         }
 
         public void GrantAbilityUpgrade()
         {
-            this.GrantKind(OfferingKind.AbilityUpgrade);
+            this.GrantKind(BoonKind.AbilityUpgrade);
         }
 
         public void GrantWeaponUpgrade()
         {
-            this.GrantKind(OfferingKind.WeaponUpgrade);
+            this.GrantKind(BoonKind.WeaponUpgrade);
         }
 
         public void GrantEvolve()
         {
-            this.GrantKind(OfferingKind.Evolve);
+            this.GrantKind(BoonKind.Evolve);
         }
 
         public void GrantStatUpgrade()
         {
-            this.GrantKind(OfferingKind.StatUpgrade);
+            this.GrantKind(BoonKind.StatUpgrade);
         }
 
         /// <summary>
-        /// Draws one offering from <paramref name="pool"/> and grants it.
-        /// The room's bound pool stays as it is. Put the offerings for this ending in the pool.
+        /// Draws one choice from <paramref name="pool"/> and grants it.
+        /// The room's bound pool stays as it is. Put the boons and heals for this ending in the pool.
         /// </summary>
         public void GrantFromPool(CompositeOfferingPool pool)
         {
@@ -86,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards
             var drawn = pool.Draw(1, this.ResolveHost());
             if (drawn == null || drawn.Count == 0 || drawn[0] == null)
             {
-                Debug.LogWarning("[Reward] No offering could be drawn.");
+                Debug.LogWarning("[Reward] No reward could be drawn.");
                 return;
             }
 
@@ -186,23 +188,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards
         /// <summary>
         /// Grants this asset and skips the pool draw.
         /// </summary>
-        public void Grant(ScriptableObject offering)
+        public void Grant(ScriptableObject reward)
         {
-            if (offering == null)
+            if (reward == null)
             {
                 return;
             }
 
-            if (offering is not IOffering reward)
+            if (reward is IBoon boon)
             {
-                Debug.LogWarning("[Reward] Specific offering must be an offering asset.");
+                this.Grant(boon);
                 return;
             }
 
-            this.Grant(reward);
+            if (reward is HealOffering heal)
+            {
+                this.Grant(heal);
+                return;
+            }
+
+            Debug.LogWarning("[Reward] Specific reward must be a boon or a heal offering.");
         }
 
-        private void GrantKind(OfferingKind kind)
+        private void GrantHeal()
+        {
+            if (this.pool == null)
+            {
+                Debug.LogWarning("[Reward] No pool to draw a heal.");
+                return;
+            }
+
+            var heal = this.pool.DrawHeal(this.ResolveHost());
+            if (heal == null)
+            {
+                Debug.LogWarning("[Reward] No heal offering could be drawn.");
+                return;
+            }
+
+            this.Grant(heal);
+        }
+
+        private void GrantKind(BoonKind kind)
         {
             if (this.pool == null)
             {
@@ -210,26 +236,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards
                 return;
             }
 
-            var offering = this.pool.DrawOfKind(kind, this.ResolveHost());
-            if (offering == null)
+            var boon = this.pool.DrawBoon(kind, this.ResolveHost());
+            if (boon == null)
             {
-                Debug.LogWarning($"[Reward] No {kind} offering could be drawn.");
+                Debug.LogWarning($"[Reward] No {kind} boon could be drawn.");
                 return;
             }
 
-            this.Grant(offering);
+            this.Grant(boon);
         }
 
-        private void Grant(IOffering offering)
+        private void Grant(OfferingChoice choice)
+        {
+            if (choice == null)
+            {
+                return;
+            }
+
+            if (choice.IsBoon)
+            {
+                this.Grant(choice.Boon);
+                return;
+            }
+
+            this.Grant(choice.Heal);
+        }
+
+        private void Grant(IBoon boon)
         {
             if (this.signalBus == null)
             {
-                Debug.LogWarning("[Reward] No signal bus, so the offering was not granted.");
+                Debug.LogWarning("[Reward] No signal bus, so the boon was not granted.");
                 return;
             }
 
-            ISignalBus bus = this.signalBus;
-            OfferingGrant.ApplyAsRoomReward(offering, this.ResolveHost(), bus);
+            BoonGrant.ApplyAsReward(boon, this.ResolveHost(), this.signalBus, RunChoiceSource.Offering);
+        }
+
+        private void Grant(HealOffering heal)
+        {
+            heal?.Apply(this.ResolveHost());
         }
 
         private IPlayer ResolvePlayer()
@@ -237,15 +283,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards
             return this.playerService != null ? this.playerService.Player : null;
         }
 
-        private IOfferingHost ResolveHost()
+        private IRunHost ResolveHost()
         {
-            var bound = this.ResolvePlayer()?.OfferingHost;
+            var bound = this.ResolvePlayer()?.RunHost;
             if (bound != null)
             {
                 return bound;
             }
 
-            return Object.FindFirstObjectByType<OfferingHostBehaviour>();
+            return Object.FindFirstObjectByType<RunHostBehaviour>();
         }
     }
 }
