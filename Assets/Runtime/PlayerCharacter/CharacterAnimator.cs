@@ -10,7 +10,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     /// <summary>
     /// Writes Mecanim parameters from the motor and modules. The motor keeps owning
-    /// velocity. Apply Root Motion stays off.
+    /// velocity. Apply Root Motion stays on so dash deltas fill, and
+    /// <see cref="RootMotionBuffer"/> is the only consumer.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CharacterAnimator : MonoBehaviour
@@ -101,13 +102,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.ResolveReferences();
             this.CacheLayers();
-            if (this.animator != null)
-            {
-                this.animator.applyRootMotion = false;
-            }
-
+            this.EnsureRootMotion();
             this.EnsureFootsteps();
             this.Apply(0f);
+        }
+
+        private void EnsureRootMotion()
+        {
+            if (this.animator == null)
+            {
+                return;
+            }
+
+            if (this.animator.GetComponent<RootMotionBuffer>() == null)
+            {
+                this.animator.gameObject.AddComponent<RootMotionBuffer>();
+            }
+
+            this.animator.applyRootMotion = true;
         }
 
         private void EnsureFootsteps()
@@ -161,6 +173,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.ApplyRangedClip();
+            var playerDashing = this.dash != null && this.dash.IsDashing;
             var drawing = this.weapon != null && this.weapon.IsDrawing;
             var swinging = this.IsWeaponSwinging() || aiSwinging || drawing;
             var timing = this.ResolveSwingTiming(swinging, aiSwinging, aiTiming);
@@ -169,7 +182,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 HorizontalSpeed = this.dampedSpeed,
                 VerticalSpeed = velocity.y,
                 Grounded = this.groundedWeight >= 1f,
-                IsDashing = (this.dash != null && this.dash.IsDashing) || aiDashing,
+                IsDashing = playerDashing || aiDashing,
                 IsBackstepping = this.backstep != null && this.backstep.IsBackstepping,
                 IsSwinging = swinging,
                 IsBlocking = this.block != null && this.block.IsBlocking,
@@ -177,7 +190,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 SpeedDeadzone = this.speedDeadzone,
                 RunReferenceSpeed = this.runReferenceSpeed,
                 DashClipLength = this.dashClipLength,
-                DashDuration = this.dashDuration,
+                DashDuration = playerDashing ? this.dash.Duration : CharacterAnimationPose.DashDuration,
             };
 
             var sample = CharacterAnimationPose.Map(input);
@@ -247,7 +260,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            this.animator.applyRootMotion = false;
+            this.EnsureRootMotion();
             this.animator.SetFloat(CharacterAnimationParameters.Speed, sample.Speed);
             this.animator.SetFloat(CharacterAnimationParameters.VerticalSpeed, sample.VerticalSpeed);
             this.animator.SetFloat(CharacterAnimationParameters.GroundedWeight, sample.GroundedWeight);
@@ -255,6 +268,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetFloat(CharacterAnimationParameters.DashWeight, sample.DashWeight);
             this.animator.SetFloat(CharacterAnimationParameters.LocomotionWeight, sample.LocomotionWeight);
             this.animator.SetFloat(CharacterAnimationParameters.LocomotionPlayback, sample.LocomotionPlayback);
+            this.animator.SetFloat(CharacterAnimationParameters.DashPlayback, sample.DashPlayback);
             this.animator.SetBool(CharacterAnimationParameters.IsSwinging, sample.IsSwinging);
             this.animator.SetBool(CharacterAnimationParameters.IsDashing, sample.IsDashing);
             this.animator.SetBool(CharacterAnimationParameters.IsBackstepping, sample.IsBackstepping);

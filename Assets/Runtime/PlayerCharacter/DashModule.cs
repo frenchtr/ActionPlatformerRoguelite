@@ -31,6 +31,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private LayerMask exitClearanceMask = ~0;
 
+        [SerializeField]
+        private float authoredDistance;
+
         public override int Priority => 0;
 
         public bool IsDashing { get; private set; }
@@ -66,6 +69,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float invulnerabilityTimeRemaining;
 
         private float clearanceTimeRemaining = -1f;
+
+        private RootMotionBuffer rootMotion;
+
+        private float resolvedAuthoredDistance = -1f;
 
         private bool dashBaselinesCaptured;
         private float baselineDashSpeed;
@@ -193,8 +200,74 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.SuppressGravity = true;
             context.LockFacing = true;
             context.FacingSign = this.dashDirection;
-            velocity.x = this.dashDirection * this.DashSpeed;
             velocity.y = 0f;
+            velocity.z = 0f;
+            velocity.x = this.DashVelocityX(context.DeltaTime);
+        }
+
+        private float DashVelocityX(float deltaTime)
+        {
+            var buffer = this.Buffer();
+            var scale = DashRootMotion.Scale(this.DashSpeed, this.Duration, this.AuthoredTravel(buffer));
+            var localForward = 0f;
+            if (buffer != null)
+            {
+                var worldDelta = buffer.Consume();
+                localForward = buffer.transform.InverseTransformVector(worldDelta).z;
+            }
+
+            if (!DashRootMotion.TryVelocityX(localForward, deltaTime, this.dashDirection, scale, out var velocityX))
+            {
+                return this.dashDirection * this.DashSpeed;
+            }
+
+            return velocityX;
+        }
+
+        private RootMotionBuffer Buffer()
+        {
+            if (this.rootMotion == null)
+            {
+                this.rootMotion = this.GetComponentInChildren<RootMotionBuffer>(true);
+            }
+
+            return this.rootMotion;
+        }
+
+        private float AuthoredTravel(RootMotionBuffer buffer)
+        {
+            if (this.authoredDistance > DashRootMotion.DeltaEpsilon)
+            {
+                return this.authoredDistance;
+            }
+
+            if (this.resolvedAuthoredDistance >= 0f)
+            {
+                return this.resolvedAuthoredDistance;
+            }
+
+            var animator = buffer != null ? buffer.GetComponent<Animator>() : null;
+            var controller = animator != null ? animator.runtimeAnimatorController : null;
+            if (controller == null)
+            {
+                return 0f;
+            }
+
+            var best = 0f;
+            var clips = controller.animationClips;
+            for (var i = 0; i < clips.Length; i++)
+            {
+                var clip = clips[i];
+                if (clip == null || clip.name != "DashForward")
+                {
+                    continue;
+                }
+
+                best = Mathf.Max(best, DashRootMotion.HorizontalDistance(clip));
+            }
+
+            this.resolvedAuthoredDistance = best;
+            return best;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)

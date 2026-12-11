@@ -44,6 +44,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float ledgeAssistMoveX;
         private bool ledgeEscapeConsumedThisAirborne;
 
+        private RootMotionBuffer rootMotion;
+
         /// <summary>
         /// Optional player assist: commit onto a cleared lip instead of falling back into a
         /// narrow floor slot. Defaults off — mid-air <c>SetPosition</c> reads as teleporting
@@ -225,6 +227,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public void AfterCharacterUpdate(float deltaTime)
         {
             this.TryApplyLedgeSlotAssist();
+            this.ClearUnusedRootMotion();
+        }
+
+        private void ClearUnusedRootMotion()
+        {
+            if (this.rootMotion == null)
+            {
+                this.rootMotion = this.GetComponentInChildren<RootMotionBuffer>(true);
+            }
+
+            if (this.rootMotion != null)
+            {
+                this.rootMotion.Clear();
+            }
         }
 
         private void TryApplyLedgeSlotAssist()
