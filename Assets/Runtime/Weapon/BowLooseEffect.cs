@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
@@ -10,6 +11,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     {
         public void Apply(AbilityContext context)
         {
+            this.Loose(context, 1f, null);
+        }
+
+        /// <summary>
+        /// One arrow from this bow. <paramref name="damageScale"/> is for an owner that is not the player weapon,
+        /// such as a ranged enemy. The player passes 1 and lets <see cref="WeaponModule"/> carry boons.
+        /// <paramref name="source"/> overrides the damage source when the owner has no weapon module.
+        /// </summary>
+        public void Loose(AbilityContext context, float damageScale, IDamageSource source)
+        {
             var shot = this.GetComponent<BowShot>();
             if (shot == null || context?.Owner == null)
             {
@@ -19,8 +30,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var charge = Mathf.Clamp01(context.ChargeLevel);
             var weapon = context.Owner.GetComponent<WeaponModule>()
                 ?? context.Owner.GetComponentInParent<WeaponModule>();
-            var damage = (weapon != null ? weapon.Damage.Value : 0f)
-                * Mathf.Lerp(shot.MinDamageFraction, 1f, charge);
+            var full = weapon != null ? weapon.Damage.Value : shot.FullDamage;
+            var damage = full * Mathf.Lerp(shot.MinDamageFraction, 1f, charge) * Mathf.Max(0f, damageScale);
             var direction = context.AimData.Direction.sqrMagnitude > 0.0001f
                 ? context.AimData.Direction
                 : Vector3.right;
@@ -37,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 HitboxSize = shot.HitboxSize,
                 HitMask = shot.HitMask,
                 Owner = context.Owner.transform,
-                Source = weapon,
+                Source = source ?? weapon,
                 ShakeForce = shake != null ? shake.Force * charge : 0f,
                 Bus = shake != null ? shake.SignalBus : null,
                 Audio = audio != null ? audio.Playback : null,

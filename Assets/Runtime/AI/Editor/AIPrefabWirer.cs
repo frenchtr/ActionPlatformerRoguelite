@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
@@ -12,6 +11,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using Unity.Behavior;
 using UnityEditor;
 using UnityEngine;
@@ -32,9 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         private const string RangedMixFormationPath = "Assets/Runtime/Room/Formations/Formation_RangedMix.asset";
         private const string Combat02ScenePath = "Assets/Scenes/Gameplay/Rooms/Combat_02.unity";
         private const string MeleeFormationGuid = "f6a7b8c9d0e14f2a3b4c5d6e7f8091a2";
-        private const string ArrowVisualGuid = "a0d6a56298571f1429658686f72d02d7";
-        private const string BowImpactCuePath = "Assets/Runtime/Audio/Cues/Bow Impact.asset";
-        private const string BowSurfaceCuePath = "Assets/Runtime/Audio/Cues/Bow Surface.asset";
+        private const string BowPrefabPath = "Assets/Runtime/Weapon/Bow.prefab";
 
         private const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
         private const string PlayerServiceGuid = "e7cb5cf3ed594ba493f313afe823280d";
@@ -198,20 +196,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedFloat(shot, "telegraphDuration", 0.4f);
                 SetSerializedFloat(shot, "activeDuration", 0.15f);
                 SetSerializedFloat(shot, "recoveryDuration", 0.7f);
-                SetSerializedFloat(shot, "damage", 12f);
-                SetSerializedFloat(shot, "projectileSpeed", 12f);
-                SetSerializedFloat(shot, "projectileLifetime", 3f);
-                SetSerializedVector3(shot, "projectileHitbox", new Vector3(0.4f, 0.4f, 0.6f));
+                SetSerializedFloat(shot, "charge", 1f);
                 SetSerializedVector3(shot, "laneSize", new Vector3(8f, 0.35f, 0.5f));
                 SetSerializedVector3(shot, "laneOffset", new Vector3(4.2f, 1f, 0f));
-                SetSerializedVector3(shot, "muzzleOffset", new Vector3(0.75f, 1f, 0f));
-                SetSerializedObjectRef(shot, "arrowVisual", LoadAssetByGuid<GameObject>(ArrowVisualGuid));
-                SetSerializedObjectRef(shot, "impactCue", AssetDatabase.LoadAssetAtPath<SoundCue>(BowImpactCuePath));
-                SetSerializedObjectRef(shot, "surfaceCue", AssetDatabase.LoadAssetAtPath<SoundCue>(BowSurfaceCuePath));
+                SetSerializedObjectRef(shot, "bowPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(BowPrefabPath));
 
                 if (gfx != null)
                 {
-                    EnsureBowProp(gfx);
+                    RemovePlaceholderBow(gfx);
                 }
 
                 var shellGraph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
@@ -244,35 +236,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             }
         }
 
-        private static void EnsureBowProp(Transform gfx)
+        private static void RemovePlaceholderBow(Transform gfx)
         {
-            if (gfx.Find("Bow") != null)
+            var placeholder = gfx.Find("Bow");
+            if (placeholder == null || placeholder.GetComponentInChildren<BowLooseEffect>(true) != null)
             {
                 return;
             }
 
-            var bow = new GameObject("Bow");
-            bow.transform.SetParent(gfx, false);
-            bow.transform.localPosition = new Vector3(0.22f, 1.05f, 0.05f);
-            bow.transform.localRotation = Quaternion.Euler(0f, 0f, 18f);
-            CreateBowPiece(bow.transform, "Limb", Vector3.zero, new Vector3(0.06f, 0.7f, 0.06f));
-            CreateBowPiece(bow.transform, "String", new Vector3(0.12f, 0f, 0f), new Vector3(0.02f, 0.62f, 0.02f));
-        }
-
-        private static void CreateBowPiece(Transform parent, string pieceName, Vector3 localPosition, Vector3 localScale)
-        {
-            var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            piece.name = pieceName;
-            var collider = piece.GetComponent<Collider>();
-            if (collider != null)
-            {
-                UnityEngine.Object.DestroyImmediate(collider);
-            }
-
-            piece.transform.SetParent(parent, false);
-            piece.transform.localPosition = localPosition;
-            piece.transform.localRotation = Quaternion.identity;
-            piece.transform.localScale = localScale;
+            UnityEngine.Object.DestroyImmediate(placeholder.gameObject);
         }
 
         private static void EnsureSpawnCost(GameObject prefab, int cost)

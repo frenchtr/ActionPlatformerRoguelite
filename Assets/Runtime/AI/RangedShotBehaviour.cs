@@ -1,8 +1,7 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
@@ -25,16 +24,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private float recoveryDuration = 0.7f;
 
         [SerializeField]
-        private float damage = 12f;
+        [Range(0f, 1f)]
+        private float charge = 1f;
 
         [SerializeField]
-        private float projectileSpeed = 12f;
-
-        [SerializeField]
-        private float projectileLifetime = 3f;
-
-        [SerializeField]
-        private Vector3 projectileHitbox = new(0.4f, 0.4f, 0.6f);
+        private GameObject bowPrefab;
 
         [Header("Lane")]
         [SerializeField]
@@ -43,26 +37,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         [SerializeField]
         private Vector3 laneOffset = new(4.2f, 1f, 0f);
 
-        [SerializeField]
-        private Vector3 muzzleOffset = new(0.75f, 1f, 0f);
-
-        [Header("Shot Presentation")]
-        [SerializeField]
-        private GameObject arrowVisual;
-
-        [SerializeField]
-        private SoundCue impactCue;
-
-        [SerializeField]
-        private SoundCue surfaceCue;
-
         private FacingBoxShape shape;
         private SingleIndicatorDriver indicators;
+        private BowLooseEffect loose;
+        private bool presented;
         private int shotsFired;
 
         protected override CombatMoveId MoveId => CombatMoveId.RangedShot;
 
-        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+        public override float PotentialDamage
+        {
+            get
+            {
+                var shot = this.Bow;
+                if (shot == null)
+                {
+                    return 0f;
+                }
+
+                var fraction = Mathf.Lerp(shot.MinDamageFraction, 1f, Mathf.Clamp01(this.charge));
+                return Mathf.Max(0f, shot.FullDamage * fraction * this.DamageScale);
+            }
+        }
 
         protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
             AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
@@ -91,6 +87,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 IndicatorTracking.LayoutRefresh);
             this.shape.ApplyTuning(this.laneSize, this.laneOffset);
             this.Timeline.SetParts(this.shape, this.indicators, null, new ShotDelivery(this));
+            this.EnsureBow();
+        }
+
+        private void OnEnable()
+        {
+            this.EnsureBow();
         }
 
         public override bool Begin()
@@ -109,30 +111,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return true;
         }
 
+        private BowShot Bow => this.loose != null
+            ? this.loose.GetComponent<BowShot>()
+            : this.bowPrefab != null
+                ? this.bowPrefab.GetComponentInChildren<BowShot>(true)
+                : this.GetComponentInChildren<BowShot>(true);
+
+        private void EnsureBow()
+        {
+            if (this.loose == null)
+            {
+                this.loose = this.GetComponentInChildren<BowLooseEffect>(true);
+            }
+
+            if (this.loose == null && this.bowPrefab != null)
+            {
+                var instance = Object.Instantiate(this.bowPrefab, this.transform);
+                instance.name = this.bowPrefab.name;
+                this.loose = instance.GetComponentInChildren<BowLooseEffect>(true);
+            }
+
+            if (this.presented || this.loose == null)
+            {
+                return;
+            }
+
+            this.loose.GetComponentInParent<HeldPropLoadout>()?.Show(this.transform);
+            this.presented = true;
+        }
+
         private void Fire()
         {
+            this.EnsureBow();
+            if (this.loose == null)
+            {
+                return;
+            }
+
             this.shotsFired++;
             var sign = this.FacingSign >= 0 ? 1 : -1;
-            var origin = this.transform.position + new Vector3(
-                sign * this.muzzleOffset.x,
-                this.muzzleOffset.y,
-                this.muzzleOffset.z);
-            ArrowProjectile.Spawn(new ArrowLaunch
+            var aim = this.loose.GetComponent<FacingAim>();
+            var height = aim != null ? aim.HeightOffset : 1f;
+            var context = new AbilityContext
             {
-                Origin = origin,
-                Direction = new Vector3(sign, 0f, 0f),
-                Speed = this.projectileSpeed,
-                Lifetime = this.projectileLifetime,
-                Damage = Mathf.Max(0f, this.damage * this.DamageScale),
-                HitboxSize = this.projectileHitbox,
-                HitMask = this.hitMask,
-                Owner = this.transform.root,
-                Source = this,
-                ImpactCue = this.impactCue,
-                SurfaceCue = this.surfaceCue,
-                Audio = ApplicationManager.Instance?.Service?.Audio,
-                Visual = this.arrowVisual,
-            });
+                Owner = this.transform.root.gameObject,
+                ChargeLevel = Mathf.Clamp01(this.charge),
+                AimData = new AimData
+                {
+                    Origin = this.transform.position + (Vector3.up * height),
+                    Direction = Vector3.right * sign,
+                },
+            };
+            this.loose.Loose(context, this.DamageScale, this);
         }
 
         private sealed class ShotDelivery : IAttackDelivery
