@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
             this.signalBus.Subscribe<ManaResetSignal>(this.OnManaReset);
             this.signalBus.Subscribe<SpentSignal>(this.OnSpent);
             this.signalBus.Subscribe<RestoredSignal>(this.OnRestored);
+            this.signalBus.Subscribe<ManaDeniedSignal>(this.OnDenied);
         }
 
         public void Dispose()
@@ -28,6 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
             this.signalBus.Unsubscribe<ManaResetSignal>(this.OnManaReset);
             this.signalBus.Unsubscribe<SpentSignal>(this.OnSpent);
             this.signalBus.Unsubscribe<RestoredSignal>(this.OnRestored);
+            this.signalBus.Unsubscribe<ManaDeniedSignal>(this.OnDenied);
         }
 
         private void OnManaReset(ManaResetSignal signal)
@@ -45,6 +47,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ManaBar
         {
             var percentage = signal.Target.Mana.GetPercentage();
             this.view.AnimateTo(percentage);
+        }
+
+        private void OnDenied(ManaDeniedSignal signal)
+        {
+            if (signal.Target != this.entity || signal.Target?.Mana == null)
+            {
+                return;
+            }
+
+            this.view.FlashDenied(signal.Target.Mana.GetPercentage());
         }
     }
 }

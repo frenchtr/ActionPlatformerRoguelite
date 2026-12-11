@@ -1,3 +1,5 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -9,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
     public sealed class OfferingScreen : UIScreen
     {
         [SerializeField]
-        private OfferingHostBehaviour recipientHost;
+        private RunHostBehaviour recipientHost;
         [SerializeField]
         private OfferingMenuView view;
         [SerializeField]
@@ -25,6 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         [SerializeField]
         private ScriptablePlayerService playerService;
+        [SerializeField]
+        private OfferingRerollPolicy rerollPolicy;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
@@ -36,10 +40,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         public bool IsShowingChoices => this.presenter != null && this.presenter.IsOpen;
 
+        public string DescribeOpenChoices() =>
+            this.presenter != null ? this.presenter.DescribeChoices() : "Offering presenter not ready.";
+
+        public bool TryPickChoice(int index) =>
+            this.presenter != null && this.presenter.TryPick(index);
+
+        public int OpenChoiceCount => this.presenter != null ? this.presenter.ChoiceCountOpen : 0;
+
+        public void CloseOpenChoices() => this.presenter?.CloseChoices();
+
         private void Awake()
         {
-            this.EnsurePresenter();
-            this.view.Hide();
+            // Defer presenter creation until OnShown so the player host is bound.
+            this.view?.Hide();
         }
 
         private void OnDestroy()
@@ -62,6 +76,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         protected override void OnShown()
         {
             this.EnsurePresenter();
+            if (this.presenter == null)
+            {
+                Debug.LogWarning(
+                    $"OfferingScreen: cannot open choices ({this.DescribeMissingDependencies()}).",
+                    this);
+                this.useBossRewardPool = false;
+                this.useEliteRewardPool = false;
+                this.RequestClose();
+                return;
+            }
+
             CompositeOfferingPool overridePool = null;
             if (this.useEliteRewardPool)
             {
@@ -74,20 +99,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
             this.useBossRewardPool = false;
             this.useEliteRewardPool = false;
-            this.presenter?.OpenChoices(overridePool);
+            this.presenter.OpenChoices(overridePool);
         }
 
         private void EnsurePresenter()
         {
-            if (this.presenter != null)
+            var host = this.ResolveHost();
+            if (this.pool == null || this.view == null || this.signalBus == null || host == null)
             {
                 return;
             }
 
-            var host = this.ResolveHost();
-            if (this.pool == null || this.view == null || this.signalBus == null)
+            // Rebuild each show so a late-bound player host is never stuck as null
+            // from an earlier Awake/show attempt.
+            if (this.presenter != null)
             {
-                return;
+                this.presenter.Dispose();
+                this.presenter = null;
             }
 
             this.presenter = new OfferingMenuPresenter(
@@ -95,18 +123,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.signalBus,
                 this.pool,
                 host,
-                onCloseRequested: this.RequestClose);
+                onCloseRequested: this.RequestClose,
+                rerollsPerOffering: this.ResolveRerollsPerOffering());
             this.presenter.Initialize();
         }
 
-        private IOfferingHost ResolveHost()
+        private string DescribeMissingDependencies()
+        {
+            var missing = new System.Collections.Generic.List<string>();
+            if (this.view == null)
+            {
+                missing.Add("view");
+            }
+
+            if (this.pool == null)
+            {
+                missing.Add("pool");
+            }
+
+            if (this.signalBus == null)
+            {
+                missing.Add("signalBus");
+            }
+
+            if (this.ResolveHost() == null)
+            {
+                missing.Add("offering host (recipientHost / playerService)");
+            }
+
+            return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";
+        }
+
+        private int ResolveRerollsPerOffering()
+        {
+            var additional = 0;
+            var meta = ApplicationManager.Instance?.Service?.MetaProgression;
+            if (meta != null)
+            {
+                additional = meta.GetAdditionalOfferingRerollsPerOffering();
+            }
+
+            if (this.rerollPolicy == null)
+            {
+                return additional < 0 ? 0 : additional;
+            }
+
+            return this.rerollPolicy.Resolve(additional);
+        }
+
+        private IRunHost ResolveHost()
         {
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = this.playerService?.Player?.OfferingHost;
+            this.recipientHost = this.playerService?.Player?.RunHost;
+            if (this.recipientHost != null)
+            {
+                return this.recipientHost;
+            }
+
+            this.recipientHost = Object.FindFirstObjectByType<RunHostBehaviour>();
             return this.recipientHost;
         }
 

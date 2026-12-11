@@ -1,7 +1,6 @@
 using System;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 {
@@ -36,14 +35,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                         gold?.Add(upgrade.Amount);
                         break;
                     case MetaUpgradeEffectType.StartingMaxHp:
-                        if (health != null && health.Maximum is Stat maximum)
+                        if (health != null)
                         {
-                            maximum.Base += upgrade.Amount;
-                            health.Heal(upgrade, upgrade.Amount);
+                            upgrade.InvokeEffects(new EffectSituation(health, upgrade));
                         }
 
                         break;
                     case MetaUpgradeEffectType.UnlockRelic:
+                    case MetaUpgradeEffectType.AdditionalOfferingRerolls:
                         break;
                 }
             }

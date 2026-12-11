@@ -12,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private ExperienceBarView view;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
         private ExperienceBarPresenter presenter;
 
         private void Awake()
@@ -34,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
 
         private void OnDestroy()
         {
-            this.presenter.Dispose();
+            this.presenter?.Dispose();
         }
     }
 }

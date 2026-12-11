@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,6 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
         private readonly List<MetaShopRowView> rows = new();
         private readonly List<string> rowIds = new();
+        private readonly List<Button> buyButtons = new();
 
         public event Action<string> PurchaseClicked;
 
@@ -84,6 +86,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             var count = presentations?.Count ?? 0;
             this.EnsureRowCount(count);
             this.rowIds.Clear();
+            this.buyButtons.Clear();
 
             for (var i = 0; i < this.rows.Count; i++)
             {
@@ -103,7 +106,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
                 var presentation = presentations[i];
                 this.rowIds.Add(presentation.Id);
                 row.Bind(presentation);
+
+                var buy = row.BuyButton;
+                if (buy != null && buy.interactable && buy.gameObject.activeInHierarchy)
+                {
+                    this.buyButtons.Add(buy);
+                }
             }
+
+            MenuListNavigation.WireVertical(this.buyButtons, this.closeButton);
+            Canvas.ForceUpdateCanvases();
+            MenuListNavigation.Focus(null, this.buyButtons, this.closeButton);
         }
 
         private void EnsureRowCount(int count)
@@ -138,6 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
             this.rows.Clear();
             this.rowIds.Clear();
+            this.buyButtons.Clear();
         }
 
         private void OnBuyClicked(int index)

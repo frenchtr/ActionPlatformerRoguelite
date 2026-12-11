@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -9,6 +11,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 {
@@ -18,8 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         public void TryAdd_AddsRelic_AndRejectsDuplicateId()
         {
             var inventory = new RelicInventory();
-            var first = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 10f);
-            var duplicate = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 10f);
+            var first = CreateRelic("iron-heart");
+            var duplicate = CreateRelic("iron-heart");
 
             Assert.IsTrue(inventory.TryAdd(first));
             Assert.IsTrue(inventory.Owns(first));
@@ -29,19 +32,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         }
 
         [Test]
+        public void Clear_EmptiesOwnership_SoRelicCanBeOfferedAgain()
+        {
+            var inventory = new RelicInventory();
+            var relic = CreateRelic("iron-heart");
+            Assert.IsTrue(inventory.TryAdd(relic));
+            var host = new FakeHost(inventory: inventory);
+            Assert.IsFalse(relic.CanApply(host));
+
+            inventory.Clear();
+
+            Assert.AreEqual(0, inventory.Relics.Count);
+            Assert.IsFalse(inventory.Owns(relic));
+            Assert.IsTrue(relic.CanApply(host));
+            Assert.IsTrue(inventory.TryAdd(relic));
+        }
+
+        [Test]
         public void Provider_ExcludesOwnedRelics()
         {
             var inventory = new RelicInventory();
-            var owned = CreateRelic("keen-blade", RelicEffectType.IncreaseWeaponDamage, 5f);
-            var available = CreateRelic("glass-fang", RelicEffectType.IncreaseWeaponDamage, 10f);
+            var owned = CreateRelic("keen-blade");
+            var available = CreateRelic("glass-fang");
             inventory.TryAdd(owned);
 
             var host = new FakeHost(inventory: inventory, weapon: new FakeWeapon(10f));
-            var provider = ScriptableObject.CreateInstance<RelicOfferingProvider>();
+            var provider = ScriptableObject.CreateInstance<RelicBoonProvider>();
             SetField(provider, "relics", new[] { owned, available });
 
-            var into = new List<IOffering>();
-            provider.CollectCandidates(host, into);
+            var into = new List<IBoon>();
+            provider.CollectBoons(host, into);
 
             Assert.AreEqual(1, into.Count);
             Assert.AreSame(available, into[0]);
@@ -59,13 +79,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             healthOwner.Health = health;
             var inventory = new RelicInventory();
             var host = new FakeHost(inventory: inventory, health: healthOwner);
-            var relic = CreateRelic("iron-heart", RelicEffectType.IncreaseMaximumHealth, 25f);
+            var relic = CreateRelic("iron-heart");
+            var modify = CreateMaxHealth(25f);
+            var heal = CreateHeal(25f);
+            SetField(relic, "effects", new EffectTemplate[] { modify, heal });
 
             relic.Apply(host);
 
             Assert.IsTrue(inventory.Owns(relic));
+            Assert.AreEqual(100f, health.Maximum.Base, 0.001f);
             Assert.AreEqual(125f, health.Maximum.Value, 0.001f);
             Assert.AreEqual(125f, health.Current.Value, 0.001f);
+
+            Object.DestroyImmediate(modify);
+            Object.DestroyImmediate(heal);
 
             health.Dispose();
         }
@@ -76,23 +103,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             var inventory = new RelicInventory();
             var weapon = new FakeWeapon(20f);
             var host = new FakeHost(inventory: inventory, weapon: weapon);
-            var relic = CreateRelic("keen-blade", RelicEffectType.IncreaseWeaponDamage, 8f);
+            var relic = CreateRelic("keen-blade");
+            var modify = CreateWeaponDamage(8f);
+            SetField(relic, "effects", new EffectTemplate[] { modify });
 
             relic.Apply(host);
 
+            Assert.AreEqual(20f, ((Stat)weapon.Damage).Base, 0.001f);
             Assert.AreEqual(28f, weapon.Damage.Value, 0.001f);
+            Assert.AreSame(relic, weapon.Damage.Modifiers[0].Source);
+
+            Object.DestroyImmediate(modify);
         }
 
-        private static RelicDefinition CreateRelic(string id, RelicEffectType type, float amount)
+        private static RelicDefinition CreateRelic(string id)
         {
             var relic = ScriptableObject.CreateInstance<RelicDefinition>();
             relic.name = id;
             SetField(relic, "id", id);
             SetField(relic, "displayName", id);
             SetField(relic, "description", $"{id} description");
-            SetField(relic, "effectType", type);
-            SetField(relic, "amount", amount);
             return relic;
+        }
+
+        private static ModifyStatEffectTemplate CreateMaxHealth(float amount)
+        {
+            var template = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(template, "statTarget", EffectStatTarget.MaximumHealth);
+            SetField(template, "mode", ModifierStackingMode.Additive);
+            SetField(template, "value", amount);
+            return template;
+        }
+
+        private static HealEffectTemplate CreateHeal(float amount)
+        {
+            var template = ScriptableObject.CreateInstance<HealEffectTemplate>();
+            SetField(template, "amount", amount);
+            return template;
+        }
+
+        private static ModifyStatEffectTemplate CreateWeaponDamage(float amount)
+        {
+            var template = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(template, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(template, "mode", ModifierStackingMode.Additive);
+            SetField(template, "value", amount);
+            return template;
         }
 
         private static void SetField(object target, string fieldName, object value)
@@ -111,8 +167,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 
         private sealed class FakeWeapon : IWeaponLoadout
         {
+            private readonly float baselineDamage;
+
             public FakeWeapon(float damage)
             {
+                this.baselineDamage = damage;
                 this.Damage = new Stat { Base = damage };
             }
 
@@ -133,20 +192,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 this.IsEvolved = true;
                 this.AddDamageBonus(damageBonus);
             }
+
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                if (this.Damage is Stat damage)
+                {
+                    damage.Base = this.baselineDamage;
+                }
+            }
         }
 
         private sealed class FakeAbility : IAbilityLoadout
         {
+            private readonly float baselineDuration;
             private float duration;
 
             public FakeAbility(float duration)
             {
+                this.baselineDuration = duration;
                 this.duration = duration;
             }
 
             public IAbilityCooldown Cooldown => null;
 
             public float CooldownDuration => this.duration;
+
+            
+            public IStat Damage { get; } = null;
+
+            public IStat Radius { get; } = null;
+
+            public void ReduceCost(float amount)
+            {
+            }
+
+            public float GetAbilityCostAmount()
+            {
+                return 0f;
+            }
 
             public bool IsEvolved { get; private set; }
 
@@ -160,9 +268,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 this.IsEvolved = true;
                 this.duration = Mathf.Max(0.5f, this.duration - cooldownReduction);
             }
+
+
+            public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
+            public void AddActiveDuration(float amount)
+            {
+            }
+
+            public void AddHitboxSize(float additive)
+            {
+            }
+
+            public void AddForwardReach(float amount)
+            {
+            }
+
+            public void AddRiposteMultiplier(float amount)
+            {
+            }
+            public void Reset()
+            {
+                this.IsEvolved = false;
+                this.duration = this.baselineDuration;
+            }
+
+            public void ConvertManaCostToHealthCost()
+            {
+            }
+
+            public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+            {
+            }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IHasHealth health;

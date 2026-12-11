@@ -7,50 +7,109 @@ using UnityEngine.Audio;
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor
 {
     /// <summary>
-    /// Reimports hand-dropped CC0 clips and rewrites SoundCue.resource with Editor-correct
-    /// fileIDs so playback works in Play Mode.
+    /// Reimports hand-dropped CC0 clips and rewrites SoundCue.resource / variants with
+    /// Editor-correct fileIDs so playback works in Play Mode. First path is primary;
+    /// additional paths become the code-side take pool until an ARC is authored.
+    /// Cues whose resource is already a non-clip AudioResource, including the sword
+    /// Audio Random Containers, Player Dash, Hit Confirm, and Player Hurt, are left alone.
+    /// Does not change <see cref="SoundCue"/> bus or volume. Impact, whoosh, and foley routing stays put.
     /// </summary>
     public static class AudioCueBinder
     {
-        private static readonly Dictionary<string, string> CueToClipPath = new()
+        /// <summary>Player melee family. Disjoint from <see cref="CombatSfxPools.EnemySlashFamily"/>.</summary>
+        public static readonly string[] PlayerSwingClipPaths = CombatSfxPools.PlayerSwing;
+
+        /// <summary>Enemy slash family. Disjoint from <see cref="CombatSfxPools.PlayerSwing"/>.</summary>
+        public static readonly string[] EnemySlashClipPaths = CombatSfxPools.EnemySlashFamily;
+
+        private static readonly Dictionary<string, string[]> CueToClipPaths = new()
         {
-            ["Player Swing"] = "Assets/Runtime/Audio/Clips/Player/swing_blade_01.ogg",
-            ["Player Dash Swing"] = "Assets/Runtime/Audio/Clips/Player/dash_swing_blade_01.ogg",
-            ["Player Dash"] = "Assets/Runtime/Audio/Clips/Player/dash_whoosh_01.ogg",
-            ["Player Jump"] = "Assets/Runtime/Audio/Clips/Player/jump_01.ogg",
-            ["Player Wall Jump"] = "Assets/Runtime/Audio/Clips/Player/wall_jump_01.ogg",
-            ["Player Land"] = "Assets/Runtime/Audio/Clips/Player/land_01.ogg",
-            ["Footstep"] = "Assets/Runtime/Audio/Clips/Player/footstep_01.ogg",
-            ["Hit Confirm"] = "Assets/Runtime/Audio/Clips/Combat/hit_confirm_01.ogg",
-            ["Player Hurt"] = "Assets/Runtime/Audio/Clips/Combat/player_hurt_01.ogg",
-            ["Player Death"] = "Assets/Runtime/Audio/Clips/Combat/player_death_01.ogg",
-            ["Enemy Death"] = "Assets/Runtime/Audio/Clips/Combat/enemy_death_01.ogg",
-            ["Ability Cast"] = "Assets/Runtime/Audio/Clips/Combat/ability_cast_01.ogg",
-            ["Enemy Telegraph"] = "Assets/Runtime/Audio/Clips/Combat/enemy_telegraph_01.ogg",
-            ["Impact Slash"] = "Assets/Runtime/Audio/Clips/Combat/impact_slash_01.ogg",
-            ["Impact Charge"] = "Assets/Runtime/Audio/Clips/Combat/impact_charge_01.ogg",
-            ["Impact Slam"] = "Assets/Runtime/Audio/Clips/Combat/impact_slam_01.ogg",
-            ["Impact Beam"] = "Assets/Runtime/Audio/Clips/Combat/impact_beam_01.ogg",
-            ["Impact Warp"] = "Assets/Runtime/Audio/Clips/Combat/impact_warp_01.ogg",
-            ["Heal"] = "Assets/Runtime/Audio/Clips/Combat/heal_01.ogg",
-            ["Room Cleared"] = "Assets/Runtime/Audio/Clips/Stingers/room_cleared.ogg",
-            ["Boss Started"] = "Assets/Runtime/Audio/Clips/Stingers/boss_started.ogg",
-            ["Run Death"] = "Assets/Runtime/Audio/Clips/Stingers/run_death.ogg",
-            ["Run Victory"] = "Assets/Runtime/Audio/Clips/Stingers/run_victory.ogg",
-            ["Level Up"] = "Assets/Runtime/Audio/Clips/Ui/level_up_01.ogg",
-            ["Offering Taken"] = "Assets/Runtime/Audio/Clips/Ui/confirm_01.ogg",
-            ["Shop Purchase"] = "Assets/Runtime/Audio/Clips/Ui/coins_01.ogg",
-            ["Shop Deny"] = "Assets/Runtime/Audio/Clips/Ui/deny_01.ogg",
-            ["Door Open"] = "Assets/Runtime/Audio/Clips/Ui/door_open_01.ogg",
-            ["Door Close"] = "Assets/Runtime/Audio/Clips/Ui/door_close_01.ogg",
-            ["Interact Accept"] = "Assets/Runtime/Audio/Clips/Ui/click_01.ogg",
-            ["Screen Open"] = "Assets/Runtime/Audio/Clips/Ui/screen_open_01.ogg",
-            ["Screen Close"] = "Assets/Runtime/Audio/Clips/Ui/screen_close_01.ogg",
-            ["Hub Bed"] = "Assets/Runtime/Audio/Clips/Ambience/hub_bed.ogg",
-            ["Dungeon Bed"] = "Assets/Runtime/Audio/Clips/Ambience/dungeon_bed.ogg",
-            ["Shop Bed"] = "Assets/Runtime/Audio/Clips/Ambience/shop_bed.ogg",
-            ["Boss Bed"] = "Assets/Runtime/Audio/Clips/Ambience/boss_bed.ogg",
-            ["Boss Music"] = "Assets/Runtime/Audio/Clips/Music/boss_music.ogg",
+            ["Player Swing"] = CombatSfxPools.PlayerSwing,
+            ["Player Dash Swing"] = CombatSfxPools.PlayerDashSwing,
+            // Player Dash is an Audio Random Container. Do not rebind it onto a clip pool.
+            ["Player Block"] = CombatSfxPools.PlayerBlock,
+            ["Player Timed Block"] = CombatSfxPools.PlayerTimedBlock,
+            ["Player Parry"] = CombatSfxPools.PlayerParry,
+            ["Player Riposte"] = CombatSfxPools.PlayerRiposte,
+            ["Player Jump"] = new[] { "Assets/Runtime/Audio/Clips/Player/jump_01.ogg" },
+            ["Player Wall Jump"] = new[] { "Assets/Runtime/Audio/Clips/Player/wall_jump_01.ogg" },
+            ["Player Land"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Player/land_01.ogg",
+                "Assets/Runtime/Audio/Clips/Player/land_02.ogg",
+            },
+            ["Footstep"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Player/footstep_01.ogg",
+                "Assets/Runtime/Audio/Clips/Player/footstep_02.ogg",
+                "Assets/Runtime/Audio/Clips/Player/footstep_03.ogg",
+                "Assets/Runtime/Audio/Clips/Player/footstep_04.ogg",
+                "Assets/Runtime/Audio/Clips/Player/footstep_05.ogg",
+            },
+            ["Hit Confirm"] = CombatSfxPools.BodyHit,
+            ["Player Hurt"] = CombatSfxPools.BodyHit,
+            ["Player Death"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Combat/player_death_01.ogg",
+                "Assets/Runtime/Audio/Clips/Combat/player_death_02.ogg",
+            },
+            ["Enemy Death"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Combat/enemy_death_01.ogg",
+                "Assets/Runtime/Audio/Clips/Combat/enemy_death_02.ogg",
+                "Assets/Runtime/Audio/Clips/Combat/enemy_death_03.ogg",
+            },
+            ["Ability Cast"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Combat/ability_cast_01.ogg",
+                "Assets/Runtime/Audio/Clips/Combat/ability_cast_02.ogg",
+            },
+            ["Enemy Telegraph"] = CombatSfxPools.EnemyTelegraph,
+            // Enemy melee active — dedicated enemy slash takes (not player swing duplicates).
+            ["Impact Slash"] = CombatSfxPools.EnemyMeleeSlash,
+            ["Impact Charge"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Combat/impact_charge_01.ogg",
+                "Assets/Runtime/Audio/Clips/Combat/impact_charge_02.ogg",
+            },
+            ["Impact Slam"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Combat/impact_slam_01.ogg",
+                "Assets/Runtime/Audio/Clips/Combat/impact_slam_02.ogg",
+            },
+            ["Impact Beam"] = new[] { "Assets/Runtime/Audio/Clips/Combat/impact_beam_01.ogg" },
+            ["Impact Warp"] = new[] { "Assets/Runtime/Audio/Clips/Combat/impact_warp_01.ogg" },
+            ["Heal"] = new[] { "Assets/Runtime/Audio/Clips/Combat/heal_01.ogg" },
+            ["Room Cleared"] = new[] { "Assets/Runtime/Audio/Clips/Stingers/room_cleared.ogg" },
+            ["Boss Started"] = new[] { "Assets/Runtime/Audio/Clips/Stingers/boss_started.ogg" },
+            ["Run Death"] = new[] { "Assets/Runtime/Audio/Clips/Stingers/run_death.ogg" },
+            ["Run Victory"] = new[] { "Assets/Runtime/Audio/Clips/Stingers/run_victory.ogg" },
+            ["Level Up"] = new[] { "Assets/Runtime/Audio/Clips/Ui/level_up_01.ogg" },
+            ["Offering Taken"] = new[] { "Assets/Runtime/Audio/Clips/Ui/confirm_01.ogg" },
+            ["Shop Purchase"] = new[] { "Assets/Runtime/Audio/Clips/Ui/coins_01.ogg" },
+            ["Shop Deny"] = new[] { "Assets/Runtime/Audio/Clips/Ui/deny_01.ogg" },
+            ["Door Open"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Ui/door_open_01.ogg",
+                "Assets/Runtime/Audio/Clips/Ui/door_open_02.ogg",
+            },
+            ["Door Close"] = new[]
+            {
+                "Assets/Runtime/Audio/Clips/Ui/door_close_01.ogg",
+                "Assets/Runtime/Audio/Clips/Ui/door_close_02.ogg",
+            },
+            ["Interact Accept"] = new[] { "Assets/Runtime/Audio/Clips/Ui/click_01.ogg" },
+            ["Screen Open"] = new[] { "Assets/Runtime/Audio/Clips/Ui/screen_open_01.ogg" },
+            ["Screen Close"] = new[] { "Assets/Runtime/Audio/Clips/Ui/screen_close_01.ogg" },
+            ["Hub Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/hub_bed.ogg" },
+            ["Dungeon Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/dungeon_bed.ogg" },
+            ["Shop Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/shop_bed.ogg" },
+            ["Boss Bed"] = new[] { "Assets/Runtime/Audio/Clips/Ambience/boss_bed.ogg" },
+            // Music beds (see Clips/Music/TEMP_MUSIC_BEDS.md). Encounter ≠ Boss; replace in place, then rebind.
+            ["Boss Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/boss_music.ogg" },
+            ["Hub Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/hub_music.ogg" },
+            ["Encounter Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/encounter_music.ogg" },
+            ["Calm Music"] = new[] { "Assets/Runtime/Audio/Clips/Music/calm_music.ogg" },
         };
 
         [MenuItem("Tools/Audio/Rebind SoundCue Resources")]
@@ -79,25 +138,60 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
 
             var rebound = 0;
             var missing = 0;
-            foreach (var pair in CueToClipPath)
+            foreach (var pair in CueToClipPaths)
             {
                 var cuePath = $"Assets/Runtime/Audio/Cues/{pair.Key}.asset";
                 var cue = AssetDatabase.LoadAssetAtPath<SoundCue>(cuePath);
-                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(pair.Value);
-                if (cue == null || clip == null)
+                if (cue == null)
                 {
-                    Debug.LogError($"AudioCueBinder missing cue/clip: {pair.Key} -> {pair.Value} (cueNull={cue == null}, clipNull={clip == null})");
+                    Debug.LogError($"AudioCueBinder missing cue: {pair.Key} at {cuePath}");
                     missing++;
+                    continue;
+                }
+
+                var clips = new List<AudioClip>(pair.Value.Length);
+                var pathsMissing = false;
+                for (var i = 0; i < pair.Value.Length; i++)
+                {
+                    var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(pair.Value[i]);
+                    if (clip == null)
+                    {
+                        var message = $"AudioCueBinder missing clip: {pair.Key} -> {pair.Value[i]}";
+                        Debug.LogError(message);
+
+                        pathsMissing = true;
+                        continue;
+                    }
+
+                    clips.Add(clip);
+                }
+
+                if (pathsMissing || clips.Count == 0)
+                {
+                    missing++;
+                    continue;
+                }
+
+                if (cue.Resource != null && cue.Resource is not AudioClip)
+                {
+                    Debug.Log($"Skipped {pair.Key}: resource is an Audio Random Container");
                     continue;
                 }
 
                 var so = new SerializedObject(cue);
                 var resource = so.FindProperty("resource");
-                resource.objectReferenceValue = clip;
+                var variants = so.FindProperty("variants");
+                resource.objectReferenceValue = clips[0];
+                variants.arraySize = clips.Count - 1;
+                for (var i = 1; i < clips.Count; i++)
+                {
+                    variants.GetArrayElementAtIndex(i - 1).objectReferenceValue = clips[i];
+                }
+
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(cue);
                 rebound++;
-                Debug.Log($"Rebound {pair.Key} -> {clip.name} ({clip.samples} samples)");
+                Debug.Log($"Rebound {pair.Key} -> {clips.Count} take(s), primary={clips[0].name}");
             }
 
             AssetDatabase.SaveAssets();

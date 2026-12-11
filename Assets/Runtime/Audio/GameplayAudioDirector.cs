@@ -4,9 +4,11 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
@@ -14,6 +16,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -25,6 +28,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
     /// </summary>
     public sealed class GameplayAudioDirector : MonoBehaviour
     {
+        private const float DefaultMusicCrossfadeSeconds = 1.5f;
+
         [SerializeField]
         private ScriptableAudioService audioService;
 
@@ -46,6 +51,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         [SerializeField]
         private SoundCue runVictoryStinger;
+
+        [SerializeField]
+        private SoundCue eliteVictoryStinger;
 
         [Header("Progression")]
         [SerializeField]
@@ -94,8 +102,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private SoundCue bossBed;
 
         [Header("Music")]
+        [Tooltip("Hub Music-bus loop (APR-113). Assign clip on Hub Music cue when sourced.")]
+        [SerializeField]
+        private SoundCue hubMusic;
+
+        [Tooltip("Combat encounter Music bed (APR-111). Horde/Elite; Gate uses this until design says otherwise. Keep distinct from Boss Music.")]
+        [SerializeField]
+        private SoundCue encounterMusic;
+
+        [Tooltip("Calm Music bed for Shop/Event (APR-111).")]
+        [SerializeField]
+        private SoundCue calmMusic;
+
+        [Tooltip("Epic boss Music bed. Hard-cuts on BossEncounterStarted; must use a different clip than Encounter Music.")]
         [SerializeField]
         private SoundCue bossMusic;
+
+        [Tooltip("Music crossfade length for room approach / room-type changes (APR-111).")]
+        [SerializeField]
+        [Min(0f)]
+        private float musicCrossfadeSeconds = DefaultMusicCrossfadeSeconds;
 
         [Header("Combat")]
         [SerializeField]
@@ -137,6 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private ISignalScope scope;
         private bool bossMixActive;
         private bool runEndMixActive;
+        private bool victoryFanfarePlayed;
         private SoundCue activeBed;
         private SoundCue activeMusic;
 
@@ -177,16 +204,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.scope = this.bus.CreateScope();
             this.scope.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.scope.Subscribe<BossEncounterStartedSignal>(this.OnBossStarted);
+            this.scope.Subscribe<BossVictoryFanfareRequestedSignal>(this.OnVictoryFanfareRequested);
+            this.scope.Subscribe<EliteVictoryFanfareRequestedSignal>(this.OnEliteVictoryFanfareRequested);
             this.scope.Subscribe<RunEndedSignal>(this.OnRunEnded);
+            this.scope.Subscribe<HubChromeAvailabilityChangedSignal>(this.OnHubChromeAvailabilityChanged);
             this.scope.Subscribe<LevelUpSignal>(this.OnLevelUp);
-            this.scope.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.scope.Subscribe<BoonGrantedSignal>(this.OnBoonGranted);
+            this.scope.Subscribe<OfferingResolvedSignal>(this.OnOfferingResolved);
             this.scope.Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
+            this.scope.Subscribe<RoomApproachSignal>(this.OnRoomApproach);
             this.scope.Subscribe<DamagedSignal>(this.OnDamaged);
             this.scope.Subscribe<DiedSignal>(this.OnDied);
             this.scope.Subscribe<AbilityCastSignal>(this.OnAbilityCast);
             this.scope.Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
-            this.scope.Subscribe<DoorOpenedSignal>(this.OnDoorOpened);
-            this.scope.Subscribe<DoorClosedSignal>(this.OnDoorClosed);
+            this.scope.Subscribe<DoorOpeningSignal>(this.OnDoorOpening);
+            this.scope.Subscribe<DoorClosingSignal>(this.OnDoorClosing);
             this.scope.Subscribe<HealedSignal>(this.OnHealed);
             this.scope.Subscribe<ShopPurchaseFailedSignal>(this.OnShopPurchaseFailed);
             this.scope.Subscribe<UiPauseChangedSignal>(this.OnUiPauseChanged);
@@ -201,6 +233,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
+            if (signal.SuppressClearFanfare)
+            {
+                return;
+            }
+
             this.Play(this.roomCleared);
         }
 
@@ -210,7 +247,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.audio?.TransitionTo(AudioSnapshotId.Boss);
             this.Play(this.bossStarted);
             this.PlayBed(this.bossBed ?? this.dungeonBed);
-            this.PlayMusic(this.bossMusic);
+            this.ApplyMusic(this.bossMusic, allowCrossfade: false);
+        }
+
+        private void OnVictoryFanfareRequested(BossVictoryFanfareRequestedSignal signal)
+        {
+            this.victoryFanfarePlayed = true;
+            this.Play(this.runVictoryStinger);
+        }
+
+        private void OnEliteVictoryFanfareRequested(EliteVictoryFanfareRequestedSignal signal)
+        {
+            this.Play(this.eliteVictoryStinger);
         }
 
         private void OnRunEnded(RunEndedSignal signal)
@@ -218,10 +266,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.runEndMixActive = true;
             this.audio?.TransitionTo(AudioSnapshotId.RunEnd);
             this.StopBed();
-            this.StopMusic();
-            this.Play(signal.Outcome == RunOutcome.Victory
-                ? this.runVictoryStinger
-                : this.runDeathStinger);
+            this.ApplyMusic(null, allowCrossfade: false);
+            if (signal.Outcome == RunOutcome.Victory)
+            {
+                if (!this.victoryFanfarePlayed)
+                {
+                    this.Play(this.runVictoryStinger);
+                }
+            }
+            else
+            {
+                this.Play(this.runDeathStinger);
+            }
+
+            this.victoryFanfarePlayed = false;
+        }
+
+        /// <summary>
+        /// Death recovery and trailing-hub rebase publish hub chrome available. That is the
+        /// reliable "back in hub" cue — RoomEntered may not fire when the player is placed
+        /// already inside the hub trigger after a reload.
+        /// </summary>
+        private void OnHubChromeAvailabilityChanged(HubChromeAvailabilityChangedSignal signal)
+        {
+            if (!signal.IsAvailable)
+            {
+                return;
+            }
+
+            this.ExitRunEndMix();
+            this.ApplyHubBeds();
         }
 
         private void OnLevelUp(LevelUpSignal signal)
@@ -231,7 +305,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.Play(this.levelUpChime);
         }
 
-        private void OnOfferingTaken(OfferingTakenSignal signal)
+        private void OnBoonGranted(BoonGrantedSignal signal)
         {
             if (signal.Source == RunChoiceSource.Shop)
             {
@@ -242,30 +316,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.Play(this.offeringTaken);
         }
 
+        private void OnOfferingResolved(OfferingResolvedSignal signal)
+        {
+            if (signal.GrantedBoon)
+            {
+                return;
+            }
+
+            this.Play(this.offeringTaken);
+        }
+
         private void OnRoomEntered(RoomEnteredSignal signal)
         {
-            if (this.bossMixActive && !this.runEndMixActive)
+            // Run-end mix must not stick across hub recovery / the next run. Clear it on enter
+            // (and via hub chrome) so beds and Music restart.
+            this.ExitRunEndMix();
+
+            if (this.bossMixActive)
             {
                 this.bossMixActive = false;
                 this.audio?.TransitionTo(AudioSnapshotId.Gameplay);
             }
 
-            if (this.runEndMixActive)
+            var roomType = signal.Room != null ? signal.Room.RoomType : RoomType.Horde;
+            this.ApplyRoomBeds(roomType, allowMusicCrossfade: false);
+        }
+
+        private void OnRoomApproach(RoomApproachSignal signal)
+        {
+            if (this.runEndMixActive || this.bossMixActive)
             {
                 return;
             }
 
-            var roomType = signal.Room != null ? signal.Room.RoomType : RoomType.Horde;
-            this.PlayBed(this.ResolveBed(roomType));
+            var roomType = signal.Room != null
+                ? signal.Room.RoomType
+                : signal.RoomType;
 
-            if (roomType == RoomType.Boss)
-            {
-                this.PlayMusic(this.bossMusic);
-            }
-            else
-            {
-                this.StopMusic();
-            }
+            // Approach only drives Music; ambience still swaps on enter.
+            this.ApplyMusic(this.ResolveMusic(roomType), allowCrossfade: true);
         }
 
         private void OnDamaged(DamagedSignal signal)
@@ -317,12 +406,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.Play(this.ResolveImpactCue(signal.MoveId));
         }
 
-        private void OnDoorOpened(DoorOpenedSignal signal)
+        private void OnDoorOpening(DoorOpeningSignal signal)
         {
             this.Play(this.doorOpen);
         }
 
-        private void OnDoorClosed(DoorClosedSignal signal)
+        private void OnDoorClosing(DoorClosingSignal signal)
         {
             this.Play(this.doorClose);
         }
@@ -330,6 +419,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private void OnHealed(HealedSignal signal)
         {
             if (!this.IsPlayer(signal.Target) || signal.Amount <= 0f)
+            {
+                return;
+            }
+
+            // Living Well and other regen offerings tick Heal every frame. The sting is for a discrete heal.
+            if (signal.Source is IVitalRegen)
             {
                 return;
             }
@@ -360,9 +455,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.audio?.TransitionTo(this.bossMixActive ? AudioSnapshotId.Boss : AudioSnapshotId.Gameplay);
         }
 
+        /// <summary>
+        /// Clears the sticky run-end silence gate and restores the Gameplay snapshot.
+        /// </summary>
+        private void ExitRunEndMix()
+        {
+            if (!this.runEndMixActive)
+            {
+                return;
+            }
+
+            this.runEndMixActive = false;
+            this.bossMixActive = false;
+            this.audio?.TransitionTo(AudioSnapshotId.Gameplay);
+        }
+
         private void OnInteractAccepted(InteractAcceptedSignal signal)
         {
             this.Play(this.interactAccept);
+        }
+
+        private void ApplyRoomBeds(RoomType roomType, bool allowMusicCrossfade)
+        {
+            if (roomType == RoomType.Home)
+            {
+                this.ApplyHubBeds();
+                return;
+            }
+
+            this.PlayBed(this.ResolveBed(roomType));
+            this.ApplyMusic(this.ResolveMusic(roomType), allowMusicCrossfade);
+        }
+
+        /// <summary>
+        /// Hub uses Music-bus hubMusic when a clip is assigned; otherwise falls back to hub ambience
+        /// so the space is not silent before the loop is sourced (APR-113).
+        /// </summary>
+        private void ApplyHubBeds()
+        {
+            if (HasPlayableResource(this.hubMusic))
+            {
+                // Music replaces the harsh hub ambience until design adds a soft under-bed.
+                this.StopBed();
+                this.ApplyMusic(this.hubMusic, allowCrossfade: false);
+                return;
+            }
+
+            this.PlayBed(this.ResolveBed(RoomType.Home));
+            this.ApplyMusic(null, allowCrossfade: false);
         }
 
         private SoundCue ResolveImpactCue(CombatMoveId moveId)
@@ -384,11 +524,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         {
             return roomType switch
             {
-                RoomType.Hub => this.hubBed ?? this.dungeonBed,
+                RoomType.Home => this.hubBed ?? this.dungeonBed,
                 RoomType.Shop => this.shopBed ?? this.hubBed ?? this.dungeonBed,
+                RoomType.Rest => this.shopBed ?? this.hubBed ?? this.dungeonBed,
                 RoomType.Boss => this.bossBed ?? this.dungeonBed,
                 RoomType.Gate => this.dungeonBed,
                 _ => this.dungeonBed,
+            };
+        }
+
+        /// <summary>
+        /// Provisional room-type → Music bed map (APR-111). Gate uses encounter until Travis picks
+        /// combat vs dungeon. Unassigned cues yield silence; SFX still run.
+        /// </summary>
+        private SoundCue ResolveMusic(RoomType roomType)
+        {
+            return roomType switch
+            {
+                RoomType.Home => this.hubMusic,
+                RoomType.Boss => this.bossMusic,
+                RoomType.Shop => this.calmMusic,
+                RoomType.Rest => this.calmMusic,
+                RoomType.Event => this.calmMusic,
+                RoomType.Gate => this.encounterMusic,
+                RoomType.Horde => this.encounterMusic,
+                RoomType.Elite => this.encounterMusic,
+                _ => this.encounterMusic,
             };
         }
 
@@ -419,10 +580,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.activeBed = null;
         }
 
-        private void PlayMusic(SoundCue next)
+        private void ApplyMusic(SoundCue next, bool allowCrossfade)
         {
-            if (next == null || ReferenceEquals(this.activeMusic, next))
+            if (!HasPlayableResource(next))
             {
+                next = null;
+            }
+
+            if (ReferenceEquals(this.activeMusic, next))
+            {
+                return;
+            }
+
+            var duration = allowCrossfade ? this.musicCrossfadeSeconds : 0f;
+            if (duration > 0f && (this.activeMusic != null || next != null))
+            {
+                this.audio?.Crossfade(next, duration);
+                this.activeMusic = next;
                 return;
             }
 
@@ -432,18 +606,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             }
 
             this.activeMusic = next;
-            this.audio?.Play(next);
+            if (next != null)
+            {
+                this.audio?.Play(next);
+            }
         }
 
-        private void StopMusic()
+        private static bool HasPlayableResource(SoundCue cue)
         {
-            if (this.activeMusic == null)
-            {
-                return;
-            }
-
-            this.audio?.Stop(this.activeMusic);
-            this.activeMusic = null;
+            return cue != null && cue.Resource != null;
         }
 
         private bool IsPlayer(IHasHealth target)
@@ -454,7 +625,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private static bool IsPlayerDamageSource(IDamageSource source)
         {
-            return source is AttackModule or AbilityCasterModule;
+            return source is WeaponModule or AbilityCasterModule;
         }
 
         private void Play(SoundCue cue)

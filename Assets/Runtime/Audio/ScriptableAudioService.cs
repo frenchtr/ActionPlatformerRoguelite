@@ -28,10 +28,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private AudioService service;
 
+        private IPlayerAudioSettingsStore settingsStore;
+
+        internal IPlayerAudioSettingsStore SettingsStore
+        {
+            get => this.settingsStore ??= new PlayerAudioSettingsPrefsStore();
+            set => this.settingsStore = value;
+        }
+
         public void Initialize()
         {
             this.service ??= new AudioService(this.mixer, this.BuildSnapshotMap());
             this.service.Initialize();
+            // AudioService.Initialize forces every exposed trim to 0 dB. Reapply the
+            // player's saved levels after that reset so a relaunch keeps their mix.
+            this.SettingsStore.Load().Apply(this);
         }
 
         public void Dispose()
@@ -42,14 +53,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         public void Play(SoundCue cue)
         {
+            this.Play(cue, 1f);
+        }
+
+        public void Play(SoundCue cue, float volume)
+        {
             this.EnsureInitialized();
-            this.service?.Play(cue);
+            this.service?.Play(cue, volume);
+        }
+
+        public void PlayAt(SoundCue cue, Vector3 worldPosition)
+        {
+            this.EnsureInitialized();
+            this.service?.PlayAt(cue, worldPosition);
         }
 
         public void Stop(SoundCue cue)
         {
             this.EnsureInitialized();
             this.service?.Stop(cue);
+        }
+
+        public void Crossfade(SoundCue cue, float durationSeconds)
+        {
+            this.EnsureInitialized();
+            this.service?.Crossfade(cue, durationSeconds);
         }
 
         public void TransitionTo(AudioSnapshotId snapshot)

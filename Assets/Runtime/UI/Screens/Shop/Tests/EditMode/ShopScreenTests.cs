@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
     public class ShopScreenTests
     {
         private UIService service;
+        private TimeClock clock;
         private Dictionary<UILayerId, UILayer> layers;
         private UIRoot root;
         private ShopScreen screen;
@@ -19,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
         public void SetUp()
         {
             this.service = ScriptableObject.CreateInstance<UIService>();
+            this.clock = new TimeClock();
             this.layers = new Dictionary<UILayerId, UILayer>();
             foreach (UILayerId id in System.Enum.GetValues(typeof(UILayerId)))
             {
@@ -31,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             this.root = new GameObject("UIRoot", typeof(UIRoot)).GetComponent<UIRoot>();
             typeof(UIRoot)
                 .GetField("controller", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?.SetValue(this.root, new UIController(this.layers));
+                ?.SetValue(this.root, new UIController(this.layers, this.clock));
             this.service.Initialize(this.root);
 
             var screenGo = new GameObject("ShopMenu", typeof(RectTransform));
@@ -48,6 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
         [TearDown]
         public void TearDown()
         {
+            this.clock.Dispose();
             Time.timeScale = 1f;
             Object.DestroyImmediate(this.screen.gameObject);
             Object.DestroyImmediate(this.root.gameObject);
@@ -70,6 +74,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.AreEqual(0, this.service.OverlayCount);
             Assert.IsFalse(this.screen.gameObject.activeSelf);
             Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [Test]
+        public void PushShop_WhenShopSelfCloses_ReturnsFalse()
+        {
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(@"\[ShopScreen\] Cannot open shop"));
+
+            typeof(UIRoot)
+                .GetField("shopScreen", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(this.root, this.screen);
+
+            Assert.IsFalse(this.service.PushShop("Shop"));
+            Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.IsFalse(this.screen.IsShowingShop);
         }
     }
 }

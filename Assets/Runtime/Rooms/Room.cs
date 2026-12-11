@@ -31,6 +31,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
         [SerializeField]
         private Trigger enterTrigger;
 
+        [Tooltip("Optional outer trigger that fires RoomApproachSignal before enter (music crossfade).")]
+        [SerializeField]
+        private Trigger approachTrigger;
+
         [SerializeField]
         private ScriptableSignalBus signalBus;
 
@@ -45,6 +49,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
         public LevelModule LevelModule => this.levelModule;
 
         public event Action<Room> PlayerEntered;
+
+        public event Action<Room> PlayerApproached;
 
         /// <summary>
         /// False until the run unlocks this room (player passed the preceding Gate).
@@ -149,6 +155,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
                 this.enterTrigger.Entered += this.OnEnterTriggerEntered;
             }
 
+            if (this.approachTrigger != null)
+            {
+                this.approachTrigger.Entered += this.OnApproachTriggerEntered;
+            }
+
             this.ResolveBus()?.Publish(new RoomLoadedSignal { Room = this });
         }
 
@@ -157,6 +168,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
             if (this.enterTrigger != null)
             {
                 this.enterTrigger.Entered -= this.OnEnterTriggerEntered;
+            }
+
+            if (this.approachTrigger != null)
+            {
+                this.approachTrigger.Entered -= this.OnApproachTriggerEntered;
             }
 
             ActiveRoomList.Remove(this);
@@ -215,10 +231,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
                 }
             }
 
+            if (this.approachTrigger == null)
+            {
+                var child = this.transform.Find("ApproachTrigger");
+                if (child != null)
+                {
+                    this.approachTrigger = child.GetComponent<Trigger>();
+                }
+            }
+
             if (string.IsNullOrEmpty(this.roomId))
             {
                 this.roomId = this.gameObject.name;
             }
+        }
+
+        private void OnApproachTriggerEntered(Collider other)
+        {
+            if (!this.IsPlayer(other))
+            {
+                return;
+            }
+
+            this.PlayerApproached?.Invoke(this);
+            this.ResolveBus()?.Publish(new RoomApproachSignal
+            {
+                Room = this,
+                RoomType = this.roomType,
+            });
         }
 
         private void OnEnterTriggerEntered(Collider other)

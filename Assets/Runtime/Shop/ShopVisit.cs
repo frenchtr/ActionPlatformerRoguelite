@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 {
@@ -11,13 +13,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
     public sealed class ShopVisit
     {
         private readonly IGoldWallet wallet;
-        private readonly IOfferingHost host;
+        private readonly IRunHost host;
+        private readonly Action<ShopStockItem> restockSlot;
         private readonly List<ShopStockItem> stock = new();
 
-        public ShopVisit(IGoldWallet wallet, IOfferingHost host, IReadOnlyList<ShopStockItem> stockItems)
+        public ShopVisit(
+            IGoldWallet wallet,
+            IRunHost host,
+            IReadOnlyList<ShopStockItem> stockItems,
+            Action<ShopStockItem> restockSlot = null)
         {
             this.wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             this.host = host ?? throw new ArgumentNullException(nameof(host));
+            this.restockSlot = restockSlot;
             if (stockItems == null)
             {
                 throw new ArgumentNullException(nameof(stockItems));
@@ -36,6 +44,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 
         public int GoldBalance => this.wallet.Balance;
 
+        public int GetPrice(int index)
+        {
+            if (index < 0 || index >= this.stock.Count)
+            {
+                return 0;
+            }
+
+            var item = this.stock[index];
+            if (item == null)
+            {
+                return 0;
+            }
+
+            return ShopPricing.Apply(item.Price, this.ResolveShopPriceMultiplier());
+        }
+
         public bool TryBuy(int index)
         {
             if (index < 0 || index >= this.stock.Count)
@@ -44,24 +68,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             }
 
             var item = this.stock[index];
-            if (item == null || item.IsSold || item.Offering == null)
+            if (item == null || item.IsSold || item.Choice == null)
             {
                 return false;
             }
 
-            if (!item.Offering.CanOffer(this.host))
+            if (!item.Choice.CanOffer(this.host))
             {
                 return false;
             }
 
-            if (!this.wallet.TrySpend(item.Price))
+            var price = this.GetPrice(index);
+            if (!this.wallet.TrySpend(price))
             {
                 return false;
             }
 
-            item.Offering.Apply(this.host);
+            item.Choice.Apply(this.host);
             item.MarkSold();
+            if (item.CanRestock)
+            {
+                this.restockSlot?.Invoke(item);
+            }
+
             return true;
+        }
+
+        /// <summary>
+        /// Fills sold slots that still have a restock charge. A purchase already tries once;
+        /// call this on open when that draw came back empty.
+        /// </summary>
+        public void RestockSoldSlots()
+        {
+            if (this.restockSlot == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.stock.Count; i++)
+            {
+                var item = this.stock[i];
+                if (item != null && item.IsSold && item.CanRestock)
+                {
+                    this.restockSlot(item);
+                }
+            }
+        }
+
+        private float ResolveShopPriceMultiplier()
+        {
+            if (this.host.TryGet<IRunRewardScalars>(out var scalars) && scalars.ShopPrice != null)
+            {
+                return scalars.ShopPrice.Value;
+            }
+
+            return 1f;
         }
     }
 }

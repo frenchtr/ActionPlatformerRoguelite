@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -11,13 +11,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     /// <summary>
     /// Locks the east exit door of combat rooms until the room is cleared
-    /// (<see cref="RoomClearedSignal"/>) or, for boss rooms, the boss is killed.
+    /// (<see cref="RoomClearedSignal"/>). If that door is unlocked early
+    /// (the next gate's airlock rearm), the seal goes back on.
     /// </summary>
     public sealed class RoomExitSeal : IDisposable
     {
         private readonly ISignalBus signalBus;
         private readonly HashSet<RoomShell> trackedRooms = new();
         private readonly HashSet<RoomShell> clearedRooms = new();
+        private int clearDepth;
+        private bool releaseWaiting;
         private bool wasDisposed;
 
         public RoomExitSeal(ISignalBus signalBus)
@@ -29,7 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.signalBus.Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
             this.signalBus.Subscribe<RoomLinksChangedSignal>(this.OnRoomLinksChanged);
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
-            this.signalBus.Subscribe<KilledSignal>(this.OnKilled);
+            this.signalBus.Subscribe<ExitHoldReleasedSignal>(this.OnExitHoldReleased);
+            this.signalBus.Subscribe<DoorUnlockedSignal>(this.OnDoorUnlocked);
 
             var activeRooms = RoomShell.ActiveRooms;
             for (var i = 0; i < activeRooms.Count; i++)
@@ -58,7 +62,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.signalBus.Unsubscribe<RoomEnteredSignal>(this.OnRoomEntered);
             this.signalBus.Unsubscribe<RoomLinksChangedSignal>(this.OnRoomLinksChanged);
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
-            this.signalBus.Unsubscribe<KilledSignal>(this.OnKilled);
+            this.signalBus.Unsubscribe<ExitHoldReleasedSignal>(this.OnExitHoldReleased);
+            this.signalBus.Unsubscribe<DoorUnlockedSignal>(this.OnDoorUnlocked);
         }
 
         private void OnRoomLoaded(RoomLoadedSignal signal)
@@ -105,7 +110,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.SyncSeal(signal.Room, animate: false);
         }
 
+        /// <summary>
+        /// Arming the next gate calls <c>RearmAirlock</c>, which unlocks this exit.
+        /// Put the seal back unless the room is already cleared.
+        /// </summary>
+        private void OnDoorUnlocked(DoorUnlockedSignal signal)
+        {
+            if (signal.Target == null)
+            {
+                return;
+            }
+
+            foreach (var room in this.trackedRooms)
+            {
+                if (room == null)
+                {
+                    continue;
+                }
+
+                var exitDoor = room.GetEastGate()?.WestLockable;
+                if (!ReferenceEquals(exitDoor, signal.Target))
+                {
+                    continue;
+                }
+
+                this.SyncSeal(room, animate: false);
+            }
+        }
+
         private void OnRoomCleared(RoomClearedSignal signal)
+        {
+            this.clearDepth++;
+            var releaseNow = this.releaseWaiting;
+            try
+            {
+                this.CollectAndMarkCleared(signal, signal.HoldExit && !releaseNow);
+            }
+            finally
+            {
+                this.clearDepth--;
+                if (this.clearDepth == 0)
+                {
+                    this.releaseWaiting = false;
+                }
+            }
+        }
+
+        private void CollectAndMarkCleared(RoomClearedSignal signal, bool holdExit)
         {
             var matches = new List<RoomShell>();
             var preferred = new List<RoomShell>();
@@ -128,67 +179,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             var targets = preferred.Count > 0 ? preferred : matches;
             for (var i = 0; i < targets.Count; i++)
             {
-                this.MarkClearedAndUnlock(targets[i]);
+                this.MarkCleared(targets[i], holdExit);
             }
         }
 
-        private void OnKilled(KilledSignal signal)
+        /// <summary>
+        /// Elite fanfare kept the door sealed. Open it once the beat ends.
+        /// A release published from inside the clear itself is remembered so the
+        /// seal still opens the door when it handles that clear afterwards.
+        /// </summary>
+        private void OnExitHoldReleased(ExitHoldReleasedSignal signal)
         {
-            if (signal.Target is not Component component || component.GetComponent<BossMarker>() == null)
+            _ = signal;
+            var unlocked = this.UnlockHeld();
+            if (this.clearDepth > 0 || unlocked == 0)
             {
-                return;
-            }
-
-            var bossRoom = this.FindBossRoom(component.gameObject.scene);
-            if (bossRoom != null)
-            {
-                this.MarkClearedAndUnlock(bossRoom);
+                this.releaseWaiting = true;
             }
         }
 
-        private RoomShell FindBossRoom(UnityEngine.SceneManagement.Scene scene)
+        private int UnlockHeld()
         {
-            RoomShell unlocked = null;
-            RoomShell any = null;
-
-            foreach (var room in this.EnumerateKnownRooms())
+            var held = new List<RoomShell>(this.clearedRooms.Count);
+            foreach (var room in this.clearedRooms)
             {
-                if (room == null || room.RoomType != RoomType.Boss)
-                {
-                    continue;
-                }
-
-                if (room.gameObject.scene == scene)
-                {
-                    return room;
-                }
-
-                if (unlocked == null && room.InhabitantsUnlocked)
-                {
-                    unlocked = room;
-                }
-
-                any ??= room;
+                held.Add(room);
             }
 
-            return unlocked ?? any;
-        }
-
-        private IEnumerable<RoomShell> EnumerateKnownRooms()
-        {
-            foreach (var room in this.trackedRooms)
+            for (var i = 0; i < held.Count; i++)
             {
-                yield return room;
+                RoomExitSeal.UnlockExit(held[i]);
             }
 
-            var activeRooms = RoomShell.ActiveRooms;
-            for (var i = 0; i < activeRooms.Count; i++)
-            {
-                if (!this.trackedRooms.Contains(activeRooms[i]))
-                {
-                    yield return activeRooms[i];
-                }
-            }
+            return held.Count;
         }
 
         private static void CollectClearCandidate(
@@ -211,9 +234,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
         }
 
-        private void MarkClearedAndUnlock(RoomShell room)
+        private void MarkCleared(RoomShell room, bool holdExit)
         {
             this.clearedRooms.Add(room);
+            if (holdExit)
+            {
+                return;
+            }
+
+            RoomExitSeal.UnlockExit(room);
+        }
+
+        private static void UnlockExit(RoomShell room)
+        {
+            if (room == null)
+            {
+                return;
+            }
+
             room.GetEastGate()?.WestLockable?.Unlock();
         }
 

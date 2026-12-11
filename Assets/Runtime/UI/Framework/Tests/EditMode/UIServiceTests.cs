@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using UnityEngine;
 
@@ -13,16 +15,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
     public class UIServiceTests
     {
         private UIService service;
+        private TimeClock clock;
 
         [SetUp]
         public void SetUp()
         {
             this.service = ScriptableObject.CreateInstance<UIService>();
+            this.clock = new TimeClock();
         }
 
         [TearDown]
         public void TearDown()
         {
+            this.clock.Dispose();
             Time.timeScale = 1f;
             if (this.service != null)
             {
@@ -48,6 +53,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsFalse(this.service.PopOverlay(screen));
             Assert.DoesNotThrow(() => this.service.NotifyOfferingClosed());
             Assert.IsFalse(this.service.PushBossOffering());
+            Assert.IsFalse(this.service.PushEventDialog("line", "a", "b", "c", _ => { }));
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, this.clock.Scale);
 
             Assert.IsFalse(screen.gameObject.activeSelf);
             Object.DestroyImmediate(screen.gameObject);
@@ -150,6 +158,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         {
             var layers = CreateLayers();
             var root = CreateBoundRoot(layers);
+            var coordinator = root.gameObject.AddComponent<RunUiCoordinator>();
+            SetPrivateField(root, "runUiCoordinator", coordinator);
+            SetPrivateField(coordinator, "uiRoot", root);
+
             var offeringGo = new GameObject("OfferingScreen", typeof(RectTransform));
             offeringGo.SetActive(false);
 
@@ -175,6 +187,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsFalse(pushed);
             Assert.IsFalse(offeringScreen.IsShowingChoices);
             Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.AreEqual(0, coordinator.PendingLevelUpCount);
+            Assert.IsFalse(coordinator.IsOfferingOpen);
 
             Object.DestroyImmediate(emptyBossPool);
             Object.DestroyImmediate(defaultPool);
@@ -182,6 +196,84 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Object.DestroyImmediate(offeringGo);
             Object.DestroyImmediate(root.gameObject);
             DestroyLayers(layers);
+        }
+
+        [Test]
+        public void PushEventDialog_UnboundOrMissingScreen_ReturnsFalseAndDoesNotPause()
+        {
+            Time.timeScale = 1f;
+            Assert.IsFalse(this.service.PushEventDialog("line", "a", "b", "c", _ => { }));
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, this.clock.Scale);
+
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            Time.timeScale = 1f;
+
+            Assert.IsFalse(this.service.PushEventDialog("line", "a", "b", "c", _ => { }));
+            Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, this.clock.Scale);
+            Assert.IsFalse(this.service.PushEventDialog(" ", "a", "b", "c", _ => { }));
+            Assert.AreEqual(1f, this.clock.Scale);
+
+            var dialogGo = new GameObject("EventDialog", typeof(RectTransform));
+            dialogGo.SetActive(false);
+            var view = dialogGo.AddComponent<EventDialogView>();
+            var dialog = dialogGo.AddComponent<EventDialogScreen>();
+            SetPrivateField(dialog, "view", view);
+            SetPrivateField(dialog, "uiService", this.service);
+            SetPrivateField(typeof(UIScreen), dialog, "pausesGameplay", true);
+            SetPrivateField(root, "eventDialogScreen", dialog);
+
+            var choices = 0;
+            Assert.IsTrue(this.service.PushEventDialog(
+                "line",
+                "a",
+                "b",
+                "c",
+                _ => choices++));
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(dialog.IsOpen);
+            Assert.IsTrue(dialog.TryChoose(2));
+            Assert.AreEqual(1, choices);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(0, this.service.OverlayCount);
+
+            Object.DestroyImmediate(dialogGo);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void PushEventDialog_OneOptionOpens_FourOptionsDoNot()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var dialogGo = new GameObject("EventDialog", typeof(RectTransform));
+            dialogGo.SetActive(false);
+            var view = dialogGo.AddComponent<EventDialogView>();
+            var dialog = dialogGo.AddComponent<EventDialogScreen>();
+            SetPrivateField(dialog, "view", view);
+            SetPrivateField(dialog, "uiService", this.service);
+            SetPrivateField(typeof(UIScreen), dialog, "pausesGameplay", true);
+            SetPrivateField(root, "eventDialogScreen", dialog);
+
+            Assert.IsFalse(this.service.PushEventDialog("line", new[] { "a", "b", "c", "d" }, _ => { }));
+            Assert.IsFalse(dialog.IsOpen);
+
+            var choices = 0;
+            Assert.IsTrue(this.service.PushEventDialog("line", new[] { "Only" }, _ => choices++));
+            Assert.IsTrue(dialog.IsOpen);
+            Assert.AreEqual("Only", dialog.OpenOptions[0]);
+            Assert.IsTrue(dialog.TryChoose(0));
+            Assert.AreEqual(1, choices);
+            Assert.IsFalse(dialog.IsOpen);
+
+            Object.DestroyImmediate(dialogGo);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+            Time.timeScale = 1f;
         }
 
         [Test]
@@ -252,7 +344,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         {
             var go = new GameObject("UIRoot", typeof(UIRoot));
             var root = go.GetComponent<UIRoot>();
-            var controller = new UIController(layers);
+            var controller = new UIController(layers, this.clock);
             typeof(UIRoot)
                 .GetField("controller", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.SetValue(root, controller);
