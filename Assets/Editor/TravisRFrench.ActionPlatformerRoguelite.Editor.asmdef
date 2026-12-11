@@ -3,6 +3,7 @@
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Editor",
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "KinematicCharacterController",
         "Unity.Behavior",
         "Unity.Behavior.SerializableGUID",
         "Unity.InputSystem",

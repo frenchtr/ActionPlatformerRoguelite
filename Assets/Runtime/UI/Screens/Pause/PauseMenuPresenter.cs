@@ -6,18 +6,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
     {
         private readonly IPauseMenuView view;
         private readonly Action onResume;
+        private readonly Action onSettings;
         private readonly Action onReturnHome;
 
-        public PauseMenuPresenter(IPauseMenuView view, Action onResume, Action onReturnHome)
+        public PauseMenuPresenter(IPauseMenuView view, Action onResume, Action onReturnHome, Action onSettings = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.onResume = onResume;
+            this.onSettings = onSettings;
             this.onReturnHome = onReturnHome;
         }
 
         public void Initialize()
         {
             this.view.ResumeClicked += this.OnResumeClicked;
+            this.view.SettingsClicked += this.OnSettingsClicked;
             this.view.ReturnHomeClicked += this.OnReturnHomeClicked;
             this.view.Hide();
         }
@@ -25,6 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
         public void Dispose()
         {
             this.view.ResumeClicked -= this.OnResumeClicked;
+            this.view.SettingsClicked -= this.OnSettingsClicked;
             this.view.ReturnHomeClicked -= this.OnReturnHomeClicked;
         }
 
@@ -36,6 +40,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
         private void OnResumeClicked()
         {
             this.onResume?.Invoke();
+        }
+
+        private void OnSettingsClicked()
+        {
+            this.onSettings?.Invoke();
         }
 
         private void OnReturnHomeClicked()

@@ -2,6 +2,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
@@ -32,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             return source switch
             {
                 DashContactDamageModule => true,
-                AttackModule => true,
+                WeaponModule => true,
                 IParryableAttack attack => IsDirectionalMove(attack.MoveId),
                 _ => false,
             };

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa57d49fc28e40f3a8c2e7033c3d9ded, type: 3}
   m_Name: Relic Offering Provider
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicOfferingProvider
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicBoonProvider
   relics:
   - {fileID: 11400000, guid: ca82a3ea775548d2a1c60caad9cfa31a, type: 2}
   - {fileID: 11400000, guid: 1b11da1018de42bfa5f3517490a4bcb0, type: 2}

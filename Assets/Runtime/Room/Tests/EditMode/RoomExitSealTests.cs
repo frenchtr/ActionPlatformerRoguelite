@@ -63,6 +63,66 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void EastExit_StaysSealedThroughEliteFanfare_ThenOpens()
+        {
+            var roomGo = CreateRoom("Elite", Vector3.zero, this.bus, out var room);
+            var gateGo = CreateGate("EastGate", new Vector3(40f, 0f, 0f), this.bus, out var gate);
+
+            try
+            {
+                using var seal = new RoomExitSeal(this.bus);
+                LevelModule.LinkAdjacent(room.LevelModule, gate.LevelModule);
+                Assert.That(gate.WestLockable.IsLocked, Is.True);
+
+                ((ISignalBus)this.bus).Publish(new RoomClearedSignal
+                {
+                    RoomId = room.RoomId,
+                    HoldExit = true,
+                });
+
+                Assert.That(gate.WestLockable.IsLocked, Is.True, "The next room must not open during the fanfare.");
+
+                ((ISignalBus)this.bus).Publish(new ExitHoldReleasedSignal());
+
+                Assert.That(gate.WestLockable.IsLocked, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        [Test]
+        public void EastExit_OpensWhenTheBeatEndsDuringTheClear()
+        {
+            var roomGo = CreateRoom("Elite", Vector3.zero, this.bus, out var room);
+            var gateGo = CreateGate("EastGate", new Vector3(40f, 0f, 0f), this.bus, out var gate);
+
+            try
+            {
+                ((ISignalBus)this.bus).Subscribe<RoomClearedSignal>(_ =>
+                    ((ISignalBus)this.bus).Publish(new ExitHoldReleasedSignal()));
+
+                using var seal = new RoomExitSeal(this.bus);
+                LevelModule.LinkAdjacent(room.LevelModule, gate.LevelModule);
+
+                ((ISignalBus)this.bus).Publish(new RoomClearedSignal
+                {
+                    RoomId = room.RoomId,
+                    HoldExit = true,
+                });
+
+                Assert.That(gate.WestLockable.IsLocked, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        [Test]
         public void EastExit_OfAShop_StaysOpen_WhenTheNextGateRearms()
         {
             var roomGo = CreateRoom("Shop", Vector3.zero, this.bus, out var room);
