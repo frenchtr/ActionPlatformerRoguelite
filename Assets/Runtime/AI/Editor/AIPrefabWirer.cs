@@ -3,9 +3,12 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Blocker;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -22,6 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
     public static class AIPrefabWirer
     {
         private const string MeleeEnemyPrefabPath = "Assets/Runtime/Enemy/MeleeEnemy.prefab";
+        private const string BlockerPrefabPath = "Assets/Runtime/Blocker/Blocker.prefab";
         private const string ElitePrefabPath = "Assets/Runtime/Elite/Elite.prefab";
         private const string BossPrefabPath = "Assets/Runtime/Boss/Boss.prefab";
 
@@ -56,6 +60,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             WireAll();
         }
 
+        [MenuItem("Tools/AI/Wire Blocker Prefab")]
+        public static void WireBlockerMenu()
+        {
+            WireBlockerFromBatch();
+        }
+
+        public static void WireBlockerFromBatch()
+        {
+            var signalBus = LoadAssetByGuid<ScriptableSignalBus>(SignalBusGuid);
+            var playerService = LoadAssetByGuid<ScriptablePlayerService>(PlayerServiceGuid);
+            var telegraphMat = LoadAssetByGuid<Material>(TelegraphMatGuid);
+            WireBlocker(signalBus, playerService, telegraphMat);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[AIPrefabWirer] Successfully rewired Blocker prefab.");
+        }
+
         public static void WireAll()
         {
             var signalBus = LoadAssetByGuid<ScriptableSignalBus>(SignalBusGuid);
@@ -63,12 +84,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var telegraphMat = LoadAssetByGuid<Material>(TelegraphMatGuid);
 
             WireMeleeEnemy(signalBus, playerService, telegraphMat);
+            WireBlocker(signalBus, playerService, telegraphMat);
             WireElite(signalBus, playerService, telegraphMat);
             WireBoss(signalBus, playerService, telegraphMat);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[AIPrefabWirer] Successfully rewired MeleeEnemy, Elite, and Boss prefabs.");
+            Debug.Log("[AIPrefabWirer] Successfully rewired MeleeEnemy, Blocker, Elite, and Boss prefabs.");
         }
 
         private static void WireMeleeEnemy(
@@ -175,6 +197,130 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     restDuration: 0.8f);
 
                 PrefabUtility.SaveAsPrefabAsset(root, MeleeEnemyPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void WireBlocker(
+            ScriptableSignalBus signalBus,
+            ScriptablePlayerService playerService,
+            Material telegraphMat)
+        {
+            var root = PrefabUtility.LoadPrefabContents(BlockerPrefabPath);
+            try
+            {
+                RemoveLegacyComponents(root);
+
+                var gfx = root.transform.Find("GFX");
+                var bodyRenderer = ActiveBodyRenderer(gfx);
+                var slashVisual = root.transform.Find("SlashVisual");
+                var slashRenderer = slashVisual != null ? slashVisual.GetComponent<Renderer>() : null;
+                var telegraphVisual = EnsureTelegraphVisualChild(root.transform, telegraphMat);
+                var telegraphRenderer = telegraphVisual.GetComponent<Renderer>();
+
+                var movement = GetOrAdd<CharacterMovementController>(root);
+                var motor = root.GetComponent("KinematicCharacterMotor");
+                var moveModule = GetOrAdd<MoveModule>(root);
+                var jumpModule = GetOrAdd<JumpModule>(root);
+                var bridge = GetOrAdd<AICommandBridge>(root);
+                var motionModule = GetOrAdd<AIMotionModule>(root);
+                GetOrAdd<StuckSensor>(root);
+
+                ConfigureMoveModule(moveModule, maxSpeed: 3.5f, sharpness: 15f, airAccel: 40f);
+                ConfigureEnemyJump(jumpModule);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule, jumpModule);
+                ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
+                SetSerializedFloat(bridge, "faceFlipDelaySeconds", 0.5f);
+
+                var health = GetOrAdd<HealthBehaviour>(root);
+                SetSerializedFloat(health, "baseMaximum", 120f);
+                GetOrAdd<RiposteVulnerabilityBehaviour>(root);
+                var killable = GetOrAdd<KillableBehaviour>(root);
+                SetSerializedBool(killable, "destroyOnKill", false);
+
+                var gold = GetOrAdd<EnemyGoldValue>(root);
+                SetSerializedInt(gold, "amount", 3);
+                var xp = GetOrAdd<ExperienceRewardBehaviour>(root);
+                SetSerializedFloat(xp, "amount", 20f);
+
+                var enemyDeath = GetOrAdd<EnemyDeath>(root);
+                ConfigureEnemyDeath(enemyDeath, health, signalBus);
+
+                var agent = GetOrAdd<BehaviorGraphAgent>(root);
+                var targetSensor = GetOrAdd<PlayerTargetSensor>(root);
+                var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
+                var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
+                var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+                var squadSensor = GetOrAdd<SquadMemberSensor>(root);
+                var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
+
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
+                    movement, health, playerService, arenaFallbackHalfWidth: 10f, arenaEdgeMargin: 1.0f);
+                phaseProfile.Configure(0.8f, CombatPhaseProfile.CreateFlatDefaults());
+                EditorUtility.SetDirty(phaseProfile);
+
+                var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
+                ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
+
+                var feedback = GetOrAdd<AttackActiveFeedback>(root);
+                ConfigureActiveFeedback(feedback, slashVisual, slashRenderer, bodyRenderer);
+
+                var hitFlash = GetOrAdd<DamageHitFlash>(root);
+                ConfigureHitFlash(hitFlash, health, signalBus);
+
+                var guard = GetOrAdd<EnemyGuardBehaviour>(root);
+                SetSerializedObjectRef(guard, "health", health);
+                SetSerializedObjectRef(guard, "commandBridge", bridge);
+                SetSerializedObjectRef(guard, "targetSensor", targetSensor);
+
+                var patrol = GetOrAdd<PatrolBehaviour>(root);
+                SetSerializedEnum(patrol, "facingPolicy", (int)VerbFacingPolicy.None);
+                SetSerializedObjectRef(patrol, "commandBridge", bridge);
+                SetSerializedObjectRef(patrol, "motionModule", motionModule);
+                SetSerializedFloat(patrol, "patrolHalfWidth", 2f);
+                SetSerializedInt(patrol, "initialFacingSign", 1);
+                SetSerializedBool(patrol, "reverseOnWallHit", true);
+
+                var chase = GetOrAdd<ChaseBehaviour>(root);
+                SetSerializedObjectRef(chase, "commandBridge", bridge);
+                SetSerializedObjectRef(chase, "targetSensor", targetSensor);
+                SetSerializedFloat(chase, "defaultStoppingDistance", 1.5f);
+
+                var slash = GetOrAdd<MeleeSlashBehaviour>(root);
+                ConfigureCombatBase(slash, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedBool(slash, "isParryable", true);
+                SetSerializedFloat(slash, "telegraphDuration", 0.25f);
+                SetSerializedFloat(slash, "activeDuration", 0.25f);
+                SetSerializedFloat(slash, "recoveryDuration", 0.35f);
+                // Live MeleeEnemy uses 20; keep that here so Wire All does not drop Blocker damage to the wirer's stale 12.
+                SetSerializedFloat(slash, "damage", 20f);
+                SetSerializedVector3(slash, "hitboxSize", new Vector3(1.1f, 1.1f, 1f));
+                SetSerializedVector3(slash, "hitboxOffset", new Vector3(0.75f, 0.7f, 0f));
+                SetSerializedFloat(slash, "lungeDistance", 0f);
+                SetSerializedBool(slash, "lungeOnFirstSwipe", false);
+                SetSerializedInt(slash, "baseSwipeCount", 1);
+                SetSerializedBool(slash, "usePhaseSwipeCount", false);
+
+                var shellGraph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
+                var aggressiveBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.AggressiveArchetypePath);
+                ConfigureInstanceAndAgent(
+                    instanceConfig,
+                    agent,
+                    root,
+                    shellGraph,
+                    brainGraph: aggressiveBrain,
+                    phaseTransitionVerb: null,
+                    idleVerb: patrol,
+                    aggroRange: 10f,
+                    meleeRange: 1.6f,
+                    longRange: 6f,
+                    lowHealthThreshold: 0.25f,
+                    restDuration: 0.8f);
+
+                PrefabUtility.SaveAsPrefabAsset(root, BlockerPrefabPath);
             }
             finally
             {
@@ -790,6 +936,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             }
 
             RelinkPrefab(MeleeEnemyPrefabPath, shell, aggressive);
+            RelinkPrefab(BlockerPrefabPath, shell, aggressive);
             RelinkPrefab(ElitePrefabPath, shell, eliteBrain);
             RelinkPrefab(BossPrefabPath, shell, bossBrain);
             AssetDatabase.SaveAssets();

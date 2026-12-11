@@ -5,26 +5,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
     /// Feeds AI locomotion commands and facing requests into <see cref="CharacterMovementController"/>.
+    /// Optional <see cref="FaceFlipDelaySeconds"/> holds a facing reverse so backstabs stay possible.
     /// </summary>
     public sealed class AICommandBridge : CharacterCommandSource
     {
         [SerializeField]
         private CharacterMovementController movementController;
 
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Seconds to wait before applying a facing reverse. Same-sign requests apply immediately. Default 0 keeps existing enemies snappy.")]
+        private float faceFlipDelaySeconds;
+
         private float moveX;
         private bool jumpDownPending;
         private bool jumpHeld;
+        private int pendingFacingSign;
+        private float flipWaitRemaining;
 
-        public int FacingSign => this.movementController != null ? this.movementController.FacingSign : 1;
+        public int FacingSign => this.Movement != null ? this.Movement.FacingSign : 1;
 
         public float CurrentMoveX => this.moveX;
 
+        /// <summary>
+        /// Delay before a facing reverse applies. Zero means immediate (default for all existing enemies).
+        /// </summary>
+        public float FaceFlipDelaySeconds
+        {
+            get => this.faceFlipDelaySeconds;
+            set => this.faceFlipDelaySeconds = Mathf.Max(0f, value);
+        }
+
+        private CharacterMovementController Movement
+        {
+            get
+            {
+                if (this.movementController == null)
+                {
+                    this.movementController = this.GetComponent<CharacterMovementController>();
+                }
+
+                return this.movementController;
+            }
+        }
+
         private void Awake()
         {
-            if (this.movementController == null)
-            {
-                this.movementController = this.GetComponent<CharacterMovementController>();
-            }
+            _ = this.Movement;
         }
 
         private void OnDisable()
@@ -32,6 +59,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.moveX = 0f;
             this.jumpDownPending = false;
             this.jumpHeld = false;
+            this.ClearPendingFacing();
+        }
+
+        private void Update()
+        {
+            this.TickFacing(Time.deltaTime);
         }
 
         public void RequestJump()
@@ -63,10 +96,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return;
             }
 
-            if (this.movementController != null)
+            var desired = sign > 0 ? 1 : -1;
+            if (desired == this.FacingSign)
             {
-                this.movementController.SetFacingSign(sign > 0 ? 1 : -1);
+                this.ClearPendingFacing();
+                this.ApplyFacing(desired);
+                return;
             }
+
+            if (this.faceFlipDelaySeconds <= 0f)
+            {
+                this.ClearPendingFacing();
+                this.ApplyFacing(desired);
+                return;
+            }
+
+            if (this.pendingFacingSign != desired)
+            {
+                this.pendingFacingSign = desired;
+                this.flipWaitRemaining = this.faceFlipDelaySeconds;
+            }
+        }
+
+        /// <summary>
+        /// Advances a pending facing reverse. EditMode tests call this because <see cref="Update"/> does not run.
+        /// </summary>
+        public void TickFacing(float deltaTime)
+        {
+            if (this.pendingFacingSign == 0)
+            {
+                return;
+            }
+
+            this.flipWaitRemaining -= Mathf.Max(0f, deltaTime);
+            if (this.flipWaitRemaining > 0f)
+            {
+                return;
+            }
+
+            this.ApplyFacing(this.pendingFacingSign);
+            this.ClearPendingFacing();
         }
 
         public void FaceX(float targetX)
@@ -96,6 +165,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 JumpDown = jumpDown,
                 JumpHeld = this.jumpHeld,
             };
+        }
+
+        private void ApplyFacing(int sign)
+        {
+            var movement = this.Movement;
+            if (movement != null)
+            {
+                movement.SetFacingSign(sign > 0 ? 1 : -1);
+            }
+        }
+
+        private void ClearPendingFacing()
+        {
+            this.pendingFacingSign = 0;
+            this.flipWaitRemaining = 0f;
         }
     }
 }

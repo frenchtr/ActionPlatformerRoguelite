@@ -16,6 +16,9 @@ MonoBehaviour:
   - Prefab: {fileID: 3476046305144883486, guid: 96489c1532b56c6bbbbad1fd8c644448, type: 3}
     Cost: 1
     Priority: 1
+  - Prefab: {fileID: 3476046305144883486, guid: 99faacf2802d41fcbe761a2f4f36076b, type: 3}
+    Cost: 2
+    Priority: 1
   - Prefab: {fileID: 1908715471982574841, guid: 3ae47e60e710c6960a207e8ae63ec049, type: 3}
     Cost: 4
     Priority: 0
