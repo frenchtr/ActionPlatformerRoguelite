@@ -30,6 +30,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         private EffectTemplate[] effects;
         [SerializeField]
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -75,6 +77,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
                 {
                     return false;
                 }
+            }
+
+            if (!OfferingPrerequisiteRules.Allows(this.prerequisites, host))
+            {
+                return false;
             }
 
             return this.target switch
