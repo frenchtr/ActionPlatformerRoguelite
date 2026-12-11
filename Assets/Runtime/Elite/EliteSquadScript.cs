@@ -72,6 +72,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void Tick(float deltaTime)
         {
+            this.TryReleaseArrivalFromPresence();
+
             if (this.blocked || this.state == null || this.state.IsCleared)
             {
                 return;
@@ -121,6 +123,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnPlayerEnteredRoom()
         {
+            this.TryReleaseArrivalFromPresence(forceEnterEvent: true);
+        }
+
+        /// <summary>
+        /// Dense kitbash Enter volumes can miss Trigger.Entered. Presence polling uses the
+        /// room overlap so AI still arms once the player is inside.
+        /// </summary>
+        private void TryReleaseArrivalFromPresence(bool forceEnterEvent = false)
+        {
+            if (!this.arrival.IsWaiting)
+            {
+                return;
+            }
+
+            if (!forceEnterEvent && !this.host.IsPlayerInsideRoom)
+            {
+                return;
+            }
+
             if (!this.arrival.TryEngageOnEnter())
             {
                 return;
