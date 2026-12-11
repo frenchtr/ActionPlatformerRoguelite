@@ -175,11 +175,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void FullDraw_DealsFullDamage_AndHoldingLongerDoesNotFire()
+        public void FireHold_ChargesTheShot_AndBlockAloneDoesNot()
         {
             this.BeginDraw();
             this.Draw(0.75f);
-            this.Draw(0.5f);
+
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
+
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+            Assert.That(this.weapon.IsDrawing, Is.False);
+
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { AttackDown = true, AttackHeld = true },
+                0f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, 0.75f));
+
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+            var arrow = FindArrow();
+            Assert.That(arrow, Is.Not.Null);
+            Assert.That(arrow.Damage, Is.EqualTo(30f).Within(0.001f));
+        }
+
+        [Test]
+        public void FullDraw_DealsFullDamage_AndHoldingLongerDoesNotFire()
+        {
+            this.BeginDraw();
+            this.HoldFire(0.75f);
+            this.HoldFire(0.5f);
 
             Assert.That(this.weapon.IsDrawing, Is.True);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
@@ -201,7 +229,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.5f).Within(0.001f));
 
             this.BeginDraw();
-            this.Draw(0.5f);
+            this.HoldFire(0.5f);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
             this.Release();
             this.FlyUntilHit();
@@ -227,7 +255,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.Step(0.35f);
             this.BeginDraw();
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
             this.Release();
             var full = FindArrow();
             var origin = full.transform.position.x;
@@ -251,7 +279,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.Step(0.36f);
             this.BeginDraw();
-            this.Draw(0.375f);
+            this.HoldFire(0.375f);
             this.Release();
             var mid = FindArrow();
             var midOrigin = mid.transform.position.x;
@@ -261,7 +289,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.Step(0.36f);
             this.BeginDraw();
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
             this.Release();
             var full = FindArrow();
             var fullOrigin = full.transform.position.x;
@@ -305,7 +333,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.Step(0.36f);
             this.BeginDraw();
-            this.Draw(0.375f);
+            this.HoldFire(0.375f);
             this.Release();
             var half = FindArrow();
             var halfOrigin = half.transform.position;
@@ -318,7 +346,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.Step(0.36f);
             this.BeginDraw();
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
             this.Release();
             var full = FindArrow();
             var fullOrigin = full.transform.position;
@@ -374,7 +402,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             var cues = this.BindAudio();
             this.BeginDraw();
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
             this.Release();
             var arrow = FindArrow();
             for (var i = 0; i < 8 && arrow != null; i++)
@@ -451,7 +479,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(feedback.IsShowing, Is.True);
             var shortLength = feedback.ShownLength;
 
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
 
             Assert.That(feedback.ShownLength, Is.GreaterThan(shortLength + 5f));
         }
@@ -516,7 +544,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var riposte = this.enemy.AddComponent<RiposteVulnerabilityBehaviour>();
             riposte.ArmRiposteVulnerability(1f);
             this.BeginDraw();
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
             this.Release();
             this.FlyUntilHit();
             Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(70f).Within(0.001f));
@@ -646,23 +674,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.BeginDraw();
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(0));
 
-            this.Draw(0.09f);
+            this.HoldFire(0.09f);
             var early = feedback.LastShakeForce;
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
             Assert.That(early, Is.EqualTo(0.1f * (0.09f / 0.75f)).Within(0.0001f));
 
-            this.Draw(0.285f);
+            this.HoldFire(0.285f);
             var halfway = feedback.LastShakeForce;
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(2));
             Assert.That(halfway, Is.GreaterThan(early));
             Assert.That(halfway, Is.EqualTo(0.05f).Within(0.0001f));
 
-            this.Draw(0.375f);
+            this.HoldFire(0.375f);
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(3));
             Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
             Assert.That(feedback.LastShakeForce, Is.GreaterThan(halfway));
 
-            this.Draw(0.09f);
+            this.HoldFire(0.09f);
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(4));
             Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
 
@@ -672,7 +700,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.Step(0.36f);
             this.BeginDraw();
-            this.Draw(0.09f);
+            this.HoldFire(0.09f);
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(5));
             this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackCancelled = true }, 0.2f));
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(5));
@@ -781,6 +809,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         private void Draw(float deltaTime)
         {
             this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockHeld = true }, deltaTime));
+        }
+
+        private void HoldFire(float deltaTime)
+        {
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { BlockHeld = true, AttackHeld = true },
+                deltaTime));
         }
 
         private void Release()
