@@ -17,6 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string IsSwinging = "IsSwinging";
         public const string IsDashing = "IsDashing";
         public const string IsBackstepping = "IsBackstepping";
+        public const string IsPlunging = "IsPlunging";
         public const string IsGrounded = "IsGrounded";
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
@@ -35,6 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool Grounded;
         public bool IsDashing;
         public bool IsBackstepping;
+        public bool IsPlunging;
         public bool IsSwinging;
         public bool IsBlocking;
         public bool Dead;
@@ -55,6 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float LocomotionPlayback;
         public bool IsSwinging;
         public bool IsDashing;
+        public bool IsPlunging;
         public bool IsBackstepping;
         public bool IsBlocking;
         public bool Dead;
@@ -137,6 +140,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 IsSwinging = input.IsSwinging,
                 IsDashing = input.IsDashing,
                 IsBackstepping = input.IsBackstepping,
+                IsPlunging = input.IsPlunging,
                 IsBlocking = input.IsBlocking,
                 Dead = input.Dead,
             };

@@ -85,7 +85,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             backstep.motion = backstepClip;
             backstep.speed = 0f;
             backstep.cycleOffset = CharacterAnimationPose.BackstepHold;
-            WireBaseTransitions(locomotion, air, dash, backstep);
+            var plunge = baseMachine.AddState("Plunge", new Vector3(40f, 260f, 0f));
+            plunge.motion = clips.Plunge != null ? clips.Plunge : clips.Jump;
+            WireBaseTransitions(locomotion, air, dash, backstep, plunge);
             baseMachine.defaultState = locomotion;
 
             var upperMachine = CreateMachine(controller, CharacterAnimationParameters.UpperBodyLayer);
@@ -211,7 +213,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("motor").objectReferenceValue = root.GetComponent<KinematicCharacterMotor>();
                 serialized.FindProperty("movement").objectReferenceValue = root.GetComponent<CharacterMovementController>();
                 serialized.FindProperty("dash").objectReferenceValue = root.GetComponent<DashModule>();
+                if (root.GetComponent<PlungeModule>() == null)
+                {
+                    root.AddComponent<PlungeModule>();
+                }
+
                 serialized.FindProperty("backstep").objectReferenceValue = root.GetComponent<BackstepModule>();
+                serialized.FindProperty("plunge").objectReferenceValue = root.GetComponent<PlungeModule>();
                 serialized.FindProperty("weapon").objectReferenceValue = root.GetComponent<WeaponModule>();
                 serialized.FindProperty("block").objectReferenceValue = root.GetComponent<BlockModule>();
                 serialized.FindProperty("defeat").objectReferenceValue = root.GetComponent<PlayerDefeatSequence>();
@@ -259,6 +267,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 + ClipNote("Fall", clips.Fall)
                 + ClipNote("Dash", clips.Dash)
                 + ClipNote("Backstep", clips.Backstep)
+                + ClipNote("Plunge", clips.Plunge)
                 + ClipNote("Attack", clips.Attack)
                 + ClipNote("MoveAttack", clips.MoveAttack)
                 + ClipNote("Block", clips.Block)
@@ -330,8 +339,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             AnimatorState locomotion,
             AnimatorState air,
             AnimatorState dash,
-            AnimatorState backstep)
+            AnimatorState backstep,
+            AnimatorState plunge)
         {
+            AddTransition(air, plunge, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsPlunging));
+            AddTransition(
+                plunge,
+                locomotion,
+                CharacterAnimationPose.LandBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsPlunging),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded));
+            AddTransition(
+                plunge,
+                air,
+                CharacterAnimationPose.DashExitBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsPlunging),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded));
             AddTransition(locomotion, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
             AddTransition(air, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
             AddTransition(backstep, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
@@ -620,6 +643,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsSwinging));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsDashing));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBackstepping));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsPlunging));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsGrounded));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBlocking));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.Dead));
@@ -774,6 +798,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.");
             set.Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "DashForward_S");
             set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX");
+            set.Plunge = PickRole(byName, new[] { "Jump-Attack1" }, "Knight@Jump-Attack1.FBX");
             set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S");
             set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S");
             set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.");
@@ -922,6 +947,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public AnimationClip Fall;
         public AnimationClip Dash;
         public AnimationClip Backstep;
+        public AnimationClip Plunge;
         public AnimationClip Attack;
         public AnimationClip MoveAttack;
         public AnimationClip Block;
