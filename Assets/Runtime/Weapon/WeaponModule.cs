@@ -93,6 +93,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public bool IsAttacking => this.ability != null && this.ability.State == AbilityState.Firing;
 
+        /// <summary>
+        /// True from the start of a cast until it returns to idle. A held bow draw is not a cast.
+        /// </summary>
+        public bool IsCommitted => AttackCommitment.IsCommitted(this.CastState);
+
         public bool IsDrawing => this.charge != null && this.charge.IsHolding;
 
         public float DrawCharge => this.charge != null ? this.charge.ChargeLevel : 0f;
@@ -471,6 +476,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 this.PlayingRiposte = false;
             }
 
+            var stateBefore = this.CastState;
             var wasFiring = this.IsAttacking;
             this.DriveWeaponAttack(context);
 
@@ -482,18 +488,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 this.RestoreLightSwing();
             }
 
+            var state = this.CastState;
+            if (stateBefore == AbilityState.Idle && state != AbilityState.Idle)
+            {
+                this.swingFacingSign = incoming;
+            }
+
             var firing = this.IsAttacking;
             if (!wasFiring && firing)
             {
-                this.swingFacingSign = incoming;
                 this.feedback?.Begin(this.gameObject);
+            }
+
+            if (this.IsCommitted)
+            {
+                context.AttackCommitted = true;
+                context.SuppressLocomotion = true;
+                context.LockFacing = true;
+                context.FacingSign = this.swingFacingSign;
+                this.FacingSign = this.swingFacingSign;
+                this.GetComponent<BlockModule>()?.ReleaseForAttackCommitment();
             }
 
             if (firing)
             {
-                context.LockFacing = true;
-                context.FacingSign = this.swingFacingSign;
-                this.FacingSign = this.swingFacingSign;
                 this.ShowSwing();
             }
             else if (wasFiring)
@@ -822,6 +840,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 Object.DestroyImmediate(target);
             }
         }
+
+        private AbilityState CastState => this.ability != null ? this.ability.State : AbilityState.Idle;
 
         private void ResolveRefs()
         {

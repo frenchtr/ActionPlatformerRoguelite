@@ -194,6 +194,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 && context.Command.DashDown
                 && this.cooldownRemaining <= 0f
                 && this.CanDash(context)
+                && !context.AttackCommitted
                 && !this.IsBackstepInProgress()
                 && (rules == null || !rules.IsLocked(VerbLock.Dash)))
             {

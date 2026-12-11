@@ -169,7 +169,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.jumpedThisFrame = false;
             this.timeSinceJumpRequested += context.DeltaTime;
 
-            if (!context.SuppressLocomotion && this.jumpRequested)
+            if (context.AttackCommitted)
+            {
+                this.jumpRequested = false;
+            }
+            else if (!context.SuppressLocomotion && this.jumpRequested)
             {
                 if (this.AllowWallJump && !this.SuppressWallJump && context.Motor.CanWallJump)
                 {
