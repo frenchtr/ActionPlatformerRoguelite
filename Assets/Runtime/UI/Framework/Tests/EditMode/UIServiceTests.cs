@@ -246,6 +246,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
+        public void PushEventDialog_OneOptionOpens_FourOptionsDoNot()
+        {
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers);
+            var dialogGo = new GameObject("EventDialog", typeof(RectTransform));
+            dialogGo.SetActive(false);
+            var view = dialogGo.AddComponent<EventDialogView>();
+            var dialog = dialogGo.AddComponent<EventDialogScreen>();
+            SetPrivateField(dialog, "view", view);
+            SetPrivateField(dialog, "uiService", this.service);
+            SetPrivateField(typeof(UIScreen), dialog, "pausesGameplay", true);
+            SetPrivateField(root, "eventDialogScreen", dialog);
+
+            Assert.IsFalse(this.service.PushEventDialog("line", new[] { "a", "b", "c", "d" }, _ => { }));
+            Assert.IsFalse(dialog.IsOpen);
+
+            var choices = 0;
+            Assert.IsTrue(this.service.PushEventDialog("line", new[] { "Only" }, _ => choices++));
+            Assert.IsTrue(dialog.IsOpen);
+            Assert.AreEqual("Only", dialog.OpenOptions[0]);
+            Assert.IsTrue(dialog.TryChoose(0));
+            Assert.AreEqual(1, choices);
+            Assert.IsFalse(dialog.IsOpen);
+
+            Object.DestroyImmediate(dialogGo);
+            Object.DestroyImmediate(root.gameObject);
+            DestroyLayers(layers);
+            Time.timeScale = 1f;
+        }
+
+        [Test]
         public void Unbound_ShowAndHideMetaShop_ReturnFalse()
         {
             Assert.IsFalse(this.service.ShowMetaShop());

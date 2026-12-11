@@ -65,18 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
                 this.descriptionText.color = DialogChromePalette.InkDim;
             }
 
-            if (this.costText != null)
-            {
-                this.costText.text = string.Empty;
-                this.costText.gameObject.SetActive(false);
-            }
-
-            if (this.statusText != null)
-            {
-                this.statusText.fontSize = UiTypeScale.Caption;
-                this.statusText.text = presentation.IsEquipped ? "Equipped" : string.Empty;
-                this.statusText.color = DialogChromePalette.Ember;
-            }
+            HideMetaColumn();
 
             if (this.buyLabel != null)
             {
@@ -91,6 +80,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             }
 
             this.chrome?.Refresh();
+        }
+
+        private void HideMetaColumn()
+        {
+            var column = this.statusText != null
+                ? this.statusText.transform.parent
+                : this.costText != null ? this.costText.transform.parent : null;
+            if (column != null && column != this.transform)
+            {
+                column.gameObject.SetActive(false);
+                return;
+            }
+
+            if (this.costText != null)
+            {
+                this.costText.text = string.Empty;
+                this.costText.gameObject.SetActive(false);
+            }
+
+            if (this.statusText != null)
+            {
+                this.statusText.text = string.Empty;
+                this.statusText.gameObject.SetActive(false);
+            }
         }
 
         private void OnEquipClicked()

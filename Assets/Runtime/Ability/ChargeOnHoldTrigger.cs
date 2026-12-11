@@ -15,9 +15,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public float ChargeLevel { get; private set; }
 
+        public float MaxChargeSeconds => this.maxChargeSeconds;
+
+        public bool IsHolding => this.holding;
+
+        public void SetMaxChargeSeconds(float seconds)
+        {
+            this.maxChargeSeconds = Mathf.Max(0f, seconds);
+            if (!this.holding)
+            {
+                return;
+            }
+
+            this.ChargeLevel = this.maxChargeSeconds <= 0f
+                ? 1f
+                : Mathf.Clamp01(this.elapsed / this.maxChargeSeconds);
+        }
+
         public override void Pull()
         {
             this.holding = true;
+            this.elapsed = 0f;
+            this.ChargeLevel = 0f;
+        }
+
+        /// <summary>Drops the draw without firing.</summary>
+        public void Cancel()
+        {
+            this.holding = false;
             this.elapsed = 0f;
             this.ChargeLevel = 0f;
         }

@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
     /// enemy that comes out of it, so an elite portal is wider than an escort's.
     /// The opening wave is already in the room.
     /// </summary>
-    public sealed class EliteSquadScript : IEncounterScript
+    public sealed class EliteSquadScript : IEncounterScript, IWaveProgressSource
     {
         private readonly EliteEncounterDirector host;
         private EncounterClearTracker tracker;
@@ -28,6 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         private WaveDefinition releasingWave;
         private int spawnedThisRelease;
         private bool blocked;
+        private readonly EncounterArrival arrival = new EncounterArrival();
 
         public EliteSquadScript(EliteEncounterDirector host)
         {
@@ -43,6 +44,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public bool IsCleared => this.blocked || (this.state != null && this.state.IsCleared);
 
+        public bool TryCopyWaveProgress(out WaveProgress progress)
+        {
+            if (this.state == null)
+            {
+                progress = default;
+                return false;
+            }
+
+            progress = this.state.CopyProgress();
+            return true;
+        }
+
         public bool IsWaitingToSpawn => this.state != null && this.state.IsWaitingToSpawn;
 
         public float PreSpawnProgress => this.state != null ? this.state.PreSpawnProgress : 0f;
@@ -53,40 +66,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnSessionArmed()
         {
-            this.ClearTelegraph();
-            this.blocked = false;
-            this.host.BuildSchedule();
-            if (!this.HasSpawnLayout())
-            {
-                this.host.RememberPlan(0, null, 0, 0, null, null);
-                Debug.LogError(
-                    $"[EliteEncounterDirector] {this.host.RoomId} missing spawn table or spawn points",
-                    this.host);
-                this.blocked = true;
-                return;
-            }
-
-            var waveCount = this.host.WaveCount;
-            if (waveCount <= 0)
-            {
-                Debug.LogError(
-                    $"[EliteEncounterDirector] {this.host.RoomId} missing formation",
-                    this.host);
-                this.blocked = true;
-                return;
-            }
-
-            var telegraphSeconds = this.host.TelegraphSeconds;
-            this.state = new WaveEncounterState(
-                waveCount,
-                this.PlanWave,
-                telegraphSeconds,
-                endless: false,
-                skipOpeningWaveDelay: telegraphSeconds > 0f);
-            this.state.Start();
-            Debug.Log(
-                $"[EliteEncounterDirector] {this.host.RoomId} encounter started (alive={this.state.AliveCount}, waves={waveCount})",
-                this.host);
+            this.arrival.TryEngageOnArm(this.host.WaitsForRoomEnter, this.host.IsPlayerInsideRoom);
+            this.BeginWaves();
         }
 
         public void Tick(float deltaTime)
@@ -140,6 +121,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnPlayerEnteredRoom()
         {
+            if (!this.arrival.TryEngageOnEnter())
+            {
+                return;
+            }
+
+            this.arrival.Release();
+        }
+
+        private void BeginWaves()
+        {
+            this.ClearTelegraph();
+            this.blocked = false;
+            this.host.BuildSchedule();
+            if (!this.HasSpawnLayout())
+            {
+                this.host.RememberPlan(0, null, 0, 0, null, null);
+                Debug.LogError(
+                    $"[EliteEncounterDirector] {this.host.RoomId} missing spawn table or spawn points",
+                    this.host);
+                this.blocked = true;
+                return;
+            }
+
+            var waveCount = this.host.WaveCount;
+            if (waveCount <= 0)
+            {
+                Debug.LogError(
+                    $"[EliteEncounterDirector] {this.host.RoomId} missing formation",
+                    this.host);
+                this.blocked = true;
+                return;
+            }
+
+            var telegraphSeconds = this.host.TelegraphSeconds;
+            this.state = new WaveEncounterState(
+                waveCount,
+                this.PlanWave,
+                telegraphSeconds,
+                endless: false,
+                skipOpeningWaveDelay: telegraphSeconds > 0f);
+            this.state.Start();
+            Debug.Log(
+                $"[EliteEncounterDirector] {this.host.RoomId} encounter started (alive={this.state.AliveCount}, waves={waveCount})",
+                this.host);
         }
 
         /// <summary>
@@ -149,18 +174,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             var removed = this.DestroyEnemiesSilent();
             this.tracker?.ClearAlive();
-            this.ClearTelegraph();
+            this.ClearTelegraph(dropUnreleased: false);
             this.state?.ForceClear();
             return removed;
         }
 
-        internal void ClearTelegraph()
+        internal void ClearTelegraph(bool dropUnreleased = true)
         {
+            if (dropUnreleased)
+            {
+                this.ForgetUnreleasedSpawns();
+            }
             this.telegraphView?.Clear();
             this.telegraphShown = false;
             this.releasing = false;
             this.spawnedThisRelease = 0;
             this.pendingPoses = null;
+        }
+
+        private void ForgetUnreleasedSpawns()
+        {
+            if (!this.releasing || this.state == null || this.state.IsCleared)
+            {
+                return;
+            }
+
+            if (this.spawnedThisRelease == 0)
+            {
+                this.state.ForgetUnspawned(this.state.AliveCount);
+                return;
+            }
+
+            var planned = this.pendingPoses != null ? this.pendingPoses.Length : this.state.AliveCount;
+            var unspawned = planned - this.spawnedThisRelease;
+            if (unspawned > 0)
+            {
+                this.state.ForgetUnspawned(unspawned);
+            }
         }
 
         private int DestroyEnemiesSilent()
@@ -217,6 +267,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             if (!this.HasSpawnLayout())
             {
+                this.state?.ForgetUnspawned(wave.Count);
                 return;
             }
 
@@ -224,6 +275,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.Remember(poses);
             if (poses.Length == 0)
             {
+                this.state?.ForgetUnspawned(wave.Count);
                 return;
             }
 
@@ -238,6 +290,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         {
             if (this.telegraphView == null || !this.HasSpawnLayout())
             {
+                this.ForgetUnreleasedSpawns();
+                this.releasing = false;
                 return;
             }
 
@@ -412,6 +466,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             instance.SetActive(true);
             this.MoveSpawnToDirectorScene(instance);
             SyncSpawnedMotor(instance, pose.Position, pose.Rotation);
+            this.arrival.NoteSpawned(instance);
             return this.RegisterAlive(instance);
         }
 

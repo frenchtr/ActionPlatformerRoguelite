@@ -5,6 +5,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         void Play(SoundCue cue);
 
         /// <summary>
+        /// Plays <paramref name="cue"/> at a linear volume. Values outside 0..1 are clamped.
+        /// </summary>
+        void Play(SoundCue cue, float volume);
+
+        /// <summary>
         /// Plays <paramref name="cue"/> on a spatial voice at <paramref name="worldPosition"/>.
         /// One-shots from different emitters are not gated by the cue's shared interval.
         /// </summary>

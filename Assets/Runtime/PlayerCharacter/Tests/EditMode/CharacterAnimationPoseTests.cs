@@ -39,6 +39,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(sample.DashWeight, Is.EqualTo(1f));
             Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
             Assert.That(sample.LocomotionPlayback, Is.EqualTo(1f));
+            Assert.That(sample.IsBackstepping, Is.False);
+        }
+
+        [Test]
+        public void Map_BackstepHoldsARetreatPose_WithoutTheForwardDash()
+        {
+            var input = Grounded(horizontalSpeed: 14f);
+            input.IsBackstepping = true;
+
+            var sample = CharacterAnimationPose.Map(input);
+
+            Assert.That(sample.IsBackstepping, Is.True);
+            Assert.That(sample.IsDashing, Is.False);
+            Assert.That(sample.DashWeight, Is.EqualTo(0f));
+            Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
+            Assert.That(sample.LocomotionPlayback, Is.EqualTo(1f));
         }
 
         [Test]
@@ -68,10 +84,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void SwingPlayback_TracksTheTimeStillLeftUntilImpact()
+        {
+            Assert.That(
+                CharacterAnimationPose.SwingPlayback(0.12f, 0.24f, 0.8f, 0.04f, 0f),
+                Is.EqualTo(0.12f / 0.04f).Within(0.0001f));
+        }
+
+        [Test]
+        public void SwingPlayback_HoldsTheStrikeUntilImpact()
+        {
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0.05f, 0f), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void SwingPlayback_PlaysTheTailAtAuthoredSpeed()
+        {
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.28f), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.05f), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.8f, 0.24f, 0.8f, 0f, 0.1f), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void UpperBodyWeight_IsZeroWhileEmpty_AndWhileDead()
         {
             Assert.That(CharacterAnimationPose.UpperBodyWeight(false, false, false), Is.EqualTo(0f));
             Assert.That(CharacterAnimationPose.UpperBodyWeight(true, false, false), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.UpperBodyWeight(false, true, false), Is.EqualTo(1f));
             Assert.That(CharacterAnimationPose.UpperBodyWeight(true, true, true), Is.EqualTo(0f));
             Assert.That(CharacterAnimationPose.DeathWeight(true), Is.EqualTo(1f));
             Assert.That(CharacterAnimationPose.DeathWeight(false), Is.EqualTo(0f));
@@ -95,6 +134,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(sample.GroundedWeight, Is.EqualTo(0f));
             Assert.That(sample.AirborneWeight, Is.EqualTo(1f));
             Assert.That(sample.DashWeight, Is.EqualTo(0f));
+            Assert.That(sample.IsBackstepping, Is.False);
+            Object.DestroyImmediate(body);
+        }
+
+        [Test]
+        public void Apply_RaisesBackstep_WhileTheModuleRetreats()
+        {
+            var body = new GameObject(nameof(this.Apply_RaisesBackstep_WhileTheModuleRetreats));
+            body.SetActive(false);
+            var backstep = body.AddComponent<BackstepModule>();
+            var animator = body.AddComponent<CharacterAnimator>();
+            body.SetActive(true);
+
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { BackstepDown = true },
+                Motor = new CharacterMotorSnapshot { IsStableOnGround = true },
+                DeltaTime = 0.016f,
+                FacingSign = 1,
+            };
+            var velocity = Vector3.zero;
+            backstep.ContributeVelocity(context, ref velocity);
+
+            var sample = animator.Apply(0.016f);
+
+            Assert.That(backstep.IsBackstepping, Is.True);
+            Assert.That(sample.IsBackstepping, Is.True);
+            Assert.That(sample.IsDashing, Is.False);
+            Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
             Object.DestroyImmediate(body);
         }
 

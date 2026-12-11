@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEditor;
 using UnityEngine;
 
@@ -17,6 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(clips.UsedStandIn, Is.False);
             Assert.That(AssetDatabase.GetAssetPath(clips.Attack), Does.Contain("Attack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("DashForward_S"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.Backstep), Does.Contain("Knight@DashBackward.FBX"));
             Assert.That(AssetDatabase.GetAssetPath(clips.MoveAttack), Does.Contain("MoveAttack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Run), Does.Contain("Knight@Run."));
             Assert.That(AssetDatabase.GetAssetPath(clips.Jump), Does.Contain("Knight@Jump."));
@@ -29,10 +32,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void PlayerController_HoldsTheBackwardHopOnBackstep()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(PlayerAnimatorBuilder.ControllerPath);
+            Assert.That(controller, Is.Not.Null);
+            Assert.That(
+                controller.parameters.Any(parameter => parameter.name == CharacterAnimationParameters.IsBackstepping && parameter.type == AnimatorControllerParameterType.Bool),
+                Is.True);
+            var backstep = controller.layers[0].stateMachine.states
+                .Select(child => child.state)
+                .First(state => state.name == "Backstep");
+            Assert.That(AssetDatabase.GetAssetPath(backstep.motion), Does.Contain("Knight@DashBackward.FBX"));
+            Assert.That(backstep.speed, Is.EqualTo(0f));
+            Assert.That(backstep.cycleOffset, Is.EqualTo(CharacterAnimationPose.BackstepHold).Within(0.001f));
+            Assert.That(controller.layers[0].stateMachine.states.Any(child => child.state.name == "MoveSwing"), Is.False);
+            Assert.That(controller.parameters.Any(parameter => parameter.name == "IsMoveSwinging"), Is.False);
+            var mask = controller.layers[1].avatarMask;
+            Assert.That(mask, Is.Not.Null);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftLeg), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightLeg), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm), Is.True);
+        }
+
+        [Test]
         public void CharacterOverrides_ShareThePlayerController()
         {
             var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerAnimatorBuilder.ControllerPath);
-            AssertOverride("Assets/Runtime/Enemy/PatrolSlashEnemy.overrideController", controller, "Attack2");
+            AssertOverride("Assets/Runtime/Enemy/MeleeEnemy.overrideController", controller, "Attack2");
             AssertOverride("Assets/Runtime/Elite/Elite.overrideController", controller, "Attack3");
             AssertOverride("Assets/Runtime/Boss/Boss.overrideController", controller, "SpecialAttack2");
         }

@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// Horde wave content: state, spawn, motor sync, scene move, squad register, endless flag.
     /// Reads the director's serialized fields when a method runs.
     /// </summary>
-    public sealed class WaveScript : IEncounterScript
+    public sealed class WaveScript : IEncounterScript, IWaveProgressSource
     {
         private readonly RoomWaveDirector host;
         private EncounterClearTracker tracker;
@@ -23,6 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private bool releasing;
         private WaveDefinition releasingWave;
         private int spawnedThisRelease;
+        private readonly EncounterArrival arrival = new EncounterArrival();
 
         public WaveScript(RoomWaveDirector host)
         {
@@ -45,29 +46,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public bool SuppressClearPublish => this.host.EndlessMode;
 
-        public void OnSessionArmed()
+        public bool TryCopyWaveProgress(out WaveProgress progress)
         {
-            this.ClearTelegraph();
-            this.host.BuildSchedule();
-            var waveCount = this.host.WaveCount;
-            if (waveCount <= 0)
+            var state = this.host.WaveState;
+            if (state == null)
             {
-                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing formation", this.host);
-                return;
+                progress = default;
+                return false;
             }
 
-            var telegraphSeconds = this.host.WaveTelegraphSeconds;
-            var state = new WaveEncounterState(
-                waveCount,
-                this.host.PlanWave,
-                telegraphSeconds,
-                this.host.EndlessMode,
-                skipOpeningWaveDelay: telegraphSeconds > 0f);
-            state.Start();
-            this.host.WaveState = state;
-            Debug.Log(
-                $"[RoomWaveDirector] {this.host.RoomId} encounter started ({waveCount} waves, endless={this.host.EndlessMode})",
-                this.host);
+            progress = state.CopyProgress();
+            return true;
+        }
+
+        public void OnSessionArmed()
+        {
+            this.arrival.TryEngageOnArm(this.host.WaitsForRoomEnter, this.host.IsPlayerInsideRoom);
+            this.BeginWaves();
         }
 
         public void Tick(float deltaTime)
@@ -123,12 +118,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void OnPlayerEnteredRoom()
         {
+            if (!this.arrival.TryEngageOnEnter())
+            {
+                return;
+            }
+
+            this.arrival.Release();
+        }
+
+        private void BeginWaves()
+        {
+            this.ClearTelegraph();
+            this.host.BuildSchedule();
+            var waveCount = this.host.WaveCount;
+            if (waveCount <= 0)
+            {
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing formation", this.host);
+                return;
+            }
+
+            var telegraphSeconds = this.host.WaveTelegraphSeconds;
+            var state = new WaveEncounterState(
+                waveCount,
+                this.host.PlanWave,
+                telegraphSeconds,
+                this.host.EndlessMode,
+                skipOpeningWaveDelay: telegraphSeconds > 0f);
+            state.Start();
+            this.host.WaveState = state;
+            Debug.Log(
+                $"[RoomWaveDirector] {this.host.RoomId} encounter started ({waveCount} waves, endless={this.host.EndlessMode})",
+                this.host);
         }
 
         public void SpawnWave(WaveDefinition wave)
         {
             if (!this.CanSpawn())
             {
+                this.host.WaveState?.ForgetUnspawned(wave.Count);
+                Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
                 return;
             }
 
@@ -136,6 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.Remember(poses);
             if (poses.Length == 0)
             {
+                this.host.WaveState?.ForgetUnspawned(wave.Count);
                 Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
                 return;
             }
@@ -182,7 +211,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
             var removed = this.DestroyEnemiesSilent();
             this.tracker?.ClearAlive();
-            this.ClearTelegraph();
+            this.ClearTelegraph(dropUnreleased: false);
             state.ForceAdvanceWave();
             return $"{this.host.RoomId}: skipped wave (removed={removed}, waveIndex={state.WaveIndex}, cleared={state.IsCleared}).";
         }
@@ -194,18 +223,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             var removed = this.DestroyEnemiesSilent();
             this.tracker?.ClearAlive();
-            this.ClearTelegraph();
+            this.ClearTelegraph(dropUnreleased: false);
             this.host.WaveState?.ForceClear();
             return removed;
         }
 
-        public void ClearTelegraph()
+        public void ClearTelegraph(bool dropUnreleased = true)
         {
+            if (dropUnreleased)
+            {
+                this.ForgetUnreleasedSpawns();
+            }
             this.telegraphView?.Clear();
             this.telegraphShown = false;
             this.releasing = false;
             this.spawnedThisRelease = 0;
             this.pendingPoses = null;
+        }
+
+        private void ForgetUnreleasedSpawns()
+        {
+            var state = this.host.WaveState;
+            if (!this.releasing || state == null || state.IsCleared)
+            {
+                return;
+            }
+
+            // Nothing has spawned yet, so the living count is still the planned wave,
+            // which can be larger than the poses that were about to appear.
+            if (this.spawnedThisRelease == 0)
+            {
+                state.ForgetUnspawned(state.AliveCount);
+                return;
+            }
+
+            var planned = this.pendingPoses != null ? this.pendingPoses.Length : state.AliveCount;
+            var unspawned = planned - this.spawnedThisRelease;
+            if (unspawned > 0)
+            {
+                state.ForgetUnspawned(unspawned);
+            }
         }
 
         private int DestroyEnemiesSilent()
@@ -241,6 +298,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         {
             if (this.telegraphView == null || !this.CanSpawn())
             {
+                this.ForgetUnreleasedSpawns();
+                this.releasing = false;
                 return;
             }
 
@@ -416,6 +475,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     activeCoordinator.Register(squadMember);
                 }
             }
+
+            this.arrival.NoteSpawned(instance);
         }
 
         private void EnsureTelegraphShown()

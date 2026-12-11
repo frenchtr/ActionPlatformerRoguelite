@@ -6,6 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
     {
         event Action ResumeClicked;
 
+        event Action SettingsClicked;
+
         event Action ReturnHomeClicked;
 
         void Show(bool showReturnHome);
