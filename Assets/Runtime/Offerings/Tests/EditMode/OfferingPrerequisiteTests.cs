@@ -326,6 +326,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             {
             }
 
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
             public void AddActiveDuration(float amount)
             {
             }

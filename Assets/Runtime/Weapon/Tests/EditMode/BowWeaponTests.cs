@@ -176,6 +176,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void Arrow_HeadLeadsAndShaftFollowsAStraightFlight()
+        {
+            var sideways = CreateSidewaysArrowMesh();
+            AssertShaftLeads(sideways, Vector3.right);
+            AssertShaftLeads(sideways, Vector3.left);
+            Object.DestroyImmediate(sideways);
+
+            var archer = CatalogBow().GetComponentInChildren<BowShot>().ArrowVisual;
+            Assert.That(archer, Is.Not.Null);
+            AssertShaftLeads(archer, Vector3.right);
+        }
+
+        [Test]
         public void Arrow_StopsOnAWall_AndDoesNotHitTheEnemyBehindIt()
         {
             this.wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -589,6 +602,145 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             }
 
             return null;
+        }
+
+        private static void AssertShaftLeads(GameObject visual, Vector3 flight)
+        {
+            var arrow = ArrowProjectile.Spawn(new ArrowLaunch
+            {
+                Origin = Vector3.zero,
+                Direction = flight,
+                Speed = 8f,
+                Lifetime = 1f,
+                HitboxSize = new Vector3(0.4f, 0.4f, 0.6f),
+                Visual = visual,
+            });
+
+            var points = CollectWorldPoints(arrow.transform);
+            Object.DestroyImmediate(arrow.gameObject);
+            Assert.That(points.Count, Is.GreaterThan(2));
+
+            var direction = flight.normalized;
+            var min = float.PositiveInfinity;
+            var max = float.NegativeInfinity;
+            var minPoint = Vector3.zero;
+            var maxPoint = Vector3.zero;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var along = Vector3.Dot(points[i], direction);
+                if (along < min)
+                {
+                    min = along;
+                    minPoint = points[i];
+                }
+
+                if (along > max)
+                {
+                    max = along;
+                    maxPoint = points[i];
+                }
+            }
+
+            var length = max - min;
+            Assert.That(length, Is.GreaterThan(0.2f));
+            var perpendicular = 0f;
+            for (var i = 0; i < points.Count; i++)
+            {
+                perpendicular = Mathf.Max(perpendicular, Vector3.Cross(points[i], direction).magnitude);
+            }
+
+            Assert.That(length, Is.GreaterThan(perpendicular * 2f));
+            var lead = EndSpread(points, max, direction, length);
+            var trail = EndSpread(points, min, direction, length);
+            Assert.That(lead, Is.LessThan(trail), $"head spread {lead} should be under fletching spread {trail}");
+        }
+
+        private static float EndSpread(List<Vector3> points, float end, Vector3 direction, float length)
+        {
+            var limit = length * 0.25f;
+            var sum = 0f;
+            var count = 0;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var along = Vector3.Dot(points[i], direction);
+                if (Mathf.Abs(along - end) > limit)
+                {
+                    continue;
+                }
+
+                sum += Vector3.Cross(points[i], direction).magnitude;
+                count++;
+            }
+
+            return count == 0 ? 0f : sum / count;
+        }
+
+        private static List<Vector3> CollectWorldPoints(Transform root)
+        {
+            var points = new List<Vector3>();
+            var filters = root.GetComponentsInChildren<MeshFilter>(true);
+            for (var i = 0; i < filters.Length; i++)
+            {
+                var mesh = filters[i].sharedMesh;
+                if (mesh == null)
+                {
+                    continue;
+                }
+
+                var vertices = mesh.vertices;
+                var space = filters[i].transform;
+                for (var v = 0; v < vertices.Length; v++)
+                {
+                    points.Add(space.TransformPoint(vertices[v]));
+                }
+            }
+
+            var skinned = root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            for (var i = 0; i < skinned.Length; i++)
+            {
+                if (skinned[i].sharedMesh == null)
+                {
+                    continue;
+                }
+
+                var baked = new Mesh();
+                skinned[i].BakeMesh(baked);
+                var vertices = baked.vertices;
+                var space = skinned[i].transform;
+                for (var v = 0; v < vertices.Length; v++)
+                {
+                    points.Add(space.TransformPoint(vertices[v]));
+                }
+
+                Object.DestroyImmediate(baked);
+            }
+
+            return points;
+        }
+
+        private static GameObject CreateSidewaysArrowMesh()
+        {
+            var mesh = new Mesh
+            {
+                vertices = new[]
+                {
+                    new Vector3(0f, 0f, 1.2f),
+                    new Vector3(0.02f, 0f, 1.05f),
+                    new Vector3(0f, 0.02f, 1.05f),
+                    new Vector3(0f, 0f, -1.2f),
+                    new Vector3(0.5f, 0.5f, -1f),
+                    new Vector3(-0.5f, 0.5f, -1f),
+                    new Vector3(0.5f, -0.5f, -1f),
+                    new Vector3(-0.5f, -0.5f, -1f),
+                },
+            };
+
+            var child = new GameObject("Shaft");
+            child.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            child.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var root = new GameObject("SidewaysArrow");
+            child.transform.SetParent(root.transform, false);
+            return root;
         }
 
         private static ArrowProjectile FindArrow()
