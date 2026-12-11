@@ -4,10 +4,11 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
 {
-    public sealed class TakenBoonBehaviour : MonoBehaviour, ITakenBoons, ITakenHeals
+    public sealed class TakenBoonBehaviour : MonoBehaviour, ITakenBoons, ITakenHeals, IBoonStacks
     {
         private readonly TakenBoonSet takenBoons = new();
         private readonly List<HealOffering> takenHeals = new();
+        private readonly Dictionary<IBoon, int> stacks = new();
 
         public bool Contains(IBoon boon)
         {
@@ -47,10 +48,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
             this.takenHeals.Add(heal);
         }
 
+        public int Count(IBoon boon)
+        {
+            if (boon == null)
+            {
+                return 0;
+            }
+
+            return this.stacks.TryGetValue(boon, out var count) ? count : 0;
+        }
+
+        public void Note(IBoon boon)
+        {
+            if (boon == null)
+            {
+                return;
+            }
+
+            this.stacks.TryGetValue(boon, out var count);
+            this.stacks[boon] = count + 1;
+        }
+
         public void Clear()
         {
             this.takenBoons.Clear();
             this.takenHeals.Clear();
+            this.stacks.Clear();
         }
     }
 }

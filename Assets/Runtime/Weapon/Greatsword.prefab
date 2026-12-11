@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7100000000000000002}
   - component: {fileID: 7100000000000000003}
   - component: {fileID: 7100000000000000004}
+  - component: {fileID: 5903679569709717892}
   m_Layer: 0
   m_Name: Greatsword
   m_TagString: Untagged
@@ -62,6 +63,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
   pieces:
   - prefab: {fileID: 2933001009987689707, guid: 5407ae2a2fdf0718b9e8f15107d60d1a, type: 3}
+--- !u!114 &5903679569709717892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7100000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23d462135a95f642d93c06b4a607421b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponAnimationSet
+  weaponType: 3
+  idle: {fileID: 7400000, guid: c26ff68d987e6654eae7ac997df4d3bc, type: 3}
+  walkSlow: {fileID: 7400000, guid: 7c64bd10551274d4aa48072bca44bfce, type: 3}
+  walk: {fileID: 7400000, guid: 6aa2008e4fe28b443b5c93d5b9f768d7, type: 3}
+  run: {fileID: 7400000, guid: f8a7c8447d8c15740964c9bfcb761d70, type: 3}
+  jump: {fileID: 7400000, guid: 82108c6a220ef70448d2f035af5ee478, type: 3}
+  fall: {fileID: 7400000, guid: 5a3da40707712d84c9c79fd9056679a4, type: 3}
+  dash: {fileID: 7400000, guid: 6919728f374305647bb011aa88219a5a, type: 3}
+  backstep: {fileID: 7400000, guid: 007db645ff3a10e4ab879366e9083ce6, type: 3}
+  attack: {fileID: 7400000, guid: ca45a8a1a39df9f4eb799f4d2ed09206, type: 3}
+  moveAttack: {fileID: 7400000, guid: 7541652e376bc06489d837a206c1f13f, type: 3}
+  block: {fileID: 7400000, guid: 99ea0e137b18ce34582685d884d66e9d, type: 3}
+  death: {fileID: 7400000, guid: f742cde474dd02444bea3a7ea401cf62, type: 3}
+  swingStrikeTime: 0.6388889
+  moveSwingStrikeTime: 0.90909094
 --- !u!1 &7100000000000000011
 GameObject:
   m_ObjectHideFlags: 0

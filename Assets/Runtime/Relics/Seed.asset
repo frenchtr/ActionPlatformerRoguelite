@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02cffc810fbf43e988b2cc85044acc2c, type: 3}
+  m_Name: Seed
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
+  id: seed
+  displayName: "Hunter's Rite"
+  description: "Until your first kill, weapon hits deal half damage. That kill heals 20."
+  icon: {fileID: 21300000, guid: 3bcbae7fe4f4ff346927d8de01405433, type: 3}
+  effects: []
+  requiresMetaUnlock: 0
+  rule: 54
+  rulePrimary: 20
+  ruleSecondary: 0
+  weaponFilter: 0
+  requiresVerb: 0
+  excludedIds: []

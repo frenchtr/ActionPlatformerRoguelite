@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -31,11 +32,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private LayerMask exitClearanceMask = ~0;
 
+        [SerializeField]
+        private AnimationCurve travel = new AnimationCurve();
+
         public override int Priority => 0;
 
         public bool IsDashing { get; private set; }
 
         public bool IsReady => !this.IsDashing && this.cooldownRemaining <= 0f;
+
+        public void Ready()
+        {
+            this.cooldownRemaining = 0f;
+        }
+
+        public void SetRemainingCooldown(float seconds)
+        {
+            this.cooldownRemaining = Mathf.Max(0f, seconds);
+        }
 
         private float timeRemaining;
 
@@ -175,11 +189,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
+            var rules = this.GetComponent<BoonRulesBehaviour>();
             if (!this.IsDashing
                 && context.Command.DashDown
                 && this.cooldownRemaining <= 0f
                 && this.CanDash(context)
-                && !this.IsBackstepInProgress())
+                && !this.IsBackstepInProgress()
+                && (rules == null || !rules.IsLocked(VerbLock.Dash)))
             {
                 this.BeginDash(context);
             }
@@ -193,8 +209,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.SuppressGravity = true;
             context.LockFacing = true;
             context.FacingSign = this.dashDirection;
-            velocity.x = this.dashDirection * this.DashSpeed;
             velocity.y = 0f;
+            velocity.z = 0f;
+            velocity.x = this.DashVelocityX(context.DeltaTime);
+        }
+
+        private float DashVelocityX(float deltaTime)
+        {
+            if (this.Duration <= DashRootMotion.DeltaEpsilon)
+            {
+                return this.dashDirection * this.DashSpeed;
+            }
+
+            var elapsed = this.Duration - this.timeRemaining;
+            var u0 = Mathf.Clamp01(elapsed / this.Duration);
+            var u1 = Mathf.Clamp01((elapsed + deltaTime) / this.Duration);
+            if (!DashRootMotion.TryCurveVelocityX(
+                    this.travel,
+                    u0,
+                    u1,
+                    deltaTime,
+                    this.dashDirection,
+                    this.DashSpeed,
+                    this.Duration,
+                    out var velocityX))
+            {
+                return this.dashDirection * this.DashSpeed;
+            }
+
+            return velocityX;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)
@@ -247,6 +290,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.audioService?.Play(this.dashCue);
             this.BeginPassThrough();
             this.BeginInvulnerabilityWindow();
+            this.GetComponent<BoonRulesBehaviour>()?.OnDashStarted();
 
             if (!context.Motor.IsStableOnGround)
             {
@@ -259,6 +303,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.IsDashing = false;
             this.cooldownRemaining = this.Cooldown;
             this.clearanceTimeRemaining = -1f;
+            this.GetComponent<BoonRulesBehaviour>()?.OnDashEnded();
         }
 
         private bool TryDeferDashEnd(float deltaTime)

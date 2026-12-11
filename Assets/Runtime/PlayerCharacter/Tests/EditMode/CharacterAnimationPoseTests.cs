@@ -39,6 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(sample.DashWeight, Is.EqualTo(1f));
             Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
             Assert.That(sample.LocomotionPlayback, Is.EqualTo(1f));
+            Assert.That(sample.DashPlayback, Is.EqualTo(0.4f / CharacterAnimationPose.DashDuration).Within(0.0001f));
             Assert.That(sample.IsBackstepping, Is.False);
         }
 
@@ -55,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(sample.DashWeight, Is.EqualTo(0f));
             Assert.That(sample.LocomotionWeight, Is.EqualTo(0f));
             Assert.That(sample.LocomotionPlayback, Is.EqualTo(1f));
+            Assert.That(sample.DashPlayback, Is.EqualTo(1f));
         }
 
         [Test]
