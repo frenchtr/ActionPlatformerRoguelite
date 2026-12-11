@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
@@ -12,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     /// Sim driver for the weapon cast. The prefab owns the pipeline; this module owns
     /// the attack button, facing lock, loadout numbers, and the damage source.
     /// </summary>
-    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IDamageSource, IAbilityFacing, IAbilitySuppression
+    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IDamageSource, IAbilityFacing, IAbilitySuppression
     {
         public const float MinimumRecoveryDuration = 0.05f;
 
@@ -40,6 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private float baselineForwardOffset;
         private float baselineImpactShake;
         private int swingFacingSign = 1;
+        private string equippedWeaponId = string.Empty;
         private ActiveWindowDelivery window;
         private TimedWindup windup;
         private TimedRecovery recovery;
@@ -54,6 +56,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public IStat Damage => this.damageStat;
 
         public bool IsEvolved => this.isEvolved;
+
+        public string Id => this.equippedWeaponId ?? string.Empty;
 
         public bool IsAttacking => this.ability != null && this.ability.State == AbilityState.Firing;
 
@@ -190,9 +194,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         /// </summary>
         public void Equip(GameObject prefab)
         {
-            if (prefab == null)
+            this.equippedWeaponId = string.Empty;
+            this.TryEquipPrefab(prefab);
+        }
+
+        public void Equip(StartingWeaponDefinition definition)
+        {
+            if (definition == null)
             {
                 return;
+            }
+
+            this.equippedWeaponId = string.Empty;
+            if (!this.TryEquipPrefab(definition.Prefab))
+            {
+                return;
+            }
+
+            this.equippedWeaponId = definition.Id;
+        }
+
+        private bool TryEquipPrefab(GameObject prefab)
+        {
+            if (prefab == null)
+            {
+                return false;
             }
 
             var parent = this.ResolveWeaponsRoot();
@@ -206,7 +232,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             if (equipped == null)
             {
                 DestroyObject(instance);
-                return;
+                return false;
             }
 
             equipped.AutoBindFromSiblings();
@@ -230,6 +256,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             this.ApplyDefense(instance);
             this.ShowPresentation(instance);
+            return true;
         }
 
         public void Reset()

@@ -197,7 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
-            swing.Equip(weapon.Prefab);
+            swing.Equip(weapon);
         }
 
         public void ClearShopStock()

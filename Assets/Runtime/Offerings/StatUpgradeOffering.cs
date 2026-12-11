@@ -32,6 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         private bool isUnique;
         [SerializeField]
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -54,7 +56,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return false;
             }
 
-            return UniqueOfferingRules.Allows(this.isUnique, this, host);
+            return UniqueOfferingRules.Allows(this.isUnique, this, host)
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
         }
 
         public void Apply(IOfferingHost host)
