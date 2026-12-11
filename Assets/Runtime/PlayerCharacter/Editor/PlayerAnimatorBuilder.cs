@@ -353,6 +353,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("chainAttack").objectReferenceValue = clips.Attack;
                 serialized.FindProperty("chainAttackSecond").objectReferenceValue = clips.AttackSecond;
                 serialized.FindProperty("chainAttackThird").objectReferenceValue = clips.AttackThird;
+                serialized.FindProperty("backstepAttack").objectReferenceValue = clips.MoveAttack;
                 CharacterPresentationBuilder.AssignFootsteps(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 

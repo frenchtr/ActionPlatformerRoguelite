@@ -14,6 +14,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float Duration = 0.08f;
         public float Cooldown = 0.45f;
 
+        public const float FollowUpWindow = 0.2f;
+        public const float LungeSpeed = 12f;
+        public const float LungeSeconds = 0.16f;
+
         private float baselineCooldown = 0.45f;
 
         float IBackstepTuning.Cooldown
@@ -50,6 +54,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public bool IsBackstepping { get; private set; }
 
+        /// <summary>True while the attack that cancels or follows a backstep is lunging forward.</summary>
+        public bool IsFollowUp { get; private set; }
+
         public bool IsReady => !this.IsBackstepping && this.cooldownRemaining <= 0f;
 
         private float timeRemaining;
@@ -57,6 +64,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float cooldownRemaining;
 
         private int backstepDirection = -1;
+
+        private float followUpRemaining;
+
+        private float lungeRemaining;
+
+        private int lungeDirection = 1;
 
         private bool airBackstepAvailable = true;
 
@@ -123,10 +136,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.ClearPassThrough();
                 this.clearanceTimeRemaining = -1f;
             }
+
+            this.TickFollowUp(context);
         }
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
+            if (this.lungeRemaining > 0f)
+            {
+                context.SuppressLocomotion = true;
+                context.SuppressGravity = true;
+                context.LockFacing = true;
+                velocity.x = this.lungeDirection * LungeSpeed;
+                velocity.y = 0f;
+                return;
+            }
+
             var rules = this.GetComponent<BoonRulesBehaviour>();
             if (!this.IsBackstepping
                 && context.Command.BackstepDown
@@ -218,11 +243,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
         }
 
+        private void TickFollowUp(CharacterSimulationContext context)
+        {
+            if (this.WantsFollowUp(context))
+            {
+                this.BeginFollowUp(context);
+                return;
+            }
+
+            if (this.lungeRemaining > 0f)
+            {
+                this.lungeRemaining -= context.DeltaTime;
+                if (this.lungeRemaining <= 0f)
+                {
+                    this.IsFollowUp = false;
+                }
+
+                return;
+            }
+
+            if (this.followUpRemaining > 0f)
+            {
+                this.followUpRemaining = Mathf.Max(0f, this.followUpRemaining - context.DeltaTime);
+            }
+        }
+
+        private bool WantsFollowUp(CharacterSimulationContext context)
+        {
+            return !context.SuppressAttack
+                && context.Command.AttackDown
+                && (this.IsBackstepping || this.followUpRemaining > 0f);
+        }
+
+        private void BeginFollowUp(CharacterSimulationContext context)
+        {
+            if (this.IsBackstepping)
+            {
+                this.EndBackstep();
+            }
+
+            this.followUpRemaining = 0f;
+            this.IsFollowUp = true;
+            this.lungeRemaining = LungeSeconds;
+            this.lungeDirection = context.FacingSign < 0 ? -1 : 1;
+        }
+
         private void EndBackstep()
         {
             this.IsBackstepping = false;
             this.cooldownRemaining = this.Cooldown;
             this.clearanceTimeRemaining = -1f;
+            this.followUpRemaining = FollowUpWindow;
         }
 
         private bool TryDeferBackstepEnd(float deltaTime)

@@ -91,6 +91,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private AnimationClip chainAttackThird;
 
         [SerializeField]
+        private AnimationClip backstepAttack;
+
+        [SerializeField]
         private ScriptableAudioService footstepAudio;
 
         [SerializeField]
@@ -114,6 +117,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private RuntimeAnimatorController controllerBeforeChain;
         private AnimatorOverrideController chainOverride;
         private int appliedChainStep = -1;
+        private RuntimeAnimatorController controllerBeforeFollowUp;
+        private AnimatorOverrideController followUpOverride;
+        private bool appliedFollowUp;
 
         public float GroundedWeight => this.groundedWeight;
 
@@ -167,6 +173,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.ApplyRiposteClip();
             this.ApplyChainClip();
+            this.ApplyBackstepAttackClip();
             this.NoteCastEdge();
 
             var aiSwinging = false;
@@ -420,7 +427,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            if (this.weapon.PlayingRiposte)
+            if (this.weapon.PlayingRiposte || (this.backstep != null && this.backstep.IsFollowUp))
             {
                 return;
             }
@@ -594,6 +601,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
+            if (this.backstep != null && this.backstep.IsFollowUp)
+            {
+                return;
+            }
+
             var clip = RiposteClipSelection.ForSwing(this.swingClip, this.riposteClip, this.weapon.PlayingRiposte);
             if (!this.weapon.PlayingRiposte || clip == null || clip == this.swingClip)
             {
@@ -673,6 +685,81 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.appliedRiposte = false;
         }
 
+        private void ApplyBackstepAttackClip()
+        {
+            var followUp = this.backstep != null && this.backstep.IsFollowUp && this.backstepAttack != null;
+            if (this.animator == null || !followUp)
+            {
+                this.RestoreBackstepAttackClip();
+                return;
+            }
+
+            if (this.appliedFollowUp
+                && this.followUpOverride != null
+                && this.animator.runtimeAnimatorController == this.followUpOverride)
+            {
+                return;
+            }
+
+            var current = this.animator.runtimeAnimatorController;
+            if (current == null)
+            {
+                return;
+            }
+
+            if (this.controllerBeforeFollowUp == null || current != this.followUpOverride)
+            {
+                this.controllerBeforeFollowUp = current;
+            }
+
+            this.followUpOverride = new AnimatorOverrideController(this.controllerBeforeFollowUp);
+            this.clipOverrides.Clear();
+            this.followUpOverride.GetOverrides(this.clipOverrides);
+            var replaced = false;
+            for (var i = 0; i < this.clipOverrides.Count; i++)
+            {
+                var key = this.clipOverrides[i].Key;
+                if (key == null)
+                {
+                    continue;
+                }
+
+                var isSwing = this.swingClip != null
+                    ? key == this.swingClip
+                    : key.name.IndexOf("Attack1", System.StringComparison.Ordinal) >= 0
+                        && key.name.IndexOf("Move", System.StringComparison.Ordinal) < 0;
+                if (!isSwing)
+                {
+                    continue;
+                }
+
+                this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, this.backstepAttack);
+                replaced = true;
+            }
+
+            if (!replaced)
+            {
+                return;
+            }
+
+            this.followUpOverride.ApplyOverrides(this.clipOverrides);
+            this.appliedFollowUp = true;
+            this.animator.runtimeAnimatorController = this.followUpOverride;
+        }
+
+        private void RestoreBackstepAttackClip()
+        {
+            if (this.controllerBeforeFollowUp != null
+                && this.animator != null
+                && this.animator.runtimeAnimatorController == this.followUpOverride)
+            {
+                this.animator.runtimeAnimatorController = this.controllerBeforeFollowUp;
+            }
+
+            this.controllerBeforeFollowUp = null;
+            this.followUpOverride = null;
+            this.appliedFollowUp = false;
+        }
         private static float ShootTime(AnimationClip clip, float fallback)
         {
             if (clip == null)
