@@ -3,6 +3,7 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
@@ -37,7 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
         }
 
         [Test]
-        public void Try_ShortswordSource_DoesNotBreak()
+        public void Try_LightSource_DoesNotBreak()
         {
             var guard = new StubGuard { IsGuarding = true };
             var source = new BreakingSource { BreaksGuard = false };
@@ -49,50 +50,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
         }
 
         [Test]
-        public void Profiles_ReportBreaksGuard_ForCommittedMeleeOnly()
+        public void WeaponModule_BreaksGuard_OnlyDuringHeavyCast()
         {
-            Assert.That(WeaponProfile.Cleaver.BreaksGuard, Is.True);
-            Assert.That(WeaponProfile.Greatsword.BreaksGuard, Is.True);
-            Assert.That(WeaponProfile.Shortsword.BreaksGuard, Is.False);
-        }
-
-        [Test]
-        public void ApplyProfile_StampsBreaksGuard_OntoSwingDamageEffect()
-        {
-            var cleaver = new GameObject(nameof(ApplyProfile_StampsBreaksGuard_OntoSwingDamageEffect) + "_Cleaver");
-            var shortsword = new GameObject(nameof(ApplyProfile_StampsBreaksGuard_OntoSwingDamageEffect) + "_Shortsword");
+            var player = new GameObject(nameof(WeaponModule_BreaksGuard_OnlyDuringHeavyCast));
+            var weaponRoot = new GameObject("Weapon");
             try
             {
-                WeaponCast.ApplyProfile(cleaver, WeaponProfile.Cleaver);
-                WeaponCast.ApplyProfile(shortsword, WeaponProfile.Shortsword);
+                player.SetActive(false);
+                var weapon = player.AddComponent<WeaponModule>();
+                WeaponCast.ApplyProfile(weaponRoot, WeaponProfile.Shortsword);
+                player.SetActive(true);
+                weapon.Equip(weaponRoot);
 
-                Assert.That(cleaver.GetComponentInChildren<SwingDamageEffect>(true).BreaksGuard, Is.True);
-                Assert.That(shortsword.GetComponentInChildren<SwingDamageEffect>(true).BreaksGuard, Is.False);
+                Assert.That(weapon.BreaksGuard, Is.False);
+
+                HoldUntilHeavy(weapon);
+
+                Assert.That(weapon.BreaksGuard, Is.True);
             }
             finally
             {
-                Object.DestroyImmediate(cleaver);
-                Object.DestroyImmediate(shortsword);
+                Object.DestroyImmediate(player);
+                Object.DestroyImmediate(weaponRoot);
             }
         }
 
         [Test]
-        public void Swing_BreakingWeapon_LandsFullDamageThroughGuard()
+        public void Swing_Heavy_LandsFullDamageThroughGuard()
         {
-            var remaining = SwingAgainstGuardingTarget(WeaponProfile.Cleaver, startHealth: 100f);
+            var remaining = SwingAgainstGuardingTarget(WeaponProfile.Cleaver, heavy: true, startHealth: 100f);
 
-            Assert.That(remaining, Is.EqualTo(100f - WeaponProfile.Cleaver.Damage).Within(0.001f));
+            Assert.That(remaining, Is.EqualTo(100f - WeaponProfile.Cleaver.HeavyDamage).Within(0.001f));
         }
 
         [Test]
-        public void Swing_Shortsword_DealsZeroWhileGuarding()
+        public void Swing_Light_DealsZeroWhileGuarding()
         {
-            var remaining = SwingAgainstGuardingTarget(WeaponProfile.Shortsword, startHealth: 100f);
+            var remaining = SwingAgainstGuardingTarget(WeaponProfile.Cleaver, heavy: false, startHealth: 100f);
 
             Assert.That(remaining, Is.EqualTo(100f).Within(0.001f));
         }
 
-        private static float SwingAgainstGuardingTarget(WeaponProfile profile, float startHealth)
+        [Test]
+        public void Swing_ShortswordHeavy_AlsoBreaksGuard()
+        {
+            var remaining = SwingAgainstGuardingTarget(WeaponProfile.Shortsword, heavy: true, startHealth: 100f);
+
+            Assert.That(remaining, Is.EqualTo(100f - WeaponProfile.Shortsword.HeavyDamage).Within(0.001f));
+        }
+
+        private static float SwingAgainstGuardingTarget(WeaponProfile profile, bool heavy, float startHealth)
         {
             var player = new GameObject("Player");
             var victim = new GameObject("Victim");
@@ -104,6 +111,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
                 WeaponCast.ApplyProfile(weaponRoot, profile);
                 player.SetActive(true);
                 weapon.Equip(weaponRoot);
+
+                if (heavy)
+                {
+                    HoldUntilHeavy(weapon);
+                }
 
                 victim.SetActive(false);
                 var healthBehaviour = victim.AddComponent<HealthBehaviour>();
@@ -128,6 +140,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
                 Object.DestroyImmediate(victim);
                 Object.DestroyImmediate(weaponRoot);
             }
+        }
+
+        private static void HoldUntilHeavy(WeaponModule weapon)
+        {
+            Tick(weapon, new CharacterCommand { AttackDown = true, AttackHeld = true }, 0.1f);
+            Tick(weapon, new CharacterCommand { AttackHeld = true }, 0.1f);
+        }
+
+        private static void Tick(WeaponModule weapon, CharacterCommand command, float deltaTime)
+        {
+            weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = command,
+                FacingSign = 1,
+                DeltaTime = deltaTime,
+            });
         }
 
         private static void InvokeMessage(object target, string methodName)
