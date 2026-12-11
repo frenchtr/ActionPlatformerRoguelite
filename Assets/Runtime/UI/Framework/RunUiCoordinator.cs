@@ -34,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private readonly List<OfferingQueueKind> queue = new();
         private ISignalBus bus;
         private bool isOfferingOpen;
+        private bool isOpening;
         private OfferingQueueKind? openKind;
 
         public event Action PendingLevelUpCountChanged;
@@ -98,10 +99,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         public void NotifyOfferingClosed()
         {
+            this.SpendOpenLevelUp();
             this.isOfferingOpen = false;
             this.openKind = null;
             this.TryDrainForcedOfferings();
             this.RaisePendingChanged();
+        }
+
+        /// <summary>
+        /// A level-up stays on the badge until the player takes a card. Closing the overlay
+        /// is that choice. An empty draw never sets <see cref="openKind"/>, so it does not spend.
+        /// </summary>
+        private void SpendOpenLevelUp()
+        {
+            if (this.openKind != OfferingQueueKind.LevelUp)
+            {
+                return;
+            }
+
+            var index = this.queue.IndexOf(OfferingQueueKind.LevelUp);
+            if (index < 0)
+            {
+                return;
+            }
+
+            this.queue.RemoveAt(index);
         }
 
         /// <summary>
@@ -187,7 +209,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private void TryDrainForcedOfferings()
         {
-            if (this.isOfferingOpen || this.uiRoot == null)
+            if (this.isOfferingOpen || this.isOpening || this.uiRoot == null)
             {
                 return;
             }
@@ -202,7 +224,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         private bool TryOpenKind(OfferingQueueKind kind)
         {
-            if (this.isOfferingOpen || this.uiRoot == null)
+            if (this.isOfferingOpen || this.isOpening || this.uiRoot == null)
             {
                 return false;
             }
@@ -213,7 +235,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return false;
             }
 
-            if (!this.uiRoot.TryPushQueuedOffering(kind))
+            // An empty draw self-closes during the push and notifies the coordinator
+            // before this item leaves the queue. Ignore that nested drain so the same
+            // kind is not opened again on the way down.
+            this.isOpening = true;
+            bool opened;
+            try
+            {
+                opened = this.uiRoot.TryPushQueuedOffering(kind);
+            }
+            finally
+            {
+                this.isOpening = false;
+            }
+
+            if (!opened)
             {
                 // Elite/boss with missing pools or empty draws are dropped.
                 // Level-ups stay queued so the XP badge can retry once the host/pool is ready.
@@ -226,7 +262,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
                 return false;
             }
 
-            this.queue.RemoveAt(index);
+            // Level-ups stay queued until the player takes a card. Elite and boss leave
+            // the queue when their overlay opens.
+            if (kind != OfferingQueueKind.LevelUp)
+            {
+                this.queue.RemoveAt(index);
+            }
+
             this.isOfferingOpen = true;
             this.openKind = kind;
             this.RaisePendingChanged();

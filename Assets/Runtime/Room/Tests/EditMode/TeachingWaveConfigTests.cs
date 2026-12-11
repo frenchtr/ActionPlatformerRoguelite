@@ -6,20 +6,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
     public class TeachingWaveConfigTests
     {
         [Test]
-        public void CreateDefaultWaves_IsSingleSmallFiniteWave()
+        public void CreateDefaultBudgets_IsSingleSmallFiniteWave()
         {
-            var waves = TeachingWaveConfig.CreateDefaultWaves();
+            var budgets = TeachingWaveConfig.CreateDefaultBudgets();
 
-            Assert.That(waves, Has.Length.EqualTo(1));
-            Assert.That(waves[0].Count, Is.EqualTo(TeachingWaveConfig.EnemyCount));
-            Assert.That(waves[0].Count, Is.LessThanOrEqualTo(3));
-            Assert.That(waves[0].DelayBeforeSpawn, Is.EqualTo(TeachingWaveConfig.DelayBeforeSpawn));
+            Assert.That(budgets, Has.Length.EqualTo(1));
+            Assert.That(budgets[0], Is.EqualTo(TeachingWaveConfig.EnemyCount));
+            Assert.That(budgets[0], Is.LessThanOrEqualTo(3));
         }
 
         [Test]
         public void TeachingWave_ClearsAfterAllEnemiesDie()
         {
-            var state = new WaveEncounterState(TeachingWaveConfig.CreateDefaultWaves());
+            var budgets = TeachingWaveConfig.CreateDefaultBudgets();
+            var state = new WaveEncounterState(
+                budgets.Length,
+                index => new WaveDefinition { Count = budgets[index] },
+                TeachingWaveConfig.DelayBeforeSpawn);
             state.Start();
             Assert.That(state.TryConsumeSpawn(out _), Is.False);
 

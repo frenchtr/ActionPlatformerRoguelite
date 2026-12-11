@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -88,6 +90,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         /// </summary>
         protected AttackTimeline Timeline => this.timeline;
 
+        public int ActiveDamageZoneCount => this.timeline.ActiveDamageZoneCount;
+
+        public bool TryCopyActiveDamageZone(int index, out Vector3 center, out Vector3 size)
+        {
+            return this.timeline.TryCopyActiveDamageZone(index, out center, out size);
+        }
+
         protected AICombatBehaviourBase()
         {
             this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
@@ -104,6 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             host.HideTelegraphOnActiveEnter = () => this.HideTelegraphOnActiveEnter;
             host.IndicatorGrowthOrigin = () => this.IndicatorGrowthOrigin;
             host.MoveId = () => this.MoveId;
+            host.Source = () => this;
             host.WorldPosition = () => this.transform.position;
             host.Bus = () => this.Bus;
             host.TelegraphVisual = () => this.telegraphVisual;
@@ -131,6 +141,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         }
 
         public override bool IsRunning => this.scheduler.IsBusy;
+
+        /// <summary>
+        /// Raises swing or dash for the shared animator. Idle verbs contribute nothing.
+        /// </summary>
+        public void ContributeActionPose(ref bool isSwinging, ref bool isDashing, ref SwingTiming timing)
+        {
+            if (!this.isActiveAndEnabled || !this.IsRunning)
+            {
+                return;
+            }
+
+            AiCharacterPose.Apply(
+                this.MoveId,
+                this.scheduler.Phase,
+                this.scheduler.Remaining,
+                this.scheduler.RecoveryDuration,
+                ref isSwinging,
+                ref isDashing,
+                ref timing);
+        }
 
         public virtual bool CanRun => this.isActiveAndEnabled && !this.IsRunning && !this.IsDead();
 
@@ -175,9 +205,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected float TempoScale => this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
 
-        protected float DamageScale => this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f;
+        private RunThreatScale threatScale;
+
+        private bool threatScaleChecked;
+
+        protected float DamageScale
+        {
+            get
+            {
+                var phase = this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f;
+                if (!this.threatScaleChecked)
+                {
+                    this.threatScale = this.GetComponent<RunThreatScale>();
+                    this.threatScaleChecked = true;
+                }
+
+                var threat = this.threatScale != null ? this.threatScale.DamageMultiplier : 1f;
+                return phase * threat * EncounterDamageScale.Of(this);
+            }
+        }
+
+        /// <summary>
+        /// Damage one connecting hit of this verb would deal, after phase and encounter scales.
+        /// Verbs that do not deal damage stay at 0.
+        /// </summary>
+        public virtual float PotentialDamage => 0f;
 
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
+
+        /// <summary>
+        /// Sign the blow travels on X. +1 strikes toward world +X (a hit from the left).
+        /// </summary>
+        public virtual int StrikeFacingSign => this.FacingSign >= 0 ? 1 : -1;
 
         protected Transform PlayerTarget => this.targetSensor != null ? this.targetSensor.PlayerTarget : null;
 

@@ -42,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.SlamBarrage;
 
+        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+
         internal int ZoneCount => this.shape.ZoneCount;
 
         internal float ZoneX(int index) => this.shape.ZoneX(index);

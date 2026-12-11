@@ -143,6 +143,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.Tests.EditMode
             }
         }
 
+        [Test]
+        public void DebugForceClear_PublishesOnceWithoutKilling_AndALaterDeathDoesNotPublishAgain()
+        {
+            var roomGo = new GameObject("BossRoom");
+            roomGo.SetActive(false);
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var cleared = new List<RoomClearedSignal>();
+            ((ISignalBus)bus).Subscribe<RoomClearedSignal>(cleared.Add);
+            try
+            {
+                var room = roomGo.AddComponent<RoomModule>();
+                room.Configure(RoomType.Boss, "Boss_A");
+                var bossGo = new GameObject("Boss");
+                bossGo.transform.SetParent(roomGo.transform, false);
+                var health = bossGo.AddComponent<HealthBehaviour>();
+                var combat = bossGo.AddComponent<CombatStub>();
+                combat.enabled = true;
+                var activator = bossGo.AddComponent<BossEncounterActivator>();
+                SetField(activator, "signalBus", bus);
+                SetField(activator, "combatBehaviours", new Behaviour[] { combat });
+
+                Invoke(activator, "Awake");
+                Invoke(activator, "OnEnable");
+
+                Assert.That(activator.IsDormant, Is.True);
+                Assert.That(activator.DebugForceClear(), Does.Contain("Cleared boss 'Boss_A'"));
+                Assert.That(activator.IsDormant, Is.False);
+                Assert.That(cleared, Has.Count.EqualTo(1));
+                Assert.That(cleared[0].RoomId, Is.EqualTo("Boss_A"));
+                Assert.That(cleared[0].SuppressClearFanfare, Is.True);
+                Assert.That(combat.enabled, Is.False);
+                Assert.That(health.Health == null || !health.Health.IsDead, Is.True);
+
+                activator.BeginCombat();
+                Assert.That(combat.enabled, Is.False);
+                Assert.That(activator.DebugForceClear(), Does.Contain("already cleared"));
+
+                ((ISignalBus)bus).Publish(new DiedSignal { Target = health });
+
+                Assert.That(cleared, Has.Count.EqualTo(1));
+                Assert.That(health.Health == null || !health.Health.IsDead, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(roomGo);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        private sealed class CombatStub : MonoBehaviour
+        {
+        }
+
         private static void Invoke(object target, string methodName, params object[] args)
         {
             var method = target.GetType().GetMethod(

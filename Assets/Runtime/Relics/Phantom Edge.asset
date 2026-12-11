@@ -15,7 +15,7 @@ MonoBehaviour:
   id: phantom-edge
   displayName: Phantom Edge
   description: Your dash deals damage to enemies you pass through.
-  icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
+  icon: {fileID: 21300000, guid: 4bd7c16a62973db419a4c26ed8062855, type: 3}
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0
@@ -31,4 +31,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d89159d50b9421bb85f9da24c879666, type: 3}
   m_Name: Phantom Edge Dash Contact
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.EnableDashContactDamageEffectTemplate
-  damage: 10
+  damage: 25

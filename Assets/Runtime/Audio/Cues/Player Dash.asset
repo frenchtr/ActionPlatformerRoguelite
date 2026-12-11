@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
   m_Name: Player Dash
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
-  bus: 4
+  bus: 7
   resource: {fileID: 6418180475301049370, guid: 72a95d2d27b8e0c43a905e73b7f767bd, type: 2}
   variants: []
   voiceCap: 2

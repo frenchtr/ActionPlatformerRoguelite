@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
@@ -72,7 +73,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                     continue;
                 }
 
-                target.Health.TakeDamage(source, damage, null);
+                var amount = BackstabDamage.Resolve(source, target, damage);
+                target.Health.TakeDamage(source, amount, null);
                 applied++;
             }
 
