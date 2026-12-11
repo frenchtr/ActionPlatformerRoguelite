@@ -298,25 +298,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
         }
 
-        /// <summary>
-        /// Caps the time left in recovery. A follow-up that is not asked for keeps the full recovery.
-        /// </summary>
-        public bool TryShortenRecovery(float duration)
-        {
-            if (this.state != AbilityState.Recovery)
-            {
-                return false;
-            }
-
-            var cap = Mathf.Max(0f, duration);
-            if (this.stateTimeRemaining > cap)
-            {
-                this.stateTimeRemaining = cap;
-            }
-
-            return true;
-        }
-
         public void ResolveTargets(AbilityContext ctx)
         {
             ctx.Phase = AbilityPhase.Resolving;

@@ -17,12 +17,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     {
         public const float MinimumRecoveryDuration = 0.05f;
 
-        /// <summary>
-        /// Recovery between two bow shots when the next one is already asked for.
-        /// An unfollowed shot still uses the authored 0.35 seconds.
-        /// </summary>
-        public const float BowChainRecoveryDuration = 0.05f;
-
         public const float MinimumWindupDuration = 0.05f;
 
         [SerializeField]
@@ -459,7 +453,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 && wantsShot
                 && this.ability.State == AbilityState.Recovery)
             {
-                this.ability.TryShortenRecovery(BowChainRecoveryDuration);
                 this.chainShotQueued = true;
                 this.chainShotHeld = context.Command.AttackHeld;
             }
