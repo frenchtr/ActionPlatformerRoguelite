@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
@@ -65,6 +66,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                     riposteTarget,
                     out var wasRiposte);
                 amount = BackstabDamage.Resolve(source, target, amount);
+                var rules = source.GetComponent<BoonRulesBehaviour>();
+                if (rules != null)
+                {
+                    amount = rules.ModifyWeaponHit(new WeaponHitQuery
+                    {
+                        Damage = amount,
+                        BodiesHit = context.Targets.Count,
+                        IsBehind = BackstabDamage.HitsBehind(source, target),
+                        IsRiposte = wasRiposte,
+                        Target = target,
+                    });
+                }
+
                 if (GuardBreak.Try(source, target))
                 {
                     source.ArmRiposteFollowUp();

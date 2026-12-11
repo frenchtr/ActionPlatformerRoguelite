@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     /// Sim driver for the weapon cast. The prefab owns the pipeline and which attack
     /// gesture the button uses. This module owns facing lock, loadout numbers, and the damage source.
     /// </summary>
-    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IDamageSource, IGuardBreakSource, IAbilityFacing, IAbilitySuppression
+    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IBowScalars, IDamageSource, IGuardBreakSource, IAbilityFacing, IAbilitySuppression
     {
         public const float MinimumRecoveryDuration = 0.05f;
 
@@ -177,6 +177,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.isEvolved = true;
         }
 
+        public void AddRecoveryDuration(float amount)
+        {
+            if (amount == 0f)
+            {
+                return;
+            }
+
+            this.ResolveRefs();
+            if (this.recovery == null)
+            {
+                return;
+            }
+
+            this.recovery.SetDuration(Mathf.Max(MinimumRecoveryDuration, this.recovery.Duration + amount));
+        }
+
         public void ReduceRecoveryDuration(float amount)
         {
             if (amount <= 0f)
@@ -227,13 +243,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             this.ResolveRefs();
             this.CaptureBaselines();
-            if (this.window != null)
+            // A bow's charge time is the draw. Lengthening it makes the bow slower,
+            // so Lingering Edge is a no-op while a bow is equipped.
+            if (this.UsesBow)
             {
-                this.window.SetDuration(Mathf.Max(0f, this.window.Duration + amount));
                 return;
             }
 
-            this.charge?.SetMaxChargeSeconds(this.charge.MaxChargeSeconds + amount);
+            if (this.window != null)
+            {
+                this.window.SetDuration(Mathf.Max(0f, this.window.Duration + amount));
+            }
         }
 
         public void AddHitboxSize(float additive)
@@ -260,6 +280,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.bowShot?.AddSpeed(amount);
+        }
+
+        public void AddArrowLifetime(float amount)
+        {
+            this.ResolveRefs();
+            if (!this.UsesBow)
+            {
+                return;
+            }
+
+            this.bowShot?.AddLifetime(amount);
+        }
+
+        public void AddTapDamageFraction(float amount)
+        {
+            this.ResolveRefs();
+            if (!this.UsesBow)
+            {
+                return;
+            }
+
+            this.bowShot?.AddTapFraction(amount);
         }
 
         public void AddRiposteMultiplier(float amount)

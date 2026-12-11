@@ -19,6 +19,8 @@ MonoBehaviour:
   - {fileID: 2000000001}
   kind: 5
   isUnique: 0
+  tags:
+  - 6
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

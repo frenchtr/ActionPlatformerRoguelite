@@ -16,6 +16,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 return true;
             }
 
+            var seal = owner.GetComponent<AbilityRoomSeal>()
+                ?? owner.GetComponentInParent<AbilityRoomSeal>();
+            if (seal != null && seal.Sealed)
+            {
+                return false;
+            }
+
             var suppression = owner.GetComponent<IAbilitySuppression>()
                 ?? owner.GetComponentInParent<IAbilitySuppression>();
             return suppression == null || !suppression.IsSuppressed;

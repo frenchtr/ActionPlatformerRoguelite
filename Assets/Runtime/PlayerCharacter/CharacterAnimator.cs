@@ -96,10 +96,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private int deathLayer = -1;
         private readonly List<AnimatorClipInfo> clipBuffer = new();
         private readonly List<KeyValuePair<AnimationClip, AnimationClip>> clipOverrides = new();
-        private RuntimeAnimatorController controllerBeforeBow;
-        private AnimatorOverrideController bowOverride;
-        private AnimationClip appliedRangedClip;
-        private AnimationClip appliedRangedMoveClip;
         private RuntimeAnimatorController controllerBeforeRiposte;
         private AnimatorOverrideController riposteOverride;
         private bool appliedRiposte;
@@ -170,7 +166,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.actionPoses[i]?.Contribute(ref aiSwinging, ref aiDashing, ref aiTiming);
             }
 
-            this.ApplyRangedClip();
             var drawing = this.weapon != null && this.weapon.IsDrawing;
             var swinging = this.IsWeaponSwinging() || aiSwinging || drawing;
             var timing = this.ResolveSwingTiming(swinging, aiSwinging, aiTiming);
@@ -271,9 +266,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
+            var weaponSet = this.ActiveWeaponSet();
+            this.animator.SetInteger(
+                CharacterAnimationParameters.WeaponType,
+                weaponSet != null ? weaponSet.WeaponType : CharacterAnimationParameters.KnightWeapon);
             this.animator.SetFloat(
                 CharacterAnimationParameters.SwingPlayback,
-                this.SwingPlayback(sample.IsSwinging, this.StrikeTime(), timing));
+                this.SwingPlayback(sample.IsSwinging, this.StrikeSeconds(weaponSet), timing));
 
             if (this.upperLayer >= 0)
             {
@@ -347,11 +346,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             var stateName = CharacterAnimationParameters.SwingState;
+            var layerName = CharacterAnimationParameters.UpperBodyLayer;
             var inTransition = this.animator.IsInTransition(layer);
             var info = inTransition
                 ? this.animator.GetNextAnimatorStateInfo(layer)
                 : this.animator.GetCurrentAnimatorStateInfo(layer);
-            if (!info.IsName(stateName))
+            if (!CharacterAnimationParameters.InMachine(info, layerName, stateName))
             {
                 if (!inTransition)
                 {
@@ -359,7 +359,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 }
 
                 info = this.animator.GetCurrentAnimatorStateInfo(layer);
-                if (!info.IsName(stateName))
+                if (!CharacterAnimationParameters.InMachine(info, layerName, stateName))
                 {
                     return false;
                 }
@@ -434,11 +434,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            if (this.animator.GetCurrentAnimatorStateInfo(layer).IsName(stateName)
-                || (this.animator.IsInTransition(layer) && this.animator.GetNextAnimatorStateInfo(layer).IsName(stateName)))
+            var layerName = layer == this.upperLayer
+                ? CharacterAnimationParameters.UpperBodyLayer
+                : CharacterAnimationParameters.BaseLayer;
+            var current = this.animator.GetCurrentAnimatorStateInfo(layer);
+            var next = this.animator.IsInTransition(layer)
+                ? this.animator.GetNextAnimatorStateInfo(layer)
+                : default;
+            var info = CharacterAnimationParameters.InMachine(next, layerName, stateName) ? next : current;
+            if (CharacterAnimationParameters.InMachine(info, layerName, stateName))
             {
-                this.animator.Play(stateName, layer, 0f);
+                this.animator.Play(info.fullPathHash, layer, 0f);
             }
+        }
+
+        private WeaponAnimationSet ActiveWeaponSet()
+        {
+            return this.weapon != null
+                ? this.weapon.GetComponentInChildren<WeaponAnimationSet>(true)
+                : null;
+        }
+
+        private float StrikeSeconds(WeaponAnimationSet set)
+        {
+            if (set != null && set.SwingStrikeTime > 0f)
+            {
+                return set.SwingStrikeTime;
+            }
+
+            if (this.weapon != null && this.weapon.UsesBow)
+            {
+                return ShootTime(this.weapon.RangedAttackClip, this.swingStrikeTime);
+            }
+
+            return this.swingStrikeTime;
         }
 
         private bool WeaponCasting()
@@ -532,91 +561,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.controllerBeforeRiposte = null;
             this.riposteOverride = null;
             this.appliedRiposte = false;
-        }
-
-        private void ApplyRangedClip()
-        {
-            if (this.animator == null)
-            {
-                return;
-            }
-
-            var clip = this.weapon != null && this.weapon.UsesBow ? this.weapon.RangedAttackClip : null;
-            var moveClip = this.weapon != null && this.weapon.UsesBow ? this.weapon.RangedMoveClip : null;
-            if (clip == null)
-            {
-                this.RestoreMeleeClips();
-                return;
-            }
-
-            if (this.appliedRangedClip == clip
-                && this.appliedRangedMoveClip == moveClip
-                && this.bowOverride != null
-                && this.animator.runtimeAnimatorController == this.bowOverride)
-            {
-                return;
-            }
-
-            var current = this.animator.runtimeAnimatorController;
-            if (current == null)
-            {
-                return;
-            }
-
-            if (this.controllerBeforeBow == null || current != this.bowOverride)
-            {
-                this.controllerBeforeBow = current;
-            }
-
-            this.bowOverride = new AnimatorOverrideController(this.controllerBeforeBow);
-            this.clipOverrides.Clear();
-            this.bowOverride.GetOverrides(this.clipOverrides);
-            for (var i = 0; i < this.clipOverrides.Count; i++)
-            {
-                var key = this.clipOverrides[i].Key;
-                // Standing swings use the archer's RangeAttack1. Move swings use RangeAttack1_Run.
-                if (key != null && key.name.IndexOf("Attack", System.StringComparison.Ordinal) >= 0)
-                {
-                    var replacement = moveClip != null
-                        && key.name.IndexOf("Move", System.StringComparison.Ordinal) >= 0
-                        ? moveClip
-                        : clip;
-                    this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, replacement);
-                }
-            }
-
-            this.bowOverride.ApplyOverrides(this.clipOverrides);
-            this.appliedRangedClip = clip;
-            this.appliedRangedMoveClip = moveClip;
-            this.animator.runtimeAnimatorController = this.bowOverride;
-        }
-
-        private void RestoreMeleeClips()
-        {
-            if (this.controllerBeforeBow == null || this.animator == null)
-            {
-                return;
-            }
-
-            if (this.animator.runtimeAnimatorController == this.bowOverride)
-            {
-                this.animator.runtimeAnimatorController = this.controllerBeforeBow;
-            }
-
-            this.controllerBeforeBow = null;
-            this.bowOverride = null;
-            this.appliedRangedClip = null;
-            this.appliedRangedMoveClip = null;
-        }
-
-        private float StrikeTime()
-        {
-            if (this.weapon == null || !this.weapon.UsesBow)
-            {
-                return this.swingStrikeTime;
-            }
-
-            return ShootTime(this.weapon.RangedAttackClip, this.swingStrikeTime);
         }
 
         private static float ShootTime(AnimationClip clip, float fallback)
