@@ -1,9 +1,11 @@
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 {
@@ -29,8 +31,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 relic,
                 "description",
                 "Your dash deals damage to enemies you pass through.");
-            SetField(relic, "effectType", RelicEffectType.EnableDashContactDamage);
-            SetField(relic, "amount", 10f);
+            var effect = ScriptableObject.CreateInstance<EnableDashContactDamageEffectTemplate>();
+            SetField(effect, "damage", 10f);
+            SetField(relic, "effects", new EffectTemplate[] { effect });
 
             Assert.That(contact.IsEnabled, Is.False);
 
@@ -40,6 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             Assert.That(contact.IsEnabled, Is.True);
             Assert.That(contact.Damage, Is.EqualTo(10f));
 
+            Object.DestroyImmediate(effect);
             Object.DestroyImmediate(relic);
             Object.DestroyImmediate(go);
         }
@@ -62,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             method.Invoke(target, null);
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IDashContactDamage dashContact;

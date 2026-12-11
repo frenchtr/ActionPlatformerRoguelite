@@ -66,6 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             Assert.AreEqual(0, fixture.Bank.Conditions.Count);
             Assert.AreEqual(8f, fixture.Move.MoveSpeed.Value, 0.001f);
             Assert.AreEqual(1, fixture.ExpiredCalls);
+            Assert.AreEqual(0, fixture.DispelledCalls);
             Assert.AreEqual(1, fixture.RemovedCalls);
         }
 
@@ -100,8 +101,55 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
 
             Assert.IsTrue(fixture.Bank.Remove(condition));
             Assert.AreEqual(0, fixture.ExpiredCalls);
+            Assert.AreEqual(0, fixture.DispelledCalls);
             Assert.AreEqual(1, fixture.RemovedCalls);
             Assert.AreEqual(8f, fixture.Move.MoveSpeed.Value, 0.001f);
+        }
+
+        [Test]
+        public void Dispel_RunsDispelledThenRemoved_AndSkipsExpired()
+        {
+            using var fixture = new Fixture();
+            fixture.Bank.Apply(fixture.Template, fixture.Root);
+            var condition = fixture.Bank.Conditions[0];
+
+            Assert.IsTrue(fixture.Bank.Dispel(condition));
+            Assert.AreEqual(0, fixture.Bank.Conditions.Count);
+            Assert.AreEqual(0, fixture.ExpiredCalls);
+            Assert.AreEqual(1, fixture.DispelledCalls);
+            Assert.AreEqual(1, fixture.RemovedCalls);
+            Assert.AreEqual(8f, fixture.Move.MoveSpeed.Value, 0.001f);
+        }
+
+        [Test]
+        public void Clear_RunsOnRemovedOnly()
+        {
+            using var fixture = new Fixture();
+            fixture.Bank.Apply(fixture.Template, fixture.Root);
+
+            fixture.Bank.Clear();
+
+            Assert.AreEqual(0, fixture.Bank.Conditions.Count);
+            Assert.AreEqual(0, fixture.ExpiredCalls);
+            Assert.AreEqual(0, fixture.DispelledCalls);
+            Assert.AreEqual(1, fixture.RemovedCalls);
+            Assert.AreEqual(8f, fixture.Move.MoveSpeed.Value, 0.001f);
+        }
+
+        [Test]
+        public void Tick_PersistentCondition_DoesNotExpire()
+        {
+            using var fixture = new Fixture();
+            SetField(fixture.Template, "persistsUntilRemoved", true);
+            fixture.Bank.Apply(fixture.Template, fixture.Root);
+
+            fixture.Bank.Tick(100f);
+
+            Assert.AreEqual(1, fixture.Bank.Conditions.Count);
+            Assert.AreEqual(0, fixture.ExpiredCalls);
+            Assert.AreEqual(0, fixture.DispelledCalls);
+            Assert.AreEqual(0, fixture.RemovedCalls);
+            Assert.AreEqual(10f, fixture.Move.MoveSpeed.Value, 0.001f);
         }
 
         private sealed class Fixture : System.IDisposable
@@ -111,11 +159,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             public ConditionBank Bank { get; }
             public ConditionTemplate Template { get; }
             public int ExpiredCalls { get; private set; }
+            public int DispelledCalls { get; private set; }
             public int RemovedCalls { get; private set; }
 
             private readonly ModifyStatEffectTemplate modifyTemplate;
             private readonly RemoveStatModifiersEffectTemplate removeTemplate;
             private readonly CountingExpiredEffectTemplate expiredCounter;
+            private readonly CountingDispelledEffectTemplate dispelledCounter;
             private readonly CountingRemovedEffectTemplate removedCounter;
 
             public Fixture()
@@ -141,6 +191,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
                 this.expiredCounter = ScriptableObject.CreateInstance<CountingExpiredEffectTemplate>();
                 this.expiredCounter.OnApply = () => this.ExpiredCalls++;
 
+                this.dispelledCounter = ScriptableObject.CreateInstance<CountingDispelledEffectTemplate>();
+                this.dispelledCounter.OnApply = () => this.DispelledCalls++;
+
                 this.removedCounter = ScriptableObject.CreateInstance<CountingRemovedEffectTemplate>();
                 this.removedCounter.OnApply = () => this.RemovedCalls++;
 
@@ -151,6 +204,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
                 SetField(this.Template, "stackRefreshMode", ConditionStackRefreshMode.RefreshAll);
                 SetField(this.Template, "onAppliedEffects", new EffectTemplate[] { this.modifyTemplate });
                 SetField(this.Template, "onExpiredEffects", new EffectTemplate[] { this.expiredCounter });
+                SetField(this.Template, "onDispelledEffects", new EffectTemplate[] { this.dispelledCounter });
                 SetField(
                     this.Template,
                     "onRemovedEffects",
@@ -163,6 +217,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
                 Object.DestroyImmediate(this.modifyTemplate);
                 Object.DestroyImmediate(this.removeTemplate);
                 Object.DestroyImmediate(this.expiredCounter);
+                Object.DestroyImmediate(this.dispelledCounter);
                 Object.DestroyImmediate(this.removedCounter);
                 Object.DestroyImmediate(this.Root);
             }
@@ -172,13 +227,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
         {
             public System.Action OnApply;
 
-            public override IEffect Create()
+            public override IEffect Create(EffectSituation situation)
             {
-                return new CallbackEffect(this.OnApply);
+                return new CallbackEffect(situation, this.OnApply);
             }
         }
 
         private sealed class CountingExpiredEffectTemplate : CountingEffectTemplate
+        {
+        }
+
+        private sealed class CountingDispelledEffectTemplate : CountingEffectTemplate
         {
         }
 
@@ -190,12 +249,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
         {
             private readonly System.Action callback;
 
-            public CallbackEffect(System.Action callback)
+            public CallbackEffect(EffectSituation situation, System.Action callback)
+                : base(situation)
             {
                 this.callback = callback;
             }
 
-            protected override void ApplyEffect(EffectContext context)
+            protected override void InvokeEffect()
             {
                 this.callback?.Invoke();
             }

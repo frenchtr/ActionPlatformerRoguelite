@@ -18,6 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Application
         public void TearDown()
         {
             Object.DestroyImmediate(this.service);
+            Time.timeScale = 1f;
         }
 
         [Test]
@@ -25,6 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Application
         {
             Assert.IsNull(this.service.SignalBus);
             Assert.IsNull(this.service.Audio);
+            Assert.IsNull(this.service.Time);
             Assert.IsNull(this.service.RunSession);
             Assert.IsNull(this.service.MetaProgression);
         }

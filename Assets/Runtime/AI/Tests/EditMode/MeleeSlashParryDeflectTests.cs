@@ -78,20 +78,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
 
             protected override CombatMoveId MoveId => CombatMoveId.MeleeSlash;
 
+            protected override void Awake()
+            {
+                base.Awake();
+                this.Timeline.Host.OnActiveEnter = () => this.ActiveEnterCount++;
+                this.Timeline.Host.OnDeflected = _ => this.DeflectCount++;
+            }
+
             public override bool Begin()
             {
                 this.BeginScheduledAttack(0.5f, 0.2f, 0.3f);
                 return true;
-            }
-
-            protected override void OnActiveEnter()
-            {
-                this.ActiveEnterCount++;
-            }
-
-            protected override void OnDeflected(AttackDeflectedSignal signal)
-            {
-                this.DeflectCount++;
             }
         }
     }

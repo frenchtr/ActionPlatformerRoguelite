@@ -84,6 +84,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.RunS
 
                 return Task.CompletedTask;
             }
+
+            public Task ReturnHomeAsync()
+            {
+                return Task.CompletedTask;
+            }
         }
     }
 }

@@ -6,5 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
     public interface IConditionOnKillRelay
     {
         void Add(IConditionTemplate template);
+
+        void Clear();
     }
 }

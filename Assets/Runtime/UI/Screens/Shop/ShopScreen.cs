@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -12,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
     public sealed class ShopScreen : UIScreen
     {
         [SerializeField]
-        private OfferingHostBehaviour recipientHost;
+        private RunHostBehaviour recipientHost;
 
         [SerializeField]
         private ShopMenuView view;
@@ -51,7 +52,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         public bool TryBuyItem(int index) =>
             this.presenter != null && this.presenter.TryBuy(index);
 
-        public void CloseOpenShop() => this.presenter?.Close();
+        public void CloseOpenShop()
+        {
+            this.RequestClose();
+        }
+
+        public int OpenStockCount => this.presenter != null ? this.presenter.StockCount : 0;
+
+        public int OpenGold => this.presenter != null ? this.presenter.GoldOnHand : 0;
+
+        public bool TryGetOpenStock(int index, out int price, out bool sold)
+        {
+            price = 0;
+            sold = false;
+            return this.presenter != null && this.presenter.TryGetStock(index, out price, out sold);
+        }
 
         private void Awake()
         {
@@ -160,14 +175,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             return null;
         }
 
-        private IOfferingHost ResolveHost()
+        private IRunHost ResolveHost()
         {
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = this.playerService?.Player?.OfferingHost;
+            this.recipientHost = this.playerService?.Player?.RunHost;
             return this.recipientHost;
         }
 

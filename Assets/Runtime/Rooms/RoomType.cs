@@ -13,5 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
         Home = 6,
         /// <summary>Traversal gate module (coupler throat) without its own encounter taxonomy.</summary>
         Gate = 7,
+        /// <summary>Path-commitment landmark: pick next room type, then exit via PortalGate.</summary>
+        Crossroads = 8,
     }
 }
