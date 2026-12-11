@@ -10,7 +10,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
         private readonly IEventDialogView view;
         private readonly Action<int> onChosen;
 
+        private string speaker = string.Empty;
+        private string role = string.Empty;
         private string line = string.Empty;
+        private string verb = string.Empty;
         private IReadOnlyList<string> options = Array.Empty<string>();
         private IReadOnlyList<string> replies = Array.Empty<string>();
         private bool isOpen;
@@ -25,7 +28,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
 
         public bool IsOpen => this.isOpen;
 
+        public string Speaker => this.speaker;
+
+        public string Role => this.role;
+
         public string Line => this.line;
+
+        public string Verb => this.verb;
 
         public IReadOnlyList<string> Options => this.options;
 
@@ -47,18 +56,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
 
         public void Open(EventDialogContent content, IReadOnlyList<string> replies)
         {
+            this.speaker = content.Speaker ?? string.Empty;
+            this.role = content.Role ?? string.Empty;
             this.line = content.Line ?? string.Empty;
-            this.options = new[]
-            {
-                content.OptionA ?? string.Empty,
-                content.OptionB ?? string.Empty,
-                content.OptionC ?? string.Empty,
-            };
+            this.verb = content.Verb ?? string.Empty;
+            this.options = CopyReplies(content.Options);
             this.replies = CopyReplies(replies);
             this.awaitingDismiss = false;
             this.committedIndex = -1;
             this.isOpen = true;
-            this.view.Show(this.line, this.options);
+            this.view.Show(this.speaker, this.role, this.line, this.verb, this.options);
         }
 
         public void Close()
@@ -100,8 +107,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
             this.committedIndex = index;
             this.awaitingDismiss = true;
             this.line = reply;
+            this.verb = string.Empty;
             this.options = new[] { ContinueLabel };
-            this.view.Show(this.line, this.options);
+            this.view.Show(this.speaker, this.role, this.line, this.verb, this.options);
             return true;
         }
 

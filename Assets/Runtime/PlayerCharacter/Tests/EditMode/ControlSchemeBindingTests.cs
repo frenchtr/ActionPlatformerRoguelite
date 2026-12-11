@@ -9,20 +9,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
     public sealed class ControlSchemeBindingTests
     {
         [Test]
+        public void Backstep_IsButtonEast_AndDashKeepsRightBumper()
+        {
+            var bindings = this.LoadPlayerBindings();
+
+            AssertHas(bindings, "Dash", "<Keyboard>/leftShift");
+            AssertHas(bindings, "Dash", "<Gamepad>/rightShoulder");
+            AssertDoesNotHave(bindings, "Dash", "<Gamepad>/buttonEast");
+
+            AssertHas(bindings, "Backstep", "<Keyboard>/leftCtrl");
+            AssertHas(bindings, "Backstep", "<Gamepad>/buttonEast");
+            AssertDoesNotHave(bindings, "Backstep", "<Gamepad>/rightStickPress");
+        }
+
+        [Test]
         public void PlayerMap_MatchesDocumentedControlScheme()
         {
-            var path = Path.GetFullPath(
-                Path.Combine(UnityEngine.Application.dataPath, "InputSystem_Actions.inputactions"));
-            Assert.That(File.Exists(path), Is.True, path);
-
-            var json = File.ReadAllText(path);
-            var playerStart = json.IndexOf("\"name\": \"Player\"");
-            var uiStart = json.IndexOf("\"name\": \"UI\"");
-            Assert.That(playerStart, Is.GreaterThanOrEqualTo(0));
-            Assert.That(uiStart, Is.GreaterThan(playerStart));
-            var playerJson = json.Substring(playerStart, uiStart - playerStart);
-
-            var bindings = ParseBindings(playerJson);
+            var bindings = this.LoadPlayerBindings();
 
             AssertHas(bindings, "Move", "<Gamepad>/leftStick");
             AssertHas(bindings, "Move", "<Keyboard>/a");
@@ -41,7 +44,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             AssertHas(bindings, "Dash", "<Keyboard>/leftShift");
             AssertHas(bindings, "Dash", "<Gamepad>/rightShoulder");
-            AssertHas(bindings, "Dash", "<Gamepad>/buttonEast");
+            AssertDoesNotHave(bindings, "Dash", "<Gamepad>/buttonEast");
+
+            AssertHas(bindings, "Backstep", "<Keyboard>/leftCtrl");
+            AssertHas(bindings, "Backstep", "<Gamepad>/buttonEast");
+            AssertDoesNotHave(bindings, "Backstep", "<Gamepad>/rightStickPress");
 
             AssertHas(bindings, "Attack", "<Mouse>/leftButton");
             AssertHas(bindings, "Attack", "<Keyboard>/j");
@@ -60,9 +67,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             AssertHas(bindings, "Pause", "<Keyboard>/escape");
             AssertHas(bindings, "Pause", "<Gamepad>/start");
+        }
+
+        private List<(string action, string path)> LoadPlayerBindings()
+        {
+            var path = Path.GetFullPath(
+                Path.Combine(UnityEngine.Application.dataPath, "InputSystem_Actions.inputactions"));
+            Assert.That(File.Exists(path), Is.True, path);
+
+            var json = File.ReadAllText(path);
+            var playerStart = json.IndexOf("\"name\": \"Player\"");
+            var uiStart = json.IndexOf("\"name\": \"UI\"");
+            Assert.That(playerStart, Is.GreaterThanOrEqualTo(0));
+            Assert.That(uiStart, Is.GreaterThan(playerStart));
 
             Assert.That(json, Does.Contain("\"name\": \"ToggleConsole\""));
             Assert.That(json, Does.Contain("<Keyboard>/backquote"));
+
+            return ParseBindings(json.Substring(playerStart, uiStart - playerStart));
         }
 
         private static List<(string action, string path)> ParseBindings(string mapJson)

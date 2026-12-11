@@ -3,6 +3,7 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
@@ -12,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         private GameObject playerGo;
         private GameObject enemyGo;
         private ParryModule parry;
-        private AttackModule attack;
+        private WeaponModule weapon;
         private FakeParryableAttack fakeAttack;
 
         [SetUp]
@@ -21,7 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             this.playerGo = new GameObject("ParryPlayer");
             this.playerGo.SetActive(false);
             this.parry = this.playerGo.AddComponent<ParryModule>();
-            this.attack = this.playerGo.AddComponent<AttackModule>();
+            this.weapon = this.playerGo.AddComponent<WeaponModule>();
+            WeaponCast.Populate(this.playerGo);
             this.playerGo.SetActive(true);
 
             this.enemyGo = new GameObject("ParryEnemy");
@@ -64,9 +66,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(this.fakeAttack.DeflectCount, Is.EqualTo(1));
             Assert.That(raised.HasValue, Is.True);
 
-            // AttackModule must not begin a swing when SuppressAttack is set.
-            this.attack.BeforeUpdate(context);
-            Assert.That(this.attack.IsAttacking, Is.False);
+            // WeaponModule must not begin a swing when SuppressAttack is set.
+            this.weapon.BeforeUpdate(context);
+            Assert.That(this.weapon.IsAttacking, Is.False);
         }
 
         [Test]
@@ -87,8 +89,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(context.Command.AttackDown, Is.True);
             Assert.That(this.fakeAttack.DeflectCount, Is.EqualTo(0));
 
-            this.attack.BeforeUpdate(context);
-            Assert.That(this.attack.IsAttacking, Is.True);
+            this.weapon.BeforeUpdate(context);
+            Assert.That(this.weapon.IsAttacking, Is.True);
         }
 
         [Test]

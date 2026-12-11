@@ -19,8 +19,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// Folder note: <c>Assets/Runtime/Rooms</c> = place/shell; <c>Assets/Runtime/Room</c> = encounter/waves.
     /// Prefer <see cref="IRoomIdentity"/> from the parent shell for <see cref="RoomId"/>.
     /// </para>
-    /// Prefetch may load Horde scenes early. Encounters stay <see cref="IDormantEncounter">dormant</see>
+    /// Prefetch may load Horde scenes early. The session stays <see cref="IDormantEncounter">dormant</see>
     /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
+    /// When <see cref="beginOnRoomEnter"/> is set, spawned enemies stay in place with their AI idle
+    /// until the player is inside.
     /// </summary>
     public class RoomWaveDirector : MonoBehaviour, IDormantEncounter, IEncounterBudgetDebugSource
     {
@@ -110,6 +112,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private void Awake()
         {
+            this.EnsureSession();
+        }
+
+        /// <summary>
+        /// Edit Mode tests, and a host enabled before Awake, can reach OnEnable first.
+        /// Building the session here keeps arming safe either way.
+        /// </summary>
+        private void EnsureSession()
+        {
+            if (this.session != null)
+            {
+                return;
+            }
+
             if (this.room == null)
             {
                 this.room = EncounterRoomResolver.Resolve(this);
@@ -155,12 +171,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         /// <summary>
         /// Starts the wave encounter. Safe to call more than once.
+        /// When <see cref="beginOnRoomEnter"/> is set, spawned AI stays idle until the player is inside.
         /// </summary>
         public void BeginEncounter()
         {
+            this.EnsureSession();
             this.session.Configure(this.Bus, this.ReadClearRoomId());
             this.session.Wake();
         }
+
+        internal bool WaitsForRoomEnter => this.beginOnRoomEnter && !this.startOnEnable;
+
+        internal bool IsPlayerInsideRoom => this.room != null && this.room.IsPlayerInside();
 
         /// <summary>
         /// Caps what this room may spend. Ignored once the schedule has been built.
@@ -292,8 +314,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return message;
         }
 
+        /// <summary>
+        /// Ends the fight and publishes one <see cref="RoomClearedSignal"/>, including endless mode.
+        /// </summary>
+        public string DebugForceClear()
+        {
+            if (this.session == null || this.waveScript == null)
+            {
+                return $"No encounter session for '{this.RoomId}'.";
+            }
+
+            var already = this.session.Tracker.HasPublishedCleared;
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
+            if (this.IsDormant)
+            {
+                this.Wake();
+            }
+
+            var removed = this.waveScript.DebugForceClear();
+            if (!already)
+            {
+                this.session.DebugForceCleared();
+            }
+
+            return already
+                ? $"Horde '{this.RoomId}' was already cleared (removed={removed})."
+                : $"Cleared horde '{this.RoomId}' (removed={removed}).";
+        }
+
         private void OnEnable()
         {
+            this.EnsureSession();
             this.session.Configure(this.Bus, this.ReadClearRoomId());
             this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
         }

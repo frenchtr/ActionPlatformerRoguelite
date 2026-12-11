@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
@@ -12,13 +13,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
     public sealed class ShopVisit
     {
         private readonly IGoldWallet wallet;
-        private readonly IOfferingHost host;
+        private readonly IRunHost host;
         private readonly Action<ShopStockItem> restockSlot;
         private readonly List<ShopStockItem> stock = new();
 
         public ShopVisit(
             IGoldWallet wallet,
-            IOfferingHost host,
+            IRunHost host,
             IReadOnlyList<ShopStockItem> stockItems,
             Action<ShopStockItem> restockSlot = null)
         {
@@ -67,12 +68,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             }
 
             var item = this.stock[index];
-            if (item == null || item.IsSold || item.Offering == null)
+            if (item == null || item.IsSold || item.Choice == null)
             {
                 return false;
             }
 
-            if (!item.Offering.CanOffer(this.host))
+            if (!item.Choice.CanOffer(this.host))
             {
                 return false;
             }
@@ -83,7 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return false;
             }
 
-            item.Offering.Apply(this.host);
+            item.Choice.Apply(this.host);
             item.MarkSold();
             if (item.CanRestock)
             {

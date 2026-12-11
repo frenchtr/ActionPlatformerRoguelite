@@ -45,6 +45,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
         [SerializeField]
         private Color pressedColor = WithAlpha(DialogChromePalette.Ember, 0.92f);
 
+        private InputActionAsset runtimeActions;
+
         private InputAction move;
 
         private InputAction jump;
@@ -81,17 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
                 this.ApplyLockVisual(this.inputGate.IsLocked);
             }
 
-            if (this.actions == null)
-            {
-                return;
-            }
-
-            var map = this.actions.FindActionMap("Player", true);
-            this.move = map.FindAction("Move", true);
-            this.jump = map.FindAction("Jump", true);
-            this.dash = map.FindAction("Dash", true);
-            this.attack = map.FindAction("Attack", true);
-            map.Enable();
+            this.BindActions();
         }
 
         private void OnDisable()
@@ -101,10 +93,60 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
                 this.inputGate.LockChanged -= this.OnLockChanged;
             }
 
+            this.UnbindActions();
+        }
+
+        private void OnDestroy()
+        {
+            this.UnbindActions();
+        }
+
+        /// <summary>
+        /// Reads the Player map from a clone. Enabling that map on the shared
+        /// <c>InputSystem_Actions</c> asset also enables Attack on the left mouse button,
+        /// which is the same control <c>UI/Click</c> uses for menu buttons.
+        /// </summary>
+        private void BindActions()
+        {
+            this.UnbindActions();
+
+            if (this.actions == null)
+            {
+                return;
+            }
+
+            this.runtimeActions = Instantiate(this.actions);
+            this.runtimeActions.name = this.actions.name + " (On-Screen Controls)";
+            var map = this.runtimeActions.FindActionMap("Player", true);
+            this.move = map.FindAction("Move", true);
+            this.jump = map.FindAction("Jump", true);
+            this.dash = map.FindAction("Dash", true);
+            this.attack = map.FindAction("Attack", true);
+            map.Enable();
+        }
+
+        private void UnbindActions()
+        {
             this.move = null;
             this.jump = null;
             this.dash = null;
             this.attack = null;
+
+            if (this.runtimeActions == null)
+            {
+                return;
+            }
+
+            if (UnityEngine.Application.isPlaying)
+            {
+                Destroy(this.runtimeActions);
+            }
+            else
+            {
+                DestroyImmediate(this.runtimeActions);
+            }
+
+            this.runtimeActions = null;
         }
 
         private void LateUpdate()

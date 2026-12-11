@@ -12,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor
     /// additional paths become the code-side take pool until an ARC is authored.
     /// Cues whose resource is already a non-clip AudioResource, including the sword
     /// Audio Random Containers, Player Dash, Hit Confirm, and Player Hurt, are left alone.
+    /// Does not change <see cref="SoundCue"/> bus or volume. Impact, whoosh, and foley routing stays put.
     /// </summary>
     public static class AudioCueBinder
     {

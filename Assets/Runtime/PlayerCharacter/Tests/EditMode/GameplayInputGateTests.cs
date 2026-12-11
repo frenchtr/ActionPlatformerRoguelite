@@ -118,5 +118,73 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 Object.DestroyImmediate(gate);
             }
         }
+
+        [Test]
+        public void ResetRuntimeState_AfterPushLock_Unlocks()
+        {
+            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            try
+            {
+                gate.PushLock("ui");
+                Assert.That(gate.IsLocked, Is.True);
+
+                gate.ResetRuntimeState();
+                Assert.That(gate.IsLocked, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gate);
+            }
+        }
+
+        [Test]
+        public void ResetRuntimeState_DuringDeferredUiHold_ClearsHoldWithoutTicking()
+        {
+            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            try
+            {
+                gate.PushLock("ui");
+                gate.PopLock("ui");
+                Assert.That(gate.IsLocked, Is.True);
+
+                gate.ResetRuntimeState();
+                Assert.That(gate.IsLocked, Is.False);
+
+                gate.Tick();
+                Assert.That(gate.IsLocked, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gate);
+            }
+        }
+
+        [Test]
+        public void ResetRuntimeState_DropsPriorListener_AndLaterPushDoesNotCallIt()
+        {
+            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            try
+            {
+                var priorCalls = 0;
+                gate.PushLock("ui");
+                gate.LockChanged += _ => priorCalls++;
+
+                gate.ResetRuntimeState();
+                Assert.That(priorCalls, Is.EqualTo(0));
+                Assert.That(gate.IsLocked, Is.False);
+
+                var laterCalls = 0;
+                gate.LockChanged += _ => laterCalls++;
+                gate.PushLock("ui");
+
+                Assert.That(priorCalls, Is.EqualTo(0));
+                Assert.That(laterCalls, Is.EqualTo(1));
+                Assert.That(gate.IsLocked, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gate);
+            }
+        }
     }
 }

@@ -11,9 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Scholar Mark
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StatUpgradeOffering
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
   displayName: Scholar Mark
-  description: Increase experience gain by 15%.
+  description: Increase experience gain by 5%.
   icon: {fileID: 21300000, guid: 0c33223b83abaf24d848b14861272b4b, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -33,6 +33,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
   statTarget: 6
   mode: 0
-  value: 0.15
+  value: 0.05
   modifierGroup: {fileID: 0}
   fallbackGroupPriority: 0
