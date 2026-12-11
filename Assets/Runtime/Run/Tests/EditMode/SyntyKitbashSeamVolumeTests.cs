@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
 {
     /// <summary>
     /// Locks coupler/enter wiring on Synty kitbash modules so Room.Enter and Gate throat
-    /// stay aligned with Travis's intentional coupler spans (±60 Gate/Crossroads, ±110 Arena).
+    /// stay aligned with Travis's intentional coupler spans (±60 Gate, ±110 Arena, ±65 Crossroads).
     /// </summary>
     public class SyntyKitbashSeamVolumeTests
     {
@@ -75,9 +75,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 var gates = root.transform.Find("Gates");
                 Assert.That(gates, Is.Not.Null);
                 Assert.That(
-                    gates.gameObject.activeSelf,
-                    Is.False,
-                    "Arena edge door shells must stay off so EnchantedForestGate remains the seam.");
+                    root.GetComponent<Gate>(),
+                    Is.Null,
+                    "Outdoor arena must not own a Gate component — EnchantedForestGate remains the chain seam.");
             }
             finally
             {
@@ -95,22 +95,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
 
                 var module = root.GetComponent<LevelModule>();
                 Assert.That(module, Is.Not.Null);
-                Assert.That(module.PreviousCoupler.transform.localPosition.x, Is.EqualTo(-60f).Within(0.01f));
-                Assert.That(module.NextCoupler.transform.localPosition.x, Is.EqualTo(60f).Within(0.01f));
+                Assert.That(
+                    module.PreviousCoupler.transform.localPosition.x,
+                    Is.EqualTo(-65f).Within(0.01f),
+                    "Preserve Travis Crossroads coupler span.");
+                Assert.That(
+                    module.NextCoupler.transform.localPosition.x,
+                    Is.EqualTo(65f).Within(0.01f),
+                    "Preserve Travis Crossroads coupler span.");
 
                 var room = root.GetComponent<RoomModule>();
                 Assert.That(room, Is.Not.Null);
                 Assert.That(room.RoomType, Is.EqualTo(RoomType.Crossroads));
                 Assert.That(room.RoomId, Is.EqualTo("Crossroads"));
 
-                var branch = root.GetComponent<CrossroadsBranchController>();
+                var branch = root.GetComponentInChildren<CrossroadsBranchController>(true);
                 Assert.That(branch, Is.Not.Null);
 
                 var enter = FindEnterSize(root);
                 Assert.That(
                     enter.x,
-                    Is.GreaterThanOrEqualTo(120f),
-                    "Enter must cover coupler-to-coupler so PlayerEntered arms Crossroads branch bootstrap.");
+                    Is.GreaterThanOrEqualTo(130f),
+                    "Enter must cover ±65 couplers so PlayerEntered arms Crossroads branch bootstrap.");
                 Assert.That(
                     enter.z,
                     Is.GreaterThanOrEqualTo(24f),
@@ -123,8 +129,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                     Is.True,
                     "Crossroads keeps Synty west door + east tree portal visuals (not competing Gate modules).");
 
-                Assert.That(root.transform.Find("DestinationA"), Is.Not.Null);
-                Assert.That(root.transform.Find("DestinationB"), Is.Not.Null);
+                Assert.That(FindChildNamed(root.transform, "DestinationA"), Is.Not.Null);
+                Assert.That(FindChildNamed(root.transform, "DestinationB"), Is.Not.Null);
             }
             finally
             {
@@ -135,7 +141,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
         private static Vector3 FindEnterSize(GameObject root)
         {
             var enter = root.transform.Find("Triggers/Enter")
-                        ?? FindChildNamed(root.transform, "Enter");
+                        ?? root.transform.Find("Triggers/EnterTrigger")
+                        ?? FindChildNamed(root.transform, "Enter")
+                        ?? FindChildNamed(root.transform, "EnterTrigger");
             Assert.That(enter, Is.Not.Null, "Missing Enter trigger");
             var box = enter.GetComponent<BoxCollider>();
             Assert.That(box, Is.Not.Null);
