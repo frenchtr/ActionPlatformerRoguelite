@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
@@ -16,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Iron Heart.asset");
             AssertIdentity(relic, "iron-heart", false);
-            AssertMaxHealthThenHeal(relic, 6f);
+            AssertMaxHealthThenHeal(relic, 18f);
         }
 
         [Test]
@@ -24,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Blood Oak.asset");
             AssertIdentity(relic, "blood-oak", false);
-            AssertMaxHealthThenHeal(relic, 10f);
+            AssertMaxHealthThenHeal(relic, 25f);
         }
 
         [Test]
@@ -79,8 +80,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Blood Price.asset");
             AssertIdentity(relic, "blood-price", false);
-            Assert.That(relic.Effects.Count, Is.EqualTo(1));
+            Assert.That(relic.DisplayName, Is.EqualTo("Blood Pact"));
+            Assert.That(relic.Effects.Count, Is.EqualTo(2));
             Assert.That(relic.Effects[0], Is.InstanceOf<ConvertAbilityCostToHealthEffectTemplate>());
+            var damage = relic.Effects[1] as ModifyStatEffectTemplate;
+            Assert.That(damage, Is.Not.Null);
+            Assert.That(damage.StatTarget, Is.EqualTo(EffectStatTarget.AbilityDamage));
+            Assert.That(damage.Mode, Is.EqualTo(ModifierStackingMode.PercentAdditive));
+            Assert.That(damage.Value, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(relic.Rule, Is.EqualTo(BoonRuleId.BloodPact));
         }
 
         [Test]

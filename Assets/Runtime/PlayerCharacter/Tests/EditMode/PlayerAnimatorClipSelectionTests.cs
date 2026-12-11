@@ -17,7 +17,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             Assert.That(clips.IsComplete, Is.True);
             Assert.That(clips.UsedStandIn, Is.False);
+            Assert.That(AssetDatabase.GetAssetPath(clips.Attack), Does.Contain("Knight Warrior"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Attack), Does.Contain("Attack1_S"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("Knight Warrior"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("DashForward_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.DashTravel), Does.Contain("Knight@DashForward.FBX"));
             Assert.That(AssetDatabase.GetAssetPath(clips.DashTravel), Does.Not.Contain("_S"));
@@ -40,16 +42,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
                 PlayerAnimatorBuilder.ControllerPath);
             Assert.That(controller, Is.Not.Null);
-            var states = controller.layers[0].stateMachine.states.Select(child => child.state);
-            var dash = states.First(state => state.name == "Dash");
-            var locomotion = states.First(state => state.name == "Locomotion");
+            var machines = controller.layers[0].stateMachine.stateMachines.Select(child => child.stateMachine);
+            var dashMachine = machines.First(state => state.name == "Dash");
+            var locomotionMachine = machines.First(state => state.name == "Locomotion");
+            var knight = CharacterAnimationParameters.WeaponStateName(CharacterAnimationParameters.KnightWeapon);
+            var dash = dashMachine.states.Select(child => child.state).First(state => state.name == knight);
+            var locomotion = locomotionMachine.states.Select(child => child.state).First(state => state.name == knight);
 
             Assert.That(dash.speedParameterActive, Is.True);
             Assert.That(dash.speedParameter, Is.EqualTo(CharacterAnimationParameters.DashPlayback));
             Assert.That(dash.cycleOffset, Is.EqualTo(0f).Within(0.001f));
             Assert.That(AssetDatabase.GetAssetPath(dash.motion), Does.Contain("DashForward_S"));
             Assert.That(
-                locomotion.transitions.First(transition => transition.destinationState == dash).duration,
+                locomotion.transitions.First(transition => transition.destinationStateMachine == dashMachine).duration,
                 Is.EqualTo(CharacterAnimationPose.DashRootEnterBlend).Within(0.001f));
         }
 
@@ -80,6 +85,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void ResolvePack_PicksEachStartingWeaponFamily()
+        {
+            var swordsman = PlayerAnimatorBuilder.ResolvePack("Swordsman Warrior Mecanim Animation Pack", "Swordsman");
+            var cleaver = PlayerAnimatorBuilder.ResolvePack("Hammer Warrior Mecanim Animation Pack", "Hammer");
+            var greatsword = PlayerAnimatorBuilder.ResolvePack("2 Handed Warrior Mecanim Animation Pack", "2Handed");
+            var bow = PlayerAnimatorBuilder.ResolveArcher();
+
+            Assert.That(swordsman.IsComplete, Is.True);
+            Assert.That(AssetDatabase.GetAssetPath(swordsman.Attack), Does.Contain("Swordsman@Attack1."));
+            Assert.That(AssetDatabase.GetAssetPath(swordsman.Attack), Does.Not.Contain("Attack1_S"));
+            Assert.That(cleaver.IsComplete, Is.True);
+            Assert.That(AssetDatabase.GetAssetPath(cleaver.Attack), Does.Contain("Hammer@Attack1_S"));
+            Assert.That(AssetDatabase.GetAssetPath(cleaver.Block), Does.Contain("Hammer@Block."));
+            Assert.That(greatsword.IsComplete, Is.True);
+            Assert.That(AssetDatabase.GetAssetPath(greatsword.Attack), Does.Contain("2Handed@Attack1_S"));
+            Assert.That(AssetDatabase.GetAssetPath(greatsword.Idle), Does.Contain("2Handed@Idle."));
+            Assert.That(AssetDatabase.GetAssetPath(greatsword.Backstep), Does.Contain("2Handed@DashBackward.FBX"));
+            Assert.That(bow.IsComplete, Is.True);
+            Assert.That(AssetDatabase.GetAssetPath(bow.Attack), Does.Contain("Archer@RangeAttack1.FBX"));
+            Assert.That(AssetDatabase.GetAssetPath(bow.Idle), Does.Contain("Archer@Idle1."));
+            Assert.That(AssetDatabase.GetAssetPath(bow.Run), Does.Contain("Archer@Run."));
+        }
+
+        [Test]
         public void PlayerController_HoldsTheBackwardHopOnBackstep()
         {
             var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(PlayerAnimatorBuilder.ControllerPath);
@@ -87,9 +116,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(
                 controller.parameters.Any(parameter => parameter.name == CharacterAnimationParameters.IsBackstepping && parameter.type == AnimatorControllerParameterType.Bool),
                 Is.True);
-            var backstep = controller.layers[0].stateMachine.states
-                .Select(child => child.state)
+            var backstepMachine = controller.layers[0].stateMachine.stateMachines
+                .Select(child => child.stateMachine)
                 .First(state => state.name == "Backstep");
+            var backstep = backstepMachine.states
+                .Select(child => child.state)
+                .First(state => state.name == CharacterAnimationParameters.WeaponStateName(CharacterAnimationParameters.KnightWeapon));
             Assert.That(AssetDatabase.GetAssetPath(backstep.motion), Does.Contain("Knight@DashBackward.FBX"));
             Assert.That(backstep.speed, Is.EqualTo(0f));
             Assert.That(backstep.cycleOffset, Is.EqualTo(CharacterAnimationPose.BackstepHold).Within(0.001f));
