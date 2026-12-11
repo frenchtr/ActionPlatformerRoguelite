@@ -14,6 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string DashWeight = "DashWeight";
         public const string LocomotionWeight = "LocomotionWeight";
         public const string LocomotionPlayback = "LocomotionPlayback";
+        public const string DashPlayback = "DashPlayback";
         public const string IsSwinging = "IsSwinging";
         public const string IsDashing = "IsDashing";
         public const string IsBackstepping = "IsBackstepping";
@@ -93,6 +94,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float DashWeight;
         public float LocomotionWeight;
         public float LocomotionPlayback;
+        public float DashPlayback;
         public bool IsSwinging;
         public bool IsDashing;
         public bool IsBackstepping;
@@ -131,6 +133,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public const float PoseBlend = 0.06f;
         public const float DashEnterBlend = 0.04f;
+
+        /// <summary>
+        /// Instant enter so a blend does not eat the start of the dash root track.
+        /// </summary>
+        public const float DashRootEnterBlend = 0f;
         public const float DashExitBlend = 0.14f;
         public const float LandBlend = 0.1f;
         public const float SpeedDeadzone = 0.01f;
@@ -139,8 +146,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float WalkFallbackSpeed = 4f;
         public const float MinimumAuthoredSpeed = 0.5f;
         public const float SpeedDampSeconds = 0.08f;
-        public const float DashHoldFallback = 0.35f;
-
         /// <summary>How long a non-boss corpse holds the death pose before despawn.</summary>
         public const float DeathPoseHold = 0.9f;
 
@@ -174,6 +179,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     input.Grounded,
                     speed,
                     input.RunReferenceSpeed),
+                DashPlayback = DashPlayback(input.IsDashing, input.DashClipLength, input.DashDuration),
                 IsSwinging = input.IsSwinging,
                 IsDashing = input.IsDashing,
                 IsBackstepping = input.IsBackstepping,
@@ -218,6 +224,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return Mathf.Clamp01(next);
+        }
+
+        public static float DashPlayback(bool isDashing, float clipLength, float duration)
+        {
+            if (!isDashing || clipLength <= 0f || duration <= 0f)
+            {
+                return 1f;
+            }
+
+            return clipLength / duration;
         }
 
         public static float LocomotionPlayback(
