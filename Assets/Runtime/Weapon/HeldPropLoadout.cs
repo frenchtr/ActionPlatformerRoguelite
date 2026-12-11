@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Meshes this weapon puts in the knight's bone-locked slots.
+    /// Wieldables this weapon puts in the knight's hands.
     /// The swing pipeline stays on the weapon prefab. This only changes what is held.
     /// </summary>
     public sealed class HeldPropLoadout : MonoBehaviour
@@ -14,46 +14,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public struct Piece
         {
             [SerializeField]
-            private HeldPropSlotId slot;
-
-            [SerializeField]
             private GameObject prefab;
 
-            [SerializeField]
-            private Vector3 localPosition;
-
-            [SerializeField]
-            private Vector3 localEulerAngles;
-
-            [SerializeField]
-            private Vector3 localScale;
-
-            public Piece(
-                HeldPropSlotId slot,
-                GameObject prefab,
-                Vector3 localPosition,
-                Vector3 localEulerAngles,
-                Vector3 localScale)
+            public Piece(GameObject prefab)
             {
-                this.slot = slot;
                 this.prefab = prefab;
-                this.localPosition = localPosition;
-                this.localEulerAngles = localEulerAngles;
-                this.localScale = localScale;
             }
 
-            public HeldPropSlotId Slot => this.slot;
-
             public GameObject Prefab => this.prefab;
-
-            public Vector3 LocalPosition => this.localPosition;
-
-            public Vector3 LocalEulerAngles => this.localEulerAngles;
-
-            /// <summary>
-            /// An unset scale serializes as zero. The child stays at unit size until a pose sets one.
-            /// </summary>
-            public Vector3 LocalScale => this.localScale == Vector3.zero ? Vector3.one : this.localScale;
         }
 
         [SerializeField]
@@ -69,8 +37,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         }
 
         /// <summary>
-        /// Clears every managed slot, then parents this loadout's meshes at their local poses.
-        /// A slot with no piece is left empty. A missing slot is skipped.
+        /// Clears every hand, then parents each wieldable under its grip at identity.
+        /// A both-handed object keeps the other hand empty. A missing hand or grip is skipped.
         /// </summary>
         public void Show(Transform player)
         {
@@ -85,16 +53,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 if (slots[i] != null)
                 {
-                    ClearChildren(slots[i].transform);
+                    ClearSlot(slots[i]);
                 }
             }
 
             var mounted = this.pieces;
+            var reservesBoth = false;
+            var reservedMount = HandSide.Right;
             if (mounted != null)
             {
                 for (var i = 0; i < mounted.Length; i++)
                 {
-                    this.Mount(player, slots, mounted[i]);
+                    if (this.Mount(player, slots, mounted[i], out var wieldable))
+                    {
+                        if (wieldable.Hands == WieldHands.Both)
+                        {
+                            reservesBoth = true;
+                            reservedMount = wieldable.MountHand;
+                        }
+                    }
+                }
+            }
+
+            if (reservesBoth)
+            {
+                for (var i = 0; i < slots.Length; i++)
+                {
+                    if (slots[i] != null && slots[i].Hand != reservedMount)
+                    {
+                        ClearSlot(slots[i]);
+                    }
                 }
             }
 
@@ -102,7 +90,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         }
 
         /// <summary>
-        /// Destroys the meshes this loadout spawned. Slot transforms stay where they are.
+        /// Destroys the meshes this loadout spawned. Grip transforms stay where they are.
         /// </summary>
         public void Restore()
         {
@@ -114,35 +102,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.spawned.Clear();
         }
 
-        private void Mount(Transform player, HeldPropSlot[] slots, Piece piece)
+        private bool Mount(Transform player, HeldPropSlot[] slots, Piece piece, out Wieldable wieldable)
         {
+            wieldable = null;
             if (piece.Prefab == null)
             {
-                return;
+                return false;
             }
 
-            var slot = FindSlot(slots, piece.Slot);
+            wieldable = piece.Prefab.GetComponent<Wieldable>();
+            if (wieldable == null)
+            {
+                Debug.LogWarning($"[HeldPropLoadout] '{piece.Prefab.name}' has no Wieldable.", piece.Prefab);
+                return false;
+            }
+
+            var slot = FindSlot(slots, wieldable.MountHand);
             if (slot == null)
             {
-                Debug.LogWarning($"[HeldPropLoadout] No {piece.Slot} slot on '{player.name}'.", player);
-                return;
+                Debug.LogWarning($"[HeldPropLoadout] No {wieldable.MountHand} hand on '{player.name}'.", player);
+                return false;
             }
 
-            var instance = UnityEngine.Object.Instantiate(piece.Prefab, slot.transform, false);
+            var grip = slot.FindGrip(wieldable.Grip);
+            if (grip == null)
+            {
+                Debug.LogWarning(
+                    $"[HeldPropLoadout] No {wieldable.Grip} grip on the {wieldable.MountHand} hand of '{player.name}'.",
+                    player);
+                return false;
+            }
+
+            var instance = UnityEngine.Object.Instantiate(piece.Prefab, grip.transform, false);
             instance.name = piece.Prefab.name;
             var pieceTransform = instance.transform;
-            pieceTransform.localPosition = piece.LocalPosition;
-            pieceTransform.localRotation = Quaternion.Euler(piece.LocalEulerAngles);
-            pieceTransform.localScale = piece.LocalScale;
+            pieceTransform.localPosition = Vector3.zero;
+            pieceTransform.localRotation = Quaternion.identity;
+            pieceTransform.localScale = Vector3.one;
             this.spawned.Add(instance);
+            return true;
         }
 
-        private static HeldPropSlot FindSlot(HeldPropSlot[] slots, HeldPropSlotId id)
+        private static HeldPropSlot FindSlot(HeldPropSlot[] slots, HandSide hand)
         {
             for (var i = 0; i < slots.Length; i++)
             {
                 var slot = slots[i];
-                if (slot != null && slot.Id == id)
+                if (slot != null && slot.Hand == hand)
                 {
                     return slot;
                 }
@@ -151,11 +157,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             return null;
         }
 
-        private static void ClearChildren(Transform slot)
+        private static void ClearSlot(HeldPropSlot slot)
         {
-            for (var i = slot.childCount - 1; i >= 0; i--)
+            var hand = slot.transform;
+            for (var i = hand.childCount - 1; i >= 0; i--)
             {
-                DestroyObject(slot.GetChild(i).gameObject);
+                var child = hand.GetChild(i);
+                if (child.GetComponent<HandGrip>() != null)
+                {
+                    ClearChildren(child);
+                }
+                else
+                {
+                    DestroyObject(child.gameObject);
+                }
+            }
+        }
+
+        private static void ClearChildren(Transform grip)
+        {
+            for (var i = grip.childCount - 1; i >= 0; i--)
+            {
+                DestroyObject(grip.GetChild(i).gameObject);
             }
         }
 

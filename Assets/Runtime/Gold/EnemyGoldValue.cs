@@ -72,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
         private float ResolveGoldGainMultiplier()
         {
             IRunRewardScalars scalars = null;
-            this.playerService?.Player?.OfferingHost?.TryGet(out scalars);
+            this.playerService?.Player?.RunHost?.TryGet(out scalars);
             return scalars?.GoldGain?.Value ?? 1f;
         }
     }
