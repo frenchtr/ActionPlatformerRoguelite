@@ -21,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         private GameObject player;
         private GameObject enemy;
         private GameObject wall;
+        private GameObject secondEnemy;
         private WeaponModule weapon;
         private HealthBehaviour playerHealth;
         private HealthBehaviour enemyHealth;
@@ -76,6 +77,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             if (this.wall != null)
             {
                 Object.DestroyImmediate(this.wall);
+            }
+
+            if (this.secondEnemy != null)
+            {
+                Object.DestroyImmediate(this.secondEnemy);
             }
 
             if (this.player != null)
@@ -415,6 +421,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
             Assert.That(this.recorder.Played, Has.Member(cues.Surface));
             Assert.That(this.recorder.Played, Has.No.Member(cues.Impact));
+        }
+
+        [Test]
+        public void FullDraw_PiercesEveryEnemy_AndAPartialDrawStopsOnTheFirst()
+        {
+            var secondHealth = this.AddSecondEnemy(6f);
+            this.BeginDraw();
+            this.HoldFire(0.3f);
+            this.Release();
+            this.FlyArrow();
+
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.LessThan(100f));
+            Assert.That(secondHealth.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
+
+            this.enemyHealth.Health.Current.Base = 10f;
+            secondHealth.Health.Current.Base = 100f;
+            this.Step(0.4f);
+            this.BeginDraw();
+            this.HoldFire(0.75f);
+            this.Release();
+            this.FlyArrow();
+
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(secondHealth.Health.Current.Value, Is.LessThan(100f));
         }
 
         [Test]
@@ -843,6 +874,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 FacingSign = 1,
                 DeltaTime = deltaTime,
             };
+        }
+
+        private void FlyArrow()
+        {
+            var arrow = FindArrow();
+            for (var i = 0; i < 12 && arrow != null; i++)
+            {
+                arrow.Tick(0.1f);
+                arrow = FindArrow();
+            }
+        }
+
+        private HealthBehaviour AddSecondEnemy(float x)
+        {
+            this.secondEnemy = new GameObject("PierceTarget");
+            this.secondEnemy.SetActive(false);
+            var capsule = this.secondEnemy.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.35f;
+            capsule.height = 1.4f;
+            capsule.center = new Vector3(0f, 0.7f, 0f);
+            var health = this.secondEnemy.AddComponent<HealthBehaviour>();
+            InvokeMessage(health, "Awake");
+            this.secondEnemy.SetActive(true);
+            this.secondEnemy.transform.position = new Vector3(x, 0f, 0f);
+            Physics.SyncTransforms();
+            return health;
         }
 
         private void FlyUntilHit()
