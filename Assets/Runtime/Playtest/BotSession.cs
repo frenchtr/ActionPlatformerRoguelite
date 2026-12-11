@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter;
@@ -54,8 +55,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         private bool summaryHandled;
         private bool summaryWasVisible;
         private RunOutcome summaryOutcome;
+        private BotDecisionLog decisionLog;
+        private PlaytestDecisionFile decisionFile;
+        private float sessionStartUnscaled;
+        private bool pauseLogged;
+        private bool modalHoldLogged;
+        private string modalHoldWhy = string.Empty;
 
         public bool IsWatching => this.watching;
+
+        internal UIController BoundController => this.uiRoot != null ? this.uiRoot.Controller : null;
+
+        /// <summary>
+        /// Sets the speed the watch panel shows and the unpaused gameplay speed.
+        /// A pausing screen still holds the world at 0 until it closes.
+        /// Returns whether a gameplay clock received the speed.
+        /// </summary>
+        public bool SetWatchTimeScale(float scale)
+        {
+            this.ApplyScale(scale);
+            return this.uiRoot != null
+                && this.uiRoot.Controller != null
+                && this.uiRoot.Controller.HasGameplayClock;
+        }
 
         public void Begin()
         {
@@ -86,8 +108,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 this.capturedSource = true;
             }
 
+            // Bot-only assists stay off unless this session turns them on.
             if (this.movement != null)
             {
+                this.movement.LedgeSlotAssistEnabled = false;
                 this.movement.SetCommandSource(this.botSource);
             }
 
@@ -108,11 +132,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             this.lastProgressTime = Time.time;
             this.EnsurePanel();
             this.ApplyScale(this.requestedScale);
-            Debug.Log("[Playtest] Watching. Keys: 1, 2, 4, 9 speed, 0 or P pause, G god.", this);
+            this.sessionStartUnscaled = Time.unscaledTime;
+            this.pauseLogged = false;
+            this.modalHoldLogged = false;
+            this.modalHoldWhy = string.Empty;
+            this.OpenDecisionLog();
+            this.Note(
+                "Watch",
+                "session started. Keys: 1, 2, 4, 9 speed, 0 or P pause, G god.",
+                "scale=" + this.requestedScale.ToString("0", CultureInfo.InvariantCulture));
         }
 
         public void Stop()
         {
+            this.Stop("watch ended");
+        }
+
+        private void Stop(string why)
+        {
+            var wasWatching = this.watching;
             this.watching = false;
             this.phase = PlayPhase.Stopped;
             this.SetGodMode(false);
@@ -133,7 +171,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             }
 
             this.panel?.SetStatus("Stopped");
-            Debug.Log("[Playtest] Stopped.", this);
+            if (wasWatching)
+            {
+                this.Note("Stop", why, BotDecisionLog.Context(this.snapshot));
+                this.CloseDecisionLog();
+            }
         }
 
         private void LateUpdate()
@@ -150,7 +192,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             {
                 this.botSource.SetCommand(default);
                 this.panel?.SetStatus("Paused");
+                if (!this.pauseLogged)
+                {
+                    this.pauseLogged = true;
+                    this.Note("Pause", "time scale is 0", BotDecisionLog.Context(this.snapshot));
+                }
+
                 return;
+            }
+
+            if (this.pauseLogged)
+            {
+                this.pauseLogged = false;
+                this.Note(
+                    "Resume",
+                    "time scale is " + this.requestedScale.ToString("0", CultureInfo.InvariantCulture),
+                    BotDecisionLog.Context(this.snapshot));
             }
 
             this.ResolveModals();
@@ -172,10 +229,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 {
                     this.phase = PlayPhase.Playing;
                     this.summaryHandled = false;
+                    this.Note("RunAgain", "reached home, start another run", BotDecisionLog.Context(this.snapshot));
                 }
                 else
                 {
-                    this.Stop();
+                    this.Stop("reached home");
                     return;
                 }
             }
@@ -183,10 +241,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             if (this.ModalOpen())
             {
                 this.botSource.SetCommand(default);
+                var why = this.ModalHoldWhy();
+                if (!this.modalHoldLogged || this.modalHoldWhy != why)
+                {
+                    this.modalHoldLogged = true;
+                    this.modalHoldWhy = why;
+                    this.Note("Hold", why, BotDecisionLog.Context(this.snapshot));
+                }
             }
             else
             {
-                this.botSource.SetCommand(RoutePolicy.Decide(this.snapshot));
+                this.modalHoldLogged = false;
+                var decision = RoutePolicy.Decide(this.snapshot);
+                this.botSource.SetCommand(decision.Command);
+                this.decisionLog?.RecordRoute(Time.time, this.SessionTime(), decision, this.snapshot);
             }
 
             this.panel?.SetStatus(this.DescribeStatus());
@@ -194,6 +262,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 
         private void OnDestroy()
         {
+            if (this.watching)
+            {
+                this.Stop("session destroyed");
+            }
+            else
+            {
+                this.CloseDecisionLog();
+            }
+
             if (this.panel != null)
             {
                 this.panel.StartChosen -= this.Begin;
@@ -231,6 +308,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             }
 
             this.offeringHandled = true;
+            this.Note(
+                "Offering",
+                "pick choice " + index + " of " + this.offering.OpenChoiceCount,
+                BotDecisionLog.Context(this.snapshot));
         }
 
         private void ResolveShop()
@@ -266,7 +347,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 });
             }
 
-            var index = BotModalPolicy.FirstAffordable(this.shopItems, this.shop.OpenGold);
+            var gold = this.shop.OpenGold;
+            var index = BotModalPolicy.FirstAffordable(this.shopItems, gold);
             if (index >= 0 && !this.shop.TryBuyItem(index))
             {
                 return;
@@ -280,6 +362,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 
             this.shopHandled = true;
             this.shopCounterHandled = true;
+            if (index >= 0)
+            {
+                this.Note(
+                    "Shop",
+                    "buy item " + index + " for " + this.shopItems[index].Price + " with " + gold + " gold",
+                    BotDecisionLog.Context(this.snapshot));
+            }
+            else
+            {
+                this.Note(
+                    "Shop",
+                    "close with nothing affordable, " + gold + " gold",
+                    BotDecisionLog.Context(this.snapshot));
+            }
         }
 
         private void ResolveSummary()
@@ -305,6 +401,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             this.summaryOutcome = this.summary.ShownOutcome;
             this.summary.RequestReturn();
             this.summaryHandled = true;
+            this.Note(
+                "Summary",
+                "return after " + this.summaryOutcome,
+                BotDecisionLog.Context(this.snapshot));
         }
 
         private void OnSummaryClosed()
@@ -315,15 +415,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 {
                     this.summaryHandled = false;
                     this.phase = PlayPhase.Playing;
+                    this.Note(
+                        "RunAgain",
+                        "death summary closed, start another run",
+                        BotDecisionLog.Context(this.snapshot));
                     return;
                 }
 
-                this.Stop();
+                this.Stop("death summary closed");
                 return;
             }
 
             this.phase = PlayPhase.WalkHome;
             this.summaryHandled = false;
+            this.Note(
+                "WalkHome",
+                "summary closed after " + this.summaryOutcome,
+                BotDecisionLog.Context(this.snapshot));
         }
 
         private void ApplyShopVisitLatch()
@@ -463,6 +571,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             }
 
             this.uiRoot.Controller.SetSystemContentActive(true);
+#if UNITY_EDITOR || DEBUG
+            TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands.TimeCommands.ReleaseFallbackScope();
+#endif
             this.uiRoot.Controller.SetUnpausedTimeScale(this.requestedScale);
             this.systemLayerClaimed = true;
         }
@@ -479,6 +590,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 scale = 0f;
             }
 
+#if UNITY_EDITOR || DEBUG
+            TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands.TimeCommands.ReleaseFallbackScope();
+#endif
             this.requestedScale = scale;
             if (this.uiRoot == null)
             {
@@ -512,6 +626,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             var phaseLabel = this.phase == PlayPhase.WalkHome ? "Walking home" : "Playing";
             var room = this.snapshot.HasRoom ? " " + this.snapshot.RoomType : string.Empty;
             return phaseLabel + " " + speed + room;
+        }
+
+        private string ModalHoldWhy()
+        {
+            if (this.offering != null && this.offering.IsShowingChoices)
+            {
+                return "offering screen is open";
+            }
+
+            if (this.shop != null && this.shop.IsShowingShop)
+            {
+                return "shop screen is open";
+            }
+
+            return "summary screen is open";
+        }
+
+        private void OpenDecisionLog()
+        {
+            this.CloseDecisionLog();
+            this.decisionFile = new PlaytestDecisionFile(PlaytestDecisionFile.ProjectLogPath());
+            this.decisionLog = new BotDecisionLog(this.decisionFile);
+        }
+
+        private void CloseDecisionLog()
+        {
+            this.decisionLog = null;
+            if (this.decisionFile == null)
+            {
+                return;
+            }
+
+            this.decisionFile.Dispose();
+            this.decisionFile = null;
+        }
+
+        private void Note(string what, string why, string context)
+        {
+            this.decisionLog?.Record(Time.time, this.SessionTime(), what, why, context);
+        }
+
+        private float SessionTime()
+        {
+            return Mathf.Max(0f, Time.unscaledTime - this.sessionStartUnscaled);
         }
     }
 }

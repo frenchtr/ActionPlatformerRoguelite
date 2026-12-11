@@ -16,10 +16,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var go = new GameObject(nameof(ModifyStat_AddsModifier_AndRemoveClearsByConditionSource));
             var move = go.AddComponent<MoveModule>();
             move.MaxStableSpeed = 8f;
-            if (move.MoveSpeed is Stat stat)
-            {
-                stat.Base = 8f;
-            }
+            // EditMode AddComponent does not always run Awake before the assertion.
+            var moveSpeedField = typeof(MoveModule).GetField(
+                "moveSpeedStat",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(moveSpeedField, Is.Not.Null);
+            var moveSpeed = new Stat { Base = 8f };
+            moveSpeedField.SetValue(move, moveSpeed);
 
             var bank = go.AddComponent<ConditionBank>();
             var condition = new FakeCondition();

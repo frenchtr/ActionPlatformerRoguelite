@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -76,6 +77,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
             Assert.AreEqual("Cost: 15", this.cost.text);
             Assert.AreEqual("Available", this.status.text);
             Assert.IsTrue(this.buy.interactable);
+            Assert.AreEqual(DialogChromePalette.Ember, this.cost.color);
+            Assert.AreEqual(DialogChromePalette.Ink, this.status.color);
+            Assert.AreEqual(DialogChromePalette.Ink, this.title.color);
+        }
+
+        [Test]
+        public void Bind_CannotAfford_DimsTheTitleAndStatus()
+        {
+            this.row.Bind(new MetaShopRowPresentation
+            {
+                Id = "lantern",
+                Title = "Lantern",
+                Description = "A light",
+                Cost = 80,
+                IsOwned = false,
+                CanAfford = false,
+            });
+
+            Assert.AreEqual("Need more currency", this.status.text);
+            Assert.AreEqual(DialogChromePalette.InkDim, this.title.color);
+            Assert.AreEqual(DialogChromePalette.InkDim, this.status.color);
+            Assert.IsFalse(this.buy.interactable);
+        }
+
+        [Test]
+        public void Bind_UnaffordableUnowned_KeepsBuyInteractableForNavigation()
+        {
+            this.row.Bind(new MetaShopRowPresentation
+            {
+                Id = "steel",
+                Title = "Steel",
+                Description = "Armor",
+                Cost = 99,
+                IsOwned = false,
+                CanAfford = false,
+            });
+
+            Assert.AreEqual("Need more currency", this.status.text);
+            Assert.IsTrue(this.buy.interactable);
+        }
+
+        [Test]
+        public void Bind_UsesTheReadableScale()
+        {
+            var description = CreateTmp(this.root.transform, "Description");
+            var buyLabel = CreateTmp(this.root.transform, "Label");
+            SetField(this.row, "descriptionText", description);
+            SetField(this.row, "buyLabel", buyLabel);
+
+            this.row.Bind(new MetaShopRowPresentation
+            {
+                Id = "long-breath",
+                Title = "Unlock Long Breath",
+                Description = "Add Long Breath to the relic draft pool.\nReduce ability cooldown by 0.6s.",
+                Cost = 30,
+                IsOwned = false,
+                CanAfford = true,
+            });
+
+            Assert.AreEqual(UiTypeScale.CardTitle, this.title.fontSize);
+            Assert.AreEqual(UiTypeScale.Body, description.fontSize);
+            Assert.AreEqual(UiTypeScale.Caption, this.cost.fontSize);
+            Assert.AreEqual(UiTypeScale.Caption, this.status.fontSize);
+            Assert.AreEqual(UiTypeScale.CompactButton, buyLabel.fontSize);
+            Assert.AreEqual(DialogChromePalette.InkDim, description.color);
         }
 
         private static TextMeshProUGUI CreateTmp(Transform parent, string name)

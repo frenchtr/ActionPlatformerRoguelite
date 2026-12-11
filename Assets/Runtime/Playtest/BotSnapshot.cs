@@ -26,6 +26,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
         public bool StepAhead;
         public float DropEast = -1f;
         public float DropWest = -1f;
+
+        /// <summary>
+        /// Distance to a lip across the east gap, at this height. Negative when the gap has no landing.
+        /// </summary>
+        public float LandingEast = -1f;
+
+        /// <summary>
+        /// Distance to a lip across the west gap, at this height. Negative when the gap has no landing.
+        /// </summary>
+        public float LandingWest = -1f;
         public bool AbilityReady;
         public bool DashReady;
         public bool HasEastTarget;
@@ -58,6 +68,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             this.StepAhead = false;
             this.DropEast = -1f;
             this.DropWest = -1f;
+            this.LandingEast = -1f;
+            this.LandingWest = -1f;
             this.AbilityReady = false;
             this.DashReady = false;
         }

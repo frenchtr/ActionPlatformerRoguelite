@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
   m_Name: Player Jump
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
-  bus: 4
+  bus: 8
+  volumeDb: -17
   resource: {fileID: 8300000, guid: c07cb5748b6c482aa3d6f0d369b2d4ba, type: 3}
   voiceCap: 3
   minInterval: 0.05

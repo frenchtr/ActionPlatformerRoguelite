@@ -24,6 +24,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private CharacterModule[] modules;
 
+        private static readonly float[] LedgeProbePastRadii =
+        {
+            LedgeSlotAssist.ProbePastRadiusNear,
+            LedgeSlotAssist.ProbePastRadiusFar,
+        };
+
+        private static readonly float[] LedgeClearanceHeights = { 0.35f, 1f, 1.6f };
+
+        private readonly RaycastHit[] ledgeProbeHits = new RaycastHit[8];
+
         private int facingSign = 1;
         private bool canWallJump;
         private Vector3 wallNormal;
@@ -31,6 +41,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private Vector3 wallContactNormal;
         private bool hasQueuedTeleport;
         private Vector3 queuedTeleportPosition;
+        private float ledgeAssistMoveX;
+        private bool ledgeEscapeConsumedThisAirborne;
+
+        /// <summary>
+        /// Optional player assist: commit onto a cleared lip instead of falling back into a
+        /// narrow floor slot. Defaults off — mid-air <c>SetPosition</c> reads as teleporting
+        /// in combat arenas. Opt in from tests or tooling; AI always leaves this disabled.
+        /// </summary>
+        public bool LedgeSlotAssistEnabled { get; set; }
 
         public int FacingSign => this.facingSign;
 
@@ -167,6 +186,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public void UpdateVelocity(ref Vector3 currentVelocity, float deltaTime)
         {
             var command = this.input != null && this.input.isActiveAndEnabled ? this.input.Consume() : default;
+            this.ledgeAssistMoveX = command.MoveX;
             var context = new CharacterSimulationContext
             {
                 Command = command,
@@ -204,7 +224,173 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public void AfterCharacterUpdate(float deltaTime)
         {
+            this.TryApplyLedgeSlotAssist();
         }
+
+        private void TryApplyLedgeSlotAssist()
+        {
+            if (!this.LedgeSlotAssistEnabled || this.motor == null || this.motor.Capsule == null)
+            {
+                return;
+            }
+
+            if (this.motor.GroundingStatus.IsStableOnGround && !this.motor.MustUnground())
+            {
+                this.ledgeEscapeConsumedThisAirborne = false;
+                return;
+            }
+
+            // One commit per hop — repeated SetPosition beside arena lips reads as teleport skipping.
+            if (this.ledgeEscapeConsumedThisAirborne)
+            {
+                return;
+            }
+
+            var feet = this.motor.TransientPosition;
+            var radius = this.motor.Capsule.radius;
+            var center = this.ProbeDown(
+                feet,
+                0f,
+                LedgeSlotAssist.MaxFeetAboveLedge + LedgeSlotAssist.CenterProbeDepth);
+            var leftFound = this.TryFindLedge(feet, radius, -1, center, out var leftOffset);
+            var rightFound = this.TryFindLedge(feet, radius, 1, center, out var rightOffset);
+            var direction = LedgeSlotAssist.ChooseDirection(
+                this.ledgeAssistMoveX,
+                this.motor.BaseVelocity.x,
+                this.facingSign,
+                leftFound,
+                rightFound);
+            if (direction == 0)
+            {
+                return;
+            }
+
+            var offset = direction < 0 ? leftOffset : rightOffset;
+            if (offset <= 0f)
+            {
+                return;
+            }
+
+            var target = feet;
+            target.x += direction * offset;
+            if (!this.LateralMoveIsClear(feet, target.x - feet.x))
+            {
+                return;
+            }
+
+            var velocity = this.motor.BaseVelocity;
+            if (velocity.x * direction < LedgeSlotAssist.OntoLedgeSpeed)
+            {
+                velocity.x = direction * LedgeSlotAssist.OntoLedgeSpeed;
+                this.motor.BaseVelocity = velocity;
+            }
+
+            this.motor.SetPosition(target);
+            this.ledgeEscapeConsumedThisAirborne = true;
+        }
+
+        private bool TryFindLedge(
+            Vector3 feet,
+            float radius,
+            int direction,
+            LedgeSlotAssist.Probe center,
+            out float offset)
+        {
+            for (var i = 0; i < LedgeProbePastRadii.Length; i++)
+            {
+                offset = radius + LedgeProbePastRadii[i];
+                var side = this.ProbeDown(feet, direction * offset, LedgeSlotAssist.MaxFeetAboveLedge + 0.3f);
+                if (LedgeSlotAssist.IsMountableLedge(feet.y, center, side))
+                {
+                    return true;
+                }
+            }
+
+            offset = 0f;
+            return false;
+        }
+
+        private LedgeSlotAssist.Probe ProbeDown(Vector3 feet, float offsetX, float distance)
+        {
+            var origin = feet + new Vector3(offsetX, 0.08f, 0f);
+            var count = Physics.RaycastNonAlloc(
+                origin,
+                Vector3.down,
+                this.ledgeProbeHits,
+                distance,
+                this.ProbeMask,
+                QueryTriggerInteraction.Ignore);
+
+            var bestDistance = float.PositiveInfinity;
+            var found = false;
+            var surfaceY = 0f;
+            var normalY = 0f;
+            for (var i = 0; i < count; i++)
+            {
+                var hit = this.ledgeProbeHits[i];
+                if (!this.IsLedgeProbeHit(hit) || hit.distance >= bestDistance || hit.point.y > feet.y + 0.02f)
+                {
+                    continue;
+                }
+
+                bestDistance = hit.distance;
+                found = true;
+                surfaceY = hit.point.y;
+                normalY = hit.normal.y;
+            }
+
+            return new LedgeSlotAssist.Probe
+            {
+                Hit = found,
+                SurfaceY = surfaceY,
+                NormalY = normalY,
+            };
+        }
+
+        private bool LateralMoveIsClear(Vector3 feet, float deltaX)
+        {
+            if (Mathf.Abs(deltaX) <= 0.0001f)
+            {
+                return true;
+            }
+
+            var direction = deltaX > 0f ? Vector3.right : Vector3.left;
+            var distance = Mathf.Abs(deltaX);
+            for (var h = 0; h < LedgeClearanceHeights.Length; h++)
+            {
+                var origin = feet + (Vector3.up * LedgeClearanceHeights[h]);
+                var count = Physics.RaycastNonAlloc(
+                    origin,
+                    direction,
+                    this.ledgeProbeHits,
+                    distance,
+                    this.ProbeMask,
+                    QueryTriggerInteraction.Ignore);
+                for (var i = 0; i < count; i++)
+                {
+                    if (this.IsLedgeProbeHit(this.ledgeProbeHits[i]))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private bool IsLedgeProbeHit(RaycastHit hit)
+        {
+            if (hit.collider == null || hit.collider == this.motor.Capsule)
+            {
+                return false;
+            }
+
+            return hit.collider.GetComponentInParent<KinematicCharacterMotor>() == null;
+        }
+
+        private int ProbeMask => this.motor.CollidableLayers.value == 0
+            ? Physics.DefaultRaycastLayers
+            : this.motor.CollidableLayers.value;
 
         public bool IsColliderValidForCollisions(Collider coll)
         {

@@ -1,3 +1,5 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -9,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
     public sealed class OfferingScreen : UIScreen
     {
         [SerializeField]
-        private OfferingHostBehaviour recipientHost;
+        private RunHostBehaviour recipientHost;
         [SerializeField]
         private OfferingMenuView view;
         [SerializeField]
@@ -25,6 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         [SerializeField]
         private ScriptablePlayerService playerService;
+        [SerializeField]
+        private OfferingRerollPolicy rerollPolicy;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
@@ -119,7 +123,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.signalBus,
                 this.pool,
                 host,
-                onCloseRequested: this.RequestClose);
+                onCloseRequested: this.RequestClose,
+                rerollsPerOffering: this.ResolveRerollsPerOffering());
             this.presenter.Initialize();
         }
 
@@ -149,20 +154,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";
         }
 
-        private IOfferingHost ResolveHost()
+        private int ResolveRerollsPerOffering()
+        {
+            var additional = 0;
+            var meta = ApplicationManager.Instance?.Service?.MetaProgression;
+            if (meta != null)
+            {
+                additional = meta.GetAdditionalOfferingRerollsPerOffering();
+            }
+
+            if (this.rerollPolicy == null)
+            {
+                return additional < 0 ? 0 : additional;
+            }
+
+            return this.rerollPolicy.Resolve(additional);
+        }
+
+        private IRunHost ResolveHost()
         {
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = this.playerService?.Player?.OfferingHost;
+            this.recipientHost = this.playerService?.Player?.RunHost;
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = Object.FindFirstObjectByType<OfferingHostBehaviour>();
+            this.recipientHost = Object.FindFirstObjectByType<RunHostBehaviour>();
             return this.recipientHost;
         }
 

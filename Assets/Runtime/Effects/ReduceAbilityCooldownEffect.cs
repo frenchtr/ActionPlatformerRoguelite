@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 {
     public sealed class ReduceAbilityCooldownEffect : Effect
     {
-        public const float MinimumDuration = 0.5f;
+        public const float MinimumDuration = AbilityCasterModule.MinimumCooldownDuration;
 
         private readonly float amount;
 
