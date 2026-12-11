@@ -107,7 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     return;
                 }
 
-                PlayerAnimatorBuilder.EnableConsumedRootMotion(unityAnimator);
+                PlayerAnimatorBuilder.DisableRootMotion(unityAnimator);
                 unityAnimator.runtimeAnimatorController = over;
                 unityAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 

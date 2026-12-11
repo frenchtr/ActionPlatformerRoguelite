@@ -187,7 +187,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     }
                 }
 
-                EnableConsumedRootMotion(unityAnimator);
+                DisableRootMotion(unityAnimator);
                 unityAnimator.runtimeAnimatorController = controller;
                 unityAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 if (unityAnimator.avatar == null)
@@ -224,7 +224,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 if (dashModule != null)
                 {
                     var dashObject = new SerializedObject(dashModule);
-                    dashObject.FindProperty("authoredDistance").floatValue = DashRootMotion.HorizontalDistance(clips.Dash);
+                    dashObject.FindProperty("travel").animationCurveValue = DashTravelSampler.Sample(clips.DashTravel);
                     dashObject.ApplyModifiedPropertiesWithoutUndo();
                 }
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
@@ -454,19 +454,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             return Mathf.Max(fallback, previous + CharacterAnimationPose.SpeedDeadzone);
         }
 
-        public static void EnableConsumedRootMotion(Animator unityAnimator)
+        public static void DisableRootMotion(Animator unityAnimator)
         {
             if (unityAnimator == null)
             {
                 return;
             }
 
-            if (unityAnimator.GetComponent<RootMotionBuffer>() == null)
+            unityAnimator.applyRootMotion = false;
+        }
+
+        public static void BakeDashTravel()
+        {
+            var clips = ResolveClips();
+            var curve = DashTravelSampler.Sample(clips.DashTravel);
+            var root = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
+            try
             {
-                unityAnimator.gameObject.AddComponent<RootMotionBuffer>();
+                var dash = root.GetComponent<DashModule>();
+                var dashObject = new SerializedObject(dash);
+                dashObject.FindProperty("travel").animationCurveValue = curve;
+                dashObject.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
             }
 
-            unityAnimator.applyRootMotion = true;
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Dash travel curve end {DashRootMotion.CurveEnd(curve)} keys {curve.length}.");
         }
 
         private static void BuildSwing(AnimatorStateMachine machine, PlayerAnimatorClipSet clips)
@@ -777,7 +794,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             set.Run = PickRole(byName, new[] { "Run_S", "Run" }, "Knight@Run.");
             set.Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Knight@Jump.");
             set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.");
-            set.Dash = PickRole(byName, new[] { "DashForward", "DashForward_S" }, "Knight@DashForward.FBX");
+            set.Dash = PickRole(byName, new[] { "DashForward", "DashForward_S" }, "Knight@DashForward_S.FBX");
+            set.DashTravel = PickRole(byName, new[] { "DashForward" }, "Knight@DashForward.FBX");
             set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX");
             set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S");
             set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S");
@@ -926,6 +944,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public AnimationClip Jump;
         public AnimationClip Fall;
         public AnimationClip Dash;
+        public AnimationClip DashTravel;
         public AnimationClip Backstep;
         public AnimationClip Attack;
         public AnimationClip MoveAttack;

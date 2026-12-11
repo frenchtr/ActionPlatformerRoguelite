@@ -10,8 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     /// <summary>
     /// Writes Mecanim parameters from the motor and modules. The motor keeps owning
-    /// velocity. Apply Root Motion stays on so dash deltas fill, and
-    /// <see cref="RootMotionBuffer"/> is the only consumer.
+    /// velocity. Root motion stays off so the dash pose cannot pitch the skeleton.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CharacterAnimator : MonoBehaviour
@@ -102,24 +101,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.ResolveReferences();
             this.CacheLayers();
-            this.EnsureRootMotion();
             this.EnsureFootsteps();
             this.Apply(0f);
-        }
-
-        private void EnsureRootMotion()
-        {
-            if (this.animator == null)
-            {
-                return;
-            }
-
-            if (this.animator.GetComponent<RootMotionBuffer>() == null)
-            {
-                this.animator.gameObject.AddComponent<RootMotionBuffer>();
-            }
-
-            this.animator.applyRootMotion = true;
         }
 
         private void EnsureFootsteps()
@@ -260,7 +243,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            this.EnsureRootMotion();
             this.animator.SetFloat(CharacterAnimationParameters.Speed, sample.Speed);
             this.animator.SetFloat(CharacterAnimationParameters.VerticalSpeed, sample.VerticalSpeed);
             this.animator.SetFloat(CharacterAnimationParameters.GroundedWeight, sample.GroundedWeight);
