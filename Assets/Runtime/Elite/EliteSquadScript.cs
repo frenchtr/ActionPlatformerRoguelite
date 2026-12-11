@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
     /// enemy that comes out of it, so an elite portal is wider than an escort's.
     /// The opening wave is already in the room.
     /// </summary>
-    public sealed class EliteSquadScript : IEncounterScript
+    public sealed class EliteSquadScript : IEncounterScript, IWaveProgressSource
     {
         private readonly EliteEncounterDirector host;
         private EncounterClearTracker tracker;
@@ -43,6 +43,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
         public int AliveCount => this.state?.AliveCount ?? 0;
 
         public bool IsCleared => this.blocked || (this.state != null && this.state.IsCleared);
+
+        public bool TryCopyWaveProgress(out WaveProgress progress)
+        {
+            if (this.state == null)
+            {
+                progress = default;
+                return false;
+            }
+
+            progress = this.state.CopyProgress();
+            return true;
+        }
 
         public bool IsWaitingToSpawn => this.state != null && this.state.IsWaitingToSpawn;
 

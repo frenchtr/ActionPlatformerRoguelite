@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Weapon hit: riposte multiplier, then damage from <see cref="WeaponModule"/>.
+    /// Weapon hit: riposte multiplier, then a backstab when the swing lands from behind.
     /// Exclusions and presentation stay with the delivery and <see cref="SwingFeedback"/>.
     /// </summary>
     public sealed class SwingDamageEffect : MonoBehaviour, IAbilityEffect
@@ -28,6 +29,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             get => this.riposteDamageMultiplier;
             set => this.riposteDamageMultiplier = Mathf.Max(0f, value);
         }
+
+        /// <summary>
+        /// Added on top of <see cref="Damage"/> for one heavy cast. Zero on a light swing.
+        /// </summary>
+        public float HeavyDamageBonus { get; set; }
 
         public void Apply(AbilityContext context)
         {
@@ -54,10 +60,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
                 var riposteTarget = FindRiposte(target);
                 var amount = RiposteDamage.Resolve(
-                    this.damage,
+                    Mathf.Max(0f, this.damage + this.HeavyDamageBonus),
                     this.riposteDamageMultiplier,
                     riposteTarget,
                     out var wasRiposte);
+                amount = BackstabDamage.Resolve(source, target, amount);
                 target.Health.TakeDamage(source, amount, null);
                 feedback?.OnHit(wasRiposte);
             }

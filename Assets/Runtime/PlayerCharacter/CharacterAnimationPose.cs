@@ -15,13 +15,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string LocomotionWeight = "LocomotionWeight";
         public const string LocomotionPlayback = "LocomotionPlayback";
         public const string IsSwinging = "IsSwinging";
-        public const string IsMoveSwinging = "IsMoveSwinging";
         public const string IsDashing = "IsDashing";
         public const string IsBackstepping = "IsBackstepping";
         public const string IsGrounded = "IsGrounded";
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
         public const string SwingPlayback = "SwingPlayback";
+        public const string SwingState = "Swing";
 
         public const string BaseLayer = "Base";
         public const string UpperBodyLayer = "Upper Body";
@@ -95,7 +95,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float LandBlend = 0.1f;
         public const float SpeedDeadzone = 0.01f;
         public const float WeightSnap = 0.001f;
-        public const float MoveSwingSpeed = 1.5f;
         public const float WalkSlowFallbackSpeed = 2f;
         public const float WalkFallbackSpeed = 4f;
         public const float MinimumAuthoredSpeed = 0.5f;
@@ -213,27 +212,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// Keeps a grounded moving swing on the full-body clip until the swing ends.
-        /// An airborne swing stays on the upper body.
-        /// </summary>
-        public static bool NextMoveSwing(bool swinging, bool latched, bool grounded, float rawSpeed)
-        {
-            if (!swinging)
-            {
-                return false;
-            }
-
-            if (latched)
-            {
-                return true;
-            }
-
-            return grounded && rawSpeed > MoveSwingSpeed;
-        }
-
-        /// <summary>
-        /// Playback multiplier that puts <paramref name="strikeTime"/> at the end of <paramref name="window"/>.
-        /// The player window is the active hit. An enemy window is that attack's telegraph, so the strike lands as the hit begins.
+        /// Playback from the start of the clip. <paramref name="window"/> is the time until impact.
         /// </summary>
         public static float SwingStateSpeed(float strikeTime, float window = ActiveDuration)
         {
@@ -242,12 +221,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return 1f;
             }
 
-            return strikeTime / window;
+            return SwingPlayback(0f, strikeTime, strikeTime, window, 0f);
         }
 
-        public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead, bool moveSwinging = false)
+        /// <summary>
+        /// Mecanim speed that carries the clip to the strike with the impact, then plays the tail as authored.
+        /// Before impact, <paramref name="clipTime"/> reaches <paramref name="strikeTime"/> in
+        /// <paramref name="secondsUntilImpact"/>. Arriving early holds the strike pose.
+        /// After impact, the remainder plays at authored speed. A short recovery must not skip it.
+        /// </summary>
+        public static float SwingPlayback(
+            float clipTime,
+            float strikeTime,
+            float clipLength,
+            float secondsUntilImpact,
+            float followThrough)
         {
-            if (dead || moveSwinging || (!isSwinging && !isBlocking))
+            if (strikeTime <= 0f)
+            {
+                return 1f;
+            }
+
+            var length = Mathf.Max(clipLength, strikeTime);
+            var time = Mathf.Clamp(clipTime, 0f, length);
+            if (secondsUntilImpact > 0f)
+            {
+                var untilStrike = strikeTime - time;
+                if (untilStrike <= WeightSnap)
+                {
+                    return 0f;
+                }
+
+                return untilStrike / secondsUntilImpact;
+            }
+
+            if (followThrough <= 0f)
+            {
+                return 0f;
+            }
+
+            var untilEnd = length - time;
+            if (untilEnd <= WeightSnap)
+            {
+                return 0f;
+            }
+
+            return 1f;
+        }
+
+        public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead)
+        {
+            if (dead || (!isSwinging && !isBlocking))
             {
                 return 0f;
             }
@@ -295,10 +319,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     }
 
     /// <summary>
+    /// Live swing clock. <see cref="SecondsUntilImpact"/> stretches the clip up to the strike.
+    /// <see cref="FollowThrough"/> plays the rest of the clip after the hit.
+    /// </summary>
+    public struct SwingTiming
+    {
+        public float SecondsUntilImpact;
+        public float FollowThrough;
+        public bool Supplied;
+
+        public static SwingTiming Approach(float seconds)
+        {
+            return new SwingTiming
+            {
+                SecondsUntilImpact = Mathf.Max(0f, seconds),
+                Supplied = true,
+            };
+        }
+
+        public static SwingTiming Follow(float seconds)
+        {
+            return new SwingTiming
+            {
+                FollowThrough = Mathf.Max(0f, seconds),
+                Supplied = true,
+            };
+        }
+    }
+
+    /// <summary>
     /// Optional pose hints from a character that is not the player. Flags are only raised, never cleared.
     /// </summary>
     public interface ICharacterActionPose
     {
-        void Contribute(ref bool isSwinging, ref bool isDashing, ref float swingWindow);
+        void Contribute(ref bool isSwinging, ref bool isDashing, ref SwingTiming timing);
     }
 }

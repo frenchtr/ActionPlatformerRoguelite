@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
-    public class OfferingIdsTests
+    public class BoonIdsTests
     {
         [Test]
         public void Of_UsesTheRelicId()
@@ -19,7 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             try
             {
-                Assert.That(OfferingIds.Of(relic), Is.EqualTo("ember-heart"));
+                Assert.That(BoonIds.Of(relic), Is.EqualTo("ember-heart"));
             }
             finally
             {
@@ -36,7 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             try
             {
-                Assert.That(OfferingIds.Of(evolution), Is.EqualTo("ember-slash"));
+                Assert.That(BoonIds.Of(evolution), Is.EqualTo("ember-slash"));
             }
             finally
             {
@@ -47,12 +49,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void Of_UsesTheAssetNameWhenTheOfferingHasNoId()
         {
-            var offering = ScriptableObject.CreateInstance<StatUpgradeOffering>();
+            var offering = ScriptableObject.CreateInstance<StatUpgradeBoon>();
             offering.name = "MoveSpeed";
 
             try
             {
-                Assert.That(OfferingIds.Of(offering), Is.EqualTo("MoveSpeed"));
+                Assert.That(BoonIds.Of(offering), Is.EqualTo("MoveSpeed"));
             }
             finally
             {
@@ -63,13 +65,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void Of_FallsBackToTheDisplayName()
         {
-            Assert.That(OfferingIds.Of(new NamedOffering("Iron Skin")), Is.EqualTo("Iron Skin"));
+            Assert.That(BoonIds.Of(new NamedOffering("Iron Skin")), Is.EqualTo("Iron Skin"));
         }
 
         [Test]
         public void Of_Null_IsEmpty()
         {
-            Assert.That(OfferingIds.Of(null), Is.EqualTo(string.Empty));
+            Assert.That(BoonIds.Of(null), Is.EqualTo(string.Empty));
         }
 
         private static void SetField(object target, string fieldName, object value)
@@ -81,12 +83,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             field.SetValue(target, value);
         }
 
-        private sealed class NamedOffering : IOffering
+        private sealed class NamedOffering : IBoon
         {
             public NamedOffering(string displayName)
             {
                 this.DisplayName = displayName;
             }
+
+            public string Id => string.Empty;
 
             public string DisplayName { get; }
 
@@ -94,13 +98,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             public Sprite Icon => null;
 
-            public OfferingKind Kind => OfferingKind.Sustain;
+            public BoonKind Kind => BoonKind.MaxHealth;
 
             public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
 
-            public bool CanOffer(IOfferingHost host) => true;
+            public bool CanApply(IRunHost host) => true;
 
-            public void Apply(IOfferingHost host)
+            public void Apply(IRunHost host)
             {
             }
         }

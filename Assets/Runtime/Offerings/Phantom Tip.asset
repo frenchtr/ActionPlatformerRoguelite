@@ -11,9 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Phantom Tip
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StatUpgradeOffering
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
   displayName: Phantom Tip
-  description: Increase dash contact damage by 5.
+  description: Increase dash contact damage by 1.
   icon: {fileID: 21300000, guid: 5fad3c6c9f34c334183656c1a72d1519, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -31,4 +31,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96449b12a8f34741bc8dc0b7f379741c, type: 3}
   m_Name: Phantom Tip Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.AddDashContactDamageEffectTemplate
-  amount: 5
+  amount: 1
