@@ -19,6 +19,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private AudioBus bus = AudioBus.Sfx;
 
         [SerializeField]
+        [Tooltip("Authored level in dB, applied on top of the play volume. Clip cues use this; container cues keep their level on the container.")]
+        private float volumeDb;
+
+        [SerializeField]
         private AudioResource resource;
 
         [SerializeField]
@@ -37,6 +41,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         private int lastPoolIndex = -1;
 
         public AudioBus Bus => this.bus;
+
+        /// <summary>
+        /// Authored trim in decibels. Zero leaves the play volume unchanged.
+        /// </summary>
+        public float VolumeDb => this.volumeDb;
 
         public AudioResource Resource => this.resource;
 

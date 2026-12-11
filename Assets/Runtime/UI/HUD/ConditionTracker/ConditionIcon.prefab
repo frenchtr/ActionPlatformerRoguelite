@@ -240,7 +240,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: -1, y: 1}
-  m_SizeDelta: {x: 18, y: 16}
+  m_SizeDelta: {x: 22, y: 18}
   m_Pivot: {x: 1, y: 0}
 --- !u!222 &7100000000000000033
 CanvasRenderer:
@@ -315,7 +315,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: -1, y: 1}
-  m_SizeDelta: {x: 18, y: 16}
+  m_SizeDelta: {x: 22, y: 18}
   m_Pivot: {x: 1, y: 0}
 --- !u!222 &7100000000000000043
 CanvasRenderer:
@@ -372,11 +372,11 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13
-  m_fontSizeBase: 13
+  m_fontSize: 16
+  m_fontSizeBase: 16
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 18
+  m_fontSizeMin: 16
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 2

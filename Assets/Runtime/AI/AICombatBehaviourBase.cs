@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
@@ -141,6 +142,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public override bool IsRunning => this.scheduler.IsBusy;
 
+        /// <summary>
+        /// Raises swing or dash for the shared animator. Idle verbs contribute nothing.
+        /// </summary>
+        public void ContributeActionPose(ref bool isSwinging, ref bool isDashing, ref SwingTiming timing)
+        {
+            if (!this.isActiveAndEnabled || !this.IsRunning)
+            {
+                return;
+            }
+
+            AiCharacterPose.Apply(
+                this.MoveId,
+                this.scheduler.Phase,
+                this.scheduler.Remaining,
+                this.scheduler.RecoveryDuration,
+                ref isSwinging,
+                ref isDashing,
+                ref timing);
+        }
+
         public virtual bool CanRun => this.isActiveAndEnabled && !this.IsRunning && !this.IsDead();
 
         public override bool CanActivate => this.CanRun;
@@ -203,6 +224,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return phase * threat * EncounterDamageScale.Of(this);
             }
         }
+
+        /// <summary>
+        /// Damage one connecting hit of this verb would deal, after phase and encounter scales.
+        /// Verbs that do not deal damage stay at 0.
+        /// </summary>
+        public virtual float PotentialDamage => 0f;
 
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
 

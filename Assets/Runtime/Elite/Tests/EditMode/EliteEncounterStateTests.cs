@@ -36,6 +36,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void NextWave_WaitsUntilTheCurrentSquadIsDead()
+        {
+            var state = new EliteEncounterState();
+            state.StartEncounter(2, 1);
+
+            state.NotifyTargetDied();
+
+            Assert.That(state.IsCleared, Is.False);
+            Assert.That(state.AwaitingNextWave, Is.True);
+
+            state.BeginNextWave(2);
+            Assert.That(state.WaveIndex, Is.EqualTo(1));
+            Assert.That(state.AliveCount, Is.EqualTo(2));
+            Assert.That(state.IsCleared, Is.False);
+
+            state.NotifyTargetDied();
+            state.NotifyTargetDied();
+            Assert.That(state.IsCleared, Is.True);
+        }
+
+        [Test]
         public void NotifyTargetDied_BeforeStart_IsNoOp()
         {
             var state = new EliteEncounterState();

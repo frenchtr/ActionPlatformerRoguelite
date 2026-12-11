@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
   m_Name: Impact Beam
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
-  bus: 4
+  bus: 6
   resource: {fileID: 6418180475301049370, guid: 9c1e4a7b2d8f46e0a3b5c7d9e1f30426, type: 2}
   variants: []
   voiceCap: 3

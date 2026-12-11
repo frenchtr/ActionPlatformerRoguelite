@@ -9,13 +9,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
     public class RoomClearGoldGrantTests
     {
         [Test]
-        public void RoomCleared_GrantsFlatAmount()
+        public void RoomCleared_WithoutOptIn_DoesNotGrant()
         {
             var bus = new SignalBus();
             var wallet = new GoldWallet();
             using var grant = new RoomClearGoldGrant(bus, wallet, 25);
 
             bus.Publish(new RoomClearedSignal { RoomId = "HordeStub" });
+
+            Assert.AreEqual(0, wallet.Balance);
+        }
+
+        [Test]
+        public void RoomCleared_WhenGrantFlatGold_GrantsFlatAmount()
+        {
+            var bus = new SignalBus();
+            var wallet = new GoldWallet();
+            using var grant = new RoomClearGoldGrant(bus, wallet, 25);
+
+            bus.Publish(new RoomClearedSignal { RoomId = "EventStub", GrantFlatGold = true });
 
             Assert.AreEqual(25, wallet.Balance);
         }
@@ -27,7 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
             var wallet = new GoldWallet();
             using var grant = new RoomClearGoldGrant(bus, wallet, 25, () => 1.5f);
 
-            bus.Publish(new RoomClearedSignal { RoomId = "HordeStub" });
+            bus.Publish(new RoomClearedSignal { RoomId = "EventStub", GrantFlatGold = true });
 
             Assert.AreEqual(38, wallet.Balance);
         }
@@ -42,6 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
             bus.Publish(new RoomClearedSignal
             {
                 RoomId = "ShopStub",
+                GrantFlatGold = true,
                 SuppressGoldReward = true,
             });
 

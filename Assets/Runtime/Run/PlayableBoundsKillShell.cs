@@ -17,9 +17,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public const float AboveMargin = 16f;
         public const float Thickness = 4f;
 
-        /// <summary>Branch candidates are parked far below the play plane.</summary>
-        private const float ParkedModuleCutoffY = -40f;
-
         private KillPlane below;
         private KillPlane above;
         private KillPlane west;
@@ -206,57 +203,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private static void EncapsulateModule(LevelModule module, ref Bounds bounds, ref bool has)
         {
-            if (module == null || module.transform.position.y < ParkedModuleCutoffY)
-            {
-                return;
-            }
-
-            var found = false;
-            var local = new Bounds();
-            var colliders = module.GetComponentsInChildren<Collider>();
-            for (var i = 0; i < colliders.Length; i++)
-            {
-                var collider = colliders[i];
-                if (collider == null || !collider.enabled || collider.isTrigger)
-                {
-                    continue;
-                }
-
-                if (!found)
-                {
-                    local = collider.bounds;
-                    found = true;
-                }
-                else
-                {
-                    local.Encapsulate(collider.bounds);
-                }
-            }
-
-            if (!found)
-            {
-                var renderers = module.GetComponentsInChildren<Renderer>();
-                for (var i = 0; i < renderers.Length; i++)
-                {
-                    var renderer = renderers[i];
-                    if (renderer == null || !renderer.enabled)
-                    {
-                        continue;
-                    }
-
-                    if (!found)
-                    {
-                        local = renderer.bounds;
-                        found = true;
-                    }
-                    else
-                    {
-                        local.Encapsulate(renderer.bounds);
-                    }
-                }
-            }
-
-            if (!found)
+            if (LevelModuleSolidBounds.IsParked(module)
+                || !LevelModuleSolidBounds.TryGet(module, out var local))
             {
                 return;
             }

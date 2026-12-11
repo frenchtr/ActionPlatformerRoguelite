@@ -133,8 +133,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
 
         public void TakeDamage(IDamageSource source, float amount, IDamageType type)
         {
-            if (this.isDead || this.IsInvulnerable)
+            if (this.isDead || amount <= 0f)
             {
+                return;
+            }
+
+            if (this.IsInvulnerable)
+            {
+                if (!this.stickyInvulnerable && this.invulnerabilitySourceCount > 0)
+                {
+                    this.signalBus?.Publish(new DamageAvoidedSignal
+                    {
+                        Source = source,
+                        Target = this.entity,
+                        Amount = amount,
+                    });
+                }
+
                 return;
             }
 
