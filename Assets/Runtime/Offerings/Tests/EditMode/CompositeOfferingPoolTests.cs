@@ -7,6 +7,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
@@ -186,7 +187,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return offering;
         }
 
-        private static IOfferingHost CreateFullHost()
+        private static IRunHost CreateFullHost()
         {
             return new MultiHost()
                 .With<IHasHealth>(new FakeHasHealth())
@@ -203,7 +204,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             field.SetValue(target, value);
         }
 
-        private sealed class MultiHost : IOfferingHost
+        private sealed class MultiHost : IRunHost
         {
             private readonly Dictionary<System.Type, object> map = new();
 

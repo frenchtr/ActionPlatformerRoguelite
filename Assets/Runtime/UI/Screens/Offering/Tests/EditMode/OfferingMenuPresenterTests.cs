@@ -340,7 +340,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             public IHealth Health { get; set; }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IHasHealth health;
 
@@ -371,7 +371,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
 
             public IReadOnlyList<IOffering> Draw(
                 int count,
-                IOfferingHost host,
+                IRunHost host,
                 System.Random random = null,
                 IReadOnlyCollection<IOffering> exclude = null)
             {

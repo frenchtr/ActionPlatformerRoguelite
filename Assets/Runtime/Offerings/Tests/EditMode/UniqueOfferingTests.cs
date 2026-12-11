@@ -7,6 +7,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEditor;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
@@ -128,7 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             field.SetValue(target, value);
         }
 
-        private sealed class SustainHost : IOfferingHost, IHasHealth
+        private sealed class SustainHost : IRunHost, IHasHealth
         {
             public SustainHost()
             {
@@ -161,7 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
         }
 
-        private sealed class CapabilityHost : IOfferingHost
+        private sealed class CapabilityHost : IRunHost
         {
             private readonly Dictionary<System.Type, object> map = new();
 

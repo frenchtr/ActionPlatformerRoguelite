@@ -265,7 +265,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             public IHealth Health { get; set; }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
 

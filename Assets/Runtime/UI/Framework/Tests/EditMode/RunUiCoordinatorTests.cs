@@ -8,6 +8,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 {
@@ -241,7 +242,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 {
                     var hostGo = new GameObject("OfferingHost");
                     harness.owned.Add(hostGo);
-                    var host = hostGo.AddComponent<OfferingHostBehaviour>();
+                    var host = hostGo.AddComponent<RunHostBehaviour>();
                     host.Register<IHasHealth>(new FakeHasHealth());
                     SetField(offeringScreen, "recipientHost", host);
                 }

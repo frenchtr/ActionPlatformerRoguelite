@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
+{
+    [CreateAssetMenu(
+        fileName = "MaxHealthBoon",
+        menuName = "Action Platformer/Boons/Max Health")]
+    public sealed class MaxHealthBoon : ScriptableObject, IBoon, IHealingSource
+    {
+        [SerializeField]
+        private string displayName;
+        [SerializeField]
+        [TextArea]
+        private string description;
+        [SerializeField]
+        private Sprite icon;
+        [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
+        private OfferingEffectType effectType;
+        [SerializeField]
+        private float amount = 25f;
+        [SerializeField]
+        private bool isUnique;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
+
+        public string Id => this.name;
+
+        public string DisplayName =>
+            string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public string Description => this.description;
+
+        public Sprite Icon => this.icon;
+
+        public BoonKind Kind => BoonKind.MaxHealth;
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
+
+        public float Amount => this.amount;
+
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public bool CanApply(IRunHost host)
+        {
+            if (host == null || !host.TryGet<IHasHealth>(out _))
+            {
+                return false;
+            }
+
+            return UniqueBoonRules.Allows(this.isUnique, this, host);
+        }
+
+        public void Apply(IRunHost host)
+        {
+            if (host == null)
+            {
+                return;
+            }
+
+            if (this.effects != null && this.effects.Length > 0)
+            {
+                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+                UniqueBoonRules.MarkTaken(this.isUnique, this, host);
+                return;
+            }
+
+            if (!host.TryGet<IHasHealth>(out var recipient) || recipient.Health == null)
+            {
+                return;
+            }
+
+            if (this.IncreaseMaximumHealth(recipient))
+            {
+                UniqueBoonRules.MarkTaken(this.isUnique, this, host);
+            }
+        }
+
+        private bool IncreaseMaximumHealth(IHasHealth recipient)
+        {
+            if (recipient.Health is not Runtime.Health.Health health)
+            {
+                return false;
+            }
+
+            health.Maximum.Base += this.amount;
+            health.Heal(this, this.amount);
+            return true;
+        }
+    }
+}

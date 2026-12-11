@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
@@ -12,11 +14,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private ScriptableObject[] providers = Array.Empty<ScriptableObject>();
 
-        public IReadOnlyList<IOffering> Draw(
+        public IReadOnlyList<OfferingChoice> Draw(
             int count,
-            IOfferingHost host,
+            IRunHost host,
             System.Random random = null,
-            IReadOnlyCollection<IOffering> exclude = null)
+            IReadOnlyCollection<OfferingChoice> exclude = null)
         {
             if (count < 0)
             {
@@ -25,13 +27,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
             if (count == 0 || this.providers == null || this.providers.Length == 0)
             {
-                return Array.Empty<IOffering>();
+                return Array.Empty<OfferingChoice>();
             }
 
             var candidates = this.CollectCandidates(host, exclude);
             if (candidates.Count == 0)
             {
-                return Array.Empty<IOffering>();
+                return Array.Empty<OfferingChoice>();
             }
 
             random ??= new System.Random();
@@ -43,7 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 (candidates[i], candidates[swapIndex]) = (candidates[swapIndex], candidates[i]);
             }
 
-            var result = new IOffering[take];
+            var result = new OfferingChoice[take];
             for (var i = 0; i < take; i++)
             {
                 result[i] = candidates[i];
@@ -52,12 +54,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             return result;
         }
 
-        /// <summary>
-        /// Draws one offerable candidate of <paramref name="kind"/> from the same providers a room reward uses.
-        /// </summary>
-        public IOffering DrawOfKind(OfferingKind kind, IOfferingHost host, System.Random random = null)
+        public IBoon DrawBoon(BoonKind kind, IRunHost host, System.Random random = null)
         {
-            var candidates = this.CollectCandidates(host, null);
+            var candidates = this.CollectBoons(host, null);
             for (var i = candidates.Count - 1; i >= 0; i--)
             {
                 if (candidates[i] == null || candidates[i].Kind != kind)
@@ -75,9 +74,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             return candidates[random.Next(candidates.Count)];
         }
 
-        public List<IOffering> CollectCandidates(IOfferingHost host, IReadOnlyCollection<IOffering> exclude = null)
+        public HealOffering DrawHeal(IRunHost host, System.Random random = null)
         {
-            var candidates = new List<IOffering>();
+            var candidates = this.CollectHeals(host, null);
+            if (candidates.Count == 0)
+            {
+                return null;
+            }
+
+            random ??= new System.Random();
+            return candidates[random.Next(candidates.Count)];
+        }
+
+        public List<OfferingChoice> CollectCandidates(IRunHost host, IReadOnlyCollection<OfferingChoice> exclude = null)
+        {
+            var choices = new List<OfferingChoice>();
+            var boons = this.CollectBoons(host, exclude);
+            for (var i = 0; i < boons.Count; i++)
+            {
+                choices.Add(OfferingChoice.FromBoon(boons[i]));
+            }
+
+            var heals = this.CollectHeals(host, exclude);
+            for (var i = 0; i < heals.Count; i++)
+            {
+                choices.Add(OfferingChoice.FromHeal(heals[i]));
+            }
+
+            return choices;
+        }
+
+        private List<IBoon> CollectBoons(IRunHost host, IReadOnlyCollection<OfferingChoice> exclude)
+        {
+            var candidates = new List<IBoon>();
             if (this.providers == null)
             {
                 return candidates;
@@ -85,18 +114,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
             for (var i = 0; i < this.providers.Length; i++)
             {
-                if (this.providers[i] is not IOfferingProvider provider)
+                if (this.providers[i] is IBoonProvider provider)
                 {
-                    continue;
+                    provider.CollectBoons(host, candidates);
                 }
-
-                provider.CollectCandidates(host, candidates);
             }
 
             for (var i = candidates.Count - 1; i >= 0; i--)
             {
-                var offering = candidates[i];
-                if (offering == null || !offering.CanOffer(host) || IsExcluded(offering, exclude))
+                var boon = candidates[i];
+                if (boon == null || !boon.CanApply(host) || IsExcluded(boon, exclude))
                 {
                     candidates.RemoveAt(i);
                 }
@@ -105,16 +132,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             return candidates;
         }
 
-        private static bool IsExcluded(IOffering offering, IReadOnlyCollection<IOffering> exclude)
+        private List<HealOffering> CollectHeals(IRunHost host, IReadOnlyCollection<OfferingChoice> exclude)
         {
-            if (exclude == null)
+            var candidates = new List<HealOffering>();
+            if (this.providers == null)
+            {
+                return candidates;
+            }
+
+            for (var i = 0; i < this.providers.Length; i++)
+            {
+                if (this.providers[i] is IHealOfferingProvider provider)
+                {
+                    provider.CollectHeals(host, candidates);
+                }
+            }
+
+            for (var i = candidates.Count - 1; i >= 0; i--)
+            {
+                var heal = candidates[i];
+                if (heal == null || !heal.CanOffer(host) || IsExcluded(heal, exclude))
+                {
+                    candidates.RemoveAt(i);
+                }
+            }
+
+            return candidates;
+        }
+
+        private static bool IsExcluded(UnityEngine.Object asset, IReadOnlyCollection<OfferingChoice> exclude)
+        {
+            if (exclude == null || asset == null)
             {
                 return false;
             }
 
             foreach (var item in exclude)
             {
-                if (ReferenceEquals(item, offering))
+                if (item != null && ReferenceEquals(item.Asset, asset))
                 {
                     return true;
                 }

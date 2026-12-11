@@ -575,9 +575,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 
         public int ApplyCount { get; private set; }
 
-        public bool CanOffer(IOfferingHost host) => true;
+        public bool CanOffer(IRunHost host) => true;
 
-        public void Apply(IOfferingHost host)
+        public void Apply(IRunHost host)
         {
             this.ApplyCount++;
         }

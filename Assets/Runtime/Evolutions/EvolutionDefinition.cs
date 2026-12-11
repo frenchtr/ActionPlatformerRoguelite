@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
@@ -11,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
     [CreateAssetMenu(
         fileName = "Evolution",
         menuName = "Action Platformer/Evolutions/Evolution")]
-    public sealed class EvolutionDefinition : ScriptableObject, IEvolution, IOffering
+    public sealed class EvolutionDefinition : ScriptableObject, IEvolution, IBoon
     {
         [SerializeField]
         private string id;
@@ -40,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
 
         public Sprite Icon => this.icon;
 
-        public OfferingKind Kind => OfferingKind.Evolve;
+        public BoonKind Kind => BoonKind.Evolve;
 
         public EvolutionTarget Target => this.target;
 
@@ -51,12 +53,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
 
         public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
 
-        public bool CanOffer(IOfferingHost host)
+        public bool CanApply(IRunHost host)
         {
             return this.IsEligible(host);
         }
 
-        public bool IsEligible(IOfferingHost host)
+        public bool IsEligible(IRunHost host)
         {
             if (host == null)
             {
@@ -85,17 +87,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
             };
         }
 
-        public void Apply(IOfferingHost host)
+        public void Apply(IRunHost host)
         {
             this.ApplyEvolution(host);
         }
 
-        void IEvolution.Apply(IOfferingHost host)
-        {
-            this.ApplyEvolution(host);
-        }
-
-        private void ApplyEvolution(IOfferingHost host)
+        private void ApplyEvolution(IRunHost host)
         {
             if (!this.IsEligible(host))
             {

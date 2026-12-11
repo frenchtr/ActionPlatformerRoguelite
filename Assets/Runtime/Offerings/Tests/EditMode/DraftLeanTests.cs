@@ -13,6 +13,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.Signals;
 using UnityEditor;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
@@ -276,17 +277,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
-        public void ClearOfferingBuild_DisarmsThePendingDirection()
+        public void ClearBoonBuild_DisarmsThePendingDirection()
         {
             var go = new GameObject(nameof(DraftLeanTests));
-            var host = go.AddComponent<OfferingHostBehaviour>();
+            var host = go.AddComponent<RunHostBehaviour>();
             var sympathy = go.AddComponent<DraftSympathyBehaviour>();
             sympathy.Arm(Health, Mana);
 
             try
             {
                 Assert.IsTrue(sympathy.IsArmed);
-                RunMetaBootstrap.ClearOfferingBuild(host);
+                RunMetaBootstrap.ClearBoonBuild(host);
                 Assert.IsFalse(sympathy.IsArmed);
             }
             finally
@@ -477,7 +478,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
         }
 
-        private sealed class MemoryHost : IOfferingHost
+        private sealed class MemoryHost : IRunHost
         {
             public MemoryHost(bool withWeapon = false)
             {

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
@@ -9,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
     [CreateAssetMenu(
         fileName = "Relic",
         menuName = "Action Platformer/Relics/Relic")]
-    public sealed class RelicDefinition : ScriptableObject, IRelic, IOffering, IHealingSource
+    public sealed class RelicDefinition : ScriptableObject, IRelic, IBoon, IHealingSource
     {
         [SerializeField]
         private string id;
@@ -40,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
         public Sprite Icon => this.icon;
 
-        public OfferingKind Kind => OfferingKind.Relic;
+        public BoonKind Kind => BoonKind.Relic;
 
         public IReadOnlyList<EffectTemplate> Effects =>
             this.effects ?? System.Array.Empty<EffectTemplate>();
@@ -53,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
         public IReadOnlyList<BuildTag> Drop => this.drop ?? System.Array.Empty<BuildTag>();
 
-        public bool CanOffer(IOfferingHost host)
+        public bool CanApply(IRunHost host)
         {
             if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
             {
@@ -63,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             return !inventory.Owns(this);
         }
 
-        public void Apply(IOfferingHost host)
+        public void Apply(IRunHost host)
         {
             if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
             {
@@ -78,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             this.OnAcquired(host);
         }
 
-        public void OnAcquired(IOfferingHost host)
+        public void OnAcquired(IRunHost host)
         {
             if (host == null)
             {
@@ -89,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             this.ArmDraftDirection(host);
         }
 
-        private void ArmDraftDirection(IOfferingHost host)
+        private void ArmDraftDirection(IRunHost host)
         {
             if (this.leanToward == null || this.leanToward.Length == 0)
             {

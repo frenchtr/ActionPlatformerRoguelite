@@ -3,6 +3,7 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 {
@@ -179,9 +180,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
             public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
 
-            public bool CanOffer(IOfferingHost host) => true;
+            public bool CanOffer(IRunHost host) => true;
 
-            public void Apply(IOfferingHost host)
+            public void Apply(IRunHost host)
             {
             }
         }

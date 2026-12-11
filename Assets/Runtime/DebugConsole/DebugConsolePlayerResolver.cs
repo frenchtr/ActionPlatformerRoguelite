@@ -154,7 +154,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             return inventory != null;
         }
 
-        public static bool TryResolveOfferingHost(out IOfferingHost host)
+        public static bool TryResolveRunHost(out IRunHost host)
         {
             host = null;
             if (!TryResolvePlayer(out var player))
@@ -162,7 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
                 return false;
             }
 
-            var behaviour = FindInHierarchy<OfferingHostBehaviour>(player);
+            var behaviour = FindInHierarchy<RunHostBehaviour>(player);
             if (behaviour == null)
             {
                 return false;

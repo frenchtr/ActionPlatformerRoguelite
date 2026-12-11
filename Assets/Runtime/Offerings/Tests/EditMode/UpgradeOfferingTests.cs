@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
@@ -96,7 +97,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             field.SetValue(target, value);
         }
 
-        private sealed class MultiHost : IOfferingHost
+        private sealed class MultiHost : IRunHost
         {
             private readonly System.Collections.Generic.Dictionary<System.Type, object> map = new();
 

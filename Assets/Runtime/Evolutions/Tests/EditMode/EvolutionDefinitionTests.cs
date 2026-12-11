@@ -9,6 +9,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 {
@@ -168,7 +169,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             public string Description => this.Id;
             public Sprite Icon => null;
 
-            public void OnAcquired(IOfferingHost host)
+            public void OnAcquired(IRunHost host)
             {
             }
         }
@@ -301,7 +302,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IWeaponLoadout weapon;

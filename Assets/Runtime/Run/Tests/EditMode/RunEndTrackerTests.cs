@@ -250,8 +250,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
             var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
-            var builds = new List<OfferingBuildChangedSignal>();
-            bus.Subscribe<OfferingBuildChangedSignal>(builds.Add);
+            var builds = new List<BoonBuildChangedSignal>();
+            bus.Subscribe<BoonBuildChangedSignal>(builds.Add);
             var shopIcon = CreateSprite();
             var draftIcon = CreateSprite();
 
@@ -313,8 +313,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
             var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
-            var builds = new List<OfferingBuildChangedSignal>();
-            bus.Subscribe<OfferingBuildChangedSignal>(builds.Add);
+            var builds = new List<BoonBuildChangedSignal>();
+            bus.Subscribe<BoonBuildChangedSignal>(builds.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
             bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin" });
@@ -333,9 +333,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var player = new FakeHasHealth(bus, 10f);
             var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
             var session = new FakeRunSession("starter_weapon", "starter_ability");
-            var builds = new List<OfferingBuildChangedSignal>();
+            var builds = new List<BoonBuildChangedSignal>();
             RunEndedSignal? ended = null;
-            bus.Subscribe<OfferingBuildChangedSignal>(builds.Add);
+            bus.Subscribe<BoonBuildChangedSignal>(builds.Add);
             bus.Subscribe<RunEndedSignal>(signal => ended = signal);
 
             using var tracker = new RunEndTracker(
@@ -423,8 +423,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             var bus = new SignalBus();
             var player = new FakeHasHealth(bus, 10f);
-            var builds = new List<OfferingBuildChangedSignal>();
-            bus.Subscribe<OfferingBuildChangedSignal>(builds.Add);
+            var builds = new List<BoonBuildChangedSignal>();
+            bus.Subscribe<BoonBuildChangedSignal>(builds.Add);
 
             using var tracker = new RunEndTracker(
                 player,

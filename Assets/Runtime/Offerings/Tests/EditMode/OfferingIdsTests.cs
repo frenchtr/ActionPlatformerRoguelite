@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
@@ -98,9 +99,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
 
-            public bool CanOffer(IOfferingHost host) => true;
+            public bool CanOffer(IRunHost host) => true;
 
-            public void Apply(IOfferingHost host)
+            public void Apply(IRunHost host)
             {
             }
         }

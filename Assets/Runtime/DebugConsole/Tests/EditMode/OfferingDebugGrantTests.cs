@@ -381,7 +381,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             public IHealth Health => null;
         }
 
-        private sealed class Host : IOfferingHost, IHasHealth
+        private sealed class Host : IRunHost, IHasHealth
         {
             private readonly Dictionary<System.Type, object> capabilities = new();
 

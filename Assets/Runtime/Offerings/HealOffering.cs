@@ -1,0 +1,85 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
+{
+    [CreateAssetMenu(
+        fileName = "HealOffering",
+        menuName = "Action Platformer/Offerings/Heal")]
+    public sealed class HealOffering : ScriptableObject, IHealingSource
+    {
+        [SerializeField]
+        private string displayName;
+        [SerializeField]
+        [TextArea]
+        private string description;
+        [SerializeField]
+        private Sprite icon;
+        [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
+        private OfferingEffectType effectType;
+        [SerializeField]
+        private float amount = 25f;
+        [SerializeField]
+        private bool isUnique;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
+
+        public string DisplayName =>
+            string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public string Description => this.description;
+
+        public Sprite Icon => this.icon;
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
+
+        public float Amount => this.amount;
+
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public bool CanOffer(IRunHost host)
+        {
+            if (host == null || !host.TryGet<IHasHealth>(out _))
+            {
+                return false;
+            }
+
+            return UniqueHealRules.Allows(this.isUnique, this, host);
+        }
+
+        public void Apply(IRunHost host)
+        {
+            if (host == null)
+            {
+                return;
+            }
+
+            if (this.effects != null && this.effects.Length > 0)
+            {
+                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+                UniqueHealRules.MarkTaken(this.isUnique, this, host);
+                return;
+            }
+
+            if (this.effectType != OfferingEffectType.Heal)
+            {
+                return;
+            }
+
+            if (!host.TryGet<IHasHealth>(out var recipient) || recipient.Health == null)
+            {
+                return;
+            }
+
+            recipient.Health.Heal(this, this.amount);
+            UniqueHealRules.MarkTaken(this.isUnique, this, host);
+        }
+    }
+}

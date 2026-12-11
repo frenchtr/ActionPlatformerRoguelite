@@ -9,6 +9,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 {
@@ -130,7 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             IMana IHasMana.Mana => this.Mana;
         }
 
-        private sealed class Host : IOfferingHost
+        private sealed class Host : IRunHost
         {
             private readonly System.Collections.Generic.Dictionary<System.Type, object> map = new();
 

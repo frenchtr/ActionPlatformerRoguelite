@@ -423,7 +423,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
 
             public HealthBehaviour Health { get; }
 
-            public OfferingHostBehaviour OfferingHost => null;
+            public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet { get; }
         }
@@ -442,9 +442,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
 
             public int ApplyCount { get; private set; }
 
-            public bool CanOffer(IOfferingHost host) => true;
+            public bool CanOffer(IRunHost host) => true;
 
-            public void Apply(IOfferingHost host)
+            public void Apply(IRunHost host)
             {
                 this.ApplyCount++;
             }

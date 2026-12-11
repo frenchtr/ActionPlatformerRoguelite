@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 238639ddca5f79eb682a362d2cad74d6, type: 3}
   m_Name: Second Wind
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.OfferingDefinition
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.HealOffering
   displayName: Second Wind
   description: Restore 12 health.
   icon: {fileID: 21300000, guid: a1baf4b4687830b469a4ecfe62586aae, type: 3}
