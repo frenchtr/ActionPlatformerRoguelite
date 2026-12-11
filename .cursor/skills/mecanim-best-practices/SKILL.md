@@ -30,7 +30,7 @@ Source: Will Armstrong, [Unite 2016 — Mecanim Bonsai: Lessons from Firewatch a
 
 Rebuild with **Tools/Player/Build Mecanim Animator**. That menu also rewires the player, horde, elite, and boss prefabs.
 
-The motor owns velocity. `CharacterAnimator` forces `applyRootMotion` off every write. Leave it off.
+The motor owns velocity. `applyRootMotion` stays off. The dash pose is the in-place clip, and dash travel comes from the sampled horizontal curve on `DashModule`. Locomotion, jump, and backstep stay on the motor.
 
 ## The graph already here
 
@@ -201,7 +201,7 @@ Mecanim change:
 - [ ] Controller stays generated from PlayerAnimatorBuilder
 - [ ] New parameter is a constant on CharacterAnimationParameters
 - [ ] Pose math snaps inactive weights to 0
-- [ ] CharacterAnimator is the only writer; root motion stays off
+- [ ] CharacterAnimator is the only parameter writer; dash travel is the sampled curve on DashModule, applied by the motor
 - [ ] Layer has one job, a mask if it is partial, default weight 0 if it is an action
 - [ ] Blend tree uses manual thresholds; duplicate a clip to hold a band
 - [ ] Spoke returns to Empty, or sub-state leaves only through Exit

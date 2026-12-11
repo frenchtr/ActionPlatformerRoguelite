@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: After the First
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: after-the-first
-  displayName: After the First
-  description: You hit weakly until the first kill, then harder, and you take more the whole time.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Executioner
+  description: "Until your first kill, weapon hits deal half damage. After that they deal 35% more. You take 25% more damage."
+  icon: {fileID: 21300000, guid: ceed7554df4e7094792781437451853a, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 51
