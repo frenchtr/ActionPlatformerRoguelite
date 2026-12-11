@@ -31,21 +31,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         public void Initialize()
         {
             this.view.Hide();
-            this.view.ReturnToHubClicked += this.OnReturnToHubClicked;
+            this.view.CloseClicked += this.OnReturnToHubClicked;
             this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
             this.signalBus.Subscribe<PlayerDefeatCompletedSignal>(this.OnDefeatCompleted);
         }
 
         public void Dispose()
         {
-            this.view.ReturnToHubClicked -= this.OnReturnToHubClicked;
+            this.view.CloseClicked -= this.OnReturnToHubClicked;
             this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
             this.signalBus.Unsubscribe<PlayerDefeatCompletedSignal>(this.OnDefeatCompleted);
         }
 
-        public void Present(RunSummaryData summary)
+        public void Present(RunSummaryData summary, bool offerEndlessContinue = false)
         {
-            this.view.Show(Map(summary));
+            var presentation = Map(summary);
+            this.view.Show(new RunSummaryPresentation
+            {
+                Title = presentation.Title,
+                DetailsText = presentation.DetailsText,
+                Build = presentation.Build,
+                OfferEndlessContinue = offerEndlessContinue,
+            });
         }
 
         public static RunSummaryPresentation Map(RunSummaryData summary)

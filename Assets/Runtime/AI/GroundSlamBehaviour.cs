@@ -35,6 +35,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.GroundSlam;
 
+        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+
         internal Vector3 LockedCenter => this.shape.Center;
 
         protected override void Awake()

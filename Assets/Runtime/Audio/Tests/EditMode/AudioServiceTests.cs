@@ -47,7 +47,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             Assert.AreEqual(2, this.service.GetPoolSize(AudioBus.Music));
             Assert.AreEqual(1, this.service.GetPoolSize(AudioBus.Ambience));
             Assert.AreEqual(2, this.service.GetPoolSize(AudioBus.Stinger));
-            Assert.AreEqual(16, this.service.GetPoolSize(AudioBus.Sfx));
+            Assert.AreEqual(2, this.service.GetPoolSize(AudioBus.Sfx));
+            Assert.AreEqual(8, this.service.GetPoolSize(AudioBus.SfxImpact));
+            Assert.AreEqual(4, this.service.GetPoolSize(AudioBus.SfxWhoosh));
+            Assert.AreEqual(4, this.service.GetPoolSize(AudioBus.SfxFoley));
             Assert.AreEqual(4, this.service.GetPoolSize(AudioBus.Ui));
         }
 
@@ -122,6 +125,65 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void PlayAt_IsSpatialAndIgnoresTheSharedInterval()
+        {
+            this.service.Initialize();
+            var cue = CreateCue(AudioBus.Sfx, voiceCap: 2, minInterval: 10f);
+            var first = new Vector3(4f, 1f, 0f);
+            var second = new Vector3(-7f, 1f, 0f);
+
+            this.service.PlayAt(cue, first);
+            this.service.PlayAt(cue, second);
+
+            Assert.AreEqual(2, this.service.CountActiveVoices(cue));
+            var source = this.service.GetVoiceSource(cue);
+            Assert.IsNotNull(source);
+            Assert.AreEqual(first.x, source.transform.position.x, 0.001f);
+            Assert.AreEqual(1f, source.spatialBlend, 0.001f);
+            Assert.AreEqual(0f, source.dopplerLevel, 0.001f);
+            Assert.AreEqual(18f, source.minDistance, 0.001f);
+            Assert.AreEqual(45f, source.maxDistance, 0.001f);
+            Assert.AreEqual(AudioRolloffMode.Linear, source.rolloffMode);
+
+            var flatCue = CreateCue(AudioBus.Sfx, voiceCap: 1, minInterval: 0f);
+            this.service.PlayAt(flatCue, second);
+            var spatial = this.service.GetVoiceSource(flatCue);
+            this.service.Play(flatCue);
+            Assert.AreEqual(0f, spatial.spatialBlend, 0.001f);
+            Assert.AreEqual(Vector3.zero, spatial.transform.localPosition);
+            Object.DestroyImmediate(cue);
+            Object.DestroyImmediate(flatCue);
+        }
+
+        [Test]
+        public void Play_WithVolume_SetsTheVoiceAndClamps()
+        {
+            this.service.Initialize();
+            var cue = CreateCue(AudioBus.Sfx, voiceCap: 1, minInterval: 0f);
+
+            this.service.Play(cue, 0.35f);
+            Assert.AreEqual(0.35f, this.service.GetVoiceVolume(cue), 0.001f);
+
+            this.service.Play(cue, 2f);
+            Assert.AreEqual(1f, this.service.GetVoiceVolume(cue), 0.001f);
+
+            Object.DestroyImmediate(cue);
+        }
+
+        [Test]
+        public void Play_VolumeDb_ScalesTheRequestedVolume()
+        {
+            this.service.Initialize();
+            var cue = CreateCue(AudioBus.SfxImpact, voiceCap: 1, minInterval: 0f);
+            SetField(cue, "volumeDb", -6f);
+
+            this.service.Play(cue, 1f);
+
+            Assert.AreEqual(Mathf.Pow(10f, -6f / 20f), this.service.GetVoiceVolume(cue), 0.001f);
+            Object.DestroyImmediate(cue);
+        }
+
+        [Test]
         public void Play_RespectsMinInterval()
         {
             this.service.Initialize();
@@ -168,6 +230,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             const string MixerPath = "Assets/Runtime/Audio/DefaultAudioMixer.mixer";
             var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
             Assert.IsNotNull(mixer);
+            AssertHasGroup(mixer, "Impacts");
+            AssertHasGroup(mixer, "Whooshes");
+            AssertHasGroup(mixer, "Foley");
+            AssertHasGroup(mixer, "SFX Trim");
 
             var snapshots = new Dictionary<AudioSnapshotId, AudioMixerSnapshot>();
             var assets = AssetDatabase.LoadAllAssetsAtPath(MixerPath);
@@ -222,7 +288,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             Assert.DoesNotThrow(() => this.service.Initialize());
             Assert.IsTrue(this.service.IsInitialized);
-            Assert.AreEqual(16, this.service.GetPoolSize(AudioBus.Sfx));
+            Assert.AreEqual(2, this.service.GetPoolSize(AudioBus.Sfx));
+            Assert.AreEqual(8, this.service.GetPoolSize(AudioBus.SfxImpact));
+            Assert.AreEqual(4, this.service.GetPoolSize(AudioBus.SfxWhoosh));
+            Assert.AreEqual(4, this.service.GetPoolSize(AudioBus.SfxFoley));
+        }
+
+        private static void AssertHasGroup(AudioMixer mixer, string name)
+        {
+            var matches = mixer.FindMatchingGroups(name);
+            Assert.IsNotNull(matches, name);
+            var found = false;
+            for (var i = 0; i < matches.Length; i++)
+            {
+                if (matches[i] != null && matches[i].name == name)
+                {
+                    found = true;
+                    break;
+                }
+            }
+
+            Assert.IsTrue(found, name);
         }
 
         private SoundCue CreateCue(AudioBus bus, int voiceCap, float minInterval)

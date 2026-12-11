@@ -2,6 +2,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
+using UnityEngine.TestTools;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Tests.EditMode
@@ -30,6 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Tests.EditMode
                 Assert.That(director.IsDormant, Is.True);
                 Assert.That(director.HasBegun, Is.False);
 
+                LogAssert.Expect(LogType.Error, "[RoomWaveDirector] FirstArena missing formation");
                 room.UnlockInhabitants();
 
                 Assert.That(room.InhabitantsUnlocked, Is.True);
@@ -65,6 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Tests.EditMode
 
                 Assert.That(director.HasBegun, Is.False, "Room enter must not wake locked inhabitants.");
 
+                LogAssert.Expect(LogType.Error, "[RoomWaveDirector] FirstArena missing formation");
                 room.UnlockInhabitants();
                 Assert.That(director.HasBegun, Is.True);
             }

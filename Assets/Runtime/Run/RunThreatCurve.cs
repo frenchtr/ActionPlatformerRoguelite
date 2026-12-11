@@ -5,11 +5,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
     /// Depth curve for a run. t = 0 on the first combat room and t = 1 on the boss.
-    /// Health lerps 1 → 2.5 and damage lerps 1 → 1.7. Movement and telegraphs stay put.
+    /// Health lerps 1 → 1.4 and damage lerps 1 → 1.7. Movement and telegraphs stay put.
     /// </summary>
     public static class RunThreatCurve
     {
-        public const float MaxHealthMultiplier = 2.5f;
+        public const float MaxHealthMultiplier = 1.4f;
 
         public const float MaxDamageMultiplier = 1.7f;
 

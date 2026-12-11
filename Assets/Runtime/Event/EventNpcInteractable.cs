@@ -1,6 +1,8 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -12,9 +14,9 @@ using UnityEngine.InputSystem;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 {
     /// <summary>
-    /// Event NPC. While the player stands in the trigger, press Interact to open a dialog.
-    /// Each option grants one offering of a different kind, the same way a room reward does,
-    /// then the room clears once. The NPC cannot be used again.
+    /// Event NPC. While the player stands in the trigger, press Interact to play a conversation.
+    /// Invokes in that conversation run their own listeners. When the conversation ends, the room clears once.
+    /// The NPC cannot be used again.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class EventNpcInteractable : MonoBehaviour
@@ -37,34 +39,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         private string playerTag = "Player";
 
         [SerializeField]
-        private string promptLabel = "[E] Talk";
+        private string promptLabel = "Talk";
 
         [SerializeField]
-        private string npcLine = LanternKeeperChoices.Line;
+        private ConversationAsset conversation;
 
         [SerializeField]
-        private string optionGrudge = LanternKeeperChoices.Grudge;
-
-        [SerializeField]
-        private string optionWound = LanternKeeperChoices.Wound;
-
-        [SerializeField]
-        private string optionNothing = LanternKeeperChoices.Nothing;
-
-        [SerializeField]
-        private string replyGrudge = LanternKeeperChoices.GrudgeReply;
-
-        [SerializeField]
-        private string replyWound = LanternKeeperChoices.WoundReply;
-
-        [SerializeField]
-        private string replyNothing = LanternKeeperChoices.NothingReply;
+        private RewardService rewardService;
 
         [SerializeField]
         private CompositeOfferingPool offeringPool;
-
-        [SerializeField]
-        private ScriptablePlayerService playerService;
 
         private Collider triggerCollider;
         private InputAction interact;
@@ -73,6 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         private bool dialogOpen;
         private bool choiceSpent;
         private bool cleared;
+        private ConversationPlayer activeConversation;
 
         public bool IsCleared => this.cleared;
 
@@ -129,8 +114,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         }
 
         /// <summary>
-        /// Opens the dialog overlay. The room stays sealed until the player confirms a choice,
-        /// which grants the offering and calls <see cref="TryClear"/>.
+        /// Plays the conversation. The room stays sealed until it ends, which calls <see cref="TryClear"/>.
         /// </summary>
         public bool TryOpenDialog()
         {
@@ -139,23 +123,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
                 return false;
             }
 
-            if (this.uiService == null
-                || !this.uiService.PushEventDialog(
-                    this.npcLine,
-                    this.optionGrudge,
-                    this.optionWound,
-                    this.optionNothing,
-                    this.OnDialogChosen,
-                    new[]
-                    {
-                        ReplyOrDefault(this.replyGrudge, LanternKeeperChoices.GrudgeReply),
-                        ReplyOrDefault(this.replyWound, LanternKeeperChoices.WoundReply),
-                        ReplyOrDefault(this.replyNothing, LanternKeeperChoices.NothingReply),
-                    }))
+            if (this.uiService == null || this.conversation == null)
             {
                 return false;
             }
 
+            this.rewardService?.BindPool(this.offeringPool);
+            var player = new ConversationPlayer();
+            var started = player.TryStart(
+                this.conversation,
+                new UiConversationDialog(this.uiService),
+                this.OnConversationFinished);
+            if (!started)
+            {
+                this.rewardService?.ClearPool(this.offeringPool);
+                return false;
+            }
+
+            if (!player.IsRunning)
+            {
+                return true;
+            }
+
+            this.activeConversation = player;
             this.dialogOpen = true;
             this.PublishPrompt(false);
             ISignalBus acceptedBus = this.signalBus;
@@ -163,61 +153,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
             return true;
         }
 
-        private void OnDialogChosen(int optionIndex)
+        private void OnConversationFinished()
         {
+            this.rewardService?.ClearPool(this.offeringPool);
             this.dialogOpen = false;
-            if (optionIndex < 0 || this.choiceSpent)
+            this.activeConversation = null;
+            if (this.choiceSpent)
             {
                 return;
             }
 
             this.choiceSpent = true;
-            this.TryGrant(optionIndex);
             this.TryClear();
-        }
-
-        /// <summary>
-        /// Draws one offering of the chosen kind from the room-reward pool and applies it
-        /// the same way a room-reward pick does. A miss still leaves the choice spent.
-        /// </summary>
-        private bool TryGrant(int optionIndex)
-        {
-            if (!LanternKeeperChoices.TryGetKind(optionIndex, out var kind))
-            {
-                return false;
-            }
-
-            if (this.offeringPool == null || this.signalBus == null)
-            {
-                return false;
-            }
-
-            var host = this.ResolveHost();
-            var offering = this.offeringPool.DrawOfKind(kind, host);
-            if (offering == null)
-            {
-                Debug.LogWarning($"[EventNpc] No {kind} offering could be drawn.", this);
-                return false;
-            }
-
-            OfferingGrant.ApplyAsRoomReward(offering, host, this.signalBus);
-            return true;
-        }
-
-        private IOfferingHost ResolveHost()
-        {
-            var bound = this.playerService?.Player?.OfferingHost;
-            if (bound != null)
-            {
-                return bound;
-            }
-
-            return Object.FindFirstObjectByType<OfferingHostBehaviour>();
-        }
-
-        private static string ReplyOrDefault(string serialized, string fallback)
-        {
-            return string.IsNullOrWhiteSpace(serialized) ? fallback : serialized;
         }
 
         private bool IsUnavailable()
@@ -227,7 +174,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
         /// <summary>
         /// Publishes one <see cref="RoomClearedSignal"/> for the parent room, the same
-        /// clear combat rooms publish, so the banner, stinger, and gold grant run.
+        /// clear combat rooms publish, so the banner and stinger run. Event clears
+        /// opt into the flat gold purse; combat gold is paid per kill.
         /// A second call does nothing.
         /// </summary>
         public bool TryClear()
@@ -250,6 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
             bus.Publish(new RoomClearedSignal
             {
                 RoomId = roomId,
+                GrantFlatGold = true,
             });
             return true;
         }

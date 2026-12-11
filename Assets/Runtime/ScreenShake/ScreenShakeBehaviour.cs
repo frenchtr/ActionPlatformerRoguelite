@@ -62,6 +62,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             this.Bus?.Subscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.Bus?.Subscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
             this.Bus?.Subscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
+            this.Bus?.Subscribe<WeaponImpactShakeSignal>(this.OnWeaponImpact);
         }
 
         private void OnDisable()
@@ -70,6 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             this.Bus?.Unsubscribe<CombatImpactSignal>(this.OnCombatImpact);
             this.Bus?.Unsubscribe<AttackDeflectedSignal>(this.OnAttackDeflected);
             this.Bus?.Unsubscribe<EnemyAttackPhaseSignal>(this.OnEnemyAttackPhase);
+            this.Bus?.Unsubscribe<WeaponImpactShakeSignal>(this.OnWeaponImpact);
         }
 
         private static Vector3 DirectionalVelocity(
@@ -156,6 +158,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake
             this.TryShake(ScreenShakeClassifier.Classify(
                 signal,
                 settings.ParryReferenceAmount));
+        }
+
+        private void OnWeaponImpact(WeaponImpactShakeSignal signal)
+        {
+            if (this.impulseSource == null || signal.Force <= 0f)
+            {
+                return;
+            }
+
+            var settings = this.velocity ?? new ScreenShakeVelocitySettings();
+            var direction = ScreenShakeDirection.ForHit(signal.Source, signal.Target as Component);
+            this.impulseSource.GenerateImpulseWithVelocity(
+                DirectionalVelocity(direction, settings, signal.Force));
         }
 
         private void TryShake(ScreenShakeClassifier.Result classification)

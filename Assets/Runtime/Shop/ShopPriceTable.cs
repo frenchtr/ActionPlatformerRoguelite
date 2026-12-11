@@ -18,14 +18,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         [SerializeField]
         private KindPrice[] kindPrices = Array.Empty<KindPrice>();
 
-        public int GetPrice(IOffering offering)
+        public int GetPrice(OfferingChoice choice)
         {
-            if (offering == null)
+            if (choice == null)
             {
                 return Math.Max(0, this.defaultPrice);
             }
 
-            var kind = offering.Kind;
+            var kind = choice.IsHeal ? 0 : choice.Boon != null ? (int)choice.Boon.Kind : -1;
             for (var i = 0; i < this.kindPrices.Length; i++)
             {
                 if (this.kindPrices[i].Kind == kind)
@@ -41,12 +41,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private struct KindPrice
         {
             [SerializeField]
-            private OfferingKind kind;
+            private int kind;
 
             [SerializeField]
             private int price;
 
-            public OfferingKind Kind => this.kind;
+            public int Kind => this.kind;
 
             public int Price => this.price;
         }

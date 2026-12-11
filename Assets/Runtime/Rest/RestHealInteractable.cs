@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
         private string playerTag = "Player";
 
         [SerializeField]
-        private string promptLabel = "[E] Rest";
+        private string promptLabel = "Rest";
 
         private Collider triggerCollider;
         private bool playerInRange;

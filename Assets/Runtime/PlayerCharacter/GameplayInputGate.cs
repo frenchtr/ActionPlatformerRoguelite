@@ -20,6 +20,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public event Action<bool> LockChanged;
 
+        /// <summary>
+        /// Drops lock state left on loaded gate assets when domain reload is disabled.
+        /// Runs before scene <c>OnEnable</c>, so the next session does not inherit a UI lock
+        /// from a Play Mode exit while a screen was open. Does not notify
+        /// <see cref="LockChanged"/>: nothing from the new session is subscribed yet.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetAllGatesOnSubsystemRegistration()
+        {
+            var gates = Resources.FindObjectsOfTypeAll<GameplayInputGate>();
+            for (var i = 0; i < gates.Length; i++)
+            {
+                gates[i].ResetRuntimeState();
+            }
+        }
+
+        /// <summary>
+        /// Clears reasons and any deferred UI unlock without notifying listeners.
+        /// </summary>
+        internal void ResetRuntimeState()
+        {
+            this.CancelDeferredPop();
+            this.reasons.Clear();
+            this.LockChanged = null;
+        }
+
         public void PushLock(string reason)
         {
             if (string.IsNullOrEmpty(reason))

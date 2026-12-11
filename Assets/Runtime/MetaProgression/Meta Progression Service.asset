@@ -18,3 +18,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d04364696d3c48968a019b59f7198d24, type: 2}
   - {fileID: 11400000, guid: 548a1dcb8d98435e9f919d41120a8f2d, type: 2}
   - {fileID: 11400000, guid: c5d9e2a17b4f4e8c9a1d6f0b3e7c4a85, type: 2}
+  startingWeapons: {fileID: 11400000, guid: d44f631be709725d2b0f4e8a3c6d9f15, type: 2}
