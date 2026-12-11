@@ -188,24 +188,103 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(this.weapon.IsDrawing, Is.True);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(this.weapon.ArrowLoaded, Is.True);
             Assert.That(FindArrow(), Is.Null);
 
             this.weapon.BeforeUpdate(this.Context(default, 0f));
             Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ArrowLoaded, Is.True);
+            Assert.That(FindArrow(), Is.Null);
 
             this.weapon.BeforeUpdate(this.Context(
                 new CharacterCommand { AttackDown = true, AttackHeld = true },
                 0f));
             this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, 0.75f));
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
 
+            this.BeginDraw();
+            Assert.That(this.weapon.BowPoseSkipsPull, Is.True);
+            Assert.That(
+                this.weapon.DrawPoseElapsed,
+                Is.EqualTo(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare).Within(0.001f));
+
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
+                0f));
+            Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+
+            this.Release();
+            var light = FindArrow();
+            Assert.That(light, Is.Not.Null);
+            Assert.That(light.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+            Assert.That(light.Pierces, Is.False);
+            Object.DestroyImmediate(light.gameObject);
+            this.Step(1f);
+
+            this.BeginDraw();
+            this.HoldFire(0.75f);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
             Assert.That(this.weapon.IsDrawing, Is.True);
             Assert.That(FindArrow(), Is.Null);
 
-            this.weapon.BeforeUpdate(this.Context(default, 0f));
-            var arrow = FindArrow();
-            Assert.That(arrow, Is.Not.Null);
-            Assert.That(arrow.Damage, Is.EqualTo(30f).Within(0.001f));
+            this.Release();
+            var heavy = FindArrow();
+            Assert.That(heavy, Is.Not.Null);
+            Assert.That(heavy.Damage, Is.EqualTo(30f).Within(0.001f));
+            Assert.That(heavy.Pierces, Is.True);
+        }
+
+        [Test]
+        public void Draw_UsesThePrefabManeuver_AndEvasionCancelsIt()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/Weapon/Bow.prefab");
+            var tuned = prefab.GetComponentInChildren<BowDrawManeuver>(true);
+            Assert.That(tuned.MoveSpeedScale, Is.EqualTo(0.35f).Within(0.001f));
+            Assert.That(tuned.JumpHeightScale, Is.EqualTo(0.25f).Within(0.001f));
+
+            var move = this.player.AddComponent<MoveModule>();
+            move.MaxStableSpeed = 8f;
+            move.StableMovementSharpness = 100f;
+            var jump = this.player.AddComponent<JumpModule>();
+            jump.JumpSpeed = 12f;
+            var dash = this.player.AddComponent<DashModule>();
+            var backstep = this.player.AddComponent<BackstepModule>();
+            InvokeMessage(move, "Awake");
+            InvokeMessage(jump, "Awake");
+            InvokeMessage(dash, "Awake");
+            InvokeMessage(backstep, "Awake");
+
+            var walking = this.Simulate(
+                new CharacterCommand { BlockDown = true, BlockHeld = true, MoveX = 1f, JumpDown = true, JumpHeld = true },
+                0.05f);
+
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f * 0.35f).Within(0.001f));
+            Assert.That(jump.HeightScale, Is.EqualTo(0.25f).Within(0.001f));
+            Assert.That(walking.x, Is.EqualTo(8f * 0.35f).Within(0.05f));
+            Assert.That(walking.y, Is.EqualTo(12f * Mathf.Sqrt(0.25f)).Within(0.001f));
+
+            this.Simulate(new CharacterCommand { BlockHeld = true, DashDown = true }, 0.016f);
+            Assert.That(dash.IsDashing, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(jump.HeightScale, Is.EqualTo(1f).Within(0.001f));
+
+            this.Simulate(default, 1f);
+            Assert.That(dash.IsDashing, Is.False);
+
+            this.Simulate(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0f);
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f * 0.35f).Within(0.001f));
+
+            this.Simulate(new CharacterCommand { BlockHeld = true, BackstepDown = true }, 0.016f);
+            Assert.That(backstep.IsBackstepping, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(jump.HeightScale, Is.EqualTo(1f).Within(0.001f));
         }
 
         [Test]
@@ -522,6 +601,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(FindArrow(), Is.Not.Null);
             Assert.That(this.weapon.IsDrawing, Is.False);
+        }
+
+        [Test]
+        public void BlockRelease_WhileAttackIsHeld_LowersWithoutLoosing()
+        {
+            this.BeginDraw();
+            this.HoldFire(0.4f);
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, 0f));
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.ArrowLoaded, Is.True);
+        }
+
+        [Test]
+        public void AttackHeldThroughRecovery_DoesNotDraw()
+        {
+            this.ReleaseTap();
+            Object.DestroyImmediate(FindArrow().gameObject);
+
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, 0.5f));
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void ReleasingDuringThePull_LeavesTheBowUnloaded()
+        {
+            this.BeginDraw();
+            this.Draw(0.05f);
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+
+            Assert.That(this.weapon.ArrowLoaded, Is.False);
+            Assert.That(this.weapon.DrawPoseElapsed, Is.EqualTo(0f).Within(0.001f));
         }
 
         [Test]
@@ -873,19 +988,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
         private void Release()
         {
-            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockHeld = true, AttackDown = true }, 0f));
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { BlockHeld = true, AttackReleased = true },
+                0f));
         }
 
         private void ReleaseTap()
         {
+            this.BeginDraw();
             this.weapon.BeforeUpdate(this.Context(
-                new CharacterCommand { BlockDown = true, BlockHeld = true, AttackDown = true },
+                new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
                 0f));
+            this.Release();
         }
 
         private void Step(float deltaTime)
         {
             this.weapon.BeforeUpdate(this.Context(default, deltaTime));
+        }
+
+        private Vector3 Simulate(CharacterCommand command, float deltaTime)
+        {
+            var context = new CharacterSimulationContext
+            {
+                Command = command,
+                FacingSign = 1,
+                DeltaTime = deltaTime,
+                Motor = new CharacterMotorSnapshot
+                {
+                    IsStableOnGround = true,
+                    FoundAnyGround = true,
+                    CharacterUp = Vector3.up,
+                    GroundNormal = Vector3.up,
+                },
+            };
+            var velocity = Vector3.zero;
+            CharacterMovementController.Simulate(
+                context,
+                this.player.GetComponents<CharacterModule>(),
+                Vector3.zero,
+                ref velocity);
+            return velocity;
         }
 
         private CharacterSimulationContext Context(CharacterCommand command, float deltaTime)

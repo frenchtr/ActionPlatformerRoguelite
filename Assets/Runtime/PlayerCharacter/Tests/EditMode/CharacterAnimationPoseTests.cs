@@ -100,23 +100,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void BowPhasePlayback_SpeedsKnockDrawAndLooseToTheTimeTheyHave()
         {
-            CharacterAnimationPose.BowMarks(0.36f, 0.67f, out var nock, out var loose, out var end);
-            Assert.That(nock, Is.EqualTo(0.36f * CharacterAnimationPose.BowNockShare).Within(0.0001f));
+            CharacterAnimationPose.BowMarks(0.36f, 0.67f, out var pull, out var knock, out var loose, out var end);
+            Assert.That(pull, Is.EqualTo(0.36f * CharacterAnimationPose.BowPullShare).Within(0.0001f));
+            Assert.That(knock, Is.EqualTo(0.36f * (CharacterAnimationPose.BowPullShare + CharacterAnimationPose.BowKnockShare)).Within(0.0001f));
             Assert.That(loose, Is.EqualTo(0.36f).Within(0.0001f));
             Assert.That(end, Is.EqualTo(0.67f).Within(0.0001f));
 
-            var nockWindow = 0.75f * CharacterAnimationPose.BowNockShare;
+            var pullWindow = 0.75f * CharacterAnimationPose.BowPullShare;
             Assert.That(
-                CharacterAnimationPose.BowPhasePlayback(0f, 0f, nock, nockWindow),
-                Is.EqualTo(nock / nockWindow).Within(0.0001f));
+                CharacterAnimationPose.BowPhasePlayback(0f, 0f, pull, pullWindow),
+                Is.EqualTo(pull / pullWindow).Within(0.0001f));
 
             var tail = end - loose;
             var recovery = 0.27f;
             Assert.That(
                 CharacterAnimationPose.BowPhasePlayback(loose, loose, end, recovery),
                 Is.EqualTo(tail / recovery).Within(0.0001f));
-            Assert.That(CharacterAnimationPose.BowPhasePlayback(loose, nock, loose, 0.2f), Is.EqualTo(0f));
-            Assert.That(CharacterAnimationPose.BowPhasePlayback(nock, nock, loose, 0f), Is.GreaterThan(1f));
+            Assert.That(CharacterAnimationPose.BowPhasePlayback(loose, knock, loose, 0.2f), Is.EqualTo(0f));
+            Assert.That(CharacterAnimationPose.BowPhasePlayback(knock, knock, loose, 0f), Is.GreaterThan(1f));
         }
 
         [Test]
