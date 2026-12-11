@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
@@ -73,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         public bool IsInPreImpactDefenseWindow =>
             this.Phase == AttackExecutionPhase.Telegraph
             && this.preImpactDefenseWindowDuration > 0f
-            && this.remaining <= this.preImpactDefenseWindowDuration;
+            && this.remaining <= this.preImpactDefenseWindowDuration + DefenseWindowGrace.Extra;
 
         /// <summary>
         /// Seconds left in the pre-impact defense window, or 0 when outside it.

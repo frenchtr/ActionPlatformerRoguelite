@@ -29,6 +29,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
         [SerializeField]
         private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
+        [SerializeField]
+        private int maxStacks;
+        [SerializeField]
+        private WeaponOfferFilter weaponFilter;
+        [SerializeField]
+        private string requiresBoonId;
+        [SerializeField]
+        private VerbLock requiresVerb;
+        [SerializeField]
+        private string[] excludedIds = System.Array.Empty<string>();
 
         public string Id => this.name;
 
@@ -54,7 +64,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
             }
 
             return UniqueBoonRules.Allows(this.isUnique, this, host)
-                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host)
+                && BoonOfferRules.Allows(
+                    host,
+                    this,
+                    this.maxStacks,
+                    this.weaponFilter,
+                    this.requiresBoonId,
+                    this.requiresVerb,
+                    this.excludedIds);
         }
 
         public void Apply(IRunHost host)
@@ -75,6 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
             }
 
             UniqueBoonRules.MarkTaken(this.isUnique, this, host);
+            BoonOfferRules.Note(host, this, this.maxStacks);
         }
     }
 }

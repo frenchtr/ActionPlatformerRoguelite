@@ -1,10 +1,12 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
-    public class BackstepModule : CharacterModule
+    public class BackstepModule : CharacterModule, IBackstepTuning
     {
         private static readonly Collider[] OverlapBuffer = new Collider[16];
 
@@ -15,6 +17,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float FollowUpWindow = 0.2f;
         public const float LungeSpeed = 12f;
         public const float LungeSeconds = 0.16f;
+
+        private float baselineCooldown = 0.45f;
+
+        float IBackstepTuning.Cooldown
+        {
+            get => this.Cooldown;
+            set => this.Cooldown = Mathf.Max(ReduceBackstepCooldownEffect.MinimumCooldown, value);
+        }
+
+        public void ResetTuning()
+        {
+            this.Cooldown = this.baselineCooldown;
+        }
 
         [SerializeField]
         private ScriptableAudioService audioService;
@@ -88,6 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.bodyCapsule = this.GetComponent<CapsuleCollider>();
             this.selfHealth = this.GetComponent<IHasHealth>()
                 ?? this.GetComponentInChildren<IHasHealth>(true);
+            this.baselineCooldown = this.Cooldown;
         }
 
         private void OnDisable()
@@ -132,11 +148,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
+            var rules = this.GetComponent<BoonRulesBehaviour>();
             if (!this.IsBackstepping
                 && context.Command.BackstepDown
                 && this.cooldownRemaining <= 0f
                 && this.CanBackstep(context)
-                && !this.IsDashInProgress())
+                && !this.IsDashInProgress()
+                && (rules == null || !rules.IsLocked(VerbLock.Backstep)))
             {
                 this.BeginBackstep(context);
             }
@@ -200,6 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.audioService?.Play(this.backstepCue);
             this.BeginPassThrough();
             this.BeginInvulnerabilityWindow();
+            this.GetComponent<BoonRulesBehaviour>()?.OnBackstep();
 
             if (!context.Motor.IsStableOnGround)
             {

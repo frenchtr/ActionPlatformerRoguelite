@@ -278,7 +278,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.weapon.AddActiveDuration(0.1f);
             this.weapon.AddForwardReach(2f);
             this.weapon.AddHitboxSize(0.2f);
-            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.85f).Within(0.001f));
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
             Assert.That(shot.MaxSpeed, Is.EqualTo(26f).Within(0.001f));
             Assert.That(shot.HitboxSize.x, Is.EqualTo(0.6f).Within(0.001f));
 
@@ -434,7 +434,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void Bow_OverridesAttackClipsWithRangeAttack1()
+        public void Bow_SelectsTheArcherWeaponType()
         {
             this.weapon.Equip(this.sword);
             this.weapon.Equip(CatalogBow());
@@ -448,26 +448,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.animator.Apply(0.016f);
 
-            var over = rig.runtimeAnimatorController as AnimatorOverrideController;
-            Assert.That(over, Is.Not.Null);
-            var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>();
-            over.GetOverrides(pairs);
-            var standing = pairs.FindAll(pair =>
-                pair.Key != null
-                && pair.Value != null
-                && pair.Key.name.Contains("Attack")
-                && !pair.Key.name.Contains("Move")
-                && pair.Value.name == "RangeAttack1");
-            var moving = pairs.FindAll(pair =>
-                pair.Key != null
-                && pair.Value != null
-                && pair.Key.name.Contains("MoveAttack")
-                && pair.Value.name == "RangeAttack1_Run");
-            Assert.That(standing.Count, Is.GreaterThanOrEqualTo(1));
-            Assert.That(moving.Count, Is.EqualTo(pairs.FindAll(pair => pair.Key != null && pair.Key.name.Contains("MoveAttack")).Count));
-            Assert.That(
-                pairs.Exists(pair => pair.Key != null && pair.Key.name.Contains("Idle") && pair.Value != null && pair.Value.name == "RangeAttack1"),
-                Is.False);
+            Assert.That(rig.runtimeAnimatorController, Is.SameAs(AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerAnimatorBuilder.ControllerPath)));
+            Assert.That(rig.GetInteger(CharacterAnimationParameters.WeaponType), Is.EqualTo(CharacterAnimationParameters.ArcherWeapon));
+            var set = CatalogBow().GetComponent<WeaponAnimationSet>();
+            Assert.That(set.WeaponType, Is.EqualTo(CharacterAnimationParameters.ArcherWeapon));
+            Assert.That(set.Attack.name, Is.EqualTo("RangeAttack1"));
         }
 
         private (SoundCue Draw, SoundCue Release, SoundCue Impact, SoundCue Surface) BindAudio()

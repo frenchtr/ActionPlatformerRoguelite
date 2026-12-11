@@ -243,6 +243,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 relics.Clear();
             }
 
+            if (host.TryGet<IBoonRules>(out var rules))
+            {
+                rules.Clear();
+            }
+
+            if (host.TryGet<IBoonStacks>(out var stacks))
+            {
+                stacks.Clear();
+            }
+
             if (host.TryGet<ITakenBoons>(out var takenBoons))
             {
                 takenBoons.Clear();
@@ -333,6 +343,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             if (host.TryGet<IJumpTuning>(out var jumpTuning))
             {
                 jumpTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IBackstepTuning>(out var backstepTuning))
+            {
+                backstepTuning.ResetTuning();
+            }
+
+            if (host.TryGet<DefenseWindowGrace>(out var grace))
+            {
+                grace.ResetTuning();
             }
         }
 
