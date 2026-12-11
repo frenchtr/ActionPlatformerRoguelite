@@ -2,6 +2,7 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEditor;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
@@ -10,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
 {
     /// <summary>
     /// Locks coupler/enter wiring on Synty kitbash modules so Room.Enter and Gate throat
-    /// stay aligned with Travis's intentional coupler spans (±60 Gate, ±110 Arena, ±65 Crossroads).
+    /// stay aligned with Travis's intentional coupler spans (±60 Gate/Shop, ±110 Arena, ±65 Crossroads).
     /// </summary>
     public class SyntyKitbashSeamVolumeTests
     {
@@ -22,6 +23,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
 
         private const string CrossroadsPrefabPath =
             "Assets/Scenes/SyntyKitbash/EnchantedForestCrossroads.prefab";
+
+        private const string ShopPrefabPath =
+            "Assets/Scenes/SyntyKitbash/EnchantedForestShop.prefab";
 
         [Test]
         public void GateScenePrefab_UsesSyntyModuleWithThroatAndCouplerSpanEnter()
@@ -131,6 +135,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
 
                 Assert.That(FindChildNamed(root.transform, "DestinationA"), Is.Not.Null);
                 Assert.That(FindChildNamed(root.transform, "DestinationB"), Is.Not.Null);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        [Test]
+        public void Shop_EnterSpansCouplers_AndKeepsShopCounter()
+        {
+            var root = PrefabUtility.LoadPrefabContents(ShopPrefabPath);
+            try
+            {
+                Assert.That(root.name, Is.EqualTo("EnchantedForestShop"));
+
+                var module = root.GetComponent<LevelModule>();
+                Assert.That(module, Is.Not.Null);
+                Assert.That(
+                    module.PreviousCoupler.transform.localPosition.x,
+                    Is.EqualTo(-60f).Within(0.01f),
+                    "Preserve Travis Shop coupler span.");
+                Assert.That(
+                    module.NextCoupler.transform.localPosition.x,
+                    Is.EqualTo(60f).Within(0.01f),
+                    "Preserve Travis Shop coupler span.");
+
+                var room = root.GetComponent<RoomModule>();
+                Assert.That(room, Is.Not.Null);
+                Assert.That(room.RoomType, Is.EqualTo(RoomType.Shop));
+                Assert.That(room.RoomId, Is.EqualTo("Shop"));
+
+                var enter = FindEnterSize(root);
+                Assert.That(
+                    enter.x,
+                    Is.GreaterThanOrEqualTo(120f),
+                    "Enter must cover coupler-to-coupler so Shop RoomEntered fires at the seam.");
+                Assert.That(
+                    enter.z,
+                    Is.GreaterThanOrEqualTo(24f),
+                    "Enter Z must cover dense kitbash GroundFill so presence is not missed on the play pad.");
+
+                Assert.That(
+                    root.GetComponentInChildren<ShopCounterInteractable>(true),
+                    Is.Not.Null,
+                    "Shop counter interactable must remain on the Synty stall.");
+
+                var gates = root.transform.Find("Gates");
+                Assert.That(gates, Is.Not.Null);
+                Assert.That(
+                    gates.gameObject.activeSelf,
+                    Is.True,
+                    "Shop keeps Synty door visuals (not a competing Gate module).");
             }
             finally
             {
