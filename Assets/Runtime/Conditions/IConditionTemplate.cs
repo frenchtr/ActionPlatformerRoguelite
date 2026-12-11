@@ -10,6 +10,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 
         Sprite Icon { get; }
 
+        /// <summary>
+        /// When true, the condition tracker does not show this condition.
+        /// The condition still applies.
+        /// </summary>
+        bool Hidden { get; }
+
         float Duration { get; }
 
         int MaxStacks { get; }

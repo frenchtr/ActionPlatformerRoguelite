@@ -46,34 +46,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
         }
 
         [Test]
-        public void Classify_PlayerHitByBossContact_IsIncomingContactBoss()
-        {
-            var bossGo = new GameObject("Boss");
-            try
-            {
-                bossGo.AddComponent<BossMarker>();
-                var contact = bossGo.AddComponent<ContactDamageBehaviour>();
-
-                var result = ScreenShakeClassifier.Classify(
-                    new DamagedSignal
-                    {
-                        Source = contact,
-                        Target = this.playerHealth,
-                        Amount = 5f,
-                    },
-                    this.playerService);
-
-                Assert.That(result.ShouldShake, Is.True);
-                Assert.That(result.Kind, Is.EqualTo(ScreenShakeAttackKind.IncomingContact));
-                Assert.That(result.Tier, Is.EqualTo(ScreenShakeEnemyTier.Boss));
-            }
-            finally
-            {
-                Object.DestroyImmediate(bossGo);
-            }
-        }
-
-        [Test]
         public void Classify_PlayerHitByBossStrike_IsIncomingStrikeBoss()
         {
             var bossGo = new GameObject("Boss");
@@ -204,14 +176,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
             try
             {
                 attackerGo.AddComponent<EliteMarker>();
-                var contact = attackerGo.AddComponent<ContactDamageBehaviour>();
+                var attack = attackerGo.AddComponent<FakePlayerDamageSource>();
                 var victimHealth = victimGo.AddComponent<HealthBehaviour>();
                 victimGo.AddComponent<EliteMarker>();
 
                 var result = ScreenShakeClassifier.Classify(
                     new DamagedSignal
                     {
-                        Source = contact,
+                        Source = attack,
                         Target = victimHealth,
                         Amount = 10f,
                     },
@@ -251,13 +223,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
             try
             {
                 bossGo.AddComponent<BossMarker>();
-                var contact = bossGo.AddComponent<ContactDamageBehaviour>();
+                var strike = bossGo.AddComponent<GroundSlamBehaviour>();
 
                 var result = ScreenShakeClassifier.Classify(
                     new CombatImpactSignal
                     {
                         Kind = CombatImpactKind.TimedBlock,
-                        Source = contact,
+                        Source = strike,
                         Target = this.playerHealth,
                         Amount = 22f,
                     },
@@ -311,7 +283,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
 
             public HealthBehaviour Health { get; set; }
 
-            public OfferingHostBehaviour OfferingHost => null;
+            public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet => null;
         }

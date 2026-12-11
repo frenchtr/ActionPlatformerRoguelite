@@ -5,7 +5,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Health;
 using ManaModel = TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana.Mana;
 
@@ -21,9 +20,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
         private static readonly Collider[] OverlapBuffer = new Collider[16];
 
         [SerializeField]
-        private InputActionAsset actions;
-
-        [SerializeField]
         private ScriptableSignalBus signalBus;
 
         [SerializeField]
@@ -33,15 +29,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
         private string playerTag = "Player";
 
         [SerializeField]
-        private string promptLabel = "[E] Rest";
+        private string promptLabel = "Rest";
 
         private Collider triggerCollider;
-        private InputAction interact;
         private bool playerInRange;
+        private CharacterCommandSource playerSource;
         private bool promptPublished;
         private bool spent;
 
         public bool IsSpent => this.spent;
+
+        public bool CanAcceptInteract => this.playerInRange && !this.spent && !this.IsInputLocked();
 
         private void Awake()
         {
@@ -52,22 +50,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
             }
         }
 
-        private void OnEnable()
-        {
-            if (this.actions == null)
-            {
-                return;
-            }
-
-            var map = this.actions.FindActionMap("Player", throwIfNotFound: false);
-            this.interact = map?.FindAction("Interact", throwIfNotFound: false);
-            this.interact?.Enable();
-        }
-
         private void OnDisable()
         {
-            this.interact = null;
             this.playerInRange = false;
+            this.playerSource = null;
             this.PublishPrompt(false);
         }
 
@@ -88,8 +74,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
             }
 
             this.PublishPrompt(true);
+        }
 
-            if (this.interact != null && this.interact.WasPressedThisFrame())
+        private void LateUpdate()
+        {
+            if (this.spent || this.IsInputLocked() || !this.playerInRange)
+            {
+                return;
+            }
+
+            if (this.playerSource != null
+                && this.playerSource.isActiveAndEnabled
+                && this.playerSource.TryTakeInteract())
             {
                 this.TryRestoreFromOverlap();
             }
@@ -178,6 +174,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
         private void RefreshPlayerInRange()
         {
             this.playerInRange = false;
+            this.playerSource = null;
             if (this.triggerCollider == null)
             {
                 return;
@@ -213,6 +210,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
                 if (hit != null && this.IsPlayer(hit))
                 {
                     this.playerInRange = true;
+                    this.playerSource = FindActiveCommandSource(hit);
                     return;
                 }
             }
@@ -243,6 +241,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
         private bool IsInputLocked()
         {
             return this.inputGate != null && this.inputGate.IsLocked;
+        }
+
+        private static CharacterCommandSource FindActiveCommandSource(Collider hit)
+        {
+            return CharacterCommandSource.FindActiveOn(hit);
         }
 
         private bool IsPlayer(Collider other)

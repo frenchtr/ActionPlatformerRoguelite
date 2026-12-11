@@ -5,5 +5,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         StartingGold = 0,
         StartingMaxHp = 1,
         UnlockRelic = 2,
+        AdditionalOfferingRerolls = 3,
     }
 }

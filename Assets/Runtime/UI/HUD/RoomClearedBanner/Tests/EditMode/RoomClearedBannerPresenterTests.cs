@@ -40,6 +40,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.RoomClea
         }
 
         [Test]
+        public void RoomCleared_WhenClearFanfareSuppressed_DoesNotPlay()
+        {
+            var view = new FakeView();
+            var bus = new SignalBus();
+            var presenter = new RoomClearedBannerPresenter(view, bus);
+            presenter.Initialize();
+
+            bus.Publish(new RoomClearedSignal
+            {
+                RoomId = "Boss",
+                SuppressClearFanfare = true,
+            });
+
+            Assert.That(view.PlayCalls, Is.EqualTo(0));
+            presenter.Dispose();
+        }
+
+        [Test]
         public void RoomCleared_WhilePlaying_IgnoresRetrigger()
         {
             var view = new FakeView();

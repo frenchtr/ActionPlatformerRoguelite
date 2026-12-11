@@ -14,16 +14,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public const float DelayBeforeSpawn = 0.5f;
 
-        public static WaveDefinition[] CreateDefaultWaves()
+        public static int[] CreateDefaultBudgets()
         {
-            return new[]
-            {
-                new WaveDefinition
-                {
-                    Count = EnemyCount,
-                    DelayBeforeSpawn = DelayBeforeSpawn,
-                },
-            };
+            return new[] { EnemyCount };
         }
     }
 }

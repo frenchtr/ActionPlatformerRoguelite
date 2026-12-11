@@ -55,6 +55,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             this.templates.Add(template);
         }
 
+        public void Clear()
+        {
+            this.templates.Clear();
+        }
+
         private void Subscribe()
         {
             if (this.isSubscribed || this.Bus == null)

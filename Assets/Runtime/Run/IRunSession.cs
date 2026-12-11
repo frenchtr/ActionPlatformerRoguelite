@@ -10,6 +10,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         void BeginRun(StarterKitDefinition kit);
 
+        void SetAbilityId(string abilityId);
+
         void EndRun();
     }
 }

@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Boss Composite Offering Pool
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.CompositeOfferingPool
   providers:
-  - {fileID: 11400000, guid: cb56815603306587ea3c5eb1b2050859, type: 2}
+  - {fileID: 11400000, guid: 07673eea536c48459d04a76ebf9ce4f1, type: 2}
+  - {fileID: 11400000, guid: dc788c7d1d8e486c8b0da5c298887a5f, type: 2}
+  - {fileID: 11400000, guid: f2b8d6a79c1e4f53cd0e6c7d8e9f0a1b, type: 2}

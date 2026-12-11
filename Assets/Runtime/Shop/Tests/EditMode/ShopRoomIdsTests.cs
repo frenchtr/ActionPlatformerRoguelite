@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 {
@@ -72,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
                 IReadOnlyList<ShopStockItem> Draw()
                 {
                     drawCount++;
-                    return new List<ShopStockItem> { new(new NamedOffering($"Item{drawCount}"), 10) };
+                    return new List<ShopStockItem> { new(OfferingChoice.FromBoon(new NamedBoon($"Item{drawCount}")), 10) };
                 }
 
                 var stockA = ledger.GetOrCreate(first.RoomId, Draw);
@@ -85,8 +87,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
                 Assert.AreNotSame(stockA, stockB);
                 Assert.IsTrue(againA[0].IsSold);
                 Assert.IsFalse(stockB[0].IsSold);
-                Assert.AreEqual("Item1", againA[0].Offering.DisplayName);
-                Assert.AreEqual("Item2", stockB[0].Offering.DisplayName);
+                Assert.AreEqual("Item1", againA[0].Choice.DisplayName);
+                Assert.AreEqual("Item2", stockB[0].Choice.DisplayName);
             }
             finally
             {
@@ -104,12 +106,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             return room;
         }
 
-        private sealed class NamedOffering : IOffering
+        private sealed class NamedBoon : IBoon
         {
-            public NamedOffering(string displayName)
+            public NamedBoon(string displayName)
             {
+                this.Id = displayName;
                 this.DisplayName = displayName;
             }
+
+            public string Id { get; }
 
             public string DisplayName { get; }
 
@@ -117,11 +122,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
             public Sprite Icon => null;
 
-            public OfferingKind Kind => OfferingKind.Sustain;
+            public BoonKind Kind => BoonKind.StatUpgrade;
 
-            public bool CanOffer(IOfferingHost host) => true;
+            public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
 
-            public void Apply(IOfferingHost host)
+            public bool CanApply(IRunHost host) => true;
+
+            public void Apply(IRunHost host)
             {
             }
         }

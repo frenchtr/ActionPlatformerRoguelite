@@ -8,6 +8,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using ExperienceModel = TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.Experience;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
@@ -22,7 +23,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var experience = new FakeHasExperience(3);
             var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
             var ended = new List<RunEndedSignal>();
+            var defeatCompletions = 0;
             bus.Subscribe<RunEndedSignal>(ended.Add);
+            bus.Subscribe<PlayerDefeatCompletedSignal>(_ => defeatCompletions++);
 
             using var tracker = new RunEndTracker(player, experience, bus, wallet, startTimeOverride: 0f);
 
@@ -36,6 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended[0].Summary.Level, Is.EqualTo(3));
             Assert.That(ended[0].Summary.CurrencyEarned, Is.EqualTo(2)); // level-1
             Assert.That(wallet.Balance, Is.EqualTo(2));
+            Assert.That(defeatCompletions, Is.EqualTo(0));
         }
 
         [Test]
@@ -67,7 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(signal => ended = signal);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(2), bus, wallet, startTimeOverride: 0f);
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin" });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Iron Skin" });
             bus.Publish(new KilledSignal { Target = new FakeHasHealth(bus, 1f) });
 
             tracker.EndRun(RunOutcome.Victory);
@@ -159,7 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(_ => ended++);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(2), bus, wallet, startTimeOverride: 0f);
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin" });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Iron Skin" });
             bus.Publish(new KilledSignal { Target = new FakeHasHealth(bus, 1f) });
             tracker.EndRun(RunOutcome.Victory);
 
@@ -196,7 +200,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 wallet,
                 session,
                 startTimeOverride: 0f);
-            bus.Publish(new OfferingTakenSignal
+            bus.Publish(new BoonGrantedSignal
             {
                 DisplayName = "Iron Skin",
                 Description = "Tough hide",
@@ -227,7 +231,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(signal => ended = signal);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            bus.Publish(new OfferingTakenSignal
+            bus.Publish(new BoonGrantedSignal
             {
                 DisplayName = "Shop Heal",
                 Description = "Bought",
@@ -238,6 +242,122 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended.Value.Summary.Build.Count, Is.EqualTo(1));
             Assert.That(ended.Value.Summary.Build[0].Title, Is.EqualTo("Shop Heal"));
             Assert.That(ended.Value.Summary.Build[0].Source, Is.EqualTo(RunChoiceSource.Shop));
+        }
+
+        [Test]
+        public void OfferingBuildChanged_PublishesTakesInOrder_IncludingShopAndDraft()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var builds = new List<BoonBuildChangedSignal>();
+            bus.Subscribe<BoonBuildChangedSignal>(builds.Add);
+            var shopIcon = CreateSprite();
+            var draftIcon = CreateSprite();
+
+            try
+            {
+                using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+                bus.Publish(new BoonGrantedSignal
+                {
+                    Id = "shop-heal",
+                    DisplayName = "Shop Heal",
+                    Description = "Bought",
+                    Icon = shopIcon,
+                    Source = RunChoiceSource.Shop,
+                });
+                bus.Publish(new BoonGrantedSignal
+                {
+                    Id = "iron-skin",
+                    DisplayName = "Iron Skin",
+                    Icon = draftIcon,
+                    Source = RunChoiceSource.Offering,
+                });
+                bus.Publish(new BoonGrantedSignal
+                {
+                    Id = "iron-skin",
+                    DisplayName = "Iron Skin",
+                    Icon = draftIcon,
+                    Source = RunChoiceSource.Offering,
+                });
+                bus.Publish(new BoonGrantedSignal
+                {
+                    DisplayName = string.Empty,
+                    Icon = shopIcon,
+                    Source = RunChoiceSource.Offering,
+                });
+
+                Assert.That(tracker.Build.Count, Is.EqualTo(3));
+                Assert.That(builds.Count, Is.EqualTo(3));
+                Assert.That(builds[2].Build.Count, Is.EqualTo(3));
+                Assert.That(builds[2].Build[0].Id, Is.EqualTo("shop-heal"));
+                Assert.That(builds[2].Build[0].Title, Is.EqualTo("Shop Heal"));
+                Assert.That(builds[2].Build[0].Source, Is.EqualTo(RunChoiceSource.Shop));
+                Assert.That(builds[2].Build[0].Icon, Is.SameAs(shopIcon));
+                Assert.That(builds[2].Build[1].Id, Is.EqualTo("iron-skin"));
+                Assert.That(builds[2].Build[1].Source, Is.EqualTo(RunChoiceSource.Offering));
+                Assert.That(builds[2].Build[1].Icon, Is.SameAs(draftIcon));
+                Assert.That(builds[2].Build[2].Id, Is.EqualTo("iron-skin"));
+                Assert.That(builds[2].Build[2].Icon, Is.SameAs(draftIcon));
+            }
+            finally
+            {
+                DestroySprite(shopIcon);
+                DestroySprite(draftIcon);
+            }
+        }
+
+        [Test]
+        public void OfferingBuildChanged_ResetForNewRun_PublishesEmptyBuild()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var builds = new List<BoonBuildChangedSignal>();
+            bus.Subscribe<BoonBuildChangedSignal>(builds.Add);
+
+            using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Iron Skin" });
+            tracker.ResetForNewRun(startTimeOverride: 0f);
+
+            Assert.That(builds.Count, Is.EqualTo(2));
+            Assert.That(builds[1].Build, Is.Not.Null);
+            Assert.That(builds[1].Build.Count, Is.EqualTo(0));
+            Assert.That(tracker.Build.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void OfferingBuildChanged_EndRun_DoesNotPublishStarterRows()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var session = new FakeRunSession("starter_weapon", "starter_ability");
+            var builds = new List<BoonBuildChangedSignal>();
+            RunEndedSignal? ended = null;
+            bus.Subscribe<BoonBuildChangedSignal>(builds.Add);
+            bus.Subscribe<RunEndedSignal>(signal => ended = signal);
+
+            using var tracker = new RunEndTracker(
+                player,
+                new FakeHasExperience(1),
+                bus,
+                wallet,
+                session,
+                startTimeOverride: 0f);
+            bus.Publish(new BoonGrantedSignal
+            {
+                DisplayName = "Iron Skin",
+                Source = RunChoiceSource.Offering,
+            });
+
+            tracker.EndRun(RunOutcome.Death);
+
+            Assert.That(builds.Count, Is.EqualTo(1));
+            Assert.That(builds[0].Build.Count, Is.EqualTo(1));
+            Assert.That(builds[0].Build[0].Source, Is.EqualTo(RunChoiceSource.Offering));
+            Assert.That(ended.Value.Summary.Build.Count, Is.EqualTo(3));
+            Assert.That(ended.Value.Summary.Build[0].Source, Is.EqualTo(RunChoiceSource.Starter));
         }
 
         [TestCase(RunOutcome.Death)]
@@ -298,6 +418,75 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(experience.Current.Value, Is.EqualTo(0f));
         }
 
+        [Test]
+        public void TryRemoveLatestChoice_DropsNewestNonStarter_AndPublishes()
+        {
+            var bus = new SignalBus();
+            var player = new FakeHasHealth(bus, 10f);
+            var builds = new List<BoonBuildChangedSignal>();
+            bus.Subscribe<BoonBuildChangedSignal>(builds.Add);
+
+            using var tracker = new RunEndTracker(
+                player,
+                new FakeHasExperience(1),
+                bus,
+                wallet: null,
+                startTimeOverride: 0f);
+            bus.Publish(new BoonGrantedSignal
+            {
+                Id = "sword",
+                DisplayName = "Sword",
+                Source = RunChoiceSource.Starter,
+            });
+            bus.Publish(new BoonGrantedSignal
+            {
+                Id = "IronSkin",
+                DisplayName = "Iron Skin",
+                Source = RunChoiceSource.Offering,
+            });
+            bus.Publish(new BoonGrantedSignal
+            {
+                Id = "ironskin",
+                DisplayName = "Iron Skin Again",
+                Source = RunChoiceSource.Offering,
+            });
+            builds.Clear();
+
+            Assert.That(tracker.TryRemoveLatestChoice("IRONSKIN"), Is.True);
+            Assert.That(tracker.Build.Count, Is.EqualTo(2));
+            Assert.That(tracker.Build[1].Title, Is.EqualTo("Iron Skin"));
+            Assert.That(builds.Count, Is.EqualTo(1));
+            Assert.That(builds[0].Build.Count, Is.EqualTo(2));
+
+            Assert.That(tracker.TryRemoveLatestChoice("ironskin"), Is.True);
+            Assert.That(tracker.Build.Count, Is.EqualTo(1));
+            Assert.That(tracker.Build[0].Source, Is.EqualTo(RunChoiceSource.Starter));
+            Assert.That(tracker.TryRemoveLatestChoice("sword"), Is.False);
+            Assert.That(tracker.Build.Count, Is.EqualTo(1));
+            Assert.That(tracker.TryRemoveLatestChoice("missing"), Is.False);
+        }
+
+        private static Sprite CreateSprite()
+        {
+            var texture = new Texture2D(2, 2);
+            return Sprite.Create(texture, new Rect(0f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f));
+        }
+
+        private static void DestroySprite(Sprite sprite)
+        {
+            if (sprite == null)
+            {
+                return;
+            }
+
+            var texture = sprite.texture;
+            Object.DestroyImmediate(sprite);
+            if (texture != null)
+            {
+                Object.DestroyImmediate(texture);
+            }
+        }
+
         private sealed class RealExperienceHolder : IHasExperience
         {
             public IExperience Experience { get; set; }
@@ -319,6 +508,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             public void BeginRun(StarterKitDefinition kit)
             {
+            }
+
+            public void SetAbilityId(string abilityId)
+            {
+                this.AbilityId = abilityId ?? string.Empty;
             }
 
             public void EndRun()
