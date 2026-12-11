@@ -58,7 +58,7 @@ Lifecycle on `UIScreen`: `OnWillShow` → `OnShown` → `OnWillHide` → `OnHidd
 | Overlay screen | Offering (level-up choice) | `Assets/Runtime/UI/Screens/<Name>/`, hosted on Overlays at runtime |
 | Exclusive screen | Pause, Run Summary (end of run) | `Assets/Runtime/UI/Screens/<Name>/`, hosted on Screens |
 
-Offering is an **Overlay**, not an exclusive Screen: modal, pauses gameplay, HUD remains.
+Offering is an **Overlay**, not an exclusive Screen: modal, pauses gameplay, HUD remains. The window title stays "Choose an Offering". A card in that window is an Offering. Accepting a lasting card grants a **Boon** (relic, evolution, stat, weapon, ability, or max-health upgrade) that stays on the character for the run. Accepting a heal applies the instant and grants nothing. The active-icon HUD (`Assets/Runtime/UI/HUD/ActiveBoons/`) shows Boons taken this run, including ones granted by the shop, the starter kit, or an event without opening the window. Heals do not appear there. `PendingOfferingBadge` stays an Offering widget: it counts window choices still waiting.
 
 ### Deferred offering queue (APR-138)
 

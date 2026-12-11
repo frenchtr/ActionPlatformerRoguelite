@@ -52,6 +52,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.LeapSlam;
 
+        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+
         internal bool ArcLaunched => this.leap != null && this.leap.ArcLaunched;
 
         internal float ScheduledArcDuration => this.leap.ScheduledArcDuration;

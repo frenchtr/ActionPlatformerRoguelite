@@ -30,6 +30,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             set => this.riposteDamageMultiplier = Mathf.Max(0f, value);
         }
 
+        /// <summary>
+        /// Added on top of <see cref="Damage"/> for one heavy cast. Zero on a light swing.
+        /// </summary>
+        public float HeavyDamageBonus { get; set; }
+
         public void Apply(AbilityContext context)
         {
             if (context?.Targets == null || context.Owner == null)
@@ -55,7 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
                 var riposteTarget = FindRiposte(target);
                 var amount = RiposteDamage.Resolve(
-                    this.damage,
+                    Mathf.Max(0f, this.damage + this.HeavyDamageBonus),
                     this.riposteDamageMultiplier,
                     riposteTarget,
                     out var wasRiposte);

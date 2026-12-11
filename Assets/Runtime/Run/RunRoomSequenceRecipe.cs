@@ -23,8 +23,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [SerializeField]
         [Min(0f)]
-        [Tooltip("Added to enemy health and damage per encounter room reached, once endless is active.")]
+        [Tooltip("Added to enemy health per encounter room reached, once endless is active.")]
         private float enemyStatScalePerRoom = 0.04f;
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Added to enemy damage per encounter room reached, once endless is active.")]
+        private float enemyDamageScalePerRoom = 0.015f;
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("XP a cleared combat room is assumed to pay when judging whether the player is ahead. Unset assets (0) use 120.")]
+        private float xpPerCombatRoom = PlayerLevelEnemyScale.DefaultXpPerCombatRoom;
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Enemy health and damage added per level the player is ahead of the combat rooms already cleared. Unset assets (0) use 0.08. Never reduces a room.")]
+        private float scalePerSurplusLevel = PlayerLevelEnemyScale.DefaultScalePerSurplusLevel;
 
         [SerializeField]
         private RunRoomTypePool[] midRoomPools =
@@ -107,10 +122,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.endlessRoomsBetweenBosses < 1 ? 20 : this.endlessRoomsBetweenBosses;
 
         /// <summary>
-        /// Health and damage added per encounter room reached during endless. Unset assets (0) use 0.04.
+        /// Health added per encounter room reached during endless. Unset assets (0) use 0.04.
         /// </summary>
         public float EnemyStatScalePerRoom =>
             this.enemyStatScalePerRoom <= 0f ? 0.04f : this.enemyStatScalePerRoom;
+
+        /// <summary>
+        /// Damage added per encounter room reached during endless. Unset assets (0) use 0.015.
+        /// </summary>
+        public float EnemyDamageScalePerRoom =>
+            this.enemyDamageScalePerRoom <= 0f ? 0.015f : this.enemyDamageScalePerRoom;
+
+        /// <summary>
+        /// XP a combat room is assumed to pay for the level-surplus check. Unset assets (0) use 120.
+        /// </summary>
+        public float XpPerCombatRoom =>
+            this.xpPerCombatRoom <= 0f
+                ? PlayerLevelEnemyScale.DefaultXpPerCombatRoom
+                : this.xpPerCombatRoom;
+
+        /// <summary>
+        /// Health and damage added per level above the pace those rooms imply. Unset assets (0) use 0.08.
+        /// </summary>
+        public float ScalePerSurplusLevel =>
+            this.scalePerSurplusLevel <= 0f
+                ? PlayerLevelEnemyScale.DefaultScalePerSurplusLevel
+                : this.scalePerSurplusLevel;
 
         public RunRoomTypePool[] MidRoomPools => this.midRoomPools;
 
@@ -137,10 +174,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.midRoomCount = Mathf.Max(1, count);
         }
 
-        public void SetEndlessTuning(int roomsBetweenBosses, float statScalePerRoom)
+        public void SetEndlessTuning(int roomsBetweenBosses, float healthScalePerRoom, float damageScalePerRoom = 0.015f)
         {
             this.endlessRoomsBetweenBosses = Mathf.Max(1, roomsBetweenBosses);
-            this.enemyStatScalePerRoom = Mathf.Max(0f, statScalePerRoom);
+            this.enemyStatScalePerRoom = Mathf.Max(0f, healthScalePerRoom);
+            this.enemyDamageScalePerRoom = Mathf.Max(0f, damageScalePerRoom);
         }
 
         public void SetMidRoomPools(RunRoomTypePool[] pools)
