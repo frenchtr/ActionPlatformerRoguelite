@@ -221,6 +221,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
                 serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
+                serialized.FindProperty("swingClip").objectReferenceValue = clips.Attack;
+                serialized.FindProperty("backstepAttack").objectReferenceValue = clips.MoveAttack;
                 CharacterPresentationBuilder.AssignFootsteps(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 

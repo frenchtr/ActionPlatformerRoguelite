@@ -1540,6 +1540,8 @@ MonoBehaviour:
   speedDampSeconds: 0.08
   swingStrikeTime: 0.31199676
   swingWindowSeconds: 0.08
+  swingClip: {fileID: 7400000, guid: e926077eba5f2034499fb0f5fee0b287, type: 3}
+  backstepAttack: {fileID: 7400000, guid: 3b4e0de17ab9c4c44808f1d3fc49e913, type: 3}
   footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
 --- !u!114 &3985084959001399241
