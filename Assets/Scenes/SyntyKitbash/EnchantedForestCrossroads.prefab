@@ -543,11 +543,11 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2415752880674943776}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 0.75, b: 0.45, a: 1}
-  m_Intensity: 1.3
+  m_Intensity: 0
   m_Range: 4.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -2227,11 +2227,11 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6646685736895351961}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
   m_Color: {r: 0.55, g: 0.7, b: 1, a: 1}
-  m_Intensity: 1.3
+  m_Intensity: 0
   m_Range: 4.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -12296,6 +12296,17 @@ MonoBehaviour:
   pedestalRenderer: {fileID: 0}
   feedbackLights:
   - {fileID: 4581505646609349939}
+  idleLightIntensity: 0
+  selectedLightIntensity: 1.3
+  lightIntensityTweenSettings:
+    duration: 0.28
+    ease: 9
+    cycles: 1
+    cycleMode: 0
+    startDelay: 0
+    endDelay: 0
+    useUnscaledTime: 0
+    updateType: 0
 --- !u!114 &9022002002002002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12317,6 +12328,17 @@ MonoBehaviour:
   pedestalRenderer: {fileID: 0}
   feedbackLights:
   - {fileID: 5675893003731611862}
+  idleLightIntensity: 0
+  selectedLightIntensity: 1.3
+  lightIntensityTweenSettings:
+    duration: 0.28
+    ease: 9
+    cycles: 1
+    cycleMode: 0
+    startDelay: 0
+    endDelay: 0
+    useUnscaledTime: 0
+    updateType: 0
 --- !u!114 &9022002002002003
 MonoBehaviour:
   m_ObjectHideFlags: 0

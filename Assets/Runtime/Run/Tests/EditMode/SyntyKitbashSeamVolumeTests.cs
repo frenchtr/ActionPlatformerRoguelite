@@ -166,23 +166,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 Assert.That(
                     GetFeedbackLight(interactableA),
                     Is.SameAs(lightA),
-                    "DestinationA must toggle Lighting/RuneA.");
+                    "DestinationA must drive Lighting/RuneA intensity.");
                 Assert.That(
                     GetFeedbackLight(interactableB),
                     Is.SameAs(lightB),
-                    "DestinationB must toggle Lighting/RuneD.");
-                Assert.That(lightA.enabled, Is.False, "Unselected path pad lights start disabled.");
-                Assert.That(lightB.enabled, Is.False, "Unselected path pad lights start disabled.");
+                    "DestinationB must drive Lighting/RuneD intensity.");
+                Assert.That(lightA.enabled, Is.True, "Path-pad lights stay enabled.");
+                Assert.That(lightB.enabled, Is.True, "Path-pad lights stay enabled.");
+
+                // Prefab stores the authored selected peak; interactable snaps idle on Awake in play,
+                // and SetHighlighted(false) snaps idle in EditMode.
+                interactableA.SetHighlighted(false);
+                interactableB.SetHighlighted(false);
+                Assert.That(lightA.intensity, Is.EqualTo(0f).Within(0.001f));
+                Assert.That(lightB.intensity, Is.EqualTo(0f).Within(0.001f));
 
                 interactableA.SetHighlighted(true);
                 interactableB.SetHighlighted(false);
                 Assert.That(lightA.enabled, Is.True);
-                Assert.That(lightB.enabled, Is.False);
+                Assert.That(lightB.enabled, Is.True);
+                Assert.That(lightA.intensity, Is.GreaterThan(0.5f));
+                Assert.That(lightB.intensity, Is.EqualTo(0f).Within(0.001f));
 
                 interactableA.SetHighlighted(false);
                 interactableB.SetHighlighted(true);
-                Assert.That(lightA.enabled, Is.False);
-                Assert.That(lightB.enabled, Is.True);
+                Assert.That(lightA.intensity, Is.EqualTo(0f).Within(0.001f));
+                Assert.That(lightB.intensity, Is.GreaterThan(0.5f));
             }
             finally
             {

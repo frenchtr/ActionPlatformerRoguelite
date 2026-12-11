@@ -131,10 +131,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             var feedbackLight = lightGo.AddComponent<Light>();
             feedbackLight.type = LightType.Point;
             feedbackLight.color = new Color(1f, 0.85f, 0.35f);
+            // Authored peak; CrossroadsDestinationInteractable snaps/tweens to idle until selected.
             feedbackLight.intensity = 1.6f;
             feedbackLight.range = 4.5f;
             feedbackLight.shadows = LightShadows.None;
-            feedbackLight.enabled = false;
+            feedbackLight.enabled = true;
 
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true;

@@ -1,4 +1,5 @@
 using System;
+using PrimeTween;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
@@ -43,6 +44,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         [SerializeField]
         private Light[] feedbackLights;
 
+        [SerializeField]
+        [Tooltip("Idle path-pad light intensity (lights stay enabled).")]
+        private float idleLightIntensity = 0f;
+
+        [SerializeField]
+        [Tooltip("Selected / activated path-pad light intensity.")]
+        private float selectedLightIntensity = 1.3f;
+
+        [SerializeField]
+        private TweenSettings lightIntensityTweenSettings = new(0.28f, Ease.OutCubic);
+
         private Collider triggerCollider;
         private InputAction interact;
         private bool playerInRange;
@@ -80,16 +92,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 this.pedestalBaseScale = renderer.transform.localScale;
             }
 
-            this.ApplySelectionVisual();
+            this.ApplySelectionVisual(animate: false);
         }
 
         /// <summary>
-        /// Kitbash / art path: enable these lights when selected, disable when idle.
+        /// Kitbash / art path: tween these lights between idle and selected intensity.
+        /// Lights stay enabled; intensity is the selection cue.
         /// </summary>
         public void SetFeedbackLights(params Light[] lights)
         {
             this.feedbackLights = lights;
-            this.ApplySelectionVisual();
+            if (lights != null)
+            {
+                for (var i = 0; i < lights.Length; i++)
+                {
+                    var light = lights[i];
+                    if (light == null)
+                    {
+                        continue;
+                    }
+
+                    // Prefer authored intensity as the selected peak when above idle.
+                    if (light.intensity > this.idleLightIntensity + 0.01f)
+                    {
+                        this.selectedLightIntensity = light.intensity;
+                    }
+
+                    light.enabled = true;
+                }
+            }
+
+            this.ApplySelectionVisual(animate: false);
         }
 
         public void SetLabel(TextMesh mesh)
@@ -125,7 +158,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         public void SetHighlighted(bool highlighted)
         {
             this.selected = highlighted;
-            this.ApplySelectionVisual();
+            this.ApplySelectionVisual(animate: true);
         }
 
         /// <summary>
@@ -160,13 +193,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 this.pedestalBaseScale = this.pedestalRenderer.transform.localScale;
             }
 
-            // Idle until branch controller highlights a path (lights start disabled).
-            this.ApplySelectionVisual();
-        }
-
-        private void OnEnable()
-        {
-            this.BindInteractAction();
+            this.CaptureSelectedIntensityFromLights();
+            // Idle until branch controller highlights a path (lights stay on at idle intensity).
+            this.ApplySelectionVisual(animate: false);
         }
 
         private void OnDisable()
@@ -174,6 +203,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             this.interact = null;
             this.playerInRange = false;
             this.PublishPrompt(false);
+            this.StopFeedbackLightTweens();
+        }
+
+        private void OnEnable()
+        {
+            this.BindInteractAction();
+        }
+
+        private void OnDestroy()
+        {
+            this.StopFeedbackLightTweens();
         }
 
         private void BindInteractAction()
@@ -211,7 +251,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
         }
 
-        private void ApplySelectionVisual()
+        private void ApplySelectionVisual(bool animate)
         {
             if (this.pedestalRenderer != null)
             {
@@ -222,6 +262,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                     : this.pedestalBaseScale;
             }
 
+            this.ApplyFeedbackLightIntensities(animate);
+        }
+
+        private void ApplyFeedbackLightIntensities(bool animate)
+        {
+            if (this.feedbackLights == null)
+            {
+                return;
+            }
+
+            var target = this.selected ? this.selectedLightIntensity : this.idleLightIntensity;
+            var shouldAnimate = animate
+                && Application.isPlaying
+                && this.lightIntensityTweenSettings.duration > 0f;
+
+            for (var i = 0; i < this.feedbackLights.Length; i++)
+            {
+                var light = this.feedbackLights[i];
+                if (light == null)
+                {
+                    continue;
+                }
+
+                light.enabled = true;
+                Tween.StopAll(light);
+                if (shouldAnimate)
+                {
+                    Tween.LightIntensity(light, target, this.lightIntensityTweenSettings);
+                }
+                else
+                {
+                    light.intensity = target;
+                }
+            }
+        }
+
+        private void CaptureSelectedIntensityFromLights()
+        {
+            if (this.feedbackLights == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.feedbackLights.Length; i++)
+            {
+                var light = this.feedbackLights[i];
+                if (light == null)
+                {
+                    continue;
+                }
+
+                if (light.intensity > this.idleLightIntensity + 0.01f)
+                {
+                    this.selectedLightIntensity = light.intensity;
+                }
+
+                light.enabled = true;
+            }
+        }
+
+        private void StopFeedbackLightTweens()
+        {
             if (this.feedbackLights == null)
             {
                 return;
@@ -232,7 +334,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 var light = this.feedbackLights[i];
                 if (light != null)
                 {
-                    light.enabled = this.selected;
+                    Tween.StopAll(light);
                 }
             }
         }

@@ -239,11 +239,11 @@ public static class BuildEnchantedForestCrossroads
         directional.shadows = LightShadows.Soft;
 
         Point(parent, "PortalGlow", new Vector3(HalfWidth - 0.5f, 3f, 0f), new Color(0.45f, 0.85f, 1f), 2.2f, 10f);
-        // Outer path-pad lights start disabled; CrossroadsDestinationInteractable enables the selected one.
-        Point(parent, "RuneA", new Vector3(-4.2f, 2.2f, 3.4f), new Color(0.55f, 0.7f, 1f), 1.3f, 4.5f, enabled: false);
+        // Outer path-pad lights stay enabled; CrossroadsDestinationInteractable tweens intensity idle↔selected.
+        Point(parent, "RuneA", new Vector3(-4.2f, 2.2f, 3.4f), new Color(0.55f, 0.7f, 1f), 1.3f, 4.5f);
         Point(parent, "RuneB", new Vector3(-1.2f, 2.2f, 4.6f), new Color(0.7f, 0.55f, 1f), 1.3f, 4.5f);
         Point(parent, "RuneC", new Vector3(1.6f, 2.2f, 4.5f), new Color(0.5f, 0.9f, 0.7f), 1.3f, 4.5f);
-        Point(parent, "RuneD", new Vector3(4.4f, 2.2f, 3.3f), new Color(1f, 0.75f, 0.45f), 1.3f, 4.5f, enabled: false);
+        Point(parent, "RuneD", new Vector3(4.4f, 2.2f, 3.3f), new Color(1f, 0.75f, 0.45f), 1.3f, 4.5f);
         Point(parent, "WestLantern", new Vector3(-7.5f, 1.3f, -2.1f), new Color(1f, 0.72f, 0.4f), 1.3f, 5f);
         Point(parent, "Clearing", new Vector3(0f, 5f, 1f), new Color(0.95f, 0.9f, 0.7f), 1.3f, 14f);
     }
@@ -254,8 +254,7 @@ public static class BuildEnchantedForestCrossroads
         Vector3 position,
         Color color,
         float intensity,
-        float range,
-        bool enabled = true)
+        float range)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -266,7 +265,7 @@ public static class BuildEnchantedForestCrossroads
         light.intensity = intensity;
         light.range = range;
         light.shadows = LightShadows.None;
-        light.enabled = enabled;
+        light.enabled = true;
     }
 
     static Transform Group(string name, Transform parent)
