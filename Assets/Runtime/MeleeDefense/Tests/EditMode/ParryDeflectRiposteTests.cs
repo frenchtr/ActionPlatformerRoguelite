@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -18,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MeleeDefense
         private RiposteVulnerabilityBehaviour riposte;
         private ScriptableSignalBus signalBus;
         private HealthBehaviour enemyHealth;
-        private AttackModule attack;
+        private WeaponModule attack;
 
         [SetUp]
         public void SetUp()
@@ -48,7 +49,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MeleeDefense
 
             this.playerGo = new GameObject("Player");
             this.playerGo.SetActive(false);
-            this.attack = this.playerGo.AddComponent<AttackModule>();
+            this.attack = this.playerGo.AddComponent<WeaponModule>();
             SetPrivate(this.attack, "damage", 20f);
             SetPrivate(this.attack, "riposteDamageMultiplier", 1.5f);
             InvokeMessage(this.attack, "Awake");

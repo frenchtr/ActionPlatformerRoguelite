@@ -1,9 +1,9 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
     [CreateAssetMenu(
         fileName = "Relic",
         menuName = "Action Platformer/Relics/Relic")]
-    public sealed class RelicDefinition : ScriptableObject, IRelic, IOffering, IHealingSource
+    public sealed class RelicDefinition : ScriptableObject, IRelic, IBoon, IHealingSource
     {
         [SerializeField]
         private string id;
@@ -23,13 +23,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         [SerializeField]
         private Sprite icon;
         [SerializeField]
-        private RelicEffectType effectType;
-        [SerializeField]
-        private float amount = 10f;
-        [SerializeField]
-        private ConditionTemplate conditionOnKill;
+        private EffectTemplate[] effects;
         [SerializeField]
         private bool requiresMetaUnlock;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private BuildTag[] leanToward = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private BuildTag[] drop = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -40,27 +44,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
         public Sprite Icon => this.icon;
 
-        public OfferingKind Kind => OfferingKind.Relic;
+        public BoonKind Kind => BoonKind.Relic;
 
-        public RelicEffectType EffectType => this.effectType;
-
-        public float Amount => this.amount;
-
-        public ConditionTemplate ConditionOnKill => this.conditionOnKill;
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public bool RequiresMetaUnlock => this.requiresMetaUnlock;
 
-        public bool CanOffer(IOfferingHost host)
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public IReadOnlyList<BuildTag> LeanToward => this.leanToward ?? System.Array.Empty<BuildTag>();
+
+        public IReadOnlyList<BuildTag> Drop => this.drop ?? System.Array.Empty<BuildTag>();
+
+        public bool CanApply(IRunHost host)
         {
             if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
             {
                 return false;
             }
 
-            return !inventory.Owns(this);
+            return !inventory.Owns(this)
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
         }
 
-        public void Apply(IOfferingHost host)
+        public void Apply(IRunHost host)
         {
             if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
             {
@@ -75,119 +83,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             this.OnAcquired(host);
         }
 
-        public void OnAcquired(IOfferingHost host)
+        public void OnAcquired(IRunHost host)
         {
             if (host == null)
             {
                 return;
             }
 
-            switch (this.effectType)
-            {
-                case RelicEffectType.IncreaseMaximumHealth:
-                    this.ApplyMaximumHealth(host);
-                    break;
-                case RelicEffectType.IncreaseWeaponDamage:
-                    this.ApplyWeaponDamage(host);
-                    break;
-                case RelicEffectType.ReduceAbilityCooldown:
-                    this.ApplyAbilityCooldown(host);
-                    break;
-                case RelicEffectType.ApplyConditionOnKill:
-                    this.ApplyConditionOnKill(host);
-                    break;
-                case RelicEffectType.AbilitiesSpendHealthInsteadOfMana:
-                    this.ApplyAbilitiesSpendHealthInsteadOfMana(host);
-                    break;
-                case RelicEffectType.EnableDashContactDamage:
-                    this.ApplyDashContactDamage(host);
-                    break;
-                case RelicEffectType.ManaBarrier:
-                    this.ApplyManaBarrier(host);
-                    break;
-            }
+            EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            this.ArmDraftDirection(host);
         }
 
-        private void ApplyMaximumHealth(IOfferingHost host)
+        private void ArmDraftDirection(IRunHost host)
         {
-            if (!host.TryGet<IHasHealth>(out var hasHealth) || hasHealth.Health == null)
+            if (this.leanToward == null || this.leanToward.Length == 0)
             {
                 return;
             }
 
-            if (hasHealth.Health is not Runtime.Health.Health health)
+            if (host.TryGet<IDraftSympathy>(out var sympathy))
             {
-                return;
+                sympathy.Arm(this.leanToward, this.drop);
             }
-
-            health.Maximum.Base += this.amount;
-            health.Heal(this, this.amount);
-        }
-
-        private void ApplyWeaponDamage(IOfferingHost host)
-        {
-            if (!host.TryGet<IWeaponLoadout>(out var loadout) || loadout.Damage is not Stat damage)
-            {
-                return;
-            }
-
-            damage.Base += this.amount;
-        }
-
-        private void ApplyAbilityCooldown(IOfferingHost host)
-        {
-            if (!host.TryGet<IAbilityLoadout>(out var loadout))
-            {
-                return;
-            }
-
-            var next = Mathf.Max(0.5f, loadout.CooldownDuration - this.amount);
-            loadout.SetCooldownDuration(next);
-        }
-
-        private void ApplyConditionOnKill(IOfferingHost host)
-        {
-            if (this.conditionOnKill == null)
-            {
-                return;
-            }
-
-            if (!host.TryGet<IConditionOnKillRelay>(out var relay))
-            {
-                return;
-            }
-
-            relay.Add(this.conditionOnKill);
-        }
-
-        private void ApplyAbilitiesSpendHealthInsteadOfMana(IOfferingHost host)
-        {
-            if (!host.TryGet<IAbilityLoadout>(out var loadout))
-            {
-                return;
-            }
-
-            loadout.ConvertManaCostToHealthCost();
-        }
-
-        private void ApplyDashContactDamage(IOfferingHost host)
-        {
-            if (!host.TryGet<IDashContactDamage>(out var dashContact))
-            {
-                return;
-            }
-
-            dashContact.Enable(this.amount);
-        }
-
-        private void ApplyManaBarrier(IOfferingHost host)
-        {
-            if (!host.TryGet<IManaBarrier>(out var barrier))
-            {
-                return;
-            }
-
-            barrier.Enable();
         }
     }
 }

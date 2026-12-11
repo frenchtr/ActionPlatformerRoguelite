@@ -63,7 +63,15 @@ Only the mapped files below were copied; full pack archives were not committed.
 - Files used:
   - `swish-7.wav`, `swish-9.wav` (pitched down) → enemy telegraph slash / swipe
   - `swish-3.wav`, `swish-5.wav` → enemy melee active slash takes (`enemy_slash_01/02`)
-  - Do not reuse this swish pack for `Player Dash` — dash uses a separate air-displacement family
+  - Do not reuse this swish pack for `Player Dash` — dash uses Dustyroom `DM-CGS-39`
+
+## Dustyroom — Casual Game Sounds
+
+- Author: Dustyroom
+- URL: https://dustyroom.com/free-casual-game-sounds/
+- License: CC0 1.0
+- Files used:
+  - `DM-CGS-39.wav` → Player Dash, via `Assets/Runtime/Audio/Containers/Player Dash.asset`
 
 ## OpenGameArt — Air Whoosh
 
@@ -72,7 +80,7 @@ Only the mapped files below were copied; full pack archives were not committed.
 - License: CC0 1.0
 - Files used:
   - `whoosh2_0.wav` (short envelopes + light blend under procedural body/air layers) → `Player/dash_whoosh_01.ogg`, `Player/dash_whoosh_02.ogg`
-  - Primary character is a procedural mid/low air-displacement whoosh (fast attack); organic OGA air is a texture layer only
+  - Those oggs are no longer bound. Player Dash plays Dustyroom `DM-CGS-39` from the Audio Random Container.
 
 ## OpenGameArt — Stone Door
 
@@ -149,13 +157,37 @@ Only the mapped files below were copied; full pack archives were not committed.
   - Fast attack (~0 ms to 10% peak), ~0.38–0.42 s, matched to SignaturePulse feedback (~0.35 s)
   - Replaces Kenney UI `confirmation_*` stand-in on the existing `Ability Cast` cue
 
+## Edoardo Gigante — SwordSoundPack
+
+- Author: Edoardo Gigante
+- URL: https://assetstore.unity.com/packages/audio/sound-fx/weapons/swordsoundpack-177824
+- License: Standard Unity Asset Store EULA (extension asset, not CC0)
+- Files stay in `Assets/ThirdParty/SwordSoundPack/`. Weapon cues reference them from Audio Random Containers under `Assets/Runtime/Audio/Containers/`. Do not copy these WAVs into `Clips/` or describe them as CC0.
+- Grouping (each take is in one container only):
+  - `SWORD_05`, `18`, `19`, `24` → Player Swing (blade whoosh)
+  - `SWORD_06`, `10`, `22`, `23` → Player Dash Swing (longer, slightly brighter)
+  - `SWORD_15`, `16`, `21`, `27` → Impact Slash (enemy active blade; brighter than the player whoosh)
+  - `SWORD_09`, `12`, `17`, `20` → Enemy Telegraph (quieter, lower windup)
+  - `SWORD_01`, `03`, `08` → Player Parry (bright blade-on-blade)
+  - `SWORD_04`, `07`, `25` → Player Timed Block
+  - `SWORD_02`, `13`, `14` → Player Block (darker, shorter)
+  - `SWORD_11`, `26`, `28` → Player Riposte
+- Containers are Manual trigger, Random playback, with pitch and volume scatter and last-take avoidance. Player dash stays on the separate air-whoosh family.
+
+## Unity Asset Store — Free Deadly Kombat
+
+- Product: Free Deadly Kombat (Asset Store product 228835)
+- License: Standard Unity Asset Store EULA (extension asset, not CC0)
+- Files stay in `Assets/ThirdParty/Deadly Kombat Free version/`. Hit cues reference them from Audio Random Containers under `Assets/Runtime/Audio/Containers/`. Do not copy these WAVs into `Clips/` or describe them as CC0.
+- `body_hit_small_11`, `20`, `23`, `79` → Hit Confirm and Player Hurt (same four takes on both cues)
+
 ## Known weak spots (replace later by swapping clips / containers)
 
-- Sword whoosh is cloth + knife, not a dedicated blade whoosh.
-- Player dash whoosh is a dedicated air-displacement family (`dash_whoosh_01/02`); further Travis polish can still swap takes in place.
+- Landed hits use the Deadly Kombat small body impacts on Hit Confirm and Player Hurt, layered with the blade whoosh. Riposte is still the sword-pack connect.
+- Player dash is Dustyroom `DM-CGS-39.wav` on `Containers/Player Dash.asset` (pitch ±120 cents, volume ±2 dB). `dash_whoosh_01/02` are no longer bound.
 - Ability cast is a procedural force-blast family (`ability_cast_01/02`); further Travis polish can still swap takes in place.
-- `impact_slash_01/02` were byte-identical to player blade takes and are no longer bound; delete or replace with unique enemy steel if you want a heavier active hit than the swish pack.
-- Player hurt has no vocal; heavier punch impacts stand in.
+- `impact_slash_01/02` were byte-identical to old player blade takes and are no longer bound. Enemy melee is the sword pack.
+- Player hurt is a body impact, not a vocal.
 - Boss sting uses a filtered impact bell until a better CC0 sting is chosen.
 - Encounter Music TEMP is quieted Battle Theme A; swap for the final combat bed when sourced.
 - Boss Music TEMP is quieted Determined Pursuit (Emma_MA); swap for a shorter authored epic boss underscore when sourced.
@@ -167,9 +199,10 @@ Only the mapped files below were copied; full pack archives were not committed.
 
 `SoundCue` keeps a primary `resource` plus optional `variants` clip pool. `AudioService`
 picks among those takes with last-take avoidance when `resource` is a single `AudioClip`.
-Prefer replacing the pool with an `AudioRandomContainer` on `resource` once authored in the
-Editor (`AudioRandomContainer` is not publicly scriptable on Unity 6000.6.7); non-clip
-resources skip the code-side pool. Player swing / dash-swing paths and enemy slash /
-telegraph paths must stay disjoint — see `AudioCueBinder.PlayerSwingClipPaths` and
-`EnemySlashClipPaths`. Pitch the Kenney one-shots down on an ARC so the arcade source
-reads darker.
+Weapon cues (swing, dash swing, enemy slash, telegraph, block, timed block, parry, riposte)
+and the body-hit cues (Hit Confirm, Player Hurt) point `resource` at an `AudioRandomContainer`
+and leave `variants` empty. The container type
+is not publicly scriptable on Unity 6000.6.7; non-clip resources skip the code-side pool.
+Player swing / dash-swing paths and enemy slash / telegraph paths must stay disjoint — see
+`CombatSfxPools`. `Tools/Audio/Rebind SoundCue Resources` will not overwrite a cue that
+already references a container.

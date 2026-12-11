@@ -12,10 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
   m_Name: Player Swing
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
-  bus: 4
-  resource: {fileID: 8300000, guid: 30f9685c0137418ab39b46e8642f5358, type: 3}
-  variants:
-  - {fileID: 8300000, guid: be2d2cba645047c6bfb7d0abea7ac0ae, type: 3}
-  - {fileID: 8300000, guid: 334130060eea49528f6227756deb8fb8, type: 3}
+  bus: 7
+  resource: {fileID: 6418180475301049370, guid: 9e6a96df4be0a8541a9ed8512f506255, type: 2}
+  variants: []
   voiceCap: 4
   minInterval: 0.05

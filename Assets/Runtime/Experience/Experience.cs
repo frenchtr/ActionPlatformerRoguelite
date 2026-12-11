@@ -16,13 +16,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
         private int level;
         private bool isProcessingLevelUps;
         private bool wasDisposed;
+        private Func<float> getXpMultiplier;
 
         public int Level => this.level;
+        public float BaseRequired => this.baseRequired;
         public Stat Current => this.current;
         public Stat Required => this.required;
 
         IStat IExperience.Current => this.current;
         IStat IExperience.Required => this.required;
+
+        public Func<float> GetXpMultiplier
+        {
+            get => this.getXpMultiplier;
+            set => this.getXpMultiplier = value;
+        }
 
         public Experience(IHasExperience entity, ISignalBus signalBus, float baseRequired, int startingLevel = 1)
         {
@@ -44,8 +52,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
             this.required.Changed += this.OnRequiredChanged;
         }
 
+        /// <summary>
+        /// Level reached after <paramref name="cumulativeXp"/>, using the same
+        /// <c>required = baseRequired * level</c> step as a live <see cref="Experience"/>.
+        /// </summary>
+        public static int LevelAfterXp(float cumulativeXp, float baseRequired, int startingLevel = 1)
+        {
+            var level = Mathf.Max(1, startingLevel);
+            var step = Mathf.Max(0f, baseRequired);
+            var remaining = cumulativeXp > 0f ? cumulativeXp : 0f;
+            var required = RequiredForLevel(step, level);
+            while (required > 0f && remaining >= required)
+            {
+                remaining -= required;
+                level++;
+                required = RequiredForLevel(step, level);
+            }
+
+            return level;
+        }
+
         public void Gain(IExperienceSource source, float amount)
         {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            var multiplier = this.getXpMultiplier?.Invoke() ?? 1f;
+            amount *= Mathf.Max(0f, multiplier);
             if (amount <= 0f)
             {
                 return;
@@ -136,7 +171,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
 
         private float CalculateRequired(int forLevel)
         {
-            return this.baseRequired * forLevel;
+            return RequiredForLevel(this.baseRequired, forLevel);
+        }
+
+        private static float RequiredForLevel(float baseRequired, int level)
+        {
+            return baseRequired * level;
         }
     }
 }

@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.RoomClearedBann
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
-            if (signal.SuppressGoldReward)
+            if (signal.SuppressGoldReward || signal.SuppressClearFanfare)
             {
                 return;
             }

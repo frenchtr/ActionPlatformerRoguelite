@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 {
@@ -6,19 +7,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
     {
         private readonly IConditionTemplate conditionTemplate;
 
-        public ApplyConditionEffect(IConditionTemplate conditionTemplate)
+        public ApplyConditionEffect(EffectSituation situation, IConditionTemplate conditionTemplate)
+            : base(situation)
         {
             this.conditionTemplate = conditionTemplate;
         }
 
-        protected override void ApplyEffect(EffectContext context)
+        protected override void InvokeEffect()
         {
             if (this.conditionTemplate == null)
             {
                 return;
             }
 
-            context.Target.Apply(this.conditionTemplate, context.Source);
+            if (this.Situation.Subject is not IConditionBank bank)
+            {
+                return;
+            }
+
+            bank.Apply(this.conditionTemplate, ResolveSourceObject(this.Situation));
+        }
+
+        private static GameObject ResolveSourceObject(EffectSituation situation)
+        {
+            if (situation.Source is GameObject gameObject)
+            {
+                return gameObject;
+            }
+
+            if (situation.Source is Condition condition)
+            {
+                return condition.Source;
+            }
+
+            if (situation.Subject is Component component)
+            {
+                return component.gameObject;
+            }
+
+            return null;
         }
     }
 }

@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
     /// <summary>
     /// Gating cost: ready when the owner can afford <see cref="Amount"/>; commit spends that health.
     /// </summary>
-    public sealed class HealthCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IHealthSpendSource
+    public sealed class HealthCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IHealthSpendSource, IAbilityDenialReporter
     {
         [SerializeField]
         private float amount = 25f;
@@ -27,6 +27,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         {
             var health = ResolveHealth(context);
             health?.Spend(this, this.amount);
+        }
+
+        public void ReportDenied(AbilityContext context)
+        {
+            var health = ResolveHealth(context);
+            health?.NotifySpendRejected(this);
         }
 
         private static IHealth ResolveHealth(AbilityContext context)
