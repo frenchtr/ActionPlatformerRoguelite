@@ -21,6 +21,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(clips.Attack), Does.Contain("Attack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("Knight Warrior"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("DashForward_S"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.DashTravel), Does.Contain("Knight@DashForward.FBX"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.DashTravel), Does.Not.Contain("_S"));
+            Assert.That(DashRootMotion.HorizontalSpeed(clips.DashTravel), Is.GreaterThan(DashRootMotion.DeltaEpsilon));
             Assert.That(AssetDatabase.GetAssetPath(clips.Backstep), Does.Contain("Knight@DashBackward.FBX"));
             Assert.That(AssetDatabase.GetAssetPath(clips.MoveAttack), Does.Contain("MoveAttack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Run), Does.Contain("Knight@Run."));
@@ -31,6 +34,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(clips.Death), Does.Contain("Knight@Death."));
             Assert.That(clips.Attack.length, Is.GreaterThan(0.2f));
             Assert.That(clips.Run.length, Is.GreaterThan(0.2f));
+        }
+
+        [Test]
+        public void PlayerController_PlaysTheInPlaceDash()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
+                PlayerAnimatorBuilder.ControllerPath);
+            Assert.That(controller, Is.Not.Null);
+            var machines = controller.layers[0].stateMachine.stateMachines.Select(child => child.stateMachine);
+            var dashMachine = machines.First(state => state.name == "Dash");
+            var locomotionMachine = machines.First(state => state.name == "Locomotion");
+            var knight = CharacterAnimationParameters.WeaponStateName(CharacterAnimationParameters.KnightWeapon);
+            var dash = dashMachine.states.Select(child => child.state).First(state => state.name == knight);
+            var locomotion = locomotionMachine.states.Select(child => child.state).First(state => state.name == knight);
+
+            Assert.That(dash.speedParameterActive, Is.True);
+            Assert.That(dash.speedParameter, Is.EqualTo(CharacterAnimationParameters.DashPlayback));
+            Assert.That(dash.cycleOffset, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(AssetDatabase.GetAssetPath(dash.motion), Does.Contain("DashForward_S"));
+            Assert.That(
+                locomotion.transitions.First(transition => transition.destinationStateMachine == dashMachine).duration,
+                Is.EqualTo(CharacterAnimationPose.DashRootEnterBlend).Within(0.001f));
+        }
+
+        [Test]
+        public void TravelClip_FrontLoadsHorizontalTravel()
+        {
+            var clips = PlayerAnimatorBuilder.ResolveClips();
+            var curve = DashTravelSampler.Sample(clips.DashTravel);
+            var end = DashRootMotion.CurveEnd(curve);
+
+            Assert.That(end, Is.GreaterThan(0.01f));
+            Assert.That(curve.Evaluate(0.5f), Is.GreaterThan(end * 0.75f));
+        }
+
+        [Test]
+        public void PlayerPrefab_StoresTheSampledDashCurve()
+        {
+            PlayerAnimatorBuilder.BakeDashTravel();
+            var clips = PlayerAnimatorBuilder.ResolveClips();
+            var sampled = DashTravelSampler.Sample(clips.DashTravel);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerAnimatorBuilder.PlayerPrefabPath);
+            var stored = new SerializedObject(prefab.GetComponent<DashModule>())
+                .FindProperty("travel")
+                .animationCurveValue;
+
+            Assert.That(DashRootMotion.CurveEnd(stored), Is.EqualTo(DashRootMotion.CurveEnd(sampled)).Within(0.02f));
+            Assert.That(stored.Evaluate(0.5f), Is.EqualTo(sampled.Evaluate(0.5f)).Within(0.05f));
         }
 
         [Test]
