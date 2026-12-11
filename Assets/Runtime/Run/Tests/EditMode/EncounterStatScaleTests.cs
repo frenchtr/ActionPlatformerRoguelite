@@ -28,8 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(recipe.EnemyDamageScalePerRoom, Is.EqualTo(0.015f).Within(0.0001f));
             Assert.That(recipe.XpPerCombatRoom, Is.EqualTo(120f).Within(0.0001f));
             Assert.That(recipe.ScalePerSurplusLevel, Is.EqualTo(0.08f).Within(0.0001f));
-            Assert.That(EventSceneNames(recipe), Does.Contain("BoonSwap"));
-            Assert.That(EventSceneNames(recipe), Does.Contain("Event"));
+            Assert.That(EventSceneNames(recipe), Is.EqualTo(new[] { "BoonSwap" }));
             Assert.That(
                 EncounterStatScale.ForSpawn(true, 31, recipe.EnemyDamageScalePerRoom),
                 Is.LessThan(EncounterStatScale.ForSpawn(true, 31, recipe.EnemyStatScalePerRoom)));

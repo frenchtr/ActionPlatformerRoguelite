@@ -24,6 +24,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 {
     public sealed class EventNpcInteractableTests
     {
+        private const string RewardLine = "Tell me what you carry.";
+
+        private const string RewardGrudge = "I carry a grudge.";
+
+        private const string RewardWound = "I carry a wound.";
+
+        private const string RewardNothing = "I carry nothing at all.";
+
+        private const string RewardGrudgeReply = "A sharp thing to carry. Let it sharpen what you swing.";
+
+        private const string RewardWoundReply = "Then let the lantern lick it clean.";
+
+        private const string RewardNothingReply =
+            "Ah. Then you have room for something borrowed. Do not ask who it belongs to.";
+
         [Test]
         public void TryClear_PublishesOneClear_ForThatRoom()
         {
@@ -113,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var root = CreateBoundRoot(layers, service, clock, gate);
             var dialog = CreateDialog(service);
             SetField(root, "eventDialogScreen", dialog);
-            var conversation = CreateLanternKeeperConversation();
+            var conversation = CreateRewardConversation();
 
             var roomObject = new GameObject("EventRoom");
             var npcObject = new GameObject("EventNpc");
@@ -138,14 +153,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(dialog.IsOpen, Is.True);
                 Assert.That(gate.IsLocked, Is.True);
                 Assert.That(Time.timeScale, Is.EqualTo(0f));
-                Assert.That(
-                    dialog.OpenLine,
-                    Is.EqualTo(
-                        "Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it."));
+                Assert.That(dialog.OpenLine, Is.EqualTo(RewardLine));
                 Assert.That(dialog.OpenOptions.Count, Is.EqualTo(3));
-                Assert.That(dialog.OpenOptions[0], Is.EqualTo("I carry a grudge."));
-                Assert.That(dialog.OpenOptions[1], Is.EqualTo("I carry a wound."));
-                Assert.That(dialog.OpenOptions[2], Is.EqualTo("I carry nothing at all."));
+                Assert.That(dialog.OpenOptions[0], Is.EqualTo(RewardGrudge));
+                Assert.That(dialog.OpenOptions[1], Is.EqualTo(RewardWound));
+                Assert.That(dialog.OpenOptions[2], Is.EqualTo(RewardNothing));
                 AssertOptionDoesNotNameTheReward(dialog.OpenOptions[0]);
                 AssertOptionDoesNotNameTheReward(dialog.OpenOptions[1]);
                 AssertOptionDoesNotNameTheReward(dialog.OpenOptions[2]);
@@ -154,7 +166,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(clears, Is.EqualTo(0));
                 Assert.That(npc.IsCleared, Is.False);
                 Assert.That(dialog.IsOpen, Is.True);
-                Assert.That(dialog.OpenLine, Is.EqualTo(LanternKeeperChoices.GrudgeReply));
+                Assert.That(dialog.OpenLine, Is.EqualTo(RewardGrudgeReply));
                 Assert.That(dialog.OpenOptions.Count, Is.EqualTo(1));
                 Assert.That(dialog.OpenOptions[0], Is.EqualTo(EventDialogPresenter.ContinueLabel));
                 Assert.That(gate.IsLocked, Is.True);
@@ -194,9 +206,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             }
         }
 
-        [TestCase(0, LanternKeeperChoices.GrudgeReply)]
-        [TestCase(1, LanternKeeperChoices.WoundReply)]
-        [TestCase(2, LanternKeeperChoices.NothingReply)]
+        [TestCase(0, RewardGrudgeReply)]
+        [TestCase(1, RewardWoundReply)]
+        [TestCase(2, RewardNothingReply)]
         public void Choice_ShowsReply_ThenGrantsThatKindAndLocks(int index, string reply)
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
@@ -213,7 +225,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var ability = CreateStub("Quickened Focus", BoonKind.AbilityUpgrade);
             var pool = CreatePool(weapon, heal, ability);
             var rewards = CreateRewards(bus, pool);
-            var conversation = CreateLanternKeeperConversation(rewards);
+            var conversation = CreateRewardConversation(rewards);
             var expected = index == 0 ? weapon : ability;
             var rewardName = index == 1 ? heal.DisplayName : expected.DisplayName;
             var hostObject = CreateHealHost(out var health);
@@ -312,7 +324,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             SetField(root, "eventDialogScreen", dialog);
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
             var rewards = CreateRewards(bus, pool);
-            var conversation = CreateLanternKeeperConversation(rewards);
+            var conversation = CreateRewardConversation(rewards);
 
             var roomObject = new GameObject("EventRoom");
             var npcObject = new GameObject("EventNpc");
@@ -370,7 +382,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             return rewards;
         }
 
-        private static ConversationAsset CreateLanternKeeperConversation(RewardService rewards = null)
+        private static ConversationAsset CreateRewardConversation(RewardService rewards = null)
         {
             var grudge = ConversationNode.Invoke(default, null, 3);
             var wound = ConversationNode.Invoke(default, null, 6);
@@ -391,27 +403,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                     ConversationNode.Beat(
                         default,
                         null,
-                        LanternKeeperChoices.Line,
+                        RewardLine,
                         string.Empty,
                         new[] { 1, 4, 7 }),
                     ConversationNode.Choice(
                         default,
-                        LanternKeeperChoices.Grudge,
-                        LanternKeeperChoices.GrudgeReply,
+                        RewardGrudge,
+                        RewardGrudgeReply,
                         2),
                     grudge,
                     ConversationNode.End(default),
                     ConversationNode.Choice(
                         default,
-                        LanternKeeperChoices.Wound,
-                        LanternKeeperChoices.WoundReply,
+                        RewardWound,
+                        RewardWoundReply,
                         5),
                     wound,
                     ConversationNode.End(default),
                     ConversationNode.Choice(
                         default,
-                        LanternKeeperChoices.Nothing,
-                        LanternKeeperChoices.NothingReply,
+                        RewardNothing,
+                        RewardNothingReply,
                         8),
                     nothing,
                     ConversationNode.End(default),

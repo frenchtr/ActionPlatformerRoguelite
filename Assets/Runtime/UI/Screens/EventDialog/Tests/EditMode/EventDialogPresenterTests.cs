@@ -106,23 +106,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
                 new EventDialogContent(
                     "Then perhaps my final act won't be another death.",
                     new[] { "Take it." },
-                    "The Lantern Keeper",
-                    "One light left",
+                    "The Speaker",
+                    "A role",
                     "He hands you the sealed letter."),
                 new[] { "Keep it close." });
 
-            Assert.That(view.LastSpeaker, Is.EqualTo("The Lantern Keeper"));
-            Assert.That(view.LastRole, Is.EqualTo("One light left"));
+            Assert.That(view.LastSpeaker, Is.EqualTo("The Speaker"));
+            Assert.That(view.LastRole, Is.EqualTo("A role"));
             Assert.That(view.LastLine, Is.EqualTo("Then perhaps my final act won't be another death."));
             Assert.That(view.LastVerb, Is.EqualTo("He hands you the sealed letter."));
-            Assert.That(presenter.Speaker, Is.EqualTo("The Lantern Keeper"));
+            Assert.That(presenter.Speaker, Is.EqualTo("The Speaker"));
             Assert.That(presenter.Verb, Is.EqualTo("He hands you the sealed letter."));
 
             view.Raise(0);
 
             Assert.That(chosen.HasValue, Is.False);
-            Assert.That(view.LastSpeaker, Is.EqualTo("The Lantern Keeper"));
-            Assert.That(view.LastRole, Is.EqualTo("One light left"));
+            Assert.That(view.LastSpeaker, Is.EqualTo("The Speaker"));
+            Assert.That(view.LastRole, Is.EqualTo("A role"));
             Assert.That(view.LastLine, Is.EqualTo("Keep it close."));
             Assert.That(view.LastVerb, Is.Empty);
             Assert.That(presenter.Verb, Is.Empty);
