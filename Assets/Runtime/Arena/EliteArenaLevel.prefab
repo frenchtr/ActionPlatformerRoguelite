@@ -156,15 +156,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b9a37744c6962a5db756fc3b8a31aa6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.EliteEncounterDirector
-  roomId: Elite
-  elitePrefab: {fileID: 1908715471982574841, guid: 3ae47e60e710c6960a207e8ae63ec049, type: 3}
-  eliteSpawnPoint: {fileID: 7967328490952156452}
-  escortPrefab: {fileID: 3476046305144883486, guid: 96489c1532b56c6bbbbad1fd8c644448, type: 3}
-  escortSpawnPoints:
+  spawnTable: {fileID: 11400000, guid: a6b7c8d9e0f14789a0b1c2d3e4f50617, type: 2}
+  formations:
+  - {fileID: 11400000, guid: a7b8c9d0e1f24a3b4c5d6e7f8091a2b3, type: 2}
+  - {fileID: 11400000, guid: f6a7b8c9d0e14f2a3b4c5d6e7f8091a2, type: 2}
+  maximumBudget: 0
+  spawnPoints:
+  - {fileID: 7967328490952156452}
   - {fileID: 3565272320164827911}
   - {fileID: 5223448229980550494}
+  - {fileID: 8100000000000000102}
+  - {fileID: 8100000000000000112}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   startOnEnable: 1
+  telegraphSeconds: 2.5
 --- !u!1 &3978862043356118728
 GameObject:
   m_ObjectHideFlags: 0
@@ -614,6 +619,8 @@ Transform:
   - {fileID: 7967328490952156452}
   - {fileID: 3565272320164827911}
   - {fileID: 5223448229980550494}
+  - {fileID: 8100000000000000102}
+  - {fileID: 8100000000000000112}
   - {fileID: 2837152717233479213}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -791,3 +798,65 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8100000000000000101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8100000000000000102}
+  m_Layer: 0
+  m_Name: SpareSpawn_0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8100000000000000102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8100000000000000101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4, y: 0, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5593121969043027436}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8100000000000000111
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8100000000000000112}
+  m_Layer: 0
+  m_Name: SpareSpawn_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8100000000000000112
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8100000000000000111}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1, y: 0, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5593121969043027436}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

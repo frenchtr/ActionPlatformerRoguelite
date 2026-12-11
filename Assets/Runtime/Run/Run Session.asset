@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: Run Session
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunSession
   isActive: 1
-  weaponId: starter_weapon
+  weaponId: shortsword
   abilityId: starter_ability
+  shopStockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}

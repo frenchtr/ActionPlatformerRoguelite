@@ -5,13 +5,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown
 {
     public class AbilityCooldownPresenter
     {
-        private readonly IAbilityCooldownView view;
+        private readonly IAbilityCooldownIndicatorView indicatorView;
         private readonly ISignalBus signalBus;
         private readonly IHasAbilityCooldown entity;
 
-        public AbilityCooldownPresenter(IAbilityCooldownView view, ISignalBus signalBus, IHasAbilityCooldown entity)
+        public AbilityCooldownPresenter(IAbilityCooldownIndicatorView indicatorView, ISignalBus signalBus, IHasAbilityCooldown entity)
         {
-            this.view = view;
+            this.indicatorView = indicatorView;
             this.signalBus = signalBus;
             this.entity = entity;
         }
@@ -35,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown
                 return;
             }
 
-            this.view.SetTo(signal.Target.AbilityCooldown.GetReadyPercentage());
+            this.indicatorView.SetTo(signal.Target.AbilityCooldown.GetReadyPercentage());
         }
 
         private void OnAbilityCooldownChanged(AbilityCooldownChangedSignal signal)
@@ -46,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.AbilityCooldown
             }
 
             // Snap each tick so the radial fill tracks cooldown without fighting short tweens.
-            this.view.SetTo(signal.Target.AbilityCooldown.GetReadyPercentage());
+            this.indicatorView.SetTo(signal.Target.AbilityCooldown.GetReadyPercentage());
         }
     }
 }

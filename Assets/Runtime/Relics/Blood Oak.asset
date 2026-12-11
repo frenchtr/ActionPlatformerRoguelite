@@ -14,7 +14,39 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: blood-oak
   displayName: Blood Oak
-  description: Raise maximum health by 40.
-  icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
-  effectType: 0
-  amount: 40
+  description: Raise maximum health by 10.
+  icon: {fileID: 21300000, guid: fcdea702a441dd046867e164d4e8cfa2, type: 3}
+  effects:
+  - {fileID: 2000000001}
+  - {fileID: 2000000002}
+  requiresMetaUnlock: 0
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Blood Oak Max Health
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
+  statTarget: 1
+  mode: 0
+  value: 10
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0
+--- !u!114 &2000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d269df2ea7994dd0a791c76a2d166cb3, type: 3}
+  m_Name: Blood Oak Heal
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.HealEffectTemplate
+  amount: 10

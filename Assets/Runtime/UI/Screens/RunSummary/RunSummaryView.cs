@@ -1,5 +1,6 @@
+
 using System;
-using System.Text;
+using System.Collections.Generic;
 using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
@@ -16,10 +17,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         [SerializeField]
         private TextMeshProUGUI detailsText;
         [SerializeField]
-        private Button returnToHubButton;
-
-        public event Action ReturnToHubClicked;
-
+        private RectTransform choiceContent;
+        [SerializeField]
+        private GameObject choiceRowPrefab;
+        [SerializeField]
+        private Button continueEndlessButton;
+        [SerializeField]
+        private Button closeButton;
+        private readonly List<GameObject> spawnedRows = new();
+        
+        public event Action ContinueEndlessClicked;
+        public event Action CloseClicked;
+        
         private void Awake()
         {
             if (this.root == null)
@@ -32,70 +41,157 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void OnEnable()
         {
-            if (this.returnToHubButton != null)
+            if (this.closeButton != null)
             {
-                this.returnToHubButton.onClick.AddListener(this.OnReturnClicked);
+                this.closeButton.onClick.AddListener(this.OnReturnClicked);
+            }
+
+            if (this.continueEndlessButton != null)
+            {
+                this.continueEndlessButton.onClick.AddListener(this.OnContinueClicked);
             }
         }
 
         private void OnDisable()
         {
-            if (this.returnToHubButton != null)
+            if (this.closeButton != null)
             {
-                this.returnToHubButton.onClick.RemoveListener(this.OnReturnClicked);
+                this.closeButton.onClick.RemoveListener(this.OnReturnClicked);
+            }
+
+            if (this.continueEndlessButton != null)
+            {
+                this.continueEndlessButton.onClick.RemoveListener(this.OnContinueClicked);
             }
         }
 
-        public void Show(RunSummaryData summary)
+        public void Show(RunSummaryPresentation presentation)
         {
             if (this.titleText != null)
             {
-                this.titleText.text = summary.Outcome == RunOutcome.Victory ? "Victory" : "Defeat";
+                this.titleText.text = presentation.Title ?? string.Empty;
             }
 
             if (this.detailsText != null)
             {
-                var builder = new StringBuilder();
-                builder.AppendLine($"Time: {FormatDuration(summary.DurationSeconds)}");
-                builder.AppendLine($"Level: {summary.Level}");
-                builder.AppendLine($"Kills: {summary.Kills}");
-                builder.AppendLine($"Currency: +{summary.CurrencyEarned}");
-                builder.AppendLine();
-                builder.AppendLine("Build:");
-                if (summary.Build == null || summary.Build.Count == 0)
-                {
-                    builder.AppendLine("  (none)");
-                }
-                else
-                {
-                    for (var i = 0; i < summary.Build.Count; i++)
-                    {
-                        builder.AppendLine($"  - {summary.Build[i]}");
-                    }
-                }
-
-                this.detailsText.text = builder.ToString();
+                this.detailsText.text = presentation.DetailsText ?? string.Empty;
             }
 
+            this.RebuildChoiceRows(presentation.Build);
+            this.SetEndlessChoiceVisible(presentation.OfferEndlessContinue);
             this.root.SetActive(true);
         }
 
         public void Hide()
         {
-            this.root.SetActive(false);
+            this.ClearChoiceRows();
+
+            if (this.root != null)
+            {
+                this.root.SetActive(false);
+            }
+
+            this.SetReturnInteractable(true);
+            this.SetEndlessChoiceVisible(false);
+        }
+
+        private void SetEndlessChoiceVisible(bool visible)
+        {
+            if (this.continueEndlessButton != null)
+            {
+                this.continueEndlessButton.gameObject.SetActive(visible);
+            }
+        }
+
+        public void SetReturnInteractable(bool interactable)
+        {
+            if (this.closeButton != null)
+            {
+                this.closeButton.interactable = interactable;
+            }
+        }
+
+        private void RebuildChoiceRows(IReadOnlyList<RunChoiceSummary> build)
+        {
+            this.ClearChoiceRows();
+
+            if (this.choiceContent == null || this.choiceRowPrefab == null)
+            {
+                return;
+            }
+
+            if (build == null || build.Count == 0)
+            {
+                this.SpawnRow(bindEmpty: true, choice: default);
+                return;
+            }
+
+            for (var i = 0; i < build.Count; i++)
+            {
+                this.SpawnRow(bindEmpty: false, choice: build[i]);
+            }
+        }
+
+        private void SpawnRow(bool bindEmpty, RunChoiceSummary choice)
+        {
+            var rowObject = UnityEngine.Object.Instantiate(
+                this.choiceRowPrefab,
+                this.choiceContent);
+
+            rowObject.SetActive(true);
+            this.spawnedRows.Add(rowObject);
+
+            var binder = rowObject.GetComponent<RunChoiceRowBinder>();
+            if (binder == null)
+            {
+                return;
+            }
+
+            if (bindEmpty)
+            {
+                binder.BindEmpty();
+            }
+            else
+            {
+                binder.Bind(choice);
+            }
+        }
+
+        private void ClearChoiceRows()
+        {
+            for (var i = 0; i < this.spawnedRows.Count; i++)
+            {
+                if (this.spawnedRows[i] != null)
+                {
+                    UnityEngine.Object.Destroy(this.spawnedRows[i]);
+                }
+            }
+
+            this.spawnedRows.Clear();
+
+            if (this.choiceContent == null)
+            {
+                return;
+            }
+
+            for (var i = this.choiceContent.childCount - 1; i >= 0; i--)
+            {
+                var child = this.choiceContent.GetChild(i);
+                if (child != null)
+                {
+                    UnityEngine.Object.Destroy(child.gameObject);
+                }
+            }
         }
 
         private void OnReturnClicked()
         {
-            this.ReturnToHubClicked?.Invoke();
+            this.CloseClicked?.Invoke();
         }
 
-        private static string FormatDuration(float seconds)
+        private void OnContinueClicked()
         {
-            var total = Mathf.Max(0, Mathf.FloorToInt(seconds));
-            var minutes = total / 60;
-            var secs = total % 60;
-            return $"{minutes:00}:{secs:00}";
+            this.ContinueEndlessClicked?.Invoke();
         }
     }
 }
