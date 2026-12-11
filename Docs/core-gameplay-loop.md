@@ -75,7 +75,7 @@ Keep inputs small for gamepad and possible mobile later.
 | Jump | Jump |
 | Dash | Dash; combines with Attack for dash-strike |
 | Backstep | Retreat opposite facing; own i-frames; facing stays on the threat |
-| Attack | Weapon primary |
+| Attack | The equipped weapon decides. A heavy swing taps for the light and holds for the heavy. The bow taps for a short shot and holds to draw. |
 | Ability | One signature/active ability button |
 
 **Build depth ≠ more buttons.** Many equipped effects can exist as passives/evolutions; only a tiny set are hotkeyed.
