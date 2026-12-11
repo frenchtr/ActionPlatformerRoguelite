@@ -27,8 +27,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         public const string ScenePath = "Assets/Scenes/Gameplay/Rooms/BoonSwap.unity";
 
-        private const string EventScenePath = "Assets/Scenes/Gameplay/Rooms/Event.unity";
-
         private const string PlayerServicePath = "Assets/Runtime/PlayerCharacter/Player Service.asset";
 
         private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
@@ -137,10 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
             if (!File.Exists(ScenePath))
             {
-                if (!AssetDatabase.CopyAsset(EventScenePath, ScenePath))
-                {
-                    throw new System.InvalidOperationException("Failed to copy Event.unity to BoonSwap.unity.");
-                }
+                throw new System.InvalidOperationException("BoonSwap.unity is missing at " + ScenePath);
             }
 
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -190,17 +185,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 }
             }
 
-            var insertAt = scenes.Count;
-            for (var i = 0; i < scenes.Count; i++)
-            {
-                if (scenes[i].path == EventScenePath)
-                {
-                    insertAt = i + 1;
-                    break;
-                }
-            }
-
-            scenes.Insert(insertAt, new EditorBuildSettingsScene(ScenePath, true));
+            scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 

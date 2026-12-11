@@ -39,9 +39,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Gameplay/Rooms/Rest.unity
     guid: d7fcd8a6af5146879d41ab1bda8ed890
   - enabled: 1
-    path: Assets/Scenes/Gameplay/Rooms/Event.unity
-    guid: e074209f2d8140388431814d91511785
-  - enabled: 1
     path: Assets/Scenes/Gameplay/Rooms/BoonSwap.unity
     guid: b3b58e354c86f3b0ea113139e126f06c
   - enabled: 1

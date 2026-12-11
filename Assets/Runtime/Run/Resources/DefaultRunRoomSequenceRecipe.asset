@@ -56,8 +56,6 @@ MonoBehaviour:
   - roomType: 4
     weight: 12
     scenes:
-    - sceneName: Event
-      assetGuid: 
     - sceneName: BoonSwap
       assetGuid: 
     sceneNames: []
