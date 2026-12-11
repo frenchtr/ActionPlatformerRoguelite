@@ -1,6 +1,6 @@
 # Modular AI & Combat Architecture
 
-All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **Boss**, and future archetypes) share an 8-layer modular AI architecture built on **Unity Behavior** (`com.unity.behavior`), **Kinematic Character Controller (KCC)**, **Reactive Sensors**, **Squad Coordination**, and a polymorphic **Verb Capability Seam**.
+All enemy entities (**Horde** enemies such as `MeleeEnemy`, **Elite**, **Boss**, and future archetypes) share an 8-layer modular AI architecture built on **Unity Behavior** (`com.unity.behavior`), **Kinematic Character Controller (KCC)**, **Reactive Sensors**, **Squad Coordination**, and a polymorphic **Verb Capability Seam**.
 
 ## 8-Layer AI Taxonomy
 
@@ -76,7 +76,7 @@ Tactics contain **no macro entry range guard**; Situations in Archetypes/Brains 
 
 All three prefabs run `EntityShellGraph.asset` and carry `AIEntityInstanceConfig` and `SquadMemberSensor`:
 
-- **`PatrolSlashEnemy.prefab`**: `BrainGraph = AggressiveArchetype` (skips Entity Brain), `IdleVerb = PatrolBehaviour`, `PhaseTransitionVerb = null`; verbs: `PatrolBehaviour`, `MeleeSlashBehaviour`, `ChaseBehaviour`, flat 1-phase `CombatPhaseProfile`. Body overlap does not deal damage.
+- **`MeleeEnemy.prefab`**: `BrainGraph = AggressiveArchetype` (skips Entity Brain), `IdleVerb = PatrolBehaviour`, `PhaseTransitionVerb = null`; verbs: `PatrolBehaviour`, `MeleeSlashBehaviour`, `ChaseBehaviour`, flat 1-phase `CombatPhaseProfile`. Body overlap does not deal damage.
 - **`Elite.prefab`**: `BrainGraph = Assets/Runtime/Elite/EliteBrain.asset` (low-health pressure overrides falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = LeapSlamBehaviour`; verbs: `MeleeSlashBehaviour`, `ChargeAttackBehaviour`, `GroundSlamBehaviour`, `LeapSlamBehaviour`; 2-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 50% HP).
 - **`Boss.prefab`**: `BrainGraph = Assets/Runtime/Boss/BossBrain.asset` (`PhaseThree` mid-range `RangedPressureTactic` + far-range `RangedPressureTactic` falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = SlamBarrageBehaviour`; verbs: all Elite verbs plus `SlamBarrageBehaviour`, `BeamAttackBehaviour`, and `WarpBehaviour`; 3-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 66% -> `PhaseThree` at 33%); gated by `BossEncounterActivator`.
 
@@ -95,4 +95,4 @@ All three prefabs run `EntityShellGraph.asset` and carry `AIEntityInstanceConfig
 In the Unity Editor or batch mode:
 
 - **Rebuild Blackboard, Tactics, Archetypes, Entity Brains, and EntityShellGraph**: `Tools/AI/Rebuild All AI Graphs` (`AIGraphBuilder.BuildAllFromBatch`).
-- **Rewire PatrolSlashEnemy, Elite, and Boss Prefabs**: `Tools/AI/Wire All AI Prefabs` (`AIPrefabWirer.WireAllFromBatch`).
+- **Rewire MeleeEnemy, Elite, and Boss Prefabs**: `Tools/AI/Wire All AI Prefabs` (`AIPrefabWirer.WireAllFromBatch`).

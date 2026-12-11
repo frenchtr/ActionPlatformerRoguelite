@@ -11,9 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Blood Siphon
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StatUpgradeOffering
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
   displayName: Blood Siphon
-  description: Restore 3 health on weapon hit.
+  description: Restore 1 health on weapon hit.
   icon: {fileID: 21300000, guid: 53144940269bf024fb2c8915f1e81339, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -31,5 +31,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9466eaccfdb4ad08fe1576bbd45722d, type: 3}
   m_Name: Blood Siphon Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.RegisterSustainOnWeaponHitEffectTemplate
-  healthAmount: 3
+  healthAmount: 1
   manaAmount: 0

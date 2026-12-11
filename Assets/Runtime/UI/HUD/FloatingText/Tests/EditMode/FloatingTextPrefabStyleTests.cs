@@ -60,8 +60,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
             var instance = Object.Instantiate(prefab);
             var view = instance.GetComponent<FloatingTextView>();
 
-            view.Show(new Vector2(12f, 34f), "12", damageStyle);
-            view.Show(new Vector2(12f, 34f), "8", healStyle);
+            var body = new object();
+            view.Show(new Vector2(12f, 34f), "12", damageStyle, body);
+            view.Show(new Vector2(12f, 34f), "8", healStyle, body);
 
             var damage = FindShown(instance, "12");
             var heal = FindShown(instance, "8");
@@ -73,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
             Assert.That(damage.rectTransform.anchoredPosition.x, Is.EqualTo(12f).Within(0.01f));
             Assert.That(damage.rectTransform.pivot.y, Is.EqualTo(0f).Within(0.001f));
 
-            Tween.StopAll(instance);
+            Tween.StopAll();
             Object.DestroyImmediate(instance);
         }
 

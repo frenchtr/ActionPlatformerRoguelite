@@ -9,6 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
     /// implementation for gameplay callers. <see cref="UIRoot"/> binds itself on Awake and
     /// clears the bind on destroy so domain reload / scene unload cannot leave a stale root.
     /// PushBossOffering / PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop /
+    /// ShowSignatureAbilities / HideSignatureAbilities / ShowStartingWeapon / HideStartingWeapon /
     /// NotifyOfferingClosed forward to the bound root.
     /// </summary>
     [CreateAssetMenu(menuName = "Scriptables/Services/UI Service")]
@@ -109,8 +110,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             Action<int> onChosen,
             IReadOnlyList<string> replies = null)
         {
+            return this.PushEventDialog(line, new[] { optionA, optionB, optionC }, onChosen, replies);
+        }
+
+        public bool PushEventDialog(
+            string line,
+            IReadOnlyList<string> options,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null,
+            string speaker = null,
+            string role = null,
+            string verb = null)
+        {
             return this.boundRoot != null
-                && this.boundRoot.PushEventDialog(line, optionA, optionB, optionC, onChosen, replies);
+                && this.boundRoot.PushEventDialog(line, options, onChosen, replies, speaker, role, verb);
         }
 
         public bool ShowMetaShop()
@@ -121,6 +134,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         public bool HideMetaShop()
         {
             return this.boundRoot != null && this.boundRoot.HideMetaShop();
+        }
+
+        public bool ShowSignatureAbilities()
+        {
+            return this.boundRoot != null && this.boundRoot.ShowSignatureAbilities();
+        }
+
+        public bool HideSignatureAbilities()
+        {
+            return this.boundRoot != null && this.boundRoot.HideSignatureAbilities();
+        }
+
+        public bool ShowStartingWeapon()
+        {
+            return this.boundRoot != null && this.boundRoot.ShowStartingWeapon();
+        }
+
+        public bool HideStartingWeapon()
+        {
+            return this.boundRoot != null && this.boundRoot.HideStartingWeapon();
         }
 
         private UIController Controller => this.boundRoot != null ? this.boundRoot.Controller : null;

@@ -1,10 +1,7 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 {
     /// <summary>
-    /// Placeholder event "The Lantern Keeper". Option copy never names the reward.
-    /// Index 0 is a weapon upgrade, 1 is sustain, 2 is an ability upgrade.
+    /// Copy for the Lantern Keeper conversation. Option text does not name a reward.
     /// </summary>
     public static class LanternKeeperChoices
     {
@@ -24,38 +21,5 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         public const string NothingReply =
             "Ah. Then you have room for something borrowed. Do not ask who it belongs to.";
 
-        public static bool TryGetKind(int optionIndex, out OfferingKind kind)
-        {
-            switch (optionIndex)
-            {
-                case 0:
-                    kind = OfferingKind.WeaponUpgrade;
-                    return true;
-                case 1:
-                    kind = OfferingKind.Sustain;
-                    return true;
-                case 2:
-                    kind = OfferingKind.AbilityUpgrade;
-                    return true;
-                default:
-                    kind = default;
-                    return false;
-            }
-        }
-
-        public static string ReplyFor(int optionIndex)
-        {
-            switch (optionIndex)
-            {
-                case 0:
-                    return GrudgeReply;
-                case 1:
-                    return WoundReply;
-                case 2:
-                    return NothingReply;
-                default:
-                    return string.Empty;
-            }
-        }
     }
 }

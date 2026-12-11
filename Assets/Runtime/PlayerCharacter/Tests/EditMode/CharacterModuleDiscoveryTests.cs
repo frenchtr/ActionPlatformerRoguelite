@@ -2,6 +2,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
@@ -13,13 +14,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         {
             var go = new GameObject("Player");
             go.AddComponent<MoveModule>();
-            go.AddComponent<AttackModule>();
+            go.AddComponent<WeaponModule>();
             go.AddComponent<AbilityCasterModule>();
 
             var modules = go.GetComponents<CharacterModule>();
 
             Assert.That(modules, Has.Some.TypeOf<AbilityCasterModule>());
-            Assert.That(modules, Has.Some.TypeOf<AttackModule>());
+            Assert.That(modules, Has.Some.TypeOf<WeaponModule>());
             Assert.That(modules.Length, Is.GreaterThanOrEqualTo(3));
 
             Object.DestroyImmediate(go);
@@ -30,7 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         {
             var go = new GameObject("Player");
             var move = go.AddComponent<MoveModule>();
-            var attack = go.AddComponent<AttackModule>();
+            var attack = go.AddComponent<WeaponModule>();
             go.AddComponent<AbilityCasterModule>();
 
             // Simulates a prefab/scene modules[] baked before ability became a CharacterModule.

@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
@@ -86,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 
         public static T Resolve<T>(object subject) where T : class
         {
-            if (subject is IOfferingHost host && host.TryGet<T>(out var fromHost))
+            if (subject is IRunHost host && host.TryGet<T>(out var fromHost))
             {
                 return fromHost;
             }

@@ -9,14 +9,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         /// </summary>
         public const int UnlimitedRestocks = -1;
 
-        public ShopStockItem(IOffering offering, int price, int restocks = 0)
+        public ShopStockItem(OfferingChoice choice, int price, int restocks = 0)
         {
-            this.Offering = offering;
+            this.Choice = choice;
             this.Price = price;
             this.RestocksRemaining = restocks < 0 ? UnlimitedRestocks : restocks;
         }
 
-        public IOffering Offering { get; private set; }
+        public OfferingChoice Choice { get; private set; }
 
         public int Price { get; private set; }
 
@@ -35,16 +35,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         }
 
         /// <summary>
-        /// Replaces a sold slot with a new offering. A finite charge is spent. Unlimited restocks are not.
+        /// Replaces a sold slot with a new choice. A finite charge is spent. Unlimited restocks are not.
         /// </summary>
-        public bool TryRestock(IOffering offering, int price)
+        public bool TryRestock(OfferingChoice choice, int price)
         {
-            if (!this.IsSold || !this.CanRestock || offering == null)
+            if (!this.IsSold || !this.CanRestock || choice == null)
             {
                 return false;
             }
 
-            this.Offering = offering;
+            this.Choice = choice;
             this.Price = price;
             this.IsSold = false;
             if (this.RestocksRemaining > 0)
