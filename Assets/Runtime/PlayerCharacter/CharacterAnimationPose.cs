@@ -95,6 +95,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float LandBlend = 0.1f;
         public const float SpeedDeadzone = 0.01f;
         public const float WeightSnap = 0.001f;
+
+        /// <summary>
+        /// Share of the pre-loose clip, and of the draw time, used to knock the arrow.
+        /// The rest of the draw pulls to the loose pose. The clip has no knock event.
+        /// </summary>
+        public const float BowNockShare = 0.35f;
         public const float WalkSlowFallbackSpeed = 2f;
         public const float WalkFallbackSpeed = 4f;
         public const float MinimumAuthoredSpeed = 0.5f;
@@ -267,6 +273,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return 1f;
+        }
+
+        /// <summary>
+        /// Knock ends partway to the loose pose. Loose starts at the shoot mark and runs to the clip end.
+        /// </summary>
+        public static void BowMarks(float looseTime, float clipLength, out float nockEnd, out float looseStart, out float clipEnd)
+        {
+            var length = Mathf.Max(0f, clipLength);
+            looseStart = Mathf.Clamp(looseTime, 0f, Mathf.Max(length, looseTime));
+            nockEnd = looseStart * BowNockShare;
+            clipEnd = Mathf.Max(length, looseStart);
+        }
+
+        /// <summary>
+        /// Speed that carries the clip from <paramref name="phaseStart"/> to <paramref name="phaseEnd"/>
+        /// in <paramref name="secondsRemaining"/>. A shorter window speeds the phase up. Arriving early holds.
+        /// A window that has already closed catches up instead of freezing short of the pose.
+        /// </summary>
+        public static float BowPhasePlayback(float clipTime, float phaseStart, float phaseEnd, float secondsRemaining)
+        {
+            var end = Mathf.Max(phaseEnd, phaseStart);
+            var time = Mathf.Clamp(clipTime, 0f, end);
+            var target = time < phaseStart ? phaseStart : end;
+            var remaining = target - time;
+            if (remaining <= WeightSnap)
+            {
+                return 0f;
+            }
+
+            var window = secondsRemaining > WeightSnap ? secondsRemaining : WeightSnap;
+            return remaining / window;
         }
 
         public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead)

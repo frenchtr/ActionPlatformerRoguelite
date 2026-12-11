@@ -66,6 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private StatModifier drawMoveModifier;
         private static readonly PriorityModifierGroup DrawMoveGroup = new(1000);
         private bool attackHeld;
+        private bool blockHeld;
         private bool chainShotQueued;
         private bool chainShotHeld;
         private bool bowEquipped;
@@ -93,6 +94,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public float DrawSecondsRemaining => this.charge == null
             ? 0f
             : Mathf.Max(0f, this.charge.MaxChargeSeconds * (1f - this.charge.ChargeLevel));
+
+        public float MaxDrawSeconds => this.charge != null ? this.charge.MaxChargeSeconds : 0f;
+
+        public int BowPoseVersion { get; private set; }
+
+        public bool BowPoseIsLoose { get; private set; }
 
         public bool UsesBow => this.bowEquipped;
 
@@ -443,15 +450,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 return;
             }
 
-            this.ResolveManeuverModules();
-            var dashed = this.dash != null && this.dash.isActiveAndEnabled && this.dash.IsDashing;
-            var steppedBack = this.backstep != null && this.backstep.isActiveAndEnabled && this.backstep.IsBackstepping;
-            if (!dashed && !steppedBack)
+            if (!this.EvasionInProgress())
             {
                 return;
             }
 
             this.CancelDraw();
+            this.blockHeld = context.Command.BlockHeld;
+            this.attackHeld = context.Command.AttackHeld;
             this.ApplyDrawManeuver();
         }
 
@@ -463,49 +469,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 return;
             }
 
-            if (context.Command.AttackCancelled)
+            if (context.Command.AttackCancelled || this.EvasionInProgress())
             {
                 this.CancelDraw();
+                this.RememberBowButtons(context);
                 return;
             }
 
             var chargeHold = trigger as ChargeOnHoldTrigger;
-            var wantsShot = context.Command.AttackDown || (context.Command.AttackHeld && !this.attackHeld);
+            var wantsDraw = context.Command.BlockDown || (context.Command.BlockHeld && !this.blockHeld);
+            var attackLoose = (this.attackHeld && !context.Command.AttackHeld)
+                || (context.Command.AttackDown && !context.Command.AttackHeld);
             if (chargeHold != null
                 && !context.SuppressAttack
-                && wantsShot
+                && wantsDraw
                 && this.ability.State == AbilityState.Recovery)
             {
                 this.chainShotQueued = true;
-                this.chainShotHeld = context.Command.AttackHeld;
+                this.chainShotHeld = context.Command.BlockHeld;
             }
-            else if (this.chainShotQueued && this.attackHeld && !context.Command.AttackHeld)
+            else if (this.chainShotQueued && this.blockHeld && !context.Command.BlockHeld)
             {
-                this.chainShotHeld = false;
+                this.chainShotQueued = false;
             }
 
             var canStart = this.ability.State == AbilityState.Idle
                 && !context.SuppressAttack
                 && (chargeHold == null || !chargeHold.IsHolding);
-            var started = false;
-            if (canStart && wantsShot)
+            if (canStart && wantsDraw)
             {
                 trigger.Pull();
-                started = true;
+                this.NoteBowPose(false);
                 this.bowAudio?.PlayDraw();
             }
 
-            var released = this.attackHeld && !context.Command.AttackHeld;
-            if (started && !context.Command.AttackHeld)
-            {
-                released = true;
-            }
-
-            if (released)
+            if (chargeHold != null && chargeHold.IsHolding && attackLoose)
             {
                 trigger.Release();
+                this.NoteBowPose(true);
+            }
+            else if (chargeHold != null && chargeHold.IsHolding && !context.Command.BlockHeld)
+            {
+                this.CancelDraw();
             }
 
+            this.RememberBowButtons(context);
+        }
+
+        private void RememberBowButtons(CharacterSimulationContext context)
+        {
+            this.blockHeld = context.Command.BlockHeld;
             this.attackHeld = context.Command.AttackHeld;
         }
 
@@ -517,7 +530,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.chainShotQueued = false;
-            if (this.IsSuppressed)
+            if (!this.chainShotHeld || this.IsSuppressed)
             {
                 return;
             }
@@ -529,15 +542,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             trigger.Pull();
+            this.NoteBowPose(false);
             this.bowAudio?.PlayDraw();
-            if (this.chainShotHeld)
-            {
-                this.attackHeld = true;
-                return;
-            }
-
-            trigger.Release();
-            this.attackHeld = false;
+            this.blockHeld = true;
         }
 
         private void ShowSwing()
@@ -725,7 +732,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             this.charge?.Cancel();
             this.attackHeld = false;
+            this.blockHeld = false;
             this.chainShotQueued = false;
+        }
+
+        private bool EvasionInProgress()
+        {
+            this.ResolveManeuverModules();
+            var dashed = this.dash != null && this.dash.isActiveAndEnabled && this.dash.IsDashing;
+            var steppedBack = this.backstep != null && this.backstep.isActiveAndEnabled && this.backstep.IsBackstepping;
+            return dashed || steppedBack;
+        }
+
+        private void NoteBowPose(bool loose)
+        {
+            this.BowPoseVersion++;
+            this.BowPoseIsLoose = loose;
         }
 
         /// <summary>

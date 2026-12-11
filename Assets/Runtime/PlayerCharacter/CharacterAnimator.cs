@@ -84,6 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float dampedSpeed;
         private bool approachLatched;
         private bool swingPoseOpen;
+        private int bowPoseVersion;
         private AbilityState observedAbilityState = AbilityState.Idle;
         private float latchedApproachSeconds;
         private int upperLayer = -1;
@@ -151,6 +152,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.runReferenceSpeed);
 
             this.NoteCastEdge();
+            this.NoteBowPoseEdge();
 
             var aiSwinging = false;
             var aiDashing = false;
@@ -196,20 +198,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private SwingTiming ResolveSwingTiming(bool swinging, bool aiSwinging, SwingTiming aiTiming)
         {
-            if (this.weapon != null && this.weapon.IsDrawing)
+            if (this.weapon != null && this.weapon.UsesBow)
             {
-                var remaining = this.weapon.DrawSecondsRemaining;
-                if (this.weapon.DrawCharge >= 1f || remaining <= 0f)
+                if (this.weapon.IsDrawing)
                 {
-                    remaining = 0.0001f;
+                    var remaining = this.weapon.DrawSecondsRemaining;
+                    if (this.weapon.DrawCharge >= 1f)
+                    {
+                        remaining = 0f;
+                    }
+
+                    return new SwingTiming
+                    {
+                        SecondsUntilImpact = remaining,
+                        Supplied = true,
+                    };
                 }
 
-                return new SwingTiming
+                if (this.WeaponCasting() && this.weapon.TryCopySwingTiming(out _, out var looseRemaining))
                 {
-                    SecondsUntilImpact = remaining,
-                    FollowThrough = 0f,
-                    Supplied = true,
-                };
+                    return new SwingTiming
+                    {
+                        FollowThrough = looseRemaining,
+                        Supplied = true,
+                    };
+                }
+
+                return default;
             }
 
             if (aiSwinging && aiTiming.Supplied)
@@ -291,6 +306,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return 1f;
             }
 
+            if (this.weapon != null && this.weapon.UsesBow)
+            {
+                if (!this.TryReadSwing(out var bowTime, out var bowLength))
+                {
+                    bowTime = 0f;
+                    bowLength = strike;
+                }
+
+                return this.BowPlayback(bowTime, strike, bowLength, timing);
+            }
+
             if (!this.approachLatched)
             {
                 this.latchedApproachSeconds = timing.SecondsUntilImpact;
@@ -319,6 +345,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return CharacterAnimationPose.SwingPlayback(strike, strike, strike, 0f, timing.FollowThrough);
+        }
+
+        private float BowPlayback(float clipTime, float looseTime, float clipLength, SwingTiming timing)
+        {
+            CharacterAnimationPose.BowMarks(looseTime, clipLength, out var nockEnd, out var looseStart, out var clipEnd);
+            var drawing = this.weapon != null && this.weapon.IsDrawing;
+            if (drawing)
+            {
+                var maxDraw = Mathf.Max(this.weapon.MaxDrawSeconds, timing.SecondsUntilImpact);
+                var elapsed = Mathf.Max(0f, maxDraw - timing.SecondsUntilImpact);
+                var nockBudget = maxDraw * CharacterAnimationPose.BowNockShare;
+                if (clipTime < nockEnd && elapsed < nockBudget)
+                {
+                    return CharacterAnimationPose.BowPhasePlayback(clipTime, 0f, nockEnd, nockBudget - elapsed);
+                }
+
+                return CharacterAnimationPose.BowPhasePlayback(
+                    clipTime,
+                    nockEnd,
+                    looseStart,
+                    timing.SecondsUntilImpact);
+            }
+
+            if (timing.FollowThrough > 0f)
+            {
+                return CharacterAnimationPose.BowPhasePlayback(clipTime, looseStart, clipEnd, timing.FollowThrough);
+            }
+
+            return 0f;
         }
 
         private bool TryReadSwing(out float clipTime, out float clipLength)
@@ -402,6 +457,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.approachLatched = false;
             this.RestartSwingClip();
+        }
+
+        private void NoteBowPoseEdge()
+        {
+            if (this.weapon == null || !this.weapon.UsesBow)
+            {
+                return;
+            }
+
+            var version = this.weapon.BowPoseVersion;
+            if (version == this.bowPoseVersion)
+            {
+                return;
+            }
+
+            this.bowPoseVersion = version;
+            this.approachLatched = false;
+            if (this.animator == null || !this.animator.isActiveAndEnabled || !this.animator.isInitialized)
+            {
+                return;
+            }
+
+            if (this.upperLayer < 0)
+            {
+                return;
+            }
+
+            var normalized = 0f;
+            if (this.weapon.BowPoseIsLoose)
+            {
+                var clip = this.weapon.RangedAttackClip;
+                var length = clip != null ? clip.length : 0f;
+                var loose = this.StrikeTime();
+                normalized = length <= CharacterAnimationPose.WeightSnap ? 0f : Mathf.Clamp01(loose / length);
+            }
+
+            this.animator.Play(CharacterAnimationParameters.SwingState, this.upperLayer, normalized);
         }
 
         private void RestartSwingClip()
@@ -543,6 +635,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private bool IsWeaponSwinging()
         {
+            if (this.weapon != null && this.weapon.UsesBow)
+            {
+                var posing = this.weapon.IsDrawing || this.WeaponCasting();
+                this.swingPoseOpen = posing;
+                return posing;
+            }
+
             var casting = this.WeaponCasting();
             var keep = casting || (this.swingPoseOpen && this.SwingClipHasTail());
             this.swingPoseOpen = keep;
