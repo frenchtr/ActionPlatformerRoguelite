@@ -174,6 +174,63 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void CancelledHold_DoesNotStartTheLightSwing()
+        {
+            this.Tick(new CharacterCommand { AttackDown = true, AttackHeld = true }, 0.05f);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+
+            this.Tick(new CharacterCommand { AttackCancelled = true }, 0.016f);
+
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(this.Windup.Duration, Is.EqualTo(WeaponProfile.Shortsword.WindupDuration).Within(0.001f));
+        }
+
+        [Test]
+        public void WeaponWithoutAHeavy_FiresOnThePress_WhileTheButtonStaysDown()
+        {
+            var template = new GameObject("Press");
+            WeaponCast.ApplyProfile(template, WeaponProfile.Shortsword);
+            Object.DestroyImmediate(template.GetComponentInChildren<HeavySwing>(true));
+            this.weapon.Equip(template);
+            Object.DestroyImmediate(template);
+
+            this.Tick(new CharacterCommand { AttackDown = true, AttackHeld = true }, 0.016f);
+
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Windup));
+            Assert.That(this.Windup.Duration, Is.EqualTo(WeaponProfile.Shortsword.WindupDuration).Within(0.001f));
+            Assert.That(this.Damage.HeavyDamageBonus, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void Bow_HoldPastTheSwingThreshold_LoosesOnRelease()
+        {
+            var template = new GameObject("Bow");
+            WeaponCast.ApplyBow(template);
+            this.weapon.Equip(template);
+            Object.DestroyImmediate(template);
+
+            Assert.That(this.player.GetComponentInChildren<HeavySwing>(true), Is.Null);
+            foreach (var leftover in Object.FindObjectsByType<ArrowProjectile>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Object.DestroyImmediate(leftover.gameObject);
+            }
+
+            this.Tick(new CharacterCommand { AttackDown = true, AttackHeld = true }, 0.05f);
+            this.Tick(new CharacterCommand { AttackHeld = true }, 0.2f);
+
+            Assert.That(this.weapon.UsesBow, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+
+            this.Tick(default, 0.016f);
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            var arrows = Object.FindObjectsByType<ArrowProjectile>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Assert.That(arrows.Length, Is.EqualTo(1));
+            Object.DestroyImmediate(arrows[0].gameObject);
+        }
+
+        [Test]
         public void Equip_StampsHeavySwing_ForGreatswordAndShortsword()
         {
             var greatsword = new GameObject("Greatsword");
