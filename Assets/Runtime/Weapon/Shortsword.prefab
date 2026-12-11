@@ -61,16 +61,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
   pieces:
-  - slot: 0
-    prefab: {fileID: 148790, guid: 92cd70a481699ac4b93380dc1184f864, type: 3}
-    localPosition: {x: 0, y: 0, z: 0}
-    localEulerAngles: {x: 0, y: 0, z: 0}
-    localScale: {x: 1, y: 1, z: 1}
-  - slot: 1
-    prefab: {fileID: 129334, guid: 12d8a1596807fc546b7d9ecfb4336e7f, type: 3}
-    localPosition: {x: 0, y: 0, z: 0}
-    localEulerAngles: {x: 0, y: 0, z: 0}
-    localScale: {x: 1, y: 1, z: 1}
+  - prefab: {fileID: 137469993941244509, guid: 51bc73e92e1cfb7c5bba8209cd0e6b9c, type: 3}
+  - prefab: {fileID: 5838338400643940524, guid: 30c1d88f846086961bde684a9a316d30, type: 3}
 --- !u!1 &1073713014583288769
 GameObject:
   m_ObjectHideFlags: 0
@@ -91,6 +83,7 @@ GameObject:
   - component: {fileID: 3999336988003946708}
   - component: {fileID: 2546583972119373667}
   - component: {fileID: 7830217845941989396}
+  - component: {fileID: 7830217845941989397}
   m_Layer: 0
   m_Name: Swing
   m_TagString: Untagged
@@ -286,3 +279,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.ImpactShakeEffect
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   force: 0
+--- !u!114 &7830217845941989397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073713014583288769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3a91e7b4d2f4a6e8b0c5d1f7a9e3b24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeavySwing
+  windupDuration: 0.16
+  activeDuration: 0.14
+  recoveryDuration: 0.34
+  damage: 47
+  hitboxSize: {x: 2.2, y: 1.7, z: 1.2}
+  forwardOffset: 1.55
+  impactShake: 0.65

@@ -3,29 +3,34 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Which bone-locked mount a held mesh belongs on.
-    /// A weapon class that cannot share a grip adds a value and a new constrained transform.
-    /// </summary>
-    public enum HeldPropSlotId
-    {
-        Weapon = 0,
-        Shield = 1,
-    }
-
-    /// <summary>
-    /// A mount whose transform is locked to a character bone.
-    /// Drop a mesh under it and reset that mesh to this transform.
+    /// A mount locked to one hand bone.
+    /// Grip children under it hold each weapon class. Drop a wieldable under the matching grip and reset it.
     /// </summary>
     public sealed class HeldPropSlot : MonoBehaviour
     {
         [SerializeField]
-        private HeldPropSlotId id;
+        private HandSide hand;
 
-        public HeldPropSlotId Id => this.id;
+        public HandSide Hand => this.hand;
 
-        internal void SetId(HeldPropSlotId slotId)
+        internal void SetHand(HandSide side)
         {
-            this.id = slotId;
+            this.hand = side;
+        }
+
+        public HandGrip FindGrip(GripClass grip)
+        {
+            for (var i = 0; i < this.transform.childCount; i++)
+            {
+                var child = this.transform.GetChild(i);
+                var handGrip = child.GetComponent<HandGrip>();
+                if (handGrip != null && handGrip.Grip == grip)
+                {
+                    return handGrip;
+                }
+            }
+
+            return null;
         }
     }
 }

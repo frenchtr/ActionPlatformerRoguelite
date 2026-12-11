@@ -128,6 +128,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void SwiftDraw_ReducesAttackWindup_AndJoinsTheWeaponPool()
+        {
+            var offering = Load<WeaponDamageBoon>("Swift Draw.asset");
+            Assert.That(offering.Kind, Is.EqualTo(BoonKind.WeaponUpgrade));
+            var windup = offering.Effects[0] as ReduceAttackWindupEffectTemplate;
+            Assert.That(windup, Is.Not.Null);
+            Assert.That(windup.Amount, Is.EqualTo(0.02f).Within(0.001f));
+
+            var provider = Load<StaticBoonProvider>("Weapon Upgrade Provider.asset");
+            var offerings = new UnityEditor.SerializedObject(provider).FindProperty("offerings");
+            var listed = false;
+            for (var i = 0; i < offerings.arraySize; i++)
+            {
+                if (offerings.GetArrayElementAtIndex(i).objectReferenceValue == offering)
+                {
+                    listed = true;
+                }
+            }
+
+            Assert.That(listed, Is.True);
+        }
+
+        [Test]
         public void ScholarMark_RaisesXpGain()
         {
             var offering = Load<StatUpgradeBoon>("Scholar Mark.asset");

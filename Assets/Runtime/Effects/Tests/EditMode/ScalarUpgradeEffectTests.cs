@@ -61,6 +61,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
+        public void ReduceAttackWindup_FloorsAtMinimum()
+        {
+            var weapon = new TestWeaponLoadout { WindupDuration = 0.1f };
+            var template = ScriptableObject.CreateInstance<ReduceAttackWindupEffectTemplate>();
+            SetField(template, "amount", 0.2f);
+            var host = new Host().With<IWeaponLoadout>(weapon);
+            template.Create(new EffectSituation(host, template)).Invoke();
+
+            Assert.That(weapon.WindupDuration, Is.EqualTo(WeaponModule.MinimumWindupDuration).Within(0.001f));
+
+            Object.DestroyImmediate(template);
+        }
+
+        [Test]
         public void ReduceBlockChip_FloorsAtZero()
         {
             var block = new TestBlockTuning { ChipDamageFraction = 0.15f };
@@ -203,6 +217,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         {
             public float RecoveryDuration { get; set; }
 
+            public float WindupDuration { get; set; }
+
             public IStat Damage { get; } = new Stat();
 
             public bool IsEvolved => false;
@@ -220,6 +236,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
                 this.RecoveryDuration = Mathf.Max(
                     WeaponModule.MinimumRecoveryDuration,
                     this.RecoveryDuration - amount);
+            }
+
+            public void ReduceWindupDuration(float amount)
+            {
+                this.WindupDuration = Mathf.Max(
+                    WeaponModule.MinimumWindupDuration,
+                    this.WindupDuration - amount);
             }
 
             public void AddActiveDuration(float amount)

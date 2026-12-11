@@ -198,6 +198,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             {
             }
 
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
             public void AddActiveDuration(float amount)
             {
             }
@@ -267,6 +271,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 
 
             public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
             {
             }
 
