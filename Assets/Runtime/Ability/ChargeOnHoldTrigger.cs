@@ -15,6 +15,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public float ChargeLevel { get; private set; }
 
+        /// <summary>
+        /// While false, a held charge keeps its level. The bow sets this from the fire button.
+        /// </summary>
+        public bool ChargeAdvances { get; set; } = true;
+
         public float MaxChargeSeconds => this.maxChargeSeconds;
 
         public bool IsHolding => this.holding;
@@ -63,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public override void Tick(float deltaTime)
         {
-            if (!this.holding)
+            if (!this.holding || !this.ChargeAdvances)
             {
                 return;
             }

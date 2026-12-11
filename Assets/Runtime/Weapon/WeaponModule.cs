@@ -11,12 +11,14 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Sim driver for the weapon cast. The prefab owns the pipeline; this module owns
-    /// the attack button, facing lock, loadout numbers, and the damage source.
+    /// Sim driver for the weapon cast. The prefab owns the pipeline and which attack
+    /// gesture the button uses. This module owns facing lock, loadout numbers, and the damage source.
     /// </summary>
     public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IDamageSource, IAbilityFacing, IAbilitySuppression
     {
         public const float MinimumRecoveryDuration = 0.05f;
+
+        public const float DefaultHeavyHoldSeconds = 0.18f;
 
         public const float MinimumWindupDuration = 0.05f;
 
@@ -31,6 +33,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         [SerializeField]
         private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
+
+        [SerializeField]
+        private float heavyHoldSeconds = DefaultHeavyHoldSeconds;
 
         private Stat damageStat;
         private bool isEvolved;
@@ -52,6 +57,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private SwingDamageEffect damageEffect;
         private SwingFeedback feedback;
         private ImpactShakeEffect impactShake;
+        private HeavySwing heavySwing;
+        private bool attackPending;
+        private float attackHeldSeconds;
+        private bool heavyCast;
+        private float restoreWindup;
+        private float restoreActive;
+        private float restoreRecovery;
+        private Vector3 restoreHitbox;
+        private float restoreForward;
+        private float restoreShake;
         private readonly List<HeldPropLoadout> presentations = new();
         private ChargeOnHoldTrigger charge;
         private BowShot bowShot;
@@ -69,6 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private bool blockHeld;
         private bool chainShotQueued;
         private bool chainShotHeld;
+        private bool chainFireHeld;
         private bool bowEquipped;
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
@@ -305,6 +321,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 return false;
             }
 
+            this.attackPending = false;
+            this.attackHeldSeconds = 0f;
+            this.heavyCast = false;
+            this.attackHeld = false;
             var parent = this.ResolveWeaponsRoot();
             this.RestorePresentation();
             this.ClearWeaponChildren(parent);
@@ -348,6 +368,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             this.ResolveRefs();
             this.CaptureBaselines();
+            this.attackPending = false;
+            this.attackHeldSeconds = 0f;
+            this.heavyCast = false;
+            if (this.damageEffect != null)
+            {
+                this.damageEffect.HeavyDamageBonus = 0f;
+            }
+
             this.isEvolved = false;
             this.EnsureStat();
             this.damageStat.ClearModifiers();
@@ -405,12 +433,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var wasFiring = this.IsAttacking;
             if (this.charge != null)
             {
-                this.DriveAttack(context);
+                this.charge.ChargeAdvances = context.Command.AttackHeld;
             }
-            else if (context.Command.AttackDown && this.ability?.Trigger != null)
-            {
-                this.ability.Trigger.Pull();
-            }
+
+            this.DriveWeaponAttack(context);
 
             // Windup weapons enter the hit inside Tick. Capture facing after that,
             // or a left-facing swing locks to the default right sign.
@@ -418,6 +444,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             if (this.charge != null)
             {
                 this.StartQueuedChainShot();
+            }
+
+            if (this.heavyCast && (this.ability == null || this.ability.State == AbilityState.Idle))
+            {
+                this.RestoreLightSwing();
             }
 
             var firing = this.IsAttacking;
@@ -461,6 +492,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.ApplyDrawManeuver();
         }
 
+        /// <summary>
+        /// The equipped prefab decides the button. A charge trigger draws and looses.
+        /// A heavy swing taps for the light and holds for the heavy. Anything else fires on the press.
+        /// </summary>
+        private void DriveWeaponAttack(CharacterSimulationContext context)
+        {
+            if (this.charge != null)
+            {
+                this.attackPending = false;
+                this.DriveAttack(context);
+                return;
+            }
+
+            if (this.heavySwing != null)
+            {
+                this.ConsiderAttack(context);
+                return;
+            }
+
+            this.attackPending = false;
+            if (context.SuppressAttack
+                || !context.Command.AttackDown
+                || this.ability == null
+                || this.ability.State != AbilityState.Idle
+                || this.ability.Trigger == null)
+            {
+                return;
+            }
+
+            this.ability.Trigger.Pull();
+        }
+
         private void DriveAttack(CharacterSimulationContext context)
         {
             var trigger = this.ability?.Trigger;
@@ -478,17 +541,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             var chargeHold = trigger as ChargeOnHoldTrigger;
             var wantsDraw = context.Command.BlockDown || (context.Command.BlockHeld && !this.blockHeld);
-            var attackLoose = (this.attackHeld && !context.Command.AttackHeld)
+            var wantsFireCharge = context.Command.AttackHeld && !this.attackHeld;
+            var attackLoose = context.Command.AttackReleased
+                || (this.attackHeld && !context.Command.AttackHeld)
                 || (context.Command.AttackDown && !context.Command.AttackHeld);
             if (chargeHold != null
                 && !context.SuppressAttack
-                && wantsDraw
                 && this.ability.State == AbilityState.Recovery)
             {
-                this.chainShotQueued = true;
-                this.chainShotHeld = context.Command.BlockHeld;
+                if (wantsDraw)
+                {
+                    this.chainShotQueued = true;
+                    this.chainShotHeld = context.Command.BlockHeld;
+                }
+
+                if (context.Command.AttackHeld)
+                {
+                    this.chainShotQueued = true;
+                    this.chainFireHeld = true;
+                }
             }
-            else if (this.chainShotQueued && this.blockHeld && !context.Command.BlockHeld)
+
+            if (this.chainShotQueued && this.blockHeld && !context.Command.BlockHeld)
+            {
+                this.chainShotHeld = false;
+            }
+
+            if (this.chainFireHeld && !context.Command.AttackHeld)
+            {
+                this.chainFireHeld = false;
+            }
+
+            if (this.chainShotQueued && !this.chainShotHeld && !this.chainFireHeld)
             {
                 this.chainShotQueued = false;
             }
@@ -496,19 +580,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var canStart = this.ability.State == AbilityState.Idle
                 && !context.SuppressAttack
                 && (chargeHold == null || !chargeHold.IsHolding);
-            if (canStart && wantsDraw)
+            var attackTap = context.Command.AttackDown && !context.Command.AttackHeld;
+            if (canStart && (wantsDraw || wantsFireCharge))
             {
                 trigger.Pull();
                 this.NoteBowPose(false);
                 this.bowAudio?.PlayDraw();
+                if (attackTap)
+                {
+                    trigger.Release();
+                    this.NoteBowPose(true);
+                }
             }
-
-            if (chargeHold != null && chargeHold.IsHolding && attackLoose)
+            else if (chargeHold != null && chargeHold.IsHolding && attackLoose)
             {
                 trigger.Release();
                 this.NoteBowPose(true);
             }
-            else if (chargeHold != null && chargeHold.IsHolding && !context.Command.BlockHeld)
+            else if (chargeHold != null
+                && chargeHold.IsHolding
+                && !context.Command.BlockHeld
+                && !context.Command.AttackHeld)
             {
                 this.CancelDraw();
             }
@@ -530,7 +622,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.chainShotQueued = false;
-            if (!this.chainShotHeld || this.IsSuppressed)
+            var nock = this.chainShotHeld;
+            var charging = this.chainFireHeld;
+            this.chainShotHeld = false;
+            this.chainFireHeld = false;
+            if ((!nock && !charging) || this.IsSuppressed)
             {
                 return;
             }
@@ -544,7 +640,154 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             trigger.Pull();
             this.NoteBowPose(false);
             this.bowAudio?.PlayDraw();
-            this.blockHeld = true;
+            if (nock)
+            {
+                this.blockHeld = true;
+            }
+
+            if (charging)
+            {
+                this.attackHeld = true;
+            }
+        }
+
+        private void ConsiderAttack(CharacterSimulationContext context)
+        {
+            if (this.heavySwing == null || this.ability?.Trigger == null)
+            {
+                this.attackPending = false;
+                return;
+            }
+
+            if (context.Command.AttackCancelled || context.SuppressAttack || this.ability.State != AbilityState.Idle)
+            {
+                this.attackPending = false;
+                return;
+            }
+
+            var command = context.Command;
+            if (command.AttackDown && !command.AttackHeld)
+            {
+                this.attackPending = false;
+                this.BeginLight();
+                return;
+            }
+
+            if (command.AttackDown && command.AttackHeld)
+            {
+                this.attackPending = true;
+                this.attackHeldSeconds = 0f;
+            }
+
+            if (!this.attackPending)
+            {
+                return;
+            }
+
+            if (command.AttackReleased)
+            {
+                this.attackPending = false;
+                this.BeginLight();
+                return;
+            }
+
+            if (!command.AttackHeld)
+            {
+                this.attackPending = false;
+                return;
+            }
+
+            this.attackHeldSeconds += Mathf.Max(0f, context.DeltaTime);
+            if (this.attackHeldSeconds >= this.heavyHoldSeconds)
+            {
+                this.attackPending = false;
+                this.BeginHeavy();
+            }
+        }
+
+        private void BeginLight()
+        {
+            this.ability.Trigger.Pull();
+        }
+
+        private void BeginHeavy()
+        {
+            if (this.heavySwing == null)
+            {
+                this.BeginLight();
+                return;
+            }
+
+            this.CaptureBaselines();
+            this.restoreWindup = this.windup != null ? this.windup.Duration : 0f;
+            this.restoreActive = this.window != null ? this.window.Duration : 0f;
+            this.restoreRecovery = this.recovery != null ? this.recovery.Duration : 0f;
+            this.restoreHitbox = this.resolver != null ? this.resolver.HitboxSize : Vector3.zero;
+            this.restoreForward = this.resolver != null ? this.resolver.ForwardOffset : 0f;
+            this.restoreShake = this.impactShake != null ? this.impactShake.Force : 0f;
+            this.heavyCast = true;
+
+            this.windup?.SetDuration(this.heavySwing.WindupDuration + (this.restoreWindup - this.baselineWindupDuration));
+            this.window?.SetDuration(this.heavySwing.ActiveDuration + (this.restoreActive - this.baselineActiveDuration));
+            this.recovery?.SetDuration(Mathf.Max(
+                MinimumRecoveryDuration,
+                this.heavySwing.RecoveryDuration + (this.restoreRecovery - this.baselineRecoveryDuration)));
+
+            if (this.resolver != null)
+            {
+                var size = this.heavySwing.HitboxSize + (this.restoreHitbox - this.baselineHitboxSize);
+                size.x = Mathf.Max(0f, size.x);
+                size.y = Mathf.Max(0f, size.y);
+                size.z = Mathf.Max(0f, size.z);
+                this.resolver.HitboxSize = size;
+                this.resolver.ForwardOffset = this.heavySwing.ForwardOffset + (this.restoreForward - this.baselineForwardOffset);
+            }
+
+            if (this.impactShake != null)
+            {
+                this.impactShake.Force = Mathf.Max(
+                    0f,
+                    this.heavySwing.ImpactShake + (this.restoreShake - this.baselineImpactShake));
+            }
+
+            if (this.damageEffect != null)
+            {
+                this.damageEffect.HeavyDamageBonus = this.heavySwing.Damage - this.baselineDamage;
+            }
+
+            this.ability.Trigger.Pull();
+            if (this.ability.State == AbilityState.Idle)
+            {
+                this.RestoreLightSwing();
+            }
+        }
+
+        private void RestoreLightSwing()
+        {
+            if (!this.heavyCast)
+            {
+                return;
+            }
+
+            this.heavyCast = false;
+            this.windup?.SetDuration(this.restoreWindup);
+            this.window?.SetDuration(this.restoreActive);
+            this.recovery?.SetDuration(this.restoreRecovery);
+            if (this.resolver != null)
+            {
+                this.resolver.HitboxSize = this.restoreHitbox;
+                this.resolver.ForwardOffset = this.restoreForward;
+            }
+
+            if (this.impactShake != null)
+            {
+                this.impactShake.Force = this.restoreShake;
+            }
+
+            if (this.damageEffect != null)
+            {
+                this.damageEffect.HeavyDamageBonus = 0f;
+            }
         }
 
         private void ShowSwing()
@@ -653,6 +896,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.damageEffect = host.GetComponent<SwingDamageEffect>();
             this.feedback = host.GetComponent<SwingFeedback>();
             this.impactShake = host.GetComponent<ImpactShakeEffect>();
+            this.heavySwing = host.GetComponent<HeavySwing>();
             this.charge = host.GetComponent<ChargeOnHoldTrigger>();
             this.bowShot = host.GetComponent<BowShot>();
             this.drawFeedback = host.GetComponent<BowDrawFeedback>();
@@ -734,6 +978,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.attackHeld = false;
             this.blockHeld = false;
             this.chainShotQueued = false;
+            this.chainShotHeld = false;
+            this.chainFireHeld = false;
         }
 
         private bool EvasionInProgress()
