@@ -18,9 +18,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         [SerializeField]
         private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
 
-        [SerializeField]
-        private bool breaksGuard;
-
         public float Damage
         {
             get => this.damage;
@@ -33,11 +30,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             set => this.riposteDamageMultiplier = Mathf.Max(0f, value);
         }
 
-        public bool BreaksGuard
-        {
-            get => this.breaksGuard;
-            set => this.breaksGuard = value;
-        }
+        /// <summary>
+        /// Added on top of <see cref="Damage"/> for one heavy cast. Zero on a light swing.
+        /// </summary>
+        public float HeavyDamageBonus { get; set; }
 
         public void Apply(AbilityContext context)
         {
@@ -64,7 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
                 var riposteTarget = FindRiposte(target);
                 var amount = RiposteDamage.Resolve(
-                    this.damage,
+                    Mathf.Max(0f, this.damage + this.HeavyDamageBonus),
                     this.riposteDamageMultiplier,
                     riposteTarget,
                     out var wasRiposte);

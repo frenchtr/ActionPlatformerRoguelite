@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat
 {
     /// <summary>
-    /// Opens a guarding target when a committed melee source connects (APR-244).
+    /// Opens a guarding target when a heavy swing connects (APR-244 via APR-235 hold).
     /// Call before <see cref="IHealth.TakeDamage"/> so the breaking hit lands through the open guard.
     /// </summary>
     public static class GuardBreak
