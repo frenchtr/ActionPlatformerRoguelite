@@ -14,6 +14,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         void ReduceRecoveryDuration(float amount);
 
+        void ReduceWindupDuration(float amount);
+
         void AddActiveDuration(float amount);
 
         void AddHitboxSize(float additive);

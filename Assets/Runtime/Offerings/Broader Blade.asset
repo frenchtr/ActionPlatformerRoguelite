@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
   m_Name: Broader Blade
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.WeaponDamageUpgradeOffering
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
   displayName: Broader Blade
   description: Increase weapon hitbox size by 0.08.
   icon: {fileID: 21300000, guid: 4845503893b188a44b4c5ceab51b54dc, type: 3}

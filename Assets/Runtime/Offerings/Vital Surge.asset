@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 238639ddca5f79eb682a362d2cad74d6, type: 3}
   m_Name: Vital Surge
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.OfferingDefinition
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.HealOffering
   displayName: Vital Surge
   description: Restore 6 health.
   icon: {fileID: 21300000, guid: a361928576d9d5442a5c06f298fcd53c, type: 3}

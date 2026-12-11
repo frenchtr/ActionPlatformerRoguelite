@@ -37,6 +37,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Starting
         }
 
         [Test]
+        public void ChoosingAWeapon_PushesThatDefinition()
+        {
+            var sword = ScriptableObject.CreateInstance<StartingWeaponDefinition>();
+            var bow = ScriptableObject.CreateInstance<StartingWeaponDefinition>();
+            SetId(sword, "shortsword", "Shortsword", "A quick swing.");
+            SetId(bow, "bow", "Bow", "Hold to draw.");
+            var progression = new FakeProgression(sword, bow);
+            var view = new FakeView();
+            StartingWeaponDefinition pushed = null;
+            var presenter = new StartingWeaponPresenter(
+                view,
+                progression,
+                onEquipped: weapon => pushed = weapon);
+            presenter.Initialize();
+
+            view.Click("bow");
+
+            Assert.That(pushed, Is.SameAs(bow));
+            presenter.PushEquipped();
+            Assert.That(pushed, Is.SameAs(bow));
+
+            presenter.Dispose();
+            UnityEngine.Object.DestroyImmediate(sword);
+            UnityEngine.Object.DestroyImmediate(bow);
+        }
+
+        [Test]
         public void ChoosingGreatsword_EquipsIt_AndNotifiesWithThatDefinition()
         {
             var sword = ScriptableObject.CreateInstance<StartingWeaponDefinition>();
@@ -120,7 +147,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.Starting
             public FakeProgression(params StartingWeaponDefinition[] weapons)
             {
                 this.weapons = new List<StartingWeaponDefinition>(weapons);
-                this.Equipped = weapons.Length > 0 ? weapons[0].Id : null;
+                this.Equipped = weapons.Length > 0 ? weapons[0].Id : string.Empty;
             }
 
             public int EquipCalls { get; private set; }

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a10eb0c592b14c899f717a43b8e7f7aa, type: 3}
   m_Name: Ability Upgrade Provider
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.StaticOfferingProvider
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StaticBoonProvider
   kind: 2
   offerings:
   - {fileID: 11400000, guid: 64cb31ebb0484314be5d7227f1fc107d, type: 2}

@@ -37,6 +37,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.busOverride = bus;
         }
 
+        public ISignalBus Bus => this.busOverride ?? this.signalBus;
+
         public void Apply(AbilityContext context)
         {
             var bus = this.busOverride ?? (ISignalBus)this.signalBus;
