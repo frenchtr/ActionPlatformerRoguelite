@@ -239,6 +239,7 @@ GameObject:
   - component: {fileID: 4123456789012345002}
   - component: {fileID: 982889685188007316}
   - component: {fileID: 982889685188007317}
+  - component: {fileID: 566614971189109590}
   m_Layer: 0
   m_Name: Bow
   m_TagString: Untagged
@@ -290,3 +291,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
   pieces:
   - prefab: {fileID: 1538968195432549027, guid: a3efa1ecd4188718d9d1b193b020edb7, type: 3}
+--- !u!114 &566614971189109590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4123456789012345001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23d462135a95f642d93c06b4a607421b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponAnimationSet
+  weaponType: 4
+  idle: {fileID: 7400000, guid: 5b5eb14bb680c7c4da088b9fee7041e4, type: 3}
+  walkSlow: {fileID: 7400000, guid: 6f61a917d0f60b446af35d2e51d56ce4, type: 3}
+  walk: {fileID: 7400000, guid: e06e423f87596234390a6dbf4209b064, type: 3}
+  run: {fileID: 7400000, guid: 4ab1fdda55b6ec741be4e45123b61c51, type: 3}
+  jump: {fileID: 7400000, guid: d947b4d79e009f14badc74337a4ecfb7, type: 3}
+  fall: {fileID: 7400000, guid: 124ef774c52d0d74c95bb5e223bac552, type: 3}
+  dash: {fileID: 7400000, guid: 4e263c5afe9ee584b9c74a63417029da, type: 3}
+  backstep: {fileID: 7400000, guid: 437009f2666da784faccb01c40471b2d, type: 3}
+  attack: {fileID: 7400000, guid: 326202b2343de92418b4d103b1460e35, type: 3}
+  moveAttack: {fileID: 7400000, guid: 98f64d0b20e23ec4e9c0e835cd41888e, type: 3}
+  block: {fileID: 7400000, guid: 73b0d0e780a48854fa00773d22b7cddc, type: 3}
+  death: {fileID: 7400000, guid: 29d2ae2edd6811a44bacd13c1bdf9c95, type: 3}
+  swingStrikeTime: 0.23770492
+  moveSwingStrikeTime: 0.24316941

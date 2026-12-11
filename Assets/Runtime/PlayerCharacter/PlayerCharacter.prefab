@@ -783,9 +783,6 @@ GameObject:
   - component: {fileID: 22089980668779661}
   - component: {fileID: 3985084959001399241}
   - component: {fileID: 8620611498795473076}
-  - component: {fileID: 9100000011}
-  - component: {fileID: 9100000012}
-  - component: {fileID: 9100000013}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -1279,7 +1276,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   health: {fileID: 4262198056626182989}
-  offeringHost: {fileID: 7712048391827364501}
+  runHost: {fileID: 7712048391827364501}
   goldWallet: {fileID: 2187456390123456789}
 --- !u!114 &9100000001
 MonoBehaviour:
@@ -2099,40 +2096,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04fccf7e51b740628f50a5fdd3c6718b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.Ability
---- !u!114 &9100000011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9203573358294875747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0ffee00b00b0000000000000000b001, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.BoonRulesBehaviour
-  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
---- !u!114 &9100000012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9203573358294875747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0ffee00b00b0000000000000000b002, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.DefenseWindowGrace
---- !u!114 &9100000013
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9203573358294875747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0ffee00b00b0000000000000000b003, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.AbilityRoomSeal
