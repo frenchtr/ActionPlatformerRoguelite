@@ -207,6 +207,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             {
             }
 
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
             public void AddActiveDuration(float amount)
             {
             }
