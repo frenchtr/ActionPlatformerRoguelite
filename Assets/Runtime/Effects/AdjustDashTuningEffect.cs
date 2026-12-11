@@ -44,7 +44,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
                     tuning.Cooldown = Mathf.Max(0f, tuning.Cooldown - this.amount);
                     break;
                 case DashTuningField.InvulnerabilityDuration:
-                    tuning.InvulnerabilityDuration += this.amount;
+                    // Added i-frames may outlast the dash by a short margin, and no further.
+                    var cap = tuning.Duration + 0.05f;
+                    tuning.InvulnerabilityDuration = Mathf.Min(
+                        cap,
+                        tuning.InvulnerabilityDuration + this.amount);
                     break;
                 case DashTuningField.InvulnerabilityDelay:
                     tuning.InvulnerabilityDelay += this.amount;

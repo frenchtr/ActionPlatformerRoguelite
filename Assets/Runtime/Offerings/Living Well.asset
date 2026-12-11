@@ -13,12 +13,13 @@ MonoBehaviour:
   m_Name: Living Well
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
   displayName: Living Well
-  description: Regenerate 0.5 health per second.
+  description: Regenerate 1 health per second.
   icon: {fileID: 21300000, guid: 003c1fa55fc3145489bea994ad8442b5, type: 3}
   effects:
   - {fileID: 2000000001}
   kind: 5
   isUnique: 0
+  maxStacks: 3
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31,4 +32,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e48c570ffc2144e282cddf84a9242279, type: 3}
   m_Name: Living Well Effect
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.AddHealthRegenEffectTemplate
-  healthPerSecond: 0.5
+  healthPerSecond: 1

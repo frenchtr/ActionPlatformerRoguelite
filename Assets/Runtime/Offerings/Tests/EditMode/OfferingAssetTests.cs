@@ -13,31 +13,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void VitalSurge_Heals()
         {
-            AssertHeal("Vital Surge.asset", 6f);
+            AssertHeal("Vital Surge.asset", 12f);
         }
 
         [Test]
         public void Mending_Heals()
         {
-            AssertHeal("Mending.asset", 4f);
+            AssertHeal("Mending.asset", 10f);
         }
 
         [Test]
         public void SecondWind_Heals()
         {
-            AssertHeal("Second Wind.asset", 12f);
+            AssertHeal("Second Wind.asset", 20f);
         }
 
         [Test]
         public void Fortify_RaisesMaxHealthThenHeals()
         {
-            AssertMaxHealthThenHeal("Fortify.asset", 10f);
+            AssertMaxHealthThenHeal("Fortify.asset", 20f);
         }
 
         [Test]
         public void IronSkin_RaisesMaxHealthThenHeals()
         {
-            AssertMaxHealthThenHeal("Iron Skin.asset", 5f);
+            AssertMaxHealthThenHeal("Iron Skin.asset", 12f);
         }
 
         [Test]
@@ -49,7 +49,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(modify, Is.Not.Null);
             Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.WeaponDamage));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
-            Assert.That(modify.Value, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(modify.Value, Is.EqualTo(3f).Within(0.001f));
         }
 
         [Test]
@@ -70,7 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
             Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.MaximumHealth));
-            Assert.That(modify.Value, Is.EqualTo(5f).Within(0.001f));
+            Assert.That(modify.Value, Is.EqualTo(15f).Within(0.001f));
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
             Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.MoveSpeed));
-            Assert.That(modify.Value, Is.EqualTo(0.3f).Within(0.001f));
+            Assert.That(modify.Value, Is.EqualTo(0.5f).Within(0.001f));
         }
 
         [Test]
@@ -106,7 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
             Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AbilityDamage));
-            Assert.That(modify.Value, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(modify.Value, Is.EqualTo(6f).Within(0.001f));
         }
 
         [Test]
@@ -186,7 +186,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var offering = Load<StatUpgradeBoon>("Living Well.asset");
             var regen = offering.Effects[0] as AddHealthRegenEffectTemplate;
             Assert.That(regen, Is.Not.Null);
-            Assert.That(regen.HealthPerSecond, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(regen.HealthPerSecond, Is.EqualTo(1f).Within(0.001f));
         }
 
         [Test]
