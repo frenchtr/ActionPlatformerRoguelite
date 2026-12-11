@@ -1,4 +1,5 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
     [CreateAssetMenu(
         fileName = "MetaUpgrade",
         menuName = "Action Platformer/Meta Progression/Upgrade")]
-    public sealed class MetaUpgradeDefinition : ScriptableObject, IHealingSource
+    public sealed class MetaUpgradeDefinition : ScriptableObject
     {
         [SerializeField]
         private string id;
@@ -20,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         private int cost = 10;
         [SerializeField]
         private MetaUpgradeEffectType effectType;
+        [SerializeField]
+        private EffectTemplate[] effects;
         [SerializeField]
         private int amount = 25;
         [SerializeField]
@@ -35,6 +38,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         public int Cost => this.cost;
 
         public MetaUpgradeEffectType EffectType => this.effectType;
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
+
+        public void InvokeEffects(EffectSituation situation)
+        {
+            EffectTemplate.InvokeAll(this.effects, situation);
+        }
 
         public int Amount => this.amount;
 

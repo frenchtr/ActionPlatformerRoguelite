@@ -1,5 +1,8 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
 
@@ -8,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
     public sealed class OfferingScreen : UIScreen
     {
         [SerializeField]
-        private OfferingHostBehaviour recipientHost;
+        private RunHostBehaviour recipientHost;
         [SerializeField]
         private OfferingMenuView view;
         [SerializeField]
@@ -18,17 +21,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         [SerializeField]
         private CompositeOfferingPool bossRewardPool;
         [SerializeField]
-        private UIRoot uiRoot;
+        private CompositeOfferingPool eliteRewardPool;
+        [SerializeField]
+        private UIService uiService;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
+        [SerializeField]
+        private OfferingRerollPolicy rerollPolicy;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
+        private bool useEliteRewardPool;
 
         public CompositeOfferingPool BossRewardPool => this.bossRewardPool;
 
+        public CompositeOfferingPool EliteRewardPool => this.eliteRewardPool;
+
+        public bool IsShowingChoices => this.presenter != null && this.presenter.IsOpen;
+
+        public string DescribeOpenChoices() =>
+            this.presenter != null ? this.presenter.DescribeChoices() : "Offering presenter not ready.";
+
+        public bool TryPickChoice(int index) =>
+            this.presenter != null && this.presenter.TryPick(index);
+
+        public int OpenChoiceCount => this.presenter != null ? this.presenter.ChoiceCountOpen : 0;
+
+        public void CloseOpenChoices() => this.presenter?.CloseChoices();
+
         private void Awake()
         {
-            this.EnsurePresenter();
-            this.view.Hide();
+            // Defer presenter creation until OnShown so the player host is bound.
+            this.view?.Hide();
         }
 
         private void OnDestroy()
@@ -39,28 +64,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void PrepareBossReward()
         {
             this.useBossRewardPool = true;
+            this.useEliteRewardPool = false;
+        }
+
+        public void PrepareEliteReward()
+        {
+            this.useEliteRewardPool = true;
+            this.useBossRewardPool = false;
         }
 
         protected override void OnShown()
         {
             this.EnsurePresenter();
-            var overridePool = this.useBossRewardPool ? this.bossRewardPool : null;
+            if (this.presenter == null)
+            {
+                Debug.LogWarning(
+                    $"OfferingScreen: cannot open choices ({this.DescribeMissingDependencies()}).",
+                    this);
+                this.useBossRewardPool = false;
+                this.useEliteRewardPool = false;
+                this.RequestClose();
+                return;
+            }
+
+            CompositeOfferingPool overridePool = null;
+            if (this.useEliteRewardPool)
+            {
+                overridePool = this.eliteRewardPool;
+            }
+            else if (this.useBossRewardPool)
+            {
+                overridePool = this.bossRewardPool;
+            }
+
             this.useBossRewardPool = false;
-            this.presenter?.OpenChoices(overridePool);
+            this.useEliteRewardPool = false;
+            this.presenter.OpenChoices(overridePool);
         }
 
         private void EnsurePresenter()
         {
             var host = this.ResolveHost();
+            if (this.pool == null || this.view == null || this.signalBus == null || host == null)
+            {
+                return;
+            }
+
+            // Rebuild each show so a late-bound player host is never stuck as null
+            // from an earlier Awake/show attempt.
             if (this.presenter != null)
             {
                 this.presenter.Dispose();
                 this.presenter = null;
-            }
-
-            if (this.pool == null || this.view == null || this.signalBus == null)
-            {
-                return;
             }
 
             this.presenter = new OfferingMenuPresenter(
@@ -68,48 +123,87 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 this.signalBus,
                 this.pool,
                 host,
-                onCloseRequested: this.RequestClose);
+                onCloseRequested: this.RequestClose,
+                rerollsPerOffering: this.ResolveRerollsPerOffering());
             this.presenter.Initialize();
         }
 
-        private IOfferingHost ResolveHost()
+        private string DescribeMissingDependencies()
+        {
+            var missing = new System.Collections.Generic.List<string>();
+            if (this.view == null)
+            {
+                missing.Add("view");
+            }
+
+            if (this.pool == null)
+            {
+                missing.Add("pool");
+            }
+
+            if (this.signalBus == null)
+            {
+                missing.Add("signalBus");
+            }
+
+            if (this.ResolveHost() == null)
+            {
+                missing.Add("offering host (recipientHost / playerService)");
+            }
+
+            return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";
+        }
+
+        private int ResolveRerollsPerOffering()
+        {
+            var additional = 0;
+            var meta = ApplicationManager.Instance?.Service?.MetaProgression;
+            if (meta != null)
+            {
+                additional = meta.GetAdditionalOfferingRerollsPerOffering();
+            }
+
+            if (this.rerollPolicy == null)
+            {
+                return additional < 0 ? 0 : additional;
+            }
+
+            return this.rerollPolicy.Resolve(additional);
+        }
+
+        private IRunHost ResolveHost()
         {
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = UnityEngine.Object.FindAnyObjectByType<OfferingHostBehaviour>();
+            this.recipientHost = this.playerService?.Player?.RunHost;
+            if (this.recipientHost != null)
+            {
+                return this.recipientHost;
+            }
+
+            this.recipientHost = Object.FindFirstObjectByType<RunHostBehaviour>();
             return this.recipientHost;
         }
 
         protected override void OnHidden()
         {
             this.useBossRewardPool = false;
+            this.useEliteRewardPool = false;
             this.presenter?.CloseChoices();
         }
 
         private void RequestClose()
         {
-            var root = this.ResolveUiRoot();
-            var controller = root != null ? root.Controller : null;
-
-            if (controller != null)
+            if (this.uiService == null || !this.uiService.IsBound)
             {
-                controller.PopOverlay(this);
+                return;
             }
 
-            root?.NotifyOfferingClosed();
-        }
-
-        private UIRoot ResolveUiRoot()
-        {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot;
-            }
-
-            return UnityEngine.Object.FindAnyObjectByType<UIRoot>();
+            this.uiService.PopOverlay(this);
+            this.uiService.NotifyOfferingClosed();
         }
     }
 }

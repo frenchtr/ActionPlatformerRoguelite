@@ -133,5 +133,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(received, Is.Not.Null);
             Assert.That(received.Target, Is.SameAs(entity));
         }
+
+        [Test]
+        public void NotifySpendRejected_PublishesDenialWithoutChangingCurrent()
+        {
+            var entity = new TestEntity();
+            var bus = new SignalBus();
+            ManaDeniedSignal? received = null;
+            bus.Subscribe<ManaDeniedSignal>(signal => received = signal);
+
+            using var mana = new Mana(entity, bus, 100f);
+            mana.Spend(null, 40f);
+            var source = new TestSpendSource();
+            mana.NotifySpendRejected(source);
+
+            Assert.That(mana.Current.Value, Is.EqualTo(60f));
+            Assert.That(received, Is.Not.Null);
+            Assert.That(received.Value.Source, Is.SameAs(source));
+            Assert.That(received.Value.Target, Is.SameAs(entity));
+        }
     }
 }

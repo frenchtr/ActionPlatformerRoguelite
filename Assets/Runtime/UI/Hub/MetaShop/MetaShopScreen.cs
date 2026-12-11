@@ -3,12 +3,13 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 {
     /// <summary>
     /// Exclusive full-screen meta shop under <see cref="UIRoot"/> Screens layer.
-    /// Opened from the Hub HUD entry button; pauses while visible.
+    /// Opened from the Hub interactable; pauses while visible.
     /// </summary>
     public sealed class MetaShopScreen : UIScreen
     {
@@ -19,9 +20,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         [SerializeField]
         private MetaCurrencyWallet wallet;
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
+
+        [SerializeField]
+        private InputActionAsset actions;
 
         private MetaShopPresenter presenter;
+        private InputActionAsset runtimeActions;
+        private InputAction cancelAction;
 
         private void Awake()
         {
@@ -32,13 +38,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             }
 
             this.EnsurePresenter();
-            this.view?.Hide();
-            this.gameObject.SetActive(false);
         }
 
         private void OnDestroy()
         {
+            this.UnbindCancel();
             this.presenter?.Dispose();
+        }
+
+        private void LateUpdate()
+        {
+            // After PauseInput.Update, so Escape still counts as an open overlay.
+            if (!this.IsVisible || this.cancelAction == null)
+            {
+                return;
+            }
+
+            if (this.cancelAction.WasPressedThisFrame())
+            {
+                this.RequestClose();
+            }
         }
 
         protected override void OnShown()
@@ -47,10 +66,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             this.EnsurePresenter();
             this.view?.Show();
             this.presenter?.Refresh();
+            this.BindCancel();
         }
 
         protected override void OnHidden()
         {
+            this.UnbindCancel();
             this.view?.Hide();
         }
 
@@ -58,10 +79,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         {
             if (this.presenter != null)
             {
-                this.presenter.Dispose();
-                this.presenter = null;
+                return;
             }
 
+            this.ResolveDependencies();
             if (this.view == null || this.metaProgression == null)
             {
                 return;
@@ -77,26 +98,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
         private void RequestClose()
         {
-            var controller = this.ResolveController();
-            if (controller != null && controller.ActiveScreen == this)
+            if (this.uiService != null
+                && this.uiService.IsBound
+                && this.uiService.ActiveScreen == this)
             {
-                controller.Hide();
+                this.uiService.Hide();
                 return;
             }
 
             this.view?.Hide();
             this.gameObject.SetActive(false);
-        }
-
-        private UIController ResolveController()
-        {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot.Controller;
-            }
-
-            var root = FindAnyObjectByType<UIRoot>();
-            return root != null ? root.Controller : null;
         }
 
         private void ResolveDependencies()
@@ -116,10 +127,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
             {
                 this.wallet = this.metaProgression.Wallet;
             }
+        }
 
-            if (this.uiRoot == null)
+        private void BindCancel()
+        {
+            this.UnbindCancel();
+
+            if (this.actions == null)
             {
-                this.uiRoot = FindAnyObjectByType<UIRoot>();
+                return;
+            }
+
+            this.runtimeActions = Instantiate(this.actions);
+            this.runtimeActions.name = this.actions.name + " (MetaShop Cancel)";
+            var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
+            this.cancelAction = map?.FindAction("Cancel", throwIfNotFound: false);
+            this.cancelAction?.Enable();
+        }
+
+        private void UnbindCancel()
+        {
+            if (this.cancelAction != null)
+            {
+                this.cancelAction.Disable();
+                this.cancelAction = null;
+            }
+
+            if (this.runtimeActions != null)
+            {
+                Destroy(this.runtimeActions);
+                this.runtimeActions = null;
             }
         }
     }

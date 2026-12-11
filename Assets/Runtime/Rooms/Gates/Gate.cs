@@ -1,13 +1,14 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 {
     /// <summary>
-    /// Gate throat for chain progression. Door open/close is owned solely by
-    /// <see cref="Doors.DoorProximityController"/> on each door.
+    /// Gate throat for chain progression and one-way airlock door sealing.
+    /// Proximity open/close is owned by <see cref="Doors.DoorProximityController"/> on each door.
     /// </summary>
     public class Gate : MonoBehaviour
     {
@@ -21,17 +22,133 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
         [SerializeField]
         private string playerTag = "Player";
 
+        [SerializeField]
+        private Doors.Door westDoor;
+
+        [SerializeField]
+        private Doors.Door eastDoor;
+
+        [Header("Airlock")]
+        [SerializeField]
+        private bool sealExitUntilPassed = true;
+
+        [SerializeField]
+        private GateKind gateKind = GateKind.Normal;
+
         private bool throatArmed;
+        private bool airlockEngaged;
+        private bool isCap;
+        private bool throatCrossedWhileDisarmed;
 
         public LevelModule LevelModule => this.levelModule;
 
         public Trigger ThroatTrigger => this.throatTrigger;
 
+        public Doors.Door WestDoor => this.westDoor;
+
+        public Doors.Door EastDoor => this.eastDoor;
+
+        public Doors.ILockable WestLockable => this.westDoor;
+
+        public Doors.ILockable EastLockable => this.eastDoor;
+
+        public bool AirlockEngaged => this.airlockEngaged;
+
+        public GateKind Kind => this.gateKind;
+
+        public bool IsPortal => this.gateKind == GateKind.Portal;
+
         public event Action<Gate> PlayerPassedThroat;
+
+        public void SetGateKind(GateKind kind)
+        {
+            this.gateKind = kind;
+        }
 
         public void SetThroatArmed(bool armed)
         {
             this.throatArmed = armed;
+            if (!armed || this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            // Crossroads/Shop promote delay can leave the throat disarmed while the player
+            // already walked through it and is now blocked on the locked east door.
+            if (this.throatCrossedWhileDisarmed
+                || this.IsPlayerInThroat()
+                || this.IsPlayerPastThroat())
+            {
+                this.TryPassThroat();
+            }
+        }
+
+        /// <summary>
+        /// Marks this gate instance as a dead-end Cap so airlock behavior never runs on it.
+        /// </summary>
+        public void MarkAsCap()
+        {
+            this.isCap = true;
+            this.throatArmed = false;
+        }
+
+        /// <summary>
+        /// Seals the east exit door until the player enters the gate throat, turning
+        /// the gate into a one-way airlock. Ignored for Caps and already-passed gates.
+        /// </summary>
+        public void PrepareAirlock()
+        {
+            if (!this.sealExitUntilPassed || this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            this.ResolveDoors();
+            if (this.eastDoor != null && !this.eastDoor.IsLocked)
+            {
+                this.eastDoor.Lock(animate: false);
+            }
+        }
+
+        /// <summary>
+        /// Closes and seals the west entrance door and unseals the east exit door once
+        /// the player enters the gate. Safe to call repeatedly.
+        /// </summary>
+        public void EngageAirlock()
+        {
+            if (this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            this.airlockEngaged = true;
+            this.ResolveDoors();
+
+            if (this.westDoor != null && !this.westDoor.IsLocked)
+            {
+                this.westDoor.Lock(animate: true);
+            }
+
+            this.eastDoor?.Unlock();
+        }
+
+        /// <summary>
+        /// Puts this gate back to its pre-passage airlock: west door open, east door sealed,
+        /// and <see cref="AirlockEngaged"/> clear. <see cref="EngageAirlock"/> ignores later
+        /// calls, so a door the room sealed after the player walked through stays shut
+        /// until the gate is armed for another run.
+        /// </summary>
+        public void RearmAirlock()
+        {
+            if (this.isCap)
+            {
+                return;
+            }
+
+            this.airlockEngaged = false;
+            this.ResolveDoors();
+            this.westDoor?.Unlock();
+            this.PrepareAirlock();
         }
 
         /// <summary>
@@ -51,12 +168,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 return false;
             }
 
-            var hits = Physics.OverlapBox(
-                col.bounds.center,
-                col.bounds.extents,
-                this.throatTrigger.transform.rotation,
-                ~0,
-                QueryTriggerInteraction.Collide);
+            Collider[] hits;
+            if (col is BoxCollider box)
+            {
+                var triggerTransform = this.throatTrigger.transform;
+                var lossyScale = triggerTransform.lossyScale;
+                var absScale = new Vector3(
+                    Mathf.Abs(lossyScale.x),
+                    Mathf.Abs(lossyScale.y),
+                    Mathf.Abs(lossyScale.z));
+                hits = Physics.OverlapBox(
+                    triggerTransform.TransformPoint(box.center),
+                    Vector3.Scale(box.size * 0.5f, absScale),
+                    triggerTransform.rotation,
+                    ~0,
+                    QueryTriggerInteraction.Collide);
+            }
+            else
+            {
+                hits = Physics.OverlapBox(
+                    col.bounds.center,
+                    col.bounds.extents,
+                    this.throatTrigger.transform.rotation,
+                    ~0,
+                    QueryTriggerInteraction.Collide);
+            }
 
             for (var i = 0; i < hits.Length; i++)
             {
@@ -71,6 +207,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         private void Awake()
         {
+            this.ResolveDoors();
+
             if (this.levelModule == null)
             {
                 this.levelModule = this.GetComponent<LevelModule>();
@@ -85,6 +223,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                     this.throatTrigger = throat.GetComponent<Trigger>();
                 }
             }
+        }
+
+        /// <summary>Resolves west/east doors when not serialized. Safe to call repeatedly.</summary>
+        public void ResolveDoors()
+        {
+            if (this.westDoor == null)
+            {
+                this.westDoor = this.FindDoor("DoorWest");
+            }
+
+            if (this.eastDoor == null)
+            {
+                this.eastDoor = this.FindDoor("DoorEast");
+            }
+        }
+
+        private Doors.Door FindDoor(string doorName)
+        {
+            var child = this.transform.Find($"Geometry/{doorName}") ?? this.transform.Find(doorName);
+            if (child != null)
+            {
+                var door = child.GetComponent<Doors.Door>();
+                if (door != null)
+                {
+                    return door;
+                }
+            }
+
+            var doors = this.GetComponentsInChildren<Doors.Door>(true);
+            for (var i = 0; i < doors.Length; i++)
+            {
+                if (doors[i].name == doorName)
+                {
+                    return doors[i];
+                }
+            }
+
+            return null;
+        }
+
+        private void Start()
+        {
+            this.PrepareAirlock();
         }
 
         private void OnEnable()
@@ -105,12 +286,109 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
 
         private void OnThroatEntered(Collider other)
         {
-            if (!this.throatArmed || !this.IsPlayer(other))
+            if (this.isCap || !this.IsPlayer(other))
             {
                 return;
             }
 
+            if (this.westDoor != null && this.westDoor.IsLocked)
+            {
+                return;
+            }
+
+            if (this.throatArmed)
+            {
+                this.TryPassThroat();
+                return;
+            }
+
+            // Remember the crossing so SetThroatArmed can catch up after a late seam wire
+            // (common after Crossroads → Shop when promote races ahead of Gate arming).
+            this.throatCrossedWhileDisarmed = true;
+
+            // Standalone scenes (e.g. Prototype) have no RunController to arm the throat;
+            // still engage the airlock there, while RunController-managed gates wait until armed.
+            if (FindAnyObjectByType<RunController>(FindObjectsInactive.Include) == null)
+            {
+                this.TryPassThroat();
+            }
+        }
+
+        private void TryPassThroat()
+        {
+            if (this.isCap || this.airlockEngaged)
+            {
+                return;
+            }
+
+            if (this.westDoor != null && this.westDoor.IsLocked)
+            {
+                return;
+            }
+
+            this.throatCrossedWhileDisarmed = false;
             this.PlayerPassedThroat?.Invoke(this);
+            this.EngageAirlock();
+        }
+
+        /// <summary>
+        /// True when the player is east of the throat (already walking into the locked exit door).
+        /// Side-view chain travels +X.
+        /// </summary>
+        public bool IsPlayerPastThroat()
+        {
+            if (this.throatTrigger == null || this.airlockEngaged)
+            {
+                return false;
+            }
+
+            var throatCollider = this.throatTrigger.GetComponent<Collider>();
+            if (throatCollider == null)
+            {
+                return false;
+            }
+
+            var player = FindPlayerTransform();
+            if (player == null)
+            {
+                return false;
+            }
+
+            var throatMaxX = throatCollider.bounds.max.x;
+            if (player.position.x < throatMaxX)
+            {
+                return false;
+            }
+
+            // Stay within the gate module's east reach so rooms further east do not false-trigger.
+            if (this.eastDoor != null)
+            {
+                return player.position.x <= this.eastDoor.transform.position.x + 2f;
+            }
+
+            return player.position.x <= throatMaxX + 8f;
+        }
+
+        private Transform FindPlayerTransform()
+        {
+            if (!string.IsNullOrEmpty(this.playerTag))
+            {
+                try
+                {
+                    var tagged = GameObject.FindGameObjectWithTag(this.playerTag);
+                    if (tagged != null)
+                    {
+                        return tagged.transform;
+                    }
+                }
+                catch (UnityException)
+                {
+                    // Tag may be undefined in isolated EditMode fixtures.
+                }
+            }
+
+            var input = FindAnyObjectByType<PlayerCharacterInput>(FindObjectsInactive.Exclude);
+            return input != null ? input.transform : null;
         }
 
         private bool IsPlayer(Collider other)
@@ -126,8 +404,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            // Do not match CharacterMovementController: enemies share it and would false-trigger the throat.
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
     }
 }
