@@ -111,6 +111,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 && context.Command.BackstepDown
                 && this.cooldownRemaining <= 0f
                 && this.CanBackstep(context)
+                && !context.AttackCommitted
                 && !this.IsDashInProgress())
             {
                 this.BeginBackstep(context);

@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -144,6 +145,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
             this.TryRegisterMitigator();
+            if (this.AttackIsCommitted())
+            {
+                this.ReleaseForAttackCommitment();
+                return;
+            }
+
             this.IsBlocking = context.Command.BlockHeld;
 
             if (this.IsBlocking && !this.wasBlocking)
@@ -187,6 +194,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.FullBlockArmed = false;
         }
 
+        /// <summary>
+        /// Drops a held block for the rest of a committed swing. The swing stays hittable.
+        /// </summary>
+        public void ReleaseForAttackCommitment()
+        {
+            this.IsBlocking = false;
+            this.wasBlocking = false;
+            this.ClearTimedBlockArm();
+        }
+
         public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
         {
             if (!this.isActiveAndEnabled || !this.IsBlocking || amount <= 0f)
@@ -202,6 +219,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return amount * Mathf.Clamp01(this.chipDamageFraction);
+        }
+
+        private bool AttackIsCommitted()
+        {
+            var weapon = this.GetComponent<WeaponModule>();
+            return weapon != null && weapon.isActiveAndEnabled && weapon.IsCommitted;
         }
 
         private void PlayTimedBlockSuccess(IDamageSource source, float preMitigationAmount)
