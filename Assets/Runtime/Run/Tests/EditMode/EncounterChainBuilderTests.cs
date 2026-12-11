@@ -103,6 +103,105 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
+        public void AreAdjacentForbidden_SeparatesDifferentReliefRooms()
+        {
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Shop, RoomType.Rest),
+                Is.True);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Event, RoomType.Shop),
+                Is.True);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Rest, RoomType.Event),
+                Is.True);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Event, RoomType.Event),
+                Is.False);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Event, RoomType.Horde),
+                Is.False);
+            Assert.That(
+                EncounterChainBuilder.AreAdjacentForbidden(RoomType.Elite, RoomType.Event),
+                Is.False);
+        }
+
+        [Test]
+        public void Build_EventPool_PlacesEventScenes()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 6,
+                seed: 1,
+                new RunRoomTypePool(RoomType.Event, 100f, "Event"));
+            try
+            {
+                var entries = EncounterChainBuilder.Build(recipe, new Random(1));
+                var mids = ExtractMidTypes(entries);
+                Assert.That(mids, Has.Count.EqualTo(6));
+                Assert.That(mids, Has.Some.EqualTo(RoomType.Crossroads));
+                Assert.That(
+                    mids.FindAll(type => type != RoomType.Crossroads),
+                    Is.All.EqualTo(RoomType.Event));
+                Assert.That(
+                    ExtractMidScenes(entries).FindAll(name => name != "Crossroads"),
+                    Is.All.EqualTo("Event"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_ZeroWeightEvent_IsExcluded()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 12,
+                seed: 4,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Event, 0f, "Event"));
+            try
+            {
+                var mids = ExtractMidTypes(
+                    EncounterChainBuilder.Build(recipe, new Random(4)));
+                Assert.That(mids, Has.None.EqualTo(RoomType.Event));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_NeverPlacesEventNextToShopOrRest()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 11,
+                new RunRoomTypePool(RoomType.Event, 40f, "Event"),
+                new RunRoomTypePool(RoomType.Shop, 30f, "Shop"),
+                new RunRoomTypePool(RoomType.Rest, 30f, "Rest"));
+            try
+            {
+                for (var seed = 0; seed < 40; seed++)
+                {
+                    var mids = ExtractMidTypes(
+                        EncounterChainBuilder.Build(recipe, new Random(seed)));
+                    for (var i = 0; i < mids.Count - 1; i++)
+                    {
+                        Assert.That(
+                            EncounterChainBuilder.AreAdjacentForbidden(mids[i], mids[i + 1]),
+                            Is.False,
+                            $"relief adjacency at mid {i} seed {seed}: {mids[i]}/{mids[i + 1]}");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
         public void Build_NeverPlacesShopNextToRest()
         {
             var recipe = this.CreateRecipe(
@@ -174,7 +273,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 var mids = ExtractMidTypes(
                     EncounterChainBuilder.Build(recipe, new Random(1)));
                 Assert.That(mids, Has.Count.EqualTo(10));
-                Assert.That(mids, Is.All.EqualTo(RoomType.Horde));
+                Assert.That(mids, Has.Some.EqualTo(RoomType.Crossroads));
+                Assert.That(
+                    mids.FindAll(type => type != RoomType.Crossroads),
+                    Is.All.EqualTo(RoomType.Horde));
             }
             finally
             {
@@ -271,7 +373,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             {
                 var mids = ExtractMidTypes(
                     EncounterChainBuilder.Build(recipe, new Random(2), new OnlyRestDirector()));
-                Assert.That(mids, Is.All.EqualTo(RoomType.Rest));
+                Assert.That(
+                    mids.FindAll(type => type != RoomType.Crossroads),
+                    Is.All.EqualTo(RoomType.Rest));
             }
             finally
             {
@@ -349,6 +453,276 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(
                 EncounterChainBuilder.FilterScenesForMidIndex(scenes, 1),
                 Is.EqualTo(new[] { "Horde_01", "Horde_02" }));
+        }
+
+        [Test]
+        public void Build_InsertsCrossroadsWithPathStretchBetween_AndNoPreBossCrossroads()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 7,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"));
+            recipe.SetPathStretch(3, 5);
+            try
+            {
+                for (var seed = 0; seed < 40; seed++)
+                {
+                    var mids = ExtractMidTypes(
+                        EncounterChainBuilder.Build(recipe, new Random(seed)));
+                    Assert.That(mids[0], Is.Not.EqualTo(RoomType.Crossroads));
+                    Assert.That(mids[1], Is.EqualTo(RoomType.Crossroads));
+
+                    var crossroadIndices = new List<int>();
+                    for (var i = 0; i < mids.Count; i++)
+                    {
+                        if (mids[i] == RoomType.Crossroads)
+                        {
+                            crossroadIndices.Add(i);
+                        }
+                    }
+
+                    Assert.That(crossroadIndices, Is.Not.Empty);
+                    for (var c = 0; c < crossroadIndices.Count - 1; c++)
+                    {
+                        var gap = crossroadIndices[c + 1] - crossroadIndices[c] - 1;
+                        Assert.That(gap, Is.InRange(3, 5), $"stretch seed {seed} between {c}/{c + 1}");
+                    }
+
+                    var lastCrossroads = crossroadIndices[^1];
+                    var roomsAfterLast = mids.Count - lastCrossroads - 1;
+                    Assert.That(mids[^1], Is.Not.EqualTo(RoomType.Crossroads));
+                    Assert.That(
+                        roomsAfterLast,
+                        Is.GreaterThanOrEqualTo(3),
+                        $"last Crossroads should keep a stretch before boss (seed {seed})");
+                    // After the last Crossroads: a stretch [min,max], then optionally a short
+                    // pre-boss fill with remaining < 1+min (so at most min more rooms).
+                    Assert.That(roomsAfterLast, Is.LessThanOrEqualTo(5 + 3), $"seed {seed}");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Build_PlacesPortalGateAfterCrossroads()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 12,
+                seed: 4,
+                new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"));
+            recipe.SetBookendScenes("Hub", "Gate", "Boss", "PortalGate", "Crossroads");
+            recipe.SetPathStretch(3, 5);
+            try
+            {
+                var entries = EncounterChainBuilder.Build(recipe, new Random(4));
+                for (var i = 0; i < entries.Length - 1; i++)
+                {
+                    if (entries[i].RoomType != RoomType.Crossroads)
+                    {
+                        continue;
+                    }
+
+                    Assert.That(i + 1 < entries.Length - 1, Is.True);
+                    Assert.That(entries[i + 1].RoomType, Is.EqualTo(RoomType.Gate));
+                    Assert.That(entries[i + 1].SceneName, Is.EqualTo("PortalGate"));
+                    Assert.That(entries[i + 2].RoomType, Is.Not.EqualTo(RoomType.Gate));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void PickCrossroadsDestinations_ReturnsTwoDistinctSlateTypes()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 8,
+                seed: 1,
+                new RunRoomTypePool(RoomType.Horde, 40f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Elite, 30f, "Elite"),
+                new RunRoomTypePool(RoomType.Shop, 30f, "Shop"));
+            try
+            {
+                for (var seed = 0; seed < 30; seed++)
+                {
+                    EncounterChainBuilder.PickCrossroadsDestinations(
+                        recipe,
+                        new Random(seed),
+                        out var first,
+                        out var second,
+                        out var firstScene,
+                        out var secondScene);
+                    Assert.That(first, Is.Not.EqualTo(second));
+                    Assert.That(
+                        EncounterChainBuilder.CrossroadsDestinationTypes,
+                        Does.Contain(first));
+                    Assert.That(
+                        EncounterChainBuilder.CrossroadsDestinationTypes,
+                        Does.Contain(second));
+                    Assert.That(firstScene, Is.Not.Null.And.Not.Empty);
+                    Assert.That(secondScene, Is.Not.Null.And.Not.Empty);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void BuildEndlessSegment_HasTwentyEncounterRooms_AndAnExitGateAfterTheBoss()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 30,
+                seed: 4,
+                new RunRoomTypePool(RoomType.Horde, 10f, "Horde_01"),
+                new RunRoomTypePool(RoomType.Elite, 5f, "Elite_01"),
+                new RunRoomTypePool(RoomType.Shop, 5f, "Shop"),
+                new RunRoomTypePool(RoomType.Rest, 5f, "Rest"),
+                new RunRoomTypePool(RoomType.Horde, 10f, "TeachingHorde", "Horde_01"));
+            try
+            {
+                var entries = EncounterChainBuilder.BuildEndlessSegment(recipe, new Random(4), 20);
+
+                Assert.That(entries.Length, Is.EqualTo(EncounterChainBuilder.EndlessSegmentEntryCount(20)));
+                Assert.That(entries[^1].RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(entries[^2].RoomType, Is.EqualTo(RoomType.Boss));
+                Assert.That(entries, Has.None.Matches<EncounterChainEntry>(entry => entry.RoomType == RoomType.Home));
+                Assert.That(entries, Has.None.Matches<EncounterChainEntry>(entry => entry.RoomType == RoomType.Crossroads));
+
+                var encounters = 0;
+                for (var i = 0; i < entries.Length; i++)
+                {
+                    if (entries[i].RoomType == RoomType.Gate)
+                    {
+                        continue;
+                    }
+
+                    encounters++;
+                    if (i + 1 < entries.Length)
+                    {
+                        Assert.That(entries[i + 1].RoomType, Is.EqualTo(RoomType.Gate));
+                    }
+
+                    Assert.That(entries[i].SceneName, Is.Not.EqualTo("TeachingHorde"));
+                }
+
+                Assert.That(encounters, Is.EqualTo(21));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void AppendEndlessSegment_KeepsPrefix_AndDropsTrailingHub()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 4,
+                seed: 11,
+                new RunRoomTypePool(RoomType.Horde, 1f, "Horde_01"));
+            try
+            {
+                var generator = new EncounterChainGenerator { Recipe = recipe };
+                var definition = generator.Regenerate();
+                var bossIndex = -1;
+                for (var i = 0; i < definition.Count; i++)
+                {
+                    if (definition.GetEntry(i).RoomType == RoomType.Boss)
+                    {
+                        bossIndex = i;
+                    }
+                }
+
+                Assert.That(bossIndex, Is.GreaterThan(0));
+                Assert.That(definition.GetEntry(definition.Count - 1).RoomType, Is.EqualTo(RoomType.Home));
+
+                var prefix = new EncounterChainEntry[bossIndex + 1];
+                for (var i = 0; i <= bossIndex; i++)
+                {
+                    prefix[i] = definition.GetEntry(i);
+                }
+
+                Assert.That(generator.AppendEndlessSegment(bossIndex), Is.True);
+
+                var segmentLength = EncounterChainBuilder.EndlessSegmentEntryCount(recipe.EndlessRoomsBetweenBosses);
+                Assert.That(definition.Count, Is.EqualTo(prefix.Length + segmentLength));
+                for (var i = 0; i < prefix.Length; i++)
+                {
+                    Assert.That(definition.GetEntry(i).SceneName, Is.EqualTo(prefix[i].SceneName));
+                    Assert.That(definition.GetEntry(i).RoomType, Is.EqualTo(prefix[i].RoomType));
+                }
+
+                Assert.That(definition.GetEntry(definition.Count - 1).RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(definition.Count - 2).RoomType, Is.EqualTo(RoomType.Boss));
+                Assert.That(
+                    definition.GetEntry(bossIndex + 1).RoomType,
+                    Is.EqualTo(RoomType.Gate));
+
+                var addedEncounters = 0;
+                for (var i = bossIndex + 1; i < definition.Count; i++)
+                {
+                    var type = definition.GetEntry(i).RoomType;
+                    if (type is not RoomType.Gate and not RoomType.Boss)
+                    {
+                        addedEncounters++;
+                    }
+                }
+
+                Assert.That(addedEncounters, Is.EqualTo(20));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void AppendEndlessSegment_KeepsExistingExitGate_AndContinuesWithARoom()
+        {
+            var recipe = this.CreateRecipe(
+                midCount: 4,
+                seed: 11,
+                new RunRoomTypePool(RoomType.Horde, 1f, "Horde_01"));
+            try
+            {
+                var generator = new EncounterChainGenerator { Recipe = recipe };
+                var definition = generator.Regenerate();
+                var bossIndex = -1;
+                for (var i = 0; i < definition.Count; i++)
+                {
+                    if (definition.GetEntry(i).RoomType == RoomType.Boss)
+                    {
+                        bossIndex = i;
+                    }
+                }
+
+                var gateIndex = bossIndex + 1;
+                Assert.That(definition.GetEntry(gateIndex).RoomType, Is.EqualTo(RoomType.Gate));
+                var keptGate = definition.GetEntry(gateIndex);
+
+                Assert.That(generator.AppendEndlessSegment(gateIndex), Is.True);
+
+                Assert.That(definition.GetEntry(gateIndex).SceneName, Is.EqualTo(keptGate.SceneName));
+                Assert.That(definition.GetEntry(gateIndex).RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(gateIndex + 1).RoomType, Is.Not.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(gateIndex + 2).RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(definition.Count - 1).RoomType, Is.EqualTo(RoomType.Gate));
+                Assert.That(definition.GetEntry(definition.Count - 2).RoomType, Is.EqualTo(RoomType.Boss));
+                Assert.That(
+                    definition.Count,
+                    Is.EqualTo(gateIndex + 1 + EncounterChainBuilder.EndlessContinuationEntryCount(recipe.EndlessRoomsBetweenBosses)));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
         }
 
         private static List<string> ExtractMidScenes(EncounterChainEntry[] entries)

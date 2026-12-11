@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
         private string playerTag = "Player";
 
         [SerializeField]
-        private string promptLabel = "[E] Rest";
+        private string promptLabel = "Rest";
 
         private Collider triggerCollider;
         private bool playerInRange;
@@ -245,17 +245,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest
 
         private static CharacterCommandSource FindActiveCommandSource(Collider hit)
         {
-            var sources = hit.GetComponentsInParent<CharacterCommandSource>(true);
-            for (var i = 0; i < sources.Length; i++)
-            {
-                var source = sources[i];
-                if (source != null && source.isActiveAndEnabled)
-                {
-                    return source;
-                }
-            }
-
-            return null;
+            return CharacterCommandSource.FindActiveOn(hit);
         }
 
         private bool IsPlayer(Collider other)

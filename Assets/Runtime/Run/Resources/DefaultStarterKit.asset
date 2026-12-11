@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e03c54ed1a04842a13731c5f14395af, type: 3}
   m_Name: DefaultStarterKit
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.StarterKitDefinition
-  weaponId: starter_weapon
+  weaponId: shortsword
   abilityId: starter_ability

@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            this.remaining -= Time.deltaTime;
+            this.remaining -= Time.unscaledDeltaTime;
             var t = 1f - Mathf.Clamp01(this.remaining / Mathf.Max(0.01f, this.duration));
             var scale = Mathf.Lerp(this.startScale, this.endScale, t);
             this.flashVisual.localScale = Vector3.one * scale;

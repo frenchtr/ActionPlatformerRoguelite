@@ -7,9 +7,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
     {
         event Action<int> OfferingChosen;
 
+        event Action<int> RerollChosen;
+
         bool IsVisible { get; }
 
         void Show(IReadOnlyList<OfferingPresentation> offerings);
+
+        void SetRerollAvailable(IReadOnlyList<bool> available);
+
+        void ReplaceCard(int index, OfferingPresentation presentation, bool rerollAvailable);
 
         void Hide();
     }

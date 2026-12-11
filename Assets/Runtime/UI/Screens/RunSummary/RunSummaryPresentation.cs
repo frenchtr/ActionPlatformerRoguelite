@@ -15,6 +15,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         public IReadOnlyList<RunChoiceSummary> Build { get; init; }
 
+        /// <summary>
+        /// Scripted boss clear. The summary offers ending the run or continuing into endless mode.
+        /// </summary>
+        public bool OfferEndlessContinue { get; init; }
+
         public static RunSummaryPresentation Empty { get; } = new()
         {
             Title = string.Empty,

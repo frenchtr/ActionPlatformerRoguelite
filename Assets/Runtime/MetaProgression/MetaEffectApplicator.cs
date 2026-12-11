@@ -42,6 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
                         break;
                     case MetaUpgradeEffectType.UnlockRelic:
+                    case MetaUpgradeEffectType.AdditionalOfferingRerolls:
                         break;
                 }
             }

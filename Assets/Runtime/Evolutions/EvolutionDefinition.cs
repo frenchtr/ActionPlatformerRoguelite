@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
@@ -11,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
     [CreateAssetMenu(
         fileName = "Evolution",
         menuName = "Action Platformer/Evolutions/Evolution")]
-    public sealed class EvolutionDefinition : ScriptableObject, IEvolution, IOffering
+    public sealed class EvolutionDefinition : ScriptableObject, IEvolution, IBoon
     {
         [SerializeField]
         private string id;
@@ -28,6 +30,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         private string requiredRelicId;
         [SerializeField]
         private EffectTemplate[] effects;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -38,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
 
         public Sprite Icon => this.icon;
 
-        public OfferingKind Kind => OfferingKind.Evolve;
+        public BoonKind Kind => BoonKind.Evolve;
 
         public EvolutionTarget Target => this.target;
 
@@ -47,12 +53,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         public IReadOnlyList<EffectTemplate> Effects =>
             this.effects ?? System.Array.Empty<EffectTemplate>();
 
-        public bool CanOffer(IOfferingHost host)
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public bool CanApply(IRunHost host)
         {
             return this.IsEligible(host);
         }
 
-        public bool IsEligible(IOfferingHost host)
+        public bool IsEligible(IRunHost host)
         {
             if (host == null)
             {
@@ -73,6 +81,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
                 }
             }
 
+            if (!OfferingPrerequisiteRules.Allows(this.prerequisites, host))
+            {
+                return false;
+            }
+
             return this.target switch
             {
                 EvolutionTarget.Weapon => host.TryGet<IWeaponLoadout>(out var weapon) && !weapon.IsEvolved,
@@ -81,17 +94,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
             };
         }
 
-        public void Apply(IOfferingHost host)
+        public void Apply(IRunHost host)
         {
             this.ApplyEvolution(host);
         }
 
-        void IEvolution.Apply(IOfferingHost host)
-        {
-            this.ApplyEvolution(host);
-        }
-
-        private void ApplyEvolution(IOfferingHost host)
+        private void ApplyEvolution(IRunHost host)
         {
             if (!this.IsEligible(host))
             {
