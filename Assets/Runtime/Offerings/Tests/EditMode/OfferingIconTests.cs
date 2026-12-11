@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using UnityEditor;
 using UnityEngine;
@@ -27,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             foreach (var offering in offerings)
             {
                 var name = string.IsNullOrEmpty(offering.DisplayName)
-                    ? offering.ToString()
+                    ? offering.Asset.ToString()
                     : offering.DisplayName;
                 Assert.That(offering.Icon, Is.Not.Null, name);
 
@@ -37,21 +38,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
         }
 
-        private static List<IOffering> LoadCatalog()
+        private static List<CatalogIcon> LoadCatalog()
         {
             var guids = AssetDatabase.FindAssets("t:ScriptableObject", CatalogFolders);
-            var offerings = new List<IOffering>();
+            var offerings = new List<CatalogIcon>();
             foreach (var guid in guids)
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
-                if (asset is IOffering offering)
+                if (asset is IBoon boon)
                 {
-                    offerings.Add(offering);
+                    offerings.Add(new CatalogIcon(asset, boon.DisplayName, boon.Icon));
+                }
+                else if (asset is HealOffering heal)
+                {
+                    offerings.Add(new CatalogIcon(asset, heal.DisplayName, heal.Icon));
                 }
             }
 
             return offerings;
+        }
+
+        private readonly struct CatalogIcon
+        {
+            public CatalogIcon(UnityEngine.Object asset, string displayName, Sprite icon)
+            {
+                this.Asset = asset;
+                this.DisplayName = displayName;
+                this.Icon = icon;
+            }
+
+            public UnityEngine.Object Asset { get; }
+
+            public string DisplayName { get; }
+
+            public Sprite Icon { get; }
         }
     }
 }

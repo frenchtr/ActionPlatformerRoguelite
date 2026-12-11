@@ -69,6 +69,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText.FloatingTextView
   template: {fileID: 196000011}
   riseDistance: 48
+  staggerStep: {x: 80, y: 0}
   motionSettings:
     duration: 0.65
     ease: 6

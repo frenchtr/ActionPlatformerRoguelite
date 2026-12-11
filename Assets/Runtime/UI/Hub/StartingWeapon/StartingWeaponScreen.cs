@@ -1,6 +1,9 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,11 +19,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
         private StartingWeaponView view;
         [SerializeField]
         private MetaProgressionService metaProgression;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
+
         [SerializeField]
         private UIService uiService;
 
         [SerializeField]
         private InputActionAsset actions;
+
+        [SerializeField]
+        private RunMetaBootstrap runMetaBootstrap;
 
         private StartingWeaponPresenter presenter;
         private InputActionAsset runtimeActions;
@@ -62,6 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             this.EnsurePresenter();
             this.view?.Show();
             this.presenter?.Refresh();
+            this.presenter?.PushEquipped();
             this.BindCancel();
         }
 
@@ -87,8 +98,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             this.presenter = new StartingWeaponPresenter(
                 this.view,
                 this.metaProgression,
-                onCloseRequested: this.RequestClose);
+                onCloseRequested: this.RequestClose,
+                onEquipped: _ => this.EquipSavedWeapon());
             this.presenter.Initialize();
+        }
+
+        private void EquipSavedWeapon()
+        {
+            if (this.runMetaBootstrap == null)
+            {
+                this.runMetaBootstrap = Object.FindAnyObjectByType<RunMetaBootstrap>();
+            }
+
+            this.runMetaBootstrap?.ApplyEquippedStartingWeapon();
         }
 
         private void RequestClose()

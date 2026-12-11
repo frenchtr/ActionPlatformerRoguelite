@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -12,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
     public sealed class ShopScreen : UIScreen
     {
         [SerializeField]
-        private OfferingHostBehaviour recipientHost;
+        private RunHostBehaviour recipientHost;
 
         [SerializeField]
         private ShopMenuView view;
@@ -174,14 +175,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             return null;
         }
 
-        private IOfferingHost ResolveHost()
+        private IRunHost ResolveHost()
         {
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = this.playerService?.Player?.OfferingHost;
+            this.recipientHost = this.playerService?.Player?.RunHost;
             return this.recipientHost;
         }
 

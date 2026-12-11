@@ -84,10 +84,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void SwingPlayback_TracksTheTimeStillLeftUntilImpact()
+        {
+            Assert.That(
+                CharacterAnimationPose.SwingPlayback(0.12f, 0.24f, 0.8f, 0.04f, 0f),
+                Is.EqualTo(0.12f / 0.04f).Within(0.0001f));
+        }
+
+        [Test]
+        public void SwingPlayback_HoldsTheStrikeUntilImpact()
+        {
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0.05f, 0f), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void SwingPlayback_PlaysTheTailAtAuthoredSpeed()
+        {
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.28f), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.05f), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.SwingPlayback(0.8f, 0.24f, 0.8f, 0f, 0.1f), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void UpperBodyWeight_IsZeroWhileEmpty_AndWhileDead()
         {
             Assert.That(CharacterAnimationPose.UpperBodyWeight(false, false, false), Is.EqualTo(0f));
             Assert.That(CharacterAnimationPose.UpperBodyWeight(true, false, false), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.UpperBodyWeight(false, true, false), Is.EqualTo(1f));
             Assert.That(CharacterAnimationPose.UpperBodyWeight(true, true, true), Is.EqualTo(0f));
             Assert.That(CharacterAnimationPose.DeathWeight(true), Is.EqualTo(1f));
             Assert.That(CharacterAnimationPose.DeathWeight(false), Is.EqualTo(0f));

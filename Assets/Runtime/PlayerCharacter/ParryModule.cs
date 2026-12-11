@@ -64,6 +64,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             set => this.parryRange = Mathf.Max(0f, value);
         }
 
+        public void SetBaseline(float parryRange)
+        {
+            this.parryRange = Mathf.Max(0f, parryRange);
+            this.baselineParryRange = this.parryRange;
+            this.parryBaselineCaptured = true;
+        }
+
         public void ResetTuning()
         {
             this.CaptureParryBaseline();
