@@ -25,12 +25,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
             var slash = prefab.GetComponent<MeleeSlashBehaviour>();
             Assert.That(slash, Is.Not.Null);
             var slashObject = new SerializedObject(slash);
-            Assert.That(slashObject.FindProperty("telegraphDuration").floatValue, Is.EqualTo(0.25f));
+            Assert.That(slashObject.FindProperty("telegraphDuration").floatValue, Is.EqualTo(0.80f));
+            Assert.That(slashObject.FindProperty("activeDuration").floatValue, Is.EqualTo(0.12f));
+            Assert.That(slashObject.FindProperty("recoveryDuration").floatValue, Is.EqualTo(0.80f));
             Assert.That(slashObject.FindProperty("damage").floatValue, Is.EqualTo(20f));
             Assert.That(slashObject.FindProperty("isParryable").boolValue, Is.True);
             Assert.That(slashObject.FindProperty("lungeDistance").floatValue, Is.EqualTo(0f));
             Assert.That(slashObject.FindProperty("baseSwipeCount").intValue, Is.EqualTo(1));
             Assert.That(slashObject.FindProperty("usePhaseSwipeCount").boolValue, Is.False);
+            Assert.That(prefab.GetComponent<EnemyHitInterrupt>(), Is.Not.Null);
 
             var combat = prefab.GetComponents<AICombatBehaviourBase>();
             Assert.That(combat, Has.Length.EqualTo(1));

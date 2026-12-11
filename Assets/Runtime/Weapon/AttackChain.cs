@@ -8,8 +8,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     {
         public const int Length = 3;
 
-        /// <summary>Recovery left after a link press, so the next swing starts as a flurry.</summary>
-        public const float LinkGap = 0.05f;
+        /// <summary>Recovery left after a link press. Long enough to keep a punish window (APR-264).</summary>
+        public const float LinkGap = 0.22f;
 
         public int Step { get; private set; }
 

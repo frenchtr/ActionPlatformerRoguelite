@@ -12,6 +12,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
         InvulnerabilityDelay = 4,
     }
 
+    /// <summary>
+    /// Retargets legacy dash offerings onto <see cref="IAdvanceTuning"/>.
+    /// I-frame fields are no-ops; advance has no invulnerability (APR-264).
+    /// </summary>
     public sealed class AdjustDashTuningEffect : Effect
     {
         private readonly DashTuningField field;
@@ -26,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = EffectStatResolver.Resolve<IDashTuning>(this.Situation.Subject);
+            var tuning = EffectStatResolver.Resolve<IAdvanceTuning>(this.Situation.Subject);
             if (tuning == null)
             {
                 return;
@@ -35,7 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
             switch (this.field)
             {
                 case DashTuningField.Speed:
-                    tuning.DashSpeed += this.amount;
+                    tuning.AdvanceSpeed += this.amount;
                     break;
                 case DashTuningField.Duration:
                     tuning.Duration += this.amount;
@@ -44,14 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
                     tuning.Cooldown = Mathf.Max(0f, tuning.Cooldown - this.amount);
                     break;
                 case DashTuningField.InvulnerabilityDuration:
-                    // Added i-frames may outlast the dash by a short margin, and no further.
-                    var cap = tuning.Duration + 0.05f;
-                    tuning.InvulnerabilityDuration = Mathf.Min(
-                        cap,
-                        tuning.InvulnerabilityDuration + this.amount);
-                    break;
                 case DashTuningField.InvulnerabilityDelay:
-                    tuning.InvulnerabilityDelay += this.amount;
                     break;
             }
         }

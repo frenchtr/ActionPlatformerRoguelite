@@ -45,10 +45,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         private bool usePhaseSwipeCount;
 
         [SerializeField]
-        private float comboTelegraphScale = 0.45f;
+        private float comboTelegraphScale = 0.85f;
 
         [SerializeField]
-        private float comboRecoveryScale = 0.4f;
+        private float comboRecoveryScale = 0.85f;
 
         private FacingBoxShape shape;
         private SingleIndicatorDriver indicators;

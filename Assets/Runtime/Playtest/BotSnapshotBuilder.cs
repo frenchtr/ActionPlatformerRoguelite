@@ -51,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 }
             }
 
-            var dash = player.GetComponent<DashModule>();
+            var dash = player.GetComponent<AdvanceModule>();
             snapshot.DashReady = dash == null || dash.IsReady;
             var caster = player.GetComponent<AbilityCasterModule>();
             var cooldown = caster != null ? caster.AbilityCooldown : null;

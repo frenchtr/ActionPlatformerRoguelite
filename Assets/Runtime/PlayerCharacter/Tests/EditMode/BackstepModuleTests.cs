@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         private GameObject go;
         private HealthBehaviour healthBehaviour;
         private BackstepModule backstep;
-        private DashModule dash;
+        private AdvanceModule advance;
 
         [SetUp]
         public void SetUp()
@@ -19,16 +19,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             this.go = new GameObject("BackstepPlayer");
             this.go.SetActive(false);
             this.healthBehaviour = this.go.AddComponent<HealthBehaviour>();
-            this.dash = this.go.AddComponent<DashModule>();
+            this.advance = this.go.AddComponent<AdvanceModule>();
             this.backstep = this.go.AddComponent<BackstepModule>();
-            this.backstep.Duration = 0.08f;
-            this.backstep.Cooldown = 0.45f;
-            this.backstep.BackstepSpeed = 14f;
-            this.backstep.InvulnerabilityDelay = 0f;
-            this.backstep.InvulnerabilityDuration = 0.08f;
+            this.backstep.Duration = 0.25f;
+            this.backstep.Cooldown = 0.85f;
+            this.backstep.BackstepSpeed = 8f;
 
             InvokeMessage(this.healthBehaviour, "Awake");
-            InvokeMessage(this.dash, "Awake");
+            InvokeMessage(this.advance, "Awake");
             InvokeMessage(this.backstep, "Awake");
             this.go.SetActive(true);
 
@@ -57,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 out var context);
 
             Assert.That(this.backstep.IsBackstepping, Is.True);
-            Assert.That(this.dash.IsDashing, Is.False);
+            Assert.That(this.advance.IsAdvancing, Is.False);
             Assert.That(velocity.x, Is.EqualTo(-this.backstep.BackstepSpeed).Within(0.001f));
             Assert.That(velocity.y, Is.EqualTo(0f));
             Assert.That(context.FacingSign, Is.EqualTo(1));
@@ -80,47 +78,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void Backstep_BlocksDamageForInvulnerabilityDuration_ThenAllowsDamage()
+        public void Backstep_DoesNotGrantInvulnerability()
         {
             this.StartBackstep();
             Assert.That(this.backstep.IsBackstepping, Is.True);
-            Assert.That(this.healthBehaviour.Health.IsInvulnerable, Is.True);
-            Assert.That(this.healthBehaviour.Health.IsInvulnerabilityLatched, Is.False);
-
-            this.healthBehaviour.Health.TakeDamage(null, 5f, null);
-            Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(100f));
-
-            this.Advance(this.backstep.InvulnerabilityDuration);
-            Assert.That(this.backstep.IsBackstepping, Is.False);
             Assert.That(this.healthBehaviour.Health.IsInvulnerable, Is.False);
-
-            this.healthBehaviour.Health.TakeDamage(null, 5f, null);
-            Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(95f));
-        }
-
-        [Test]
-        public void BackstepEnd_DoesNotClearStickyInvulnerability()
-        {
-            this.healthBehaviour.Health.IsInvulnerable = true;
-
-            this.StartBackstep();
-            this.Advance(this.backstep.InvulnerabilityDuration);
-
-            Assert.That(this.backstep.IsBackstepping, Is.False);
-            Assert.That(this.healthBehaviour.Health.IsInvulnerabilityLatched, Is.True);
-            Assert.That(this.healthBehaviour.Health.IsInvulnerable, Is.True);
-
-            this.healthBehaviour.Health.TakeDamage(null, 5f, null);
-            Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(100f));
-        }
-
-        [Test]
-        public void OnDisable_ReleasesBackstepInvulnerabilitySource()
-        {
-            this.StartBackstep();
-            Assert.That(this.backstep.IsBackstepping, Is.True);
-
-            InvokeMessage(this.backstep, "OnDisable");
 
             this.healthBehaviour.Health.TakeDamage(null, 5f, null);
             Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(95f));
@@ -130,7 +92,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         public void Cooldown_BlocksASecondHop()
         {
             this.StartBackstep();
-            this.Advance(this.backstep.Duration);
+            this.TickBackstep(this.backstep.Duration);
             Assert.That(this.backstep.IsBackstepping, Is.False);
 
             this.StartBackstep();
@@ -146,7 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         {
             this.StartBackstep(grounded: false);
             Assert.That(this.backstep.IsBackstepping, Is.True);
-            this.Advance(this.backstep.Duration, grounded: false);
+            this.TickBackstep(this.backstep.Duration, grounded: false);
             this.Before(this.backstep.Cooldown, grounded: false);
 
             this.StartBackstep(grounded: false);
@@ -158,43 +120,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void SameFrame_DashAndBackstep_StartsOnlyDash()
+        public void SameFrame_AdvanceAndBackstep_StartsOnlyAdvance()
         {
             var velocity = this.Simulate(
                 new CharacterCommand
                 {
-                    DashDown = true,
+                    AdvanceDown = true,
                     BackstepDown = true,
                     MoveX = 1f,
                 },
                 facingSign: 1,
                 out _);
 
-            Assert.That(this.dash.IsDashing, Is.True);
+            Assert.That(this.advance.IsAdvancing, Is.True);
             Assert.That(this.backstep.IsBackstepping, Is.False);
-            Assert.That(velocity.x, Is.EqualTo(this.dash.DashSpeed).Within(0.001f));
+            Assert.That(velocity.x, Is.EqualTo(this.advance.AdvanceSpeed).Within(0.001f));
         }
 
         [Test]
-        public void BackstepInProgress_RefusesDash()
+        public void BackstepInProgress_RefusesAdvance()
         {
             this.StartBackstep();
             Assert.That(this.backstep.IsBackstepping, Is.True);
 
-            var velocity = this.Simulate(new CharacterCommand { DashDown = true }, facingSign: 1, out _);
+            var velocity = this.Simulate(new CharacterCommand { AdvanceDown = true }, facingSign: 1, out _);
 
-            Assert.That(this.dash.IsDashing, Is.False);
+            Assert.That(this.advance.IsAdvancing, Is.False);
             Assert.That(this.backstep.IsBackstepping, Is.True);
             Assert.That(velocity.x, Is.EqualTo(-this.backstep.BackstepSpeed).Within(0.001f));
         }
 
         [Test]
-        public void DashInProgress_RefusesBackstep()
+        public void AdvanceInProgress_RefusesBackstep()
         {
-            var start = this.Context(new CharacterCommand { DashDown = true }, facingSign: 1, grounded: true);
+            var start = this.Context(new CharacterCommand { AdvanceDown = true }, facingSign: 1, grounded: true);
             var ignored = Vector3.zero;
-            this.dash.ContributeVelocity(start, ref ignored);
-            Assert.That(this.dash.IsDashing, Is.True);
+            this.advance.ContributeVelocity(start, ref ignored);
+            Assert.That(this.advance.IsAdvancing, Is.True);
 
             var velocity = this.Simulate(
                 new CharacterCommand { BackstepDown = true, MoveX = -1f },
@@ -202,9 +164,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 out var context);
             Assert.That(context.FacingSign, Is.EqualTo(1));
 
-            Assert.That(this.dash.IsDashing, Is.True);
+            Assert.That(this.advance.IsAdvancing, Is.True);
             Assert.That(this.backstep.IsBackstepping, Is.False);
-            Assert.That(velocity.x, Is.EqualTo(this.dash.DashSpeed).Within(0.001f));
+            Assert.That(velocity.x, Is.EqualTo(this.advance.AdvanceSpeed).Within(0.001f));
             Assert.That(velocity.y, Is.EqualTo(0f));
         }
 
@@ -218,7 +180,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             this.backstep.ContributeVelocity(context, ref velocity);
         }
 
-        private void Advance(float deltaTime, bool grounded = true)
+        private void TickBackstep(float deltaTime, bool grounded = true)
         {
             var context = this.Context(default, facingSign: 1, grounded: grounded, deltaTime: deltaTime);
             this.backstep.AfterUpdate(context);
@@ -236,7 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             var velocity = Vector3.zero;
             CharacterMovementController.Simulate(
                 context,
-                new CharacterModule[] { this.dash, this.backstep },
+                new CharacterModule[] { this.advance, this.backstep },
                 Vector3.zero,
                 ref velocity);
             return velocity;

@@ -137,7 +137,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
                 || host.TryGet<IAbilityLoadout>(out _)
                 || host.TryGet<IBlockTuning>(out _)
                 || host.TryGet<IParryTuning>(out _)
-                || host.TryGet<IDashTuning>(out _)
+                || host.TryGet<IAdvanceTuning>(out _)
                 || host.TryGet<IJumpTuning>(out _)
                 || host.TryGet<IDashContactDamage>(out _)
                 || host.TryGet<IRunRewardScalars>(out _)

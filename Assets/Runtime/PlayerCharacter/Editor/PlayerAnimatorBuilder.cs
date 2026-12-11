@@ -324,7 +324,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("animator").objectReferenceValue = unityAnimator;
                 serialized.FindProperty("motor").objectReferenceValue = root.GetComponent<KinematicCharacterMotor>();
                 serialized.FindProperty("movement").objectReferenceValue = root.GetComponent<CharacterMovementController>();
-                serialized.FindProperty("dash").objectReferenceValue = root.GetComponent<DashModule>();
+                serialized.FindProperty("dash").objectReferenceValue = root.GetComponent<AdvanceModule>();
                 serialized.FindProperty("backstep").objectReferenceValue = root.GetComponent<BackstepModule>();
                 if (root.GetComponent<PlungeModule>() == null)
                 {
@@ -338,13 +338,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("visualRoot").objectReferenceValue = visual;
                 serialized.FindProperty("capsuleRenderer").objectReferenceValue = capsuleRenderer;
                 serialized.FindProperty("dashClipLength").floatValue = clips.Dash != null ? clips.Dash.length : CharacterAnimationPose.DashDuration;
-                var dashModule = root.GetComponent<DashModule>();
-                if (dashModule != null)
-                {
-                    var dashObject = new SerializedObject(dashModule);
-                    dashObject.FindProperty("travel").animationCurveValue = DashTravelSampler.Sample(clips.DashTravel);
-                    dashObject.ApplyModifiedPropertiesWithoutUndo();
-                }
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
                 serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
@@ -606,24 +599,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 
         public static void BakeDashTravel()
         {
-            var clips = ResolveClips();
-            var curve = DashTravelSampler.Sample(clips.DashTravel);
-            var root = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
-            try
-            {
-                var dash = root.GetComponent<DashModule>();
-                var dashObject = new SerializedObject(dash);
-                dashObject.FindProperty("travel").animationCurveValue = curve;
-                dashObject.ApplyModifiedPropertiesWithoutUndo();
-                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(root);
-            }
-
-            AssetDatabase.SaveAssets();
-            Debug.Log($"Dash travel curve end {DashRootMotion.CurveEnd(curve)} keys {curve.length}.");
+            // Advance uses constant speed footwork (APR-264). The sampled dash curve is unused.
         }
 
         private static void BuildSwing(

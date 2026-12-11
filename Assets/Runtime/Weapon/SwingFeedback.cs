@@ -68,9 +68,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public void Begin(GameObject owner)
         {
             var dash = owner != null
-                ? owner.GetComponent<DashModule>() ?? owner.GetComponentInParent<DashModule>()
+                ? owner.GetComponent<AdvanceModule>() ?? owner.GetComponentInParent<AdvanceModule>()
                 : null;
-            var cue = dash != null && dash.IsDashing
+            var cue = dash != null && dash.IsAdvancing
                 ? this.dashSwingCue != null ? this.dashSwingCue : this.swingCue
                 : this.swingCue;
             this.audioService?.Play(cue);

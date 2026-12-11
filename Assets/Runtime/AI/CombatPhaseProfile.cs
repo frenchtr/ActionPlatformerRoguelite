@@ -196,9 +196,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         {
             return new List<CombatPhaseEntry>
             {
-                new(CombatPhase.PhaseOne, 1f, 0.9f, 0.8f, 1f, 1f, 2, 4, 1, 1, 1),
-                new(CombatPhase.PhaseTwo, 0.66f, 0.72f, 0.45f, 1.05f, 1.1f, 3, 5, 1, 1, 1),
-                new(CombatPhase.PhaseThree, 0.33f, 0.55f, 0.2f, 1.15f, 1.2f, 4, 7, 2, 2, 2),
+                new(CombatPhase.PhaseOne, 1f, 1f, 1f, 1f, 1f, 2, 4, 1, 1, 1),
+                new(CombatPhase.PhaseTwo, 0.66f, 1f, 0.9f, 1.05f, 1.1f, 3, 5, 1, 1, 1),
+                new(CombatPhase.PhaseThree, 0.33f, 1f, 0.8f, 1.15f, 1.2f, 4, 7, 2, 2, 2),
             };
         }
 
@@ -207,7 +207,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             return new List<CombatPhaseEntry>
             {
                 new(CombatPhase.PhaseOne, 1f, 1f, 1f, 1f, 1f, 2, 4, 1, 1, 1),
-                new(CombatPhase.PhaseTwo, 0.5f, 0.82f, 0.65f, 1.1f, 1.1f, 3, 4, 1, 1, 1),
+                new(CombatPhase.PhaseTwo, 0.5f, 1f, 0.9f, 1.1f, 1.1f, 3, 4, 1, 1, 1),
             };
         }
 

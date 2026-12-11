@@ -487,21 +487,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
 
             public override void ReadyDash()
             {
-                this.owner.GetComponent<DashModule>()?.Ready();
+                this.owner.GetComponent<AdvanceModule>()?.Ready();
             }
 
             public override void SetDashCooldown(float seconds)
             {
-                this.owner.GetComponent<DashModule>()?.SetRemainingCooldown(seconds);
+                this.owner.GetComponent<AdvanceModule>()?.SetRemainingCooldown(seconds);
             }
 
             public override void SetDashInvulnerability(float seconds)
             {
-                var dash = this.owner.GetComponent<DashModule>();
-                if (dash != null)
-                {
-                    ((IDashTuning)dash).InvulnerabilityDuration = Mathf.Max(0f, seconds);
-                }
+                // Advance has no i-frames (APR-264).
             }
 
             public override void AddHealthRegen(float perSecond)

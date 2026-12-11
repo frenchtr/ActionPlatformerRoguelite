@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
     {
         [SerializeField]
         [Min(1)]
-        private int maxSimultaneousAttackers = 2;
+        private int maxSimultaneousAttackers = 1;
 
         [SerializeField]
         [Min(0.25f)]

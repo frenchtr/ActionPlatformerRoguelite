@@ -102,7 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 command.MoveX = -1f;
             }
 
-            command.DashDown = true;
+            command.AdvanceDown = true;
             if (snapshot.Grounded)
             {
                 command.JumpDown = true;
@@ -156,7 +156,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             else if (snapshot.SecondsWithoutProgress >= StuckSeconds)
             {
                 command.JumpDown = true;
-                command.DashDown = snapshot.DashReady;
+                command.AdvanceDown = snapshot.DashReady;
             }
 
             reason = FightReason(snapshot, distance, command);
@@ -178,7 +178,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 
             if (snapshot.SecondsWithoutProgress >= StuckSeconds)
             {
-                return command.DashDown ? "no progress so jump and dash" : "no progress so jump";
+                return command.AdvanceDown ? "no progress so jump and dash" : "no progress so jump";
             }
 
             if (command.JumpDown)
@@ -337,8 +337,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 && command.MoveX != 0f)
             {
                 command.JumpDown = true;
-                command.DashDown = snapshot.DashReady;
-                return command.DashDown ? "no progress so jump and dash" : "no progress so jump";
+                command.AdvanceDown = snapshot.DashReady;
+                return command.AdvanceDown ? "no progress so jump and dash" : "no progress so jump";
             }
 
             return reason;

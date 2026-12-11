@@ -172,7 +172,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 AimY = this.ReadAimY(),
                 JumpDown = this.jumpDown,
                 JumpHeld = this.jump != null && this.jump.IsPressed(),
-                DashDown = this.dashDown,
+                AdvanceDown = this.dashDown,
                 BackstepDown = this.backstepDown,
                 AttackDown = this.attackDown,
                 AttackHeld = attackHeld,
@@ -223,7 +223,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.move = map.FindAction("Move", throwIfNotFound: false);
             this.verticalAim = map.FindAction("VerticalAim", throwIfNotFound: false);
             this.jump = map.FindAction("Jump", throwIfNotFound: false);
-            this.dash = map.FindAction("Dash", throwIfNotFound: false);
+            this.dash = map.FindAction("Advance", throwIfNotFound: false)
+                ?? map.FindAction("Dash", throwIfNotFound: false);
             this.backstep = map.FindAction("Backstep", throwIfNotFound: false);
             this.attack = map.FindAction("Attack", throwIfNotFound: false);
             this.ability = map.FindAction("Ability", throwIfNotFound: false);

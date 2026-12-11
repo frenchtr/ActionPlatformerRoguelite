@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
             var decision = RoutePolicy.Decide(snapshot);
             var command = decision.Command;
 
-            Assert.That(command.DashDown, Is.True);
+            Assert.That(command.AdvanceDown, Is.True);
             Assert.That(command.JumpDown, Is.True);
             Assert.That(command.BlockHeld, Is.True);
             Assert.That(command.MoveX, Is.Not.EqualTo(0f));
@@ -106,7 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
 
             Assert.That(command.MoveX, Is.LessThan(0f));
             Assert.That(command.JumpDown, Is.False);
-            Assert.That(command.DashDown, Is.False);
+            Assert.That(command.AdvanceDown, Is.False);
             Assert.That(command.AttackDown, Is.False);
             Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Descend));
             Assert.That(decision.Reason, Is.EqualTo("enemy below, drop west off the near ledge"));
@@ -205,7 +205,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
             Assert.That(command.MoveX, Is.GreaterThan(0f));
             Assert.That(command.AttackDown, Is.False);
             Assert.That(command.JumpDown, Is.False);
-            Assert.That(command.DashDown, Is.False);
+            Assert.That(command.AdvanceDown, Is.False);
         }
 
         [Test]
@@ -227,7 +227,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
             Assert.That(command.JumpDown, Is.True);
-            Assert.That(command.DashDown, Is.False);
+            Assert.That(command.AdvanceDown, Is.False);
         }
 
         [Test]
@@ -247,7 +247,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
             Assert.That(command.JumpDown, Is.False);
-            Assert.That(command.DashDown, Is.False);
+            Assert.That(command.AdvanceDown, Is.False);
         }
 
         [Test]
@@ -290,7 +290,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
 
             Assert.That(command.MoveX, Is.LessThanOrEqualTo(0f));
             Assert.That(command.JumpDown, Is.False);
-            Assert.That(command.DashDown, Is.False);
+            Assert.That(command.AdvanceDown, Is.False);
             Assert.That(decision.Kind, Is.EqualTo(BotDecisionKind.Navigate));
             Assert.That(decision.Reason, Is.EqualTo("closed door leaf ahead, hold"));
         }
@@ -313,7 +313,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Playtest
             var command = decision.Command;
 
             Assert.That(command.MoveX, Is.GreaterThan(0f));
-            Assert.That(command.DashDown, Is.False);
+            Assert.That(command.AdvanceDown, Is.False);
         }
     }
 }

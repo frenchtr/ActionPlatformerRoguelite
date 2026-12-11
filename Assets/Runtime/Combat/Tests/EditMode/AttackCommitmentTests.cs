@@ -27,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
     {
         private GameObject player;
         private WeaponModule weapon;
-        private DashModule dash;
+        private AdvanceModule dash;
         private JumpModule jump;
         private BackstepModule backstep;
         private BlockModule block;
@@ -40,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
             this.player = new GameObject(nameof(AttackCommitmentSimulationTests));
             this.player.SetActive(false);
             this.health = this.player.AddComponent<HealthBehaviour>();
-            this.dash = this.player.AddComponent<DashModule>();
+            this.dash = this.player.AddComponent<AdvanceModule>();
             this.jump = this.player.AddComponent<JumpModule>();
             this.backstep = this.player.AddComponent<BackstepModule>();
             this.block = this.player.AddComponent<BlockModule>();
@@ -74,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
             var context = this.Simulate(new CharacterCommand
             {
                 AttackDown = true,
-                DashDown = true,
+                AdvanceDown = true,
                 JumpDown = true,
                 BackstepDown = true,
                 BlockHeld = true,
@@ -87,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
             Assert.That(context.SuppressLocomotion, Is.True);
             Assert.That(context.LockFacing, Is.True);
             Assert.That(context.FacingSign, Is.EqualTo(1));
-            Assert.That(this.dash.IsDashing, Is.False);
+            Assert.That(this.dash.IsAdvancing, Is.False);
             Assert.That(this.backstep.IsBackstepping, Is.False);
             Assert.That(this.block.IsBlocking, Is.False);
             Assert.That(context.Velocity.x, Is.EqualTo(0f).Within(0.001f));
@@ -128,8 +128,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
             Assert.That(this.weapon.IsCommitted, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
 
-            this.Simulate(new CharacterCommand { DashDown = true }, 0.05f);
-            Assert.That(this.dash.IsDashing, Is.True);
+            this.Simulate(new CharacterCommand { AdvanceDown = true }, 0.05f);
+            Assert.That(this.dash.IsAdvancing, Is.True);
         }
 
         [Test]
@@ -146,13 +146,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
                 {
                     AttackDown = true,
                     AttackHeld = true,
-                    DashDown = true,
+                    AdvanceDown = true,
                 }, 0.05f);
 
                 Assert.That(this.weapon.IsDrawing, Is.True);
                 Assert.That(this.weapon.IsCommitted, Is.False);
                 Assert.That(context.AttackCommitted, Is.False);
-                Assert.That(this.dash.IsDashing, Is.True);
+                Assert.That(this.dash.IsAdvancing, Is.True);
             }
             finally
             {

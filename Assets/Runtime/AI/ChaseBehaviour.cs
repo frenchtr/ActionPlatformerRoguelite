@@ -24,7 +24,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public bool IsRunning => this.isRunning;
 
-        public bool CanRun => this.isActiveAndEnabled && this.targetSensor != null && this.targetSensor.PlayerTarget != null;
+        public bool CanRun
+        {
+            get
+            {
+                if (!this.isActiveAndEnabled
+                    || this.targetSensor == null
+                    || this.targetSensor.PlayerTarget == null)
+                {
+                    return false;
+                }
+
+                var interrupt = this.GetComponent<EnemyHitInterrupt>();
+                return interrupt == null || !interrupt.IsStaggered;
+            }
+        }
 
         public bool HasReachedTarget { get; private set; }
 

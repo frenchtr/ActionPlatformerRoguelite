@@ -180,6 +180,7 @@ GameObject:
   - component: {fileID: 6619291651463348581}
   - component: {fileID: 4649980520037769901}
   - component: {fileID: 8801950000000000003}
+  - component: {fileID: 9123456789012345003}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -487,7 +488,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfc3300ca07b1994e8fda97472b31811, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.MoveModule
-  MaxStableSpeed: 6
+  MaxStableSpeed: 3.5
   StableMovementSharpness: 15
   AirAcceleration: 40
 --- !u!114 &9214295782905564377
@@ -578,12 +579,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42c1f7d012279e2d585787bdddebe211, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.CombatPhaseProfile
-  baseRecoveryRestDuration: 1.2
+  baseRecoveryRestDuration: 2
   phases:
   - phase: 0
     healthThreshold: 1
-    tempoScale: 0.9
-    restScale: 0.8
+    tempoScale: 1
+    restScale: 1
     damageScale: 1
     chargeDistanceScale: 1
     comboSwipes: 2
@@ -593,8 +594,8 @@ MonoBehaviour:
     warpFollowUps: 1
   - phase: 1
     healthThreshold: 0.66
-    tempoScale: 0.72
-    restScale: 0.45
+    tempoScale: 1
+    restScale: 0.9
     damageScale: 1.05
     chargeDistanceScale: 1.1
     comboSwipes: 3
@@ -604,8 +605,8 @@ MonoBehaviour:
     warpFollowUps: 1
   - phase: 2
     healthThreshold: 0.33
-    tempoScale: 0.55
-    restScale: 0.2
+    tempoScale: 1
+    restScale: 0.8
     damageScale: 1.15
     chargeDistanceScale: 1.2
     comboSwipes: 4
@@ -693,6 +694,23 @@ MonoBehaviour:
   renderers:
   - {fileID: 3080938800399042900}
   flashDuration: 0.12
+--- !u!114 &9123456789012345003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2234114887408636796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c95668f2e53f4e03910109178b9660b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.EnemyHitInterrupt
+  healthBehaviour: {fileID: 7784519981762927539}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  commandBridge: {fileID: 9214295782905564377}
+  chase: {fileID: 8024871795619181741}
+  staggerDuration: 0.35
 --- !u!114 &8024871795619181741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -730,7 +748,7 @@ MonoBehaviour:
   telegraphVisual: {fileID: 946156630412209246}
   attackFeedback: {fileID: 2752338050912410741}
   selfHealth: {fileID: 7784519981762927539}
-  minTelegraphDuration: 0.25
+  minTelegraphDuration: 0.5
   trackingLockWindow: 0.25
   preImpactDefenseWindow: 0.35
   hitMask:
@@ -738,9 +756,9 @@ MonoBehaviour:
     m_Bits: 4294967295
   isParryable: 1
   parryWindowIndicator: {fileID: 0}
-  telegraphDuration: 0.55
-  activeDuration: 0.2
-  recoveryDuration: 0.35
+  telegraphDuration: 1.05
+  activeDuration: 0.12
+  recoveryDuration: 1
   damage: 26
   hitboxSize: {x: 2, y: 1.6, z: 1.2}
   hitboxOffset: {x: 1.2, y: 1, z: 0}
@@ -748,8 +766,8 @@ MonoBehaviour:
   lungeOnFirstSwipe: 0
   baseSwipeCount: 2
   usePhaseSwipeCount: 1
-  comboTelegraphScale: 0.45
-  comboRecoveryScale: 0.4
+  comboTelegraphScale: 0.85
+  comboRecoveryScale: 0.85
 --- !u!114 &4465456386304637986
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -772,7 +790,7 @@ MonoBehaviour:
   telegraphVisual: {fileID: 946156630412209246}
   attackFeedback: {fileID: 2752338050912410741}
   selfHealth: {fileID: 7784519981762927539}
-  minTelegraphDuration: 0.25
+  minTelegraphDuration: 0.5
   trackingLockWindow: 0.25
   preImpactDefenseWindow: 0.35
   hitMask:
@@ -783,7 +801,7 @@ MonoBehaviour:
   telegraphDuration: 1
   chargeSpeed: 24
   chargeDistance: 14
-  recoveryDuration: 0.8
+  recoveryDuration: 1
   damage: 30
   hitboxSize: {x: 2.2, y: 1.8, z: 1.2}
   hitboxOffset: {x: 0, y: 1, z: 0}
@@ -810,7 +828,7 @@ MonoBehaviour:
   telegraphVisual: {fileID: 946156630412209246}
   attackFeedback: {fileID: 2752338050912410741}
   selfHealth: {fileID: 7784519981762927539}
-  minTelegraphDuration: 0.25
+  minTelegraphDuration: 0.5
   trackingLockWindow: 0.25
   preImpactDefenseWindow: 0.35
   hitMask:
@@ -820,7 +838,7 @@ MonoBehaviour:
   parryWindowIndicator: {fileID: 0}
   telegraphDuration: 0.9
   activeDuration: 0.25
-  recoveryDuration: 0.6
+  recoveryDuration: 0.95
   damage: 34
   hitboxSize: {x: 3.5, y: 1.2, z: 1.5}
   slamHeight: 0.6
@@ -846,7 +864,7 @@ MonoBehaviour:
   telegraphVisual: {fileID: 946156630412209246}
   attackFeedback: {fileID: 2752338050912410741}
   selfHealth: {fileID: 7784519981762927539}
-  minTelegraphDuration: 0.25
+  minTelegraphDuration: 0.5
   trackingLockWindow: 0.25
   preImpactDefenseWindow: 0.35
   hitMask:
@@ -856,7 +874,7 @@ MonoBehaviour:
   parryWindowIndicator: {fileID: 0}
   telegraphDuration: 0.9
   airDuration: 0.55
-  recoveryDuration: 0.9
+  recoveryDuration: 1
   jumpHeight: 3.5
   damage: 38
   landingHitboxSize: {x: 5, y: 1.4, z: 1.5}
@@ -885,7 +903,7 @@ MonoBehaviour:
   telegraphVisual: {fileID: 946156630412209246}
   attackFeedback: {fileID: 2752338050912410741}
   selfHealth: {fileID: 7784519981762927539}
-  minTelegraphDuration: 0.25
+  minTelegraphDuration: 0.5
   trackingLockWindow: 0.25
   preImpactDefenseWindow: 0.35
   hitMask:
@@ -895,7 +913,7 @@ MonoBehaviour:
   parryWindowIndicator: {fileID: 0}
   telegraphDuration: 1.3
   activeDuration: 0.35
-  recoveryDuration: 0.9
+  recoveryDuration: 1
   damage: 30
   zoneSize: {x: 2.6, y: 1.2, z: 1.5}
   slamHeight: 0.6
@@ -923,7 +941,7 @@ MonoBehaviour:
   telegraphVisual: {fileID: 946156630412209246}
   attackFeedback: {fileID: 2752338050912410741}
   selfHealth: {fileID: 7784519981762927539}
-  minTelegraphDuration: 0.25
+  minTelegraphDuration: 0.5
   trackingLockWindow: 0.25
   preImpactDefenseWindow: 0.35
   hitMask:
@@ -933,7 +951,7 @@ MonoBehaviour:
   parryWindowIndicator: {fileID: 0}
   telegraphDuration: 1.1
   activeDuration: 0.35
-  recoveryDuration: 0.7
+  recoveryDuration: 0.95
   damage: 28
   beamHeight: 0.9
   beamThickness: 1
@@ -962,7 +980,7 @@ MonoBehaviour:
   telegraphVisual: {fileID: 946156630412209246}
   attackFeedback: {fileID: 2752338050912410741}
   selfHealth: {fileID: 7784519981762927539}
-  minTelegraphDuration: 0.25
+  minTelegraphDuration: 0.5
   trackingLockWindow: 0.25
   preImpactDefenseWindow: 0.35
   hitMask:
@@ -972,7 +990,7 @@ MonoBehaviour:
   parryWindowIndicator: {fileID: 0}
   telegraphDuration: 0.6
   activeDuration: 0.1
-  recoveryDuration: 0.15
+  recoveryDuration: 0.35
   warpBehindOffset: 2.2
   markerSize: {x: 1.4, y: 2.2, z: 1.2}
 --- !u!114 &1606533040310820893
@@ -1012,7 +1030,7 @@ MonoBehaviour:
   meleeAttackRange: 3.5
   longAttackRange: 9.5
   lowHealthThreshold: 0.25
-  recoveryRestDuration: 1.2
+  recoveryRestDuration: 2
 --- !u!320 &447201470000000001
 PlayableDirector:
   m_ObjectHideFlags: 0

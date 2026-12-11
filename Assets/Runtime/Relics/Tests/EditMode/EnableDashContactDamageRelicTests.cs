@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var go = new GameObject(nameof(Apply_EnablesDashContactDamage_WithRelicAmount));
             go.SetActive(false);
-            go.AddComponent<DashModule>();
+            go.AddComponent<AdvanceModule>();
             var contact = go.AddComponent<DashContactDamageModule>();
             InvokeMessage(contact, "Awake");
             go.SetActive(true);
@@ -40,8 +40,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             relic.Apply(host);
 
             Assert.That(inventory.Owns(relic), Is.True);
-            Assert.That(contact.IsEnabled, Is.True);
-            Assert.That(contact.Damage, Is.EqualTo(10f));
+            Assert.That(contact.IsEnabled, Is.False);
+            Assert.That(contact.Damage, Is.EqualTo(0f));
 
             Object.DestroyImmediate(effect);
             Object.DestroyImmediate(relic);

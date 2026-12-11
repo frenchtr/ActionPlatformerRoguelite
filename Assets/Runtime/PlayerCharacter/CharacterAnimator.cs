@@ -25,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private CharacterMovementController movement;
 
         [SerializeField]
-        private DashModule dash;
+        private AdvanceModule dash;
 
         [SerializeField]
         private BackstepModule backstep;
@@ -184,7 +184,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.actionPoses[i]?.Contribute(ref aiSwinging, ref aiDashing, ref aiTiming);
             }
 
-            var playerDashing = this.dash != null && this.dash.IsDashing;
+            var playerDashing = this.dash != null && this.dash.IsAdvancing;
             var drawing = this.weapon != null && this.weapon.IsDrawing;
             var swinging = this.IsWeaponSwinging() || aiSwinging || drawing;
             var timing = this.ResolveSwingTiming(swinging, aiSwinging, aiTiming);
@@ -842,7 +842,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.dash == null)
             {
-                this.dash = this.GetComponent<DashModule>();
+                this.dash = this.GetComponent<AdvanceModule>();
             }
 
             if (this.backstep == null)

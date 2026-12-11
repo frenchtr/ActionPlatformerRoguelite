@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         [Header("Shared Combat Timing & Filtering")]
         [SerializeField]
-        protected float minTelegraphDuration = 0.25f;
+        protected float minTelegraphDuration = 0.50f;
 
         [SerializeField]
         protected float trackingLockWindow = 0.25f;

@@ -296,6 +296,7 @@ GameObject:
   - component: {fileID: 3135639412165471227}
   - component: {fileID: 2324664824438410476}
   - component: {fileID: 8801950000000000001}
+  - component: {fileID: 9123456789012345001}
   m_Layer: 0
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -422,7 +423,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfc3300ca07b1994e8fda97472b31811, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.MoveModule
-  MaxStableSpeed: 3.5
+  MaxStableSpeed: 2.5
   StableMovementSharpness: 15
   AirAcceleration: 40
 --- !u!114 &8220910373312470176
@@ -675,7 +676,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42c1f7d012279e2d585787bdddebe211, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.CombatPhaseProfile
-  baseRecoveryRestDuration: 0.8
+  baseRecoveryRestDuration: 1.6
   phases:
   - phase: 0
     healthThreshold: 1
@@ -770,6 +771,23 @@ MonoBehaviour:
   - {fileID: 6397259522827182318}
   - {fileID: 4865686273043118722}
   flashDuration: 0.12
+--- !u!114 &9123456789012345001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476046305144883486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c95668f2e53f4e03910109178b9660b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.EnemyHitInterrupt
+  healthBehaviour: {fileID: 8220910373312470176}
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  commandBridge: {fileID: 8417783547310001607}
+  chase: {fileID: 6594268310859953950}
+  staggerDuration: 0.35
 --- !u!114 &8209821379740717727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -802,7 +820,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.ChaseBehaviour
   commandBridge: {fileID: 8417783547310001607}
   targetSensor: {fileID: 7115812376386297798}
-  defaultStoppingDistance: 1.5
+  defaultStoppingDistance: 1.9
 --- !u!114 &3901158077878976619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -825,7 +843,7 @@ MonoBehaviour:
   telegraphVisual: {fileID: 8809403666553125338}
   attackFeedback: {fileID: 3354237672734572299}
   selfHealth: {fileID: 8220910373312470176}
-  minTelegraphDuration: 0.25
+  minTelegraphDuration: 0.5
   trackingLockWindow: 0.25
   preImpactDefenseWindow: 0.35
   hitMask:
@@ -833,9 +851,9 @@ MonoBehaviour:
     m_Bits: 4294967295
   isParryable: 1
   parryWindowIndicator: {fileID: 0}
-  telegraphDuration: 0.25
-  activeDuration: 0.25
-  recoveryDuration: 0.35
+  telegraphDuration: 0.8
+  activeDuration: 0.12
+  recoveryDuration: 0.8
   damage: 20
   hitboxSize: {x: 1.1, y: 1.1, z: 1}
   hitboxOffset: {x: 0.75, y: 0.7, z: 0}
@@ -843,8 +861,8 @@ MonoBehaviour:
   lungeOnFirstSwipe: 0
   baseSwipeCount: 1
   usePhaseSwipeCount: 0
-  comboTelegraphScale: 0.45
-  comboRecoveryScale: 0.4
+  comboTelegraphScale: 0.85
+  comboRecoveryScale: 0.85
 --- !u!114 &190920669959370626
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -882,7 +900,7 @@ MonoBehaviour:
   meleeAttackRange: 1.6
   longAttackRange: 6
   lowHealthThreshold: 0.25
-  recoveryRestDuration: 0.8
+  recoveryRestDuration: 1.6
 --- !u!114 &7100000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

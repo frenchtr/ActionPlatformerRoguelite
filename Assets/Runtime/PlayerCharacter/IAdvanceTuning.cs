@@ -1,16 +1,12 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
-    public interface IDashTuning
+    public interface IAdvanceTuning
     {
-        float DashSpeed { get; set; }
+        float AdvanceSpeed { get; set; }
 
         float Duration { get; set; }
 
         float Cooldown { get; set; }
-
-        float InvulnerabilityDuration { get; set; }
-
-        float InvulnerabilityDelay { get; set; }
 
         void ResetTuning();
     }

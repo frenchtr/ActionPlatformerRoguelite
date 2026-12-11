@@ -95,7 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<AdjustDashTuningEffectTemplate>();
             SetField(template, "field", DashTuningField.Cooldown);
             SetField(template, "amount", 1f);
-            var host = new Host().With<IDashTuning>(dash);
+            var host = new Host().With<IAdvanceTuning>(dash);
             template.Create(new EffectSituation(host, template)).Invoke();
 
             Assert.That(dash.Cooldown, Is.EqualTo(0f).Within(0.001f));
@@ -284,17 +284,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             }
         }
 
-        private sealed class TestDashTuning : IDashTuning
+        private sealed class TestDashTuning : IAdvanceTuning
         {
-            public float DashSpeed { get; set; }
+            public float AdvanceSpeed { get; set; }
 
             public float Duration { get; set; }
 
             public float Cooldown { get; set; }
-
-            public float InvulnerabilityDuration { get; set; }
-
-            public float InvulnerabilityDelay { get; set; }
 
             public void ResetTuning()
             {

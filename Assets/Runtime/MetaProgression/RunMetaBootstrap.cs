@@ -335,7 +335,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 parryTuning.ResetTuning();
             }
 
-            if (host.TryGet<IDashTuning>(out var dashTuning))
+            if (host.TryGet<IAdvanceTuning>(out var dashTuning))
             {
                 dashTuning.ResetTuning();
             }

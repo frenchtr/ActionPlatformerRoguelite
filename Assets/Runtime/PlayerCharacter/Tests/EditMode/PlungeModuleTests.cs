@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         private GameObject player;
         private PlungeModule plunge;
         private WeaponModule weapon;
-        private DashModule dash;
+        private AdvanceModule dash;
 
         [SetUp]
         public void SetUp()
@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             this.player = new GameObject(nameof(PlungeModuleTests));
             this.player.SetActive(false);
             this.plunge = this.player.AddComponent<PlungeModule>();
-            this.dash = this.player.AddComponent<DashModule>();
+            this.dash = this.player.AddComponent<AdvanceModule>();
             this.weapon = this.player.AddComponent<WeaponModule>();
             var sword = new GameObject("Shortsword");
             WeaponCast.ApplyProfile(sword, WeaponProfile.Shortsword);
@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         public void AirAttack_Dives_AndDoesNotStartASwingOrDash()
         {
             var velocity = Vector3.zero;
-            var context = this.Context(airborne: true, new CharacterCommand { AttackDown = true, DashDown = true });
+            var context = this.Context(airborne: true, new CharacterCommand { AttackDown = true, AdvanceDown = true });
             this.plunge.BeforeUpdate(context);
             this.weapon.BeforeUpdate(context);
             this.plunge.ContributeVelocity(context, ref velocity);
@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(velocity.x, Is.EqualTo(PlungeModule.ForwardSpeed).Within(0.001f));
             Assert.That(context.SuppressAttack, Is.True);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
-            Assert.That(this.dash.IsDashing, Is.False);
+            Assert.That(this.dash.IsAdvancing, Is.False);
         }
 
         [Test]

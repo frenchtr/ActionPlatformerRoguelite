@@ -102,18 +102,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void PlayerPrefab_StoresTheSampledDashCurve()
+        public void PlayerPrefab_UsesConstantAdvanceSpeed()
         {
-            PlayerAnimatorBuilder.BakeDashTravel();
-            var clips = PlayerAnimatorBuilder.ResolveClips();
-            var sampled = DashTravelSampler.Sample(clips.DashTravel);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerAnimatorBuilder.PlayerPrefabPath);
-            var stored = new SerializedObject(prefab.GetComponent<DashModule>())
-                .FindProperty("travel")
-                .animationCurveValue;
-
-            Assert.That(DashRootMotion.CurveEnd(stored), Is.EqualTo(DashRootMotion.CurveEnd(sampled)).Within(0.02f));
-            Assert.That(stored.Evaluate(0.5f), Is.EqualTo(sampled.Evaluate(0.5f)).Within(0.05f));
+            var advance = new SerializedObject(prefab.GetComponent<AdvanceModule>());
+            Assert.That(advance.FindProperty("travel"), Is.Null);
+            Assert.That(advance.FindProperty("AdvanceSpeed").floatValue, Is.EqualTo(7f).Within(0.001f));
+            Assert.That(advance.FindProperty("Duration").floatValue, Is.EqualTo(0.25f).Within(0.001f));
         }
 
         [Test]

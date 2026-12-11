@@ -114,8 +114,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float ActiveDuration = 0.08f;
         public const float RecoveryDuration = 0.27f;
         public const float SwingWindow = ActiveDuration + RecoveryDuration;
-        public const float DashDuration = 0.12f;
-        public const float BackstepDuration = 0.08f;
+        public const float DashDuration = 0.25f;
+        public const float BackstepDuration = 0.25f;
 
         /// <summary>
         /// Normalized time of the hop crouch in Knight@DashBackward.

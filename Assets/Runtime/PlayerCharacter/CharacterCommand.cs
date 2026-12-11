@@ -7,7 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float AimY;
         public bool JumpDown;
         public bool JumpHeld;
-        public bool DashDown;
+        /// <summary>Edge: Advance pressed this consume. Forward footwork (APR-264).</summary>
+        public bool AdvanceDown;
         /// <summary>Edge: Backstep pressed this consume. Retreat opposite facing.</summary>
         public bool BackstepDown;
         public bool AttackDown;
