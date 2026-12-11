@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -154,6 +155,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             }
 
             amount = this.ApplyMitigation(source, amount, type);
+            amount = this.FinishBoonIncoming(amount);
             if (amount <= 0f)
             {
                 return;
@@ -256,11 +258,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health
             return amount;
         }
 
+        private float FinishBoonIncoming(float amount)
+        {
+            if (amount <= 0f || this.entity is not Component component)
+            {
+                return amount;
+            }
+
+            var rules = component.GetComponent<BoonRulesBehaviour>()
+                ?? component.GetComponentInParent<BoonRulesBehaviour>();
+            return rules != null ? rules.FinishIncoming(amount) : amount;
+        }
+
         public void Heal(IHealingSource source, float amount)
         {
             if (this.isDead)
             {
                 return;
+            }
+
+            if (source is not BoonRulesBehaviour && this.entity is Component component)
+            {
+                var rules = component.GetComponent<BoonRulesBehaviour>()
+                    ?? component.GetComponentInParent<BoonRulesBehaviour>();
+                if (rules != null)
+                {
+                    amount *= rules.HealScale;
+                }
             }
 
             this.current.Base = Mathf.Clamp(this.current.Base + amount, 0f, this.maximum.Value);

@@ -1,4 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -164,7 +166,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 return blocked;
             }
 
-            closest.Health.TakeDamage(this.source, this.damage, null);
+            var damage = this.damage;
+            if (this.source is Component attacker)
+            {
+                var rules = attacker.GetComponent<BoonRulesBehaviour>();
+                if (rules != null)
+                {
+                    damage = rules.ModifyWeaponHit(new WeaponHitQuery
+                    {
+                        Damage = damage,
+                        IsArrow = true,
+                        IsBehind = BackstabDamage.HitsBehind(this.source, closest),
+                        Charge = 1f,
+                        Target = closest,
+                    });
+                }
+            }
+
+            closest.Health.TakeDamage(this.source, damage, null);
             this.PublishShake(closest);
             this.PlayCue(this.impactCue);
             return true;
