@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
@@ -7,59 +9,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
     [CreateAssetMenu(
         fileName = "OfferingPool",
         menuName = "Action Platformer/Offerings/Offering Pool")]
-    public sealed class OfferingPool : ScriptableObject
+    public sealed class OfferingPool : ScriptableObject, IBoonProvider, IHealOfferingProvider
     {
         [SerializeField]
-        private OfferingDefinition[] offerings = Array.Empty<OfferingDefinition>();
+        private ScriptableObject[] offerings = Array.Empty<ScriptableObject>();
 
-        public IReadOnlyList<OfferingDefinition> Offerings => this.offerings;
+        public IReadOnlyList<ScriptableObject> Offerings => this.offerings;
 
-        /// <summary>
-        /// Draws up to <paramref name="count"/> distinct offerings from the pool.
-        /// </summary>
-        public IReadOnlyList<IOffering> Draw(int count, System.Random random = null)
+        public BoonKind Kind => BoonKind.StatUpgrade;
+
+        public void CollectBoons(IRunHost host, ICollection<IBoon> into)
         {
-            if (count < 0)
+            if (into == null || this.offerings == null)
             {
-                throw new ArgumentOutOfRangeException(nameof(count));
+                return;
             }
 
-            if (this.offerings == null || this.offerings.Length == 0 || count == 0)
-            {
-                return Array.Empty<IOffering>();
-            }
-
-            var candidates = new List<OfferingDefinition>(this.offerings.Length);
             for (var i = 0; i < this.offerings.Length; i++)
             {
-                if (this.offerings[i] != null)
+                if (this.offerings[i] is not IBoon boon || !boon.CanApply(host))
                 {
-                    candidates.Add(this.offerings[i]);
+                    continue;
                 }
-            }
 
-            if (candidates.Count == 0)
+                into.Add(boon);
+            }
+        }
+
+        public void CollectHeals(IRunHost host, ICollection<HealOffering> into)
+        {
+            if (into == null || this.offerings == null)
             {
-                return Array.Empty<IOffering>();
+                return;
             }
 
-            random ??= new System.Random();
-            var take = Math.Min(count, candidates.Count);
-
-            // Partial Fisher–Yates: shuffle only the prefix we need.
-            for (var i = 0; i < take; i++)
+            for (var i = 0; i < this.offerings.Length; i++)
             {
-                var swapIndex = random.Next(i, candidates.Count);
-                (candidates[i], candidates[swapIndex]) = (candidates[swapIndex], candidates[i]);
-            }
+                if (this.offerings[i] is not HealOffering heal || !heal.CanOffer(host))
+                {
+                    continue;
+                }
 
-            var result = new IOffering[take];
-            for (var i = 0; i < take; i++)
-            {
-                result[i] = candidates[i];
+                into.Add(heal);
             }
-
-            return result;
         }
     }
 }

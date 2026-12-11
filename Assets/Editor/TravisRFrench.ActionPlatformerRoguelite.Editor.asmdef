@@ -2,7 +2,17 @@
     "name": "TravisRFrench.ActionPlatformerRoguelite.Editor",
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Editor",
     "references": [
-        "TravisRFrench.ActionPlatformerRoguelite.Runtime"
+        "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "KinematicCharacterController",
+        "Unity.Behavior",
+        "Unity.Behavior.SerializableGUID",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.Timeline",
+        "Unity.Timeline.Editor",
+        "Unity.Cinemachine",
+        "PrimeTween.Runtime"
     ],
     "includePlatforms": [
         "Editor"

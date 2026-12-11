@@ -6,9 +6,11 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TargetDummy
 {
     /// <summary>
-    /// Stationary training dummy that flashes when damaged and resets health when emptied.
+    /// Stationary training dummy that flashes when damaged and resets health when emptied
+    /// unless <see cref="diesPermanently"/> is set.
     /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
+    [RequireComponent(typeof(KillableBehaviour))]
     public class TargetDummy : MonoBehaviour
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -27,6 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TargetDummy
 
         [SerializeField]
         private float flashDuration = 0.12f;
+
+        [SerializeField]
+        private bool diesPermanently;
 
         private MaterialPropertyBlock propertyBlock;
         private Color[] baseColors;
@@ -53,11 +58,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TargetDummy
         private void OnEnable()
         {
             this.Bus?.Subscribe<DamagedSignal>(this.OnDamaged);
+            this.Bus?.Subscribe<KilledSignal>(this.OnKilled);
         }
 
         private void OnDisable()
         {
             this.Bus?.Unsubscribe<DamagedSignal>(this.OnDamaged);
+            this.Bus?.Unsubscribe<KilledSignal>(this.OnKilled);
             this.RestoreColors();
         }
 
@@ -83,11 +90,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.TargetDummy
             }
 
             this.ApplyFlash();
+        }
 
-            if (this.healthBehaviour.Health.Current.Value <= 0f)
+        private void OnKilled(KilledSignal signal)
+        {
+            if (!ReferenceEquals(signal.Target, this.healthBehaviour))
             {
-                this.healthBehaviour.Health.Reset();
+                return;
             }
+
+            if (this.diesPermanently)
+            {
+                return;
+            }
+
+            this.healthBehaviour.Health.Reset();
         }
 
         private void CacheBaseColors()

@@ -12,6 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private ExperienceBarView view;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
         private ExperienceBarPresenter presenter;
 
         private void Awake()
@@ -20,9 +21,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
             this.presenter.Initialize();
         }
 
+        private void Start()
+        {
+            if (this.entity == null || this.entity.Experience == null || this.view == null)
+            {
+                return;
+            }
+
+            IExperience experience = this.entity.Experience;
+            this.view.SetLevel(experience.Level);
+            this.view.SetTo(experience.GetPercentage());
+        }
+
         private void OnDestroy()
         {
-            this.presenter.Dispose();
+            this.presenter?.Dispose();
         }
     }
 }

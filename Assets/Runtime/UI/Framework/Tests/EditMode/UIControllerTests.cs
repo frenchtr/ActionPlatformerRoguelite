@@ -1,23 +1,79 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 {
     public class UIControllerTests
     {
+        private TimeClock clock;
+
+        [SetUp]
+        public void SetUp()
+        {
+            this.clock = new TimeClock();
+        }
+
         [TearDown]
         public void TearDown()
         {
+            this.clock.Dispose();
             Time.timeScale = 1f;
+        }
+
+        [Test]
+        public void BackgroundClick_KeepsSelectionWhileAMenuIsOpen()
+        {
+            var eventSystemGo = new GameObject("MenuSelectionEventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            var module = eventSystemGo.GetComponent<InputSystemUIInputModule>();
+            module.deselectOnBackgroundClick = false;
+
+            var layers = CreateLayers();
+            UIScreen screen = null;
+            UIScreen overlay = null;
+            try
+            {
+                var controller = new UIController(layers, this.clock);
+                Assert.That(module.deselectOnBackgroundClick, Is.True, "An empty stack leaves background clicks able to clear a HUD widget.");
+
+                screen = CreateScreen("shop", pauses: false);
+                controller.Show(screen);
+                Assert.That(module.deselectOnBackgroundClick, Is.False);
+
+                overlay = CreateScreen("pause", pauses: false);
+                controller.PushOverlay(overlay);
+                controller.Hide();
+                Assert.That(module.deselectOnBackgroundClick, Is.False, "An open overlay keeps the highlight when the screen underneath closes.");
+
+                controller.PopOverlay();
+                Assert.That(module.deselectOnBackgroundClick, Is.True);
+            }
+            finally
+            {
+                if (screen != null)
+                {
+                    Object.DestroyImmediate(screen.gameObject);
+                }
+
+                if (overlay != null)
+                {
+                    Object.DestroyImmediate(overlay.gameObject);
+                }
+
+                Object.DestroyImmediate(eventSystemGo);
+                DestroyLayers(layers);
+            }
         }
 
         [Test]
         public void Show_ReplacesExclusiveScreen()
         {
             var layers = CreateLayers();
-            var controller = new UIController(layers);
+            var controller = new UIController(layers, this.clock);
             var first = CreateScreen("first", pauses: false);
             var second = CreateScreen("second", pauses: false);
 
@@ -39,7 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         public void PushOverlay_ThenPop_RestoresStackAndPause()
         {
             var layers = CreateLayers();
-            var controller = new UIController(layers);
+            var controller = new UIController(layers, this.clock);
             var overlay = CreateScreen("offering", pauses: true);
             Time.timeScale = 1f;
 
@@ -61,7 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         public void PopOverlay_SpecificScreen_OnlyWhenTop()
         {
             var layers = CreateLayers();
-            var controller = new UIController(layers);
+            var controller = new UIController(layers, this.clock);
             var bottom = CreateScreen("bottom", pauses: false);
             var top = CreateScreen("top", pauses: false);
 
@@ -75,6 +131,76 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 
             Object.DestroyImmediate(bottom.gameObject);
             Object.DestroyImmediate(top.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void SetUnpausedTimeScale_DuringPause_RestoresChosenScale()
+        {
+            var layers = CreateLayers();
+            var controller = new UIController(layers, this.clock);
+            var overlay = CreateScreen("offering", pauses: true);
+            controller.SetUnpausedTimeScale(4f);
+
+            controller.PushOverlay(overlay);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.AreEqual(4f, controller.UnpausedTimeScale);
+
+            controller.SetUnpausedTimeScale(2f);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.AreEqual(2f, controller.UnpausedTimeScale);
+
+            controller.PopOverlay();
+            Assert.AreEqual(2f, Time.timeScale);
+
+            Object.DestroyImmediate(overlay.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void UnpausedTimeScale_LeavesPauseScopeOutOfTheProduct()
+        {
+            var layers = CreateLayers();
+            var controller = new UIController(layers, this.clock);
+            var overlay = CreateScreen("pause", pauses: true);
+            var debug = this.clock.CreateScope(0.5f);
+            controller.SetUnpausedTimeScale(4f);
+
+            controller.PushOverlay(overlay);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.AreEqual(2f, controller.UnpausedTimeScale);
+
+            controller.PopOverlay();
+            Assert.AreEqual(2f, Time.timeScale);
+            Assert.AreEqual(2f, controller.UnpausedTimeScale);
+
+            debug.Dispose();
+            Object.DestroyImmediate(overlay.gameObject);
+            DestroyLayers(layers);
+        }
+
+        [Test]
+        public void SetSystemContentActive_SurvivesScreenRefresh()
+        {
+            var layers = CreateLayers();
+            var controller = new UIController(layers, this.clock);
+            var screen = CreateScreen("pause", pauses: false);
+
+            Assert.IsFalse(controller.SystemContentActive);
+
+            controller.SetSystemContentActive(true);
+            Assert.IsTrue(controller.SystemContentActive);
+
+            controller.Show(screen);
+            Assert.IsTrue(controller.SystemContentActive);
+
+            controller.Hide();
+            Assert.IsTrue(controller.SystemContentActive);
+
+            controller.SetSystemContentActive(false);
+            Assert.IsFalse(controller.SystemContentActive);
+
+            Object.DestroyImmediate(screen.gameObject);
             DestroyLayers(layers);
         }
 

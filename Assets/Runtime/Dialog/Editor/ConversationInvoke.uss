@@ -1,0 +1,9 @@
+/* Wide enough for a UnityEvent object field and its function picker. Matches InvokeNode.MinWidth. */
+.ge-node {
+    min-width: 640px;
+}
+
+.unity-object-field {
+    min-width: 220px;
+    flex-grow: 1;
+}

@@ -5,5 +5,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         void AnimateTo(float percentage);
         void AnimateLevelUp(float settlePercentage);
         void SetTo(float percentage);
+        void SetLevel(int level);
     }
 }

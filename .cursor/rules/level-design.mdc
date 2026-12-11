@@ -1,0 +1,21 @@
+---
+description: Hard invariants for level whitebox geometry and combat arena containment
+alwaysApply: true
+---
+
+# Level design
+
+Source of truth: `Docs/level-design-rules.md`. Read it before building or revising rooms, arenas, traversal, or whitebox geometry. Do not invent alternate metrics.
+
+## Hard invariants
+
+- Build on the Unity grid. Prefer geometry in multiples of `1×1×1`. Keep corners axis-aligned unless an exception is intentional.
+- **Seal the corners.** Wall–floor and wall–ceiling junctions must be solid and flush. No missing `1×1` corner cells or stepped L-notches; outer shells read as clean rectangles unless an aperture is intentional.
+- When whiteboxing, use the **default ProBuilder URP material** only. No final art materials or busy textures during blockout.
+- Combat arenas (horde, elite, boss) are **enclosed**: walls **and** a ceiling. No open-top pits the player can jump out of.
+- Arena height (floor top → ceiling underside): **at least `4`**. Prefer **`6`** when design and camera allow.
+- Doors and gates are the only intentional exits. Interior lofts must not create a climb-out onto the roof.
+- Arenas lean flat first; add at most 1–2 height bands when the fight needs them. Save extreme vertical gauntlets for traversal, events, or special bosses.
+- **Do not wall off the camera view.** Keep solid collision on a thin play plane. No thick foreground walls, pillars, or Z-slabs between the side-view camera and the action; backdrops go behind the play plane.
+
+When whiteboxing a room or encounter shell, follow `.cursor/skills/whitebox-level-room/SKILL.md`.

@@ -32,11 +32,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
 
         private void OnExperienceReset(ExperienceResetSignal signal)
         {
+            if (signal.Target != this.entity)
+            {
+                return;
+            }
+
+            this.view.SetLevel(signal.Target.Experience.Level);
             this.view.SetTo(0f);
         }
 
         private void OnExperienceGained(ExperienceGainedSignal signal)
         {
+            if (signal.Target != this.entity)
+            {
+                return;
+            }
+
             var percentage = signal.Target.Experience.GetPercentage();
 
             // Overflow means level-ups are about to publish; let AnimateLevelUp celebrate the fill.
@@ -50,6 +61,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
 
         private void OnLevelUp(LevelUpSignal signal)
         {
+            if (signal.Target != this.entity)
+            {
+                return;
+            }
+
+            this.view.SetLevel(signal.NewLevel);
             var percentage = signal.Target.Experience.GetPercentage();
             this.view.AnimateLevelUp(percentage);
         }
