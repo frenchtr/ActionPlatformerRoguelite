@@ -424,6 +424,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void DamageByDraw_ScalesTheShot_AndAnEmptyCurveUsesTheMinimumFraction()
+        {
+            var shot = this.player.GetComponentInChildren<BowShot>();
+            shot.DamageByDraw = new AnimationCurve(
+                new Keyframe(0f, 0.35f),
+                new Keyframe(0.5f, 0.35f),
+                new Keyframe(1f, 1f));
+
+            this.BeginDraw();
+            this.HoldFire(0.375f);
+            this.Release();
+            var mid = FindArrow();
+            Assert.That(mid.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+            Object.DestroyImmediate(mid.gameObject);
+
+            this.Step(0.4f);
+            shot.DamageByDraw = new AnimationCurve();
+            this.ReleaseTap();
+            Assert.That(FindArrow().Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+        }
+
+        [Test]
         public void FullDraw_PiercesEveryEnemy_AndAPartialDrawStopsOnTheFirst()
         {
             var secondHealth = this.AddSecondEnemy(6f);

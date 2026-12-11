@@ -71,6 +71,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(shot.GetComponent<ChargeOnHoldTrigger>().MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
             Assert.That(shot.GetComponent<BowShot>().FullDamage, Is.EqualTo(30f).Within(0.001f));
             Assert.That(shot.GetComponent<BowShot>().MinDamageFraction, Is.EqualTo(0.35f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowShot>().DamageFraction(0f), Is.EqualTo(0.35f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowShot>().DamageFraction(0.5f), Is.EqualTo(0.675f).Within(0.001f));
+            Assert.That(shot.GetComponent<BowShot>().DamageFraction(1f), Is.EqualTo(1f).Within(0.001f));
             Assert.That(shot.GetComponent<BowShot>().MinSpeed, Is.EqualTo(16f).Within(0.001f));
             Assert.That(shot.GetComponent<BowShot>().MaxSpeed, Is.EqualTo(48f).Within(0.001f));
             Assert.That(shot.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.35f).Within(0.001f));
