@@ -22,10 +22,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public const float TimedBlockWeight = 0f;
 
-        /// <summary>Weighted hits that zero the hit score. Four clean hits, or a few more blocked ones.</summary>
-        public const float HitLoadForNoCredit = 4f;
+        /// <summary>Weighted hits that zero the hit score. Five clean hits, or a few more blocked ones.</summary>
+        public const float HitLoadForNoCredit = 5f;
 
-        public const float OpeningExpectedSeconds = 18f;
+        public const float OpeningExpectedSeconds = 30f;
 
         /// <summary>At or under this fraction of the expected duration, time credit is full.</summary>
         public const float FullCreditTimeRatio = 0.75f;

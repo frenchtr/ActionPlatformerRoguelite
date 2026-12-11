@@ -73,12 +73,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
                 return;
             }
 
-            if (this.cancelAction != null
-                && this.cancelAction.WasPressedThisFrame()
-                && PauseMenuPolicy.ResumeOnCancel(
-                    pauseIsActive: this.uiService.ActiveScreen == this.pauseScreen,
+            if (this.cancelAction == null || !this.cancelAction.WasPressedThisFrame())
+            {
+                return;
+            }
+
+            var pauseIsActive = this.uiService.ActiveScreen == this.pauseScreen;
+            var openedThisFrame = Time.frameCount == this.shownOnFrame;
+            var settingsOpen = this.pauseScreen.IsSettingsOpen;
+
+            if (PauseMenuPolicy.CloseSettingsOnCancel(pauseIsActive, settingsOpen, openedThisFrame))
+            {
+                this.pauseScreen.CloseSettings();
+                return;
+            }
+
+            if (PauseMenuPolicy.ResumeOnCancel(
+                    pauseIsActive,
                     returningHome: this.pauseScreen.IsReturningHome,
-                    openedThisFrame: Time.frameCount == this.shownOnFrame))
+                    openedThisFrame,
+                    settingsOpen))
             {
                 this.uiService.Hide();
             }

@@ -112,6 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             SetField(director, "spawnPoints", new[] { eliteSpawn, escort0, escort1, spare0, spare1 });
             SetField(director, "signalBus", busAsset);
             SetField(director, "startOnEnable", false);
+            SetField(director, "beginOnRoomEnter", false);
             SetField(director, "telegraphSeconds", 0f);
 
             // Assign signalBus on prefab HealthBehaviours before instantiate.
@@ -156,6 +157,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             Assert.That(director.IsCleared, Is.True);
             Assert.That(cleared.Count, Is.EqualTo(1));
             Assert.That(cleared[0].RoomId, Is.EqualTo(EliteEncounterDirector.DefaultRoomId));
+            Assert.That(cleared[0].SuppressClearFanfare, Is.True);
+            Assert.That(cleared[0].HoldExit, Is.True);
             Assert.That(offered, Is.EqualTo(1));
             Assert.That(flow.RewardGranted, Is.True);
             Assert.That(tracker.HasEnded, Is.False);

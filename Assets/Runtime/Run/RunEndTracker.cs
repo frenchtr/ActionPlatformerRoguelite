@@ -55,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             this.signalBus?.Subscribe<KilledSignal>(this.OnKilled);
             this.signalBus?.Subscribe<DiedSignal>(this.OnDied);
-            this.signalBus?.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus?.Subscribe<BoonGrantedSignal>(this.OnBoonGranted);
             // Mid-run RoomClearedSignal advances the encounter chain; it must not end the run.
             // Victory comes from boss clear (BossMarker kill or BossClearFlow).
         }
@@ -99,7 +99,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             // Capture starter kit before EndRun clears session state.
-            // Starter rows are summary-only and must not publish OfferingBuildChangedSignal.
+            // Starter rows are summary-only and must not publish BoonBuildChangedSignal.
             this.PrependStarterChoices();
             this.runSession?.EndRun();
 
@@ -156,7 +156,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.wasDisposed = true;
             this.signalBus?.Unsubscribe<KilledSignal>(this.OnKilled);
             this.signalBus?.Unsubscribe<DiedSignal>(this.OnDied);
-            this.signalBus?.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus?.Unsubscribe<BoonGrantedSignal>(this.OnBoonGranted);
         }
 
         private void OnKilled(KilledSignal signal)
@@ -265,7 +265,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.EndRun(RunOutcome.Victory);
         }
 
-        private void OnOfferingTaken(OfferingTakenSignal signal)
+        /// <summary>
+        /// Drops the newest non-starter row with this id and publishes the updated build.
+        /// </summary>
+        public bool TryRemoveLatestChoice(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return false;
+            }
+
+            for (var i = this.build.Count - 1; i >= 0; i--)
+            {
+                var row = this.build[i];
+                if (row.Source == RunChoiceSource.Starter)
+                {
+                    continue;
+                }
+
+                if (!string.Equals(row.Id, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                this.build.RemoveAt(i);
+                this.PublishBuildChanged();
+                return true;
+            }
+
+            return false;
+        }
+
+        private void OnBoonGranted(BoonGrantedSignal signal)
         {
             if (this.hasEnded || string.IsNullOrEmpty(signal.DisplayName))
             {
@@ -285,7 +316,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private void PublishBuildChanged()
         {
-            this.signalBus?.Publish(new OfferingBuildChangedSignal
+            this.signalBus?.Publish(new BoonBuildChangedSignal
             {
                 Build = this.build.ToArray(),
             });

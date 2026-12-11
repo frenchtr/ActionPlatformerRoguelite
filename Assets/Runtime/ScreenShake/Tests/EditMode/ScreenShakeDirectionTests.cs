@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake;
 using UnityEngine;
@@ -129,7 +130,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
             {
                 this.playerGo.transform.position = new Vector3(3f, 0f, 0f);
                 var enemyHealth = enemyGo.AddComponent<HealthBehaviour>();
-                var attack = this.playerGo.AddComponent<AttackModule>();
+                var attack = this.playerGo.AddComponent<WeaponModule>();
 
                 var result = ScreenShakeClassifier.Classify(
                     new DamagedSignal
@@ -433,7 +434,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.ScreenShake.Tests.Edit
 
             public HealthBehaviour Health { get; set; }
 
-            public OfferingHostBehaviour OfferingHost => null;
+            public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet => null;
         }

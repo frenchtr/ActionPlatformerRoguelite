@@ -27,11 +27,11 @@ AudioRandomContainer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Dash
-  m_Volume: 0
+  m_Volume: -7.2
   m_Pitch: 0
   m_AutomaticTriggerTime: 0
   m_LoopCount: 1
-  m_VolumeRandomizationRange: {x: -2, y: 2}
+  m_VolumeRandomizationRange: {x: -2.5, y: 0}
   m_PitchRandomizationRange: {x: -66.01235, y: 66}
   m_AutomaticTriggerTimeRandomizationRange: {x: 0, y: 0}
   m_LoopCountRandomizationRange: {x: 0, y: 0}

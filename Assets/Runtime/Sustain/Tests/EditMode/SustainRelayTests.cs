@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -65,12 +66,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Sustain
         }
 
         [Test]
-        public void OnWeaponHit_Restores_WhenAttackModuleHitsForeignTarget()
+        public void OnWeaponHit_Restores_WhenWeaponModuleHitsForeignTarget()
         {
-            var go = new GameObject(nameof(OnWeaponHit_Restores_WhenAttackModuleHitsForeignTarget));
+            var go = new GameObject(nameof(OnWeaponHit_Restores_WhenWeaponModuleHitsForeignTarget));
             var hasHealth = go.AddComponent<FakeHasHealthBehaviour>();
             var relay = go.AddComponent<SustainOnWeaponHitRelay>();
-            var attack = go.AddComponent<AttackModule>();
+            var attack = go.AddComponent<WeaponModule>();
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             bus.Initialize();
             SetField(relay, "signalBus", bus);

@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -45,11 +46,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [HideInInspector]
         private string hubWestGateSceneName;
 
-        [Header("Hard stretch relief")]
+        [Header("Room pacing")]
         [SerializeField]
-        [Tooltip(
-            "After this many combat rooms in a row, missing health leans the next Horde toward Rest or Shop.")]
-        private HardStretchReliefSettings hardStretchRelief = HardStretchReliefSettings.Default;
+        [Tooltip("Utility scores and intensity for the rooms offered next.")]
+        private RoomPacingSettings roomPacing = RoomPacingSettings.Default;
 
         [Header("Run")]
         [SerializeField]
@@ -97,10 +97,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public RunRoomSequenceRecipe RoomSequenceRecipe =>
             this.driver?.RoomSequenceRecipe ?? this.roomSequenceRecipe;
 
+        private void LateUpdate()
+        {
+            if (this.driver == null || !this.driver.RunActive)
+            {
+                return;
+            }
+
+            var observation = default(PacingObservation);
+            if (this.driver.ThreatAllowed)
+            {
+                var sample = IntensityField.Measure(this.playerRoot, this.driver.PacingSettings.SurroundRadius);
+                observation = PacingObservation.FromSample(sample);
+            }
+
+            this.driver.TickPacing(Time.deltaTime, observation);
+        }
+
         private void Awake()
         {
             this.EnsureDriver();
             PlayableBoundsKillShell.EnsureExists(this.transform);
+            RoomEnemyContainment.EnsureExists(this.transform);
         }
 
         private void OnEnable()
@@ -143,8 +161,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public bool EndlessActive => this.driver != null && this.driver.EndlessActive;
 
-        public float CurrentEnemyStatMultiplier =>
-            this.driver != null ? this.driver.CurrentEnemyStatMultiplier : 1f;
+        public float CurrentEnemyHealthMultiplier =>
+            this.driver != null ? this.driver.CurrentEnemyHealthMultiplier : 1f;
+
+        public float CurrentEnemyDamageMultiplier =>
+            this.driver != null ? this.driver.CurrentEnemyDamageMultiplier : 1f;
 
         public Task ContinueEndlessAsync()
         {
@@ -184,7 +205,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.runEndTracker,
                 this.runMetaBootstrap,
                 this.signalBus);
-            this.driver.ReliefSettings = this.hardStretchRelief.ResolveUnset();
+            this.driver.PacingSettings = this.roomPacing.ResolveUnset();
         }
 
         private void ResolveDependencies()

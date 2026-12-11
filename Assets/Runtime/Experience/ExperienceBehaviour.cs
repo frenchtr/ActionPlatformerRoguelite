@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using UnityEngine;
@@ -31,8 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience
         private void WireXpMultiplier()
         {
             IRunRewardScalars scalars = null;
-            var host = this.GetComponent<OfferingHostBehaviour>()
-                ?? this.GetComponentInParent<OfferingHostBehaviour>();
+            var host = this.GetComponent<RunHostBehaviour>()
+                ?? this.GetComponentInParent<RunHostBehaviour>();
             if (host != null)
             {
                 host.TryGet(out scalars);
