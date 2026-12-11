@@ -691,6 +691,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 0f,
                 CharacterAnimationPose.VisualYaw(this.movement.FacingSign),
                 0f);
+            this.StraightenBowAim();
+        }
+
+        /// <summary>
+        /// The ranged clip keeps its authored yaw on the upper body, which leaves the chest off the shot.
+        /// While the bow is aimed, yaw that posed chest onto the aim. The hips stay with locomotion.
+        /// </summary>
+        private void StraightenBowAim()
+        {
+            if (this.animator == null
+                || !this.animator.isHuman
+                || this.movement == null
+                || this.weapon == null
+                || !this.weapon.UsesBow
+                || (!this.weapon.IsDrawing && !this.WeaponCasting()))
+            {
+                return;
+            }
+
+            var chest = this.animator.GetBoneTransform(HumanBodyBones.Chest)
+                ?? this.animator.GetBoneTransform(HumanBodyBones.Spine);
+            var left = this.animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            var right = this.animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            if (chest == null || left == null || right == null)
+            {
+                return;
+            }
+
+            var facing = CharacterAnimationPose.ShoulderFacing(right.position, left.position);
+            var correction = CharacterAnimationPose.AimYawCorrection(facing, this.movement.FacingSign);
+            if (Mathf.Abs(correction) <= CharacterAnimationPose.WeightSnap)
+            {
+                return;
+            }
+
+            chest.Rotate(Vector3.up, correction, Space.World);
         }
 
         private void CacheLayers()

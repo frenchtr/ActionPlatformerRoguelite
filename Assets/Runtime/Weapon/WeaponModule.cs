@@ -568,18 +568,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 this.chainShotHeld = false;
             }
 
+            var drawn = chargeHold != null && chargeHold.IsHolding;
             var canStart = this.ability.State == AbilityState.Idle
                 && !context.SuppressAttack
-                && (chargeHold == null || !chargeHold.IsHolding);
+                && !drawn;
             if (canStart && wantsDraw)
             {
                 this.StartDraw(trigger);
             }
-            else if (chargeHold != null && chargeHold.IsHolding && !context.Command.BlockHeld)
+            else if (drawn && !context.Command.BlockHeld)
             {
                 this.CancelDraw();
             }
-            else if (chargeHold != null && chargeHold.IsHolding && attackLoose)
+            else if (drawn && attackLoose)
             {
                 this.Loose(trigger);
             }

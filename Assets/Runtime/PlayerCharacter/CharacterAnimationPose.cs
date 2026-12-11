@@ -342,6 +342,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return facingSign < 0 ? -90f : 90f;
         }
 
+        /// <summary>
+        /// Horizontal facing implied by the shoulder line. The chest bone's own axes are not the character's facing.
+        /// </summary>
+        public static Vector3 ShoulderFacing(Vector3 rightShoulder, Vector3 leftShoulder)
+        {
+            var across = rightShoulder - leftShoulder;
+            across.y = 0f;
+            if (across.sqrMagnitude < 0.0001f)
+            {
+                return Vector3.zero;
+            }
+
+            return Vector3.Cross(across, Vector3.up);
+        }
+
+        /// <summary>
+        /// World-up yaw that turns a posed body onto the horizontal aim. Zero when it already faces that way.
+        /// </summary>
+        public static float AimYawCorrection(Vector3 bodyForward, int facingSign)
+        {
+            bodyForward.y = 0f;
+            if (bodyForward.sqrMagnitude < 0.0001f)
+            {
+                return 0f;
+            }
+
+            var aim = facingSign < 0 ? Vector3.left : Vector3.right;
+            return Vector3.SignedAngle(bodyForward, aim, Vector3.up);
+        }
+
         private static float SnapToTarget(float value, float target)
         {
             if (Mathf.Abs(value - target) <= WeightSnap)
