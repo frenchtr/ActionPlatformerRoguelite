@@ -10,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 {
@@ -235,7 +236,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             public IHealth Health { get; set; }
         }
 
-        private sealed class Host : IOfferingHost
+        private sealed class Host : IRunHost
         {
             private readonly Dictionary<System.Type, object> map = new();
 
