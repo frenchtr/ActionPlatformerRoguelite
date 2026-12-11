@@ -224,6 +224,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 ? currentModule
                 : null;
 
+            // #region agent log
+            try { var _sb = new System.Text.StringBuilder(); for (var _i = 0; _i < chain.Count; _i++) { if (streamer.TryGet(_i, out _)) { if (_sb.Length > 0) _sb.Append(','); _sb.Append(_i); } } System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W1\",\"location\":\"RunController.EnsurePreloadWindowAsync:entry\",\"message\":\"preload\",\"data\":{\"currentIndex\":" + currentChainIndex + ",\"windowMax\":" + (currentChainIndex + keepAhead) + ",\"loaded\":\"" + _sb + "\",\"hasGate5\":" + streamer.TryGet(5, out _).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
+
             for (var index = currentChainIndex + 1;
                  index <= currentChainIndex + keepAhead && index < chain.Count;
                  index++)
@@ -268,6 +272,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     sceneName,
                     alignTo,
                     () => this.IsStreamingCurrent(epoch));
+                // #region agent log
+                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W1\",\"location\":\"RunController.EnsurePreloadWindowAsync:load\",\"message\":\"loaded\",\"data\":{\"index\":" + index + ",\"scene\":\"" + sceneName + "\",\"ok\":" + (loadedModule != null).ToString().ToLower() + ",\"pos\":\"" + (loadedModule != null ? loadedModule.transform.position.ToString("F2") : "null") + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
                 if (!this.IsStreamingCurrent(epoch))
                 {
                     return;
@@ -289,6 +296,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             await streamer.UnloadOutsideWindowAsync(currentChainIndex, this.KeepBehind, keepAhead);
+
+            // #region agent log
+            try { var _sb2 = new System.Text.StringBuilder(); for (var _i = 0; _i < chain.Count; _i++) { if (streamer.TryGet(_i, out var _m)) { if (_sb2.Length > 0) _sb2.Append(','); _sb2.Append(_i).Append('@').Append(_m.transform.position.x.ToString("F0")); } } System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W2\",\"location\":\"RunController.EnsurePreloadWindowAsync:exit\",\"message\":\"after unload\",\"data\":{\"currentIndex\":" + currentChainIndex + ",\"loaded\":\"" + _sb2 + "\",\"hasGate5\":" + streamer.TryGet(5, out _).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             // Start Hub with a real east Gate no longer needs an east Cap.
             if (!this.IsStreamingCurrent(epoch))

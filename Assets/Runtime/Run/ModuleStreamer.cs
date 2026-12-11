@@ -393,10 +393,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     ShopRoomIds.Assign(room, chainIndex);
                     EventRoomIds.Assign(room, chainIndex);
 
+                    var posBefore = loaded.transform.position;
                     if (alignToPrevious != null)
                     {
                         LevelModuleAlign.SnapAndLinkPreviousOntoNext(loaded, alignToPrevious);
                     }
+
+                    // #region agent log
+                    try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W1\",\"location\":\"RoomSceneLoader.EnsureLoadedAsync\",\"message\":\"aligned\",\"data\":{\"chainIndex\":" + chainIndex + ",\"sceneName\":\"" + sceneName + "\",\"posBefore\":\"" + posBefore.ToString("F2") + "\",\"posAfter\":\"" + loaded.transform.position.ToString("F2") + "\",\"prevCoupler\":\"" + (loaded.PreviousCoupler != null ? loaded.PreviousCoupler.Position.ToString("F2") : "null") + "\",\"alignNext\":\"" + (alignToPrevious != null && alignToPrevious.NextCoupler != null ? alignToPrevious.NextCoupler.Position.ToString("F2") : "n/a") + "\"},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                    // #endregion
 
                     var gate = loaded.GetComponent<Gate>() ?? loaded.GetComponentInChildren<Gate>(true);
                     gate?.PrepareAirlock();
@@ -568,6 +573,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     toUnload.Add(index);
                 }
             }
+
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W2\",\"location\":\"RoomSceneLoader.UnloadOutsideWindowAsync\",\"message\":\"unload plan\",\"data\":{\"currentIndex\":" + currentIndex + ",\"minIndex\":" + minIndex + ",\"maxIndex\":" + maxIndex + ",\"toUnload\":\"" + string.Join(",", toUnload) + "\",\"unloadsGate5\":" + toUnload.Contains(5).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
 
             for (var i = 0; i < toUnload.Count; i++)
             {

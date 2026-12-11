@@ -37,6 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private bool runActive;
         private bool beginInProgress;
         private bool reanchorInProgress;
+        private int advanceDepth;
         private bool subscribedToRunEnded;
         private bool subscribedToRoomCleared;
         private RoomPacingSettings pacingSettings = RoomPacingSettings.Default;
@@ -570,40 +571,74 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         private async Task AdvanceToIndexAsync(int newIndex)
         {
+            var advanceInProgress = this.advanceDepth > 0;
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W1\",\"location\":\"RunController.AdvanceToIndexAsync:entry\",\"message\":\"advance request\",\"data\":{\"from\":" + this.navigator.CurrentChainIndex + ",\"to\":" + newIndex + ",\"runActive\":" + this.runActive.ToString().ToLower() + ",\"advanceInProgress\":" + advanceInProgress.ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
+            if (advanceInProgress)
+            {
+                // #region agent log
+                try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W3\",\"location\":\"RunController.AdvanceToIndexAsync:reentrant\",\"message\":\"advance already in progress\",\"data\":{\"from\":" + this.navigator.CurrentChainIndex + ",\"to\":" + newIndex + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
+            }
+
             var epoch = this.window.StreamingEpoch;
             var tracker = this.runEndTracker != null ? this.runEndTracker.Tracker : null;
             var trackerHasEnded = tracker != null && tracker.HasEnded;
-            if (!this.navigator.TryValidateAdvance(newIndex, this.runActive, trackerHasEnded)
-                || !this.window.IsStreamingCurrent(epoch))
+            var accepted = this.navigator.TryValidateAdvance(newIndex, this.runActive, trackerHasEnded);
+            if (!accepted || !this.window.IsStreamingCurrent(epoch))
             {
+                var chain = this.navigator.Chain;
+                var indexInRange = chain != null
+                    && newIndex > this.navigator.CurrentChainIndex
+                    && newIndex < chain.Count;
+                if (!accepted && !this.runActive && indexInRange)
+                {
+                    // #region agent log
+                    try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W4\",\"location\":\"RunController.AdvanceToIndexAsync:blocked\",\"message\":\"run inactive\",\"data\":{\"from\":" + this.navigator.CurrentChainIndex + ",\"to\":" + newIndex + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                    // #endregion
+                }
+
                 return;
             }
 
-            this.seam.UnwireAdvanceListener();
-            this.navigator.CommitAdvance(newIndex);
-
-            await this.window.EnsureTrailingHubAfterBossIfNeededAsync();
-            if (!this.window.IsStreamingCurrent(epoch))
+            this.advanceDepth++;
+            try
             {
-                return;
-            }
+                this.seam.UnwireAdvanceListener();
+                this.navigator.CommitAdvance(newIndex);
 
-            await this.window.EnsurePreloadWindowAsync();
-            if (!this.window.IsStreamingCurrent(epoch))
+                await this.window.EnsureTrailingHubAfterBossIfNeededAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
+                await this.window.EnsurePreloadWindowAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
+                await this.window.EnsureTrailingHubEastCapAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
+                await this.seam.WireAdvanceListenerAsync(epoch);
+
+                // #region agent log
+                try { var _streamer = this.window.Streamer; System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W1\",\"location\":\"RunController.AdvanceToIndexAsync:done\",\"message\":\"advanced\",\"data\":{\"newIndex\":" + newIndex + ",\"roomType\":\"" + this.navigator.Chain.GetRoomType(newIndex) + "\",\"wiredTarget\":" + this.navigator.WiredAdvanceTargetIndex + ",\"hasGate5\":" + (_streamer != null && _streamer.TryGet(5, out _)).ToString().ToLower() + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+                // #endregion
+
+                Debug.Log(
+                    $"[RunDriver] Advanced to chain index {newIndex} ({this.navigator.Chain.GetRoomType(newIndex)}).");
+            }
+            finally
             {
-                return;
+                this.advanceDepth--;
             }
-
-            await this.window.EnsureTrailingHubEastCapAsync();
-            if (!this.window.IsStreamingCurrent(epoch))
-            {
-                return;
-            }
-
-            await this.seam.WireAdvanceListenerAsync(epoch);
-
-            Debug.Log(
-                $"[RunDriver] Advanced to chain index {newIndex} ({this.navigator.Chain.GetRoomType(newIndex)}).");
         }
 
         /// <summary>
@@ -744,6 +779,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.pacing.Reset();
             this.PublishPacing();
             this.runActive = false;
+            // #region agent log
+            try { System.IO.File.AppendAllText("/opt/cursor/logs/debug.log", "{\"hypothesisId\":\"W4\",\"location\":\"RunController.OnRunEnded\",\"message\":\"run ended\",\"data\":{\"outcome\":\"" + signal.Outcome + "\",\"currentIndex\":" + this.navigator.CurrentChainIndex + "},\"timestamp\":" + System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + "}\n"); } catch { }
+            // #endregion
             Debug.Log($"[RunDriver] Run ended ({signal.Outcome}) — walkout/re-chain remains available.");
 
             if (signal.Outcome != RunOutcome.Victory
