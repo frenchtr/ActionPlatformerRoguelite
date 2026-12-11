@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Blood Price
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: blood-price
-  displayName: Blood Pact
-  description: Abilities spend health instead of mana, and they hit twice as hard.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Hemomancer
+  description: Abilities spend health instead of mana and deal double damage.
+  icon: {fileID: 21300000, guid: 12bbd1fe9f4db28478fcdd382178ca03, type: 3}
   effects:
   - {fileID: 2000000001}
   - {fileID: 2000000002}

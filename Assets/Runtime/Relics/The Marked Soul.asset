@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: The Marked Soul
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: the-marked-soul
-  displayName: The Marked Soul
-  description: The ability brands. Later casts punish the branded and spare the rest. Weapon hits on the branded are weak.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Brand
+  description: The ability brands its target. A branded enemy takes double damage from later casts and half damage from weapon hits. An unbranded enemy takes half damage from the ability.
+  icon: {fileID: 21300000, guid: a2b10beaa15a77045896f47d523beeb3, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 40

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Seed
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: seed
-  displayName: Seed
-  description: Until the first kill, weapon hits are weak. The kill heals you.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: "Hunter's Rite"
+  description: "Until your first kill, weapon hits deal half damage. That kill heals 20."
+  icon: {fileID: 21300000, guid: 3bcbae7fe4f4ff346927d8de01405433, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 54
