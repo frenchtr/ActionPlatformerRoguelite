@@ -1,5 +1,6 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
@@ -148,6 +149,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.AttackIsCommitted())
             {
                 this.ReleaseForAttackCommitment();
+                return;
+            }
+
+            var rules = this.GetComponent<BoonRulesBehaviour>();
+            if (rules != null && rules.IsLocked(VerbLock.Block))
+            {
+                this.IsBlocking = false;
+                this.wasBlocking = false;
+                this.ClearTimedBlockArm();
                 return;
             }
 

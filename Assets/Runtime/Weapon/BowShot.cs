@@ -91,6 +91,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.hitboxSize.y = Mathf.Max(0f, this.hitboxSize.y + additive);
         }
 
+        public const float TapFractionCap = 0.85f;
+
         public void AddSpeed(float amount)
         {
             if (amount == 0f)
@@ -100,6 +102,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             this.minSpeed = Mathf.Max(0f, this.minSpeed + amount);
             this.maxSpeed = Mathf.Max(0f, this.maxSpeed + amount);
+        }
+
+        public void AddLifetime(float amount)
+        {
+            if (amount == 0f)
+            {
+                return;
+            }
+
+            this.lifetime = Mathf.Max(0.05f, this.lifetime + amount);
+        }
+
+        /// <summary>
+        /// Raises the tap-damage fraction and stops short of a free full-damage tap.
+        /// </summary>
+        public void AddTapFraction(float amount)
+        {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            this.minDamageFraction = Mathf.Min(TapFractionCap, this.minDamageFraction + amount);
         }
     }
 }

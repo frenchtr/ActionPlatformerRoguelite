@@ -265,6 +265,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.audioService?.Play(this.jumpCue);
         }
 
+        public void RefundAirJump()
+        {
+            if (this.airJumpsRemaining < this.MaxAirJumps)
+            {
+                this.airJumpsRemaining++;
+            }
+        }
+
         private void PerformAirJump(CharacterSimulationContext context, ref Vector3 velocity)
         {
             context.UngroundRequested = true;

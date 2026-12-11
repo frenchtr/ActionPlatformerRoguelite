@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -36,6 +37,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool IsDashing { get; private set; }
 
         public bool IsReady => !this.IsDashing && this.cooldownRemaining <= 0f;
+
+        public void Ready()
+        {
+            this.cooldownRemaining = 0f;
+        }
+
+        public void SetRemainingCooldown(float seconds)
+        {
+            this.cooldownRemaining = Mathf.Max(0f, seconds);
+        }
 
         private float timeRemaining;
 
@@ -175,12 +186,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
+            var rules = this.GetComponent<BoonRulesBehaviour>();
             if (!this.IsDashing
                 && context.Command.DashDown
                 && this.cooldownRemaining <= 0f
                 && this.CanDash(context)
                 && !context.AttackCommitted
-                && !this.IsBackstepInProgress())
+                && !this.IsBackstepInProgress()
+                && (rules == null || !rules.IsLocked(VerbLock.Dash)))
             {
                 this.BeginDash(context);
             }
@@ -248,6 +261,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.audioService?.Play(this.dashCue);
             this.BeginPassThrough();
             this.BeginInvulnerabilityWindow();
+            this.GetComponent<BoonRulesBehaviour>()?.OnDashStarted();
 
             if (!context.Motor.IsStableOnGround)
             {
@@ -260,6 +274,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.IsDashing = false;
             this.cooldownRemaining = this.Cooldown;
             this.clearanceTimeRemaining = -1f;
+            this.GetComponent<BoonRulesBehaviour>()?.OnDashEnded();
         }
 
         private bool TryDeferDashEnd(float deltaTime)
