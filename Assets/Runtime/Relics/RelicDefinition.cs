@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
+{
+    [CreateAssetMenu(
+        fileName = "Relic",
+        menuName = "Action Platformer/Relics/Relic")]
+    public sealed class RelicDefinition : ScriptableObject, IRelic, IBoon, IHealingSource
+    {
+        [SerializeField]
+        private string id;
+        [SerializeField]
+        private string displayName;
+        [SerializeField]
+        [TextArea]
+        private string description;
+        [SerializeField]
+        private Sprite icon;
+        [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
+        private bool requiresMetaUnlock;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private BuildTag[] leanToward = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private BuildTag[] drop = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
+
+        public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
+
+        public string DisplayName =>
+            string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public string Description => this.description;
+
+        public Sprite Icon => this.icon;
+
+        public BoonKind Kind => BoonKind.Relic;
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
+
+        public bool RequiresMetaUnlock => this.requiresMetaUnlock;
+
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public IReadOnlyList<BuildTag> LeanToward => this.leanToward ?? System.Array.Empty<BuildTag>();
+
+        public IReadOnlyList<BuildTag> Drop => this.drop ?? System.Array.Empty<BuildTag>();
+
+        public bool CanApply(IRunHost host)
+        {
+            if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
+            {
+                return false;
+            }
+
+            return !inventory.Owns(this)
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
+        }
+
+        public void Apply(IRunHost host)
+        {
+            if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
+            {
+                return;
+            }
+
+            if (!inventory.TryAdd(this))
+            {
+                return;
+            }
+
+            this.OnAcquired(host);
+        }
+
+        public void OnAcquired(IRunHost host)
+        {
+            if (host == null)
+            {
+                return;
+            }
+
+            EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            this.ArmDraftDirection(host);
+        }
+
+        private void ArmDraftDirection(IRunHost host)
+        {
+            if (this.leanToward == null || this.leanToward.Length == 0)
+            {
+                return;
+            }
+
+            if (host.TryGet<IDraftSympathy>(out var sympathy))
+            {
+                sympathy.Arm(this.leanToward, this.drop);
+            }
+        }
+    }
+}

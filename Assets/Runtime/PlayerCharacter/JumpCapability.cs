@@ -34,9 +34,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.timeSinceJumpRequested += context.DeltaTime;
 
             var inDash = context.StateMachine != null && context.StateMachine.IsIn<DashState>();
-            if (!inDash && this.jumpRequested && !context.JumpImpulse.HasValue)
+            if (!inDash && !context.SuppressLocomotion && this.jumpRequested && !context.JumpImpulse.HasValue)
             {
-                if (context.Motor.CanWallJump)
+                if (this.module.AllowWallJump && !this.module.SuppressWallJump && context.Motor.CanWallJump)
                 {
                     this.RequestWallJump(context);
                 }
@@ -44,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 {
                     this.RequestGroundJump(context);
                 }
-                else if (this.airJumpsRemaining > 0 && !context.Motor.IsStableOnGround)
+                else if (this.module.AllowAirJump && this.airJumpsRemaining > 0 && !context.Motor.IsStableOnGround)
                 {
                     this.RequestAirJump(context);
                 }
@@ -81,6 +81,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.timeSinceAbleToJump += context.DeltaTime;
             }
+
+            this.module.TickLandingAudio(context.Motor.IsStableOnGround, this.jumpedThisFrame);
         }
 
         private bool CanGroundJump(CharacterSimulationContext context)
@@ -98,12 +100,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.FacingSign = pushSign >= 0f ? 1 : -1;
             context.LockFacing = true;
             this.MarkJumpConsumed(resetAirJumps: true);
+            this.module.PlayWallJumpCue();
         }
 
         private void RequestGroundJump(CharacterSimulationContext context)
         {
             context.JumpImpulse = new Vector3(0f, this.module.JumpSpeed, 0f);
             this.MarkJumpConsumed(resetAirJumps: false);
+            this.module.PlayJumpCue();
         }
 
         private void RequestAirJump(CharacterSimulationContext context)
@@ -111,6 +115,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.JumpImpulse = new Vector3(0f, this.module.AirJumpSpeed, 0f);
             this.airJumpsRemaining--;
             this.MarkJumpConsumed(resetAirJumps: false);
+            this.module.PlayJumpCue();
         }
 
         private void MarkJumpConsumed(bool resetAirJumps)

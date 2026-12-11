@@ -1,0 +1,40 @@
+---
+description: Branch and pull request naming for APR work items
+alwaysApply: true
+---
+
+# Branch and PR naming
+
+Jira project key is `APR`. Base branch is `main`. One Story or Bug maps to one branch and one PR.
+
+## Branch names
+
+```
+{prefix}/{issue-key}-{slugified-title}
+```
+
+| Issue type | Prefix |
+| --- | --- |
+| Story | `feature/` |
+| Bug | `bugfix/` |
+
+Any other type (`Task`, `Epic`, `Subtask`, …): ask before creating the branch. Do not invent a new prefix.
+
+### Rules
+
+- Everything lowercase
+- Issue key lowercased (`APR-7` → `apr-7`)
+- Title slug: lowercase; each run of non-alphanumeric characters → one `-`; trim leading/trailing dashes
+
+### Examples
+
+```
+feature/apr-7-end-the-run
+bugfix/apr-32-healthbar-not-updating-when-taking-damage
+```
+
+## Pull request titles
+
+`{ISSUE-KEY} {Summary}` — issue key stays uppercase; summary matches the Jira summary (or a tight edit of it).
+
+Example: `APR-7 End the Run`

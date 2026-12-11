@@ -1,0 +1,35 @@
+---
+description: Name the chat after the referenced Jira work item
+alwaysApply: true
+---
+
+# Chat naming
+
+When a conversation references a Jira work item, rename the current conversation to that work item. Jira project key is `APR`.
+
+## Title
+
+```
+{ISSUE-KEY} - {Issue title}
+```
+
+- Issue key stays uppercase (`APR-1234`)
+- Issue title is the Jira summary, with its original casing and wording
+- One space on each side of the hyphen
+
+Example: `APR-1234 - Dynamic loot drops`
+
+## When to rename
+
+On the first turn, if the user message, task, or branch references an `APR-<number>` key, rename the current conversation to `{ISSUE-KEY} - {Issue title}`.
+
+- If the message includes the key but not the title, look up the Jira issue and use its summary.
+- If several keys appear, use the work item this conversation is about.
+- If the user explicitly asks for a different chat title, use that title instead.
+- If the current title is already the target string, do not rename again.
+- If no `APR-` key is referenced, do not rename the conversation.
+- Do not rename on later turns once the title matches.
+
+Use the chat rename tool in this session. If that tool is not available, say so once and do not claim the chat was renamed.
+
+Keep the title within 200 characters. If the summary is longer, keep the issue key and shorten the title so the full string fits.

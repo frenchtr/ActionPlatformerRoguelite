@@ -8,13 +8,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private float timeRemaining;
         private int dashDirection = 1;
+        private bool holdingForClearance;
 
         public DashState(DashModule module)
         {
             this.module = module;
         }
 
-        public bool IsFinished => this.timeRemaining <= 0f;
+        public bool IsFinished => this.timeRemaining <= 0f && !this.holdingForClearance;
 
         public bool CanEnter(CharacterSimulationContext context)
         {
@@ -25,6 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.dashDirection = ResolveDirection(context);
             this.timeRemaining = this.module.Duration;
+            this.holdingForClearance = false;
             this.module.NotifyDashStarted(context);
             context.DashRequested = false;
             context.LockFacing = true;
@@ -40,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             velocity.x = this.dashDirection * this.module.DashSpeed;
             velocity.y = 0f;
             this.timeRemaining -= context.DeltaTime;
+            this.holdingForClearance = this.timeRemaining <= 0f
+                && this.module.HoldForExitClearance(context.DeltaTime);
         }
 
         public override void Exit(CharacterSimulationContext context)

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c72a12082f352a63aa28aa1cc99b9b2, type: 3}
+  m_Name: Prototype Offering Pool
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.OfferingPool
+  offerings:
+  - {fileID: 11400000, guid: 16f0b42f40a042af8f21a1c684ed2771, type: 2}
+  - {fileID: 11400000, guid: a857d3df6d6b4776bcd5152e7acafbbd, type: 2}
+  - {fileID: 11400000, guid: e72fd6f96bc54d94a39997a7307c6b7a, type: 2}
+  - {fileID: 11400000, guid: 8ff23724947b4d74894baa5199d0886c, type: 2}
+  - {fileID: 11400000, guid: 9aaf430df71742aea0e9565c82625098, type: 2}
+  - {fileID: 11400000, guid: d9b95a6cc8184426bcb98f1813b675c0, type: 2}
+  - {fileID: 11400000, guid: 677f084f81214a66a2a5a235216c8fd2, type: 2}
+  - {fileID: 11400000, guid: 4985b9aeaa33409a8216948c6a9fbb9d, type: 2}

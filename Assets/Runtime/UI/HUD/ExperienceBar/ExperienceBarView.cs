@@ -1,4 +1,5 @@
 using PrimeTween;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         private Image dropTrailImage;
         [SerializeField]
         private Image gainTrailImage;
+        [SerializeField]
+        private TMP_Text levelLabel;
         [SerializeField]
         private TweenSettings fillTweenSettings = new(0.35f, Ease.OutQuad);
         [SerializeField]
@@ -63,6 +66,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ExperienceBar
         {
             this.CancelLevelUpSequence();
             this.SnapTo(percentage);
+        }
+
+        public void SetLevel(int level)
+        {
+            if (this.levelLabel == null)
+            {
+                return;
+            }
+
+            this.levelLabel.text = $"Lv {Mathf.Max(1, level)}";
         }
 
         private void PlayNextFullFill()
