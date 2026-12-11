@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEditor;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
     /// <summary>
     /// Locks coupler/enter wiring on Synty kitbash modules so Room.Enter and Gate throat
     /// stay aligned with Travis's intentional coupler spans
-    /// (±60 Gate/Shop/Event, ±110 Arena, ±65 Crossroads).
+    /// (±60 Gate/Shop/Rest/Event, ±110 Arena, ±65 Crossroads).
     /// </summary>
     public class SyntyKitbashSeamVolumeTests
     {
@@ -29,8 +30,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
         private const string ShopPrefabPath =
             "Assets/Scenes/SyntyKitbash/EnchantedForestShop.prefab";
 
+        private const string RestPrefabPath =
+            "Assets/Scenes/SyntyKitbash/EnchantedForestRest.prefab";
+
         private const string EventPrefabPath =
             "Assets/Scenes/SyntyKitbash/EnchantedForestEvent.prefab";
+
 
         [Test]
         public void GateScenePrefab_UsesSyntyModuleWithThroatAndCouplerSpanEnter()
@@ -192,6 +197,65 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                     gates.gameObject.activeSelf,
                     Is.True,
                     "Shop keeps Synty door visuals (not a competing Gate module).");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        [Test]
+        public void Rest_EnterSpansCouplers_AndKeepsCampfireHeal()
+        {
+            var root = PrefabUtility.LoadPrefabContents(RestPrefabPath);
+            try
+            {
+                Assert.That(root.name, Is.EqualTo("EnchantedForestRest"));
+
+                var module = root.GetComponent<LevelModule>();
+                Assert.That(module, Is.Not.Null);
+                Assert.That(
+                    module.PreviousCoupler.transform.localPosition.x,
+                    Is.EqualTo(-60f).Within(0.01f),
+                    "Rest uses Gate/Shop coupler span (±60); art snap edges stay at HalfWidth ±11.");
+                Assert.That(
+                    module.NextCoupler.transform.localPosition.x,
+                    Is.EqualTo(60f).Within(0.01f),
+                    "Rest uses Gate/Shop coupler span (±60); art snap edges stay at HalfWidth ±11.");
+
+                var room = root.GetComponent<RoomModule>();
+                Assert.That(room, Is.Not.Null);
+                Assert.That(room.RoomType, Is.EqualTo(RoomType.Rest));
+                Assert.That(room.RoomId, Is.EqualTo("Rest"));
+
+                var enter = FindEnterSize(root);
+                Assert.That(
+                    enter.x,
+                    Is.GreaterThanOrEqualTo(120f),
+                    "Enter must cover coupler-to-coupler so Rest RoomEntered fires at the seam.");
+                Assert.That(
+                    enter.z,
+                    Is.GreaterThanOrEqualTo(24f),
+                    "Enter Z must cover dense kitbash GroundFill so presence is not missed on the play pad.");
+
+                Assert.That(
+                    root.GetComponentInChildren<RestHealInteractable>(true),
+                    Is.Not.Null,
+                    "Campfire Rest heal interactable must remain on the Synty campsite.");
+
+                var snapWest = FindChildNamed(root.transform, "SnapWest");
+                var snapEast = FindChildNamed(root.transform, "SnapEast");
+                Assert.That(snapWest, Is.Not.Null);
+                Assert.That(snapEast, Is.Not.Null);
+                Assert.That(snapWest.localPosition.x, Is.EqualTo(-11f).Within(0.01f));
+                Assert.That(snapEast.localPosition.x, Is.EqualTo(11f).Within(0.01f));
+
+                var gates = root.transform.Find("Gates");
+                Assert.That(gates, Is.Not.Null);
+                Assert.That(
+                    gates.gameObject.activeSelf,
+                    Is.True,
+                    "Rest keeps Synty door visuals (not a competing Gate module).");
             }
             finally
             {
