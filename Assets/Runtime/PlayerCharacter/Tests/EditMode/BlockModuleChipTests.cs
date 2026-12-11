@@ -55,6 +55,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void HoldBlocking_FromFront_AppliesChipFraction()
+        {
+            this.EnsureFacing(1);
+            var attacker = this.CreateAttacker(x: 1f);
+            try
+            {
+                this.SetBlocking(true);
+                this.healthBehaviour.Health.TakeDamage(attacker, 20f, null);
+                Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(90f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(attacker.gameObject);
+            }
+        }
+
+        [Test]
+        public void HoldBlocking_FromBehind_TakesFullDamage()
+        {
+            this.EnsureFacing(1);
+            var attacker = this.CreateAttacker(x: -1f);
+            try
+            {
+                this.SetBlocking(true);
+                this.healthBehaviour.Health.TakeDamage(attacker, 20f, null);
+                Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(80f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(attacker.gameObject);
+            }
+        }
+
+        [Test]
         public void HoldBlocking_OutsideTimedArm_DoesNotFullyPreventDamage()
         {
             this.block.FullBlockArmed = false;
@@ -114,6 +148,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(this.block.IsBlocking, Is.EqualTo(blocking));
         }
 
+        private void EnsureFacing(int facingSign)
+        {
+            var movement = this.go.GetComponent<CharacterMovementController>();
+            if (movement == null)
+            {
+                var wasActive = this.go.activeSelf;
+                this.go.SetActive(false);
+                movement = this.go.AddComponent<CharacterMovementController>();
+                this.go.SetActive(wasActive);
+            }
+
+            movement.SetFacingSign(facingSign);
+            this.go.transform.position = Vector3.zero;
+        }
+
+        private TestDamageSource CreateAttacker(float x)
+        {
+            var attacker = new GameObject("Attacker");
+            attacker.transform.position = new Vector3(x, 0f, 0f);
+            return attacker.AddComponent<TestDamageSource>();
+        }
+
         private static void InvokeMessage(object target, string methodName)
         {
             var method = target.GetType().GetMethod(
@@ -121,6 +177,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             Assert.That(method, Is.Not.Null, $"Missing method '{methodName}' on {target.GetType().Name}");
             method.Invoke(target, null);
+        }
+
+        private sealed class TestDamageSource : MonoBehaviour, IDamageSource
+        {
         }
     }
 }
