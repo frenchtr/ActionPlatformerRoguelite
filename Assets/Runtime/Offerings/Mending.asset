@@ -18,7 +18,7 @@ MonoBehaviour:
   effects:
   - {fileID: 2000000001}
   effectType: 0
-  amount: 4
+  amount: 10
   tags:
   - 0
 --- !u!114 &2000000001
@@ -33,4 +33,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d269df2ea7994dd0a791c76a2d166cb3, type: 3}
   m_Name: Mending Heal
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.HealEffectTemplate
-  amount: 4
+  amount: 10

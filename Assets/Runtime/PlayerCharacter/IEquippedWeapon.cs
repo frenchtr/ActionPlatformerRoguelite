@@ -6,5 +6,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     public interface IEquippedWeapon
     {
         string Id { get; }
+
+        /// <summary>
+        /// True while the equipped weapon is the bow. Melee weapons leave this false.
+        /// </summary>
+        bool UsesBow { get; }
     }
 }

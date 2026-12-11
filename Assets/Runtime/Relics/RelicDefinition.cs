@@ -34,6 +34,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         private BuildTag[] drop = System.Array.Empty<BuildTag>();
         [SerializeField]
         private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
+        [SerializeField]
+        private BoonRuleId rule;
+        [SerializeField]
+        private float rulePrimary;
+        [SerializeField]
+        private float ruleSecondary;
+        [SerializeField]
+        private WeaponOfferFilter weaponFilter;
+        [SerializeField]
+        private VerbLock requiresVerb;
+        [SerializeField]
+        private string[] excludedIds = System.Array.Empty<string>();
+
+        public BoonRuleId Rule => this.rule;
+
+        public float RulePrimary => this.rulePrimary;
+
+        public float RuleSecondary => this.ruleSecondary;
 
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
@@ -65,7 +83,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             }
 
             return !inventory.Owns(this)
-                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host)
+                && BoonOfferRules.Allows(
+                    host,
+                    this,
+                    0,
+                    this.weaponFilter,
+                    null,
+                    this.requiresVerb,
+                    this.excludedIds);
         }
 
         public void Apply(IRunHost host)
@@ -91,6 +117,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             }
 
             EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            if (this.rule != BoonRuleId.None && host.TryGet<IBoonRules>(out var rules))
+            {
+                rules.Grant(this.rule, this.rulePrimary, this.ruleSecondary);
+            }
+
             this.ArmDraftDirection(host);
         }
 

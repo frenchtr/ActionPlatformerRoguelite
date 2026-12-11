@@ -131,6 +131,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             }
         }
 
+        public void ArmLatestTick(string templateId, float bonusPerSecond)
+        {
+            if (string.IsNullOrEmpty(templateId) || bonusPerSecond == 0f)
+            {
+                return;
+            }
+
+            for (var i = this.conditions.Count - 1; i >= 0; i--)
+            {
+                if (this.conditions[i] is Condition condition && condition.TemplateId == templateId)
+                {
+                    condition.AddTickBonus(bonusPerSecond);
+                    return;
+                }
+            }
+        }
+
         public int CountByTemplateId(string templateId)
         {
             if (string.IsNullOrEmpty(templateId))
