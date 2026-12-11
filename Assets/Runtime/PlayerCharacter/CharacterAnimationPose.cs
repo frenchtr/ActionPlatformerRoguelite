@@ -24,10 +24,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string SwingPlayback = "SwingPlayback";
         public const string SwingState = "Swing";
         public const string MoveSwingState = "MoveSwing";
+        public const string WeaponType = "WeaponType";
+        public const string SelectState = "Select";
+
+        public const int KnightWeapon = 0;
+        public const int SwordsmanWeapon = 1;
+        public const int HammerWeapon = 2;
+        public const int TwoHandedWeapon = 3;
 
         public const string BaseLayer = "Base";
         public const string UpperBodyLayer = "Upper Body";
         public const string DeathLayer = "Death";
+
+        public static string WeaponStateName(int weaponType)
+        {
+            return "Weapon" + weaponType.ToString();
+        }
+
+        /// <summary>
+        /// True when the animator is inside <paramref name="machine"/> or one of its weapon children.
+        /// </summary>
+        public static bool InMachine(AnimatorStateInfo info, string layer, string machine)
+        {
+            if (info.IsName(machine))
+            {
+                return true;
+            }
+
+            for (var type = KnightWeapon; type <= TwoHandedWeapon; type++)
+            {
+                var child = WeaponStateName(type);
+                if (info.IsName(machine + "." + child))
+                {
+                    return true;
+                }
+
+                if (!string.IsNullOrEmpty(layer) && info.IsName(layer + "." + machine + "." + child))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 
     public struct CharacterAnimationInput

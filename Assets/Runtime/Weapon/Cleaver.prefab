@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8897889348329550611}
   - component: {fileID: 4080585826082753449}
   - component: {fileID: 4080585826082753450}
+  - component: {fileID: 5422217709793419101}
   m_Layer: 0
   m_Name: Cleaver
   m_TagString: Untagged
@@ -71,6 +72,33 @@ MonoBehaviour:
     localPosition: {x: 0, y: 0, z: 0}
     localEulerAngles: {x: 0, y: 0, z: 0}
     localScale: {x: 1, y: 1, z: 1}
+--- !u!114 &5422217709793419101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035805548729107784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23d462135a95f642d93c06b4a607421b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponAnimationSet
+  weaponType: 2
+  idle: {fileID: 7400000, guid: 3dd34cbfea0638644a75a040873caaaa, type: 3}
+  walkSlow: {fileID: 7400000, guid: ffcc998be29f5a748895b0f56284e3ff, type: 3}
+  walk: {fileID: 7400000, guid: a7e9e09fb42e7f1409ea58cb1940ac6c, type: 3}
+  run: {fileID: 7400000, guid: 797b4b83a521be345bf4f0ed61bd19a2, type: 3}
+  jump: {fileID: 7400000, guid: 44c30ec35f96a9e46839e23b4802f363, type: 3}
+  fall: {fileID: 7400000, guid: ab6ee2be9ec8f214dbffb850794b6452, type: 3}
+  dash: {fileID: 7400000, guid: 6aee6e2d30fa35941beaf933507223fc, type: 3}
+  backstep: {fileID: 7400000, guid: 5425d0ba53cf3ec4595a8fc8b8a8a707, type: 3}
+  attack: {fileID: 7400000, guid: 5138bb8d0a0303c4a865196901a89fba, type: 3}
+  moveAttack: {fileID: 7400000, guid: 57fe8df83f10af748b28685a7021e92a, type: 3}
+  block: {fileID: 7400000, guid: dbda9d995dad4ef46840f9bf8fe22a33, type: 3}
+  death: {fileID: 7400000, guid: 59576576dba22c04f9907cf5cab759cd, type: 3}
+  swingStrikeTime: 0.6405797
+  moveSwingStrikeTime: 0.8900001
 --- !u!1 &8776430539684897682
 GameObject:
   m_ObjectHideFlags: 0

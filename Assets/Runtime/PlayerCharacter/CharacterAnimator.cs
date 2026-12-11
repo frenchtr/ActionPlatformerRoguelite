@@ -248,7 +248,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
-            var strike = moveSwinging ? this.moveSwingStrikeTime : this.swingStrikeTime;
+            var weaponSet = this.ActiveWeaponSet();
+            this.animator.SetInteger(
+                CharacterAnimationParameters.WeaponType,
+                weaponSet != null ? weaponSet.WeaponType : CharacterAnimationParameters.KnightWeapon);
+            var strike = this.StrikeSeconds(weaponSet, moveSwinging);
             this.animator.SetFloat(
                 CharacterAnimationParameters.SwingPlayback,
                 this.SwingPlayback(sample.IsSwinging, moveSwinging, strike, timing));
@@ -328,11 +332,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             var stateName = moveSwinging
                 ? CharacterAnimationParameters.MoveSwingState
                 : CharacterAnimationParameters.SwingState;
+            var layerName = moveSwinging
+                ? CharacterAnimationParameters.BaseLayer
+                : CharacterAnimationParameters.UpperBodyLayer;
             var inTransition = this.animator.IsInTransition(layer);
             var info = inTransition
                 ? this.animator.GetNextAnimatorStateInfo(layer)
                 : this.animator.GetCurrentAnimatorStateInfo(layer);
-            if (!info.IsName(stateName))
+            if (!CharacterAnimationParameters.InMachine(info, layerName, stateName))
             {
                 if (!inTransition)
                 {
@@ -340,7 +347,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 }
 
                 info = this.animator.GetCurrentAnimatorStateInfo(layer);
-                if (!info.IsName(stateName))
+                if (!CharacterAnimationParameters.InMachine(info, layerName, stateName))
                 {
                     return false;
                 }
@@ -416,11 +423,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            if (this.animator.GetCurrentAnimatorStateInfo(layer).IsName(stateName)
-                || (this.animator.IsInTransition(layer) && this.animator.GetNextAnimatorStateInfo(layer).IsName(stateName)))
+            var layerName = layer == this.upperLayer
+                ? CharacterAnimationParameters.UpperBodyLayer
+                : CharacterAnimationParameters.BaseLayer;
+            var current = this.animator.GetCurrentAnimatorStateInfo(layer);
+            var next = this.animator.IsInTransition(layer)
+                ? this.animator.GetNextAnimatorStateInfo(layer)
+                : default;
+            var info = CharacterAnimationParameters.InMachine(next, layerName, stateName) ? next : current;
+            if (CharacterAnimationParameters.InMachine(info, layerName, stateName))
             {
-                this.animator.Play(stateName, layer, 0f);
+                this.animator.Play(info.fullPathHash, layer, 0f);
             }
+        }
+
+        private WeaponAnimationSet ActiveWeaponSet()
+        {
+            return this.weapon != null
+                ? this.weapon.GetComponentInChildren<WeaponAnimationSet>(true)
+                : null;
+        }
+
+        private float StrikeSeconds(WeaponAnimationSet set, bool moveSwing)
+        {
+            var fallback = moveSwing ? this.moveSwingStrikeTime : this.swingStrikeTime;
+            if (set == null)
+            {
+                return fallback;
+            }
+
+            var authored = moveSwing ? set.MoveSwingStrikeTime : set.SwingStrikeTime;
+            return authored > 0f ? authored : fallback;
         }
 
         private bool WeaponCasting()
