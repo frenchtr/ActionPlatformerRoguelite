@@ -6,11 +6,15 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using Unity.Behavior;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
@@ -22,8 +26,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
     public static class AIPrefabWirer
     {
         private const string MeleeEnemyPrefabPath = "Assets/Runtime/Enemy/MeleeEnemy.prefab";
+        private const string FlankerEnemyPrefabPath = "Assets/Runtime/Enemy/FlankerEnemy.prefab";
         private const string ElitePrefabPath = "Assets/Runtime/Elite/Elite.prefab";
         private const string BossPrefabPath = "Assets/Runtime/Boss/Boss.prefab";
+        private const string SpawnTablePath = "Assets/Runtime/Room/SpawnTable.asset";
+        private const string FormationFlankPath = "Assets/Runtime/Room/Formations/Formation_Flank.asset";
+        private const string FormationMeleePath = "Assets/Runtime/Room/Formations/Formation_Melee.asset";
+
+        private static readonly string[] FlankCombatRoomPaths =
+        {
+            "Assets/Scenes/Gameplay/Rooms/Combat_01.unity",
+            "Assets/Scenes/Gameplay/Rooms/Combat_02.unity",
+            "Assets/Scenes/Gameplay/Rooms/Combat_03.unity",
+            "Assets/Scenes/Gameplay/Rooms/Combat_04.unity",
+            "Assets/Scenes/Gameplay/Rooms/Combat_05.unity",
+        };
 
         private const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
         private const string PlayerServiceGuid = "e7cb5cf3ed594ba493f313afe823280d";
@@ -54,6 +71,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         {
             AIGraphBuilder.BuildAllFromBatch();
             WireAll();
+            WireFlankerContentFromBatch();
+        }
+
+        public static void WireFlankerContentFromBatch()
+        {
+            var signalBus = LoadAssetByGuid<ScriptableSignalBus>(SignalBusGuid);
+            var playerService = LoadAssetByGuid<ScriptablePlayerService>(PlayerServiceGuid);
+            var telegraphMat = LoadAssetByGuid<Material>(TelegraphMatGuid);
+            WireFlankerEnemy(signalBus, playerService, telegraphMat);
+            WireFlankerSpawnContent();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[AIPrefabWirer] Successfully wired FlankerEnemy content.");
         }
 
         public static void WireAll()
@@ -63,12 +93,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var telegraphMat = LoadAssetByGuid<Material>(TelegraphMatGuid);
 
             WireMeleeEnemy(signalBus, playerService, telegraphMat);
+            WireFlankerEnemy(signalBus, playerService, telegraphMat);
             WireElite(signalBus, playerService, telegraphMat);
             WireBoss(signalBus, playerService, telegraphMat);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[AIPrefabWirer] Successfully rewired MeleeEnemy, Elite, and Boss prefabs.");
+            Debug.Log("[AIPrefabWirer] Successfully rewired MeleeEnemy, FlankerEnemy, Elite, and Boss prefabs.");
         }
 
         private static void WireMeleeEnemy(
@@ -179,6 +210,259 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             finally
             {
                 PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void WireFlankerEnemy(
+            ScriptableSignalBus signalBus,
+            ScriptablePlayerService playerService,
+            Material telegraphMat)
+        {
+            EnsureFlankerPrefabExists();
+            var root = PrefabUtility.LoadPrefabContents(FlankerEnemyPrefabPath);
+            try
+            {
+                RemoveLegacyComponents(root);
+                DestroyComponentIfPresent<MeleeSlashBehaviour>(root);
+
+                var gfx = root.transform.Find("GFX");
+                var bodyRenderer = ActiveBodyRenderer(gfx);
+                var slashVisual = root.transform.Find("SlashVisual");
+                var slashRenderer = slashVisual != null ? slashVisual.GetComponent<Renderer>() : null;
+                var telegraphVisual = EnsureTelegraphVisualChild(root.transform, telegraphMat);
+                var telegraphRenderer = telegraphVisual.GetComponent<Renderer>();
+
+                var movement = GetOrAdd<CharacterMovementController>(root);
+                var motor = root.GetComponent("KinematicCharacterMotor");
+                var moveModule = GetOrAdd<MoveModule>(root);
+                var jumpModule = GetOrAdd<JumpModule>(root);
+                var bridge = GetOrAdd<AICommandBridge>(root);
+                var motionModule = GetOrAdd<AIMotionModule>(root);
+                GetOrAdd<StuckSensor>(root);
+
+                ConfigureMoveModule(moveModule, maxSpeed: 4.25f, sharpness: 15f, airAccel: 40f);
+                ConfigureEnemyJump(jumpModule);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule, jumpModule);
+                ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
+
+                var health = GetOrAdd<HealthBehaviour>(root);
+                SetSerializedFloat(health, "baseMaximum", 100f);
+                GetOrAdd<RiposteVulnerabilityBehaviour>(root);
+                var killable = GetOrAdd<KillableBehaviour>(root);
+                SetSerializedBool(killable, "destroyOnKill", false);
+
+                var enemyDeath = GetOrAdd<EnemyDeath>(root);
+                ConfigureEnemyDeath(enemyDeath, health, signalBus);
+
+                var gold = GetOrAdd<EnemyGoldValue>(root);
+                SetSerializedInt(gold, "amount", 2);
+                var experience = GetOrAdd<ExperienceRewardBehaviour>(root);
+                SetSerializedFloat(experience, "amount", 15f);
+
+                var agent = GetOrAdd<BehaviorGraphAgent>(root);
+                var targetSensor = GetOrAdd<PlayerTargetSensor>(root);
+                var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
+                var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
+                var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+                var squadSensor = GetOrAdd<SquadMemberSensor>(root);
+                var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
+
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
+                    movement, health, playerService, arenaFallbackHalfWidth: 10f, arenaEdgeMargin: 1.0f);
+                phaseProfile.Configure(0.8f, CombatPhaseProfile.CreateFlatDefaults());
+                EditorUtility.SetDirty(phaseProfile);
+
+                var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
+                ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
+
+                var feedback = GetOrAdd<AttackActiveFeedback>(root);
+                ConfigureActiveFeedback(feedback, slashVisual, slashRenderer, bodyRenderer);
+
+                var hitFlash = GetOrAdd<DamageHitFlash>(root);
+                ConfigureHitFlash(hitFlash, health, signalBus);
+
+                var patrol = GetOrAdd<PatrolBehaviour>(root);
+                SetSerializedEnum(patrol, "facingPolicy", (int)VerbFacingPolicy.None);
+                SetSerializedObjectRef(patrol, "commandBridge", bridge);
+                SetSerializedObjectRef(patrol, "motionModule", motionModule);
+                SetSerializedFloat(patrol, "patrolHalfWidth", 2f);
+                SetSerializedInt(patrol, "initialFacingSign", 1);
+                SetSerializedBool(patrol, "reverseOnWallHit", true);
+
+                var chase = GetOrAdd<ChaseBehaviour>(root);
+                SetSerializedObjectRef(chase, "commandBridge", bridge);
+                SetSerializedObjectRef(chase, "targetSensor", targetSensor);
+                SetSerializedFloat(chase, "defaultStoppingDistance", 1.5f);
+
+                var flank = GetOrAdd<FlankStrikeBehaviour>(root);
+                ConfigureCombatBase(flank, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedBool(flank, "isParryable", true);
+                SetSerializedFloat(flank, "telegraphDuration", 0.6f);
+                SetSerializedFloat(flank, "activeDuration", 0.25f);
+                SetSerializedFloat(flank, "recoveryDuration", 0.35f);
+                SetSerializedFloat(flank, "damage", 12f);
+                SetSerializedVector3(flank, "hitboxSize", new Vector3(1.1f, 1.1f, 1f));
+                SetSerializedVector3(flank, "hitboxOffset", new Vector3(0.75f, 0.7f, 0f));
+                SetSerializedFloat(flank, "strikeDepth", 1.2f);
+                SetSerializedFloat(flank, "approachStopDistance", 0.2f);
+
+                var shellGraph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
+                var aggressiveBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.AggressiveArchetypePath);
+                ConfigureInstanceAndAgent(
+                    instanceConfig,
+                    agent,
+                    root,
+                    shellGraph,
+                    brainGraph: aggressiveBrain,
+                    phaseTransitionVerb: null,
+                    idleVerb: patrol,
+                    aggroRange: 10f,
+                    meleeRange: 1.6f,
+                    longRange: 6f,
+                    lowHealthThreshold: 0.25f,
+                    restDuration: 0.8f);
+
+                PrefabUtility.SaveAsPrefabAsset(root, FlankerEnemyPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void EnsureFlankerPrefabExists()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(FlankerEnemyPrefabPath) != null)
+            {
+                return;
+            }
+
+            if (!AssetDatabase.CopyAsset(MeleeEnemyPrefabPath, FlankerEnemyPrefabPath))
+            {
+                throw new InvalidOperationException($"Failed to copy {MeleeEnemyPrefabPath} to {FlankerEnemyPrefabPath}.");
+            }
+
+            AssetDatabase.ImportAsset(FlankerEnemyPrefabPath);
+        }
+
+        private static void WireFlankerSpawnContent()
+        {
+            var flanker = AssetDatabase.LoadAssetAtPath<GameObject>(FlankerEnemyPrefabPath);
+            var melee = AssetDatabase.LoadAssetAtPath<GameObject>(MeleeEnemyPrefabPath);
+            if (flanker == null || melee == null)
+            {
+                throw new InvalidOperationException("Flanker or Melee prefab missing while wiring spawn content.");
+            }
+
+            var table = AssetDatabase.LoadAssetAtPath<SpawnTable>(SpawnTablePath);
+            if (table == null)
+            {
+                throw new InvalidOperationException($"Missing spawn table at {SpawnTablePath}.");
+            }
+
+            UpsertSpawnEntry(table, flanker, cost: 2, priority: 1);
+
+            var formation = AssetDatabase.LoadAssetAtPath<Formation>(FormationFlankPath);
+            if (formation == null)
+            {
+                formation = ScriptableObject.CreateInstance<Formation>();
+                AssetDatabase.CreateAsset(formation, FormationFlankPath);
+            }
+
+            SetFormationMembers(
+                formation,
+                new FormationMember { Prefab = flanker, Required = true, Ratio = 1 },
+                new FormationMember { Prefab = melee, Required = false, Ratio = 1 });
+            EditorUtility.SetDirty(formation);
+            EditorUtility.SetDirty(table);
+
+            var meleeFormation = AssetDatabase.LoadAssetAtPath<Formation>(FormationMeleePath);
+            for (var i = 0; i < FlankCombatRoomPaths.Length; i++)
+            {
+                FieldFlankFormation(FlankCombatRoomPaths[i], formation, meleeFormation);
+            }
+        }
+
+        private static void UpsertSpawnEntry(SpawnTable table, GameObject prefab, int cost, int priority)
+        {
+            var so = new SerializedObject(table);
+            var entries = so.FindProperty("entries");
+            for (var i = 0; i < entries.arraySize; i++)
+            {
+                var entry = entries.GetArrayElementAtIndex(i);
+                if (entry.FindPropertyRelative("Prefab").objectReferenceValue != prefab)
+                {
+                    continue;
+                }
+
+                entry.FindPropertyRelative("Cost").intValue = cost;
+                entry.FindPropertyRelative("Priority").intValue = priority;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                return;
+            }
+
+            entries.arraySize++;
+            var created = entries.GetArrayElementAtIndex(entries.arraySize - 1);
+            created.FindPropertyRelative("Prefab").objectReferenceValue = prefab;
+            created.FindPropertyRelative("Cost").intValue = cost;
+            created.FindPropertyRelative("Priority").intValue = priority;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetFormationMembers(Formation formation, params FormationMember[] members)
+        {
+            var so = new SerializedObject(formation);
+            var array = so.FindProperty("members");
+            array.arraySize = members.Length;
+            for (var i = 0; i < members.Length; i++)
+            {
+                var element = array.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("Prefab").objectReferenceValue = members[i].Prefab;
+                element.FindPropertyRelative("Required").boolValue = members[i].Required;
+                element.FindPropertyRelative("Ratio").intValue = members[i].Ratio;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void FieldFlankFormation(string scenePath, Formation flankFormation, Formation meleeFormation)
+        {
+            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var director = UnityEngine.Object.FindAnyObjectByType<RoomWaveDirector>();
+            if (director == null)
+            {
+                throw new InvalidOperationException($"No RoomWaveDirector in {scenePath}.");
+            }
+
+            // Reload after the scene switch; some rooms otherwise keep a stale null slot.
+            flankFormation = AssetDatabase.LoadAssetAtPath<Formation>(FormationFlankPath);
+            meleeFormation = AssetDatabase.LoadAssetAtPath<Formation>(FormationMeleePath);
+            if (flankFormation == null || meleeFormation == null)
+            {
+                throw new InvalidOperationException(
+                    $"Missing formation assets while fielding {scenePath}.");
+            }
+
+            var so = new SerializedObject(director);
+            var formations = so.FindProperty("formations");
+            formations.ClearArray();
+            formations.InsertArrayElementAtIndex(0);
+            formations.InsertArrayElementAtIndex(1);
+            formations.GetArrayElementAtIndex(0).objectReferenceValue = meleeFormation;
+            formations.GetArrayElementAtIndex(1).objectReferenceValue = flankFormation;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(director);
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
+        }
+
+        private static void DestroyComponentIfPresent<T>(GameObject root)
+            where T : Component
+        {
+            var component = root.GetComponent<T>();
+            if (component != null)
+            {
+                UnityEngine.Object.DestroyImmediate(component, true);
             }
         }
 
@@ -790,6 +1074,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             }
 
             RelinkPrefab(MeleeEnemyPrefabPath, shell, aggressive);
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(FlankerEnemyPrefabPath) != null)
+            {
+                RelinkPrefab(FlankerEnemyPrefabPath, shell, aggressive);
+            }
+
             RelinkPrefab(ElitePrefabPath, shell, eliteBrain);
             RelinkPrefab(BossPrefabPath, shell, bossBrain);
             AssetDatabase.SaveAssets();

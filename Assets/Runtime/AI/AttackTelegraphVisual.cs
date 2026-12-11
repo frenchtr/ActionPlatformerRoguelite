@@ -77,6 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             CombatMoveId.ChargeAttack => this.AcquireCharge(),
             CombatMoveId.BeamAttack => this.AcquireBeam(),
             CombatMoveId.Warp => this.AcquireWarp(),
+            CombatMoveId.FlankStrike => this.AcquireSlash(),
             _ => this.AcquireSlash(),
         };
 
