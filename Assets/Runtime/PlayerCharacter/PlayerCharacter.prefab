@@ -1276,7 +1276,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacter
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   health: {fileID: 4262198056626182989}
-  offeringHost: {fileID: 7712048391827364501}
+  runHost: {fileID: 7712048391827364501}
   goldWallet: {fileID: 2187456390123456789}
 --- !u!114 &9100000001
 MonoBehaviour:

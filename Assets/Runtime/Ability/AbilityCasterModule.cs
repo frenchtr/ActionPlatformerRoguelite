@@ -132,6 +132,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
         }
 
+        public const float MinimumCost = 1f;
+
         public void ReduceCost(float amount)
         {
             if (amount <= 0f)
@@ -145,14 +147,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             var manaCost = this.ability?.ManaCost;
             if (manaCost != null && manaCost.enabled)
             {
-                manaCost.Amount = Mathf.Max(0f, manaCost.Amount - amount);
+                if (manaCost.Amount > MinimumCost)
+                {
+                    manaCost.Amount = Mathf.Max(MinimumCost, manaCost.Amount - amount);
+                }
+
                 return;
             }
 
             var healthCost = this.ability?.HealthCost;
-            if (healthCost != null && healthCost.enabled)
+            if (healthCost != null && healthCost.enabled && healthCost.Amount > MinimumCost)
             {
-                healthCost.Amount = Mathf.Max(0f, healthCost.Amount - amount);
+                healthCost.Amount = Mathf.Max(MinimumCost, healthCost.Amount - amount);
             }
         }
 

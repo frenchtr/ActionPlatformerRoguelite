@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
@@ -62,8 +63,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (!this.isEnabled)
             {
-                this.isEnabled = true;
-                this.damage = 0f;
+                return;
             }
 
             this.damage += amount;
@@ -90,15 +90,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.wasDashing = isDashing;
 
-            if (!this.isEnabled || !isDashing || this.damage <= 0f)
+            var rules = this.GetComponent<BoonRulesBehaviour>();
+            var bonus = rules != null ? rules.DashContactBonus : 0f;
+            if (!isDashing || (rules != null && rules.SuppressDashDamage))
             {
                 return;
             }
 
-            this.ApplyHits();
+            if ((!this.isEnabled || this.damage <= 0f) && bonus <= 0f)
+            {
+                return;
+            }
+
+            this.ApplyHits(bonus);
         }
 
-        private void ApplyHits()
+        private void ApplyHits(float bonus)
         {
             var center = this.transform.TransformPoint(this.hitboxOffset);
             var halfExtents = this.hitboxSize * 0.5f;
@@ -128,7 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     continue;
                 }
 
-                var amount = BackstabDamage.Resolve(this, target, this.damage);
+                var amount = BackstabDamage.Resolve(this, target, (this.isEnabled ? this.damage : 0f) + bonus);
                 target.Health.TakeDamage(this, amount, null);
             }
         }

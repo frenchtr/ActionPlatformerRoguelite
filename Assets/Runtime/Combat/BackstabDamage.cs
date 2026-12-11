@@ -63,6 +63,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat
                 victimBody.Movement.FacingSign);
         }
 
+        public static bool HitsBehind(IDamageSource source, IHasHealth target)
+        {
+            return target is Component victim && IsBehind(source, victim);
+        }
+
         /// <summary>
         /// Uses each body's <see cref="CharacterMovementController"/> when one is present.
         /// A victim with no facing takes the unscaled amount.
