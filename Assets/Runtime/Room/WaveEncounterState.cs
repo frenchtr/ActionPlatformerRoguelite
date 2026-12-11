@@ -80,6 +80,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// <summary>Zero-based index across all spawned waves, including endless loops.</summary>
         public int AbsoluteWaveIndex => (this.loopsCompleted * this.waveCount) + Math.Max(0, this.waveIndex);
 
+        /// <summary>
+        /// Cleared waves out of the room total. A finite fight reports from the opening wave
+        /// through the last clear. An endless loop and a fight that has not started stay hidden.
+        /// </summary>
+        public WaveProgress CopyProgress()
+        {
+            if (this.endless || (this.waveIndex < 0 && !this.cleared))
+            {
+                return new WaveProgress(0, this.waveCount, 0, this.endless, false);
+            }
+
+            var clearedCount = this.cleared ? this.waveCount : this.waveIndex;
+            var remaining = this.cleared ? 0 : this.waveCount - clearedCount;
+            return new WaveProgress(remaining, this.waveCount, clearedCount, false, true);
+        }
+
         public void Start()
         {
             this.waveIndex = -1;

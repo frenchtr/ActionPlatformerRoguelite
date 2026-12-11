@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.IncomingDamageReductio
             IIncomingDamageReduction,
             IIncomingDamageMitigator
     {
-        public const float DefaultMaxReduction = 0.8f;
+        public const float DefaultMaxReduction = 0.4f;
 
         [SerializeField]
         [Range(0f, 1f)]
