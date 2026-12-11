@@ -30,5 +30,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
             return count;
         }
+
+        /// <summary>
+        /// Horde, elite, and boss rooms strictly before <paramref name="currentChainIndex"/>.
+        /// The current room has not paid its XP yet.
+        /// </summary>
+        public static int CountCombatRoomsBefore(EncounterChain chain, int currentChainIndex)
+        {
+            if (chain == null || chain.Count == 0 || currentChainIndex <= 0)
+            {
+                return 0;
+            }
+
+            var lastExclusive = Mathf.Min(currentChainIndex, chain.Count);
+            var count = 0;
+            for (var i = 0; i < lastExclusive; i++)
+            {
+                var type = chain.GetRoomType(i);
+                if (type is RoomType.Horde or RoomType.Elite or RoomType.Boss)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
     }
 }

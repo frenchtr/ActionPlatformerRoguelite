@@ -51,6 +51,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private CapsuleCollider bodyCapsule;
 
+        private BackstepModule backstep;
+
+        private bool backstepResolved;
+
         private IHasHealth selfHealth;
 
         private bool holdsInvulnerability;
@@ -171,7 +175,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
-            if (!this.IsDashing && context.Command.DashDown && this.cooldownRemaining <= 0f && this.CanDash(context))
+            if (!this.IsDashing
+                && context.Command.DashDown
+                && this.cooldownRemaining <= 0f
+                && this.CanDash(context)
+                && !this.IsBackstepInProgress())
             {
                 this.BeginDash(context);
             }
@@ -215,6 +223,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool CanDash(CharacterSimulationContext context)
         {
             return context.Motor.IsStableOnGround || this.airDashAvailable;
+        }
+
+        private bool IsBackstepInProgress()
+        {
+            if (!this.backstepResolved)
+            {
+                this.backstep = this.GetComponent<BackstepModule>();
+                this.backstepResolved = true;
+            }
+
+            return this.backstep != null
+                && this.backstep.isActiveAndEnabled
+                && this.backstep.IsBackstepping;
         }
 
         private void BeginDash(CharacterSimulationContext context)

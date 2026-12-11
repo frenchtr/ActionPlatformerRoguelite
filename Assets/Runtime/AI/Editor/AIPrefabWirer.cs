@@ -16,12 +16,12 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 {
     /// <summary>
-    /// Rewires the PatrolSlashEnemy, Elite, and Boss prefabs onto the modular
+    /// Rewires the MeleeEnemy, Elite, and Boss prefabs onto the modular
     /// KCC + Sensor + AI Behaviour + Unity.Behavior Graph architecture.
     /// </summary>
     public static class AIPrefabWirer
     {
-        private const string PatrolEnemyPrefabPath = "Assets/Runtime/Enemy/PatrolSlashEnemy.prefab";
+        private const string MeleeEnemyPrefabPath = "Assets/Runtime/Enemy/MeleeEnemy.prefab";
         private const string ElitePrefabPath = "Assets/Runtime/Elite/Elite.prefab";
         private const string BossPrefabPath = "Assets/Runtime/Boss/Boss.prefab";
 
@@ -34,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyPatrolBrain",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemySlashAttack",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.EnemyContactDamage",
+            "TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.ContactDamageBehaviour",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossController",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossSensor",
             "TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossTelegraph",
@@ -61,27 +62,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var playerService = LoadAssetByGuid<ScriptablePlayerService>(PlayerServiceGuid);
             var telegraphMat = LoadAssetByGuid<Material>(TelegraphMatGuid);
 
-            WirePatrolEnemy(signalBus, playerService, telegraphMat);
+            WireMeleeEnemy(signalBus, playerService, telegraphMat);
             WireElite(signalBus, playerService, telegraphMat);
             WireBoss(signalBus, playerService, telegraphMat);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[AIPrefabWirer] Successfully rewired PatrolSlashEnemy, Elite, and Boss prefabs.");
+            Debug.Log("[AIPrefabWirer] Successfully rewired MeleeEnemy, Elite, and Boss prefabs.");
         }
 
-        private static void WirePatrolEnemy(
+        private static void WireMeleeEnemy(
             ScriptableSignalBus signalBus,
             ScriptablePlayerService playerService,
             Material telegraphMat)
         {
-            var root = PrefabUtility.LoadPrefabContents(PatrolEnemyPrefabPath);
+            var root = PrefabUtility.LoadPrefabContents(MeleeEnemyPrefabPath);
             try
             {
                 RemoveLegacyComponents(root);
 
                 var gfx = root.transform.Find("GFX");
-                var bodyRenderer = gfx != null ? gfx.GetComponentInChildren<Renderer>(true) : null;
+                var bodyRenderer = ActiveBodyRenderer(gfx);
                 var slashVisual = root.transform.Find("SlashVisual");
                 var slashRenderer = slashVisual != null ? slashVisual.GetComponent<Renderer>() : null;
                 var telegraphVisual = EnsureTelegraphVisualChild(root.transform, telegraphMat);
@@ -128,11 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureActiveFeedback(feedback, slashVisual, slashRenderer, bodyRenderer);
 
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
-                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
-
-                var contact = GetOrAdd<ContactDamageBehaviour>(root);
-                ConfigureContactDamage(contact, damage: 3f, cooldown: 0.75f,
-                    new Vector3(1.2f, 1.4f, 1f), new Vector3(0f, 0.7f, 0f));
+                ConfigureHitFlash(hitFlash, health, signalBus);
 
                 var patrol = GetOrAdd<PatrolBehaviour>(root);
                 SetSerializedEnum(patrol, "facingPolicy", (int)VerbFacingPolicy.None);
@@ -153,7 +150,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedFloat(slash, "telegraphDuration", 0.25f);
                 SetSerializedFloat(slash, "activeDuration", 0.25f);
                 SetSerializedFloat(slash, "recoveryDuration", 0.35f);
-                SetSerializedFloat(slash, "damage", 8f);
+                SetSerializedFloat(slash, "damage", 12f);
                 SetSerializedVector3(slash, "hitboxSize", new Vector3(1.1f, 1.1f, 1f));
                 SetSerializedVector3(slash, "hitboxOffset", new Vector3(0.75f, 0.7f, 0f));
                 SetSerializedFloat(slash, "lungeDistance", 0f);
@@ -177,7 +174,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     lowHealthThreshold: 0.25f,
                     restDuration: 0.8f);
 
-                PrefabUtility.SaveAsPrefabAsset(root, PatrolEnemyPrefabPath);
+                PrefabUtility.SaveAsPrefabAsset(root, MeleeEnemyPrefabPath);
             }
             finally
             {
@@ -257,11 +254,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureActiveFeedback(feedback, activeVisual: null, activeRenderer: null, bodyRenderer);
 
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
-                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
-
-                var contact = GetOrAdd<ContactDamageBehaviour>(root);
-                ConfigureContactDamage(contact, damage: 6f, cooldown: 0.7f,
-                    new Vector3(1.4f, 2.7f, 1f), new Vector3(0f, 1.35f, 0f));
+                ConfigureHitFlash(hitFlash, health, signalBus);
 
                 var chase = GetOrAdd<ChaseBehaviour>(root);
                 SetSerializedObjectRef(chase, "commandBridge", bridge);
@@ -400,11 +393,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 ConfigureActiveFeedback(feedback, activeVisual: null, activeRenderer: null, bodyRenderer);
 
                 var hitFlash = GetOrAdd<DamageHitFlash>(root);
-                ConfigureHitFlash(hitFlash, health, signalBus, bodyRenderer);
-
-                var contact = GetOrAdd<ContactDamageBehaviour>(root);
-                ConfigureContactDamage(contact, damage: 5f, cooldown: 0.75f,
-                    new Vector3(1.2f, 2f, 1f), new Vector3(0f, 1f, 0f));
+                ConfigureHitFlash(hitFlash, health, signalBus);
 
                 var chase = GetOrAdd<ChaseBehaviour>(root);
                 SetSerializedObjectRef(chase, "commandBridge", bridge);
@@ -512,7 +501,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     arenaSensor,
                     phaseSensor,
                     squadSensor,
-                    contact,
                 });
 
                 PrefabUtility.SaveAsPrefabAsset(root, BossPrefabPath);
@@ -706,6 +694,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             SetSerializedObjectRef(telegraph, "visualRenderer", visualRenderer);
         }
 
+        private static Renderer ActiveBodyRenderer(Transform gfx)
+        {
+            if (gfx == null)
+            {
+                return null;
+            }
+
+            var renderers = gfx.GetComponentsInChildren<Renderer>(false);
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                var renderer = renderers[i];
+                if (renderer != null && renderer.enabled)
+                {
+                    return renderer;
+                }
+            }
+
+            return null;
+        }
+
         private static void ConfigureActiveFeedback(
             AttackActiveFeedback feedback,
             Transform activeVisual,
@@ -723,29 +731,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         private static void ConfigureHitFlash(
             DamageHitFlash hitFlash,
             HealthBehaviour health,
-            ScriptableSignalBus signalBus,
-            Renderer bodyRenderer)
+            ScriptableSignalBus signalBus)
         {
             SetSerializedObjectRef(hitFlash, "healthBehaviour", health);
             SetSerializedObjectRef(hitFlash, "signalBus", signalBus);
-            SetSerializedObjectRefArray(
-                hitFlash,
-                "renderers",
-                bodyRenderer != null ? new UnityEngine.Object[] { bodyRenderer } : Array.Empty<UnityEngine.Object>());
-        }
+            var collected = DamageHitFlash.Collect(hitFlash);
+            var renderers = new UnityEngine.Object[collected.Length];
+            for (var i = 0; i < collected.Length; i++)
+            {
+                renderers[i] = collected[i];
+            }
 
-        private static void ConfigureContactDamage(
-            ContactDamageBehaviour contact,
-            float damage,
-            float cooldown,
-            Vector3 hitboxSize,
-            Vector3 hitboxOffset)
-        {
-            SetSerializedFloat(contact, "damage", damage);
-            SetSerializedFloat(contact, "cooldown", cooldown);
-            SetSerializedVector3(contact, "hitboxSize", hitboxSize);
-            SetSerializedVector3(contact, "hitboxOffset", hitboxOffset);
-            SetSerializedBool(contact, "ignoreAllies", true);
+            SetSerializedObjectRefArray(hitFlash, "renderers", renderers);
         }
 
         private static void ConfigureCombatBase(
@@ -792,7 +789,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 return;
             }
 
-            RelinkPrefab(PatrolEnemyPrefabPath, shell, aggressive);
+            RelinkPrefab(MeleeEnemyPrefabPath, shell, aggressive);
             RelinkPrefab(ElitePrefabPath, shell, eliteBrain);
             RelinkPrefab(BossPrefabPath, shell, bossBrain);
             AssetDatabase.SaveAssets();

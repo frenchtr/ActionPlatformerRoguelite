@@ -34,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private InputActionAsset runtimeActions;
         private InputAction secondaryAction;
+        private bool clicksHooked;
 
         public event Action<int> OfferingChosen;
 
@@ -57,21 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private void Awake()
         {
-            for (var i = 0; i < this.cards.Length; i++)
-            {
-                var index = i;
-                var card = this.cards[i];
-                if (card?.Button == null)
-                {
-                    continue;
-                }
-
-                card.Button.onClick.AddListener(() => this.OfferingChosen?.Invoke(index));
-                if (card.RerollButton != null)
-                {
-                    card.RerollButton.onClick.AddListener(() => this.RerollChosen?.Invoke(index));
-                }
-            }
+            this.HookClicks();
 
             if (this.root == null)
             {
@@ -82,11 +69,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             {
                 this.canvasGroup = this.root.GetComponent<CanvasGroup>();
             }
+
+            // Clone the asset here so the first open does not spend the entrance frame
+            // instantiating it. A hitch on that frame would skip the lock (APR-48).
+            this.BindMenuInput();
+        }
+
+        private void OnEnable()
+        {
+            this.HookClicks();
+        }
+
+        private void HookClicks()
+        {
+            if (this.clicksHooked || this.cards == null || this.cards.Length == 0)
+            {
+                return;
+            }
+
+            var hooked = false;
+            for (var i = 0; i < this.cards.Length; i++)
+            {
+                var index = i;
+                var card = this.cards[i];
+                if (card?.Button == null)
+                {
+                    continue;
+                }
+
+                card.Button.onClick.AddListener(() => this.OfferingChosen?.Invoke(index));
+                hooked = true;
+            }
+
+            this.clicksHooked = hooked;
         }
 
         private void OnDestroy()
         {
-            this.UnbindSecondary();
+            this.UnbindMenuInput();
             this.StopEntrance();
         }
 
@@ -116,7 +136,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.BindOfferings(offerings, interactable: false);
             this.ApplyRerollButtons();
             this.root.SetActive(true);
-            this.BindSecondary();
+            this.EnableMenuInput();
 
             if (!this.TryPlayEntrance())
             {
@@ -162,7 +182,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         public void Hide()
         {
             this.StopEntrance();
-            this.UnbindSecondary();
+            this.DisableMenuInput();
             this.choicesInteractable = false;
             this.rerollAvailable = Array.Empty<bool>();
             this.SetChoicesInteractable(false);
@@ -177,6 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         /// <summary>
         /// Rerolls the focused offering card when Secondary (West / R) is pressed.
+        /// The reroll plate is not a button; the card click and UI Submit confirm it.
         /// </summary>
         public bool TryRerollFocusedCard()
         {
@@ -197,7 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             var reroll = this.cards[index]?.RerollButton;
-            if (reroll == null || !reroll.gameObject.activeInHierarchy || !reroll.interactable)
+            if (reroll == null || !reroll.gameObject.activeInHierarchy)
             {
                 return false;
             }
@@ -338,50 +359,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
                 var left = i > 0 ? this.cards[i - 1]?.Button : null;
                 var right = i < this.activeChoiceCount - 1 ? this.cards[i + 1]?.Button : null;
-                var reroll = IsRerollNavigable(card) ? card.RerollButton : null;
 
                 card.Button.navigation = new Navigation
                 {
                     mode = Navigation.Mode.Explicit,
                     selectOnLeft = left,
                     selectOnRight = right,
-                    selectOnDown = reroll,
-                };
-
-                if (card.RerollButton == null)
-                {
-                    continue;
-                }
-
-                if (reroll == null)
-                {
-                    card.RerollButton.navigation = new Navigation { mode = Navigation.Mode.None };
-                    continue;
-                }
-
-                var leftReroll = i > 0 && IsRerollNavigable(this.cards[i - 1])
-                    ? this.cards[i - 1].RerollButton
-                    : null;
-                var rightReroll = i < this.activeChoiceCount - 1 && IsRerollNavigable(this.cards[i + 1])
-                    ? this.cards[i + 1].RerollButton
-                    : null;
-
-                card.RerollButton.navigation = new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnUp = card.Button,
-                    selectOnLeft = leftReroll,
-                    selectOnRight = rightReroll,
                 };
             }
-        }
-
-        private static bool IsRerollNavigable(OfferingCardView card)
-        {
-            var reroll = card?.RerollButton;
-            return reroll != null
-                && reroll.gameObject.activeInHierarchy
-                && reroll.interactable;
         }
 
         private int FindFocusedCardIndex()
@@ -415,9 +400,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             return -1;
         }
 
-        private void BindSecondary()
+        private void BindMenuInput()
         {
-            this.UnbindSecondary();
+            this.UnbindMenuInput();
 
             if (this.actions == null)
             {
@@ -425,7 +410,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             this.runtimeActions = Instantiate(this.actions);
-            this.runtimeActions.name = this.actions.name + " (Offering Secondary)";
+            this.runtimeActions.name = this.actions.name + " (Offering Menu)";
             var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
             this.secondaryAction = map?.FindAction("Secondary", throwIfNotFound: false);
             if (this.secondaryAction == null)
@@ -433,14 +418,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 Debug.LogWarning(
                     "[OfferingMenuView] Missing UI/Secondary action; gamepad West / R will not reroll.",
                     this);
-                this.UnbindSecondary();
-                return;
             }
-
-            this.secondaryAction.Enable();
         }
 
-        private void UnbindSecondary()
+        private void EnableMenuInput()
+        {
+            this.secondaryAction?.Enable();
+        }
+
+        private void DisableMenuInput()
+        {
+            if (this.secondaryAction != null)
+            {
+                this.secondaryAction.Disable();
+            }
+        }
+
+        private void UnbindMenuInput()
         {
             if (this.secondaryAction != null)
             {

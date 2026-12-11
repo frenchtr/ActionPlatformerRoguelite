@@ -71,7 +71,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
 
         private void OnDisable()
         {
+            if (this.HasOccupants)
+            {
+                this.numberOfOccupants = 0;
+                this.PublishOccupancy(false);
+            }
+
             this.subscribedBus?.Unsubscribe<DoorUnlockedSignal>(this.OnDoorUnlocked);
+            this.subscribedBus?.Unsubscribe<DoorLockedSignal>(this.OnDoorLocked);
             this.subscribedBus = null;
 
             if (this.trigger != null)
@@ -102,17 +109,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             }
 
             bus.Subscribe<DoorUnlockedSignal>(this.OnDoorUnlocked);
+            bus.Subscribe<DoorLockedSignal>(this.OnDoorLocked);
             this.subscribedBus = bus;
         }
 
         private void OnDoorUnlocked(DoorUnlockedSignal signal)
         {
-            if (this.door != null
-                && ReferenceEquals(signal.Target, this.door)
-                && this.HasOccupants)
+            if (this.door == null
+                || !ReferenceEquals(signal.Target, this.door)
+                || !this.HasOccupants)
             {
-                _ = this.door.Open();
+                return;
             }
+
+            this.PublishOccupancy(true);
+            _ = this.door.Open();
+        }
+
+        private void OnDoorLocked(DoorLockedSignal signal)
+        {
+            if (this.door == null
+                || !ReferenceEquals(signal.Target, this.door)
+                || !this.HasOccupants)
+            {
+                return;
+            }
+
+            this.PublishOccupancy(true);
+        }
+
+        private void PublishOccupancy(bool occupied)
+        {
+            if (this.door == null)
+            {
+                return;
+            }
+
+            this.ResolveBus()?.Publish(new DoorOccupancySignal
+            {
+                Target = this.door,
+                Occupied = occupied,
+            });
         }
 
         private bool IsPlayer(Collider other)
@@ -140,7 +177,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
                 return;
             }
 
+            var wasEmpty = this.numberOfOccupants == 0;
             this.numberOfOccupants++;
+            if (wasEmpty)
+            {
+                this.PublishOccupancy(true);
+            }
+
             if (this.door != null && !this.door.IsLocked)
             {
                 _ = this.door.Open();
@@ -155,7 +198,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors
             }
 
             this.numberOfOccupants = Mathf.Max(0, this.numberOfOccupants - 1);
-            if (this.door == null || this.numberOfOccupants > 0)
+            if (this.numberOfOccupants > 0)
+            {
+                return;
+            }
+
+            this.PublishOccupancy(false);
+            if (this.door == null)
             {
                 return;
             }

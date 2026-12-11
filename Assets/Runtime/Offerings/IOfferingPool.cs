@@ -1,13 +1,14 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 {
     public interface IOfferingPool
     {
-        IReadOnlyList<IOffering> Draw(
+        IReadOnlyList<OfferingChoice> Draw(
             int count,
-            IOfferingHost host,
+            IRunHost host,
             System.Random random = null,
-            IReadOnlyCollection<IOffering> exclude = null);
+            IReadOnlyCollection<OfferingChoice> exclude = null);
     }
 }

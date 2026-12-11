@@ -5,9 +5,11 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 {
@@ -53,7 +55,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var host = new Host().With<IWeaponLoadout>(weapon);
             template.Create(new EffectSituation(host, template)).Invoke();
 
-            Assert.That(weapon.RecoveryDuration, Is.EqualTo(AttackModule.MinimumRecoveryDuration).Within(0.001f));
+            Assert.That(weapon.RecoveryDuration, Is.EqualTo(WeaponModule.MinimumRecoveryDuration).Within(0.001f));
+
+            Object.DestroyImmediate(template);
+        }
+
+        [Test]
+        public void ReduceAttackWindup_FloorsAtMinimum()
+        {
+            var weapon = new TestWeaponLoadout { WindupDuration = 0.1f };
+            var template = ScriptableObject.CreateInstance<ReduceAttackWindupEffectTemplate>();
+            SetField(template, "amount", 0.2f);
+            var host = new Host().With<IWeaponLoadout>(weapon);
+            template.Create(new EffectSituation(host, template)).Invoke();
+
+            Assert.That(weapon.WindupDuration, Is.EqualTo(WeaponModule.MinimumWindupDuration).Within(0.001f));
 
             Object.DestroyImmediate(template);
         }
@@ -129,7 +145,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             IMana IHasMana.Mana => this.Mana;
         }
 
-        private sealed class Host : IOfferingHost
+        private sealed class Host : IRunHost
         {
             private readonly System.Collections.Generic.Dictionary<System.Type, object> map = new();
 
@@ -201,6 +217,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         {
             public float RecoveryDuration { get; set; }
 
+            public float WindupDuration { get; set; }
+
             public IStat Damage { get; } = new Stat();
 
             public bool IsEvolved => false;
@@ -216,8 +234,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             public void ReduceRecoveryDuration(float amount)
             {
                 this.RecoveryDuration = Mathf.Max(
-                    AttackModule.MinimumRecoveryDuration,
+                    WeaponModule.MinimumRecoveryDuration,
                     this.RecoveryDuration - amount);
+            }
+
+            public void ReduceWindupDuration(float amount)
+            {
+                this.WindupDuration = Mathf.Max(
+                    WeaponModule.MinimumWindupDuration,
+                    this.WindupDuration - amount);
             }
 
             public void AddActiveDuration(float amount)
@@ -247,6 +272,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public void CaptureBaseline()
             {
+            }
+
+            public void SetBaseline(float chipDamageFraction)
+            {
+                this.ChipDamageFraction = chipDamageFraction;
             }
 
             public void ResetTuning()

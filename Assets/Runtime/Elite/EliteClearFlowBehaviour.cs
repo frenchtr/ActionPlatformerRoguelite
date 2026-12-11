@@ -48,7 +48,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 this.signalBus,
                 this.runEndTracker.Tracker,
                 this.PushEliteOfferingOrWarn,
-                this.roomId);
+                this.roomId,
+                waitForVictoryFanfare: true);
         }
 
         private void OnDestroy()

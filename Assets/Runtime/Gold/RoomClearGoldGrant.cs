@@ -6,9 +6,10 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
 {
     /// <summary>
-    /// Grants a flat gold amount whenever a combat room clears.
-    /// Skips clears that set <see cref="RoomClearedSignal.SuppressGoldReward"/>
-    /// (shop / gap seams for APR-20).
+    /// Grants a flat gold amount when a clear opts in with
+    /// <see cref="RoomClearedSignal.GrantFlatGold"/> (event rooms).
+    /// Combat clears leave that flag false; each enemy drops its own gold.
+    /// Skips clears that set <see cref="RoomClearedSignal.SuppressGoldReward"/>.
     /// </summary>
     public sealed class RoomClearGoldGrant : IDisposable
     {
@@ -51,7 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold
                 return;
             }
 
-            if (signal.SuppressGoldReward)
+            if (!signal.GrantFlatGold || signal.SuppressGoldReward)
             {
                 return;
             }
