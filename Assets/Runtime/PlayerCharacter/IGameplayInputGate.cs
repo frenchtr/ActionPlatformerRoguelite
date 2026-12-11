@@ -1,3 +1,5 @@
+using System;
+
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     /// <summary>
@@ -8,8 +10,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     {
         bool IsLocked { get; }
 
+        event Action<bool> LockChanged;
+
         void PushLock(string reason);
 
         void PopLock(string reason);
+
+        /// <summary>
+        /// Advances deferred unlock timers. No-op for gates that unlock immediately.
+        /// </summary>
+        void Tick();
     }
 }

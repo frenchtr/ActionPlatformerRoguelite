@@ -64,6 +64,19 @@ Optional exception: a separate assembly when a Unity package or plugin **require
 
 Put each feature under `Assets/Runtime/<Feature>/`. Scripts, prefabs, ScriptableObjects, and other assets for that feature live there.
 
+### Room vs Rooms (ubiquitous language)
+
+| Folder | Meaning |
+| --- | --- |
+| `Assets/Runtime/Rooms/` | **Place / shell** — spatial `Room`, gates, couplers, `IRoomIdentity` |
+| `Assets/Runtime/Room/` | **Encounter** — waves, `RoomWaveDirector`, `RoomClearedSignal` |
+
+Share room ids through `IRoomIdentity` on the spatial shell so shop ledger, gold grants, and elite clear filters agree.
+
+### Gameplay boot
+
+Play Mode and player builds enter on **`Gameplay`** (first scene in build settings). `GameplayBootstrap` / `RunController` load **`Hub` additively** when needed. Opening `Hub` alone for Play is unsupported — Hub must not load Gameplay.
+
 ```
 Assets/Runtime/<Feature>/
   <FeatureType>.cs

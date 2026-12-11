@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
@@ -19,6 +20,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private RunSummaryPresenter presenter;
         private RunOutcome pendingOutcome;
+        private bool scriptedChoice;
+        private bool suppressNextVictorySummary;
+
+        public RunOutcome ShownOutcome => this.pendingOutcome;
+
+        public void RequestReturn()
+        {
+            if (!this.IsVisible)
+            {
+                return;
+            }
+
+            this.OnReturnClicked();
+        }
 
         private void Awake()
         {
@@ -28,12 +43,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 onShowRequested: this.ShowSummary,
                 onReturnToHub: this.OnReturnClicked);
             this.presenter.Initialize();
+            this.view.ContinueEndlessClicked += this.OnContinueEndlessClicked;
             this.view.Hide();
         }
 
         private void OnDestroy()
         {
+            if (this.view != null)
+            {
+                this.view.ContinueEndlessClicked -= this.OnContinueEndlessClicked;
+            }
+
             this.presenter?.Dispose();
+        }
+
+        /// <summary>
+        /// Scripted boss clear. <paramref name="summary"/> already includes the banked purse.
+        /// Return to Hub ends the run. Continue stays in the run.
+        /// </summary>
+        public bool TryShowScriptedBossChoice(RunSummaryData summary)
+        {
+            this.scriptedChoice = true;
+            this.ShowSummary(summary);
+            return true;
         }
 
         protected override void OnShown()
@@ -48,19 +80,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void ShowSummary(RunSummaryData summary)
         {
+            if (this.suppressNextVictorySummary && summary.Outcome == RunOutcome.Victory)
+            {
+                return;
+            }
+
             this.pendingOutcome = summary.Outcome;
             Debug.Log(
                 $"[RunSummaryScreen] ShowSummary outcome={summary.Outcome} kills={summary.Kills} currency={summary.CurrencyEarned}",
                 this);
 
-            this.presenter.Present(summary);
+            this.presenter.Present(summary, this.scriptedChoice);
 
             if (this.uiService == null || !this.uiService.IsBound)
             {
                 // Fallback when UI service is unbound: still show in-place over the run scene.
                 this.gameObject.SetActive(true);
                 this.transform.SetAsLastSibling();
-                Time.timeScale = 0f;
                 return;
             }
 
@@ -72,10 +108,64 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
             this.uiService.Show(this);
             this.transform.SetAsLastSibling();
-            Time.timeScale = 0f;
+        }
+
+        private void OnContinueEndlessClicked()
+        {
+            if (!this.scriptedChoice)
+            {
+                return;
+            }
+
+            this.scriptedChoice = false;
+            this.DismissSummary();
+            ISignalBus bus = this.signalBus;
+            bus?.Publish(new EndlessContinueChoiceSignal(continueRun: true));
         }
 
         private void OnReturnClicked()
+        {
+            if (this.scriptedChoice)
+            {
+                this.scriptedChoice = false;
+                this.suppressNextVictorySummary = true;
+                ISignalBus bus = this.signalBus;
+                bus?.Publish(new EndlessContinueChoiceSignal(continueRun: false));
+                this.suppressNextVictorySummary = false;
+                this.DismissSummary();
+                return;
+            }
+
+            // Victory: stay in the current world and walk Boss → Gate → Hub.
+            // Death: keep this screen up as a cover while Hub reloads, then dismiss.
+            if (this.pendingOutcome == RunOutcome.Death)
+            {
+                _ = this.RecoverFromDeathUnderCoverAsync();
+                return;
+            }
+
+            this.DismissSummary();
+        }
+
+        private async Task RecoverFromDeathUnderCoverAsync()
+        {
+            await RunSummaryDeathRecovery.RecoverUnderCoverAsync(
+                this.ResolveRunController(),
+                interactable => this.view?.SetReturnInteractable(interactable),
+                this.DismissSummary);
+        }
+
+        private RunController ResolveRunController()
+        {
+            if (this.runController == null)
+            {
+                this.runController = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            }
+
+            return this.runController;
+        }
+
+        private void DismissSummary()
         {
             if (this.uiService != null && this.uiService.IsBound)
             {
@@ -86,36 +176,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 this.view?.Hide();
                 this.gameObject.SetActive(false);
             }
-
-            // Victory: stay in the current world and walk Boss → Gate → Hub.
-            // Death: unload the encounter chain and return to Hub.
-            if (this.pendingOutcome == RunOutcome.Death)
-            {
-                _ = this.RecoverFromDeathAsync();
-            }
-        }
-
-        private async Task RecoverFromDeathAsync()
-        {
-            var controller = this.ResolveRunController();
-            if (controller != null)
-            {
-                await controller.RecoverFromDeathAsync();
-                return;
-            }
-
-            RunSceneLoader.LoadHub();
-        }
-
-        private RunController ResolveRunController()
-        {
-            if (this.runController != null)
-            {
-                return this.runController;
-            }
-
-            this.runController = Object.FindAnyObjectByType<RunController>();
-            return this.runController;
         }
     }
 }

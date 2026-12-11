@@ -26,9 +26,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt
         public void Initialize()
         {
             this.signalBus.Subscribe<InteractPromptSignal>(this.OnPromptChanged);
-            if (this.inputGate is GameplayInputGate gate)
+            if (this.inputGate != null)
             {
-                gate.LockChanged += this.OnLockChanged;
+                this.inputGate.LockChanged += this.OnLockChanged;
             }
 
             this.RefreshView();
@@ -37,9 +37,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt
         public void Dispose()
         {
             this.signalBus.Unsubscribe<InteractPromptSignal>(this.OnPromptChanged);
-            if (this.inputGate is GameplayInputGate gate)
+            if (this.inputGate != null)
             {
-                gate.LockChanged -= this.OnLockChanged;
+                this.inputGate.LockChanged -= this.OnLockChanged;
             }
 
             this.activeSource = null;
