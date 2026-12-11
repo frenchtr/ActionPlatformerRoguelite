@@ -1,0 +1,124 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
+{
+    [CreateAssetMenu(
+        fileName = "Condition",
+        menuName = "Action Platformer/Conditions/Condition")]
+    public sealed class ConditionTemplate : ScriptableObject, IConditionTemplate
+    {
+        [SerializeField]
+        private string id;
+
+        [SerializeField]
+        private string displayName;
+
+        [SerializeField]
+        private ConditionPolarity polarity = ConditionPolarity.Positive;
+
+        [SerializeField]
+        private Sprite icon;
+
+        [SerializeField]
+        private bool hidden;
+
+        [SerializeField]
+        private float duration = 3f;
+
+        [SerializeField]
+        private int maxStacks = 5;
+
+        [SerializeField]
+        private ConditionStackRefreshMode stackRefreshMode = ConditionStackRefreshMode.RefreshAll;
+
+        [SerializeField]
+        private EffectTemplate[] onAppliedEffects;
+
+        [SerializeField]
+        private EffectTemplate[] onTickedEffects;
+
+        [SerializeField]
+        private EffectTemplate[] onExpiredEffects;
+
+        [SerializeField]
+        private EffectTemplate[] onDispelledEffects;
+
+        [SerializeField]
+        private EffectTemplate[] onRemovedEffects;
+
+        [SerializeField]
+        private bool persistsUntilRemoved;
+
+        [SerializeField]
+        private ConditionIncomingMitigation incomingMitigation = ConditionIncomingMitigation.None;
+
+        public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
+
+        public string DisplayName =>
+            string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public ConditionPolarity Polarity => this.polarity;
+
+        public Sprite Icon => this.icon;
+
+        /// <summary>
+        /// When true, the condition tracker does not show this condition.
+        /// The condition still applies.
+        /// </summary>
+        public bool Hidden => this.hidden;
+
+        public float Duration => this.duration;
+
+        public int MaxStacks => Mathf.Max(1, this.maxStacks);
+
+        public ConditionStackRefreshMode StackRefreshMode => this.stackRefreshMode;
+
+        public EffectTemplate[] OnAppliedEffects => this.onAppliedEffects;
+
+        public EffectTemplate[] OnTickedEffects => this.onTickedEffects;
+
+        public EffectTemplate[] OnExpiredEffects => this.onExpiredEffects;
+
+        public EffectTemplate[] OnDispelledEffects => this.onDispelledEffects;
+
+        public EffectTemplate[] OnRemovedEffects => this.onRemovedEffects;
+
+        /// <summary>
+        /// When true, <see cref="ConditionBank.Tick"/> does not expire this condition.
+        /// It leaves only through <see cref="IConditionBank.Dispel"/>, <see cref="IConditionBank.Remove"/>,
+        /// or <see cref="IConditionBank.Clear"/>.
+        /// </summary>
+        public bool PersistsUntilRemoved => this.persistsUntilRemoved;
+
+        public ConditionIncomingMitigation IncomingMitigation => this.incomingMitigation;
+
+        public ICondition Create(GameObject source, IConditionBank bank)
+        {
+            return new Condition(this, source, bank);
+        }
+
+        /// <summary>
+        /// In-memory template for a relic whose asset reference is missing.
+        /// Not saved with the project.
+        /// </summary>
+        public static ConditionTemplate CreateRuntime(
+            string id,
+            string displayName,
+            float duration,
+            int maxStacks,
+            bool persistsUntilRemoved,
+            ConditionIncomingMitigation incomingMitigation)
+        {
+            var template = CreateInstance<ConditionTemplate>();
+            template.hideFlags = HideFlags.HideAndDontSave;
+            template.id = id;
+            template.displayName = displayName;
+            template.duration = duration;
+            template.maxStacks = maxStacks;
+            template.persistsUntilRemoved = persistsUntilRemoved;
+            template.incomingMitigation = incomingMitigation;
+            return template;
+        }
+    }
+}

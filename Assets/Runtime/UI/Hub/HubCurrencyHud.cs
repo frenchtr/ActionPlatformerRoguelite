@@ -1,46 +1,42 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub
 {
     /// <summary>
-    /// Hub-only HUD that shows the persistent meta-currency balance.
+    /// Hub-only HUD composition root for the persistent meta-currency balance.
     /// Start-run is owned by the Hub exit Gate via <c>RunController</c> when present.
     /// </summary>
     public sealed class HubCurrencyHud : MonoBehaviour
     {
         [SerializeField]
         private MetaCurrencyWallet wallet;
+
         [SerializeField]
-        private TMPro.TextMeshProUGUI currencyLabel;
+        private HubCurrencyView view;
+
+        private HubCurrencyPresenter presenter;
+
+        private void Awake()
+        {
+            if (this.view == null)
+            {
+                this.view = this.GetComponent<HubCurrencyView>()
+                    ?? this.GetComponentInChildren<HubCurrencyView>(true);
+            }
+        }
 
         private void OnEnable()
         {
-            if (this.wallet != null)
-            {
-                this.wallet.BalanceChanged += this.Refresh;
-            }
-
-            this.Refresh();
+            this.presenter?.Dispose();
+            this.presenter = new HubCurrencyPresenter(this.view, this.wallet);
+            this.presenter.Initialize();
         }
 
         private void OnDisable()
         {
-            if (this.wallet != null)
-            {
-                this.wallet.BalanceChanged -= this.Refresh;
-            }
-        }
-
-        public void Refresh()
-        {
-            if (this.currencyLabel == null)
-            {
-                return;
-            }
-
-            var balance = this.wallet != null ? this.wallet.Balance : 0;
-            this.currencyLabel.text = $"Currency: {balance}";
+            this.presenter?.Dispose();
+            this.presenter = null;
         }
     }
 }

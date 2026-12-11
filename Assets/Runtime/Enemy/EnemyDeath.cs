@@ -1,9 +1,10 @@
 using System.Collections;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.Signals;
+using Unity.Behavior;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
@@ -21,8 +22,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         [SerializeField]
         private ScriptableSignalBus signalBus;
 
+        [SerializeField]
+        private float deathPoseSeconds;
+
         private bool isDying;
+        private bool holdDespawn;
+        private bool releaseDespawn;
         private ISignalBus Bus => this.signalBus;
+
+        /// <summary>
+        /// Keeps the corpse in the world until <see cref="ReleaseDespawn"/>.
+        /// Call before the death signal so the despawn coroutine observes the hold.
+        /// </summary>
+        public void HoldDespawn()
+        {
+            this.holdDespawn = true;
+        }
+
+        /// <summary>Allows a held corpse to despawn after the next physics step.</summary>
+        public void ReleaseDespawn()
+        {
+            this.releaseDespawn = true;
+        }
 
         private void Awake()
         {
@@ -59,40 +80,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         {
             // Leave KinematicCharacterMotor enabled until despawn — disabling it here would
             // unregister mid-KinematicCharacterSystem.Simulate and blow the motor list.
-            var contact = this.GetComponent<EnemyContactDamage>();
-            if (contact != null)
+            var agent = this.GetComponent<BehaviorGraphAgent>();
+            if (agent != null)
             {
-                contact.enabled = false;
+                agent.End();
+                agent.enabled = false;
             }
 
-            var slash = this.GetComponent<EnemySlashAttack>();
-            if (slash != null)
+            var aiBehaviours = this.GetComponents<IAIBehaviour>();
+            for (var i = 0; i < aiBehaviours.Length; i++)
             {
-                slash.enabled = false;
+                aiBehaviours[i]?.Cancel();
             }
 
-            var patrol = this.GetComponent<EnemyPatrolBrain>();
-            if (patrol != null)
+            var motionModule = this.GetComponent<AIMotionModule>();
+            if (motionModule != null)
             {
-                patrol.enabled = false;
+                motionModule.CancelMotion();
             }
 
-            var elite = this.GetComponent<EliteController>();
-            if (elite != null)
+            var bridge = this.GetComponent<AICommandBridge>();
+            if (bridge != null)
             {
-                elite.enabled = false;
+                bridge.Stop();
+                bridge.enabled = false;
             }
 
-            var bossContact = this.GetComponent<BossContactDamage>();
-            if (bossContact != null)
+            var targetSensor = this.GetComponent<PlayerTargetSensor>();
+            if (targetSensor != null)
             {
-                bossContact.enabled = false;
+                targetSensor.enabled = false;
+            }
+
+            var phaseSensor = this.GetComponent<CombatPhaseSensor>();
+            if (phaseSensor != null)
+            {
+                phaseSensor.enabled = false;
             }
         }
 
         private IEnumerator DespawnAfterSimulation()
         {
             yield return new WaitForFixedUpdate();
+            if (!this.holdDespawn && this.deathPoseSeconds > 0f)
+            {
+                var motor = this.GetComponent<KinematicCharacterMotor>();
+                if (motor != null)
+                {
+                    motor.enabled = false;
+                }
+
+                var elapsed = 0f;
+                var realtime = 0f;
+                while (elapsed < this.deathPoseSeconds && realtime < this.deathPoseSeconds + 0.5f)
+                {
+                    elapsed += Time.deltaTime;
+                    realtime += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+            }
+
+            while (this.holdDespawn && !this.releaseDespawn)
+            {
+                yield return null;
+            }
+
+            // Offering pause sets timeScale to 0, and FixedUpdate does not run then.
+            // Destroy is safe in that case: the motor simulation is not iterating.
+            if (this.holdDespawn && Time.timeScale > 0f)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+
             if (this != null && this.gameObject != null)
             {
                 Destroy(this.gameObject);

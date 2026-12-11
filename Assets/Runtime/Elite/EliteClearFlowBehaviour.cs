@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
@@ -28,9 +29,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         private void Awake()
         {
-            if (this.runEndTracker == null)
+            var identity = this.GetComponentInParent<IRoomIdentity>(true);
+            if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
-                this.runEndTracker = UnityEngine.Object.FindAnyObjectByType<RunEndTrackerBehaviour>();
+                this.roomId = identity.RoomId;
             }
         }
 
@@ -46,7 +48,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                 this.signalBus,
                 this.runEndTracker.Tracker,
                 this.PushEliteOfferingOrWarn,
-                this.roomId);
+                this.roomId,
+                waitForVictoryFanfare: true);
         }
 
         private void OnDestroy()

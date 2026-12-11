@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,16 +9,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 {
     public sealed class MetaShopView : MonoBehaviour, IMetaShopView
     {
-        [Serializable]
-        private sealed class RowBindings
-        {
-            public TextMeshProUGUI titleText;
-            public TextMeshProUGUI descriptionText;
-            public TextMeshProUGUI costText;
-            public Button buyButton;
-            public TextMeshProUGUI statusText;
-        }
-
         [SerializeField]
         private GameObject root;
         [SerializeField]
@@ -25,9 +16,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         [SerializeField]
         private Button closeButton;
         [SerializeField]
-        private RowBindings[] rows = Array.Empty<RowBindings>();
+        private MetaShopRowView rowPrefab;
+        [SerializeField]
+        private Transform rowsParent;
 
-        private string[] rowIds = Array.Empty<string>();
+        private readonly List<MetaShopRowView> rows = new();
+        private readonly List<string> rowIds = new();
+        private readonly List<Button> buyButtons = new();
 
         public event Action<string> PurchaseClicked;
 
@@ -43,7 +38,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
         private void OnEnable()
         {
-            this.BindButtons(true);
             if (this.closeButton != null)
             {
                 this.closeButton.onClick.AddListener(this.OnCloseClicked);
@@ -52,11 +46,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
         private void OnDisable()
         {
-            this.BindButtons(false);
             if (this.closeButton != null)
             {
                 this.closeButton.onClick.RemoveListener(this.OnCloseClicked);
             }
+        }
+
+        private void OnDestroy()
+        {
+            this.ClearRows();
         }
 
         public void Show()
@@ -85,98 +83,80 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
 
         public void SetRows(IReadOnlyList<MetaShopRowPresentation> presentations)
         {
-            if (this.rows == null)
-            {
-                return;
-            }
+            var count = presentations?.Count ?? 0;
+            this.EnsureRowCount(count);
+            this.rowIds.Clear();
+            this.buyButtons.Clear();
 
-            this.rowIds = new string[this.rows.Length];
-            for (var i = 0; i < this.rows.Length; i++)
+            for (var i = 0; i < this.rows.Count; i++)
             {
-                var binding = this.rows[i];
-                if (binding == null)
+                var row = this.rows[i];
+                if (row == null)
                 {
                     continue;
                 }
 
-                if (presentations == null || i >= presentations.Count)
+                if (i >= count)
                 {
-                    SetRowVisible(binding, false);
-                    this.rowIds[i] = null;
+                    row.gameObject.SetActive(false);
+                    this.rowIds.Add(null);
                     continue;
                 }
 
                 var presentation = presentations[i];
-                this.rowIds[i] = presentation.Id;
-                SetRowVisible(binding, true);
+                this.rowIds.Add(presentation.Id);
+                row.Bind(presentation);
 
-                if (binding.titleText != null)
+                var buy = row.BuyButton;
+                if (buy != null && buy.interactable && buy.gameObject.activeInHierarchy)
                 {
-                    binding.titleText.text = presentation.Title ?? string.Empty;
-                }
-
-                if (binding.descriptionText != null)
-                {
-                    binding.descriptionText.text = presentation.Description ?? string.Empty;
-                }
-
-                if (binding.costText != null)
-                {
-                    binding.costText.text = presentation.IsOwned
-                        ? "Owned"
-                        : $"Cost: {presentation.Cost}";
-                }
-
-                if (binding.statusText != null)
-                {
-                    if (presentation.IsOwned)
-                    {
-                        binding.statusText.text = "Owned";
-                    }
-                    else if (presentation.CanAfford)
-                    {
-                        binding.statusText.text = "Available";
-                    }
-                    else
-                    {
-                        binding.statusText.text = "Need more currency";
-                    }
-                }
-
-                if (binding.buyButton != null)
-                {
-                    binding.buyButton.interactable = !presentation.IsOwned && presentation.CanAfford;
+                    this.buyButtons.Add(buy);
                 }
             }
+
+            MenuListNavigation.WireVertical(this.buyButtons, this.closeButton);
+            Canvas.ForceUpdateCanvases();
+            MenuListNavigation.Focus(null, this.buyButtons, this.closeButton);
         }
 
-        private void BindButtons(bool bind)
+        private void EnsureRowCount(int count)
         {
-            if (this.rows == null)
+            if (this.rowPrefab == null || this.rowsParent == null)
             {
                 return;
             }
 
-            for (var i = 0; i < this.rows.Length; i++)
+            while (this.rows.Count < count)
             {
-                var binding = this.rows[i];
-                if (binding?.buyButton == null)
+                var instance = Instantiate(this.rowPrefab, this.rowsParent);
+                instance.name = $"Row{this.rows.Count}";
+                var index = this.rows.Count;
+                instance.PurchaseClicked += () => this.OnBuyClicked(index);
+                this.rows.Add(instance);
+            }
+        }
+
+        private void ClearRows()
+        {
+            for (var i = 0; i < this.rows.Count; i++)
+            {
+                var row = this.rows[i];
+                if (row == null)
                 {
                     continue;
                 }
 
-                var index = i;
-                binding.buyButton.onClick.RemoveAllListeners();
-                if (bind)
-                {
-                    binding.buyButton.onClick.AddListener(() => this.OnBuyClicked(index));
-                }
+                Destroy(row.gameObject);
             }
+
+            this.rows.Clear();
+            this.rowIds.Clear();
+            this.buyButtons.Clear();
         }
 
         private void OnBuyClicked(int index)
         {
-            if (this.rowIds == null || index < 0 || index >= this.rowIds.Length)
+            if (index < 0 || index >= this.rowIds.Count)
             {
                 return;
             }
@@ -191,18 +171,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
         private void OnCloseClicked()
         {
             this.CloseClicked?.Invoke();
-        }
-
-        private static void SetRowVisible(RowBindings binding, bool visible)
-        {
-            if (binding.buyButton != null)
-            {
-                binding.buyButton.gameObject.SetActive(visible);
-            }
-            else if (binding.titleText != null)
-            {
-                binding.titleText.gameObject.SetActive(visible);
-            }
         }
     }
 }
