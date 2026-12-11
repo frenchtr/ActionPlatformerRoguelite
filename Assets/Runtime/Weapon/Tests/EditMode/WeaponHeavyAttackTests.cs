@@ -224,8 +224,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 Object.FindObjectsByType<ArrowProjectile>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length,
                 Is.EqualTo(0));
 
-            this.Tick(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0.05f);
-            this.Tick(new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true }, 0.016f);
+            this.Tick(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0f);
+            this.Tick(new CharacterCommand { BlockHeld = true }, 0.3f);
+            this.Tick(new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true }, 0f);
             this.Tick(new CharacterCommand { BlockHeld = true, AttackHeld = true }, 0.75f);
 
             Assert.That(this.weapon.IsDrawing, Is.True);

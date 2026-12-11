@@ -173,6 +173,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void BodyFacing_StraightensASidewaysPelvisOntoTheAim()
+        {
+            var hips = new GameObject("Hips");
+            var left = new GameObject("LeftLeg");
+            var right = new GameObject("RightLeg");
+            left.transform.SetParent(hips.transform, false);
+            right.transform.SetParent(hips.transform, false);
+            left.transform.localPosition = Vector3.left;
+            right.transform.localPosition = Vector3.right;
+            hips.transform.rotation = Quaternion.Euler(0f, 30f, 0f);
+
+            var facing = CharacterAnimationPose.ShoulderFacing(right.transform.position, left.transform.position);
+            var correction = CharacterAnimationPose.AimYawCorrection(facing, 1);
+            hips.transform.Rotate(Vector3.up, correction, Space.World);
+            facing = CharacterAnimationPose.ShoulderFacing(right.transform.position, left.transform.position);
+
+            Assert.That(Vector3.Angle(facing, Vector3.right), Is.EqualTo(0f).Within(0.001f));
+            Object.DestroyImmediate(hips);
+        }
+
+        [Test]
         public void Apply_DampsAnUnmovingBodyOffTheGround()
         {
             var body = new GameObject(nameof(this.Apply_DampsAnUnmovingBodyOffTheGround));

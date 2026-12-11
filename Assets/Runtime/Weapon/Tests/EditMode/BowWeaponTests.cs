@@ -123,60 +123,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void Tap_DuringRecovery_ChainsTheNextShot()
+        public void AttackDuringRecovery_WaitsUntilTheNextArrowIsPulled()
         {
             this.PlaceEnemy(80f);
             this.ReleaseTap();
             Object.DestroyImmediate(FindArrow().gameObject);
 
-            this.BeginDraw();
-            Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
 
+            this.PressAttack();
             var recovery = this.player.GetComponentInChildren<TimedRecovery>().Duration;
-            this.Draw(recovery * 0.5f);
+            this.HoldAttack(recovery * 0.5f);
             Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
 
-            this.Draw(recovery);
+            this.HoldAttack(recovery);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.HoldAttack(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare);
             Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
             Assert.That(FindArrow(), Is.Null);
             this.Release();
             var second = FindArrow();
             Assert.That(second, Is.Not.Null);
             Assert.That(second.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
             Object.DestroyImmediate(second.gameObject);
-
-            this.BeginDraw();
-            Assert.That(FindArrow(), Is.Null);
-            this.Draw(recovery * 0.5f);
-            Assert.That(FindArrow(), Is.Null);
-            this.Draw(recovery);
-            this.Release();
-            Assert.That(FindArrow(), Is.Not.Null);
-            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
         }
 
         [Test]
-        public void Hold_DuringRecovery_StartsTheNextDraw()
+        public void HoldBlock_ThroughRecovery_DoesNotDrawUntilAttackIsPressed()
         {
             this.ReleaseTap();
             Object.DestroyImmediate(FindArrow().gameObject);
 
-            this.BeginDraw();
-
-            Assert.That(this.weapon.IsDrawing, Is.False);
-            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
-
             var recovery = this.player.GetComponentInChildren<TimedRecovery>().Duration;
-            this.Draw(recovery * 0.5f);
+            this.HoldBlock(recovery);
+            this.HoldBlock(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
             Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ArrowLoaded, Is.True);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(FindArrow(), Is.Null);
 
-            this.Draw(recovery);
-
+            this.PressAttack();
             Assert.That(this.weapon.IsDrawing, Is.True);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
-            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(FindArrow(), Is.Null);
         }
 
@@ -194,8 +190,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.BowPoseVersion, Is.EqualTo(pose));
             Assert.That(FindArrow(), Is.Null);
 
-            this.BeginDraw();
-            this.Draw(0.2f);
+            this.PressBlock();
+            this.HoldBlock(0.2f);
             this.weapon.BeforeUpdate(this.Context(default, 0f));
             pose = this.weapon.BowPoseVersion;
             this.weapon.BeforeUpdate(this.Context(
@@ -203,6 +199,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 0.2f));
             this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackReleased = true }, 0f));
 
+            Assert.That(this.weapon.IsBowRaised, Is.False);
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(this.weapon.BowPoseVersion, Is.EqualTo(pose));
@@ -212,15 +209,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         [Test]
         public void FireHold_ChargesTheShot_AndBlockAloneDoesNot()
         {
-            this.BeginDraw();
-            this.Draw(0.75f);
+            this.PressBlock();
+            this.HoldBlock(0.75f);
 
-            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
             Assert.That(this.weapon.ArrowLoaded, Is.True);
             Assert.That(FindArrow(), Is.Null);
 
             this.weapon.BeforeUpdate(this.Context(default, 0f));
+            Assert.That(this.weapon.IsBowRaised, Is.False);
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ArrowLoaded, Is.True);
             Assert.That(FindArrow(), Is.Null);
@@ -233,15 +232,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
             Assert.That(FindArrow(), Is.Null);
 
-            this.BeginDraw();
+            this.PressBlock();
             Assert.That(this.weapon.BowPoseSkipsPull, Is.True);
             Assert.That(
-                this.weapon.DrawPoseElapsed,
+                this.weapon.RaisePoseElapsed,
                 Is.EqualTo(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare).Within(0.001f));
 
-            this.weapon.BeforeUpdate(this.Context(
-                new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
-                0f));
+            this.PressAttack();
             Assert.That(FindArrow(), Is.Null);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
 
@@ -290,7 +287,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 new CharacterCommand { BlockDown = true, BlockHeld = true, MoveX = 1f, JumpDown = true, JumpHeld = true },
                 0.05f);
 
-            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
             Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f * 0.35f).Within(0.001f));
             Assert.That(jump.HeightScale, Is.EqualTo(0.25f).Within(0.001f));
             Assert.That(walking.x, Is.EqualTo(8f * 0.35f).Within(0.05f));
@@ -298,7 +295,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.Simulate(new CharacterCommand { BlockHeld = true, DashDown = true }, 0.016f);
             Assert.That(dash.IsDashing, Is.True);
-            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.IsBowRaised, Is.False);
             Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
             Assert.That(jump.HeightScale, Is.EqualTo(1f).Within(0.001f));
 
@@ -306,12 +303,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(dash.IsDashing, Is.False);
 
             this.Simulate(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0f);
-            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
             Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f * 0.35f).Within(0.001f));
 
             this.Simulate(new CharacterCommand { BlockHeld = true, BackstepDown = true }, 0.016f);
             Assert.That(backstep.IsBackstepping, Is.True);
-            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.IsBowRaised, Is.False);
             Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
             Assert.That(jump.HeightScale, Is.EqualTo(1f).Within(0.001f));
         }
@@ -581,15 +578,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         [Test]
         public void SuppressAttack_DoesNotStartADraw()
         {
+            this.PressBlock();
+            this.HoldBlock(this.weapon.MaxDrawSeconds);
             this.weapon.BeforeUpdate(new CharacterSimulationContext
             {
-                Command = new CharacterCommand { BlockDown = true, BlockHeld = true },
+                Command = new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
                 FacingSign = 1,
                 SuppressAttack = true,
                 DeltaTime = 0.016f,
             });
-            this.Release();
 
+            Assert.That(this.weapon.IsBowRaised, Is.True);
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(FindArrow(), Is.Null);
@@ -600,6 +599,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.BeginDraw();
             Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
 
             this.weapon.BeforeUpdate(new CharacterSimulationContext
             {
@@ -617,15 +617,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         [Test]
         public void BlockRelease_DropsTheDraw_AndAttackReleaseLooses()
         {
-            this.BeginDraw();
-            this.Draw(0.2f);
+            this.PressBlock();
+            this.HoldBlock(0.2f);
             this.weapon.BeforeUpdate(this.Context(default, 0f));
 
+            Assert.That(this.weapon.IsBowRaised, Is.False);
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(FindArrow(), Is.Null);
 
             this.BeginDraw();
-            this.Draw(0.2f);
+            this.HoldFire(0.2f);
             this.Release();
 
             Assert.That(FindArrow(), Is.Not.Null);
@@ -660,12 +661,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         [Test]
         public void ReleasingDuringThePull_LeavesTheBowUnloaded()
         {
-            this.BeginDraw();
-            this.Draw(0.05f);
+            this.PressBlock();
+            this.HoldBlock(0.05f);
             this.weapon.BeforeUpdate(this.Context(default, 0f));
 
             Assert.That(this.weapon.ArrowLoaded, Is.False);
-            Assert.That(this.weapon.DrawPoseElapsed, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(this.weapon.RaisePoseElapsed, Is.EqualTo(0f).Within(0.001f));
         }
 
         [Test]
@@ -822,7 +823,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var cues = this.BindAudio();
             this.BeginDraw();
             Assert.That(this.recorder.Played, Is.EqualTo(new[] { cues.Draw }));
-            this.Draw(0.2f);
+            this.HoldFire(0.2f);
             Assert.That(this.recorder.Played.Count, Is.EqualTo(1));
 
             this.Release();
@@ -892,8 +893,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
 
             this.Release();
+            Assert.That(feedback.ReleaseShakes, Is.EqualTo(1));
+            Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
             this.Step(0.2f);
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(4));
+            Assert.That(feedback.ReleaseShakes, Is.EqualTo(1));
 
             this.Step(0.36f);
             this.BeginDraw();
@@ -998,21 +1002,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             return (draw, release, impact, surface);
         }
 
-        private void BeginDraw()
+        private void PressBlock()
         {
             this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0f));
         }
 
-        private void Draw(float deltaTime)
+        private void HoldBlock(float deltaTime)
         {
             this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockHeld = true }, deltaTime));
         }
 
-        private void HoldFire(float deltaTime)
+        private void PressAttack()
+        {
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
+                0f));
+        }
+
+        private void HoldAttack(float deltaTime)
         {
             this.weapon.BeforeUpdate(this.Context(
                 new CharacterCommand { BlockHeld = true, AttackHeld = true },
                 deltaTime));
+        }
+
+        private void BeginDraw()
+        {
+            if (!this.weapon.IsBowRaised)
+            {
+                this.PressBlock();
+            }
+
+            if (!this.weapon.ArrowLoaded)
+            {
+                this.HoldBlock(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare);
+            }
+
+            this.PressAttack();
+        }
+
+        private void HoldFire(float deltaTime)
+        {
+            this.HoldAttack(deltaTime);
         }
 
         private void Release()
@@ -1025,9 +1056,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         private void ReleaseTap()
         {
             this.BeginDraw();
-            this.weapon.BeforeUpdate(this.Context(
-                new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
-                0f));
             this.Release();
         }
 
