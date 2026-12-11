@@ -181,6 +181,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var damage = swing.GetComponent<SwingDamageEffect>();
             damage.Damage = profile.Damage;
             damage.RiposteMultiplier = profile.RiposteMultiplier;
+            damage.BreaksGuard = profile.BreaksGuard;
 
             var resolver = swing.GetComponent<ForwardBoxResolver>();
             resolver.HitboxSize = profile.HitboxSize;

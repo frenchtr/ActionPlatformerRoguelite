@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -13,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     /// Sim driver for the weapon cast. The prefab owns the pipeline; this module owns
     /// the attack button, facing lock, loadout numbers, and the damage source.
     /// </summary>
-    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IDamageSource, IAbilityFacing, IAbilitySuppression
+    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IDamageSource, IGuardBreakSource, IAbilityFacing, IAbilitySuppression
     {
         public const float MinimumRecoveryDuration = 0.05f;
 
@@ -95,6 +96,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public bool IsSuppressed { get; private set; }
 
         public float RiposteDamageMultiplier => this.riposteDamageMultiplier;
+
+        /// <summary>
+        /// Stamped from the equipped melee profile. Bow and shortsword stay false.
+        /// </summary>
+        public bool BreaksGuard => this.damageEffect != null && this.damageEffect.BreaksGuard;
 
         public Ability.Ability ActiveAbility => this.ability;
 
