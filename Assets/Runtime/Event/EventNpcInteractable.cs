@@ -45,6 +45,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         private ConversationAsset conversation;
 
         [SerializeField]
+        private ConversationAsset emptyConversation;
+
+        [SerializeField]
+        private BoonSwapService swapService;
+
+        [SerializeField]
         private RewardService rewardService;
 
         [SerializeField]
@@ -128,11 +134,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
                 return false;
             }
 
+            var playing = this.conversation;
+            IConversationDialog dialog = new UiConversationDialog(this.uiService);
+            if (this.swapService != null)
+            {
+                if (this.swapService.TryPrepare(this.offeringPool))
+                {
+                    dialog = new FormattedConversationDialog(dialog, this.swapService.Format);
+                }
+                else if (this.emptyConversation != null)
+                {
+                    playing = this.emptyConversation;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
             this.rewardService?.BindPool(this.offeringPool);
             var player = new ConversationPlayer();
             var started = player.TryStart(
-                this.conversation,
-                new UiConversationDialog(this.uiService),
+                playing,
+                dialog,
                 this.OnConversationFinished);
             if (!started)
             {

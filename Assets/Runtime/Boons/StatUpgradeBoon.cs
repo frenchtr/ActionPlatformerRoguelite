@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
     [CreateAssetMenu(
         fileName = "StatUpgradeBoon",
         menuName = "Action Platformer/Boons/Stat Upgrade")]
-    public sealed class StatUpgradeBoon : ScriptableObject, IBoon, IHealingSource, IManaRestoreSource
+    public sealed class StatUpgradeBoon : ScriptableObject, IBoon, IHealingSource, IManaRestoreSource, IOfferingPrerequisites
     {
         [SerializeField]
         private string displayName;
@@ -52,6 +52,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         public BoonKind Kind => this.kind == 0 ? BoonKind.StatUpgrade : this.kind;
 
         public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public OfferingPrerequisite[] Prerequisites =>
+            this.prerequisites ?? System.Array.Empty<OfferingPrerequisite>();
 
         public bool CanApply(IRunHost host)
         {

@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
     [CreateAssetMenu(
         fileName = "Relic",
         menuName = "Action Platformer/Relics/Relic")]
-    public sealed class RelicDefinition : ScriptableObject, IRelic, IBoon, IHealingSource
+    public sealed class RelicDefinition : ScriptableObject, IRelic, IBoon, IHealingSource, IOfferingPrerequisites
     {
         [SerializeField]
         private string id;
@@ -52,6 +52,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         public bool RequiresMetaUnlock => this.requiresMetaUnlock;
 
         public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public OfferingPrerequisite[] Prerequisites =>
+            this.prerequisites ?? System.Array.Empty<OfferingPrerequisite>();
 
         public IReadOnlyList<BuildTag> LeanToward => this.leanToward ?? System.Array.Empty<BuildTag>();
 

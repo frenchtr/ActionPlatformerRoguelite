@@ -58,6 +58,8 @@ MonoBehaviour:
     scenes:
     - sceneName: Event
       assetGuid: 
+    - sceneName: BoonSwap
+      assetGuid: 
     sceneNames: []
   homeScene:
     sceneName: Hub

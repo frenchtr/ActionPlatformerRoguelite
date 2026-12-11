@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
     [CreateAssetMenu(
         fileName = "AbilityCooldownBoon",
         menuName = "Action Platformer/Boons/Ability Cooldown")]
-    public sealed class AbilityCooldownBoon : ScriptableObject, IBoon
+    public sealed class AbilityCooldownBoon : ScriptableObject, IBoon, IOfferingPrerequisites
     {
         [SerializeField]
         private string displayName;
@@ -45,6 +45,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         public BoonKind Kind => BoonKind.AbilityUpgrade;
 
         public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public OfferingPrerequisite[] Prerequisites =>
+            this.prerequisites ?? System.Array.Empty<OfferingPrerequisite>();
 
         public bool CanApply(IRunHost host)
         {

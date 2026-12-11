@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
@@ -12,5 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         void Mark(HealOffering heal);
 
         void Clear();
+
+        void CopyTo(List<HealOffering> destination);
     }
 }

@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
     [CreateAssetMenu(
         fileName = "MaxHealthBoon",
         menuName = "Action Platformer/Boons/Max Health")]
-    public sealed class MaxHealthBoon : ScriptableObject, IBoon, IHealingSource
+    public sealed class MaxHealthBoon : ScriptableObject, IBoon, IHealingSource, IOfferingPrerequisites
     {
         [SerializeField]
         private string displayName;
@@ -49,6 +49,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         public float Amount => this.amount;
 
         public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public OfferingPrerequisite[] Prerequisites =>
+            this.prerequisites ?? System.Array.Empty<OfferingPrerequisite>();
 
         public bool CanApply(IRunHost host)
         {

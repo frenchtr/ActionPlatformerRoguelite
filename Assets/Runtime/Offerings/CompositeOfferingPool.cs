@@ -74,6 +74,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             return candidates[random.Next(candidates.Count)];
         }
 
+        public List<IBoon> CollectEligibleBoons(IRunHost host)
+        {
+            return this.CollectBoons(host, null);
+        }
+
         public HealOffering DrawHeal(IRunHost host, System.Random random = null)
         {
             var candidates = this.CollectHeals(host, null);
