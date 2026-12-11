@@ -1561,6 +1561,7 @@ MonoBehaviour:
   weaponsRoot: {fileID: 1762628031676211611}
   damage: 35
   riposteDamageMultiplier: 1.5
+  heavyHoldSeconds: 0.18
 --- !u!114 &8620611498795473076
 MonoBehaviour:
   m_ObjectHideFlags: 0
