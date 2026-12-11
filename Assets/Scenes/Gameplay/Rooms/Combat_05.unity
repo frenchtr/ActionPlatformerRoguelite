@@ -1112,6 +1112,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 8527947900205432053, guid: 51001989843b068439690f9f834d37b0, type: 3}
+      propertyPath: roomId
+      value: Combat_05
+      objectReference: {fileID: 0}
     - target: {fileID: 922771426428937794, guid: 51001989843b068439690f9f834d37b0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

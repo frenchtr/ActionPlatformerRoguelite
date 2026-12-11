@@ -393,7 +393,7 @@ Transform:
   m_GameObject: {fileID: 568590951287163935}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 60, y: 0, z: 0}
+  m_LocalPosition: {x: 14, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -475,6 +475,7 @@ Transform:
   m_Children:
   - {fileID: 5396711205007431082}
   - {fileID: 1593862739852388327}
+  - {fileID: 9100112233445566773}
   m_Father: {fileID: 7977586762519470680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2005562559340457482
@@ -529,7 +530,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 120, y: 10, z: 10}
+  m_Size: {x: 40, y: 10, z: 10}
   m_Center: {x: 0, y: 5, z: 0}
 --- !u!114 &4883324677409260099
 MonoBehaviour:
@@ -569,7 +570,7 @@ Transform:
   m_GameObject: {fileID: 2010477677985782037}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -60, y: 0, z: 0}
+  m_LocalPosition: {x: -14, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -725,6 +726,7 @@ GameObject:
   - component: {fileID: 7977586762519470680}
   - component: {fileID: 1687105486450148484}
   - component: {fileID: 7240483476806215603}
+  - component: {fileID: 9100112233445566771}
   m_Layer: 0
   m_Name: EnchantedForestGate
   m_TagString: Untagged
@@ -789,6 +791,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule
   next: {fileID: 5468373425605968734}
   previous: {fileID: 6162957102728985089}
+--- !u!114 &9100112233445566771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2854059592950277171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e738054da97e01d468db60448a9dcb38, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates.Gate
+  levelModule: {fileID: 7240483476806215603}
+  throatTrigger: {fileID: 9100112233445566774}
+  playerTag: Player
 --- !u!1 &3574211322101014638
 GameObject:
   m_ObjectHideFlags: 0
@@ -14054,3 +14071,69 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1055885693845465065, guid: 2191a9fb84e85b74984f223551d85ee2, type: 3}
   m_PrefabInstance: {fileID: 9180051260169568651}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &9100112233445566772
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9100112233445566773}
+  - component: {fileID: 9100112233445566774}
+  - component: {fileID: 9100112233445566775}
+  m_Layer: 0
+  m_Name: ThroatTrigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9100112233445566773
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100112233445566772}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2316687015032505867}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9100112233445566774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100112233445566772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 881fb1a1b5dd4fa48e2b82087c481d13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Trigger
+--- !u!65 &9100112233445566775
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100112233445566772}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 8, y: 8, z: 6}
+  m_Center: {x: 0, y: 4, z: 0}
