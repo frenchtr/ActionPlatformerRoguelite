@@ -1,6 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         HealthBehaviour Health { get; }
 
-        OfferingHostBehaviour OfferingHost { get; }
+        RunHostBehaviour RunHost { get; }
 
         GoldWalletBehaviour GoldWallet { get; }
     }

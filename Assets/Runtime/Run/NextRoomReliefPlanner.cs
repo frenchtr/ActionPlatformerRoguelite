@@ -6,9 +6,11 @@ using Random = System.Random;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
     /// <summary>
-    /// Re-rolls the next scheduled Horde after the player has fought.
+    /// Re-scores the next scheduled Horde after a room clears.
     /// An Elite, Event, Rest, Shop, Crossroads, or Boss already in that slot stays.
     /// The room after a Crossroads stays too — that slot belongs to the path slate.
+    /// A Horde that still wins the score is left alone.
+    /// Rest, Shop, Event, and Crossroads may replace it.
     /// </summary>
     public static class NextRoomReliefPlanner
     {
@@ -23,9 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public static bool TryPlan(
             IReadOnlyList<RoomType> midRooms,
             int nextMidIndex,
-            int consecutiveCombatRooms,
-            float healthFraction,
-            HardStretchReliefSettings settings,
+            in RoomPacingPortrait portrait,
+            RoomPacingSettings settings,
             RunRoomSequenceRecipe recipe,
             Random random,
             out RoomType replacementType,
@@ -49,27 +50,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return false;
             }
 
-            if (!HardStretchRelief.IsHardStretch(consecutiveCombatRooms, healthFraction, settings))
-            {
-                return false;
-            }
-
             var weights = EncounterChainBuilder.CopyBaseWeights(recipe);
-            HardStretchRelief.ApplyWeights(weights, consecutiveCombatRooms, healthFraction, settings);
+            RoomOfferUtility.Apply(weights, portrait, settings);
             ZeroIllegal(weights, midRooms, nextMidIndex);
 
-            if (!EncounterChainBuilder.TrySampleMidType(weights, random, out var picked))
+            if (!EncounterChainBuilder.TrySamplePacedOffer(weights, random, out var picked))
             {
                 return false;
             }
 
-            if (picked != RoomType.Rest && picked != RoomType.Shop)
+            if (picked != RoomType.Rest
+                && picked != RoomType.Shop
+                && picked != RoomType.Event
+                && picked != RoomType.Crossroads)
             {
                 return false;
             }
 
             replacementType = picked;
-            sceneName = EncounterChainBuilder.PickSceneNameFor(recipe, picked, nextMidIndex, random);
+            sceneName = picked == RoomType.Crossroads
+                ? CrossroadsScene(recipe)
+                : EncounterChainBuilder.PickSceneNameFor(recipe, picked, nextMidIndex, random);
             return !string.IsNullOrEmpty(sceneName);
         }
 
@@ -79,8 +80,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public static bool TryPlanFromChain(
             EncounterChain chain,
             int currentChainIndex,
-            float healthFraction,
-            HardStretchReliefSettings settings,
+            in RoomPacingPortrait portrait,
+            RoomPacingSettings settings,
             RunRoomSequenceRecipe recipe,
             int runSeed,
             out int chainIndex,
@@ -102,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             var currentMidIndex = IndexOf(chainIndices, currentChainIndex);
-            if (currentMidIndex < 0 || !HardStretchRelief.IsCombat(midRooms[currentMidIndex]))
+            if (currentMidIndex < 0)
             {
                 return false;
             }
@@ -113,13 +114,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return false;
             }
 
-            var consecutive = HardStretchRelief.CountConsecutiveCombatEndingAt(midRooms, currentMidIndex);
             var random = new Random(MixSeed(runSeed, nextMidIndex));
             if (!TryPlan(
                     midRooms,
                     nextMidIndex,
-                    consecutive,
-                    healthFraction,
+                    portrait,
                     settings,
                     recipe,
                     random,
@@ -174,11 +173,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                     continue;
                 }
 
-                if (!EncounterChainBuilder.IsReplacementLegal(midRooms, nextMidIndex, type))
+                if (!IsRetargetCandidate(type)
+                    || !EncounterChainBuilder.IsReplacementLegal(midRooms, nextMidIndex, type))
                 {
                     weights[index] = 0f;
                 }
             }
+        }
+
+        private static bool IsRetargetCandidate(RoomType type)
+        {
+            return type == RoomType.Horde
+                || type == RoomType.Rest
+                || type == RoomType.Shop
+                || type == RoomType.Event
+                || type == RoomType.Crossroads;
+        }
+
+        private static string CrossroadsScene(RunRoomSequenceRecipe recipe)
+        {
+            var name = recipe != null ? recipe.CrossroadsSceneName : null;
+            return string.IsNullOrEmpty(name) ? "Crossroads" : name;
         }
 
         private static int IndexOf(List<int> chainIndices, int chainIndex)

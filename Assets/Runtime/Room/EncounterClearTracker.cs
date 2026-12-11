@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public bool HasPublishedCleared => this.publishedCleared;
 
+        public string RoomId => this.roomId;
+
         public void Configure(ISignalBus signalBus, string roomId)
         {
             this.bus = signalBus;

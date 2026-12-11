@@ -86,6 +86,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.chipBaselineCaptured = true;
         }
 
+        public void SetBaseline(float chipDamageFraction)
+        {
+            this.chipDamageFraction = Mathf.Clamp01(chipDamageFraction);
+            this.baselineChipDamageFraction = this.chipDamageFraction;
+            this.chipBaselineCaptured = true;
+        }
+
         public void ResetTuning()
         {
             this.CaptureBaseline();

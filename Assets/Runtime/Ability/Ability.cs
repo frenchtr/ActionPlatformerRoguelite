@@ -86,6 +86,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         public AbilityContext Context => this.context;
 
+        /// <summary>
+        /// Cast owner when no <see cref="AbilityCasterModule"/> is bound.
+        /// Weapon equip points this at the weapon root.
+        /// </summary>
+        public GameObject OwnerOverride { get; set; }
+
         public void BindCaster(AbilityCasterModule module)
         {
             this.caster = module;
@@ -467,6 +473,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.context.Phase = AbilityPhase.Idle;
         }
 
+        private GameObject ResolveCastOwner()
+        {
+            if (this.OwnerOverride != null)
+            {
+                return this.OwnerOverride;
+            }
+
+            if (this.caster != null)
+            {
+                return this.caster.gameObject;
+            }
+
+            return this.transform.root.gameObject;
+        }
+
         private float GetWindupDuration()
         {
             var max = 0f;
@@ -492,7 +513,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         private bool PassesConditions(bool reportDenial)
         {
             this.EnsureWired();
-            this.context.ResetForCast(this, this.caster, this.caster != null ? this.caster.gameObject : this.transform.root.gameObject);
+            this.context.ResetForCast(this, this.caster, this.ResolveCastOwner());
             this.context.Phase = AbilityPhase.CheckingConditions;
             for (var i = 0; i < this.conditions.Count; i++)
             {

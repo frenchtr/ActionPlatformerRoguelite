@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
 {
     public class EnemyPrefabContactDamageTests
     {
-        [TestCase("Assets/Runtime/Enemy/PatrolSlashEnemy.prefab")]
+        [TestCase("Assets/Runtime/Enemy/MeleeEnemy.prefab")]
         [TestCase("Assets/Runtime/Elite/Elite.prefab")]
         [TestCase("Assets/Runtime/Boss/Boss.prefab")]
         public void Prefab_HasNoContactDamage(string path)

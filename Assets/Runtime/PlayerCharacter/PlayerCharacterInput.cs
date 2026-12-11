@@ -41,6 +41,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private bool attackDown;
 
+        private bool attackWasHeld;
+
+        private bool attackHoldCancelled;
+
         private bool abilityDown;
 
         private bool blockDown;
@@ -85,10 +89,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.IsInputLocked())
             {
+                this.attackHoldCancelled = true;
                 this.jumpDown = false;
                 this.dashDown = false;
                 this.backstepDown = false;
                 this.attackDown = false;
+                this.attackWasHeld = false;
                 this.abilityDown = false;
                 this.blockDown = false;
                 this.interactDown = false;
@@ -135,16 +141,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             if (this.IsInputLocked())
             {
+                this.attackHoldCancelled = true;
                 this.jumpDown = false;
                 this.dashDown = false;
                 this.backstepDown = false;
                 this.attackDown = false;
+                this.attackWasHeld = false;
                 this.abilityDown = false;
                 this.blockDown = false;
                 this.interactDown = false;
-                this.Current = default;
-                return default;
+                var locked = new CharacterCommand { AttackCancelled = true };
+                this.Current = locked;
+                return locked;
             }
+
+            var pressed = this.attack != null && this.attack.IsPressed();
+            var attackCancelled = this.attackHoldCancelled;
+            var attackHeld = pressed && !attackCancelled;
+            if (attackCancelled && !pressed)
+            {
+                this.attackHoldCancelled = false;
+            }
+
+            var attackReleased = this.attackWasHeld && !attackHeld && !attackCancelled;
+            this.attackWasHeld = attackHeld;
 
             var command = new CharacterCommand
             {
@@ -155,6 +175,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 DashDown = this.dashDown,
                 BackstepDown = this.backstepDown,
                 AttackDown = this.attackDown,
+                AttackHeld = attackHeld,
+                AttackReleased = attackReleased,
+                AttackCancelled = attackCancelled,
                 AbilityDown = this.abilityDown,
                 AbilityHeld = this.ability != null && this.ability.IsPressed(),
                 BlockDown = this.blockDown,
@@ -262,10 +285,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.ApplyPlayerMapEnabled(!locked);
             if (locked)
             {
+                this.attackHoldCancelled = true;
                 this.jumpDown = false;
                 this.dashDown = false;
                 this.backstepDown = false;
                 this.attackDown = false;
+                this.attackWasHeld = false;
                 this.abilityDown = false;
                 this.blockDown = false;
                 this.interactDown = false;

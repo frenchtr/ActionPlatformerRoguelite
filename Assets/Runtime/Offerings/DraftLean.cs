@@ -6,14 +6,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
     public static class DraftLean
     {
         public static bool TryDraw(
-            IReadOnlyList<IOffering> candidates,
+            IReadOnlyList<OfferingChoice> candidates,
             IReadOnlyList<BuildTag> leanToward,
             IReadOnlyList<BuildTag> drop,
             int count,
             Random random,
-            out IReadOnlyList<IOffering> drawn)
+            out IReadOnlyList<OfferingChoice> drawn)
         {
-            drawn = Array.Empty<IOffering>();
+            drawn = Array.Empty<OfferingChoice>();
             if (count <= 0
                 || candidates == null
                 || random == null
@@ -23,23 +23,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
                 return false;
             }
 
-            var support = new List<IOffering>();
-            var wild = new List<IOffering>();
+            var support = new List<OfferingChoice>();
+            var wild = new List<OfferingChoice>();
             for (var i = 0; i < candidates.Count; i++)
             {
-                var offering = candidates[i];
-                if (offering == null || HasAny(offering, drop))
+                var choice = candidates[i];
+                if (choice == null || HasAny(choice, drop))
                 {
                     continue;
                 }
 
-                if (HasAny(offering, leanToward))
+                if (HasAny(choice, leanToward))
                 {
-                    support.Add(offering);
+                    support.Add(choice);
                 }
                 else
                 {
-                    wild.Add(offering);
+                    wild.Add(choice);
                 }
             }
 
@@ -50,10 +50,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
             var supportPick = support[random.Next(support.Count)];
             var wildPick = wild[random.Next(wild.Count)];
-            var remainder = new List<IOffering>(support.Count + wild.Count - 2);
+            var remainder = new List<OfferingChoice>(support.Count + wild.Count - 2);
             for (var i = 0; i < support.Count; i++)
             {
-                if (!ReferenceEquals(support[i], supportPick))
+                if (!SameAsset(support[i], supportPick))
                 {
                     remainder.Add(support[i]);
                 }
@@ -61,13 +61,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
             for (var i = 0; i < wild.Count; i++)
             {
-                if (!ReferenceEquals(wild[i], wildPick))
+                if (!SameAsset(wild[i], wildPick))
                 {
                     remainder.Add(wild[i]);
                 }
             }
 
-            var result = new IOffering[count];
+            var result = new OfferingChoice[count];
             result[0] = supportPick;
             result[1] = wildPick;
             for (var i = 2; i < count; i++)
@@ -87,14 +87,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
             return true;
         }
 
-        private static bool HasAny(IOffering offering, IReadOnlyList<BuildTag> tags)
+        private static bool SameAsset(OfferingChoice left, OfferingChoice right)
         {
-            if (tags == null || tags.Count == 0)
+            return left != null && right != null && ReferenceEquals(left.Asset, right.Asset);
+        }
+
+        private static bool HasAny(OfferingChoice choice, IReadOnlyList<BuildTag> tags)
+        {
+            if (choice == null || tags == null || tags.Count == 0)
             {
                 return false;
             }
 
-            var owned = offering.Tags;
+            var owned = choice.Tags;
             if (owned == null)
             {
                 return false;

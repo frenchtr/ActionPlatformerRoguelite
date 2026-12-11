@@ -10,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 {
@@ -198,7 +199,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         }
 
         [Test]
-        public void ClearOfferingBuild_RemovesBarrierWithoutDispel_SoNextHitDamagesHealth()
+        public void ClearBoonBuild_RemovesBarrierWithoutDispel_SoNextHitDamagesHealth()
         {
             var inventory = new RelicInventory();
             var host = new FakeHost(inventory, this.bank);
@@ -206,7 +207,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             relic.Apply(host);
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(0));
             Assert.That(inventory.Owns(relic), Is.False);
@@ -352,7 +353,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             method.Invoke(target, null);
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IConditionBank bank;

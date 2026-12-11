@@ -28,10 +28,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         private AudioService service;
 
+        private IPlayerAudioSettingsStore settingsStore;
+
+        internal IPlayerAudioSettingsStore SettingsStore
+        {
+            get => this.settingsStore ??= new PlayerAudioSettingsPrefsStore();
+            set => this.settingsStore = value;
+        }
+
         public void Initialize()
         {
             this.service ??= new AudioService(this.mixer, this.BuildSnapshotMap());
             this.service.Initialize();
+            // AudioService.Initialize forces every exposed trim to 0 dB. Reapply the
+            // player's saved levels after that reset so a relaunch keeps their mix.
+            this.SettingsStore.Load().Apply(this);
         }
 
         public void Dispose()
