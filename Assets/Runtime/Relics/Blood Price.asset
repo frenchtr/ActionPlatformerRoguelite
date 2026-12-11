@@ -13,16 +13,22 @@ MonoBehaviour:
   m_Name: Blood Price
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: blood-price
-  displayName: Blood Price
-  description: Abilities cost health instead of mana. Power traded for your own blood.
+  displayName: Blood Pact
+  description: Abilities spend health instead of mana, and they hit twice as hard.
   icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
   effects:
   - {fileID: 2000000001}
+  - {fileID: 2000000002}
   requiresMetaUnlock: 0
   leanToward:
   - 0
   drop:
   - 1
+  rule: 1
+  rulePrimary: 0
+  ruleSecondary: 0
+  weaponFilter: 0
+  requiresVerb: 0
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35,3 +41,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55eb5ca8bca54e6297f591d86b36029e, type: 3}
   m_Name: Blood Price Health Cost
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ConvertAbilityCostToHealthEffectTemplate
+--- !u!114 &2000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Blood Pact Ability Damage
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
+  statTarget: 4
+  mode: 1
+  value: 1
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0
