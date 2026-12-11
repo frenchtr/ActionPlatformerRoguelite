@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -45,6 +46,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [HideInInspector]
         private string hubWestGateSceneName;
 
+        [Header("Room pacing")]
+        [SerializeField]
+        [Tooltip("Utility scores and intensity for the rooms offered next.")]
+        private RoomPacingSettings roomPacing = RoomPacingSettings.Default;
+
         [Header("Run")]
         [SerializeField]
         private bool beginOnStart;
@@ -83,9 +89,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>Alias for agent scripts / older call sites.</summary>
         public ModuleStreamer RoomLoader => this.Streamer;
 
+        public EncounterChainNavigator Navigator => this.driver?.Navigator;
+
+        public EncounterChainDefinition EncounterChainDefinition =>
+            this.driver?.EncounterChainDefinition ?? this.encounterChainDefinition;
+
+        public RunRoomSequenceRecipe RoomSequenceRecipe =>
+            this.driver?.RoomSequenceRecipe ?? this.roomSequenceRecipe;
+
+        private void LateUpdate()
+        {
+            if (this.driver == null || !this.driver.RunActive)
+            {
+                return;
+            }
+
+            var observation = default(PacingObservation);
+            if (this.driver.ThreatAllowed)
+            {
+                var sample = IntensityField.Measure(this.playerRoot, this.driver.PacingSettings.SurroundRadius);
+                observation = PacingObservation.FromSample(sample);
+            }
+
+            this.driver.TickPacing(Time.deltaTime, observation);
+        }
+
         private void Awake()
         {
             this.EnsureDriver();
+            PlayableBoundsKillShell.EnsureExists(this.transform);
+            RoomEnemyContainment.EnsureExists(this.transform);
         }
 
         private void OnEnable()
@@ -113,9 +146,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return this.EnsureDriver().RecoverFromDeathAsync();
         }
 
+        /// <summary>
+        /// Re-arms the advance seam after Crossroads promotes a branch candidate into the chain.
+        /// </summary>
+        public Task RewireSeamAsync()
+        {
+            return this.EnsureDriver().RewireSeamAsync();
+        }
+
         public Task ReturnHomeAsync()
         {
             return this.EnsureDriver().ReturnHomeAsync();
+        }
+
+        public bool EndlessActive => this.driver != null && this.driver.EndlessActive;
+
+        public float CurrentEnemyHealthMultiplier =>
+            this.driver != null ? this.driver.CurrentEnemyHealthMultiplier : 1f;
+
+        public float CurrentEnemyDamageMultiplier =>
+            this.driver != null ? this.driver.CurrentEnemyDamageMultiplier : 1f;
+
+        public Task ContinueEndlessAsync()
+        {
+            return this.EnsureDriver().ContinueEndlessAsync();
         }
 
         private RunDriver EnsureDriver()
@@ -151,6 +205,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.runEndTracker,
                 this.runMetaBootstrap,
                 this.signalBus);
+            this.driver.PacingSettings = this.roomPacing.ResolveUnset();
         }
 
         private void ResolveDependencies()

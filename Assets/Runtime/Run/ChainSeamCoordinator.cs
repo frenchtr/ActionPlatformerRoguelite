@@ -43,6 +43,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>Raised after the wired room unlocks inhabitants (or trailing-hub check is ready).</summary>
         public Action RoomEnteredAfterUnlock { get; set; }
 
+        /// <summary>
+        /// Raised with the chain index and module about to unlock, before inhabitants wake.
+        /// </summary>
+        public Action<int, LevelModule> BeforeInhabitantsUnlock { get; set; }
+
         public Task WireAdvanceListenerAsync()
         {
             return this.WireAdvanceListenerAsync(this.CurrentStreamingEpoch());
@@ -93,13 +98,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (roomType == RoomType.Gate && streamer.TryGetGate(targetIndex, out var gate))
             {
                 this.wiredGate = gate;
+                // Subscribe before arming so SetThroatArmed catch-up (player already past throat
+                // after a late Crossroads promote) still advances the chain.
+                gate.PlayerPassedThroat += this.OnGatePlayerPassedThroat;
                 // A gate already passed this run keeps its west door shut. Arming it for
                 // the next Hub exit has to open that side again.
                 gate.RearmAirlock();
                 gate.SetThroatArmed(true);
-                gate.PlayerPassedThroat += this.OnGatePlayerPassedThroat;
 
-                if (gate.IsPlayerInThroat())
+                if (!gate.AirlockEngaged
+                    && (gate.IsPlayerInThroat() || gate.IsPlayerPastThroat()))
                 {
                     this.OnGatePlayerPassedThroat(gate);
                 }
@@ -136,6 +144,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             if (streamer.TryGet(targetIndex, out var existing) && existing != null)
             {
                 return true;
+            }
+
+            // Crossroads suspends the chosen room until PortalGate commit promotes it.
+            // Portal throat advance can race that promote — wait briefly for the slot.
+            if (streamer.IsChainIndexSuspended(targetIndex))
+            {
+                const int maxYields = 120;
+                for (var i = 0; i < maxYields; i++)
+                {
+                    await Task.Yield();
+                    if (!this.IsStreamingCurrent(capturedEpoch))
+                    {
+                        return false;
+                    }
+
+                    if (streamer.TryGet(targetIndex, out existing) && existing != null)
+                    {
+                        return true;
+                    }
+
+                    if (!streamer.IsChainIndexSuspended(targetIndex))
+                    {
+                        break;
+                    }
+                }
+
+                if (streamer.TryGet(targetIndex, out existing) && existing != null)
+                {
+                    return true;
+                }
             }
 
             LevelModule previous = null;
@@ -207,6 +245,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            this.BeforeInhabitantsUnlock?.Invoke(gateIndex + 1, nextModule);
+
             var room = nextModule.GetComponent<RoomModule>()
                        ?? nextModule.GetComponentInChildren<RoomModule>(true);
             if (room != null)
@@ -253,6 +293,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             // Rooms wired directly (no Gate seam) still unlock on enter.
+            var module = room.GetComponentInParent<LevelModule>(true);
+            this.BeforeInhabitantsUnlock?.Invoke(this.navigator.WiredAdvanceTargetIndex, module);
             room.UnlockInhabitants();
             this.RoomEnteredAfterUnlock?.Invoke();
         }

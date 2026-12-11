@@ -95,7 +95,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
                 return amount;
             }
 
-            var spent = Mathf.Min(amount, pool.Current.Value);
+            // Half of each hit can be paid from mana. The rest still lands on health,
+            // so the barrier is a buffer and not a substitute for spacing.
+            var absorbable = amount * 0.5f;
+            var spent = Mathf.Min(absorbable, pool.Current.Value);
+            if (spent <= 0f)
+            {
+                return amount;
+            }
+
             pool.Spend(this, spent);
             return amount - spent;
         }

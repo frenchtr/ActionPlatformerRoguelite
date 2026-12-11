@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
-    public class JumpModule : CharacterModule
+    public class JumpModule : CharacterModule, IJumpTuning
     {
         public float JumpSpeed = 12f;
         public float AirJumpSpeed = 12f;
@@ -53,6 +53,105 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool jumpActiveForCut;
 
         private bool wasAirborne;
+
+        private bool jumpBaselinesCaptured;
+        private float baselineJumpSpeed;
+        private float baselineAirJumpSpeed;
+        private int baselineMaxAirJumps;
+        private float baselineWallJumpUpSpeed;
+        private float baselineWallJumpPushSpeed;
+        private float baselineCoyoteTime;
+        private float baselineBufferTime;
+        private float baselineJumpCutMultiplier;
+
+        float IJumpTuning.JumpSpeed
+        {
+            get => this.JumpSpeed;
+            set => this.JumpSpeed = value;
+        }
+
+        float IJumpTuning.AirJumpSpeed
+        {
+            get => this.AirJumpSpeed;
+            set => this.AirJumpSpeed = value;
+        }
+
+        int IJumpTuning.MaxAirJumps
+        {
+            get => this.MaxAirJumps;
+            set => this.MaxAirJumps = Mathf.Max(0, value);
+        }
+
+        float IJumpTuning.WallJumpUpSpeed
+        {
+            get => this.WallJumpUpSpeed;
+            set => this.WallJumpUpSpeed = value;
+        }
+
+        float IJumpTuning.WallJumpPushSpeed
+        {
+            get => this.WallJumpPushSpeed;
+            set => this.WallJumpPushSpeed = value;
+        }
+
+        float IJumpTuning.CoyoteTime
+        {
+            get => this.CoyoteTime;
+            set => this.CoyoteTime = Mathf.Max(0f, value);
+        }
+
+        float IJumpTuning.BufferTime
+        {
+            get => this.BufferTime;
+            set => this.BufferTime = Mathf.Max(0f, value);
+        }
+
+        float IJumpTuning.JumpCutMultiplier
+        {
+            get => this.JumpCutMultiplier;
+            set => this.JumpCutMultiplier = Mathf.Clamp01(value);
+        }
+
+        private void Awake()
+        {
+            this.CaptureJumpBaselines();
+        }
+
+        public void ResetTuning()
+        {
+            this.CaptureJumpBaselines();
+            if (!this.jumpBaselinesCaptured)
+            {
+                return;
+            }
+
+            this.JumpSpeed = this.baselineJumpSpeed;
+            this.AirJumpSpeed = this.baselineAirJumpSpeed;
+            this.MaxAirJumps = this.baselineMaxAirJumps;
+            this.WallJumpUpSpeed = this.baselineWallJumpUpSpeed;
+            this.WallJumpPushSpeed = this.baselineWallJumpPushSpeed;
+            this.CoyoteTime = this.baselineCoyoteTime;
+            this.BufferTime = this.baselineBufferTime;
+            this.JumpCutMultiplier = this.baselineJumpCutMultiplier;
+        }
+
+        private void CaptureJumpBaselines()
+        {
+            if (this.jumpBaselinesCaptured)
+            {
+                return;
+            }
+
+            this.baselineJumpSpeed = this.JumpSpeed;
+            this.baselineAirJumpSpeed = this.AirJumpSpeed;
+            this.baselineMaxAirJumps = this.MaxAirJumps;
+            this.baselineWallJumpUpSpeed = this.WallJumpUpSpeed;
+            this.baselineWallJumpPushSpeed = this.WallJumpPushSpeed;
+            this.baselineCoyoteTime = this.CoyoteTime;
+            this.baselineBufferTime = this.BufferTime;
+            this.baselineJumpCutMultiplier = this.JumpCutMultiplier;
+            this.jumpBaselinesCaptured = true;
+        }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
