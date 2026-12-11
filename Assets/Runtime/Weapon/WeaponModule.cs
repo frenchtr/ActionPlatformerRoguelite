@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -57,6 +58,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private BowDrawFeedback drawFeedback;
         private BowPresentation bowPresentation;
         private BowFeedbackAudio bowAudio;
+        private BowDrawManeuver drawManeuver;
+        private MoveModule move;
+        private JumpModule jump;
+        private DashModule dash;
+        private BackstepModule backstep;
+        private StatModifier drawMoveModifier;
+        private static readonly PriorityModifierGroup DrawMoveGroup = new(1000);
         private bool attackHeld;
         private bool chainShotQueued;
         private bool chainShotHeld;
@@ -133,6 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         private void OnDestroy()
         {
+            this.ClearDrawManeuver();
             if (this.damageStat != null)
             {
                 this.damageStat.Changed -= this.OnDamageChanged;
@@ -424,6 +433,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.drawFeedback?.Present(this.FacingSign, context.DeltaTime);
+            this.ApplyDrawManeuver();
+        }
+
+        public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
+        {
+            if (!this.IsDrawing)
+            {
+                return;
+            }
+
+            this.ResolveManeuverModules();
+            var dashed = this.dash != null && this.dash.isActiveAndEnabled && this.dash.IsDashing;
+            var steppedBack = this.backstep != null && this.backstep.isActiveAndEnabled && this.backstep.IsBackstepping;
+            if (!dashed && !steppedBack)
+            {
+                return;
+            }
+
+            this.CancelDraw();
+            this.ApplyDrawManeuver();
         }
 
         private void DriveAttack(CharacterSimulationContext context)
@@ -436,13 +465,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             if (context.Command.AttackCancelled)
             {
-                if (trigger is ChargeOnHoldTrigger cancelled)
-                {
-                    cancelled.Cancel();
-                }
-
-                this.attackHeld = false;
-                this.chainShotQueued = false;
+                this.CancelDraw();
                 return;
             }
 
@@ -628,7 +651,81 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.drawFeedback = host.GetComponent<BowDrawFeedback>();
             this.bowPresentation = host.GetComponent<BowPresentation>();
             this.bowAudio = host.GetComponent<BowFeedbackAudio>();
+            this.drawManeuver = host.GetComponent<BowDrawManeuver>();
             this.BindSwipeFeedback();
+        }
+
+        private void ResolveManeuverModules()
+        {
+            if (this.move == null)
+            {
+                this.move = this.GetComponent<MoveModule>();
+            }
+
+            if (this.jump == null)
+            {
+                this.jump = this.GetComponent<JumpModule>();
+            }
+
+            if (this.dash == null)
+            {
+                this.dash = this.GetComponent<DashModule>();
+            }
+
+            if (this.backstep == null)
+            {
+                this.backstep = this.GetComponent<BackstepModule>();
+            }
+        }
+
+        private void ApplyDrawManeuver()
+        {
+            this.ResolveManeuverModules();
+            if (!this.IsDrawing || this.drawManeuver == null)
+            {
+                this.ClearDrawManeuver();
+                return;
+            }
+
+            var moveScale = this.drawManeuver.MoveSpeedScale;
+            var moveStat = this.move != null ? this.move.MoveSpeed : null;
+            if (moveStat != null
+                && (this.drawMoveModifier == null || !Mathf.Approximately(this.drawMoveModifier.Value, moveScale)))
+            {
+                moveStat.RemoveModifiersFromSource(this);
+                this.drawMoveModifier = new StatModifier(
+                    DrawMoveGroup,
+                    ModifierStackingMode.Multiplicative,
+                    moveScale,
+                    this);
+                moveStat.AddModifier(this.drawMoveModifier);
+            }
+
+            if (this.jump != null)
+            {
+                this.jump.HeightScale = this.drawManeuver.JumpHeightScale;
+            }
+        }
+
+        private void ClearDrawManeuver()
+        {
+            if (this.move != null && this.move.MoveSpeed != null)
+            {
+                this.move.MoveSpeed.RemoveModifiersFromSource(this);
+            }
+
+            this.drawMoveModifier = null;
+            if (this.jump != null)
+            {
+                this.jump.HeightScale = 1f;
+            }
+        }
+
+        private void CancelDraw()
+        {
+            this.charge?.Cancel();
+            this.attackHeld = false;
+            this.chainShotQueued = false;
         }
 
         /// <summary>

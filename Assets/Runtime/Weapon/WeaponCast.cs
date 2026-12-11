@@ -119,6 +119,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 shot.AddComponent<BowDrawFeedback>();
             }
 
+            if (shot.GetComponent<BowDrawManeuver>() == null)
+            {
+                shot.AddComponent<BowDrawManeuver>();
+            }
+
             if (shot.GetComponent<ImpactShakeEffect>() == null)
             {
                 shot.AddComponent<ImpactShakeEffect>();
