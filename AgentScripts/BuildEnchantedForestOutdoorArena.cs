@@ -72,15 +72,13 @@ public static class BuildEnchantedForestOutdoorArena
             }
         }
 
-        // Threshold stones only — leave the fight floor open grass.
-        for (var x = -HalfWidth - 1f; x <= -HalfWidth + 3f; x += 2.5f)
+        // Continuous through-path on the door track so Gate (and other rooms) can snap edge-to-edge.
+        var pathIndex = 0;
+        for (var x = -HalfWidth - 1f; x <= HalfWidth + 1f + 0.01f; x += 2.5f)
         {
-            Place("SM_Env_Footpath_01", new Vector3(x, 0f, 1.25f), Vector3.zero, parent, "PolygonElvenRealm");
-        }
-
-        for (var x = HalfWidth - 3f; x <= HalfWidth + 1f; x += 2.5f)
-        {
-            Place("SM_Env_Footpath_02", new Vector3(x, 0f, 1.25f), Vector3.zero, parent, "PolygonElvenRealm");
+            var tile = pathIndex % 2 == 0 ? "SM_Env_Footpath_01" : "SM_Env_Footpath_02";
+            Place(tile, new Vector3(x, 0f, 1.25f), Vector3.zero, parent, "PolygonElvenRealm");
+            pathIndex++;
         }
     }
 
