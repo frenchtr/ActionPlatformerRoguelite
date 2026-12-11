@@ -497,7 +497,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             var normalized = 0f;
             var clip = this.weapon.RangedAttackClip;
             var length = clip != null ? clip.length : 0f;
-            var loose = this.StrikeTime();
+            var loose = this.StrikeSeconds(this.ActiveWeaponSet());
             if (this.weapon.BowPoseIsLoose)
             {
                 normalized = length <= CharacterAnimationPose.WeightSnap ? 0f : Mathf.Clamp01(loose / length);
