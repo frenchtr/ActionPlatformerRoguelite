@@ -274,7 +274,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
             var target = this.selected ? this.selectedLightIntensity : this.idleLightIntensity;
             var shouldAnimate = animate
-                && Application.isPlaying
+                && UnityEngine.Application.isPlaying
                 && this.lightIntensityTweenSettings.duration > 0f;
 
             for (var i = 0; i < this.feedbackLights.Length; i++)
