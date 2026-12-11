@@ -1,0 +1,68 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+using UnityEngine.Serialization;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
+{
+    /// <summary>
+    /// Player root composition that registers into <see cref="ScriptablePlayerService"/>.
+    /// </summary>
+    [DefaultExecutionOrder(-4000)]
+    public sealed class PlayerCharacter : MonoBehaviour, IPlayer
+    {
+        [SerializeField]
+        private ScriptablePlayerService playerService;
+
+        [SerializeField]
+        private HealthBehaviour health;
+
+        [SerializeField]
+        [FormerlySerializedAs("offeringHost")]
+        private RunHostBehaviour runHost;
+
+        [SerializeField]
+        private GoldWalletBehaviour goldWallet;
+
+        public Transform Root => this.transform;
+
+        public HealthBehaviour Health => this.health;
+
+        public RunHostBehaviour RunHost => this.runHost;
+
+        public GoldWalletBehaviour GoldWallet => this.goldWallet;
+
+        private void Awake()
+        {
+            this.ResolveReferences();
+            this.playerService?.Bind(this);
+        }
+
+        private void OnDestroy()
+        {
+            this.playerService?.Clear(this);
+        }
+
+        private void ResolveReferences()
+        {
+            if (this.health == null)
+            {
+                this.health = this.GetComponent<HealthBehaviour>()
+                    ?? this.GetComponentInChildren<HealthBehaviour>(true);
+            }
+
+            if (this.runHost == null)
+            {
+                this.runHost = this.GetComponent<RunHostBehaviour>()
+                    ?? this.GetComponentInChildren<RunHostBehaviour>(true);
+            }
+
+            if (this.goldWallet == null)
+            {
+                this.goldWallet = this.GetComponent<GoldWalletBehaviour>()
+                    ?? this.GetComponentInChildren<GoldWalletBehaviour>(true);
+            }
+        }
+    }
+}

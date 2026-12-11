@@ -51,6 +51,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana
             this.signalBus?.Publish(signal);
         }
 
+        /// <summary>
+        /// Publishes <see cref="ManaDeniedSignal"/> without changing current mana.
+        /// </summary>
+        public void NotifySpendRejected(IManaSpendSource source)
+        {
+            this.signalBus?.Publish(new ManaDeniedSignal
+            {
+                Source = source,
+                Target = this.entity,
+            });
+        }
+
         public void Restore(IManaRestoreSource source, float amount)
         {
             this.current.Base = Mathf.Clamp(this.current.Base + amount, 0f, this.maximum.Value);
