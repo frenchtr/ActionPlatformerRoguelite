@@ -783,6 +783,7 @@ GameObject:
   - component: {fileID: 22089980668779661}
   - component: {fileID: 3985084959001399241}
   - component: {fileID: 8620611498795473076}
+  - component: {fileID: 7077215811571583085}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -1919,6 +1920,7 @@ MonoBehaviour:
   movement: {fileID: 312712818645941360}
   dash: {fileID: 6928574285142783058}
   backstep: {fileID: 6612048391827364502}
+  plunge: {fileID: 7077215811571583085}
   weapon: {fileID: 3985084959001399241}
   block: {fileID: 7418293056184729301}
   defeat: {fileID: 979446052673013748}
@@ -1976,6 +1978,18 @@ MonoBehaviour:
   - {fileID: 6174021678463425861}
   - {fileID: 493609050637563956}
   flashDuration: 0.12
+--- !u!114 &7077215811571583085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8091a2b3c4d4e5f60718293a4b5c6d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlungeModule
 --- !u!1001 &493609050635292676
 PrefabInstance:
   m_ObjectHideFlags: 0

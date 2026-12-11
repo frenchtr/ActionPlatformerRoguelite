@@ -51,6 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 MoveAttack = Clip("MoveAttack_S", 0.8f, loop: false),
                 Block = Clip("Block", 1f, loop: true),
                 Death = Clip("Death", 1.2f, loop: false),
+                Plunge = Clip("Jump-Attack1", 0.8f, loop: false),
             };
 
             var controller = PlayerAnimatorBuilder.BuildController(set, this.controllerPath);
@@ -66,10 +67,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(controller.layers[0].stateMachine.anyStateTransitions, Is.Empty);
             Assert.That(controller.parameters.Any(parameter => parameter.name == "IsMoveSwinging"), Is.False);
             var machine = controller.layers[0].stateMachine;
-            Assert.That(machine.stateMachines, Has.Length.EqualTo(4));
+            Assert.That(machine.stateMachines, Has.Length.EqualTo(5));
             Assert.That(
                 machine.stateMachines.Select(child => child.stateMachine.name),
-                Is.EquivalentTo(new[] { "Locomotion", "Airborne", "Dash", "Backstep" }));
+                Is.EquivalentTo(new[] { "Locomotion", "Airborne", "Dash", "Backstep", "Plunge" }));
             Assert.That(machine.entryTransitions, Has.Length.EqualTo(1));
 
             var locomotion = Machine(machine, "Locomotion");
@@ -111,6 +112,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsDashing), Is.True);
             Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsGrounded), Is.True);
             Assert.That(dashExit.conditions.Any(condition => condition.mode == AnimatorConditionMode.IfNot && condition.parameter == CharacterAnimationParameters.IsBackstepping), Is.True);
+
+            var plunge = Machine(machine, "Plunge");
+            var knightPlunge = State(plunge, CharacterAnimationParameters.WeaponStateName(0));
+            Assert.That(knightPlunge.motion.name, Is.EqualTo("Jump-Attack1"));
+            var plungeEnter = TransitionTo(State(air, CharacterAnimationParameters.WeaponStateName(0)), plunge);
+            Assert.That(plungeEnter.conditions.Any(condition => condition.mode == AnimatorConditionMode.If && condition.parameter == CharacterAnimationParameters.IsPlunging), Is.True);
 
             var backstep = Machine(machine, "Backstep");
             var placed = machine.stateMachines.ToDictionary(child => child.stateMachine.name, child => child.position);

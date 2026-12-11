@@ -31,6 +31,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private BackstepModule backstep;
 
         [SerializeField]
+        private PlungeModule plunge;
+
+        [SerializeField]
         private WeaponModule weapon;
 
         [SerializeField]
@@ -185,6 +188,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 Grounded = this.groundedWeight >= 1f,
                 IsDashing = playerDashing || aiDashing,
                 IsBackstepping = this.backstep != null && this.backstep.IsBackstepping,
+                IsPlunging = this.plunge != null && this.plunge.IsPlunging,
                 IsSwinging = swinging,
                 IsBlocking = this.block != null && this.block.IsBlocking,
                 Dead = (this.defeat != null && this.defeat.IsPlaying) || this.IsHealthDead(),
@@ -272,6 +276,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.animator.SetBool(CharacterAnimationParameters.IsSwinging, sample.IsSwinging);
             this.animator.SetBool(CharacterAnimationParameters.IsDashing, sample.IsDashing);
             this.animator.SetBool(CharacterAnimationParameters.IsBackstepping, sample.IsBackstepping);
+            this.animator.SetBool(CharacterAnimationParameters.IsPlunging, sample.IsPlunging);
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
@@ -756,6 +761,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.backstep == null)
             {
                 this.backstep = this.GetComponent<BackstepModule>();
+            }
+
+            if (this.plunge == null)
+            {
+                this.plunge = this.GetComponent<PlungeModule>();
             }
 
             if (this.weapon == null)

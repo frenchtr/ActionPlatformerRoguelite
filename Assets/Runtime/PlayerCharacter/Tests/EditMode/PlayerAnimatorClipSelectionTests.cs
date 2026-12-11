@@ -25,6 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(clips.DashTravel), Does.Not.Contain("_S"));
             Assert.That(DashRootMotion.HorizontalSpeed(clips.DashTravel), Is.GreaterThan(DashRootMotion.DeltaEpsilon));
             Assert.That(AssetDatabase.GetAssetPath(clips.Backstep), Does.Contain("Knight@DashBackward.FBX"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.Plunge), Does.Contain("Knight@Jump-Attack1.FBX"));
             Assert.That(AssetDatabase.GetAssetPath(clips.MoveAttack), Does.Contain("MoveAttack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Run), Does.Contain("Knight@Run."));
             Assert.That(AssetDatabase.GetAssetPath(clips.Jump), Does.Contain("Knight@Jump."));
