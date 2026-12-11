@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -50,6 +51,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
 
         [SerializeField]
         private SoundCue runVictoryStinger;
+
+        [SerializeField]
+        private SoundCue eliteVictoryStinger;
 
         [Header("Progression")]
         [SerializeField]
@@ -201,10 +205,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.scope.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.scope.Subscribe<BossEncounterStartedSignal>(this.OnBossStarted);
             this.scope.Subscribe<BossVictoryFanfareRequestedSignal>(this.OnVictoryFanfareRequested);
+            this.scope.Subscribe<EliteVictoryFanfareRequestedSignal>(this.OnEliteVictoryFanfareRequested);
             this.scope.Subscribe<RunEndedSignal>(this.OnRunEnded);
             this.scope.Subscribe<HubChromeAvailabilityChangedSignal>(this.OnHubChromeAvailabilityChanged);
             this.scope.Subscribe<LevelUpSignal>(this.OnLevelUp);
-            this.scope.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.scope.Subscribe<BoonGrantedSignal>(this.OnBoonGranted);
+            this.scope.Subscribe<OfferingResolvedSignal>(this.OnOfferingResolved);
             this.scope.Subscribe<RoomEnteredSignal>(this.OnRoomEntered);
             this.scope.Subscribe<RoomApproachSignal>(this.OnRoomApproach);
             this.scope.Subscribe<DamagedSignal>(this.OnDamaged);
@@ -248,6 +254,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
         {
             this.victoryFanfarePlayed = true;
             this.Play(this.runVictoryStinger);
+        }
+
+        private void OnEliteVictoryFanfareRequested(EliteVictoryFanfareRequestedSignal signal)
+        {
+            this.Play(this.eliteVictoryStinger);
         }
 
         private void OnRunEnded(RunEndedSignal signal)
@@ -294,11 +305,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
             this.Play(this.levelUpChime);
         }
 
-        private void OnOfferingTaken(OfferingTakenSignal signal)
+        private void OnBoonGranted(BoonGrantedSignal signal)
         {
             if (signal.Source == RunChoiceSource.Shop)
             {
                 this.Play(this.shopPurchase != null ? this.shopPurchase : this.offeringTaken);
+                return;
+            }
+
+            this.Play(this.offeringTaken);
+        }
+
+        private void OnOfferingResolved(OfferingResolvedSignal signal)
+        {
+            if (signal.GrantedBoon)
+            {
                 return;
             }
 

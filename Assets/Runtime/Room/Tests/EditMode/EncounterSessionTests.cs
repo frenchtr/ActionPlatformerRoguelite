@@ -222,6 +222,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void DebugForceCleared_PublishesOnce_WhenPublishIsSuppressed_AndALaterDeathDoesNot()
+        {
+            var script = new FakeScript { Suppress = true };
+            var session = new EncounterSession(script);
+            var bus = new SignalBus();
+            var published = new List<RoomClearedSignal>();
+            bus.Subscribe<RoomClearedSignal>(published.Add);
+            var trackedGo = new GameObject("Tracked");
+            try
+            {
+                var tracked = trackedGo.AddComponent<FakeHasHealthBehaviour>();
+                session.Configure(bus, "Endless");
+                session.SuppressClearFanfare = true;
+                session.OnHostEnabled(default, null);
+                session.Wake();
+                session.Tracker.Register(tracked.GetEntityId());
+                session.Tick(0.16f);
+
+                Assert.That(published, Is.Empty);
+                Assert.That(session.Phase, Is.EqualTo(EncounterSessionPhase.Armed));
+
+                Assert.That(session.DebugForceCleared(), Is.True);
+
+                Assert.That(published, Has.Count.EqualTo(1));
+                Assert.That(published[0].RoomId, Is.EqualTo("Endless"));
+                Assert.That(published[0].SuppressClearFanfare, Is.True);
+                Assert.That(session.Phase, Is.EqualTo(EncounterSessionPhase.Cleared));
+
+                Assert.That(session.DebugForceCleared(), Is.False);
+                bus.Publish(new DiedSignal { Target = tracked });
+                session.Tick(0.16f);
+
+                Assert.That(published, Has.Count.EqualTo(1));
+                Assert.That(script.DeathCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                Object.DestroyImmediate(trackedGo);
+            }
+        }
+
+        [Test]
         public void OnHostDisabled_DropsTheDeathSubscription()
         {
             var script = new FakeScript();

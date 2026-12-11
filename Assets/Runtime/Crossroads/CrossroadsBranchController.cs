@@ -335,6 +335,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             EncounterChainBuilder.PickCrossroadsDestinations(
                 this.recipe,
                 null,
+                RunPacingDebug.Portrait,
+                RunPacingDebug.Settings,
                 out var typeA,
                 out var typeB,
                 out this.sceneA,

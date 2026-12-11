@@ -8,7 +8,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool JumpDown;
         public bool JumpHeld;
         public bool DashDown;
+        /// <summary>Edge: Backstep pressed this consume. Retreat opposite facing.</summary>
+        public bool BackstepDown;
         public bool AttackDown;
+        /// <summary>Level: Attack is held. The equipped weapon decides what a hold does.</summary>
+        public bool AttackHeld;
+        /// <summary>Edge: Attack released this consume. A swing weapon releases into its light swing. Input lock does not set this.</summary>
+        public bool AttackReleased;
+        /// <summary>Latched when gameplay input locks during a hold. Drop the pending attack and do not fire.</summary>
+        public bool AttackCancelled;
         public bool AbilityDown;
         public bool AbilityHeld;
         /// <summary>Edge: Block pressed this consume. Used by APR-145 timed-block arming.</summary>

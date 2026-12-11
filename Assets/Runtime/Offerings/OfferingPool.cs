@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
@@ -7,16 +9,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
     [CreateAssetMenu(
         fileName = "OfferingPool",
         menuName = "Action Platformer/Offerings/Offering Pool")]
-    public sealed class OfferingPool : ScriptableObject, IOfferingProvider
+    public sealed class OfferingPool : ScriptableObject, IBoonProvider, IHealOfferingProvider
     {
         [SerializeField]
-        private OfferingDefinition[] offerings = Array.Empty<OfferingDefinition>();
+        private ScriptableObject[] offerings = Array.Empty<ScriptableObject>();
 
-        public IReadOnlyList<OfferingDefinition> Offerings => this.offerings;
+        public IReadOnlyList<ScriptableObject> Offerings => this.offerings;
 
-        public OfferingKind Kind => OfferingKind.Sustain;
+        public BoonKind Kind => BoonKind.StatUpgrade;
 
-        public void CollectCandidates(IOfferingHost host, ICollection<IOffering> into)
+        public void CollectBoons(IRunHost host, ICollection<IBoon> into)
         {
             if (into == null || this.offerings == null)
             {
@@ -25,18 +27,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
             for (var i = 0; i < this.offerings.Length; i++)
             {
-                var offering = this.offerings[i];
-                if (offering == null)
+                if (this.offerings[i] is not IBoon boon || !boon.CanApply(host))
                 {
                     continue;
                 }
 
-                if (!offering.CanOffer(host))
+                into.Add(boon);
+            }
+        }
+
+        public void CollectHeals(IRunHost host, ICollection<HealOffering> into)
+        {
+            if (into == null || this.offerings == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.offerings.Length; i++)
+            {
+                if (this.offerings[i] is not HealOffering heal || !heal.CanOffer(host))
                 {
                     continue;
                 }
 
-                into.Add(offering);
+                into.Add(heal);
             }
         }
     }

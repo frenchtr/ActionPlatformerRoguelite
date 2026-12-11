@@ -266,6 +266,7 @@ MonoBehaviour:
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   runController: {fileID: 202200868}
   shopStockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}
+  signatureAbilityCatalog: {fileID: 11400000, guid: a170000000000005a1b2c3d4e5f67805, type: 2}
 --- !u!1001 &271990491
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1128,7 +1129,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e4a94cb7dfe4698a11593aae8b626b9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.OfferingHostBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunHostBehaviour
 --- !u!1001 &7316405527188110203
 PrefabInstance:
   m_ObjectHideFlags: 0

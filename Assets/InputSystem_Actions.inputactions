@@ -107,6 +107,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "Backstep",
+                    "type": "Button",
+                    "id": "7a1c9e04-2b58-4d6f-9a31-8e5c0b7d4f12",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Ability",
                     "type": "Button",
                     "id": "e8f2a1c4-5b67-4d09-9e3a-7c1b0d6f82a5",
@@ -341,7 +351,18 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
-                    "action": "Dash",
+                    "action": "Backstep",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1c8e4a90-6d2b-4f17-a3e5-9b0c7d18e246",
+                    "path": "<Keyboard>/leftCtrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Backstep",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

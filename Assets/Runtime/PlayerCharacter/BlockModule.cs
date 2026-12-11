@@ -26,9 +26,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float chipDamageFraction = 0.5f;
 
         [SerializeField]
-        private BlockGuardFeedback guardFeedback;
-
-        [SerializeField]
         private DefenseSuccessFlash successFlash;
 
         [SerializeField]
@@ -89,6 +86,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.chipBaselineCaptured = true;
         }
 
+        public void SetBaseline(float chipDamageFraction)
+        {
+            this.chipDamageFraction = Mathf.Clamp01(chipDamageFraction);
+            this.baselineChipDamageFraction = this.chipDamageFraction;
+            this.chipBaselineCaptured = true;
+        }
+
         public void ResetTuning()
         {
             this.CaptureBaseline();
@@ -115,12 +119,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.health = this.GetComponent<HealthBehaviour>()
                 ?? this.GetComponentInChildren<HealthBehaviour>(true);
 
-            if (this.guardFeedback == null)
-            {
-                this.guardFeedback = this.GetComponent<BlockGuardFeedback>()
-                    ?? this.GetComponentInChildren<BlockGuardFeedback>(true);
-            }
-
             if (this.successFlash == null)
             {
                 this.successFlash = this.GetComponent<DefenseSuccessFlash>()
@@ -141,7 +139,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.IsBlocking = false;
             this.wasBlocking = false;
             this.ClearTimedBlockArm();
-            this.guardFeedback?.Hide();
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -156,8 +153,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.IsBlocking)
             {
-                this.guardFeedback?.Show(context.FacingSign);
-
                 if (context.Command.BlockDown)
                 {
                     this.TryArmTimedBlockFromWindows();
@@ -166,10 +161,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             else
             {
                 this.ClearTimedBlockArm();
-                if (this.wasBlocking)
-                {
-                    this.guardFeedback?.Hide();
-                }
             }
 
             this.wasBlocking = this.IsBlocking;

@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -179,6 +180,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             CollectionAssert.AreEqual(new[] { death }, this.audio.Played);
             Object.DestroyImmediate(victory);
             Object.DestroyImmediate(death);
+        }
+
+        [Test]
+        public void EliteVictoryFanfare_PlaysEliteCue_AndVictoryRunEndStillPlaysRunVictory()
+        {
+            var elite = ScriptableObject.CreateInstance<SoundCue>();
+            var victory = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "eliteVictoryStinger", elite);
+            SetPrivate(this.director, "runVictoryStinger", victory);
+
+            this.bus.Publish(new EliteVictoryFanfareRequestedSignal
+            {
+                Request = new EliteVictoryFanfareRequest(),
+            });
+
+            CollectionAssert.AreEqual(new[] { elite }, this.audio.Played);
+
+            this.audio.Played.Clear();
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+
+            Assert.AreEqual(AudioSnapshotId.RunEnd, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { victory }, this.audio.Played);
+            Object.DestroyImmediate(elite);
+            Object.DestroyImmediate(victory);
         }
 
         [Test]
@@ -741,8 +766,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             SetPrivate(this.director, "offeringTaken", offering);
             SetPrivate(this.director, "shopPurchase", shop);
 
-            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Offering });
-            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Shop });
+            this.bus.Publish(new BoonGrantedSignal { Source = RunChoiceSource.Offering });
+            this.bus.Publish(new BoonGrantedSignal { Source = RunChoiceSource.Shop });
 
             CollectionAssert.AreEqual(new[] { offering, shop }, this.audio.Played);
             Object.DestroyImmediate(offering);
@@ -790,13 +815,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             public List<SoundCue> Played { get; } = new();
 
+            public List<float> Volumes { get; } = new();
+
             public List<SoundCue> Stopped { get; } = new();
 
             public List<(SoundCue Cue, float Duration)> Crossfades { get; } = new();
 
             public AudioSnapshotId? LastSnapshot { get; set; }
 
-            public void Play(SoundCue cue) => this.Played.Add(cue);
+            public void Play(SoundCue cue) => this.Play(cue, 1f);
+
+            public void Play(SoundCue cue, float volume)
+            {
+                this.Played.Add(cue);
+                this.Volumes.Add(volume);
+            }
+
+            public void PlayAt(SoundCue cue, UnityEngine.Vector3 worldPosition) => this.Played.Add(cue);
 
             public void Stop(SoundCue cue) => this.Stopped.Add(cue);
 
@@ -851,7 +886,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             public HealthBehaviour Health { get; }
 
-            public OfferingHostBehaviour OfferingHost => null;
+            public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet => null;
         }

@@ -12,6 +12,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             Assert.AreEqual("Ambience Trim", DefaultAudioMixerContract.GetOutputGroupName(AudioBus.Ambience));
             Assert.AreEqual("Stinger Trim", DefaultAudioMixerContract.GetOutputGroupName(AudioBus.Stinger));
             Assert.AreEqual("SFX Trim", DefaultAudioMixerContract.GetOutputGroupName(AudioBus.Sfx));
+            Assert.AreEqual("Impacts", DefaultAudioMixerContract.GetOutputGroupName(AudioBus.SfxImpact));
+            Assert.AreEqual("Whooshes", DefaultAudioMixerContract.GetOutputGroupName(AudioBus.SfxWhoosh));
+            Assert.AreEqual("Foley", DefaultAudioMixerContract.GetOutputGroupName(AudioBus.SfxFoley));
             Assert.AreEqual("UI Trim", DefaultAudioMixerContract.GetOutputGroupName(AudioBus.Ui));
         }
 
@@ -23,6 +26,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             Assert.AreEqual("AmbienceTrim", DefaultAudioMixerContract.GetVolumeParameterName(AudioBus.Ambience));
             Assert.AreEqual("StingerTrim", DefaultAudioMixerContract.GetVolumeParameterName(AudioBus.Stinger));
             Assert.AreEqual("SFXTrim", DefaultAudioMixerContract.GetVolumeParameterName(AudioBus.Sfx));
+            Assert.AreEqual("SFXTrim", DefaultAudioMixerContract.GetVolumeParameterName(AudioBus.SfxImpact));
+            Assert.AreEqual("SFXTrim", DefaultAudioMixerContract.GetVolumeParameterName(AudioBus.SfxWhoosh));
+            Assert.AreEqual("SFXTrim", DefaultAudioMixerContract.GetVolumeParameterName(AudioBus.SfxFoley));
             Assert.AreEqual("UITrim", DefaultAudioMixerContract.GetVolumeParameterName(AudioBus.Ui));
         }
 

@@ -56,6 +56,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         {
             var dialog = Load("Assets/Runtime/UI/Screens/EventDialog/EventDialog.prefab");
             Assert.That(Font(dialog, "Line"), Is.EqualTo(UiTypeScale.DialogLine));
+            Assert.That(Font(dialog, "Verb"), Is.EqualTo(UiTypeScale.Body));
+            Assert.That(FontStyle(dialog, "Line"), Is.EqualTo(FontStyles.Italic));
+            Assert.That(FontStyle(dialog, "Verb"), Is.EqualTo(FontStyles.Normal));
             Assert.That(Font(dialog, "Speaker"), Is.EqualTo(UiTypeScale.DialogLine));
             Assert.That(Font(dialog, "Role"), Is.EqualTo(UiTypeScale.Caption));
             Assert.That(Font(dialog, "Hint"), Is.EqualTo(UiTypeScale.Caption));
@@ -72,9 +75,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
 
         private static float Font(GameObject root, string name)
         {
+            return Text(root, name).fontSize;
+        }
+
+        private static FontStyles FontStyle(GameObject root, string name)
+        {
+            return Text(root, name).fontStyle;
+        }
+
+        private static TMP_Text Text(GameObject root, string name)
+        {
             var text = Find(root.transform, name).GetComponent<TMP_Text>();
             Assert.That(text, Is.Not.Null, name);
-            return text.fontSize;
+            return text;
         }
 
         private static GameObject Load(string path)

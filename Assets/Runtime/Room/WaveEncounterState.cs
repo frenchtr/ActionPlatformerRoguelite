@@ -80,6 +80,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// <summary>Zero-based index across all spawned waves, including endless loops.</summary>
         public int AbsoluteWaveIndex => (this.loopsCompleted * this.waveCount) + Math.Max(0, this.waveIndex);
 
+        /// <summary>
+        /// Cleared waves out of the room total. A finite fight reports from the opening wave
+        /// through the last clear. An endless loop and a fight that has not started stay hidden.
+        /// </summary>
+        public WaveProgress CopyProgress()
+        {
+            if (this.endless || (this.waveIndex < 0 && !this.cleared))
+            {
+                return new WaveProgress(0, this.waveCount, 0, this.endless, false);
+            }
+
+            var clearedCount = this.cleared ? this.waveCount : this.waveIndex;
+            var remaining = this.cleared ? 0 : this.waveCount - clearedCount;
+            return new WaveProgress(remaining, this.waveCount, clearedCount, false, true);
+        }
+
         public void Start()
         {
             this.waveIndex = -1;
@@ -127,19 +143,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public bool TryConsumeSpawn(out WaveDefinition wave)
         {
             wave = default;
-            if (this.cleared || this.waitingToSpawn || this.waveIndex < 0 || this.waveIndex >= this.waveCount)
+            if (this.cleared || this.waitingToSpawn || this.aliveCount > 0)
             {
                 return false;
             }
 
-            if (this.aliveCount > 0)
+            // An empty plan used to set aliveCount to 0 and then consume again forever,
+            // so the last wave never spawned and the room never cleared.
+            var skipped = 0;
+            var guard = this.waveCount + 1;
+            while (!this.cleared && !this.waitingToSpawn && this.aliveCount <= 0)
             {
-                return false;
+                if (this.waveIndex < 0 || this.waveIndex >= this.waveCount || skipped > guard)
+                {
+                    return false;
+                }
+
+                skipped++;
+                var opened = this.openedWave;
+                if (opened.Count > 0)
+                {
+                    wave = opened;
+                    this.aliveCount = opened.Count;
+                    return true;
+                }
+
+                this.BeginNextWaveOrClear();
             }
 
-            wave = this.openedWave;
-            this.aliveCount = wave.Count;
-            return true;
+            return false;
+        }
+
+        /// <summary>
+        /// The telegraph went away before those enemies existed. Drop them from the
+        /// living count so a missing last spawn cannot pin the room.
+        /// </summary>
+        public void ForgetUnspawned(int unspawned)
+        {
+            if (this.cleared || unspawned <= 0 || this.aliveCount <= 0)
+            {
+                return;
+            }
+
+            if (unspawned >= this.aliveCount)
+            {
+                this.aliveCount = 0;
+                this.waitingToSpawn = false;
+                this.BeginNextWaveOrClear();
+                return;
+            }
+
+            this.aliveCount -= unspawned;
         }
 
         /// <summary>
@@ -186,6 +240,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             this.aliveCount = 0;
             this.waitingToSpawn = false;
             this.BeginNextWaveOrClear();
+        }
+
+        /// <summary>
+        /// Debug helper: end the encounter immediately, including an endless loop.
+        /// </summary>
+        public void ForceClear()
+        {
+            this.aliveCount = 0;
+            this.waitingToSpawn = false;
+            this.delayRemaining = 0f;
+            this.cleared = true;
         }
 
         private void BeginNextWaveOrClear()
