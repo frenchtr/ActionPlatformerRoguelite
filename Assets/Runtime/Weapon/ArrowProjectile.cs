@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
@@ -223,15 +224,142 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             var visual = Object.Instantiate(prefab, root, false);
             visual.name = prefab.name;
-            // The shaft runs along mesh -X. Yaw it onto flight forward and center the bounds on the hit.
-            visual.transform.localPosition = new Vector3(-0.04f, -0.04f, -0.91f);
-            visual.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
             visual.transform.localScale = Vector3.one;
             var colliders = visual.GetComponentsInChildren<Collider>(true);
             for (var i = 0; i < colliders.Length; i++)
             {
                 DestroyObject(colliders[i]);
             }
+
+            AimShaftAlongForward(visual.transform);
+        }
+
+        /// <summary>
+        /// The Archer arrow is not modeled along forward. Turn it so the narrow head
+        /// leads, the fletching trails, and the shaft is centered on the hit.
+        /// </summary>
+        private static void AimShaftAlongForward(Transform visual)
+        {
+            var points = new List<Vector3>(64);
+            CollectLocalPoints(visual, points);
+            if (!TryShaftEnds(points, out var head, out var tail))
+            {
+                return;
+            }
+
+            var shaft = head - tail;
+            visual.localRotation = Quaternion.FromToRotation(shaft, Vector3.forward);
+            var midpoint = (head + tail) * 0.5f;
+            visual.localPosition = -(visual.localRotation * midpoint);
+        }
+
+        private static void CollectLocalPoints(Transform visual, List<Vector3> points)
+        {
+            var filters = visual.GetComponentsInChildren<MeshFilter>(true);
+            for (var i = 0; i < filters.Length; i++)
+            {
+                AddMeshPoints(points, visual, filters[i].sharedMesh, filters[i].transform);
+            }
+
+            var skinned = visual.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            for (var i = 0; i < skinned.Length; i++)
+            {
+                var renderer = skinned[i];
+                if (renderer.sharedMesh == null)
+                {
+                    continue;
+                }
+
+                var baked = new Mesh();
+                renderer.BakeMesh(baked);
+                AddMeshPoints(points, visual, baked, renderer.transform);
+                DestroyObject(baked);
+            }
+        }
+
+        private static void AddMeshPoints(List<Vector3> points, Transform visual, Mesh mesh, Transform space)
+        {
+            if (mesh == null)
+            {
+                return;
+            }
+
+            var vertices = mesh.vertices;
+            for (var i = 0; i < vertices.Length; i++)
+            {
+                points.Add(visual.InverseTransformPoint(space.TransformPoint(vertices[i])));
+            }
+        }
+
+        private static bool TryShaftEnds(List<Vector3> points, out Vector3 head, out Vector3 tail)
+        {
+            head = default;
+            tail = default;
+            if (points == null || points.Count < 2)
+            {
+                return false;
+            }
+
+            var best = 0f;
+            var endA = points[0];
+            var endB = points[0];
+            for (var i = 0; i < points.Count; i++)
+            {
+                for (var j = i + 1; j < points.Count; j++)
+                {
+                    var sqr = (points[j] - points[i]).sqrMagnitude;
+                    if (sqr <= best)
+                    {
+                        continue;
+                    }
+
+                    best = sqr;
+                    endA = points[i];
+                    endB = points[j];
+                }
+            }
+
+            if (best < 0.0001f)
+            {
+                return false;
+            }
+
+            var length = Mathf.Sqrt(best);
+            var spreadA = EndSpread(points, endA, endB - endA, length);
+            var spreadB = EndSpread(points, endB, endA - endB, length);
+            if (spreadA <= spreadB)
+            {
+                head = endA;
+                tail = endB;
+            }
+            else
+            {
+                head = endB;
+                tail = endA;
+            }
+
+            return true;
+        }
+
+        private static float EndSpread(List<Vector3> points, Vector3 end, Vector3 axis, float length)
+        {
+            var limit = Mathf.Max(length * 0.25f, 0.0001f);
+            var axisUnit = axis.sqrMagnitude > 0.0001f ? axis.normalized : Vector3.forward;
+            var sum = 0f;
+            var count = 0;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var offset = points[i] - end;
+                if (Mathf.Abs(Vector3.Dot(offset, axisUnit)) > limit)
+                {
+                    continue;
+                }
+
+                sum += Vector3.Cross(offset, axisUnit).magnitude;
+                count++;
+            }
+
+            return count == 0 ? 0f : sum / count;
         }
 
         private static void DestroyObject(Object target)
