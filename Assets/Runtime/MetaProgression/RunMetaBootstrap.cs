@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
@@ -119,7 +120,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
-            this.ClearOfferingBuild();
+            this.ClearBoonBuild();
             this.ApplyEquippedStartingWeapon();
             wallet.Reset();
             this.ClearShopStock();
@@ -197,7 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
-            swing.Equip(weapon.Prefab);
+            swing.Equip(weapon);
         }
 
         public void ClearShopStock()
@@ -208,15 +209,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         /// <summary>
         /// Clears run-scoped relics, taken unique offerings, evolutions, and offering-mutated loadouts on the player host.
         /// </summary>
-        public void ClearOfferingBuild()
+        public void ClearBoonBuild()
         {
-            var host = this.ResolveOfferingHost();
+            var host = this.ResolveRunHost();
             if (host == null)
             {
                 return;
             }
 
-            ClearOfferingBuild(host);
+            ClearBoonBuild(host);
         }
 
         /// <summary>
@@ -225,7 +226,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         /// without counting as a dispel), dash contact, on-kill registrations, then loadouts.
         /// The ability loadout also restores a mana cost that Blood Price toggled off.
         /// </summary>
-        public static void ClearOfferingBuild(IOfferingHost host)
+        public static void ClearBoonBuild(IRunHost host)
         {
             if (host == null)
             {
@@ -242,9 +243,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 relics.Clear();
             }
 
-            if (host.TryGet<ITakenOfferings>(out var takenOfferings))
+            if (host.TryGet<ITakenBoons>(out var takenBoons))
             {
-                takenOfferings.Clear();
+                takenBoons.Clear();
+            }
+
+            if (host.TryGet<ITakenHeals>(out var takenHeals))
+            {
+                takenHeals.Clear();
             }
 
             if (host.TryGet<IConditionBank>(out var conditions))
@@ -446,9 +452,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 ?? root.GetComponentInChildren<AbilityCasterModule>(true);
         }
 
-        private IOfferingHost ResolveOfferingHost()
+        private IRunHost ResolveRunHost()
         {
-            var bound = this.playerService?.Player?.OfferingHost;
+            var bound = this.playerService?.Player?.RunHost;
             if (bound != null)
             {
                 return bound;
@@ -456,8 +462,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             if (this.player != null)
             {
-                return this.player.GetComponent<OfferingHostBehaviour>()
-                    ?? this.player.GetComponentInChildren<OfferingHostBehaviour>(true);
+                return this.player.GetComponent<RunHostBehaviour>()
+                    ?? this.player.GetComponentInChildren<RunHostBehaviour>(true);
             }
 
             return null;

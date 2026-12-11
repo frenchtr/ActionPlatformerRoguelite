@@ -10,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 {
@@ -117,7 +118,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             public IHealth Health { get; } = null;
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IConditionBank bank;

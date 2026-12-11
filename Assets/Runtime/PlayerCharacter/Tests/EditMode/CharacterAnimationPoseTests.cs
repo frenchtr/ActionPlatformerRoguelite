@@ -110,6 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         {
             Assert.That(CharacterAnimationPose.UpperBodyWeight(false, false, false), Is.EqualTo(0f));
             Assert.That(CharacterAnimationPose.UpperBodyWeight(true, false, false), Is.EqualTo(1f));
+            Assert.That(CharacterAnimationPose.UpperBodyWeight(false, true, false), Is.EqualTo(1f));
             Assert.That(CharacterAnimationPose.UpperBodyWeight(true, true, true), Is.EqualTo(0f));
             Assert.That(CharacterAnimationPose.DeathWeight(true), Is.EqualTo(1f));
             Assert.That(CharacterAnimationPose.DeathWeight(false), Is.EqualTo(0f));

@@ -65,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.signalBus.Subscribe<BossDeathCelebratedSignal>(this.OnCelebrationFinished);
             this.signalBus.Subscribe<BossVictoryFanfareFinishedSignal>(this.OnFanfareFinished);
-            this.signalBus.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Subscribe<OfferingResolvedSignal>(this.OnOfferingResolved);
             this.signalBus.Subscribe<EndlessContinueChoiceSignal>(this.OnEndlessChoice);
             this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
             this.signalBus.Subscribe<RunCycleResetSignal>(this.OnRunCycleReset);
@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.signalBus.Unsubscribe<BossDeathCelebratedSignal>(this.OnCelebrationFinished);
             this.signalBus.Unsubscribe<BossVictoryFanfareFinishedSignal>(this.OnFanfareFinished);
-            this.signalBus.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Unsubscribe<OfferingResolvedSignal>(this.OnOfferingResolved);
             this.signalBus.Unsubscribe<EndlessContinueChoiceSignal>(this.OnEndlessChoice);
             this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
             this.signalBus.Unsubscribe<RunCycleResetSignal>(this.OnRunCycleReset);
@@ -250,12 +250,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.StayInRun();
         }
 
-        private void OnOfferingTaken(OfferingTakenSignal signal)
+        private void OnOfferingResolved(OfferingResolvedSignal signal)
         {
             if (!this.endless
                 || !this.waitingForOffering
-                || this.tracker.HasEnded
-                || signal.Source != RunChoiceSource.Offering)
+                || this.tracker.HasEnded)
             {
                 return;
             }
