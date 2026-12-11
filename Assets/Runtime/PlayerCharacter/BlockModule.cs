@@ -18,15 +18,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     /// held through impact for 100% mitigation of that armed attack.
     /// </para>
     /// </summary>
-    public class BlockModule : CharacterModule, IIncomingDamageMitigator
+    public class BlockModule : CharacterModule, IIncomingDamageMitigator, IBlockTuning
     {
         [SerializeField]
         [Range(0f, 1f)]
         [Tooltip("Fraction of incoming damage applied while hold-blocking (chip). 0.5 = half damage.")]
         private float chipDamageFraction = 0.5f;
-
-        [SerializeField]
-        private BlockGuardFeedback guardFeedback;
 
         [SerializeField]
         private DefenseSuccessFlash successFlash;
@@ -53,6 +50,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private Func<IPreImpactDefenseWindowSource[]> windowSourcesFinder;
 
+        private bool chipBaselineCaptured;
+        private float baselineChipDamageFraction;
+
         public override int Priority => 15;
 
         /// <summary>
@@ -75,6 +75,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             set => this.chipDamageFraction = Mathf.Clamp01(value);
         }
 
+        public void CaptureBaseline()
+        {
+            if (this.chipBaselineCaptured)
+            {
+                return;
+            }
+
+            this.baselineChipDamageFraction = this.chipDamageFraction;
+            this.chipBaselineCaptured = true;
+        }
+
+        public void SetBaseline(float chipDamageFraction)
+        {
+            this.chipDamageFraction = Mathf.Clamp01(chipDamageFraction);
+            this.baselineChipDamageFraction = this.chipDamageFraction;
+            this.chipBaselineCaptured = true;
+        }
+
+        public void ResetTuning()
+        {
+            this.CaptureBaseline();
+            if (!this.chipBaselineCaptured)
+            {
+                return;
+            }
+
+            this.chipDamageFraction = this.baselineChipDamageFraction;
+        }
+
         /// <summary>
         /// Optional override for discovering telegraphed attacks in the pre-impact window.
         /// Defaults to <see cref="FindObjectsByType{T}"/> of <see cref="AICombatBehaviourBase"/>.
@@ -90,17 +119,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.health = this.GetComponent<HealthBehaviour>()
                 ?? this.GetComponentInChildren<HealthBehaviour>(true);
 
-            if (this.guardFeedback == null)
-            {
-                this.guardFeedback = this.GetComponent<BlockGuardFeedback>()
-                    ?? this.GetComponentInChildren<BlockGuardFeedback>(true);
-            }
-
             if (this.successFlash == null)
             {
                 this.successFlash = this.GetComponent<DefenseSuccessFlash>()
                     ?? this.GetComponentInChildren<DefenseSuccessFlash>(true);
             }
+
+            this.CaptureBaseline();
         }
 
         private void OnEnable()
@@ -114,7 +139,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.IsBlocking = false;
             this.wasBlocking = false;
             this.ClearTimedBlockArm();
-            this.guardFeedback?.Hide();
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -129,8 +153,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.IsBlocking)
             {
-                this.guardFeedback?.Show(context.FacingSign);
-
                 if (context.Command.BlockDown)
                 {
                     this.TryArmTimedBlockFromWindows();
@@ -139,10 +161,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             else
             {
                 this.ClearTimedBlockArm();
-                if (this.wasBlocking)
-                {
-                    this.guardFeedback?.Hide();
-                }
             }
 
             this.wasBlocking = this.IsBlocking;

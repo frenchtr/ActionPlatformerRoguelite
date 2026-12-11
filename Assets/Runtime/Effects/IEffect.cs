@@ -1,10 +1,10 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 {
     /// <summary>
-    /// Atomic command applied once with an <see cref="EffectContext"/>.
+    /// One invocation of a scripted effect. The <see cref="EffectSituation"/> is fixed at construction.
     /// </summary>
     public interface IEffect
     {
-        void Apply(EffectContext context);
+        void Invoke();
     }
 }

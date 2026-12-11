@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using UnityEngine;
 
@@ -36,12 +37,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         private float activeChargeDistance;
         private float activeChargeDuration;
-        private ChargeAttackIndicator lanePreview;
+        private FacingBoxShape shape;
+        private ChargeLaneIndicatorDriver indicators;
+        private ChargeBurstMotion burst;
+        private BoxOverlapDelivery delivery;
 
         protected override CombatMoveId MoveId => CombatMoveId.ChargeAttack;
 
+        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+
         protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
             AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
+
+        internal float ActiveChargeDuration => this.activeChargeDuration;
+
+        internal AttackExecutionPhase Phase => this.scheduler.Phase;
+
+        internal float Remaining => this.scheduler.Remaining;
+
+        internal IAttackIndicator LaneIndicator => this.indicators.Lane;
+
+        internal IAttackIndicator BodyIndicator => this.ActiveAttackIndicator;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            this.shape = new FacingBoxShape(
+                () => this.ReadAttackSpace(),
+                this.hitboxSize,
+                this.hitboxOffset,
+                () => this.FaceTarget(),
+                scaleOffsetWithFacing: false);
+            this.indicators = new ChargeLaneIndicatorDriver(
+                () => this.telegraphVisual,
+                () => this.MoveId,
+                () => this.ReadAttackSpace(),
+                () => this.activeChargeDistance,
+                () => this.hitboxSize,
+                () => this.hitboxOffset);
+            this.burst = new ChargeBurstMotion(
+                () => this.motionModule,
+                () => this.attackFeedback,
+                () => this.ReadAttackSpace(),
+                () => this.chargeSpeed,
+                () => this.activeChargeDuration);
+            this.delivery = new BoxOverlapDelivery(
+                () => this.damage * this.DamageScale,
+                () => this.hitMask,
+                this,
+                () => this.transform.root,
+                () => this.attackFeedback,
+                CombatMoveId.ChargeAttack,
+                showFeedbackOnEnter: false,
+                refreshFeedbackEachTick: false);
+            this.shape.ApplyTuning(this.hitboxSize, this.hitboxOffset);
+            this.Timeline.SetParts(this.shape, this.indicators, this.burst, this.delivery);
+        }
 
         public override bool Begin()
         {
@@ -51,116 +102,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             this.FaceTarget();
-
-            var distScale = this.usePhaseDistanceScale && this.phaseProfile != null
+            this.shape.ApplyTuning(this.hitboxSize, this.hitboxOffset);
+            var distanceScale = this.usePhaseDistanceScale && this.phaseProfile != null
                 ? this.phaseProfile.ChargeDistanceScale
                 : 1f;
-            this.activeChargeDistance = Mathf.Max(1f, this.chargeDistance * distScale);
-            this.activeChargeDuration = this.activeChargeDistance / Mathf.Max(1f, this.chargeSpeed);
-
+            this.activeChargeDistance = Mathf.Max(1f, this.chargeDistance * distanceScale);
+            this.activeChargeDuration = ChargeBurstMotion.ResolveActiveDuration(
+                this.chargeDistance,
+                this.chargeSpeed,
+                distanceScale);
             this.BeginScheduledAttack(
                 this.telegraphDuration * this.TempoScale,
                 this.activeChargeDuration,
                 this.recoveryDuration * this.TempoScale);
-
-            this.ShowChargeTelegraph(isInitial: true);
             return true;
-        }
-
-        protected override void OnTelegraphTick(float deltaTime, bool canTrackPlayer)
-        {
-            if (canTrackPlayer && this.FaceTarget())
-            {
-                this.ShowChargeTelegraph(isInitial: false);
-            }
-        }
-
-        protected override void OnActiveEnter()
-        {
-            this.HideLanePreview();
-            this.motionModule?.StartHorizontalBurst(
-                this.FacingSign,
-                this.chargeSpeed,
-                this.activeChargeDuration,
-                stopOnWall: true);
-
-            this.attackFeedback?.ShowActive(
-                this.transform.position + this.hitboxOffset,
-                this.hitboxSize,
-                CombatMoveId.ChargeAttack);
-        }
-
-        protected override void OnActiveTick(float deltaTime)
-        {
-            var center = this.transform.position + this.hitboxOffset;
-            this.ApplyDamageBox(center, this.hitboxSize, this.damage * this.DamageScale);
-
-            if (this.motionModule != null && this.motionModule.HitWallDuringBurst)
-            {
-                this.attackFeedback?.HideActive();
-                return;
-            }
-
-            this.attackFeedback?.ShowActive(center, this.hitboxSize, CombatMoveId.ChargeAttack);
-            this.attackFeedback?.TickChargeTrail(center, this.hitboxSize);
-        }
-
-        protected override void OnRecoveryEnter()
-        {
-            this.motionModule?.CancelMotion();
-        }
-
-        protected override void OnCancelled()
-        {
-            this.HideLanePreview();
-        }
-
-        private void ShowChargeTelegraph(bool isInitial)
-        {
-            var bodyPosition = this.transform.position;
-            ChargeTelegraphLayout.FillingVolume(
-                bodyPosition,
-                this.hitboxSize,
-                this.hitboxOffset,
-                out var fillCenter,
-                out var fillSize);
-            ChargeTelegraphLayout.LanePreview(
-                bodyPosition,
-                this.FacingSign,
-                this.activeChargeDistance,
-                this.hitboxSize,
-                this.hitboxOffset,
-                out var laneCenter,
-                out var laneSize);
-
-            if (isInitial)
-            {
-                this.ShowTelegraph(fillCenter, fillSize);
-                this.ShowLanePreview(laneCenter, laneSize);
-            }
-            else
-            {
-                this.UpdateTelegraphLayout(fillCenter, fillSize);
-                this.lanePreview?.ShowOuterPreview(laneCenter, laneSize);
-            }
-        }
-
-        private void ShowLanePreview(Vector3 center, Vector3 size)
-        {
-            this.HideLanePreview();
-            if (this.telegraphVisual == null)
-            {
-                return;
-            }
-
-            this.lanePreview = this.telegraphVisual.AcquireCharge(trackActive: false);
-            this.lanePreview.ShowOuterPreview(center, size);
-        }
-
-        private void HideLanePreview()
-        {
-            this.lanePreview?.Hide();
-            this.lanePreview = null;
         }
     }
 

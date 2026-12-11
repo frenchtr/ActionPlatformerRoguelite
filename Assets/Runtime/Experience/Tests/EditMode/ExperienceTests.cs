@@ -67,6 +67,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Experience
         }
 
         [Test]
+        public void Gain_AppliesXpMultiplier()
+        {
+            var entity = new FakeEntity();
+            using var experience = new ExperienceModel(entity, null, baseRequired: 100f);
+            entity.Experience = experience;
+            experience.GetXpMultiplier = () => 1.5f;
+
+            experience.Gain(null, 40f);
+
+            Assert.That(experience.Current.Value, Is.EqualTo(60f).Within(0.001f));
+        }
+
+        [Test]
         public void Gain_NonPositiveAmount_DoesNothing()
         {
             var entity = new FakeEntity();
