@@ -2,6 +2,7 @@ using System;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatImpact;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -200,6 +201,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
         {
             if (!this.isActiveAndEnabled || !this.IsBlocking || amount <= 0f)
+            {
+                return amount;
+            }
+
+            // Rear hits ignore hold-block chip and timed-block full mitigation (APR-231).
+            if (BackstabDamage.IsBehind(source, this))
             {
                 return amount;
             }

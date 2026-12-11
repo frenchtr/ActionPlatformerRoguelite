@@ -78,6 +78,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
         }
 
         [Test]
+        public void IsBehind_FacingRight_AttackerOnTheLeft_IsTrue()
+        {
+            AssertIsBehind(attackerX: -1f, facingSign: 1, expected: true);
+        }
+
+        [Test]
+        public void IsBehind_FacingRight_AttackerOnTheRight_IsFalse()
+        {
+            AssertIsBehind(attackerX: 1f, facingSign: 1, expected: false);
+        }
+
+        [Test]
+        public void IsBehind_NonComponentSource_IsFalse()
+        {
+            var victim = new GameObject("Victim");
+            try
+            {
+                victim.SetActive(false);
+                var movement = victim.AddComponent<CharacterMovementController>();
+                movement.SetFacingSign(1);
+
+                Assert.That(BackstabDamage.IsBehind(new NonComponentSource(), movement), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(victim);
+            }
+        }
+
+        [Test]
+        public void IsBehind_MissingFacing_IsFalse()
+        {
+            var attacker = new GameObject("Attacker");
+            var victim = new GameObject("Victim");
+            try
+            {
+                attacker.transform.position = new Vector3(-1f, 0f, 0f);
+                var source = attacker.AddComponent<TestSource>();
+
+                Assert.That(BackstabDamage.IsBehind(source, victim.transform), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(attacker);
+                Object.DestroyImmediate(victim);
+            }
+        }
+
+        private static void AssertIsBehind(float attackerX, int facingSign, bool expected)
+        {
+            var attacker = new GameObject("Attacker");
+            var victim = new GameObject("Victim");
+            try
+            {
+                attacker.transform.position = new Vector3(attackerX, 0f, 0f);
+                var source = attacker.AddComponent<TestSource>();
+
+                victim.SetActive(false);
+                victim.transform.position = Vector3.zero;
+                var movement = victim.AddComponent<CharacterMovementController>();
+                movement.SetFacingSign(facingSign);
+
+                Assert.That(BackstabDamage.IsBehind(source, movement), Is.EqualTo(expected));
+            }
+            finally
+            {
+                Object.DestroyImmediate(attacker);
+                Object.DestroyImmediate(victim);
+            }
+        }
+
+        [Test]
         public void Resolve_RiposteAmount_IsMultipliedAgain()
         {
             var amount = BackstabDamage.Resolve(30f, attackerX: -1f, victimX: 0f, victimFacingSign: 1);
@@ -170,6 +242,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Combat
         }
 
         private sealed class TestSource : MonoBehaviour, IDamageSource
+        {
+        }
+
+        private sealed class NonComponentSource : IDamageSource
         {
         }
 

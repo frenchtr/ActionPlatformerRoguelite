@@ -81,6 +81,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void TimedBlock_FromFront_FullyMitigates()
+        {
+            this.EnsureFacing(1);
+            var attacker = this.CreateAttacker(x: 1f);
+            try
+            {
+                this.block.FullBlockArmed = true;
+                this.TickBlock(blockHeld: true, blockDown: false);
+
+                this.healthBehaviour.Health.TakeDamage(attacker, 20f, null);
+                Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(100f));
+                Assert.That(this.block.FullBlockArmed, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(attacker.gameObject);
+            }
+        }
+
+        [Test]
+        public void TimedBlock_FromBehind_TakesFullDamage_AndKeepsFullBlockArmed()
+        {
+            this.EnsureFacing(1);
+            var attacker = this.CreateAttacker(x: -1f);
+            try
+            {
+                this.block.FullBlockArmed = true;
+                this.TickBlock(blockHeld: true, blockDown: false);
+
+                this.healthBehaviour.Health.TakeDamage(attacker, 20f, null);
+                Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(80f));
+                Assert.That(this.block.FullBlockArmed, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(attacker.gameObject);
+            }
+        }
+
+        [Test]
         public void TimedBlock_RequiresStartInsideWindow_NotJustHoldThroughIt()
         {
             this.window.InWindow = false;
@@ -133,6 +173,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             this.block.BeforeUpdate(context);
         }
 
+        private void EnsureFacing(int facingSign)
+        {
+            var movement = this.go.GetComponent<CharacterMovementController>();
+            if (movement == null)
+            {
+                var wasActive = this.go.activeSelf;
+                this.go.SetActive(false);
+                movement = this.go.AddComponent<CharacterMovementController>();
+                this.go.SetActive(wasActive);
+            }
+
+            movement.SetFacingSign(facingSign);
+            this.go.transform.position = Vector3.zero;
+        }
+
+        private TestDamageSource CreateAttacker(float x)
+        {
+            var attacker = new GameObject("Attacker");
+            attacker.transform.position = new Vector3(x, 0f, 0f);
+            return attacker.AddComponent<TestDamageSource>();
+        }
+
         private static void InvokeMessage(object target, string methodName)
         {
             var method = target.GetType().GetMethod(
@@ -151,6 +213,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             public bool IsInPreImpactDefenseWindow => this.InWindow;
 
             public float RemainingPreImpactDefenseWindow => this.InWindow ? this.Remaining : 0f;
+        }
+
+        private sealed class TestDamageSource : MonoBehaviour, IDamageSource
+        {
         }
     }
 }

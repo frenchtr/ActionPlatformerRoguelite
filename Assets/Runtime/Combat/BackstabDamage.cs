@@ -39,12 +39,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat
         }
 
         /// <summary>
-        /// Uses each body's <see cref="CharacterMovementController"/> when one is present.
-        /// A victim with no facing takes the unscaled amount.
+        /// True when the attacker is on the opposite side of the victim's facing past
+        /// <see cref="BehindEpsilon"/>. Non-Component sources or victims without a
+        /// <see cref="CharacterMovementController"/> are treated as frontal.
         /// </summary>
-        public static bool HitsBehind(IDamageSource source, IHasHealth target)
+        public static bool IsBehind(IDamageSource source, Component victim)
         {
-            if (source is not Component attacker || target is not Component victim)
+            if (source is not Component attacker || victim == null)
             {
                 return false;
             }
@@ -62,25 +63,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat
                 victimBody.Movement.FacingSign);
         }
 
+        public static bool HitsBehind(IDamageSource source, IHasHealth target)
+        {
+            return target is Component victim && IsBehind(source, victim);
+        }
+
+        /// <summary>
+        /// Uses each body's <see cref="CharacterMovementController"/> when one is present.
+        /// A victim with no facing takes the unscaled amount.
+        /// </summary>
         public static float Resolve(IDamageSource source, IHasHealth target, float amount)
         {
-            if (amount <= 0f || source is not Component attacker || target is not Component victim)
+            if (amount <= 0f || target is not Component victim || !IsBehind(source, victim))
             {
                 return amount;
             }
 
-            var victimBody = Body(victim);
-            if (victimBody.Movement == null)
-            {
-                return amount;
-            }
-
-            var attackerBody = Body(attacker);
-            return Resolve(
-                amount,
-                attackerBody.Transform.position.x,
-                victimBody.Transform.position.x,
-                victimBody.Movement.FacingSign);
+            var scale = DefaultMultiplier > 0f ? DefaultMultiplier : 0f;
+            return amount * scale;
         }
 
         private readonly struct BodySample
