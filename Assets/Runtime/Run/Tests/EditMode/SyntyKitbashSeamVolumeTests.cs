@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest;
@@ -14,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
     /// <summary>
     /// Locks coupler/enter wiring on Synty kitbash modules so Room.Enter and Gate throat
     /// stay aligned with Travis's intentional coupler spans
-    /// (±60 Gate/Shop/Rest/Event, ±110 Arena, ±65 Crossroads).
+    /// (±60 Gate/Shop/Rest/Event/Hub, ±110 Arena, ±65 Crossroads).
     /// </summary>
     public class SyntyKitbashSeamVolumeTests
     {
@@ -35,6 +36,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
 
         private const string EventPrefabPath =
             "Assets/Scenes/SyntyKitbash/EnchantedForestEvent.prefab";
+
+        private const string HubPrefabPath =
+            "Assets/Scenes/SyntyKitbash/EnchantedForestHub.prefab";
 
 
         [Test]
@@ -310,6 +314,72 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                     "Event keeps Synty door visuals (not a competing Gate module).");
 
                 Assert.That(FindChildNamed(root.transform, "Moonwell"), Is.Not.Null);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        [Test]
+        public void Hub_EnterSpansCouplers_AndKeepsHomeInteractables()
+        {
+            var root = PrefabUtility.LoadPrefabContents(HubPrefabPath);
+            try
+            {
+                Assert.That(root.name, Is.EqualTo("EnchantedForestHub"));
+
+                var module = root.GetComponent<LevelModule>();
+                Assert.That(module, Is.Not.Null);
+                Assert.That(
+                    module.PreviousCoupler.transform.localPosition.x,
+                    Is.EqualTo(-60f).Within(0.01f),
+                    "Hub uses Gate/Shop coupler span (±60); art doors sit at HalfWidth ±12.");
+                Assert.That(
+                    module.NextCoupler.transform.localPosition.x,
+                    Is.EqualTo(60f).Within(0.01f),
+                    "Hub uses Gate/Shop coupler span (±60); art doors sit at HalfWidth ±12.");
+
+                var room = root.GetComponent<RoomModule>();
+                Assert.That(room, Is.Not.Null);
+                Assert.That(room.RoomType, Is.EqualTo(RoomType.Home));
+                Assert.That(room.RoomId, Is.EqualTo("Hub"));
+
+                var enter = FindEnterSize(root);
+                Assert.That(
+                    enter.x,
+                    Is.GreaterThanOrEqualTo(120f),
+                    "Enter must cover coupler-to-coupler so Hub RoomEntered fires at the seam.");
+                Assert.That(
+                    enter.z,
+                    Is.GreaterThanOrEqualTo(24f),
+                    "Enter Z must cover dense kitbash GroundFill so presence is not missed on the play pad.");
+
+                Assert.That(
+                    root.GetComponentInChildren<HubMetaShopInteractable>(true),
+                    Is.Not.Null,
+                    "Meta shop counter must remain on the Hub workbench.");
+                Assert.That(
+                    root.GetComponentInChildren<HubSignatureAbilityInteractable>(true),
+                    Is.Not.Null,
+                    "Signature ability counter must remain on the Hub rest nook.");
+                Assert.That(
+                    root.GetComponentInChildren<HubStartingWeaponInteractable>(true),
+                    Is.Not.Null,
+                    "Starting weapon counter must remain on the Hub crate corner.");
+                Assert.That(
+                    FindChildNamed(root.transform, "PlayerSpawn"),
+                    Is.Not.Null,
+                    "PlayerSpawn required for HubPlayerPlacement after death recovery.");
+
+                var gates = root.transform.Find("Gates");
+                Assert.That(gates, Is.Not.Null);
+                Assert.That(
+                    gates.gameObject.activeSelf,
+                    Is.True,
+                    "Hub keeps Synty door visuals (not a competing Gate module).");
+
+                Assert.That(FindChildNamed(root.transform, "Home"), Is.Not.Null);
             }
             finally
             {
