@@ -278,7 +278,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.weapon.AddActiveDuration(0.1f);
             this.weapon.AddForwardReach(2f);
             this.weapon.AddHitboxSize(0.2f);
-            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.85f).Within(0.001f));
+            Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
             Assert.That(shot.MaxSpeed, Is.EqualTo(26f).Within(0.001f));
             Assert.That(shot.HitboxSize.x, Is.EqualTo(0.6f).Within(0.001f));
 

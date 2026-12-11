@@ -305,6 +305,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
 
             public string Id { get; set; }
+
+            public bool UsesBow => this.Id == "bow";
         }
 
         private sealed class IdleWeapon : IWeaponLoadout
@@ -323,6 +325,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
 
             public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
             {
             }
 
