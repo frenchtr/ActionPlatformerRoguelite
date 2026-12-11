@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -10,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
     public sealed class OfferingScreen : UIScreen
     {
         [SerializeField]
-        private OfferingHostBehaviour recipientHost;
+        private RunHostBehaviour recipientHost;
         [SerializeField]
         private OfferingMenuView view;
         [SerializeField]
@@ -170,20 +171,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             return this.rerollPolicy.Resolve(additional);
         }
 
-        private IOfferingHost ResolveHost()
+        private IRunHost ResolveHost()
         {
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = this.playerService?.Player?.OfferingHost;
+            this.recipientHost = this.playerService?.Player?.RunHost;
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = Object.FindFirstObjectByType<OfferingHostBehaviour>();
+            this.recipientHost = Object.FindFirstObjectByType<RunHostBehaviour>();
             return this.recipientHost;
         }
 

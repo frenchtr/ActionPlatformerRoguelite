@@ -2,6 +2,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
@@ -47,9 +48,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow = new BossClearFlow(
                 this.signalBus,
                 this.runEndTracker.Tracker,
-                this.TryPushBossOffering,
                 this.roomId,
-                waitForDeathCelebration: true);
+                waitForDeathCelebration: true,
+                waitForVictoryFanfare: true,
+                pushBossOffering: this.TryPushBossOffering,
+                pushScriptedSummary: this.TryPushScriptedSummary,
+                onEndlessContinued: this.RequestEndlessSegment);
         }
 
         private void OnDestroy()
@@ -64,8 +68,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 return true;
             }
 
-            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; ending as Victory.", this);
+            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; staying in the run.", this);
             return false;
+        }
+
+        private bool TryPushScriptedSummary(RunSummaryData summary)
+        {
+            var screen = Object.FindAnyObjectByType<RunSummaryScreen>(FindObjectsInactive.Include);
+            if (screen != null && screen.TryShowScriptedBossChoice(summary))
+            {
+                return true;
+            }
+
+            Debug.LogWarning("[BossClearFlow] Run summary unavailable; ending as Victory.", this);
+            return false;
+        }
+
+        private void RequestEndlessSegment()
+        {
+            var controller = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            if (controller == null)
+            {
+                Debug.LogError("[BossClearFlow] RunController missing; endless segment was not appended.", this);
+                return;
+            }
+
+            _ = controller.ContinueEndlessAsync();
         }
     }
 }

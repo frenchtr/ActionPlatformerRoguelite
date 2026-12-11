@@ -5,8 +5,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 {
     /// <summary>
-    /// Boss arming content. Combat-armed and player-engaged stay two facts;
-    /// <see cref="BossEncounterStartedSignal"/> is published here, not by the session.
+    /// Boss arming content. Combat-armed and player-engaged stay two facts.
+    /// Combat stays off until <see cref="BossEncounterBuildUp"/> ends.
+    /// <see cref="BossEncounterStartedSignal"/> is published when that build-up starts.
     /// </summary>
     public sealed class BossArmScript : IEncounterScript
     {
@@ -33,8 +34,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         public void OnSessionArmed()
         {
             this.host.InjectPlayerIntoTargetContext();
-            this.host.SetCombatEnabled(true);
-            this.host.RefreshCombatSensors();
             Debug.Log("[BossEncounterActivator] Boss armed — inhabitants unlocked / player entered", this.host);
 
             this.BeginClearTracking();
@@ -44,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
                 started = this.encounterState.NotifyPlayerEntered() || started;
             }
 
-            this.PublishIfStarted(started);
+            this.StartEncounter(started);
         }
 
         public void Tick(float deltaTime)
@@ -57,7 +56,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
 
         public void OnPlayerEnteredRoom()
         {
-            this.PublishIfStarted(this.encounterState.NotifyPlayerEntered());
+            this.StartEncounter(this.encounterState.NotifyPlayerEntered());
+        }
+
+        private void StartEncounter(bool started)
+        {
+            if (!started)
+            {
+                return;
+            }
+
+            this.PlayBuildUp();
+            this.PublishEncounterStarted();
+        }
+
+        private void PlayBuildUp()
+        {
+            var buildUp = this.host.GetComponent<BossEncounterBuildUp>();
+            if (buildUp == null)
+            {
+                buildUp = this.host.GetComponentInChildren<BossEncounterBuildUp>(true);
+            }
+
+            if (buildUp == null)
+            {
+                this.host.BeginCombat();
+                return;
+            }
+
+            buildUp.Play(this.host.BeginCombat);
         }
 
         private void BeginClearTracking()
@@ -83,13 +110,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.registeredBoss = true;
         }
 
-        private void PublishIfStarted(bool started)
+        private void PublishEncounterStarted()
         {
-            if (!started)
-            {
-                return;
-            }
-
             var boss = this.host.GetComponent<HealthBehaviour>();
             var bus = this.host.SignalBus;
             if (bus == null || boss == null)
