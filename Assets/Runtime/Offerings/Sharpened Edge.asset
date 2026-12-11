@@ -18,9 +18,15 @@ MonoBehaviour:
   effects:
   - {fileID: 2000000001}
   amount: 3
-  isUnique: 1
+  isUnique: 0
   tags:
   - 3
+  maxStacks: 0
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

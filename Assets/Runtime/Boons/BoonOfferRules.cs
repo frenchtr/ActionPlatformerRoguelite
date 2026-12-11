@@ -43,15 +43,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
 
         public static void Note(IRunHost host, IBoon boon, int maxStacks)
         {
-            if (maxStacks <= 0 || host == null || boon == null)
+            if (host == null || boon == null)
             {
                 return;
             }
 
+            _ = maxStacks;
             if (host.TryGet<IBoonStacks>(out var stacks))
             {
                 stacks.Note(boon);
             }
+        }
+
+        public static int StackCount(IRunHost host, IBoon boon)
+        {
+            if (host == null || boon == null || !host.TryGet<IBoonStacks>(out var stacks))
+            {
+                return 0;
+            }
+
+            return stacks.Count(boon);
         }
 
         public static bool WeaponAllows(IRunHost host, WeaponOfferFilter filter)

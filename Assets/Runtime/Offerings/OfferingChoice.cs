@@ -10,15 +10,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
     /// </summary>
     public sealed class OfferingChoice
     {
-        private OfferingChoice(IBoon boon, HealOffering heal)
+        private OfferingChoice(IBoon boon, HealOffering heal, int offerRank)
         {
             this.Boon = boon;
             this.Heal = heal;
+            this.OfferRank = offerRank;
         }
 
         public IBoon Boon { get; }
 
         public HealOffering Heal { get; }
+
+        public int OfferRank { get; }
 
         public bool IsHeal => this.Heal != null;
 
@@ -32,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         public string Description =>
             this.IsHeal
                 ? this.Heal.Description
-                : this.Boon != null ? this.Boon.Description : string.Empty;
+                : this.Boon != null ? this.Boon.DescribeRank(this.OfferRank) : string.Empty;
 
         public Sprite Icon =>
             this.IsHeal ? this.Heal.Icon : this.Boon != null ? this.Boon.Icon : null;
@@ -54,12 +57,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 
         public static OfferingChoice FromBoon(IBoon boon)
         {
-            return boon == null ? null : new OfferingChoice(boon, null);
+            return FromBoon(boon, 0);
+        }
+
+        public static OfferingChoice FromBoon(IBoon boon, int offerRank)
+        {
+            return boon == null ? null : new OfferingChoice(boon, null, offerRank);
         }
 
         public static OfferingChoice FromHeal(HealOffering heal)
         {
-            return heal == null ? null : new OfferingChoice(null, heal);
+            return heal == null ? null : new OfferingChoice(null, heal, 0);
         }
 
         public bool CanOffer(IRunHost host)

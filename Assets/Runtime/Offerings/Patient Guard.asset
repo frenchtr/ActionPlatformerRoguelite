@@ -22,6 +22,11 @@ MonoBehaviour:
   tags:
   - 6
   maxStacks: 5
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

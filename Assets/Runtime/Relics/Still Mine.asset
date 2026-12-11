@@ -24,3 +24,8 @@ MonoBehaviour:
   weaponFilter: 0
   requiresVerb: 0
   excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
@@ -46,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return Array.Empty<ShopStockItem>();
             }
 
-            var choices = this.sourcePool.Draw(this.stockCount, host, random);
+            var choices = this.WithoutLegendaries(this.sourcePool.Draw(this.stockCount, host, random));
             if (choices == null || choices.Count == 0)
             {
                 return Array.Empty<ShopStockItem>();
@@ -56,8 +58,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             var stock = new ShopStockItem[choices.Count];
             for (var i = 0; i < choices.Count; i++)
             {
-                var choice = choices[i];
-                stock[i] = new ShopStockItem(choice, this.priceTable.GetPrice(choice), restocks);
+                var choice = this.StampRank(choices[i], host);
+                stock[i] = new ShopStockItem(choice, this.PriceFor(choice, host), restocks);
             }
 
             return stock;
@@ -83,13 +85,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return false;
             }
 
-            var choice = this.PickReplacement(host, random, shelf);
+            var choice = this.StampRank(this.PickReplacement(host, random, shelf), host);
             if (choice == null)
             {
                 return false;
             }
 
-            return item.TryRestock(choice, this.priceTable.GetPrice(choice));
+            return item.TryRestock(choice, this.PriceFor(choice, host));
         }
 
         private OfferingChoice PickReplacement(
@@ -112,6 +114,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                     continue;
                 }
 
+                if (this.IsLegendary(choice))
+                {
+                    continue;
+                }
+
                 fallback ??= choice;
                 if (!ShelfContains(shelf, choice))
                 {
@@ -120,6 +127,55 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             }
 
             return fallback;
+        }
+
+        private int PriceFor(OfferingChoice choice, IRunHost host)
+        {
+            return this.priceTable.GetPrice(choice, choice != null && choice.OfferRank > 0 ? choice.OfferRank : 1);
+        }
+
+        private OfferingChoice StampRank(OfferingChoice choice, IRunHost host)
+        {
+            if (choice == null || !choice.IsBoon)
+            {
+                return choice;
+            }
+
+            var count = BoonOfferRules.StackCount(host, choice.Boon);
+            if (count < 1
+                && choice.Boon is RelicDefinition relic
+                && host != null
+                && host.TryGet<IRelicInventory>(out var inventory)
+                && inventory.Owns(relic))
+            {
+                count = 1;
+            }
+
+            return OfferingChoice.FromBoon(choice.Boon, count + 1);
+        }
+
+        private List<OfferingChoice> WithoutLegendaries(IReadOnlyList<OfferingChoice> choices)
+        {
+            var kept = new List<OfferingChoice>();
+            if (choices == null)
+            {
+                return kept;
+            }
+
+            for (var i = 0; i < choices.Count; i++)
+            {
+                if (!this.IsLegendary(choices[i]))
+                {
+                    kept.Add(choices[i]);
+                }
+            }
+
+            return kept;
+        }
+
+        private bool IsLegendary(OfferingChoice choice)
+        {
+            return choice != null && choice.IsBoon && choice.Boon.Rarity == BoonRarity.Legendary;
         }
 
         private static bool ShelfContains(IReadOnlyList<ShopStockItem> shelf, OfferingChoice choice)
