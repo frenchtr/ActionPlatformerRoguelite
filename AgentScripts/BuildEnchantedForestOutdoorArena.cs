@@ -72,14 +72,45 @@ public static class BuildEnchantedForestOutdoorArena
             }
         }
 
-        // Continuous through-path on the door track so Gate (and other rooms) can snap edge-to-edge.
-        var pathIndex = 0;
-        for (var x = -HalfWidth - 1f; x <= HalfWidth + 1f + 0.01f; x += 2.5f)
+        // Exit stubs only: each gate ↔ segment snap edge (±HalfWidth). Mid-floor stays clear.
+        // Gate carries the matching edge-to-edge path so abutting edges seam cleanly.
+        const float pathZ = 1.25f;
+        const float step = 2.5f;
+        const float edgePad = 1f;
+        const float stubInward = 5f;
+        PlacePathRange(parent, -HalfWidth - edgePad, -HalfWidth + stubInward, pathZ, step);
+        PlacePathRange(parent, HalfWidth - stubInward, HalfWidth + edgePad, pathZ, step);
+        EnsureSnap(parent.parent, HalfWidth);
+    }
+
+    static void PlacePathRange(Transform parent, float xMin, float xMax, float pathZ, float step)
+    {
+        var index = Mathf.RoundToInt(xMin / step);
+        for (var x = xMin; x <= xMax + 0.01f; x += step)
         {
-            var tile = pathIndex % 2 == 0 ? "SM_Env_Footpath_01" : "SM_Env_Footpath_02";
-            Place(tile, new Vector3(x, 0f, 1.25f), Vector3.zero, parent, "PolygonElvenRealm");
-            pathIndex++;
+            var tile = Mathf.Abs(index) % 2 == 0 ? "SM_Env_Footpath_01" : "SM_Env_Footpath_02";
+            Place(tile, new Vector3(x, 0f, pathZ), Vector3.zero, parent, "PolygonElvenRealm");
+            index++;
         }
+    }
+
+    static void EnsureSnap(Transform root, float halfWidth)
+    {
+        void Marker(string name, float x)
+        {
+            var existing = root.Find(name);
+            if (existing != null)
+            {
+                Object.DestroyImmediate(existing.gameObject);
+            }
+
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3(x, 0f, 0f);
+        }
+
+        Marker("SnapWest", -halfWidth);
+        Marker("SnapEast", halfWidth);
     }
 
     static void BuildGates(Transform parent)

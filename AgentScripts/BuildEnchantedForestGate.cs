@@ -74,11 +74,34 @@ public static class BuildEnchantedForestGate
             }
         }
 
-        // Formal stone approach between the dual gates.
-        for (var x = -HalfWidth + 0.5f; x <= HalfWidth - 0.5f; x += 2.5f)
+        // Full connector path: west snap edge → through both thresholds → east snap edge.
+        // Other rooms place matching stubs at ±HalfWidth so abutting edges seam cleanly.
+        const float pathZ = 1.25f;
+        const float step = 2.5f;
+        const float edgePad = 1f;
+        var index = Mathf.RoundToInt((-HalfWidth - edgePad) / step);
+        for (var x = -HalfWidth - edgePad; x <= HalfWidth + edgePad + 0.01f; x += step)
         {
-            Place("SM_Env_Footpath_Stone_02", new Vector3(x, 0f, 1.05f), Vector3.zero, parent, "PolygonElvenRealm");
+            var tile = Mathf.Abs(index) % 2 == 0 ? "SM_Env_Footpath_01" : "SM_Env_Footpath_02";
+            Place(tile, new Vector3(x, 0f, pathZ), Vector3.zero, parent, "PolygonElvenRealm");
+            index++;
         }
+
+        void Marker(string name, float x)
+        {
+            var existing = parent.parent.Find(name);
+            if (existing != null)
+            {
+                Object.DestroyImmediate(existing.gameObject);
+            }
+
+            var go = new GameObject(name);
+            go.transform.SetParent(parent.parent, false);
+            go.transform.position = new Vector3(x, 0f, 0f);
+        }
+
+        Marker("SnapWest", -HalfWidth);
+        Marker("SnapEast", HalfWidth);
     }
 
     static void BuildGates(Transform parent)
