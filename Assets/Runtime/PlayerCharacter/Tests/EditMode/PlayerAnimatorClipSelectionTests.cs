@@ -18,9 +18,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(clips.IsComplete, Is.True);
             Assert.That(clips.UsedStandIn, Is.False);
             Assert.That(AssetDatabase.GetAssetPath(clips.Attack), Does.Contain("Attack1_S"));
-            Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("Knight@DashForward.FBX"));
-            Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Not.Contain("_S"));
-            Assert.That(DashRootMotion.HorizontalSpeed(clips.Dash), Is.GreaterThan(DashRootMotion.DeltaEpsilon));
+            Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("DashForward_S"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.DashTravel), Does.Contain("Knight@DashForward.FBX"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.DashTravel), Does.Not.Contain("_S"));
+            Assert.That(DashRootMotion.HorizontalSpeed(clips.DashTravel), Is.GreaterThan(DashRootMotion.DeltaEpsilon));
             Assert.That(AssetDatabase.GetAssetPath(clips.Backstep), Does.Contain("Knight@DashBackward.FBX"));
             Assert.That(AssetDatabase.GetAssetPath(clips.MoveAttack), Does.Contain("MoveAttack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Run), Does.Contain("Knight@Run."));
@@ -34,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
-        public void PlayerController_PlaysTheTravelingDash()
+        public void PlayerController_PlaysTheInPlaceDash()
         {
             var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
                 PlayerAnimatorBuilder.ControllerPath);
@@ -46,11 +47,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(dash.speedParameterActive, Is.True);
             Assert.That(dash.speedParameter, Is.EqualTo(CharacterAnimationParameters.DashPlayback));
             Assert.That(dash.cycleOffset, Is.EqualTo(0f).Within(0.001f));
-            Assert.That(AssetDatabase.GetAssetPath(dash.motion), Does.Contain("Knight@DashForward.FBX"));
-            Assert.That(AssetDatabase.GetAssetPath(dash.motion), Does.Not.Contain("_S"));
+            Assert.That(AssetDatabase.GetAssetPath(dash.motion), Does.Contain("DashForward_S"));
             Assert.That(
                 locomotion.transitions.First(transition => transition.destinationState == dash).duration,
                 Is.EqualTo(CharacterAnimationPose.DashRootEnterBlend).Within(0.001f));
+        }
+
+        [Test]
+        public void TravelClip_FrontLoadsHorizontalTravel()
+        {
+            var clips = PlayerAnimatorBuilder.ResolveClips();
+            var curve = DashTravelSampler.Sample(clips.DashTravel);
+            var end = DashRootMotion.CurveEnd(curve);
+
+            Assert.That(end, Is.GreaterThan(0.01f));
+            Assert.That(curve.Evaluate(0.5f), Is.GreaterThan(end * 0.75f));
+        }
+
+        [Test]
+        public void PlayerPrefab_StoresTheSampledDashCurve()
+        {
+            PlayerAnimatorBuilder.BakeDashTravel();
+            var clips = PlayerAnimatorBuilder.ResolveClips();
+            var sampled = DashTravelSampler.Sample(clips.DashTravel);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerAnimatorBuilder.PlayerPrefabPath);
+            var stored = new SerializedObject(prefab.GetComponent<DashModule>())
+                .FindProperty("travel")
+                .animationCurveValue;
+
+            Assert.That(DashRootMotion.CurveEnd(stored), Is.EqualTo(DashRootMotion.CurveEnd(sampled)).Within(0.02f));
+            Assert.That(stored.Evaluate(0.5f), Is.EqualTo(sampled.Evaluate(0.5f)).Within(0.05f));
         }
 
         [Test]
