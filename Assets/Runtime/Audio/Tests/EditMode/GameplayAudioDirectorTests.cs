@@ -5,11 +5,13 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors;
@@ -17,6 +19,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -142,6 +145,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void VictoryFanfare_PlaysRunVictory_AndVictoryRunEndDoesNotReplayIt()
+        {
+            var victory = ScriptableObject.CreateInstance<SoundCue>();
+            var death = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "runVictoryStinger", victory);
+            SetPrivate(this.director, "runDeathStinger", death);
+
+            this.bus.Publish(new BossVictoryFanfareRequestedSignal
+            {
+                Request = new BossVictoryFanfareRequest(),
+            });
+
+            CollectionAssert.AreEqual(new[] { victory }, this.audio.Played);
+
+            this.audio.Played.Clear();
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+
+            Assert.AreEqual(AudioSnapshotId.RunEnd, this.audio.LastSnapshot);
+            Assert.IsEmpty(this.audio.Played);
+
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+
+            CollectionAssert.AreEqual(new[] { victory }, this.audio.Played);
+
+            this.audio.Played.Clear();
+            this.bus.Publish(new BossVictoryFanfareRequestedSignal
+            {
+                Request = new BossVictoryFanfareRequest(),
+            });
+            this.audio.Played.Clear();
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Death });
+
+            CollectionAssert.AreEqual(new[] { death }, this.audio.Played);
+            Object.DestroyImmediate(victory);
+            Object.DestroyImmediate(death);
+        }
+
+        [Test]
+        public void EliteVictoryFanfare_PlaysEliteCue_AndVictoryRunEndStillPlaysRunVictory()
+        {
+            var elite = ScriptableObject.CreateInstance<SoundCue>();
+            var victory = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "eliteVictoryStinger", elite);
+            SetPrivate(this.director, "runVictoryStinger", victory);
+
+            this.bus.Publish(new EliteVictoryFanfareRequestedSignal
+            {
+                Request = new EliteVictoryFanfareRequest(),
+            });
+
+            CollectionAssert.AreEqual(new[] { elite }, this.audio.Played);
+
+            this.audio.Played.Clear();
+            this.bus.Publish(new RunEndedSignal { Outcome = RunOutcome.Victory });
+
+            Assert.AreEqual(AudioSnapshotId.RunEnd, this.audio.LastSnapshot);
+            CollectionAssert.AreEqual(new[] { victory }, this.audio.Played);
+            Object.DestroyImmediate(elite);
+            Object.DestroyImmediate(victory);
+        }
+
+        [Test]
         public void RunEnded_Death_ThenHubChromeAvailable_RestoresHubMusic()
         {
             var death = ScriptableObject.CreateInstance<SoundCue>();
@@ -254,7 +319,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             var roomGo = new GameObject("HubRoom");
             var room = roomGo.AddComponent<Rooms.Room>();
-            room.Configure(RoomType.Hub, "Hub");
+            room.Configure(RoomType.Home, "Hub");
             try
             {
                 this.bus.Publish(new RoomEnteredSignal { Room = room });
@@ -283,7 +348,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             var roomGo = new GameObject("HubRoom");
             var room = roomGo.AddComponent<Rooms.Room>();
-            room.Configure(RoomType.Hub, "Hub");
+            room.Configure(RoomType.Home, "Hub");
             try
             {
                 this.bus.Publish(new RoomEnteredSignal { Room = room });
@@ -477,6 +542,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void RoomCleared_WhenFanfareSuppressed_DoesNotPlay()
+        {
+            var clear = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "roomCleared", clear);
+
+            this.bus.Publish(new RoomClearedSignal
+            {
+                RoomId = "Boss",
+                SuppressClearFanfare = true,
+            });
+
+            Assert.IsEmpty(this.audio.Played);
+            Object.DestroyImmediate(clear);
+        }
+
+        [Test]
         public void Damaged_PrefersPlayerHurtOverHitConfirm()
         {
             var hurt = ScriptableObject.CreateInstance<SoundCue>();
@@ -486,7 +567,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             this.bus.Publish(new DamagedSignal
             {
-                Source = this.playerGo.AddComponent<AttackModule>(),
+                Source = this.playerGo.AddComponent<WeaponModule>(),
                 Target = this.playerHealth,
                 Amount = 5f,
             });
@@ -508,7 +589,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             {
                 this.bus.Publish(new DamagedSignal
                 {
-                    Source = this.playerGo.AddComponent<AttackModule>(),
+                    Source = this.playerGo.AddComponent<WeaponModule>(),
                     Target = enemyHealth,
                     Amount = 5f,
                 });
@@ -612,6 +693,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void Healed_FromVitalRegen_DoesNotPlayHealCue()
+        {
+            var heal = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "heal", heal);
+
+            this.bus.Publish(new HealedSignal
+            {
+                Source = new FakeVitalRegen(),
+                Target = this.playerHealth,
+                Amount = 1f / 60f,
+            });
+
+            Assert.IsEmpty(this.audio.Played);
+
+            this.bus.Publish(new HealedSignal
+            {
+                Source = new DiscreteHealSource(),
+                Target = this.playerHealth,
+                Amount = 10f,
+            });
+
+            CollectionAssert.AreEqual(new[] { heal }, this.audio.Played);
+            Object.DestroyImmediate(heal);
+        }
+
+        [Test]
         public void DoorAndHealAndShopDeny_PlayAssignedCues()
         {
             var open = ScriptableObject.CreateInstance<SoundCue>();
@@ -659,8 +766,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             SetPrivate(this.director, "offeringTaken", offering);
             SetPrivate(this.director, "shopPurchase", shop);
 
-            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Offering });
-            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Shop });
+            this.bus.Publish(new BoonGrantedSignal { Source = RunChoiceSource.Offering });
+            this.bus.Publish(new BoonGrantedSignal { Source = RunChoiceSource.Shop });
 
             CollectionAssert.AreEqual(new[] { offering, shop }, this.audio.Played);
             Object.DestroyImmediate(offering);
@@ -708,13 +815,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             public List<SoundCue> Played { get; } = new();
 
+            public List<float> Volumes { get; } = new();
+
             public List<SoundCue> Stopped { get; } = new();
 
             public List<(SoundCue Cue, float Duration)> Crossfades { get; } = new();
 
             public AudioSnapshotId? LastSnapshot { get; set; }
 
-            public void Play(SoundCue cue) => this.Played.Add(cue);
+            public void Play(SoundCue cue) => this.Play(cue, 1f);
+
+            public void Play(SoundCue cue, float volume)
+            {
+                this.Played.Add(cue);
+                this.Volumes.Add(volume);
+            }
+
+            public void PlayAt(SoundCue cue, UnityEngine.Vector3 worldPosition) => this.Played.Add(cue);
 
             public void Stop(SoundCue cue) => this.Stopped.Add(cue);
 
@@ -733,6 +850,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             public IPlayer Player { get; set; }
         }
 
+        private sealed class FakeVitalRegen : IVitalRegen, IHealingSource
+        {
+            public float HealthPerSecond { get; private set; }
+
+            public float ManaPerSecond { get; private set; }
+
+            public void AddHealthRegen(float amount) => this.HealthPerSecond += amount;
+
+            public void AddManaRegen(float amount) => this.ManaPerSecond += amount;
+
+            public void CaptureBaseline()
+            {
+            }
+
+            public void ResetTuning()
+            {
+                this.HealthPerSecond = 0f;
+                this.ManaPerSecond = 0f;
+            }
+        }
+
+        private sealed class DiscreteHealSource : IHealingSource
+        {
+        }
+
         private sealed class FakePlayer : IPlayer
         {
             public FakePlayer(HealthBehaviour health)
@@ -744,7 +886,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             public HealthBehaviour Health { get; }
 
-            public OfferingHostBehaviour OfferingHost => null;
+            public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet => null;
         }

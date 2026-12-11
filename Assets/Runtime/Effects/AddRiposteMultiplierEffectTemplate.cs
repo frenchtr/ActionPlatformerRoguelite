@@ -1,0 +1,20 @@
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
+{
+    [CreateAssetMenu(
+        fileName = "AddRiposteMultiplierEffect",
+        menuName = "Action Platformer/Effects/Add Riposte Multiplier")]
+    public sealed class AddRiposteMultiplierEffectTemplate : EffectTemplate
+    {
+        [SerializeField]
+        private float amount = 0.25f;
+
+        public float Amount => this.amount;
+
+        public override IEffect Create(EffectSituation situation)
+        {
+            return new AddRiposteMultiplierEffect(situation, this.amount);
+        }
+    }
+}

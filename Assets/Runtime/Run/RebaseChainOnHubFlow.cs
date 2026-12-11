@@ -19,6 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private readonly Action<bool> setRunActive;
         private readonly Func<bool> getReanchorInProgress;
         private readonly Action<bool> setReanchorInProgress;
+        private readonly Action prepareNextRunChain;
 
         public RebaseChainOnHubFlow(
             EncounterChainNavigator navigator,
@@ -30,7 +31,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Func<RunHubChromePublisher> ensureHubChrome,
             Action<bool> setRunActive,
             Func<bool> getReanchorInProgress,
-            Action<bool> setReanchorInProgress)
+            Action<bool> setReanchorInProgress,
+            Action prepareNextRunChain = null)
         {
             this.navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
             this.window = window ?? throw new ArgumentNullException(nameof(window));
@@ -46,6 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 ?? throw new ArgumentNullException(nameof(getReanchorInProgress));
             this.setReanchorInProgress = setReanchorInProgress
                 ?? throw new ArgumentNullException(nameof(setReanchorInProgress));
+            this.prepareNextRunChain = prepareNextRunChain;
         }
 
         /// <summary>
@@ -114,11 +117,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            var epoch = this.window.StreamingEpoch;
             this.setReanchorInProgress(true);
             try
             {
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
                 this.seam.UnwireAdvanceListener();
                 await streamer.ReanchorKeepingModuleAsStartAsync(hub);
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
 
                 var playerRoot = this.getPlayerRoot();
                 if (playerRoot == null)
@@ -129,13 +142,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
                 streamer.RecenterHubToOrigin(hub, playerRoot);
 
+                // Build the next run's order before rebinding so Hub exit already points at it.
+                this.prepareNextRunChain?.Invoke();
+                definition = this.window.EncounterChainDefinition;
+                if (definition == null)
+                {
+                    Debug.LogError("[RebaseChainOnHubFlow] Cannot re-anchor — encounter chain missing after regenerate.");
+                    return;
+                }
+
                 this.navigator.Reanchor(definition);
                 this.setRunActive(false);
                 this.window.MarkPrepared();
 
                 await this.window.EnsureWestCapAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
                 await this.window.EnsurePreloadWindowAsync();
-                await this.seam.WireAdvanceListenerAsync();
+                if (!this.window.IsStreamingCurrent(epoch))
+                {
+                    return;
+                }
+
+                await this.seam.WireAdvanceListenerAsync(epoch);
 
                 Debug.Log(
                     $"[RebaseChainOnHubFlow] Re-anchored encounter chain on Hub as index 0 " +

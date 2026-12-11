@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 {
@@ -61,8 +63,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
                 Assert.AreEqual(2, drawCount);
                 Assert.AreNotSame(a, b);
-                Assert.AreEqual("Item1", a[0].Offering.DisplayName);
-                Assert.AreEqual("Item2", b[0].Offering.DisplayName);
+                Assert.AreEqual("Item1", a[0].Choice.DisplayName);
+                Assert.AreEqual("Item2", b[0].Choice.DisplayName);
             }
             finally
             {
@@ -95,6 +97,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
         }
 
         [Test]
+        public void GetOrCreate_EmptyDraw_IsNotCached()
+        {
+            var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
+            var drawCount = 0;
+            try
+            {
+                IReadOnlyList<ShopStockItem> Draw()
+                {
+                    drawCount++;
+                    if (drawCount == 1)
+                    {
+                        return System.Array.Empty<ShopStockItem>();
+                    }
+
+                    return new List<ShopStockItem> { new(FakeOffering("Recovered"), 5) };
+                }
+
+                var first = ledger.GetOrCreate("Shop", Draw);
+                Assert.AreEqual(0, first.Count);
+                Assert.AreEqual(1, drawCount);
+
+                var second = ledger.GetOrCreate("Shop", Draw);
+                Assert.AreEqual(1, second.Count);
+                Assert.AreEqual(2, drawCount);
+                Assert.AreEqual("Recovered", second[0].Choice.DisplayName);
+            }
+            finally
+            {
+                Object.DestroyImmediate(ledger);
+            }
+        }
+
+        [Test]
         public void ClearByShopId_OnlyRemovesThatEntry()
         {
             var ledger = ScriptableObject.CreateInstance<ShopStockLedger>();
@@ -115,8 +150,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
                 var redrawA = ledger.GetOrCreate("Shop_A", Draw);
                 var keepB = ledger.GetOrCreate("Shop_B", Draw);
                 Assert.AreEqual(3, drawCount);
-                Assert.AreEqual("Item3", redrawA[0].Offering.DisplayName);
-                Assert.AreEqual("Item2", keepB[0].Offering.DisplayName);
+                Assert.AreEqual("Item3", redrawA[0].Choice.DisplayName);
+                Assert.AreEqual("Item2", keepB[0].Choice.DisplayName);
             }
             finally
             {
@@ -124,17 +159,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
             }
         }
 
-        private static IOffering FakeOffering(string name)
+        private static OfferingChoice FakeOffering(string name)
         {
-            return new NamedOffering(name);
+            return OfferingChoice.FromBoon(new NamedBoon(name));
         }
 
-        private sealed class NamedOffering : IOffering
+        private sealed class NamedBoon : IBoon
         {
-            public NamedOffering(string displayName)
+            public NamedBoon(string displayName)
             {
+                this.Id = displayName;
                 this.DisplayName = displayName;
             }
+
+            public string Id { get; }
 
             public string DisplayName { get; }
 
@@ -142,11 +180,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
             public Sprite Icon => null;
 
-            public OfferingKind Kind => OfferingKind.Sustain;
+            public BoonKind Kind => BoonKind.StatUpgrade;
 
-            public bool CanOffer(IOfferingHost host) => true;
+            public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
 
-            public void Apply(IOfferingHost host)
+            public bool CanApply(IRunHost host) => true;
+
+            public void Apply(IRunHost host)
             {
             }
         }

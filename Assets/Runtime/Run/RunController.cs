@@ -1,7 +1,9 @@
 using System.Threading.Tasks;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -10,10 +12,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     /// MonoBehaviour adapter for run lifecycle. Holds serialized wiring and forwards to
     /// <see cref="RunDriver"/>. Process entry lives on the persistent Gameplay scene.
     /// </summary>
-    public sealed class RunController : MonoBehaviour, IRunLifecycle
+    public sealed class RunController : MonoBehaviour, IRunLifecycle, ISerializationCallbackReceiver
     {
         [Header("Chain")]
         [SerializeField]
+        private RunRoomSequenceRecipe roomSequenceRecipe;
+
+        [SerializeField]
+        [Tooltip("Legacy fixed chain used only when Room Sequence Recipe is unset.")]
         private EncounterChainDefinition encounterChainDefinition;
 
         [SerializeField]
@@ -34,7 +40,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         [SerializeField]
         [Tooltip("Scene used for west/east Caps (typically Gate).")]
-        private string hubWestGateSceneName = "Gate";
+        private SceneReference hubWestGateScene = new SceneReference("Gate");
+
+        [SerializeField]
+        [HideInInspector]
+        private string hubWestGateSceneName;
+
+        [Header("Room pacing")]
+        [SerializeField]
+        [Tooltip("Utility scores and intensity for the rooms offered next.")]
+        private RoomPacingSettings roomPacing = RoomPacingSettings.Default;
 
         [Header("Run")]
         [SerializeField]
@@ -74,9 +89,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>Alias for agent scripts / older call sites.</summary>
         public ModuleStreamer RoomLoader => this.Streamer;
 
+        public EncounterChainNavigator Navigator => this.driver?.Navigator;
+
+        public EncounterChainDefinition EncounterChainDefinition =>
+            this.driver?.EncounterChainDefinition ?? this.encounterChainDefinition;
+
+        public RunRoomSequenceRecipe RoomSequenceRecipe =>
+            this.driver?.RoomSequenceRecipe ?? this.roomSequenceRecipe;
+
+        private void LateUpdate()
+        {
+            if (this.driver == null || !this.driver.RunActive)
+            {
+                return;
+            }
+
+            var observation = default(PacingObservation);
+            if (this.driver.ThreatAllowed)
+            {
+                var sample = IntensityField.Measure(this.playerRoot, this.driver.PacingSettings.SurroundRadius);
+                observation = PacingObservation.FromSample(sample);
+            }
+
+            this.driver.TickPacing(Time.deltaTime, observation);
+        }
+
         private void Awake()
         {
             this.EnsureDriver();
+            PlayableBoundsKillShell.EnsureExists(this.transform);
+            RoomEnemyContainment.EnsureExists(this.transform);
         }
 
         private void OnEnable()
@@ -104,6 +146,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return this.EnsureDriver().RecoverFromDeathAsync();
         }
 
+        /// <summary>
+        /// Re-arms the advance seam after Crossroads promotes a branch candidate into the chain.
+        /// </summary>
+        public Task RewireSeamAsync()
+        {
+            return this.EnsureDriver().RewireSeamAsync();
+        }
+
+        public Task ReturnHomeAsync()
+        {
+            return this.EnsureDriver().ReturnHomeAsync();
+        }
+
+        public bool EndlessActive => this.driver != null && this.driver.EndlessActive;
+
+        public float CurrentEnemyHealthMultiplier =>
+            this.driver != null ? this.driver.CurrentEnemyHealthMultiplier : 1f;
+
+        public float CurrentEnemyDamageMultiplier =>
+            this.driver != null ? this.driver.CurrentEnemyDamageMultiplier : 1f;
+
+        public Task ContinueEndlessAsync()
+        {
+            return this.EnsureDriver().ContinueEndlessAsync();
+        }
+
         private RunDriver EnsureDriver()
         {
             if (this.driver != null)
@@ -120,13 +188,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private void PushConfigToDriver()
         {
             this.ResolvePlayerRoot();
+            this.EnsureRoomSequenceRecipe();
+
             this.driver.Configure(
                 this.encounterChainDefinition,
+                this.roomSequenceRecipe,
                 this.keepBehind,
                 this.preloadAhead,
                 this.preloadHubWestGate,
                 this.preloadTrailingHubEastGate,
-                this.hubWestGateSceneName,
+                this.ResolveHubWestGateSceneName(),
                 this.beginOnStart,
                 this.runSession,
                 this.defaultStarterKit,
@@ -134,6 +205,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 this.runEndTracker,
                 this.runMetaBootstrap,
                 this.signalBus);
+            this.driver.PacingSettings = this.roomPacing.ResolveUnset();
         }
 
         private void ResolveDependencies()
@@ -160,6 +232,60 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             {
                 this.playerRoot = this.playerService?.Player?.Root;
             }
+        }
+
+        private void EnsureRoomSequenceRecipe()
+        {
+            if (this.roomSequenceRecipe != null)
+            {
+                return;
+            }
+
+            this.roomSequenceRecipe = Resources.Load<RunRoomSequenceRecipe>("DefaultRunRoomSequenceRecipe");
+            if (this.roomSequenceRecipe != null)
+            {
+                Debug.LogWarning(
+                    "[RunController] roomSequenceRecipe was unset; loaded Resources/DefaultRunRoomSequenceRecipe.",
+                    this);
+                return;
+            }
+
+            Debug.LogError(
+                "[RunController] roomSequenceRecipe is not assigned — runs will use the legacy fixed chain.",
+                this);
+        }
+
+        public void OnBeforeSerialize()
+        {
+            this.MigrateHubWestGateScene();
+        }
+
+        public void OnAfterDeserialize()
+        {
+            this.MigrateHubWestGateScene();
+        }
+
+        private void MigrateHubWestGateScene()
+        {
+            if (!this.hubWestGateScene.IsAssigned && !string.IsNullOrEmpty(this.hubWestGateSceneName))
+            {
+                this.hubWestGateScene = new SceneReference(this.hubWestGateSceneName);
+            }
+
+            if (this.hubWestGateScene.IsAssigned)
+            {
+                this.hubWestGateSceneName = string.Empty;
+            }
+        }
+
+        private string ResolveHubWestGateSceneName()
+        {
+            if (this.hubWestGateScene.IsAssigned)
+            {
+                return this.hubWestGateScene.SceneName;
+            }
+
+            return string.IsNullOrEmpty(this.hubWestGateSceneName) ? "Gate" : this.hubWestGateSceneName;
         }
     }
 }

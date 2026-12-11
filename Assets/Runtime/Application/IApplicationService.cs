@@ -1,6 +1,7 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
@@ -19,5 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
         ISignalBus SignalBus { get; }
 
         IAudioService Audio { get; }
+
+        ITimeService Time { get; }
     }
 }

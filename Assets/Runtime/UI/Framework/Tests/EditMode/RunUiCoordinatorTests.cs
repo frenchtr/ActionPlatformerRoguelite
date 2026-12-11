@@ -4,9 +4,11 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 {
@@ -30,21 +32,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
-        public void TryOpenNextLevelUp_OpensOverlay_AndClearsPending()
+        public void TryOpenNextLevelUp_KeepsTheLevelUpUntilTheOfferingCloses()
         {
             var harness = Harness.Create();
             harness.Coordinator.EnqueueLevelUp();
 
             Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
             Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
-            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
+            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
             Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
 
             // OfferingScreen pops itself before NotifyOfferingClosed in production.
+            // Closing is the pick: that is when the level-up leaves the badge.
             harness.Root.Controller.PopOverlay();
             harness.Coordinator.NotifyOfferingClosed();
             Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
             Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
+            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
 
             harness.Destroy();
         }
@@ -110,6 +114,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 
             Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
             Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
+            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
 
             harness.Destroy();
         }
@@ -121,6 +126,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             harness.Coordinator.EnqueueLevelUp();
             harness.Coordinator.EnqueueLevelUp();
             Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
+            Assert.AreEqual(2, harness.Coordinator.PendingLevelUpCount);
             Assert.IsFalse(harness.Coordinator.EnqueueAndOpen(OfferingQueueKind.Boss));
 
             harness.Root.Controller.PopOverlay();
@@ -205,16 +211,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 harness.Root = rootGo.GetComponent<UIRoot>();
                 harness.Coordinator = rootGo.GetComponent<RunUiCoordinator>();
 
-                var controller = new UIController(harness.Layers);
+                harness.Clock = new TimeClock();
+                var controller = new UIController(harness.Layers, harness.Clock);
                 SetField(harness.Root, "controller", controller);
                 SetField(harness.Root, "runUiCoordinator", harness.Coordinator);
                 SetField(harness.Coordinator, "uiRoot", harness.Root);
 
                 var offeringGo = new GameObject("OfferingScreen", typeof(RectTransform));
-                offeringGo.SetActive(false);
                 harness.owned.Add(offeringGo);
                 var view = offeringGo.AddComponent<OfferingMenuView>();
                 var offeringScreen = offeringGo.AddComponent<OfferingScreen>();
+                offeringGo.SetActive(false);
+                // Edit Mode does not run Awake on a component added to an inactive object,
+                // and Awake is what points an unwired view at its own GameObject.
+                SetField(view, "root", offeringGo);
                 var signalBus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
                 signalBus.Initialize();
                 harness.owned.Add(signalBus);
@@ -232,7 +242,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 {
                     var hostGo = new GameObject("OfferingHost");
                     harness.owned.Add(hostGo);
-                    var host = hostGo.AddComponent<OfferingHostBehaviour>();
+                    var host = hostGo.AddComponent<RunHostBehaviour>();
                     host.Register<IHasHealth>(new FakeHasHealth());
                     SetField(offeringScreen, "recipientHost", host);
                 }
@@ -259,8 +269,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 return harness;
             }
 
+            public TimeClock Clock { get; set; }
+
             public void Destroy()
             {
+                this.Clock?.Dispose();
                 for (var i = this.owned.Count - 1; i >= 0; i--)
                 {
                     if (this.owned[i] != null)
@@ -292,9 +305,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 return pool;
             }
 
-            private static OfferingDefinition CreateOffering(string displayName)
+            private static HealOffering CreateOffering(string displayName)
             {
-                var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+                var offering = ScriptableObject.CreateInstance<HealOffering>();
                 offering.name = displayName;
                 SetField(offering, "displayName", displayName);
                 SetField(offering, "description", $"{displayName} description");
