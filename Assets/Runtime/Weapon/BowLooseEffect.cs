@@ -45,6 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 ImpactCue = audio != null ? audio.ImpactCue : null,
                 SurfaceCue = audio != null ? audio.SurfaceCue : null,
                 Visual = shot.ArrowVisual,
+                Pierces = charge >= 1f,
             });
         }
     }

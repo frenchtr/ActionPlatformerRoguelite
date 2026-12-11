@@ -10,12 +10,14 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Face-aimed shot. A partial draw drops as it flies. A full draw stays level.
-    /// Damages the first other health target and stops on a wall. A miss despawns at the end of its lifetime.
+    /// Face-aimed shot. A partial draw drops as it flies and stops on the first enemy.
+    /// A full draw stays level and pierces every enemy. Either shot stops on a wall.
+    /// A miss despawns at the end of its lifetime.
     /// </summary>
     public sealed class ArrowProjectile : MonoBehaviour
     {
         private static readonly Collider[] Hits = new Collider[16];
+        private readonly List<IHasHealth> pierced = new();
 
         private Vector3 direction = Vector3.right;
         private Vector3 velocity = Vector3.right;
@@ -34,6 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private SoundCue surfaceCue;
         private float age;
         private bool despawned;
+        private bool pierces;
 
         public float Damage => this.damage;
 
@@ -80,6 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             arrow.audio = launch.Audio;
             arrow.impactCue = launch.ImpactCue;
             arrow.surfaceCue = launch.SurfaceCue;
+            arrow.pierces = launch.Pierces;
             return arrow;
         }
 
@@ -153,35 +157,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 }
 
                 var health = hit.GetComponentInParent<IHasHealth>();
-                if (health?.Health != null && health.Health.Current.Value > 0f)
+                if (health != null)
                 {
-                    var along = Vector3.Dot(hit.bounds.center - this.transform.position, this.direction);
-                    if (along < closestAlong)
+                    if (this.AlreadyPierced(health))
                     {
-                        closestAlong = along;
-                        closest = health;
+                        continue;
                     }
 
-                    continue;
+                    if (health.Health != null && health.Health.Current.Value > 0f)
+                    {
+                        if (this.pierces)
+                        {
+                            this.ApplyDamage(health);
+                            continue;
+                        }
+
+                        var along = Vector3.Dot(hit.bounds.center - this.transform.position, this.direction);
+                        if (along < closestAlong)
+                        {
+                            closestAlong = along;
+                            closest = health;
+                        }
+
+                        continue;
+                    }
                 }
 
                 blocked = true;
             }
 
-            if (closest?.Health == null)
+            if (!this.pierces && closest?.Health != null)
             {
-                if (blocked)
-                {
-                    this.PlayCue(this.surfaceCue != null ? this.surfaceCue : this.impactCue);
-                }
-
-                return blocked;
+                this.ApplyDamage(closest);
+                return true;
             }
 
-            closest.Health.TakeDamage(this.source, this.damage, null);
-            this.PublishShake(closest);
+            if (blocked)
+            {
+                this.PlayCue(this.surfaceCue != null ? this.surfaceCue : this.impactCue);
+            }
+
+            return blocked;
+        }
+
+        private void ApplyDamage(IHasHealth target)
+        {
+            this.pierced.Add(target);
+            target.Health.TakeDamage(this.source, this.damage, null);
+            this.PublishShake(target);
             this.PlayCue(this.impactCue);
-            return true;
+        }
+
+        private bool AlreadyPierced(IHasHealth health)
+        {
+            for (var i = 0; i < this.pierced.Count; i++)
+            {
+                if (ReferenceEquals(this.pierced[i], health))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void PlayCue(SoundCue cue)
@@ -411,5 +448,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public SoundCue ImpactCue;
         public SoundCue SurfaceCue;
         public GameObject Visual;
+        public bool Pierces;
     }
 }
