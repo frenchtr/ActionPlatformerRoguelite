@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
@@ -38,25 +39,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         public int RestocksPerSlot =>
             this.restocksPerSlot < 0 ? ShopStockItem.UnlimitedRestocks : this.restocksPerSlot;
 
-        public IReadOnlyList<ShopStockItem> Draw(IOfferingHost host, System.Random random = null)
+        public IReadOnlyList<ShopStockItem> Draw(IRunHost host, System.Random random = null)
         {
             if (this.sourcePool == null || this.priceTable == null)
             {
                 return Array.Empty<ShopStockItem>();
             }
 
-            var offerings = this.sourcePool.Draw(this.stockCount, host, random);
-            if (offerings == null || offerings.Count == 0)
+            var choices = this.sourcePool.Draw(this.stockCount, host, random);
+            if (choices == null || choices.Count == 0)
             {
                 return Array.Empty<ShopStockItem>();
             }
 
             var restocks = this.RestocksPerSlot;
-            var stock = new ShopStockItem[offerings.Count];
-            for (var i = 0; i < offerings.Count; i++)
+            var stock = new ShopStockItem[choices.Count];
+            for (var i = 0; i < choices.Count; i++)
             {
-                var offering = offerings[i];
-                stock[i] = new ShopStockItem(offering, this.priceTable.GetPrice(offering), restocks);
+                var choice = choices[i];
+                stock[i] = new ShopStockItem(choice, this.priceTable.GetPrice(choice), restocks);
             }
 
             return stock;
@@ -68,7 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         /// </summary>
         public bool TryRestockSlot(
             ShopStockItem item,
-            IOfferingHost host,
+            IRunHost host,
             System.Random random,
             IReadOnlyList<ShopStockItem> shelf)
         {
@@ -82,17 +83,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return false;
             }
 
-            var offering = this.PickReplacement(host, random, shelf);
-            if (offering == null)
+            var choice = this.PickReplacement(host, random, shelf);
+            if (choice == null)
             {
                 return false;
             }
 
-            return item.TryRestock(offering, this.priceTable.GetPrice(offering));
+            return item.TryRestock(choice, this.priceTable.GetPrice(choice));
         }
 
-        private IOffering PickReplacement(
-            IOfferingHost host,
+        private OfferingChoice PickReplacement(
+            IRunHost host,
             System.Random random,
             IReadOnlyList<ShopStockItem> shelf)
         {
@@ -102,35 +103,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return null;
             }
 
-            IOffering fallback = null;
+            OfferingChoice fallback = null;
             for (var i = 0; i < drawn.Count; i++)
             {
-                var offering = drawn[i];
-                if (offering == null)
+                var choice = drawn[i];
+                if (choice == null)
                 {
                     continue;
                 }
 
-                fallback ??= offering;
-                if (!ShelfContains(shelf, offering))
+                fallback ??= choice;
+                if (!ShelfContains(shelf, choice))
                 {
-                    return offering;
+                    return choice;
                 }
             }
 
             return fallback;
         }
 
-        private static bool ShelfContains(IReadOnlyList<ShopStockItem> shelf, IOffering offering)
+        private static bool ShelfContains(IReadOnlyList<ShopStockItem> shelf, OfferingChoice choice)
         {
-            if (shelf == null)
+            if (shelf == null || choice == null)
             {
                 return false;
             }
 
             for (var i = 0; i < shelf.Count; i++)
             {
-                if (ReferenceEquals(shelf[i]?.Offering, offering))
+                if (ReferenceEquals(shelf[i]?.Choice?.Asset, choice.Asset))
                 {
                     return true;
                 }

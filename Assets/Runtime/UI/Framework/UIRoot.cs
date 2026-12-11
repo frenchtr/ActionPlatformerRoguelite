@@ -4,6 +4,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.SignatureAbility;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EndlessContinue;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
@@ -18,7 +20,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
     /// Domain and gameplay callers must use a SerializeField <see cref="UIService"/> /
     /// <see cref="IUIService"/> reference, not these methods on <see cref="UIRoot"/> directly.
     /// <see cref="UIService"/> binds this root on Awake and forwards PushBossOffering /
-    /// PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop / NotifyOfferingClosed here.
+    /// PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop /
+    /// ShowSignatureAbilities / HideSignatureAbilities / ShowStartingWeapon / HideStartingWeapon /
+    /// NotifyOfferingClosed here.
     /// </summary>
     public sealed class UIRoot : MonoBehaviour
     {
@@ -40,6 +44,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
         private UIScreen eventDialogScreen;
         [SerializeField]
         private MetaShopScreen metaShopScreen;
+
+        [SerializeField]
+        private SignatureAbilityScreen signatureAbilityScreen;
+        [SerializeField]
+        private StartingWeaponScreen startingWeaponScreen;
         [SerializeField]
         private UIService uiService;
         [SerializeField]
@@ -59,7 +68,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         public UIController Controller => this.controller;
 
+        /// <summary>
+        /// Parents developer UI onto the System layer so it draws and raycasts with that layer
+        /// instead of living on a DontDestroyOnLoad canvas of its own.
+        /// </summary>
+        public void AttachSystemContent(RectTransform content)
+        {
+            if (content == null || this.systemLayer == null)
+            {
+                return;
+            }
+
+            this.systemLayer.Attach(content);
+        }
+
         public MetaShopScreen MetaShopScreen => this.metaShopScreen;
+
+        public StartingWeaponScreen StartingWeaponScreen => this.startingWeaponScreen;
 
         private void Awake()
         {
@@ -98,6 +123,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.metaShopScreen != null)
             {
                 this.metaShopScreen.gameObject.SetActive(false);
+            }
+
+            if (this.signatureAbilityScreen != null)
+            {
+                this.signatureAbilityScreen.gameObject.SetActive(false);
+            }
+
+            if (this.startingWeaponScreen != null)
+            {
+                this.startingWeaponScreen.gameObject.SetActive(false);
             }
 
             if (this.endlessContinueScreen != null)
@@ -249,12 +284,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             Action<int> onChosen,
             IReadOnlyList<string> replies = null)
         {
+            return this.PushEventDialog(line, new[] { optionA, optionB, optionC }, onChosen, replies);
+        }
+
+        public bool PushEventDialog(
+            string line,
+            IReadOnlyList<string> options,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null,
+            string speaker = null,
+            string role = null,
+            string verb = null)
+        {
             if (this.controller == null || this.eventDialogScreen == null)
             {
                 return false;
             }
 
-            var content = new EventDialogContent(line, optionA, optionB, optionC);
+            var content = new EventDialogContent(line, options, speaker, role, verb);
             if (!content.IsComplete)
             {
                 return false;
@@ -326,6 +373,66 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             if (this.controller == null
                 || this.metaShopScreen == null
                 || this.controller.ActiveScreen != this.metaShopScreen)
+            {
+                return false;
+            }
+
+            this.controller.Hide();
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.ShowSignatureAbilities"/>. Prefer the service facade.
+        /// </summary>
+        public bool ShowSignatureAbilities()
+        {
+            if (this.controller == null || this.signatureAbilityScreen == null)
+            {
+                return false;
+            }
+
+            this.controller.Show(this.signatureAbilityScreen);
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.HideSignatureAbilities"/>. Prefer the service facade.
+        /// </summary>
+        public bool HideSignatureAbilities()
+        {
+            if (this.controller == null
+                || this.signatureAbilityScreen == null
+                || this.controller.ActiveScreen != this.signatureAbilityScreen)
+            {
+                return false;
+            }
+
+            this.controller.Hide();
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.ShowStartingWeapon"/>. Prefer the service facade.
+        /// </summary>
+        public bool ShowStartingWeapon()
+        {
+            if (this.controller == null || this.startingWeaponScreen == null)
+            {
+                return false;
+            }
+
+            this.controller.Show(this.startingWeaponScreen);
+            return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IUIService.HideStartingWeapon"/>. Prefer the service facade.
+        /// </summary>
+        public bool HideStartingWeapon()
+        {
+            if (this.controller == null
+                || this.startingWeaponScreen == null
+                || this.controller.ActiveScreen != this.startingWeaponScreen)
             {
                 return false;
             }

@@ -100,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Hub.MetaShop
                 MetaShopCopy.Describe(upgrade),
                 Is.EqualTo(
                     upgrade.Description.Trim() + "\n" + relic.Description.Trim()));
-            Assert.That(MetaShopCopy.Describe(upgrade), Does.Contain("Reduce ability cooldown by 0.6s."));
+            Assert.That(MetaShopCopy.Describe(upgrade), Does.Contain("Reduce ability cooldown by 0.2s."));
         }
 
         private static MetaUpgradeDefinition Upgrade(string description, RelicDefinition relic)

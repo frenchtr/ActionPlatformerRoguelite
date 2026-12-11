@@ -1,0 +1,13 @@
+CC0 sources for the retired bow feedback clips.
+
+Draw: creak3.ogg
+  Kenney RPG Audio (https://kenney.nl/assets/rpg-audio), CC0 1.0.
+  Mirrored from https://opengameart.org/content/50-rpg-sound-effects
+  A short wood creak. Kenney's CC0 packs do not include a bowstring draw.
+
+Release: Bow.wav
+  artisticdude, Battle Sound Effects, CC0 1.0.
+  https://opengameart.org/content/battle-sound-effects
+
+Impact: impactWood_medium_000.ogg, impactSoft_medium_000.ogg
+  Kenney Impact Sounds (https://kenney.nl/assets/impact-sounds), CC0 1.0.

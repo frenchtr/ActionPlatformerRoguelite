@@ -1,4 +1,5 @@
 using System.Collections;
+using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -20,6 +21,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
+        [SerializeField]
+        private float deathPoseSeconds;
 
         private bool isDying;
         private bool holdDespawn;
@@ -118,6 +122,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
         private IEnumerator DespawnAfterSimulation()
         {
             yield return new WaitForFixedUpdate();
+            if (!this.holdDespawn && this.deathPoseSeconds > 0f)
+            {
+                var motor = this.GetComponent<KinematicCharacterMotor>();
+                if (motor != null)
+                {
+                    motor.enabled = false;
+                }
+
+                var elapsed = 0f;
+                var realtime = 0f;
+                while (elapsed < this.deathPoseSeconds && realtime < this.deathPoseSeconds + 0.5f)
+                {
+                    elapsed += Time.deltaTime;
+                    realtime += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+            }
+
             while (this.holdDespawn && !this.releaseDespawn)
             {
                 yield return null;

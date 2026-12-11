@@ -1,7 +1,8 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
@@ -18,7 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private HealthBehaviour health;
 
         [SerializeField]
-        private OfferingHostBehaviour offeringHost;
+        [FormerlySerializedAs("offeringHost")]
+        private RunHostBehaviour runHost;
 
         [SerializeField]
         private GoldWalletBehaviour goldWallet;
@@ -27,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public HealthBehaviour Health => this.health;
 
-        public OfferingHostBehaviour OfferingHost => this.offeringHost;
+        public RunHostBehaviour RunHost => this.runHost;
 
         public GoldWalletBehaviour GoldWallet => this.goldWallet;
 
@@ -50,10 +52,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     ?? this.GetComponentInChildren<HealthBehaviour>(true);
             }
 
-            if (this.offeringHost == null)
+            if (this.runHost == null)
             {
-                this.offeringHost = this.GetComponent<OfferingHostBehaviour>()
-                    ?? this.GetComponentInChildren<OfferingHostBehaviour>(true);
+                this.runHost = this.GetComponent<RunHostBehaviour>()
+                    ?? this.GetComponentInChildren<RunHostBehaviour>(true);
             }
 
             if (this.goldWallet == null)
