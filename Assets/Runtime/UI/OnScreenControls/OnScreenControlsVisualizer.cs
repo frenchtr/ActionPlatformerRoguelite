@@ -120,7 +120,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.OnScreenControls
             var map = this.runtimeActions.FindActionMap("Player", true);
             this.move = map.FindAction("Move", true);
             this.jump = map.FindAction("Jump", true);
-            this.dash = map.FindAction("Dash", true);
+            this.dash = map.FindAction("Advance", false)
+                ?? map.FindAction("Dash", true);
             this.attack = map.FindAction("Attack", true);
             map.Enable();
         }
