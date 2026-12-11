@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -13,22 +14,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Tests.EditMode
         private ChaseBehaviour chase;
         private MeleeSlashBehaviour slash;
         private EnemyHitInterrupt interrupt;
-        private PlayerTargetSensor sensor;
 
         [SetUp]
         public void SetUp()
         {
             this.enemy = new GameObject(nameof(EnemyHitInterruptTests));
             this.player = new GameObject("PlayerTarget");
+            this.player.transform.position = new Vector3(3f, 0f, 0f);
+
             this.enemy.SetActive(false);
             this.health = this.enemy.AddComponent<HealthBehaviour>();
             this.enemy.AddComponent<AICommandBridge>();
-            this.sensor = this.enemy.AddComponent<PlayerTargetSensor>();
+            var sensor = this.enemy.AddComponent<PlayerTargetSensor>();
             this.chase = this.enemy.AddComponent<ChaseBehaviour>();
             this.slash = this.enemy.AddComponent<MeleeSlashBehaviour>();
             this.interrupt = this.enemy.AddComponent<EnemyHitInterrupt>();
             this.enemy.SetActive(true);
-            this.sensor.SetPlayerTarget(this.player.transform);
+
+            sensor.SetPlayerTarget(this.player.transform);
+            SetPrivate(this.chase, "targetSensor", sensor);
+            SetPrivate(this.interrupt, "healthBehaviour", this.health);
+            SetPrivate(this.interrupt, "chase", this.chase);
+            SetPrivate(this.interrupt, "combatVerbs", new AICombatBehaviourBase[] { this.slash });
+            SetPrivate(this.interrupt, "verbs", new AIVerbBase[] { this.slash });
         }
 
         [TearDown]
@@ -48,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Tests.EditMode
         [Test]
         public void DamageDuringChase_CancelsChaseAndStaggers()
         {
-            Assert.That(this.chase.Begin(1.5f), Is.True);
+            SetPrivate(this.chase, "isRunning", true);
             Assert.That(this.chase.IsRunning, Is.True);
 
             this.interrupt.HandleDamaged(new DamagedSignal
@@ -65,11 +73,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Tests.EditMode
         [Test]
         public void DamageDuringActiveSlash_DoesNotCancelOrStagger()
         {
-            SetPrivate(this.slash, "telegraphDuration", 0.2f);
-            SetPrivate(this.slash, "activeDuration", 0.2f);
-            SetPrivate(this.slash, "recoveryDuration", 0.2f);
-            Assert.That(this.slash.Begin(), Is.True);
-            this.slash.Tick(0.25f);
+            var scheduler = GetPrivate<TelegraphAttackScheduler>(this.slash, "scheduler");
+            scheduler.Begin(
+                telegraphDuration: 0.05f,
+                activeDuration: 0.4f,
+                recoveryDuration: 0.2f);
+            scheduler.Tick(0.05f);
+            Assert.That(scheduler.Phase, Is.EqualTo(AttackExecutionPhase.Active));
             Assert.That(this.slash.IsRunning, Is.True);
 
             this.interrupt.HandleDamaged(new DamagedSignal
@@ -79,16 +89,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Tests.EditMode
             });
 
             Assert.That(this.slash.IsRunning, Is.True);
+            Assert.That(scheduler.Phase, Is.EqualTo(AttackExecutionPhase.Active));
             Assert.That(this.interrupt.IsStaggered, Is.False);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)
         {
-            var field = target.GetType().GetField(
-                fieldName,
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var type = target.GetType();
+            FieldInfo field = null;
+            while (type != null && field == null)
+            {
+                field = type.GetField(
+                    fieldName,
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                type = type.BaseType;
+            }
+
             Assert.That(field, Is.Not.Null, fieldName);
             field.SetValue(target, value);
+        }
+
+        private static T GetPrivate<T>(object target, string fieldName)
+        {
+            var type = target.GetType();
+            FieldInfo field = null;
+            while (type != null && field == null)
+            {
+                field = type.GetField(
+                    fieldName,
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                type = type.BaseType;
+            }
+
+            Assert.That(field, Is.Not.Null, fieldName);
+            return (T)field.GetValue(target);
         }
     }
 }

@@ -9,13 +9,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
     public sealed class ControlSchemeBindingTests
     {
         [Test]
-        public void Backstep_IsButtonEast_AndDashKeepsRightBumper()
+        public void Backstep_IsButtonEast_AndAdvanceKeepsRightBumper()
         {
             var bindings = this.LoadPlayerBindings();
 
-            AssertHas(bindings, "Dash", "<Keyboard>/leftShift");
-            AssertHas(bindings, "Dash", "<Gamepad>/rightShoulder");
-            AssertDoesNotHave(bindings, "Dash", "<Gamepad>/buttonEast");
+            AssertHas(bindings, "Advance", "<Keyboard>/leftShift");
+            AssertHas(bindings, "Advance", "<Gamepad>/rightShoulder");
+            AssertDoesNotHave(bindings, "Advance", "<Gamepad>/buttonEast");
 
             AssertHas(bindings, "Backstep", "<Keyboard>/leftCtrl");
             AssertHas(bindings, "Backstep", "<Gamepad>/buttonEast");
@@ -30,10 +30,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             AssertHas(bindings, "Move", "<Gamepad>/leftStick");
             AssertHas(bindings, "Move", "<Keyboard>/a");
             AssertHas(bindings, "Move", "<Keyboard>/d");
-            AssertHas(bindings, "Move", "<Keyboard>/leftArrow");
-            AssertHas(bindings, "Move", "<Keyboard>/rightArrow");
-            AssertDoesNotHave(bindings, "Move", "<Keyboard>/w");
-            AssertDoesNotHave(bindings, "Move", "<Keyboard>/s");
+            AssertHas(bindings, "Move", "<Keyboard>/w");
+            AssertHas(bindings, "Move", "<Keyboard>/s");
 
             AssertHas(bindings, "VerticalAim", "<Gamepad>/leftStick/y");
             AssertHas(bindings, "VerticalAim", "<Keyboard>/w");
@@ -42,9 +40,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             AssertHas(bindings, "Jump", "<Keyboard>/space");
             AssertHas(bindings, "Jump", "<Gamepad>/buttonSouth");
 
-            AssertHas(bindings, "Dash", "<Keyboard>/leftShift");
-            AssertHas(bindings, "Dash", "<Gamepad>/rightShoulder");
-            AssertDoesNotHave(bindings, "Dash", "<Gamepad>/buttonEast");
+            AssertHas(bindings, "Advance", "<Keyboard>/leftShift");
+            AssertHas(bindings, "Advance", "<Gamepad>/rightShoulder");
+            AssertDoesNotHave(bindings, "Advance", "<Gamepad>/buttonEast");
 
             AssertHas(bindings, "Backstep", "<Keyboard>/leftCtrl");
             AssertHas(bindings, "Backstep", "<Gamepad>/buttonEast");

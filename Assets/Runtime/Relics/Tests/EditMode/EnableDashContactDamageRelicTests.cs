@@ -18,7 +18,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             go.SetActive(false);
             go.AddComponent<AdvanceModule>();
             var contact = go.AddComponent<DashContactDamageModule>();
-            InvokeMessage(contact, "Awake");
             go.SetActive(true);
 
             var inventory = new RelicInventory();
@@ -55,15 +54,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, fieldName);
             field.SetValue(target, value);
-        }
-
-        private static void InvokeMessage(object target, string methodName)
-        {
-            var method = target.GetType().GetMethod(
-                methodName,
-                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            Assert.That(method, Is.Not.Null, $"Missing method '{methodName}' on {target.GetType().Name}");
-            method.Invoke(target, null);
         }
 
         private sealed class FakeHost : IRunHost
