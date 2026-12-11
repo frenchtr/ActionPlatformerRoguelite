@@ -74,6 +74,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 ? Mathf.Max(0f, this.stateTimeRemaining)
                 : 0f;
 
+        /// <summary>
+        /// Caps recovery so a chained press does not wait out the whole follow-through.
+        /// </summary>
+        public void ShortenRecovery(float maxRemaining)
+        {
+            if (this.state != AbilityState.Recovery)
+            {
+                return;
+            }
+
+            var cap = Mathf.Max(0f, maxRemaining);
+            if (this.stateTimeRemaining > cap)
+            {
+                this.stateTimeRemaining = cap;
+            }
+        }
+
         public AbilityTrigger Trigger => this.trigger;
 
         public CooldownCost CooldownCost { get; private set; }

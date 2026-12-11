@@ -79,6 +79,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private AnimationClip riposteClip;
 
         [SerializeField]
+        private AnimationClip chainAttack;
+
+        [SerializeField]
+        private AnimationClip chainAttackSecond;
+
+        [SerializeField]
+        private AnimationClip chainAttackThird;
+
+        [SerializeField]
         private ScriptableAudioService footstepAudio;
 
         [SerializeField]
@@ -99,6 +108,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private RuntimeAnimatorController controllerBeforeRiposte;
         private AnimatorOverrideController riposteOverride;
         private bool appliedRiposte;
+        private RuntimeAnimatorController controllerBeforeChain;
+        private AnimatorOverrideController chainOverride;
+        private int appliedChainStep = -1;
 
         public float GroundedWeight => this.groundedWeight;
 
@@ -151,6 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.runReferenceSpeed);
 
             this.ApplyRiposteClip();
+            this.ApplyChainClip();
             this.NoteCastEdge();
 
             var aiSwinging = false;
@@ -392,6 +405,102 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             clipTime = normalized >= 1f ? clipLength : normalized * clipLength;
             return true;
+        }
+
+        private void ApplyChainClip()
+        {
+            if (this.animator == null || this.weapon == null || this.weapon.UsesBow)
+            {
+                this.RestoreChainClip();
+                return;
+            }
+
+            if (this.weapon.PlayingRiposte)
+            {
+                return;
+            }
+
+            var step = this.weapon.ChainStep;
+            var clip = SwingClipSelection.ForChain(
+                this.chainAttack,
+                this.chainAttackSecond,
+                this.chainAttackThird,
+                step);
+            if (step <= 0 || clip == null || clip == this.chainAttack)
+            {
+                this.RestoreChainClip();
+                return;
+            }
+
+            if (this.appliedChainStep == step
+                && this.chainOverride != null
+                && this.animator.runtimeAnimatorController == this.chainOverride)
+            {
+                return;
+            }
+
+            var current = this.animator.runtimeAnimatorController;
+            if (current == null)
+            {
+                return;
+            }
+
+            if (this.controllerBeforeChain == null || current != this.chainOverride)
+            {
+                this.controllerBeforeChain = current;
+            }
+
+            this.chainOverride = new AnimatorOverrideController(this.controllerBeforeChain);
+            this.clipOverrides.Clear();
+            this.chainOverride.GetOverrides(this.clipOverrides);
+            var replaced = false;
+            for (var i = 0; i < this.clipOverrides.Count; i++)
+            {
+                var key = this.clipOverrides[i].Key;
+                if (key == null)
+                {
+                    continue;
+                }
+
+                var isSwing = this.chainAttack != null
+                    ? key == this.chainAttack
+                    : key.name.IndexOf("Attack1", System.StringComparison.Ordinal) >= 0
+                        && key.name.IndexOf("Move", System.StringComparison.Ordinal) < 0;
+                if (!isSwing)
+                {
+                    continue;
+                }
+
+                this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, clip);
+                replaced = true;
+            }
+
+            if (!replaced)
+            {
+                return;
+            }
+
+            this.chainOverride.ApplyOverrides(this.clipOverrides);
+            this.appliedChainStep = step;
+            this.animator.runtimeAnimatorController = this.chainOverride;
+        }
+
+        private void RestoreChainClip()
+        {
+            if (this.controllerBeforeChain == null || this.animator == null)
+            {
+                this.appliedChainStep = -1;
+                return;
+            }
+
+            if (this.animator.runtimeAnimatorController == this.chainOverride)
+            {
+                this.animator.runtimeAnimatorController = this.controllerBeforeChain;
+            }
+
+            this.controllerBeforeChain = null;
+            this.chainOverride = null;
+            this.appliedChainStep = -1;
         }
 
         private void NoteCastEdge()

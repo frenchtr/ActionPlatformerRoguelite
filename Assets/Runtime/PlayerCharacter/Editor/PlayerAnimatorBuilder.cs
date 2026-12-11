@@ -336,6 +336,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
                 serialized.FindProperty("swingClip").objectReferenceValue = clips.Attack;
                 serialized.FindProperty("riposteClip").objectReferenceValue = clips.Riposte;
+                serialized.FindProperty("chainAttack").objectReferenceValue = clips.Attack;
+                serialized.FindProperty("chainAttackSecond").objectReferenceValue = clips.AttackSecond;
+                serialized.FindProperty("chainAttackThird").objectReferenceValue = clips.AttackThird;
                 CharacterPresentationBuilder.AssignFootsteps(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -1140,6 +1143,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX", KnightPack);
             set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S", KnightPack);
             set.Riposte = PickRole(byName, new[] { "SpecialAttack1" }, "Knight@SpecialAttack1.FBX", KnightPack);
+            set.AttackSecond = PickRole(byName, new[] { "Attack2" }, "Attack2_S", KnightPack);
+            set.AttackThird = PickRole(byName, new[] { "Attack3" }, "Attack3_S", KnightPack);
             set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S", KnightPack);
             set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.", KnightPack);
             set.Death = PickRole(byName, new[] { "Death" }, "Knight@Death.", KnightPack);
@@ -1334,6 +1339,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public AnimationClip Backstep;
         public AnimationClip Attack;
         public AnimationClip Riposte;
+        public AnimationClip AttackSecond;
+        public AnimationClip AttackThird;
         public AnimationClip MoveAttack;
         public AnimationClip Block;
         public AnimationClip Death;

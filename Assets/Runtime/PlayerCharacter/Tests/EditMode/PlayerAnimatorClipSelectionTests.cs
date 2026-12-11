@@ -34,6 +34,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(clips.Death), Does.Contain("Knight@Death."));
             Assert.That(clips.Attack.length, Is.GreaterThan(0.2f));
             Assert.That(AssetDatabase.GetAssetPath(clips.Riposte), Does.Contain("Knight@SpecialAttack1.FBX"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.AttackSecond), Does.Contain("Attack2_S"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.AttackThird), Does.Contain("Attack3_S"));
+            Assert.That(clips.AttackSecond, Is.Not.SameAs(clips.Attack));
+            Assert.That(clips.AttackThird, Is.Not.SameAs(clips.AttackSecond));
             Assert.That(clips.Run.length, Is.GreaterThan(0.2f));
         }
 
@@ -47,6 +51,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             Assert.That(AssetDatabase.GetAssetPath(swing), Does.Contain("Attack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(riposte), Does.Contain("Knight@SpecialAttack1.FBX"));
+        }
+
+        [Test]
+        public void PlayerPrefab_AssignsTheThreeChainClips()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerAnimatorBuilder.PlayerPrefabPath);
+            var serialized = new SerializedObject(prefab.GetComponent<CharacterAnimator>());
+            var first = serialized.FindProperty("chainAttack").objectReferenceValue as AnimationClip;
+            var second = serialized.FindProperty("chainAttackSecond").objectReferenceValue as AnimationClip;
+            var third = serialized.FindProperty("chainAttackThird").objectReferenceValue as AnimationClip;
+
+            Assert.That(AssetDatabase.GetAssetPath(first), Does.Contain("Attack1_S"));
+            Assert.That(AssetDatabase.GetAssetPath(second), Does.Contain("Attack2_S"));
+            Assert.That(AssetDatabase.GetAssetPath(third), Does.Contain("Attack3_S"));
         }
 
         [Test]
