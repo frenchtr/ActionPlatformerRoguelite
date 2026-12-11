@@ -163,8 +163,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.ApplyRangedClip();
-            var drawing = this.weapon != null && this.weapon.IsDrawing;
-            var swinging = this.IsWeaponSwinging() || aiSwinging || drawing;
+            var bowAiming = this.weapon != null && this.weapon.UsesBow && this.weapon.IsBowRaised;
+            var swinging = this.IsWeaponSwinging() || aiSwinging;
             var timing = this.ResolveSwingTiming(swinging, aiSwinging, aiTiming);
             var input = new CharacterAnimationInput
             {
@@ -174,7 +174,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 IsDashing = (this.dash != null && this.dash.IsDashing) || aiDashing,
                 IsBackstepping = this.backstep != null && this.backstep.IsBackstepping,
                 IsSwinging = swinging,
-                IsBlocking = this.block != null && this.block.IsBlocking,
+                IsBlocking = !bowAiming && this.block != null && this.block.IsBlocking,
                 Dead = (this.defeat != null && this.defeat.IsPlaying) || this.IsHealthDead(),
                 SpeedDeadzone = this.speedDeadzone,
                 RunReferenceSpeed = this.runReferenceSpeed,
@@ -202,15 +202,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 if (this.weapon.IsDrawing)
                 {
-                    var remaining = this.weapon.DrawSecondsRemaining;
-                    if (this.weapon.DrawCharge >= 1f)
-                    {
-                        remaining = 0f;
-                    }
-
                     return new SwingTiming
                     {
-                        SecondsUntilImpact = remaining,
+                        SecondsUntilImpact = Mathf.Max(0f, this.weapon.MaxDrawSeconds - this.weapon.DrawPoseElapsed),
                         Supplied = true,
                     };
                 }
@@ -356,33 +350,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 out var knockEnd,
                 out var looseStart,
                 out var clipEnd);
-            var drawing = this.weapon != null && this.weapon.IsDrawing;
-            if (drawing)
+            if (this.weapon != null && this.weapon.IsDrawing)
             {
-                var maxDraw = Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap);
-                var elapsed = Mathf.Clamp(this.weapon.DrawPoseElapsed, 0f, maxDraw);
-                var pullWindow = maxDraw * CharacterAnimationPose.BowPullShare;
-                var knockWindow = maxDraw * CharacterAnimationPose.BowKnockShare;
+                var window = Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap);
+                var elapsed = Mathf.Clamp(this.weapon.DrawPoseElapsed, 0f, window);
+                var knockShare = CharacterAnimationPose.BowKnockShare
+                    / Mathf.Max(CharacterAnimationPose.WeightSnap, 1f - CharacterAnimationPose.BowPullShare);
+                var knockWindow = window * Mathf.Clamp01(knockShare);
+                if (elapsed < knockWindow)
+                {
+                    return CharacterAnimationPose.BowPhasePlayback(clipTime, pullEnd, knockEnd, knockWindow - elapsed);
+                }
+
+                if (elapsed < window)
+                {
+                    return CharacterAnimationPose.BowPhasePlayback(clipTime, knockEnd, looseStart, window - elapsed);
+                }
+
+                return CharacterAnimationPose.BowPhasePlayback(clipTime, looseStart, looseStart, 0f);
+            }
+
+            if (this.weapon != null && this.weapon.IsBowRaised && timing.FollowThrough <= 0f)
+            {
+                var pullWindow = Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap)
+                    * CharacterAnimationPose.BowPullShare;
+                var elapsed = Mathf.Clamp(this.weapon.RaisePoseElapsed, 0f, pullWindow);
                 if (elapsed < pullWindow)
                 {
                     return CharacterAnimationPose.BowPhasePlayback(clipTime, 0f, pullEnd, pullWindow - elapsed);
                 }
 
-                if (elapsed < pullWindow + knockWindow)
-                {
-                    return CharacterAnimationPose.BowPhasePlayback(
-                        clipTime,
-                        pullEnd,
-                        knockEnd,
-                        pullWindow + knockWindow - elapsed);
-                }
-
-                if (elapsed < maxDraw)
-                {
-                    return CharacterAnimationPose.BowPhasePlayback(clipTime, knockEnd, looseStart, maxDraw - elapsed);
-                }
-
-                return CharacterAnimationPose.BowPhasePlayback(clipTime, looseStart, looseStart, 0f);
+                return CharacterAnimationPose.BowPhasePlayback(clipTime, pullEnd, pullEnd, 0f);
             }
 
             if (timing.FollowThrough > 0f)
@@ -659,7 +657,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             if (this.weapon != null && this.weapon.UsesBow)
             {
-                var posing = this.weapon.IsDrawing || this.WeaponCasting();
+                var posing = this.weapon.IsBowRaised || this.weapon.IsDrawing || this.WeaponCasting();
                 this.swingPoseOpen = posing;
                 return posing;
             }
@@ -695,8 +693,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// The ranged clip keeps its authored yaw on the upper body, which leaves the chest off the shot.
-        /// While the bow is aimed, yaw that posed chest onto the aim. The hips stay with locomotion.
+        /// The run cycle yaws the hips, and the pull reaches away from the aim, so the shoulder line is not the body.
+        /// While the bow is up, yaw the hips onto the shot. Once the draw or loose starts, yaw the chest as well.
         /// </summary>
         private void StraightenBowAim()
         {
@@ -704,17 +702,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 || !this.animator.isHuman
                 || this.movement == null
                 || this.weapon == null
-                || !this.weapon.UsesBow
-                || (!this.weapon.IsDrawing && !this.WeaponCasting()))
+                || !this.weapon.UsesBow)
             {
                 return;
             }
 
-            var chest = this.animator.GetBoneTransform(HumanBodyBones.Chest)
-                ?? this.animator.GetBoneTransform(HumanBodyBones.Spine);
-            var left = this.animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
-            var right = this.animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
-            if (chest == null || left == null || right == null)
+            var aiming = this.weapon.IsBowRaised || this.weapon.IsDrawing || this.WeaponCasting();
+            if (!aiming)
+            {
+                return;
+            }
+
+            this.StraightenBone(
+                this.animator.GetBoneTransform(HumanBodyBones.Hips),
+                this.animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg),
+                this.animator.GetBoneTransform(HumanBodyBones.RightUpperLeg));
+            if (!this.weapon.IsDrawing && !this.WeaponCasting())
+            {
+                return;
+            }
+
+            this.StraightenBone(
+                this.animator.GetBoneTransform(HumanBodyBones.Chest)
+                    ?? this.animator.GetBoneTransform(HumanBodyBones.Spine),
+                this.animator.GetBoneTransform(HumanBodyBones.LeftUpperArm),
+                this.animator.GetBoneTransform(HumanBodyBones.RightUpperArm));
+        }
+
+        private void StraightenBone(Transform bone, Transform left, Transform right)
+        {
+            if (bone == null || left == null || right == null)
             {
                 return;
             }
@@ -726,7 +743,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            chest.Rotate(Vector3.up, correction, Space.World);
+            bone.Rotate(Vector3.up, correction, Space.World);
         }
 
         private void CacheLayers()

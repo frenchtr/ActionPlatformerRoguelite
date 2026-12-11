@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         /// <summary>Edge: Backstep pressed this consume. Retreat opposite facing.</summary>
         public bool BackstepDown;
         public bool AttackDown;
-        /// <summary>Level: Attack is held. A drawn bow charges while this stays set, and looses when it releases. A swing weapon holds for its heavy.</summary>
+        /// <summary>Level: Attack is held. A raised bow draws and charges while this stays set, and looses when it releases. A swing weapon holds for its heavy.</summary>
         public bool AttackHeld;
         /// <summary>Edge: Attack released this consume. A swing weapon releases into its light swing. Input lock does not set this.</summary>
         public bool AttackReleased;
@@ -21,7 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool AbilityHeld;
         /// <summary>Edge: Block pressed this consume. Used by APR-145 timed-block arming.</summary>
         public bool BlockDown;
-        /// <summary>Level: Block held. A bow pulls, knocks, and draws while this stays set. Releasing it lowers the bow.</summary>
+        /// <summary>Level: Block held. A bow stays raised while this stays set. Releasing it lowers the bow, even mid-draw.</summary>
         public bool BlockHeld;
         /// <summary>Edge: Interact pressed this consume. Shop and rest read it from the command source.</summary>
         public bool InteractDown;
