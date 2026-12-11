@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Gone
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: gone
-  displayName: Gone
-  description: A kill readies the dash. The dash deals no damage, and without a kill it is slow to return.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Gone Without a Trace
+  description: A kill readies your dash. The dash deals no damage. If you do not kill during it, the dash takes 1.6 seconds to return.
+  icon: {fileID: 21300000, guid: b019aaf5f8dda0f49aaa2e68fb620703, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 27

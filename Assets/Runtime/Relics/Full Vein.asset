@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Full Vein
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: full-vein
-  displayName: Full Vein
-  description: Healthy targets take a vicious hit. Wounded ones take a weak one.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: The Full Vein
+  description: Weapon hits deal double damage to a target at 60% health or more, and half damage below that.
+  icon: {fileID: 21300000, guid: 8e1a61b19a1477e4ba40763b6396f27e, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 19

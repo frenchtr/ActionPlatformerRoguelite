@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
   m_Name: Sharpened Edge
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
-  displayName: Sharpened Edge
-  description: Increase weapon damage by 3.
-  icon: {fileID: 21300000, guid: 12f0f21eb7e6e544dab3072b4ecc075e, type: 3}
+  displayName: The Sharpened Edge
+  description: Weapon damage increases by 3.
+  icon: {fileID: 21300000, guid: 8c3ac92f20fee2a4082c4f40a5c824da, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 3

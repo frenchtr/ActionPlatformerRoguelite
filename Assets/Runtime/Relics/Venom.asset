@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Venom
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: venom
-  displayName: Venom
-  description: The ability hits for half and poisons. A poisoned death spreads.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Spreading Venom
+  description: The ability deals half damage and poisons the target for 4 damage per second. If a poisoned enemy dies, they burst for 10 damage.
+  icon: {fileID: 21300000, guid: 71724fb4a84df444a847e1df15603556, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 12

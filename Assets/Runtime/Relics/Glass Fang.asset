@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Glass Fang
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: glass-fang
-  displayName: Glass Fang
-  description: Increase weapon damage by 4.
-  icon: {fileID: 21300000, guid: f651d265f0446e4459eb1d738618bf45, type: 3}
+  displayName: The Glass Fang
+  description: Weapon damage increases by 4.
+  icon: {fileID: 21300000, guid: 107aec91745722b458a3c90be669caa2, type: 3}
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0

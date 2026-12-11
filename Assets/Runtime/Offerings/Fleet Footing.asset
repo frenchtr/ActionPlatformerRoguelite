@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Fleet Footing
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
   displayName: Fleet Footing
-  description: Increase move speed by 0.3.
-  icon: {fileID: 21300000, guid: f6ae632dd454b8f4685a4454924aaa94, type: 3}
+  description: Move speed increases by 0.5.
+  icon: {fileID: 21300000, guid: 0536729847c42a94695d63b2f4a340e5, type: 3}
   effects:
   - {fileID: 2000000001}
   kind: 5

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: This Ground
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: this-ground
-  displayName: This Ground
-  description: You move slower. Enemies near you take a steady pulse.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: This Ground Is Mine
+  description: You move 0.8 slower. Enemies within 3.5 take 4 damage per second.
+  icon: {fileID: 21300000, guid: 7943ebeee4a3b124ba82f47a0046fc8a, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 58

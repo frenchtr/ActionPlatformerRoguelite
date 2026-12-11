@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Turned
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: turned
-  displayName: Turned
-  description: Damage you take is remembered. The next ability heals that much and deals none.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Turned to Healing
+  description: The ability deals no damage. It heals you for all the damage you have taken since the last cast.
+  icon: {fileID: 21300000, guid: e709d625f9ab6a64681f5f73910eb815, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 47

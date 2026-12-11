@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Phantom Edge
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: phantom-edge
-  displayName: Phantom Edge
-  description: Your dash deals damage to enemies you pass through.
-  icon: {fileID: 21300000, guid: 4bd7c16a62973db419a4c26ed8062855, type: 3}
+  displayName: The Phantom Edge
+  description: Your dash deals 25 damage to enemies you pass through.
+  icon: {fileID: 21300000, guid: c4793e368da1fd041a623f2e03bad03b, type: 3}
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Guard Oil
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
-  displayName: Guard Oil
-  description: Reduce block chip damage by 0.03.
+  displayName: Oiled Guard
+  description: While you hold block, 3% less of the hit gets through.
   icon: {fileID: 21300000, guid: 538930e28c6fe0c468f3fa544912b89a, type: 3}
   effects:
   - {fileID: 2000000001}

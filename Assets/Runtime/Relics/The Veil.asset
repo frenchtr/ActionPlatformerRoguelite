@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: The Veil
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: the-veil
-  displayName: The Veil
-  description: After a backstep, a short beat of safety makes the next hit cruel. After the beat, hits are weak.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: The Parted Veil
+  description: For 0.45 seconds after a backstep, weapon hits deal triple damage. After that, they deal half.
+  icon: {fileID: 21300000, guid: 51cae2d41909d504096fd2b7e7dbbff9, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 26

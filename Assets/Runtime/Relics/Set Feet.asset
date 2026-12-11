@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Set Feet
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: set-feet
-  displayName: Set Feet
-  description: A swing in the air, or right after a dash, is weaker.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Feet on the Stone
+  description: A melee swing in the air, or within 0.2 seconds after a dash, deals 70% damage.
+  icon: {fileID: 21300000, guid: e0cac77765cacff46804f39661182a98, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 31

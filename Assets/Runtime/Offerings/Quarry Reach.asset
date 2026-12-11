@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
   m_Name: Quarry Reach
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
-  displayName: Quarry Reach
-  description: While The Quarry is yours, arrows last longer.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: The Quarry's Reach
+  description: Arrows last 0.08 seconds longer. Stacks up to 3 times. Requires Named Quarry. Only while you wield the bow.
+  icon: {fileID: 21300000, guid: cd637216be6485046a690913dd215efa, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0

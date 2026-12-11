@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: one-in-the-sight
   displayName: One in the Sight
-  description: The ability is vicious against one enemy and weak if it catches more.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  description: The ability deals double damage when it hits one enemy, and half damage when it hits more than one.
+  icon: {fileID: 21300000, guid: 6ba140d460ed8f345a844863beac1762, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 38

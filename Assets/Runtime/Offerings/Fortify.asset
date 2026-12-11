@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4e8a1b27d6f4e0a9b3c5d7e1f204869, type: 3}
   m_Name: Fortify
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.MaxHealthBoon
-  displayName: Fortify
-  description: Increase maximum health by 10.
-  icon: {fileID: 21300000, guid: 84d0d12a67bc44b4e9868168dca74f70, type: 3}
+  displayName: Fortified Heart
+  description: Maximum health increases by 20, and you heal 20.
+  icon: {fileID: 21300000, guid: 7d7d3ec4208d49941bc16a1cef28dea5, type: 3}
   effects:
   - {fileID: 2000000001}
   - {fileID: 2000000002}

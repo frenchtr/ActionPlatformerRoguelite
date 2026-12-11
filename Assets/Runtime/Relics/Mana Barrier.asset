@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: mana-barrier
   displayName: Mana Barrier
-  description: While you have mana, half of each hit is paid from mana.
-  icon: {fileID: 21300000, guid: 7abc6f0e22464cb449eed05ee8857b81, type: 3}
+  description: While you have mana, half of each hit is paid from mana instead of health.
+  icon: {fileID: 21300000, guid: 95f603e97f2d71044a9be78feb7e7561, type: 3}
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0

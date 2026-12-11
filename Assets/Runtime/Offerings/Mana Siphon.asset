@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Mana Siphon
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
   displayName: Mana Siphon
-  description: Restore 1 mana on weapon hit.
-  icon: {fileID: 21300000, guid: 26a87047c1b14fe4c9f647ffffa80dbe, type: 3}
+  description: Each weapon hit restores 1 mana. Stacks up to 4 times.
+  icon: {fileID: 21300000, guid: 2245ea4fdc6984e448a4d88e273d19a3, type: 3}
   effects:
   - {fileID: 2000000001}
   kind: 5

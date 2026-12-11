@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Blink
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: blink
-  displayName: Blink
-  description: The dash spends mana, cuts along its path, and keeps its safety short.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: A Blink of Steel
+  description: Dash spends 15 mana, deals 12 damage to enemies you pass through, and its invulnerability lasts 0.05 seconds.
+  icon: {fileID: 21300000, guid: 0343b15d004beaf40b3138a204901344, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 28

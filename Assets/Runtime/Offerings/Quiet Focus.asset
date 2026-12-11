@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Quiet Focus
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
   displayName: Quiet Focus
-  description: Regenerate 1 mana per second.
-  icon: {fileID: 21300000, guid: 4725493e1d4f1ca4595593b1854cd7b1, type: 3}
+  description: You regenerate 1 mana per second. Stacks up to 3 times.
+  icon: {fileID: 21300000, guid: 003c1fa55fc3145489bea994ad8442b5, type: 3}
   effects:
   - {fileID: 2000000001}
   kind: 5

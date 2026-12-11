@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Quick Hands
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
   displayName: Quick Hands
-  description: Reduce attack recovery by 0.02 seconds.
-  icon: {fileID: 21300000, guid: b67219bbc1fec054fb6617aecf9997dd, type: 3}
+  description: Attack recovery is 0.02 seconds shorter.
+  icon: {fileID: 21300000, guid: f31e7270230e8bc49bed8a8088ac8385, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0

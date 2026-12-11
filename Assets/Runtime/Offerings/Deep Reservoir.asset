@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Deep Reservoir
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
-  displayName: Deep Reservoir
-  description: Increase maximum mana by 5 and restore 5 mana.
-  icon: {fileID: 21300000, guid: 82b132a1ea27d4a49bb007722b1e7bd6, type: 3}
+  displayName: The Deep Reservoir
+  description: Maximum mana increases by 5, and you restore 5 mana.
+  icon: {fileID: 21300000, guid: 705538f5419a60647897b957b4220c6a, type: 3}
   effects:
   - {fileID: 2000000001}
   - {fileID: 2000000002}

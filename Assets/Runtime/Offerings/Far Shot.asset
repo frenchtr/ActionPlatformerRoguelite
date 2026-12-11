@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
   m_Name: Far Shot
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
-  displayName: Far Shot
-  description: Arrows fly farther before they fade.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: A Farther Shot
+  description: Arrows last 0.1 seconds longer before they fade. Stacks up to 4 times. Only while you wield the bow.
+  icon: {fileID: 21300000, guid: 29e8afa17ec826546ab18377e67a1a6b, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0

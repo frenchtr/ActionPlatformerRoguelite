@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: No Yield
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: no-yield
-  displayName: No Yield
-  description: You cannot backstep. A blocked hit shortens the next recovery.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Hold the Line
+  description: You cannot backstep. Blocking a hit makes your next swing recover 0.08 seconds faster.
+  icon: {fileID: 21300000, guid: 93d09bac73e2f714cbc63a387c1b4c6c, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 56

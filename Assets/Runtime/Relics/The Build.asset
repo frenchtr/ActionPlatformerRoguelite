@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: The Build
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: the-build
-  displayName: The Build
-  description: Damage climbs as hits land. When you are hit, it dips.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: The Rising Build
+  description: Each weapon hit raises damage by 10%, up to double, if you have not been hit for 2.5 seconds. Right after you are hit, weapon hits deal 70% damage.
+  icon: {fileID: 21300000, guid: 24c6d48664c623749b9a1a864787a63e, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 53

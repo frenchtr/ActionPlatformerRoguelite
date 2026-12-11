@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Deep Draw
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: deep-draw
-  displayName: Deep Draw
-  description: The ability hits harder as the well is fuller, and spends a chunk of it.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Drawn from the Well
+  description: Casting spends 25 mana for each full bar of mana you have. A full, charged cast deals 60% more damage. An empty, uncharged cast deals a fraction of its damage.
+  icon: {fileID: 21300000, guid: 39b83a4adc24ee149a7e6e105c16a928, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 4
