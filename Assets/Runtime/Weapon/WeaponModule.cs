@@ -74,6 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private BowPresentation bowPresentation;
         private BowFeedbackAudio bowAudio;
         private bool attackHeld;
+        private readonly RiposteFollowUp riposteFollowUp = new();
         private bool bowEquipped;
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
@@ -116,6 +117,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         /// True for the duration of a heavy swing (APR-235 hold). Light taps and the bow do not break guards.
         /// </summary>
         public bool BreaksGuard => this.heavyCast;
+
+        /// <summary>True while the swing that follows a guard break is playing.</summary>
+        public bool PlayingRiposte { get; private set; }
 
         public Ability.Ability ActiveAbility => this.ability;
 
@@ -354,6 +358,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.attackHeldSeconds = 0f;
             this.heavyCast = false;
             this.attackHeld = false;
+            this.ClearRiposteFollowUp();
             var parent = this.ResolveWeaponsRoot();
             this.RestorePresentation();
             this.ClearWeaponChildren(parent);
@@ -400,6 +405,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.attackPending = false;
             this.attackHeldSeconds = 0f;
             this.heavyCast = false;
+            this.ClearRiposteFollowUp();
             if (this.damageEffect != null)
             {
                 this.damageEffect.HeavyDamageBonus = 0f;
@@ -458,6 +464,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var incoming = context.FacingSign < 0 ? -1 : 1;
             this.FacingSign = incoming;
             this.IsSuppressed = context.SuppressAttack;
+            var casting = this.ability != null && this.ability.State != AbilityState.Idle;
+            this.riposteFollowUp.Tick(context.DeltaTime, pause: casting && !this.PlayingRiposte);
+            if (this.ability == null || this.ability.State == AbilityState.Idle)
+            {
+                this.PlayingRiposte = false;
+            }
 
             var wasFiring = this.IsAttacking;
             this.DriveWeaponAttack(context);
@@ -521,7 +533,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 return;
             }
 
-            this.ability.Trigger.Pull();
+            this.BeginLight();
         }
 
         private void DriveAttack(CharacterSimulationContext context)
@@ -625,7 +637,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         private void BeginLight()
         {
+            this.PlayingRiposte = this.riposteFollowUp.Consume();
             this.ability.Trigger.Pull();
+        }
+
+        public void ArmRiposteFollowUp()
+        {
+            this.riposteFollowUp.Arm();
+        }
+
+        private void ClearRiposteFollowUp()
+        {
+            this.riposteFollowUp.Clear();
+            this.PlayingRiposte = false;
         }
 
         private void BeginHeavy()

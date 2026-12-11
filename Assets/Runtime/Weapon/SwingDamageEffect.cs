@@ -79,7 +79,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                     });
                 }
 
-                GuardBreak.Try(source, target);
+                if (GuardBreak.Try(source, target))
+                {
+                    source.ArmRiposteFollowUp();
+                }
                 target.Health.TakeDamage(source, amount, null);
                 feedback?.OnHit(wasRiposte);
             }

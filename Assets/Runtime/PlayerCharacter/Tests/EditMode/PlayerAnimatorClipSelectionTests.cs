@@ -33,7 +33,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(clips.Block), Does.Contain("Knight@Block."));
             Assert.That(AssetDatabase.GetAssetPath(clips.Death), Does.Contain("Knight@Death."));
             Assert.That(clips.Attack.length, Is.GreaterThan(0.2f));
+            Assert.That(AssetDatabase.GetAssetPath(clips.Riposte), Does.Contain("Knight@SpecialAttack1.FBX"));
             Assert.That(clips.Run.length, Is.GreaterThan(0.2f));
+        }
+
+        [Test]
+        public void PlayerPrefab_AssignsTheRiposteClip()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerAnimatorBuilder.PlayerPrefabPath);
+            var serialized = new SerializedObject(prefab.GetComponent<CharacterAnimator>());
+            var swing = serialized.FindProperty("swingClip").objectReferenceValue as AnimationClip;
+            var riposte = serialized.FindProperty("riposteClip").objectReferenceValue as AnimationClip;
+
+            Assert.That(AssetDatabase.GetAssetPath(swing), Does.Contain("Attack1_S"));
+            Assert.That(AssetDatabase.GetAssetPath(riposte), Does.Contain("Knight@SpecialAttack1.FBX"));
         }
 
         [Test]
