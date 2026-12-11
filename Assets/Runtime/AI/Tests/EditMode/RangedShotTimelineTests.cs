@@ -44,8 +44,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
                 Assert.That(CountArrows(), Is.EqualTo(1));
 
                 var arrow = FindArrow();
-                Assert.That(arrow.Damage, Is.EqualTo(12f));
-                Assert.That(arrow.transform.position.x, Is.GreaterThan(0f));
+                Assert.That(arrow.Damage, Is.EqualTo(30f));
+                var start = arrow.transform.position;
+                arrow.Tick(0.05f);
+                Assert.That(arrow.transform.position.x, Is.GreaterThan(start.x));
 
                 shot.Tick(0.1f);
                 Assert.That(shot.ShotsFired, Is.EqualTo(1));
@@ -176,6 +178,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
             enemy.SetActive(false);
             sensor = enemy.AddComponent<PlayerTargetSensor>();
             shot = enemy.AddComponent<RangedShotBehaviour>();
+            var bow = new GameObject("Bow");
+            bow.transform.SetParent(enemy.transform, false);
+            WeaponCast.ApplyBow(bow);
             enemy.SetActive(true);
             InvokeMessage(shot, "Awake");
             return enemy;

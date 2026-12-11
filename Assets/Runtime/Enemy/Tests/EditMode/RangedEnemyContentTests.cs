@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
@@ -30,11 +31,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
             var shotObject = new SerializedObject(shot);
             Assert.That(shotObject.FindProperty("telegraphDuration").floatValue, Is.EqualTo(0.4f));
             Assert.That(shotObject.FindProperty("recoveryDuration").floatValue, Is.EqualTo(0.7f));
-            Assert.That(shotObject.FindProperty("damage").floatValue, Is.EqualTo(12f));
-            Assert.That(shotObject.FindProperty("projectileSpeed").floatValue, Is.EqualTo(12f));
-            Assert.That(shotObject.FindProperty("projectileLifetime").floatValue, Is.EqualTo(3f));
+            Assert.That(shotObject.FindProperty("charge").floatValue, Is.EqualTo(1f));
             Assert.That(shotObject.FindProperty("isParryable").boolValue, Is.True);
-            Assert.That(shotObject.FindProperty("arrowVisual").objectReferenceValue, Is.Not.Null);
+            var bow = shotObject.FindProperty("bowPrefab").objectReferenceValue as GameObject;
+            Assert.That(bow, Is.Not.Null);
+            Assert.That(AssetDatabase.GetAssetPath(bow), Is.EqualTo("Assets/Runtime/Weapon/Bow.prefab"));
             Assert.That(prefab.GetComponent<MeleeSlashBehaviour>(), Is.Null);
 
             var combat = prefab.GetComponents<AICombatBehaviourBase>();
@@ -63,19 +64,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
         }
 
         [Test]
-        public void Prefab_ShowsABowOnTheGoblin()
+        public void Prefab_MountsThePlayerBow()
         {
             var prefab = LoadPrefab();
             var capsule = prefab.transform.Find("GFX/Capsule");
             Assert.That(capsule, Is.Not.Null);
             Assert.That(capsule.gameObject.activeSelf, Is.False);
+            Assert.That(prefab.transform.Find("GFX/Bow"), Is.Null);
 
-            var bow = prefab.transform.Find("GFX/Bow");
-            Assert.That(bow, Is.Not.Null);
-            Assert.That(bow.gameObject.activeSelf, Is.True);
-            Assert.That(bow.GetComponentsInChildren<Collider>(true), Is.Empty);
-            Assert.That(bow.Find("Limb"), Is.Not.Null);
-            Assert.That(bow.Find("String"), Is.Not.Null);
+            var instance = Object.Instantiate(prefab);
+            try
+            {
+                InvokeMessage(instance.GetComponent<RangedShotBehaviour>(), "OnEnable");
+                var mounted = instance.GetComponentsInChildren<Transform>(true);
+                var found = false;
+                for (var i = 0; i < mounted.Length; i++)
+                {
+                    if (mounted[i].name == "RiggedBow")
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                Assert.That(found, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
         }
 
         [Test]
@@ -123,14 +140,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
         {
             var formation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
             var scene = EditorSceneManager.OpenScene(Combat02Path, OpenSceneMode.Single);
-            Assume.That(scene.IsValid(), Is.True);
+            try
+            {
+                Assume.That(scene.IsValid(), Is.True);
 
-            var director = Object.FindAnyObjectByType<RoomWaveDirector>();
-            Assert.That(director, Is.Not.Null);
+                var director = Object.FindAnyObjectByType<RoomWaveDirector>();
+                Assert.That(director, Is.Not.Null);
 
-            var formations = new SerializedObject(director).FindProperty("formations");
-            Assert.That(formations.arraySize, Is.EqualTo(1));
-            Assert.That(formations.GetArrayElementAtIndex(0).objectReferenceValue, Is.SameAs(formation));
+                var formations = new SerializedObject(director).FindProperty("formations");
+                Assert.That(formations.arraySize, Is.EqualTo(1));
+                Assert.That(formations.GetArrayElementAtIndex(0).objectReferenceValue, Is.SameAs(formation));
+            }
+            finally
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            }
         }
 
         private static GameObject LoadPrefab()
@@ -138,6 +162,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             Assert.That(prefab, Is.Not.Null, PrefabPath);
             return prefab;
+        }
+
+        private static void InvokeMessage(object target, string methodName)
+        {
+            var method = target.GetType().GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.That(method, Is.Not.Null, methodName);
+            method.Invoke(target, null);
         }
     }
 }
