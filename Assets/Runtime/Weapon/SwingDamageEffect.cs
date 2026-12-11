@@ -65,7 +65,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                     riposteTarget,
                     out var wasRiposte);
                 amount = BackstabDamage.Resolve(source, target, amount);
-                GuardBreak.Try(source, target);
+                if (GuardBreak.Try(source, target))
+                {
+                    source.ArmRiposteFollowUp();
+                }
                 target.Health.TakeDamage(source, amount, null);
                 feedback?.OnHit(wasRiposte);
             }

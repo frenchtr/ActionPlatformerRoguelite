@@ -73,6 +73,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float swingWindowSeconds = CharacterAnimationPose.ActiveDuration;
 
         [SerializeField]
+        private AnimationClip swingClip;
+
+        [SerializeField]
+        private AnimationClip riposteClip;
+
+        [SerializeField]
         private ScriptableAudioService footstepAudio;
 
         [SerializeField]
@@ -94,6 +100,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private AnimatorOverrideController bowOverride;
         private AnimationClip appliedRangedClip;
         private AnimationClip appliedRangedMoveClip;
+        private RuntimeAnimatorController controllerBeforeRiposte;
+        private AnimatorOverrideController riposteOverride;
+        private bool appliedRiposte;
 
         public float GroundedWeight => this.groundedWeight;
 
@@ -150,6 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.speedDampSeconds,
                 this.runReferenceSpeed);
 
+            this.ApplyRiposteClip();
             this.NoteCastEdge();
 
             var aiSwinging = false;
@@ -435,6 +445,93 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             var ability = this.weapon != null ? this.weapon.ActiveAbility : null;
             return ability != null && ability.State != AbilityState.Idle;
+        }
+
+        private void ApplyRiposteClip()
+        {
+            if (this.animator == null || this.weapon == null || this.weapon.UsesBow)
+            {
+                this.RestoreRiposteClip();
+                return;
+            }
+
+            var clip = RiposteClipSelection.ForSwing(this.swingClip, this.riposteClip, this.weapon.PlayingRiposte);
+            if (!this.weapon.PlayingRiposte || clip == null || clip == this.swingClip)
+            {
+                this.RestoreRiposteClip();
+                return;
+            }
+
+            if (this.appliedRiposte
+                && this.riposteOverride != null
+                && this.animator.runtimeAnimatorController == this.riposteOverride)
+            {
+                return;
+            }
+
+            var current = this.animator.runtimeAnimatorController;
+            if (current == null)
+            {
+                return;
+            }
+
+            if (this.controllerBeforeRiposte == null || current != this.riposteOverride)
+            {
+                this.controllerBeforeRiposte = current;
+            }
+
+            this.riposteOverride = new AnimatorOverrideController(this.controllerBeforeRiposte);
+            this.clipOverrides.Clear();
+            this.riposteOverride.GetOverrides(this.clipOverrides);
+            var replaced = false;
+            for (var i = 0; i < this.clipOverrides.Count; i++)
+            {
+                var key = this.clipOverrides[i].Key;
+                if (key == null)
+                {
+                    continue;
+                }
+
+                var isSwing = this.swingClip != null
+                    ? key == this.swingClip
+                    : key.name.IndexOf("Attack1", System.StringComparison.Ordinal) >= 0
+                        && key.name.IndexOf("Move", System.StringComparison.Ordinal) < 0
+                        && key.name.IndexOf("Special", System.StringComparison.Ordinal) < 0;
+                if (!isSwing)
+                {
+                    continue;
+                }
+
+                this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, clip);
+                replaced = true;
+            }
+
+            if (!replaced)
+            {
+                return;
+            }
+
+            this.riposteOverride.ApplyOverrides(this.clipOverrides);
+            this.appliedRiposte = true;
+            this.animator.runtimeAnimatorController = this.riposteOverride;
+        }
+
+        private void RestoreRiposteClip()
+        {
+            if (this.controllerBeforeRiposte == null || this.animator == null)
+            {
+                this.appliedRiposte = false;
+                return;
+            }
+
+            if (this.animator.runtimeAnimatorController == this.riposteOverride)
+            {
+                this.animator.runtimeAnimatorController = this.controllerBeforeRiposte;
+            }
+
+            this.controllerBeforeRiposte = null;
+            this.riposteOverride = null;
+            this.appliedRiposte = false;
         }
 
         private void ApplyRangedClip()
