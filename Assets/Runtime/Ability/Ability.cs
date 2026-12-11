@@ -299,18 +299,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         }
 
         /// <summary>
-        /// Leaves recovery so the next cast can begin in this same call.
-        /// A follow-up that is not asked for still waits out the recovery.
+        /// Caps the time left in recovery. A follow-up that is not asked for keeps the full recovery.
         /// </summary>
-        public bool TryChainFromRecovery()
+        public bool TryShortenRecovery(float duration)
         {
             if (this.state != AbilityState.Recovery)
             {
                 return false;
             }
 
-            this.ExitRecovery();
-            this.EndCast(cancelled: false);
+            var cap = Mathf.Max(0f, duration);
+            if (this.stateTimeRemaining > cap)
+            {
+                this.stateTimeRemaining = cap;
+            }
+
             return true;
         }
 

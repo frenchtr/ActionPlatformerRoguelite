@@ -17,6 +17,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     {
         public const float MinimumRecoveryDuration = 0.05f;
 
+        /// <summary>
+        /// Recovery between two bow shots when the next one is already asked for.
+        /// An unfollowed shot still uses the authored 0.35 seconds.
+        /// </summary>
+        public const float BowChainRecoveryDuration = 0.05f;
+
         public const float MinimumWindupDuration = 0.05f;
 
         [SerializeField]
@@ -58,6 +64,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private BowPresentation bowPresentation;
         private BowFeedbackAudio bowAudio;
         private bool attackHeld;
+        private bool chainShotQueued;
+        private bool chainShotHeld;
         private bool bowEquipped;
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
@@ -397,6 +405,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             // Windup weapons enter the hit inside Tick. Capture facing after that,
             // or a left-facing swing locks to the default right sign.
             this.ability?.Tick(context.DeltaTime);
+            if (this.charge != null)
+            {
+                this.StartQueuedChainShot();
+            }
 
             var firing = this.IsAttacking;
             if (!wasFiring && firing)
@@ -436,6 +448,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 }
 
                 this.attackHeld = false;
+                this.chainShotQueued = false;
                 return;
             }
 
@@ -446,7 +459,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 && wantsShot
                 && this.ability.State == AbilityState.Recovery)
             {
-                this.ability.TryChainFromRecovery();
+                this.ability.TryShortenRecovery(BowChainRecoveryDuration);
+                this.chainShotQueued = true;
+                this.chainShotHeld = context.Command.AttackHeld;
+            }
+            else if (this.chainShotQueued && this.attackHeld && !context.Command.AttackHeld)
+            {
+                this.chainShotHeld = false;
             }
 
             var canStart = this.ability.State == AbilityState.Idle
@@ -472,6 +491,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.attackHeld = context.Command.AttackHeld;
+        }
+
+        private void StartQueuedChainShot()
+        {
+            if (!this.chainShotQueued || this.ability == null || this.ability.State != AbilityState.Idle)
+            {
+                return;
+            }
+
+            this.chainShotQueued = false;
+            if (this.IsSuppressed)
+            {
+                return;
+            }
+
+            var trigger = this.ability.Trigger;
+            if (trigger == null)
+            {
+                return;
+            }
+
+            trigger.Pull();
+            this.bowAudio?.PlayDraw();
+            if (this.chainShotHeld)
+            {
+                this.attackHeld = true;
+                return;
+            }
+
+            trigger.Release();
+            this.attackHeld = false;
         }
 
         private void ShowSwing()
