@@ -564,19 +564,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void FullDraw_PulsesASmallShakeOnlyWhileHeldAtMax()
+        public void DrawShake_GrowsUntilFullDraw_AndStopsWhenTheDrawEnds()
         {
-            this.BeginDraw();
-            this.Draw(0.2f);
             var feedback = this.player.GetComponentInChildren<BowDrawFeedback>();
+            this.BeginDraw();
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(0));
 
-            this.Draw(0.75f);
-            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
-            this.Draw(0.05f);
-            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
             this.Draw(0.09f);
+            var early = feedback.LastShakeForce;
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
+            Assert.That(early, Is.EqualTo(0.1f * (0.09f / 0.75f)).Within(0.0001f));
+
+            this.Draw(0.285f);
+            var halfway = feedback.LastShakeForce;
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(2));
+            Assert.That(halfway, Is.GreaterThan(early));
+            Assert.That(halfway, Is.EqualTo(0.05f).Within(0.0001f));
+
+            this.Draw(0.375f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(3));
+            Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
+            Assert.That(feedback.LastShakeForce, Is.GreaterThan(halfway));
+
+            this.Draw(0.09f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(4));
+            Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
+
+            this.Release();
+            this.Step(0.2f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(4));
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.Draw(0.09f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(5));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackCancelled = true }, 0.2f));
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(5));
         }
 
         [Test]
