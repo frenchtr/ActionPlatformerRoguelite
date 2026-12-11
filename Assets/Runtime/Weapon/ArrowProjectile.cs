@@ -40,6 +40,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public float Damage => this.damage;
 
+        public bool Pierces => this.pierces;
+
         public static ArrowProjectile Spawn(ArrowLaunch launch)
         {
             var go = new GameObject("Arrow");

@@ -349,23 +349,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private float BowPlayback(float clipTime, float looseTime, float clipLength, SwingTiming timing)
         {
-            CharacterAnimationPose.BowMarks(looseTime, clipLength, out var nockEnd, out var looseStart, out var clipEnd);
+            CharacterAnimationPose.BowMarks(
+                looseTime,
+                clipLength,
+                out var pullEnd,
+                out var knockEnd,
+                out var looseStart,
+                out var clipEnd);
             var drawing = this.weapon != null && this.weapon.IsDrawing;
             if (drawing)
             {
-                var maxDraw = Mathf.Max(this.weapon.MaxDrawSeconds, timing.SecondsUntilImpact);
-                var elapsed = Mathf.Max(0f, maxDraw - timing.SecondsUntilImpact);
-                var nockBudget = maxDraw * CharacterAnimationPose.BowNockShare;
-                if (clipTime < nockEnd && elapsed < nockBudget)
+                var maxDraw = Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap);
+                var elapsed = Mathf.Clamp(this.weapon.DrawPoseElapsed, 0f, maxDraw);
+                var pullWindow = maxDraw * CharacterAnimationPose.BowPullShare;
+                var knockWindow = maxDraw * CharacterAnimationPose.BowKnockShare;
+                if (elapsed < pullWindow)
                 {
-                    return CharacterAnimationPose.BowPhasePlayback(clipTime, 0f, nockEnd, nockBudget - elapsed);
+                    return CharacterAnimationPose.BowPhasePlayback(clipTime, 0f, pullEnd, pullWindow - elapsed);
                 }
 
-                return CharacterAnimationPose.BowPhasePlayback(
-                    clipTime,
-                    nockEnd,
-                    looseStart,
-                    timing.SecondsUntilImpact);
+                if (elapsed < pullWindow + knockWindow)
+                {
+                    return CharacterAnimationPose.BowPhasePlayback(
+                        clipTime,
+                        pullEnd,
+                        knockEnd,
+                        pullWindow + knockWindow - elapsed);
+                }
+
+                if (elapsed < maxDraw)
+                {
+                    return CharacterAnimationPose.BowPhasePlayback(clipTime, knockEnd, looseStart, maxDraw - elapsed);
+                }
+
+                return CharacterAnimationPose.BowPhasePlayback(clipTime, looseStart, looseStart, 0f);
             }
 
             if (timing.FollowThrough > 0f)
@@ -485,12 +502,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             var normalized = 0f;
+            var clip = this.weapon.RangedAttackClip;
+            var length = clip != null ? clip.length : 0f;
+            var loose = this.StrikeTime();
             if (this.weapon.BowPoseIsLoose)
             {
-                var clip = this.weapon.RangedAttackClip;
-                var length = clip != null ? clip.length : 0f;
-                var loose = this.StrikeTime();
                 normalized = length <= CharacterAnimationPose.WeightSnap ? 0f : Mathf.Clamp01(loose / length);
+            }
+            else if (this.weapon.BowPoseSkipsPull)
+            {
+                var pullEnd = loose * CharacterAnimationPose.BowPullShare;
+                normalized = length <= CharacterAnimationPose.WeightSnap ? 0f : Mathf.Clamp01(pullEnd / length);
             }
 
             this.animator.Play(CharacterAnimationParameters.SwingState, this.upperLayer, normalized);

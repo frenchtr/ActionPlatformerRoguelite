@@ -97,10 +97,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float WeightSnap = 0.001f;
 
         /// <summary>
-        /// Share of the pre-loose clip, and of the draw time, used to knock the arrow.
-        /// The rest of the draw pulls to the loose pose. The clip has no knock event.
+        /// Share of the pre-loose clip, and of the raise time, spent pulling an arrow.
+        /// Skipped when an arrow is already loaded. The clip has no phase events before Shoot.
         /// </summary>
-        public const float BowNockShare = 0.35f;
+        public const float BowPullShare = 0.34f;
+
+        /// <summary>
+        /// Share of the pre-loose clip, and of the raise time, spent knocking the arrow.
+        /// The rest of the raise draws to the loose pose.
+        /// </summary>
+        public const float BowKnockShare = 0.33f;
         public const float WalkSlowFallbackSpeed = 2f;
         public const float WalkFallbackSpeed = 4f;
         public const float MinimumAuthoredSpeed = 0.5f;
@@ -276,13 +282,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// Knock ends partway to the loose pose. Loose starts at the shoot mark and runs to the clip end.
+        /// Pull, knock, and draw split the clip up to the loose pose. Loose runs from the shoot mark to the clip end.
         /// </summary>
-        public static void BowMarks(float looseTime, float clipLength, out float nockEnd, out float looseStart, out float clipEnd)
+        public static void BowMarks(
+            float looseTime,
+            float clipLength,
+            out float pullEnd,
+            out float knockEnd,
+            out float looseStart,
+            out float clipEnd)
         {
             var length = Mathf.Max(0f, clipLength);
             looseStart = Mathf.Clamp(looseTime, 0f, Mathf.Max(length, looseTime));
-            nockEnd = looseStart * BowNockShare;
+            pullEnd = looseStart * BowPullShare;
+            knockEnd = looseStart * Mathf.Clamp01(BowPullShare + BowKnockShare);
             clipEnd = Mathf.Max(length, looseStart);
         }
 

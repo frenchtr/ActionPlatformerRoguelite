@@ -84,7 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private bool blockHeld;
         private bool chainShotQueued;
         private bool chainShotHeld;
-        private bool chainFireHeld;
+        private bool drawStartedThisFrame;
         private bool bowEquipped;
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
@@ -116,6 +116,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public int BowPoseVersion { get; private set; }
 
         public bool BowPoseIsLoose { get; private set; }
+
+        public bool BowPoseSkipsPull { get; private set; }
+
+        /// <summary>An arrow is on the string. The next raise skips pulling another one.</summary>
+        public bool ArrowLoaded { get; private set; }
+
+        public float DrawPoseElapsed { get; private set; }
 
         public bool UsesBow => this.bowEquipped;
 
@@ -431,12 +438,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.IsSuppressed = context.SuppressAttack;
 
             var wasFiring = this.IsAttacking;
+            this.drawStartedThisFrame = false;
+            this.DriveWeaponAttack(context);
             if (this.charge != null)
             {
-                this.charge.ChargeAdvances = context.Command.AttackHeld;
+                this.charge.ChargeAdvances = this.charge.IsHolding
+                    && context.Command.BlockHeld
+                    && context.Command.AttackHeld;
             }
-
-            this.DriveWeaponAttack(context);
 
             // Windup weapons enter the hit inside Tick. Capture facing after that,
             // or a left-facing swing locks to the default right sign.
@@ -445,6 +454,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 this.StartQueuedChainShot();
             }
+
+            this.AdvanceDrawPose(context.DeltaTime);
 
             if (this.heavyCast && (this.ability == null || this.ability.State == AbilityState.Idle))
             {
@@ -493,7 +504,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         }
 
         /// <summary>
-        /// The equipped prefab decides the button. A charge trigger draws and looses.
+        /// The equipped prefab decides the button. A bow draws on block and looses when attack releases.
         /// A heavy swing taps for the light and holds for the heavy. Anything else fires on the press.
         /// </summary>
         private void DriveWeaponAttack(CharacterSimulationContext context)
@@ -541,68 +552,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             var chargeHold = trigger as ChargeOnHoldTrigger;
             var wantsDraw = context.Command.BlockDown || (context.Command.BlockHeld && !this.blockHeld);
-            var wantsFireCharge = context.Command.AttackHeld && !this.attackHeld;
             var attackLoose = context.Command.AttackReleased
-                || (this.attackHeld && !context.Command.AttackHeld)
-                || (context.Command.AttackDown && !context.Command.AttackHeld);
+                || (this.attackHeld && !context.Command.AttackHeld);
             if (chargeHold != null
                 && !context.SuppressAttack
+                && wantsDraw
                 && this.ability.State == AbilityState.Recovery)
             {
-                if (wantsDraw)
-                {
-                    this.chainShotQueued = true;
-                    this.chainShotHeld = context.Command.BlockHeld;
-                }
-
-                if (context.Command.AttackHeld)
-                {
-                    this.chainShotQueued = true;
-                    this.chainFireHeld = true;
-                }
+                this.chainShotQueued = true;
+                this.chainShotHeld = context.Command.BlockHeld;
             }
-
-            if (this.chainShotQueued && this.blockHeld && !context.Command.BlockHeld)
-            {
-                this.chainShotHeld = false;
-            }
-
-            if (this.chainFireHeld && !context.Command.AttackHeld)
-            {
-                this.chainFireHeld = false;
-            }
-
-            if (this.chainShotQueued && !this.chainShotHeld && !this.chainFireHeld)
+            else if (this.chainShotQueued && this.blockHeld && !context.Command.BlockHeld)
             {
                 this.chainShotQueued = false;
+                this.chainShotHeld = false;
             }
 
             var canStart = this.ability.State == AbilityState.Idle
                 && !context.SuppressAttack
                 && (chargeHold == null || !chargeHold.IsHolding);
-            var attackTap = context.Command.AttackDown && !context.Command.AttackHeld;
-            if (canStart && (wantsDraw || wantsFireCharge))
+            if (canStart && wantsDraw)
             {
-                trigger.Pull();
-                this.NoteBowPose(false);
-                this.bowAudio?.PlayDraw();
-                if (attackTap)
-                {
-                    trigger.Release();
-                    this.NoteBowPose(true);
-                }
+                this.StartDraw(trigger);
+            }
+            else if (chargeHold != null && chargeHold.IsHolding && !context.Command.BlockHeld)
+            {
+                this.CancelDraw();
             }
             else if (chargeHold != null && chargeHold.IsHolding && attackLoose)
             {
-                trigger.Release();
-                this.NoteBowPose(true);
-            }
-            else if (chargeHold != null
-                && chargeHold.IsHolding
-                && !context.Command.BlockHeld
-                && !context.Command.AttackHeld)
-            {
-                this.CancelDraw();
+                this.Loose(trigger);
             }
 
             this.RememberBowButtons(context);
@@ -623,10 +602,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             this.chainShotQueued = false;
             var nock = this.chainShotHeld;
-            var charging = this.chainFireHeld;
             this.chainShotHeld = false;
-            this.chainFireHeld = false;
-            if ((!nock && !charging) || this.IsSuppressed)
+            if (!nock || this.IsSuppressed)
             {
                 return;
             }
@@ -637,19 +614,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 return;
             }
 
+            this.StartDraw(trigger);
+            this.blockHeld = true;
+        }
+
+        private void StartDraw(AbilityTrigger trigger)
+        {
+            this.DrawPoseElapsed = this.ArrowLoaded ? this.PullPoseSeconds : 0f;
+            this.BowPoseSkipsPull = this.ArrowLoaded;
             trigger.Pull();
+            this.drawStartedThisFrame = true;
             this.NoteBowPose(false);
             this.bowAudio?.PlayDraw();
-            if (nock)
+        }
+
+        private void Loose(AbilityTrigger trigger)
+        {
+            trigger.Release();
+            this.ArrowLoaded = false;
+            this.DrawPoseElapsed = 0f;
+            this.NoteBowPose(true);
+        }
+
+        private void AdvanceDrawPose(float deltaTime)
+        {
+            if (!this.IsDrawing || this.drawStartedThisFrame)
             {
-                this.blockHeld = true;
+                return;
             }
 
-            if (charging)
+            this.DrawPoseElapsed += Mathf.Max(0f, deltaTime);
+            if (this.DrawPoseElapsed >= this.PullPoseSeconds)
             {
-                this.attackHeld = true;
+                this.ArrowLoaded = true;
             }
         }
+
+        private float PullPoseSeconds =>
+            Mathf.Max(0f, this.MaxDrawSeconds) * CharacterAnimationPose.BowPullShare;
 
         private void ConsiderAttack(CharacterSimulationContext context)
         {
@@ -979,7 +981,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.blockHeld = false;
             this.chainShotQueued = false;
             this.chainShotHeld = false;
-            this.chainFireHeld = false;
+            this.DrawPoseElapsed = 0f;
         }
 
         private bool EvasionInProgress()
@@ -994,6 +996,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             this.BowPoseVersion++;
             this.BowPoseIsLoose = loose;
+            if (loose)
+            {
+                this.BowPoseSkipsPull = false;
+            }
         }
 
         /// <summary>
