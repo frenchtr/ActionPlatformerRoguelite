@@ -110,10 +110,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
             Object.DestroyImmediate(arrow.gameObject);
 
-            this.ReleaseTap();
+            this.Step(0.1f);
 
             Assert.That(FindArrow(), Is.Null);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+        }
+
+        [Test]
+        public void Tap_DuringRecovery_ChainsTheNextShot()
+        {
+            this.PlaceEnemy(80f);
+            this.ReleaseTap();
+            Object.DestroyImmediate(FindArrow().gameObject);
+
+            this.ReleaseTap();
+            var second = FindArrow();
+            Assert.That(second, Is.Not.Null);
+            Assert.That(second.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+            Object.DestroyImmediate(second.gameObject);
+
+            this.ReleaseTap();
+            Assert.That(FindArrow(), Is.Not.Null);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+        }
+
+        [Test]
+        public void Hold_DuringRecovery_StartsTheNextDraw()
+        {
+            this.ReleaseTap();
+            Object.DestroyImmediate(FindArrow().gameObject);
+
+            this.BeginDraw();
+
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(FindArrow(), Is.Null);
         }
 
         [Test]
