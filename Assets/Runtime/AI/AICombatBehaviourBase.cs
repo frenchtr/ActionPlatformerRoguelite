@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -78,6 +80,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         /// </summary>
         protected IAttackIndicator ActiveAttackIndicator { get; set; }
 
+        private Vector3 shownDamageCenter;
+        private Vector3 shownDamageSize;
+        private bool hasShownDamageZone;
+
+        public virtual int ActiveDamageZoneCount => this.HasLiveDamageZone ? 1 : 0;
+
+        public virtual bool TryCopyActiveDamageZone(int index, out Vector3 center, out Vector3 size)
+        {
+            if (index != 0 || !this.HasLiveDamageZone)
+            {
+                center = default;
+                size = default;
+                return false;
+            }
+
+            center = this.shownDamageCenter;
+            size = this.shownDamageSize;
+            return true;
+        }
+
+        private bool HasLiveDamageZone =>
+            this.hasShownDamageZone
+            && (this.scheduler.Phase == AttackExecutionPhase.Telegraph
+                || this.scheduler.Phase == AttackExecutionPhase.Active);
+
         protected AICombatBehaviourBase()
         {
             this.facingPolicy = VerbFacingPolicy.FacePlayerTarget;
@@ -95,6 +122,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
         }
 
         public override bool IsRunning => this.scheduler.IsBusy;
+
+        /// <summary>
+        /// Raises swing or dash for the shared animator. Idle verbs contribute nothing.
+        /// </summary>
+        public void ContributeActionPose(ref bool isSwinging, ref bool isDashing, ref SwingTiming timing)
+        {
+            if (!this.isActiveAndEnabled || !this.IsRunning)
+            {
+                return;
+            }
+
+            AiCharacterPose.Apply(
+                this.MoveId,
+                this.scheduler.Phase,
+                this.scheduler.Remaining,
+                this.scheduler.RecoveryDuration,
+                ref isSwinging,
+                ref isDashing,
+                ref timing);
+        }
 
         public virtual bool CanRun => this.isActiveAndEnabled && !this.IsRunning && !this.IsDead();
 
@@ -140,9 +187,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected float TempoScale => this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
 
-        protected float DamageScale => this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f;
+        private RunThreatScale threatScale;
+
+        private bool threatScaleChecked;
+
+        protected float DamageScale
+        {
+            get
+            {
+                var phase = this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f;
+                if (!this.threatScaleChecked)
+                {
+                    this.threatScale = this.GetComponent<RunThreatScale>();
+                    this.threatScaleChecked = true;
+                }
+
+                var threat = this.threatScale != null ? this.threatScale.DamageMultiplier : 1f;
+                return phase * threat * EncounterDamageScale.Of(this);
+            }
+        }
+
+        /// <summary>
+        /// Damage one connecting hit of this verb would deal, after phase and encounter scales.
+        /// Verbs that do not deal damage stay at 0.
+        /// </summary>
+        public virtual float PotentialDamage => 0f;
 
         protected int FacingSign => this.commandBridge != null ? this.commandBridge.FacingSign : 1;
+
+        /// <summary>
+        /// Sign the blow travels on X. +1 strikes toward world +X (a hit from the left).
+        /// </summary>
+        public virtual int StrikeFacingSign => this.FacingSign >= 0 ? 1 : -1;
 
         protected Transform PlayerTarget => this.targetSensor != null ? this.targetSensor.PlayerTarget : null;
 
@@ -254,12 +330,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
             if (this.scheduler.JustEnteredRecovery)
             {
+                this.hasShownDamageZone = false;
                 this.attackFeedback?.HideActive();
                 this.OnRecoveryEnter();
             }
 
             if (this.scheduler.JustCompleted)
             {
+                this.hasShownDamageZone = false;
                 this.UnregisterParryable();
                 this.parryWindowIndicator?.Hide();
                 this.telegraphVisual?.HideAll();
@@ -273,6 +351,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public override void Cancel()
         {
+            this.hasShownDamageZone = false;
             this.UnregisterParryable();
             this.parryWindowIndicator?.Hide();
             this.scheduler.Cancel();
@@ -370,8 +449,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             this.registeredAsParryable = false;
         }
 
+        protected void RememberDamageZone(Vector3 center, Vector3 size)
+        {
+            this.shownDamageCenter = center;
+            this.shownDamageSize = size;
+            this.hasShownDamageZone = true;
+        }
+
+        protected void MoveShownDamageZone(Vector3 center)
+        {
+            this.shownDamageCenter = center;
+            this.ActiveAttackIndicator?.MoveTo(center);
+        }
+
         protected void ShowTelegraph(Vector3 worldCenter, Vector3 size)
         {
+            this.RememberDamageZone(worldCenter, size);
             if (this.telegraphVisual == null)
             {
                 this.ActiveAttackIndicator = null;
@@ -392,6 +485,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
         {
+            this.RememberDamageZone(worldCenter, size);
             if (this.ActiveAttackIndicator != null && this.ActiveAttackIndicator.IsShowing)
             {
                 // Show while already visible preserves progress and can retarget growth origin on face flips.
@@ -414,6 +508,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 MoveId = this.MoveId,
                 Phase = phase,
                 WorldPosition = this.transform.position,
+                Source = this,
             });
         }
 

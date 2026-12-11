@@ -54,6 +54,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.MeleeSlash;
 
+        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+
         protected override AttackIndicatorOrigin IndicatorGrowthOrigin =>
             AttackIndicatorGrowth.FromHorizontalFacing(this.FacingSign);
 

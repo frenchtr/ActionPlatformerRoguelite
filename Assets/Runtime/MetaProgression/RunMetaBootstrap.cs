@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
@@ -8,8 +9,13 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.IncomingDamageReduction;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
@@ -48,12 +54,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         [SerializeField]
         private ShopStockLedger shopStockLedger;
 
+        [SerializeField]
+        private SignatureAbilityCatalog signatureAbilityCatalog;
+
         private float baselineMaxHp = -1f;
         private float baselineMaxMana = -1f;
+
+        public MetaProgressionService MetaProgression => this.metaProgression;
 
         public IGoldWallet GoldWallet =>
             (IGoldWallet)this.goldWallet
             ?? this.playerService?.Player?.GoldWallet;
+
+        public string EquippedSignatureAbilityId =>
+            this.metaProgression != null
+                ? this.metaProgression.EquippedSignatureAbilityId
+                : SignatureAbilityIds.Pulse;
 
         private void Awake()
         {
@@ -65,6 +81,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         {
             this.ResolveDependencies();
             this.CaptureBaselines();
+            this.ApplyEquippedSignatureAbility();
 
             // Gameplay + RunController owns apply timing at Hub exit / BeginRun.
             if (this.runController != null)
@@ -103,7 +120,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 return;
             }
 
-            this.ClearOfferingBuild();
+            this.ClearBoonBuild();
+            this.ApplyEquippedStartingWeapon();
             wallet.Reset();
             this.ClearShopStock();
             this.playerExperience?.Experience?.Reset();
@@ -118,10 +136,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             this.player.Health.Reset();
             this.playerMana?.Mana?.Reset();
+            this.ApplyEquippedSignatureAbility();
 
             Debug.Log(
                 $"[RunMetaBootstrap] Applied meta upgrades. gold={wallet.Balance} maxHp={this.player.Health.Maximum.Value}",
                 this);
+        }
+
+        /// <summary>
+        /// Puts the saved signature ability on the live caster. Empty or unknown ids equip the pulse.
+        /// </summary>
+        public void ApplyEquippedSignatureAbility()
+        {
+            this.ResolveDependencies();
+            var requested = this.EquippedSignatureAbilityId;
+            var resolved = this.signatureAbilityCatalog != null
+                ? this.signatureAbilityCatalog.ResolveId(requested)
+                : SignatureAbilityIds.Normalize(requested);
+
+            if (this.metaProgression != null
+                && !string.Equals(requested, resolved, System.StringComparison.Ordinal))
+            {
+                this.metaProgression.EquipSignatureAbility(resolved);
+            }
+
+            var caster = this.ResolveCaster();
+            if (caster == null)
+            {
+                return;
+            }
+
+            SignatureAbilityEquipper.Equip(caster, this.signatureAbilityCatalog, resolved);
+        }
+
+        /// <summary>
+        /// Puts the saved starting weapon on the live player. The hub calls this when the
+        /// choice changes, and a new run calls it again.
+        /// </summary>
+        public void ApplyEquippedStartingWeapon()
+        {
+            var weapon = this.metaProgression != null
+                ? this.metaProgression.EquippedStartingWeapon
+                : null;
+            if (weapon == null || this.player == null)
+            {
+                return;
+            }
+
+            var swing = this.player.GetComponent<WeaponModule>()
+                ?? this.player.GetComponentInChildren<WeaponModule>(true);
+            if (swing == null)
+            {
+                return;
+            }
+
+            if (weapon.Prefab == null)
+            {
+                Debug.LogWarning(
+                    $"[RunMetaBootstrap] Starting weapon '{weapon.Id}' has no prefab.",
+                    this);
+                return;
+            }
+
+            swing.Equip(weapon);
         }
 
         public void ClearShopStock()
@@ -132,27 +209,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
         /// <summary>
         /// Clears run-scoped relics, taken unique offerings, evolutions, and offering-mutated loadouts on the player host.
         /// </summary>
-        public void ClearOfferingBuild()
+        public void ClearBoonBuild()
         {
-            var host = this.ResolveOfferingHost();
+            var host = this.ResolveRunHost();
             if (host == null)
             {
                 return;
             }
 
-            ClearOfferingBuild(host);
+            ClearBoonBuild(host);
         }
 
         /// <summary>
         /// Clears run-scoped offering build state on an offering host. Order: inventories
         /// (relics and taken unique offerings), conditions (so a persistent rule unregisters
-        /// without counting as a dispel), then loadouts.
+        /// without counting as a dispel), dash contact, on-kill registrations, then loadouts.
+        /// The ability loadout also restores a mana cost that Blood Price toggled off.
         /// </summary>
-        public static void ClearOfferingBuild(IOfferingHost host)
+        public static void ClearBoonBuild(IRunHost host)
         {
             if (host == null)
             {
                 return;
+            }
+
+            if (host.TryGet<IDraftSympathy>(out var sympathy))
+            {
+                sympathy.Disarm();
             }
 
             if (host.TryGet<IRelicInventory>(out var relics))
@@ -160,14 +243,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
                 relics.Clear();
             }
 
-            if (host.TryGet<ITakenOfferings>(out var takenOfferings))
+            if (host.TryGet<ITakenBoons>(out var takenBoons))
             {
-                takenOfferings.Clear();
+                takenBoons.Clear();
+            }
+
+            if (host.TryGet<ITakenHeals>(out var takenHeals))
+            {
+                takenHeals.Clear();
             }
 
             if (host.TryGet<IConditionBank>(out var conditions))
             {
                 conditions.Clear();
+            }
+
+            if (host.TryGet<IDashContactDamage>(out var dashContact))
+            {
+                dashContact.Disable();
+            }
+
+            if (host.TryGet<IConditionOnKillRelay>(out var onKill))
+            {
+                onKill.Clear();
+            }
+
+            if (host.TryGet<ISustainOnKillRelay>(out var sustainOnKill))
+            {
+                sustainOnKill.Clear();
+            }
+
+            if (host.TryGet<ISustainOnWeaponHitRelay>(out var sustainOnHit))
+            {
+                sustainOnHit.Clear();
+            }
+
+            if (host.TryGet<IRunRewardScalars>(out var rewardScalars))
+            {
+                rewardScalars.Reset();
+            }
+
+            if (host.TryGet<IVitalRegen>(out var vitalRegen))
+            {
+                vitalRegen.ResetTuning();
+            }
+
+            if (host.TryGet<IIncomingDamageReduction>(out var damageReduction))
+            {
+                damageReduction.ResetTuning();
             }
 
             if (host.TryGet<IEvolutionState>(out var evolutions))
@@ -182,7 +305,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             if (host.TryGet<IAbilityLoadout>(out var ability))
             {
+                ability.SetSpendsHealthInsteadOfMana(false);
                 ability.Reset();
+            }
+
+            if (host.TryGet<IHasMoveSpeed>(out var moveSpeed)
+                && moveSpeed.MoveSpeed is global::TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats.Stat moveStat)
+            {
+                moveStat.ClearModifiers();
+            }
+
+            if (host.TryGet<IBlockTuning>(out var blockTuning))
+            {
+                blockTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IParryTuning>(out var parryTuning))
+            {
+                parryTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IDashTuning>(out var dashTuning))
+            {
+                dashTuning.ResetTuning();
+            }
+
+            if (host.TryGet<IJumpTuning>(out var jumpTuning))
+            {
+                jumpTuning.ResetTuning();
             }
         }
 
@@ -217,6 +367,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             {
                 mana.Maximum.Base = baselineMaxMana;
             }
+        }
+
+        /// <summary>
+        /// Max health and mana captured before run offerings change them.
+        /// A negative value means that vital was not captured yet.
+        /// </summary>
+        public bool TryGetVitalsBaselines(out float maxHp, out float maxMana)
+        {
+            maxHp = this.baselineMaxHp;
+            maxMana = this.baselineMaxMana;
+            return maxHp >= 0f || maxMana >= 0f;
         }
 
         private void CaptureBaselines()
@@ -268,9 +429,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
             }
         }
 
-        private IOfferingHost ResolveOfferingHost()
+        private AbilityCasterModule ResolveCaster()
         {
-            var bound = this.playerService?.Player?.OfferingHost;
+            if (this.player != null)
+            {
+                var onPlayer = this.player.GetComponent<AbilityCasterModule>()
+                    ?? this.player.GetComponentInParent<AbilityCasterModule>()
+                    ?? this.player.GetComponentInChildren<AbilityCasterModule>(true);
+                if (onPlayer != null)
+                {
+                    return onPlayer;
+                }
+            }
+
+            var root = this.playerService?.Player?.Root;
+            if (root == null)
+            {
+                return null;
+            }
+
+            return root.GetComponent<AbilityCasterModule>()
+                ?? root.GetComponentInChildren<AbilityCasterModule>(true);
+        }
+
+        private IRunHost ResolveRunHost()
+        {
+            var bound = this.playerService?.Player?.RunHost;
             if (bound != null)
             {
                 return bound;
@@ -278,8 +462,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
             if (this.player != null)
             {
-                return this.player.GetComponent<OfferingHostBehaviour>()
-                    ?? this.player.GetComponentInChildren<OfferingHostBehaviour>(true);
+                return this.player.GetComponent<RunHostBehaviour>()
+                    ?? this.player.GetComponentInChildren<RunHostBehaviour>(true);
             }
 
             return null;

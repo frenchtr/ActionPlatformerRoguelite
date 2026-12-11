@@ -7,5 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.PendingOffering
         event Action Clicked;
 
         void SetPendingCount(int count);
+
+        void SetBindingPrompt(string prompt);
     }
 }

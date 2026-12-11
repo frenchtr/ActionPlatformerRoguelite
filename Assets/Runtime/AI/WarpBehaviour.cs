@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             }
 
             this.destinationX = this.ComputeDestinationX();
-            this.ActiveAttackIndicator?.MoveTo(this.MarkerCenter());
+            this.MoveShownDamageZone(this.MarkerCenter());
         }
 
         protected override void OnActiveEnter()

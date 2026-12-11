@@ -1,5 +1,7 @@
 #if UNITY_EDITOR || DEBUG
 using QFSW.QC;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
 {
@@ -84,6 +86,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
             }
 
             return "Offering closed.";
+        }
+
+        [Command("boon.catalog", "List boon ids. Optional text filter.")]
+        private static string Catalog(string filter = null)
+        {
+            return BoonDebugCatalog.Describe(filter);
+        }
+
+        [Command("boon.build", "List boons taken this run.")]
+        private static string Build()
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRunEndTracker(out var tracker))
+            {
+                return "Run tracker not found.";
+            }
+
+            return BoonDebugGrant.DescribeBuild(tracker);
+        }
+
+        [Command("boon.add", "Grant a boon by id.")]
+        private static string Add(string id)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRunHost(out var host))
+            {
+                return "Run host not found.";
+            }
+
+            if (!DebugConsolePlayerResolver.TryResolveSignalBus(out var bus))
+            {
+                return "Signal bus not found.";
+            }
+
+            return BoonDebugGrant.Add(host, bus, id);
+        }
+
+        [Command("boon.remove", "Remove the newest taken boon with this id and rebuild the rest.")]
+        private static string Remove(string id)
+        {
+            if (!DebugConsolePlayerResolver.TryResolveRunHost(out var host))
+            {
+                return "Run host not found.";
+            }
+
+            if (!DebugConsolePlayerResolver.TryResolveRunEndTracker(out var tracker))
+            {
+                return "Run tracker not found.";
+            }
+
+            ReadVitalsBaselines(out var maxHp, out var maxMana);
+            return BoonDebugGrant.Remove(host, tracker, id, maxHp, maxMana);
+        }
+
+        private static void ReadVitalsBaselines(out float maxHp, out float maxMana)
+        {
+            maxHp = -1f;
+            maxMana = -1f;
+            var bootstrap = Object.FindAnyObjectByType<RunMetaBootstrap>();
+            if (bootstrap != null && bootstrap.TryGetVitalsBaselines(out var hp, out var mana))
+            {
+                maxHp = hp;
+                maxMana = mana;
+            }
         }
     }
 }

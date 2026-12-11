@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEBUG
 using System.Text;
 using QFSW.QC;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
@@ -302,7 +303,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
                 return "Ability already evolved.";
             }
 
-            caster.Evolve(cooldownReduction);
+            caster.Evolve(0f);
+            var next = UnityEngine.Mathf.Max(
+                AbilityCasterModule.MinimumCooldownDuration,
+                caster.CooldownDuration - UnityEngine.Mathf.Max(0f, cooldownReduction));
+            caster.SetCooldownDuration(next);
             return $"Ability evolved. duration={caster.CooldownDuration:0.##}.";
         }
 
@@ -351,7 +356,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
                 return $"Relic definition '{id}' not found.";
             }
 
-            if (!DebugConsolePlayerResolver.TryResolveOfferingHost(out var host))
+            if (!DebugConsolePlayerResolver.TryResolveRunHost(out var host))
             {
                 return "Offering host not found.";
             }

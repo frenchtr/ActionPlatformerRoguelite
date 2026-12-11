@@ -62,6 +62,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             {
                 this.motor = this.GetComponent<KinematicCharacterMotor>();
             }
+
+            // Leap and burst landings are authored. The player's slot assist would
+            // pull those arcs onto a nearby lip.
+            if (this.movementController != null)
+            {
+                this.movementController.LedgeSlotAssistEnabled = false;
+            }
         }
 
         private void OnDisable()

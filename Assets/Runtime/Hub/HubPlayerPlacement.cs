@@ -82,6 +82,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub
 
             // Hard-reset damping / brain blend so the next frame is already framed on Hub.
             CinemachineCore.ResetCameraState();
+
+            // Overlap checks (room enter, gate throat) read physics poses. Without this,
+            // the capsule is still inside the room we just left when the next chain snaps in.
+            Physics.SyncTransforms();
         }
 
         public static bool TryPlacePlayerAtHub(LevelModule hub, Transform playerRoot)

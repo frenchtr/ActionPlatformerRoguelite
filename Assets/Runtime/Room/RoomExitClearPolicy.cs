@@ -14,6 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 case RoomType.Horde:
                 case RoomType.Elite:
                 case RoomType.Boss:
+                case RoomType.Event:
                     return true;
                 default:
                     return false;

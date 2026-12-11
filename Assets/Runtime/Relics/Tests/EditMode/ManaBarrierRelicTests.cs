@@ -10,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 {
@@ -21,6 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         private ConditionBank bank;
         private ScriptableSignalBus signalBus;
         private ConditionTemplate template;
+        private readonly System.Collections.Generic.List<Object> created = new();
         private int damagedCount;
         private float damagedAmount;
         private int spentCount;
@@ -37,6 +39,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             this.bank = this.player.AddComponent<ConditionBank>();
             SetField(this.health, "signalBus", this.signalBus);
             SetField(this.mana, "signalBus", this.signalBus);
+            InvokeMessage(this.health, "Awake");
+            InvokeMessage(this.mana, "Awake");
+            InvokeMessage(this.health, "Start");
+            InvokeMessage(this.mana, "Start");
+            this.damagedCount = 0;
+            this.damagedAmount = 0f;
+            this.spentCount = 0;
+            this.spentAmount = 0f;
             this.player.SetActive(true);
 
             this.template = ScriptableObject.CreateInstance<ConditionTemplate>();
@@ -77,6 +87,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
                 Object.DestroyImmediate(this.template);
             }
 
+            for (var i = 0; i < this.created.Count; i++)
+            {
+                if (this.created[i] != null)
+                {
+                    Object.DestroyImmediate(this.created[i]);
+                }
+            }
+
             if (this.signalBus != null)
             {
                 Object.DestroyImmediate(this.signalBus);
@@ -102,19 +120,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         }
 
         [Test]
-        public void FullSoak_SpendsMana_LeavesHealth_AndSkipsDamagedSignal()
+        public void HalfSoak_SpendsHalfTheHit_AndDamagesHealthByTheRest()
         {
             this.ApplyBarrier();
             this.bank.Tick(30f);
 
             this.health.Health.TakeDamage(null, 30f, null);
 
-            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(70f));
-            Assert.That(this.health.Health.Current.Value, Is.EqualTo(100f));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(85f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(85f));
             Assert.That(this.health.Health.IsDead, Is.False);
             Assert.That(this.spentCount, Is.EqualTo(1));
-            Assert.That(this.spentAmount, Is.EqualTo(30f));
-            Assert.That(this.damagedCount, Is.EqualTo(0));
+            Assert.That(this.spentAmount, Is.EqualTo(15f));
+            Assert.That(this.damagedCount, Is.EqualTo(1));
+            Assert.That(this.damagedAmount, Is.EqualTo(15f));
         }
 
         [Test]
@@ -180,7 +199,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         }
 
         [Test]
-        public void ClearOfferingBuild_RemovesBarrierWithoutDispel_SoNextHitDamagesHealth()
+        public void ClearBoonBuild_RemovesBarrierWithoutDispel_SoNextHitDamagesHealth()
         {
             var inventory = new RelicInventory();
             var host = new FakeHost(inventory, this.bank);
@@ -188,7 +207,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             relic.Apply(host);
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(0));
             Assert.That(inventory.Owns(relic), Is.False);
@@ -214,19 +233,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 
             Assert.That(this.bank.Dispel(this.bank.Conditions[0]), Is.True);
 
-            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(70f));
-            Assert.That(this.health.Health.Current.Value, Is.EqualTo(100f));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(85f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(85f));
             Assert.That(this.spentCount, Is.EqualTo(1));
-            Assert.That(this.spentAmount, Is.EqualTo(30f));
-            Assert.That(this.damagedCount, Is.EqualTo(0));
+            Assert.That(this.spentAmount, Is.EqualTo(15f));
+            Assert.That(this.damagedCount, Is.EqualTo(1));
+            Assert.That(this.damagedAmount, Is.EqualTo(15f));
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(0));
 
             this.health.Health.TakeDamage(null, 20f, null);
 
-            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(70f));
-            Assert.That(this.health.Health.Current.Value, Is.EqualTo(80f));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(85f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(65f));
             Assert.That(this.spentCount, Is.EqualTo(1));
-            Assert.That(this.damagedCount, Is.EqualTo(1));
+            Assert.That(this.damagedCount, Is.EqualTo(2));
             Assert.That(this.damagedAmount, Is.EqualTo(20f));
 
             Object.DestroyImmediate(hitDuringDispel);
@@ -247,11 +267,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             this.health.Health.TakeDamage(null, 30f, null);
 
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
-            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(70f));
-            Assert.That(this.health.Health.Current.Value, Is.EqualTo(100f));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(85f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(85f));
             Assert.That(this.spentCount, Is.EqualTo(1));
-            Assert.That(this.spentAmount, Is.EqualTo(30f));
-            Assert.That(this.damagedCount, Is.EqualTo(0));
+            Assert.That(this.spentAmount, Is.EqualTo(15f));
+            Assert.That(this.damagedCount, Is.EqualTo(1));
+            Assert.That(this.damagedAmount, Is.EqualTo(15f));
 
             Object.DestroyImmediate(relic);
             Object.DestroyImmediate(blank);
@@ -267,10 +288,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             this.health.Health.TakeDamage(null, 30f, null);
 
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
-            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(70f));
-            Assert.That(this.health.Health.Current.Value, Is.EqualTo(100f));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(85f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(85f));
             Assert.That(this.spentCount, Is.EqualTo(1));
-            Assert.That(this.damagedCount, Is.EqualTo(0));
+            Assert.That(this.spentAmount, Is.EqualTo(15f));
+            Assert.That(this.damagedCount, Is.EqualTo(1));
+            Assert.That(this.damagedAmount, Is.EqualTo(15f));
 
             Object.DestroyImmediate(relic);
         }
@@ -300,14 +323,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             SetField(
                 relic,
                 "description",
-                "While you have mana, incoming damage drains mana instead of health.");
-            SetField(relic, "effectType", RelicEffectType.ManaBarrier);
-            SetField(relic, "amount", 0f);
+                "While you have mana, half of each hit is paid from mana.");
+            var effect = ScriptableObject.CreateInstance<EnableManaBarrierEffectTemplate>();
+            this.created.Add(effect);
             if (assignAcquired)
             {
-                SetField(relic, "acquiredCondition", acquired != null ? acquired : this.template);
+                SetField(effect, "conditionTemplate", acquired != null ? acquired : this.template);
             }
 
+            SetField(relic, "effects", new EffectTemplate[] { effect });
             return relic;
         }
 
@@ -320,7 +344,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             field.SetValue(target, value);
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private static void InvokeMessage(object target, string methodName)
+        {
+            var method = target.GetType().GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.That(method, Is.Not.Null, methodName);
+            method.Invoke(target, null);
+        }
+
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IConditionBank bank;
@@ -354,9 +387,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             public Health Health;
 
-            public override IEffect Create()
+            public override IEffect Create(EffectSituation situation)
             {
-                return new HitDuringDispelEffect(this.Health);
+                return new HitDuringDispelEffect(situation, this.Health);
             }
         }
 
@@ -364,12 +397,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             private readonly Health health;
 
-            public HitDuringDispelEffect(Health health)
+            public HitDuringDispelEffect(EffectSituation situation, Health health)
+                : base(situation)
             {
                 this.health = health;
             }
 
-            protected override void ApplyEffect(EffectContext context)
+            protected override void InvokeEffect()
             {
                 this.health.TakeDamage(null, 30f, null);
             }

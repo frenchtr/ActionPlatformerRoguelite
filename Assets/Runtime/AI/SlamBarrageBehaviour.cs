@@ -42,6 +42,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.SlamBarrage;
 
+        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+
+        public override int ActiveDamageZoneCount
+        {
+            get
+            {
+                if (this.zoneXs == null || this.zoneXs.Length == 0)
+                {
+                    return 0;
+                }
+
+                var phase = this.scheduler.Phase;
+                return phase == AttackExecutionPhase.Telegraph || phase == AttackExecutionPhase.Active
+                    ? this.zoneXs.Length
+                    : 0;
+            }
+        }
+
+        public override bool TryCopyActiveDamageZone(int index, out Vector3 center, out Vector3 size)
+        {
+            if (index < 0 || index >= this.ActiveDamageZoneCount)
+            {
+                center = default;
+                size = default;
+                return false;
+            }
+
+            center = this.ZoneCenter(index);
+            size = this.zoneSize;
+            return true;
+        }
+
         public override bool Begin()
         {
             if (!this.CanRun)

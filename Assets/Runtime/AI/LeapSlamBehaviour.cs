@@ -51,6 +51,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.LeapSlam;
 
+        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+
         internal bool ArcLaunched => this.arcStarted;
 
         internal float ScheduledArcDuration => this.scheduledArcDuration;
@@ -125,7 +127,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (target != null)
             {
                 this.slamCenter = this.ComputeLandingCenter(target.position.x);
-                this.ActiveAttackIndicator?.MoveTo(this.slamCenter);
+                this.MoveShownDamageZone(this.slamCenter);
             }
         }
 
@@ -174,7 +176,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 return;
             }
 
-            this.ActiveAttackIndicator.MoveTo(this.slamCenter);
+            this.MoveShownDamageZone(this.slamCenter);
         }
 
         internal void AssignIndicator(IAttackIndicator indicator)

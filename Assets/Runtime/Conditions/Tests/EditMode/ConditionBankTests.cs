@@ -227,9 +227,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
         {
             public System.Action OnApply;
 
-            public override IEffect Create()
+            public override IEffect Create(EffectSituation situation)
             {
-                return new CallbackEffect(this.OnApply);
+                return new CallbackEffect(situation, this.OnApply);
             }
         }
 
@@ -249,12 +249,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
         {
             private readonly System.Action callback;
 
-            public CallbackEffect(System.Action callback)
+            public CallbackEffect(EffectSituation situation, System.Action callback)
+                : base(situation)
             {
                 this.callback = callback;
             }
 
-            protected override void ApplyEffect(EffectContext context)
+            protected override void InvokeEffect()
             {
                 this.callback?.Invoke();
             }

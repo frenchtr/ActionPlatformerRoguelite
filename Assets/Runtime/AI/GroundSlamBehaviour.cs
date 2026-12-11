@@ -32,6 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         protected override CombatMoveId MoveId => CombatMoveId.GroundSlam;
 
+        public override float PotentialDamage => Mathf.Max(0f, this.damage * this.DamageScale);
+
         public override bool Begin()
         {
             if (!this.CanRun)
@@ -64,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             if (target != null)
             {
                 this.slamCenter = this.ComputeCenter(target.position.x);
-                this.ActiveAttackIndicator?.MoveTo(this.slamCenter);
+                this.MoveShownDamageZone(this.slamCenter);
             }
         }
 

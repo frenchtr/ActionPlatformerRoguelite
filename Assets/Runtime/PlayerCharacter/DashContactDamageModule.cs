@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
@@ -50,6 +51,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             this.isEnabled = true;
             this.damage = Mathf.Max(0f, amount);
+        }
+
+        public void AddDamage(float amount)
+        {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            if (!this.isEnabled)
+            {
+                this.isEnabled = true;
+                this.damage = 0f;
+            }
+
+            this.damage += amount;
+        }
+
+        public void Disable()
+        {
+            this.isEnabled = false;
+            this.damage = 0f;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)
@@ -105,7 +128,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     continue;
                 }
 
-                target.Health.TakeDamage(this, this.damage, null);
+                var amount = BackstabDamage.Resolve(this, target, this.damage);
+                target.Health.TakeDamage(this, amount, null);
             }
         }
 
