@@ -124,12 +124,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Object.DestroyImmediate(FindArrow().gameObject);
 
             this.ReleaseTap();
+            Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+
+            this.Step(0.04f);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.Step(WeaponModule.BowChainRecoveryDuration);
             var second = FindArrow();
             Assert.That(second, Is.Not.Null);
             Assert.That(second.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
             Object.DestroyImmediate(second.gameObject);
 
             this.ReleaseTap();
+            Assert.That(FindArrow(), Is.Null);
+            this.Step(WeaponModule.BowChainRecoveryDuration);
             Assert.That(FindArrow(), Is.Not.Null);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
         }
@@ -141,6 +150,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Object.DestroyImmediate(FindArrow().gameObject);
 
             this.BeginDraw();
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+
+            this.Draw(WeaponModule.BowChainRecoveryDuration);
 
             Assert.That(this.weapon.IsDrawing, Is.True);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
