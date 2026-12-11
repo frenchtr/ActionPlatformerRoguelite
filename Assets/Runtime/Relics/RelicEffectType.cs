@@ -1,9 +1,0 @@
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
-{
-    public enum RelicEffectType
-    {
-        IncreaseMaximumHealth = 0,
-        IncreaseWeaponDamage = 1,
-        ReduceAbilityCooldown = 2,
-    }
-}

@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public float DurationSeconds { get; init; }
         public int Level { get; init; }
         public int Kills { get; init; }
-        public IReadOnlyList<string> Build { get; init; }
+        public IReadOnlyList<RunChoiceSummary> Build { get; init; }
         public int CurrencyEarned { get; init; }
 
         public static RunSummaryData Empty(RunOutcome outcome) => new()
@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             DurationSeconds = 0f,
             Level = 1,
             Kills = 0,
-            Build = Array.Empty<string>(),
+            Build = Array.Empty<RunChoiceSummary>(),
             CurrencyEarned = 0,
         };
     }

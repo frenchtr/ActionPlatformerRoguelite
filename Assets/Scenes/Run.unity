@@ -366,6 +366,10 @@ PrefabInstance:
       propertyPath: entity
       value: 
       objectReference: {fileID: 1609678545}
+    - target: {fileID: 8123456789012340201, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
+      propertyPath: bank
+      value: 
+      objectReference: {fileID: 1609678547}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -800,6 +804,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression.RunMetaBootstrap
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
   player: {fileID: 0}
+  signatureAbilityCatalog: {fileID: 11400000, guid: a170000000000005a1b2c3d4e5f67805, type: 2}
 --- !u!4 &1527138114
 Transform:
   m_ObjectHideFlags: 0
@@ -885,9 +890,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0579748aa5f4363bf00f6204ccfe0a7, type: 3}
+  m_Script: {fileID: 11500000, guid: 230cda58e0084ee3802c31892a09c7ed, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.SignatureAbilityBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.AbilityCasterModule
 --- !u!114 &1609678543 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8946501894385580827, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -921,6 +926,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
+--- !u!114 &1609678547 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8844221100112233445, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
+  m_PrefabInstance: {fileID: 1609678540}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 932ad70dea984a3191727d6ab3e37d23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions.ConditionBank
 --- !u!114 &1609678546 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7712048391827364501, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -931,7 +947,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e4a94cb7dfe4698a11593aae8b626b9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.OfferingHostBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunHostBehaviour
 --- !u!1 &1628222837
 GameObject:
   m_ObjectHideFlags: 0

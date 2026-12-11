@@ -5,5 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         bool Owns(string evolutionId);
 
         bool TryAcquire(string evolutionId);
+
+        void Clear();
     }
 }

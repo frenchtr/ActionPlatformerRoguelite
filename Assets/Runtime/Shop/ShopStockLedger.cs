@@ -44,6 +44,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 }
             }
 
+            // Do not cache empty draws — a transient missing host / pool miss would
+            // otherwise lock the shop closed for the rest of the run.
+            if (stock.Count == 0)
+            {
+                return stock;
+            }
+
             this.byShopId[shopId] = stock;
             return stock;
         }
@@ -51,6 +58,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         public void Clear()
         {
             this.byShopId.Clear();
+        }
+
+        public bool Clear(string shopId)
+        {
+            if (string.IsNullOrEmpty(shopId))
+            {
+                return false;
+            }
+
+            return this.byShopId.Remove(shopId);
+        }
+
+        public IReadOnlyList<string> ListShopIds()
+        {
+            if (this.byShopId.Count == 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            var ids = new string[this.byShopId.Count];
+            this.byShopId.Keys.CopyTo(ids, 0);
+            return ids;
         }
     }
 }
