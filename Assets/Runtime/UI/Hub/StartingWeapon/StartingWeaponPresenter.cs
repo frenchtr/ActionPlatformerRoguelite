@@ -65,6 +65,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             this.view.SetRows(rows);
         }
 
+        /// <summary>
+        /// Hands the saved weapon to the live player.
+        /// </summary>
+        public void PushEquipped()
+        {
+            this.onEquipped?.Invoke(this.Find(this.metaProgression.EquippedStartingWeaponId));
+        }
+
         private void OnEquipClicked(string weaponId)
         {
             if (string.IsNullOrEmpty(weaponId))
@@ -75,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.StartingWeapon
             if (this.metaProgression.TryEquipStartingWeapon(weaponId))
             {
                 this.Refresh();
-                this.onEquipped?.Invoke(this.Find(weaponId));
+                this.PushEquipped();
             }
         }
 

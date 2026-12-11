@@ -10,6 +10,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     {
         public const string SwingChildName = "Swing";
 
+        public const string ShotChildName = "Shot";
+
         public static Ability.Ability Populate(GameObject host)
         {
             if (host.GetComponent<WeaponDefense>() == null)
@@ -73,6 +75,100 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             return ability;
         }
 
+        public static Ability.Ability PopulateBow(GameObject host)
+        {
+            if (host.GetComponent<WeaponDefense>() == null)
+            {
+                host.AddComponent<WeaponDefense>();
+            }
+
+            var shot = FindOrCreateChild(host, ShotChildName);
+            var ability = shot.GetComponent<Ability.Ability>() ?? shot.AddComponent<Ability.Ability>();
+            if (shot.GetComponent<ChargeOnHoldTrigger>() == null)
+            {
+                shot.AddComponent<ChargeOnHoldTrigger>();
+            }
+
+            if (shot.GetComponent<SuppressedCondition>() == null)
+            {
+                shot.AddComponent<SuppressedCondition>();
+            }
+
+            if (shot.GetComponent<FacingAim>() == null)
+            {
+                shot.AddComponent<FacingAim>();
+            }
+
+            if (shot.GetComponent<InstantDelivery>() == null)
+            {
+                shot.AddComponent<InstantDelivery>();
+            }
+
+            if (shot.GetComponent<TimedRecovery>() == null)
+            {
+                shot.AddComponent<TimedRecovery>();
+            }
+
+            if (shot.GetComponent<BowLooseEffect>() == null)
+            {
+                shot.AddComponent<BowLooseEffect>();
+            }
+
+            if (shot.GetComponent<BowDrawFeedback>() == null)
+            {
+                shot.AddComponent<BowDrawFeedback>();
+            }
+
+            if (shot.GetComponent<ImpactShakeEffect>() == null)
+            {
+                shot.AddComponent<ImpactShakeEffect>();
+            }
+
+            if (shot.GetComponent<BowShot>() == null)
+            {
+                shot.AddComponent<BowShot>();
+            }
+
+            if (shot.GetComponent<BowPresentation>() == null)
+            {
+                shot.AddComponent<BowPresentation>();
+            }
+
+            if (shot.GetComponent<BowFeedbackAudio>() == null)
+            {
+                shot.AddComponent<BowFeedbackAudio>();
+            }
+
+            ability.AutoBindFromSiblings();
+            return ability;
+        }
+
+        /// <summary>
+        /// Stamps the charged bow. Defense matches the player's authored parry and block,
+        /// so equipping the bow replaces a sword's defense instead of leaving it on.
+        /// </summary>
+        public static void ApplyBow(GameObject host)
+        {
+            var ability = PopulateBow(host);
+            var shot = ability.gameObject;
+            shot.GetComponent<ChargeOnHoldTrigger>().SetMaxChargeSeconds(0.75f);
+            shot.GetComponent<TimedRecovery>().SetDuration(0.35f);
+
+            var bowShot = shot.GetComponent<BowShot>();
+            bowShot.FullDamage = 30f;
+            bowShot.MinDamageFraction = 0.35f;
+            bowShot.MinSpeed = 8f;
+            bowShot.MaxSpeed = 24f;
+            bowShot.Lifetime = 0.6f;
+            bowShot.HitboxSize = new Vector3(0.4f, 0.4f, 0.6f);
+            shot.GetComponent<ImpactShakeEffect>().Force = 0.35f;
+
+            var defense = host.GetComponent<WeaponDefense>();
+            defense.SetParryRange(3.25f);
+            defense.SetChipDamageFraction(0.5f);
+            ability.AutoBindFromSiblings();
+        }
+
         public static void ApplyProfile(GameObject host, WeaponProfile profile)
         {
             var ability = Populate(host);
@@ -104,15 +200,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         private static GameObject FindOrCreateSwing(GameObject host)
         {
-            var existing = host.transform.Find(SwingChildName);
+            return FindOrCreateChild(host, SwingChildName);
+        }
+
+        private static GameObject FindOrCreateChild(GameObject host, string childName)
+        {
+            var existing = host.transform.Find(childName);
             if (existing != null)
             {
                 return existing.gameObject;
             }
 
-            var swing = new GameObject(SwingChildName);
-            swing.transform.SetParent(host.transform, false);
-            return swing;
+            var child = new GameObject(childName);
+            child.transform.SetParent(host.transform, false);
+            return child;
         }
     }
 }

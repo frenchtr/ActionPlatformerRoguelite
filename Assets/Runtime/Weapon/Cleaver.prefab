@@ -61,16 +61,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.HeldPropLoadout
   pieces:
-  - slot: 0
-    prefab: {fileID: 148790, guid: 92cd70a481699ac4b93380dc1184f864, type: 3}
-    localPosition: {x: 0, y: 0, z: 0}
-    localEulerAngles: {x: 0, y: 0, z: 0}
-    localScale: {x: 1, y: 1, z: 1}
-  - slot: 1
-    prefab: {fileID: 129334, guid: 12d8a1596807fc546b7d9ecfb4336e7f, type: 3}
-    localPosition: {x: 0, y: 0, z: 0}
-    localEulerAngles: {x: 0, y: 0, z: 0}
-    localScale: {x: 1, y: 1, z: 1}
+  - prefab: {fileID: 137469993941244509, guid: 51bc73e92e1cfb7c5bba8209cd0e6b9c, type: 3}
+  - prefab: {fileID: 5838338400643940524, guid: 30c1d88f846086961bde684a9a316d30, type: 3}
 --- !u!1 &8776430539684897682
 GameObject:
   m_ObjectHideFlags: 0
