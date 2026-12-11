@@ -17,7 +17,7 @@ MonoBehaviour:
   polarity: 0
   icon: {fileID: 21300000, guid: 4b45abd66f3f4b79abeca5a4f919f49f, type: 3}
   duration: 3
-  maxStacks: 5
+  maxStacks: 3
   stackRefreshMode: 1
   onAppliedEffects:
   - {fileID: 11400000, guid: 373fa14ea33f4a28bf5ab2fcf9fe4b15, type: 2}

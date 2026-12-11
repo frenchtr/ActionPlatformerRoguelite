@@ -64,6 +64,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
 
         public bool IsWatching => this.watching;
 
+        internal UIController BoundController => this.uiRoot != null ? this.uiRoot.Controller : null;
+
+        /// <summary>
+        /// Sets the speed the watch panel shows and the unpaused gameplay speed.
+        /// A pausing screen still holds the world at 0 until it closes.
+        /// Returns whether a gameplay clock received the speed.
+        /// </summary>
+        public bool SetWatchTimeScale(float scale)
+        {
+            this.ApplyScale(scale);
+            return this.uiRoot != null
+                && this.uiRoot.Controller != null
+                && this.uiRoot.Controller.HasGameplayClock;
+        }
+
         public void Begin()
         {
             if (this.watching)
@@ -93,8 +108,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 this.capturedSource = true;
             }
 
+            // Bot-only assists stay off unless this session turns them on.
             if (this.movement != null)
             {
+                this.movement.LedgeSlotAssistEnabled = false;
                 this.movement.SetCommandSource(this.botSource);
             }
 
@@ -554,6 +571,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             }
 
             this.uiRoot.Controller.SetSystemContentActive(true);
+#if UNITY_EDITOR || DEBUG
+            TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands.TimeCommands.ReleaseFallbackScope();
+#endif
             this.uiRoot.Controller.SetUnpausedTimeScale(this.requestedScale);
             this.systemLayerClaimed = true;
         }
@@ -570,6 +590,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
                 scale = 0f;
             }
 
+#if UNITY_EDITOR || DEBUG
+            TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands.TimeCommands.ReleaseFallbackScope();
+#endif
             this.requestedScale = scale;
             if (this.uiRoot == null)
             {
