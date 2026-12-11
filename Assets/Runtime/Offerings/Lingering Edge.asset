@@ -19,6 +19,10 @@ MonoBehaviour:
   - {fileID: 2000000001}
   amount: 0
   isUnique: 0
+  tags:
+  - 3
+  maxStacks: 0
+  weaponFilter: 1
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -10,8 +10,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 {
     /// <summary>
-    /// Builds the player Mecanim graph: locomotion on the base layer, a masked
-    /// hub for swing and block, and a death layer whose weight is driven from code.
+    /// Builds the player Mecanim graph. Locomotion stays on the base layer. Swing and
+    /// block stay on the masked upper body. Each clip state is a sub-state whose entry
+    /// order is WeaponType: Knight, Swordsman, Hammer, 2 Handed, then Archer.
     /// </summary>
     public static class PlayerAnimatorBuilder
     {
@@ -19,14 +20,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public const string MaskPath = "Assets/Runtime/PlayerCharacter/PlayerUpperBody.mask";
         public const string PlayerPrefabPath = "Assets/Runtime/PlayerCharacter/PlayerCharacter.prefab";
         public const string ClipSearchRoot = "Assets/ThirdParty";
+        public const string KnightPack = "Knight Warrior Mecanim Animation Pack";
 
         private const float TransitionDuration = CharacterAnimationPose.PoseBlend;
+        private const string ShortswordPrefabPath = "Assets/Runtime/Weapon/Shortsword.prefab";
+        private const string CleaverPrefabPath = "Assets/Runtime/Weapon/Cleaver.prefab";
+        private const string GreatswordPrefabPath = "Assets/Runtime/Weapon/Greatsword.prefab";
+        private const string BowPrefabPath = "Assets/Runtime/Weapon/Bow.prefab";
 
         [MenuItem("Tools/Player/Build Mecanim Animator")]
         public static void Build()
         {
             var clips = ResolveClips();
-            var controller = BuildController(clips, ControllerPath);
+            var weapons = ResolveStartingWeapons();
+            StampStartingWeapons(weapons);
+            var controller = BuildController(clips, ControllerPath, weapons);
             WirePrefab(controller, clips);
             CharacterPresentationBuilder.WireAll(controller);
             AssetDatabase.SaveAssets();
@@ -35,16 +43,76 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 
         public static PlayerAnimatorClipSet ResolveClips()
         {
-            var found = FindClips(ClipSearchRoot);
-            if (found.IsComplete)
-            {
-                return found;
-            }
-
-            return found;
+            return FindClips(ClipSearchRoot);
         }
 
-        public static AnimatorController BuildController(PlayerAnimatorClipSet clips, string path)
+        public static PlayerAnimatorClipSet[] ResolveStartingWeapons()
+        {
+            return new[]
+            {
+                ResolvePack("Swordsman Warrior Mecanim Animation Pack", "Swordsman"),
+                ResolvePack("Hammer Warrior Mecanim Animation Pack", "Hammer"),
+                ResolvePack("2 Handed Warrior Mecanim Animation Pack", "2Handed"),
+                ResolveArcher(),
+            };
+        }
+
+        public static PlayerAnimatorClipSet ResolveArcher()
+        {
+            const string pack = "Archer Warrior Mecanim Animation Pack";
+            var byName = FindNamedClips("Assets/ThirdParty/ExplosiveLLC/" + pack);
+            return new PlayerAnimatorClipSet
+            {
+                Idle = PickRole(byName, new[] { "Idle1", "Idle" }, "Archer@Idle1.", pack),
+                WalkSlow = PickRole(byName, new[] { "WalkSlow" }, "Archer@WalkSlow.", pack),
+                Walk = PickRole(byName, new[] { "Walk" }, "Archer@Walk.", pack),
+                Run = PickRole(byName, new[] { "Run_S", "Run" }, "Archer@Run.", pack),
+                Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Archer@Jump.", pack),
+                Fall = PickRole(byName, new[] { "Fall" }, "Archer@Fall.", pack),
+                Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "Archer@DashForward_S", pack),
+                Backstep = PickRole(byName, new[] { "DashBackward" }, "Archer@DashBackward.FBX", pack),
+                Attack = PickRole(byName, new[] { "RangeAttack1" }, "Archer@RangeAttack1.FBX", pack),
+                MoveAttack = PickRole(byName, new[] { "RangeAttack1_Run" }, "Archer@RangeAttack1_Run.FBX", pack),
+                Block = PickRole(byName, new[] { "Block" }, "Archer@Block.", pack),
+                Death = PickRole(byName, new[] { "Death" }, "Archer@Death.", pack),
+            };
+        }
+
+        public static void StampStartingWeapons(PlayerAnimatorClipSet[] weapons = null)
+        {
+            weapons ??= ResolveStartingWeapons();
+            StampWeaponPrefab(ShortswordPrefabPath, CharacterAnimationParameters.SwordsmanWeapon, weapons[0]);
+            StampWeaponPrefab(CleaverPrefabPath, CharacterAnimationParameters.HammerWeapon, weapons[1]);
+            StampWeaponPrefab(GreatswordPrefabPath, CharacterAnimationParameters.TwoHandedWeapon, weapons[2]);
+            StampWeaponPrefab(BowPrefabPath, CharacterAnimationParameters.ArcherWeapon, weapons[3]);
+        }
+
+        public static PlayerAnimatorClipSet ResolvePack(string packFolder, string filePrefix)
+        {
+            var root = "Assets/ThirdParty/ExplosiveLLC/" + packFolder;
+            var byName = FindNamedClips(root);
+            var set = new PlayerAnimatorClipSet
+            {
+                Idle = PickRole(byName, new[] { "Idle" }, filePrefix + "@Idle.", packFolder),
+                WalkSlow = PickRole(byName, new[] { "WalkSlow" }, filePrefix + "@WalkSlow.", packFolder),
+                Walk = PickRole(byName, new[] { "Walk" }, filePrefix + "@Walk.", packFolder),
+                Run = PickRole(byName, new[] { "Run_S", "Run" }, filePrefix + "@Run.", packFolder),
+                Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, filePrefix + "@Jump.", packFolder),
+                Fall = PickRole(byName, new[] { "Fall" }, filePrefix + "@Fall.", packFolder),
+                Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, filePrefix + "@DashForward_S", packFolder),
+                Backstep = PickRole(byName, new[] { "DashBackward" }, filePrefix + "@DashBackward.FBX", packFolder),
+                Attack = PickRole(byName, new[] { "Attack1" }, filePrefix + "@Attack1_S", packFolder),
+                MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, filePrefix + "@MoveAttack1_S", packFolder),
+                Block = PickRole(byName, new[] { "Block" }, filePrefix + "@Block.", packFolder),
+                Death = PickRole(byName, new[] { "Death" }, filePrefix + "@Death.", packFolder),
+            };
+            return set;
+        }
+
+        public static AnimatorController BuildController(
+            PlayerAnimatorClipSet clips,
+            string path,
+            IReadOnlyList<PlayerAnimatorClipSet> weaponSets = null)
         {
             if (!clips.IsComplete)
             {
@@ -64,36 +132,72 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             }
 
             AddParameters(controller);
-            var grounded = BuildGroundedTree(controller, clips);
-            var airborne = BuildAirborneTree(controller, clips);
+            var families = Families(clips, weaponSets);
             var baseMachine = controller.layers[0].stateMachine;
             ClearStates(baseMachine);
-            var locomotion = baseMachine.AddState("Locomotion", new Vector3(280f, 80f, 0f));
-            locomotion.motion = grounded;
-            locomotion.speed = 1f;
-            locomotion.speedParameterActive = true;
-            locomotion.speedParameter = CharacterAnimationParameters.LocomotionPlayback;
-            var air = baseMachine.AddState("Airborne", new Vector3(280f, 260f, 0f));
-            air.motion = airborne;
-            air.speed = 1f;
-            var dash = baseMachine.AddState("Dash", new Vector3(560f, 20f, 0f));
-            dash.motion = clips.Dash;
-            dash.speed = 0f;
-            dash.cycleOffset = DashHoldOffset(clips.Dash);
-            var backstep = baseMachine.AddState("Backstep", new Vector3(560f, 200f, 0f));
-            var backstepClip = clips.Backstep != null ? clips.Backstep : clips.Dash;
-            backstep.motion = backstepClip;
-            backstep.speed = 0f;
-            backstep.cycleOffset = CharacterAnimationPose.BackstepHold;
+            var locomotion = AddVariantMachine(
+                baseMachine,
+                "Locomotion",
+                new Vector3(280f, 80f, 0f),
+                families,
+                set => BuildGroundedTree(controller, set),
+                (state, set) =>
+                {
+                    state.speed = 1f;
+                    state.speedParameterActive = true;
+                    state.speedParameter = CharacterAnimationParameters.LocomotionPlayback;
+                });
+            var air = AddVariantMachine(
+                baseMachine,
+                "Airborne",
+                new Vector3(280f, 260f, 0f),
+                families,
+                set => BuildAirborneTree(controller, set),
+                (state, set) =>
+                {
+                    state.speed = 1f;
+                });
+            var dash = AddVariantMachine(
+                baseMachine,
+                "Dash",
+                new Vector3(560f, 20f, 0f),
+                families,
+                set => set.Dash,
+                (state, set) =>
+                {
+                    state.speed = 0f;
+                    state.cycleOffset = DashHoldOffset(set.Dash);
+                });
+            var backstep = AddVariantMachine(
+                baseMachine,
+                "Backstep",
+                new Vector3(560f, 200f, 0f),
+                families,
+                set => set.Backstep != null ? set.Backstep : set.Dash,
+                (state, set) =>
+                {
+                    state.speed = 0f;
+                    state.cycleOffset = CharacterAnimationPose.BackstepHold;
+                });
             WireBaseTransitions(locomotion, air, dash, backstep);
-            baseMachine.defaultState = locomotion;
+            WireWeaponSelection(locomotion);
+            WireWeaponSelection(air);
+            WireWeaponSelection(dash);
+            WireWeaponSelection(backstep);
+            baseMachine.AddEntryTransition(locomotion);
 
             var upperMachine = CreateMachine(controller, CharacterAnimationParameters.UpperBodyLayer);
-            BuildSwing(upperMachine, clips);
+            BuildSwing(upperMachine, families);
             var deathMachine = CreateMachine(controller, CharacterAnimationParameters.DeathLayer);
-            var death = deathMachine.AddState("Death", new Vector3(300f, 120f, 0f));
-            death.motion = clips.Death;
-            deathMachine.defaultState = death;
+            var death = AddVariantMachine(
+                deathMachine,
+                "Death",
+                new Vector3(300f, 120f, 0f),
+                families,
+                set => set.Death,
+                null);
+            WireWeaponSelection(death);
+            deathMachine.AddEntryTransition(death);
 
             var baseLayer = controller.layers[0];
             baseLayer.name = CharacterAnimationParameters.BaseLayer;
@@ -263,8 +367,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 + ClipNote("Dash", clips.Dash)
                 + ClipNote("Backstep", clips.Backstep)
                 + ClipNote("Attack", clips.Attack)
-                + ClipNote("AttackSecond", clips.AttackSecond)
-                + ClipNote("AttackThird", clips.AttackThird)
                 + ClipNote("MoveAttack", clips.MoveAttack)
                 + ClipNote("Block", clips.Block)
                 + ClipNote("Death", clips.Death)
@@ -332,10 +434,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         }
 
         private static void WireBaseTransitions(
-            AnimatorState locomotion,
-            AnimatorState air,
-            AnimatorState dash,
-            AnimatorState backstep)
+            AnimatorStateMachine locomotion,
+            AnimatorStateMachine air,
+            AnimatorStateMachine dash,
+            AnimatorStateMachine backstep)
         {
             AddTransition(locomotion, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
             AddTransition(air, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
@@ -470,18 +572,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             return CharacterAnimationPose.DashHoldFallback;
         }
 
-        private static void BuildSwing(AnimatorStateMachine machine, PlayerAnimatorClipSet clips)
+        private static void BuildSwing(
+            AnimatorStateMachine machine,
+            IReadOnlyList<PlayerAnimatorClipSet> families)
         {
             var empty = machine.AddState("Empty", new Vector3(280f, 40f, 0f));
-            var swing = machine.AddState(CharacterAnimationParameters.SwingState, new Vector3(280f, 220f, 0f));
-            var block = machine.AddState("Block", new Vector3(560f, 130f, 0f));
+            var swing = AddVariantMachine(
+                machine,
+                CharacterAnimationParameters.SwingState,
+                new Vector3(280f, 220f, 0f),
+                families,
+                set => set.Attack,
+                (state, set) =>
+                {
+                    state.speed = 1f;
+                    state.speedParameterActive = true;
+                    state.speedParameter = CharacterAnimationParameters.SwingPlayback;
+                });
+            var block = AddVariantMachine(
+                machine,
+                "Block",
+                new Vector3(560f, 130f, 0f),
+                families,
+                set => set.Block,
+                null);
             machine.defaultState = empty;
-
-            swing.motion = clips.Attack;
-            swing.speed = 1f;
-            swing.speedParameterActive = true;
-            swing.speedParameter = CharacterAnimationParameters.SwingPlayback;
-            block.motion = clips.Block;
 
             AddTransition(empty, swing, AnimatorConditionMode.If, CharacterAnimationParameters.IsSwinging);
             AddTransition(
@@ -501,6 +616,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 empty,
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsSwinging),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBlocking));
+            WireWeaponSelection(swing);
+            WireWeaponSelection(block);
         }
 
         public static float ClipStrikeTime(AnimationClip clip)
@@ -578,13 +695,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             var layers = controller.layers;
             for (var layer = 0; layer < layers.Length; layer++)
             {
-                var states = layers[layer].stateMachine.states;
-                for (var i = 0; i < states.Length; i++)
+                var motion = FindMotion(layers[layer].stateMachine, stateName);
+                if (motion != null)
                 {
-                    if (states[i].state.name == stateName)
+                    return motion;
+                }
+            }
+
+            return null;
+        }
+
+        private static Motion FindMotion(AnimatorStateMachine machine, string stateName)
+        {
+            if (machine == null)
+            {
+                return null;
+            }
+
+            var states = machine.states;
+            for (var i = 0; i < states.Length; i++)
+            {
+                if (states[i].state.name == stateName)
+                {
+                    return states[i].state.motion;
+                }
+            }
+
+            var machines = machine.stateMachines;
+            for (var i = 0; i < machines.Length; i++)
+            {
+                var child = machines[i].stateMachine;
+                if (child.name == stateName)
+                {
+                    var knight = FindState(child, CharacterAnimationParameters.WeaponStateName(CharacterAnimationParameters.KnightWeapon));
+                    if (knight != null)
                     {
-                        return states[i].state.motion;
+                        return knight.motion;
                     }
+                }
+
+                var nested = FindMotion(child, stateName);
+                if (nested != null)
+                {
+                    return nested;
                 }
             }
 
@@ -602,7 +755,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             for (var i = 0; i < events.Length; i++)
             {
                 var name = events[i].functionName ?? string.Empty;
-                if (name.IndexOf("hit", System.StringComparison.OrdinalIgnoreCase) >= 0
+                if (name.IndexOf("shoot", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("hit", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || name.IndexOf("impact", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || name.IndexOf("attack", System.StringComparison.OrdinalIgnoreCase) >= 0)
                 {
@@ -629,6 +783,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBlocking));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.Dead));
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.SwingPlayback, 1f));
+            controller.AddParameter(IntParameter(CharacterAnimationParameters.WeaponType, CharacterAnimationParameters.KnightWeapon));
         }
 
         private static AnimatorControllerParameter FloatParameter(string name, float value)
@@ -648,6 +803,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 name = name,
                 type = AnimatorControllerParameterType.Bool,
                 defaultBool = false,
+            };
+        }
+
+        private static AnimatorControllerParameter IntParameter(string name, int value)
+        {
+            return new AnimatorControllerParameter
+            {
+                name = name,
+                type = AnimatorControllerParameterType.Int,
+                defaultInt = value,
             };
         }
 
@@ -694,17 +859,79 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             EditorUtility.SetDirty(tree);
         }
 
-        private static void AddTransition(AnimatorState source, AnimatorState destination, AnimatorConditionMode mode, string parameter)
+        private static void AddTransition(AnimatorState source, AnimatorStateMachine destination, AnimatorConditionMode mode, string parameter)
         {
             AddTransition(source, destination, TransitionDuration, (mode, parameter));
         }
 
         private static void AddTransition(
             AnimatorState source,
+            AnimatorStateMachine destination,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
+            AddTransition(source, destination, TransitionDuration, conditions);
+        }
+
+        private static void AddTransition(AnimatorStateMachine source, AnimatorStateMachine destination, AnimatorConditionMode mode, string parameter)
+        {
+            AddTransition(source, destination, TransitionDuration, (mode, parameter));
+        }
+
+        private static void AddTransition(
+            AnimatorStateMachine source,
+            AnimatorStateMachine destination,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
+            AddTransition(source, destination, TransitionDuration, conditions);
+        }
+
+        private static void AddTransition(AnimatorStateMachine source, AnimatorState destination, AnimatorConditionMode mode, string parameter)
+        {
+            AddTransition(source, destination, TransitionDuration, (mode, parameter));
+        }
+
+        private static void AddTransition(
+            AnimatorStateMachine source,
             AnimatorState destination,
             params (AnimatorConditionMode mode, string parameter)[] conditions)
         {
             AddTransition(source, destination, TransitionDuration, conditions);
+        }
+
+        private static void AddTransition(
+            AnimatorStateMachine source,
+            AnimatorStateMachine destination,
+            float duration,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
+            var states = source.states;
+            for (var i = 0; i < states.Length; i++)
+            {
+                AddTransition(states[i].state, destination, duration, conditions);
+            }
+        }
+
+        private static void AddTransition(
+            AnimatorStateMachine source,
+            AnimatorState destination,
+            float duration,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
+            var states = source.states;
+            for (var i = 0; i < states.Length; i++)
+            {
+                AddTransition(states[i].state, destination, duration, conditions);
+            }
+        }
+
+        private static void AddTransition(
+            AnimatorState source,
+            AnimatorStateMachine destination,
+            float duration,
+            params (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
+            var transition = source.AddTransition(destination);
+            ArmTransition(transition, duration, conditions);
         }
 
         private static void AddTransition(
@@ -714,6 +941,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             params (AnimatorConditionMode mode, string parameter)[] conditions)
         {
             var transition = source.AddTransition(destination);
+            ArmTransition(transition, duration, conditions);
+        }
+
+        private static void ArmTransition(
+            AnimatorStateTransition transition,
+            float duration,
+            (AnimatorConditionMode mode, string parameter)[] conditions)
+        {
             transition.hasExitTime = false;
             transition.exitTime = 0f;
             transition.hasFixedDuration = true;
@@ -723,6 +958,139 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             for (var i = 0; i < conditions.Length; i++)
             {
                 transition.AddCondition(conditions[i].mode, 0f, conditions[i].parameter);
+            }
+        }
+
+        private static IReadOnlyList<PlayerAnimatorClipSet> Families(
+            PlayerAnimatorClipSet knight,
+            IReadOnlyList<PlayerAnimatorClipSet> weaponSets)
+        {
+            var families = new List<PlayerAnimatorClipSet> { knight, null, null, null, null };
+            if (weaponSets == null)
+            {
+                return families;
+            }
+
+            for (var i = 0; i < weaponSets.Count && i < 4; i++)
+            {
+                var set = weaponSets[i];
+                families[i + 1] = set != null && set.IsComplete ? set : null;
+            }
+
+            return families;
+        }
+
+        private static AnimatorStateMachine AddVariantMachine(
+            AnimatorStateMachine parent,
+            string name,
+            Vector3 position,
+            IReadOnlyList<PlayerAnimatorClipSet> families,
+            System.Func<PlayerAnimatorClipSet, Motion> motion,
+            System.Action<AnimatorState, PlayerAnimatorClipSet> configure)
+        {
+            var machine = parent.AddStateMachine(name, position);
+            var select = machine.AddState(CharacterAnimationParameters.SelectState, new Vector3(40f, 0f, 0f));
+            select.writeDefaultValues = false;
+            machine.defaultState = select;
+            for (var type = 0; type < families.Count; type++)
+            {
+                var set = families[type];
+                if (set == null)
+                {
+                    continue;
+                }
+
+                var clip = motion(set);
+                if (clip == null)
+                {
+                    continue;
+                }
+
+                var state = machine.AddState(
+                    CharacterAnimationParameters.WeaponStateName(type),
+                    new Vector3(280f, 70f * type, 0f));
+                state.motion = clip;
+                configure?.Invoke(state, set);
+            }
+
+            return machine;
+        }
+
+        private static void WireWeaponSelection(AnimatorStateMachine machine)
+        {
+            var select = FindState(machine, CharacterAnimationParameters.SelectState);
+            if (select == null)
+            {
+                return;
+            }
+
+            for (var type = CharacterAnimationParameters.KnightWeapon; type <= CharacterAnimationParameters.ArcherWeapon; type++)
+            {
+                var child = FindState(machine, CharacterAnimationParameters.WeaponStateName(type));
+                if (child == null)
+                {
+                    continue;
+                }
+
+                var enter = select.AddTransition(child);
+                ArmTransition(enter, TransitionDuration, System.Array.Empty<(AnimatorConditionMode, string)>());
+                enter.AddCondition(AnimatorConditionMode.Equals, type, CharacterAnimationParameters.WeaponType);
+
+                var leave = child.AddTransition(select);
+                ArmTransition(leave, TransitionDuration, System.Array.Empty<(AnimatorConditionMode, string)>());
+                leave.AddCondition(AnimatorConditionMode.NotEqual, type, CharacterAnimationParameters.WeaponType);
+            }
+        }
+
+        private static AnimatorState FindState(AnimatorStateMachine machine, string name)
+        {
+            var states = machine.states;
+            for (var i = 0; i < states.Length; i++)
+            {
+                if (states[i].state.name == name)
+                {
+                    return states[i].state;
+                }
+            }
+
+            return null;
+        }
+
+        public static void StampWeaponPrefab(string prefabPath, int weaponType, PlayerAnimatorClipSet clips)
+        {
+            if (clips == null || !clips.IsComplete || AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+            {
+                Debug.LogWarning("[PlayerAnimator] Skipped weapon animation stamp for " + prefabPath);
+                return;
+            }
+
+            var root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                var set = root.GetComponent<WeaponAnimationSet>() ?? root.AddComponent<WeaponAnimationSet>();
+                var serialized = new SerializedObject(set);
+                serialized.FindProperty("weaponType").intValue = weaponType;
+                serialized.FindProperty("idle").objectReferenceValue = clips.Idle;
+                serialized.FindProperty("walkSlow").objectReferenceValue = clips.WalkSlow;
+                serialized.FindProperty("walk").objectReferenceValue = clips.Walk;
+                serialized.FindProperty("run").objectReferenceValue = clips.Run;
+                serialized.FindProperty("jump").objectReferenceValue = clips.Jump;
+                serialized.FindProperty("fall").objectReferenceValue = clips.Fall;
+                serialized.FindProperty("dash").objectReferenceValue = clips.Dash;
+                serialized.FindProperty("backstep").objectReferenceValue = clips.Backstep;
+                serialized.FindProperty("attack").objectReferenceValue = clips.Attack;
+                serialized.FindProperty("moveAttack").objectReferenceValue = clips.MoveAttack != null ? clips.MoveAttack : clips.Attack;
+                serialized.FindProperty("block").objectReferenceValue = clips.Block;
+                serialized.FindProperty("death").objectReferenceValue = clips.Death;
+                serialized.FindProperty("swingStrikeTime").floatValue = ClipStrikeTime(clips.Attack);
+                serialized.FindProperty("moveSwingStrikeTime").floatValue = ClipStrikeTime(
+                    clips.MoveAttack != null ? clips.MoveAttack : clips.Attack);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
             }
         }
 
@@ -738,13 +1106,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         private static PlayerAnimatorClipSet FindClips(string root)
         {
             var set = new PlayerAnimatorClipSet();
+            var byName = FindNamedClips(root);
+            set.Idle = PickRole(byName, new[] { "Idle" }, "Knight@Idle.", KnightPack);
+            set.WalkSlow = PickRole(byName, new[] { "WalkSlow" }, "Knight@WalkSlow.", KnightPack);
+            set.Walk = PickRole(byName, new[] { "Walk" }, "Knight@Walk.", KnightPack);
+            set.Run = PickRole(byName, new[] { "Run_S", "Run" }, "Knight@Run.", KnightPack);
+            set.Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Knight@Jump.", KnightPack);
+            set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.", KnightPack);
+            set.Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "DashForward_S", KnightPack);
+            set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX", KnightPack);
+            set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S", KnightPack);
+            set.AttackSecond = PickRole(byName, new[] { "Attack2" }, "Attack2_S", KnightPack);
+            set.AttackThird = PickRole(byName, new[] { "Attack3" }, "Attack3_S", KnightPack);
+            set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S", KnightPack);
+            set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.", KnightPack);
+            set.Death = PickRole(byName, new[] { "Death" }, "Knight@Death.", KnightPack);
+            set.Avatar = FindHumanoidAvatar(root);
+            return set;
+        }
+
+        private static Dictionary<string, List<AnimationClip>> FindNamedClips(string root)
+        {
+            var byName = new Dictionary<string, List<AnimationClip>>();
             if (!AssetDatabase.IsValidFolder(root))
             {
-                return set;
+                return byName;
             }
 
             var guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { root });
-            var byName = new Dictionary<string, List<AnimationClip>>();
             for (var i = 0; i < guids.Length; i++)
             {
                 var path = AssetDatabase.GUIDToAssetPath(guids[i]);
@@ -771,28 +1160,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 }
             }
 
-            set.Idle = PickRole(byName, new[] { "Idle" }, "Knight@Idle.");
-            set.WalkSlow = PickRole(byName, new[] { "WalkSlow" }, "Knight@WalkSlow.");
-            set.Walk = PickRole(byName, new[] { "Walk" }, "Knight@Walk.");
-            set.Run = PickRole(byName, new[] { "Run_S", "Run" }, "Knight@Run.");
-            set.Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Knight@Jump.");
-            set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.");
-            set.Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "DashForward_S");
-            set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX");
-            set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S");
-            set.AttackSecond = PickRole(byName, new[] { "Attack2" }, "Attack2_S");
-            set.AttackThird = PickRole(byName, new[] { "Attack3" }, "Attack3_S");
-            set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S");
-            set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.");
-            set.Death = PickRole(byName, new[] { "Death" }, "Knight@Death.");
-            set.Avatar = FindHumanoidAvatar(root);
-            return set;
+            return byName;
         }
 
         private static AnimationClip PickRole(
             Dictionary<string, List<AnimationClip>> byName,
             string[] names,
-            string preferredPath)
+            string preferredPath,
+            string requiredFolder = null)
         {
             var candidates = new List<AnimationClip>();
             for (var i = 0; i < names.Length; i++)
@@ -801,6 +1176,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 {
                     candidates.AddRange(list);
                 }
+            }
+
+            if (!string.IsNullOrEmpty(requiredFolder))
+            {
+                candidates.RemoveAll(clip => AssetDatabase.GetAssetPath(clip).IndexOf(requiredFolder, System.StringComparison.Ordinal) < 0);
             }
 
             if (candidates.Count == 0)
@@ -871,7 +1251,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     }
 
                     fallback ??= avatar;
-                    if (path.Contains("Swordsman"))
+                    if (path.Contains(KnightPack))
                     {
                         return avatar;
                     }

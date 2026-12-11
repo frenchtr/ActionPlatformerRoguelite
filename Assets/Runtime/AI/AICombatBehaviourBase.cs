@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
@@ -203,7 +204,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             ? this.signalBus
             : ApplicationManager.Instance?.Service?.SignalBus;
 
-        protected float TempoScale => this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
+        protected float TempoScale
+        {
+            get
+            {
+                var tempo = this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
+                var chill = this.GetComponent<ChillMark>();
+                if (chill != null && chill.Active)
+                {
+                    tempo *= chill.Scale;
+                }
+
+                return tempo;
+            }
+        }
 
         private RunThreatScale threatScale;
 

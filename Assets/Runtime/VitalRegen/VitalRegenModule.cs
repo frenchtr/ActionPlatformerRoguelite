@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -32,14 +33,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen
             this.CaptureBaseline();
         }
 
+        public const float MaxHealthPerSecond = 4f;
+
+        public const float MaxManaPerSecond = 4f;
+
         public void AddHealthRegen(float amount)
         {
-            this.healthPerSecond += amount;
+            this.healthPerSecond = Mathf.Min(MaxHealthPerSecond, this.healthPerSecond + amount);
         }
 
         public void AddManaRegen(float amount)
         {
-            this.manaPerSecond += amount;
+            this.manaPerSecond = Mathf.Min(MaxManaPerSecond, this.manaPerSecond + amount);
         }
 
         public void CaptureBaseline()
@@ -82,7 +87,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen
             }
 
             var mana = this.manaBehaviour?.Mana;
-            if (this.manaPerSecond != 0f && mana != null)
+            var rules = this.GetComponent<BoonRulesBehaviour>();
+            if (this.manaPerSecond != 0f && mana != null && (rules == null || !rules.SuppressManaRegen))
             {
                 mana.Restore(this, this.manaPerSecond * deltaTime);
             }
