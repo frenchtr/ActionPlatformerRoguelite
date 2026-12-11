@@ -67,6 +67,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void Tick(float deltaTime)
         {
+            this.TryReleaseArrivalFromPresence();
+
             var state = this.host.WaveState;
             if (state == null || state.IsCleared)
             {
@@ -118,6 +120,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void OnPlayerEnteredRoom()
         {
+            this.TryReleaseArrivalFromPresence(forceEnterEvent: true);
+        }
+
+        /// <summary>
+        /// Dense kitbash Enter volumes can miss <see cref="Trigger.Entered"/> when the
+        /// overlap buffer truncates. Presence polling uses <see cref="Room.IsPlayerInside"/>
+        /// so AI still arms once the player is in the arena with the wave.
+        /// </summary>
+        private void TryReleaseArrivalFromPresence(bool forceEnterEvent = false)
+        {
+            if (!this.arrival.IsWaiting)
+            {
+                return;
+            }
+
+            if (!forceEnterEvent && !this.host.IsPlayerInsideRoom)
+            {
+                return;
+            }
+
             if (!this.arrival.TryEngageOnEnter())
             {
                 return;

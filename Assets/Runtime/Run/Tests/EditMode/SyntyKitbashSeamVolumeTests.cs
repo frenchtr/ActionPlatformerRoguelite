@@ -63,6 +63,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                     enter.x,
                     Is.GreaterThanOrEqualTo(220f),
                     "Enter must cover coupler-to-coupler so beginOnRoomEnter arms when the player crosses into the module.");
+                Assert.That(
+                    enter.z,
+                    Is.GreaterThanOrEqualTo(24f),
+                    "Enter Z must cover GroundFill (z:-2 scale 12) so presence is not missed on the play pad.");
 
                 var gates = root.transform.Find("Gates");
                 Assert.That(gates, Is.Not.Null);
