@@ -32,6 +32,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private LayerMask exitClearanceMask = ~0;
 
+        [SerializeField]
+        private AnimationCurve travel = new AnimationCurve();
+
         public override int Priority => 0;
 
         public bool IsDashing { get; private set; }
@@ -206,8 +209,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.SuppressGravity = true;
             context.LockFacing = true;
             context.FacingSign = this.dashDirection;
-            velocity.x = this.dashDirection * this.DashSpeed;
             velocity.y = 0f;
+            velocity.z = 0f;
+            velocity.x = this.DashVelocityX(context.DeltaTime);
+        }
+
+        private float DashVelocityX(float deltaTime)
+        {
+            if (this.Duration <= DashRootMotion.DeltaEpsilon)
+            {
+                return this.dashDirection * this.DashSpeed;
+            }
+
+            var elapsed = this.Duration - this.timeRemaining;
+            var u0 = Mathf.Clamp01(elapsed / this.Duration);
+            var u1 = Mathf.Clamp01((elapsed + deltaTime) / this.Duration);
+            if (!DashRootMotion.TryCurveVelocityX(
+                    this.travel,
+                    u0,
+                    u1,
+                    deltaTime,
+                    this.dashDirection,
+                    this.DashSpeed,
+                    this.Duration,
+                    out var velocityX))
+            {
+                return this.dashDirection * this.DashSpeed;
+            }
+
+            return velocityX;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)

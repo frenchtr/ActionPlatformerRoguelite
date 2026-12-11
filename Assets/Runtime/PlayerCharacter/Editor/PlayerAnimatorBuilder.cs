@@ -165,8 +165,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 set => set.Dash,
                 (state, set) =>
                 {
-                    state.speed = 0f;
-                    state.cycleOffset = DashHoldOffset(set.Dash);
+                    state.speed = 1f;
+                    state.speedParameterActive = true;
+                    state.speedParameter = CharacterAnimationParameters.DashPlayback;
+                    state.cycleOffset = 0f;
                 });
             var backstep = AddVariantMachine(
                 baseMachine,
@@ -289,7 +291,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                     }
                 }
 
-                unityAnimator.applyRootMotion = false;
+                DisableRootMotion(unityAnimator);
                 unityAnimator.runtimeAnimatorController = controller;
                 unityAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 if (unityAnimator.avatar == null)
@@ -322,6 +324,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("visualRoot").objectReferenceValue = visual;
                 serialized.FindProperty("capsuleRenderer").objectReferenceValue = capsuleRenderer;
                 serialized.FindProperty("dashClipLength").floatValue = clips.Dash != null ? clips.Dash.length : CharacterAnimationPose.DashDuration;
+                var dashModule = root.GetComponent<DashModule>();
+                if (dashModule != null)
+                {
+                    var dashObject = new SerializedObject(dashModule);
+                    dashObject.FindProperty("travel").animationCurveValue = DashTravelSampler.Sample(clips.DashTravel);
+                    dashObject.ApplyModifiedPropertiesWithoutUndo();
+                }
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
                 serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
@@ -438,9 +447,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             AnimatorStateMachine dash,
             AnimatorStateMachine backstep)
         {
-            AddTransition(locomotion, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
-            AddTransition(air, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
-            AddTransition(backstep, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
+            AddTransition(locomotion, dash, CharacterAnimationPose.DashRootEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
+            AddTransition(air, dash, CharacterAnimationPose.DashRootEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
+            AddTransition(backstep, dash, CharacterAnimationPose.DashRootEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
 
             AddTransition(
                 locomotion,
@@ -551,24 +560,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             return Mathf.Max(fallback, previous + CharacterAnimationPose.SpeedDeadzone);
         }
 
-        private static float DashHoldOffset(AnimationClip clip)
+        public static void DisableRootMotion(Animator unityAnimator)
         {
-            if (clip == null || clip.length <= 0f)
+            if (unityAnimator == null)
             {
-                return CharacterAnimationPose.DashHoldFallback;
+                return;
             }
 
-            var events = AnimationUtility.GetAnimationEvents(clip);
-            for (var i = 0; i < events.Length; i++)
+            unityAnimator.applyRootMotion = false;
+        }
+
+        public static void BakeDashTravel()
+        {
+            var clips = ResolveClips();
+            var curve = DashTravelSampler.Sample(clips.DashTravel);
+            var root = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
+            try
             {
-                var name = events[i].functionName ?? string.Empty;
-                if (name.Equals("Land", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    return Mathf.Clamp(events[i].time / clip.length, 0f, 0.999f);
-                }
+                var dash = root.GetComponent<DashModule>();
+                var dashObject = new SerializedObject(dash);
+                dashObject.FindProperty("travel").animationCurveValue = curve;
+                dashObject.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
             }
 
-            return CharacterAnimationPose.DashHoldFallback;
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Dash travel curve end {DashRootMotion.CurveEnd(curve)} keys {curve.length}.");
         }
 
         private static void BuildSwing(
@@ -775,6 +796,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.DashWeight, 0f));
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionWeight, 1f));
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionPlayback, 1f));
+            controller.AddParameter(FloatParameter(CharacterAnimationParameters.DashPlayback, 1f));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsSwinging));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsDashing));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBackstepping));
@@ -1113,6 +1135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             set.Jump = PickRole(byName, new[] { "Jump_S", "Jump" }, "Knight@Jump.", KnightPack);
             set.Fall = PickRole(byName, new[] { "Fall" }, "Knight@Fall.", KnightPack);
             set.Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "DashForward_S", KnightPack);
+            set.DashTravel = PickRole(byName, new[] { "DashForward" }, "Knight@DashForward.FBX", KnightPack);
             set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX", KnightPack);
             set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S", KnightPack);
             set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S", KnightPack);
@@ -1305,6 +1328,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public AnimationClip Jump;
         public AnimationClip Fall;
         public AnimationClip Dash;
+        public AnimationClip DashTravel;
         public AnimationClip Backstep;
         public AnimationClip Attack;
         public AnimationClip MoveAttack;
