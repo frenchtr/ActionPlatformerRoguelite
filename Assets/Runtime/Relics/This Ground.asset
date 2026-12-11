@@ -15,7 +15,7 @@ MonoBehaviour:
   id: this-ground
   displayName: Desecration
   description: "Move speed -0.8. Enemies within 3.5 meters take 4 damage per second."
-  icon: {fileID: 21300000, guid: 128cce3efca5d1741bcb207ec69a3148, type: 3}
+  icon: {fileID: 21300000, guid: 44e4542e955006548af42a5c49bf0683, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 58
