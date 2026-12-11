@@ -189,6 +189,81 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void PartialDraw_FallsLessAsTheDrawGrows_AndAFullDrawStaysLevel()
+        {
+            this.PlaceEnemy(40f);
+
+            this.ReleaseTap();
+            var tap = FindArrow();
+            var tapOrigin = tap.transform.position;
+            tap.Tick(0.2f);
+            var tapDrop = tapOrigin.y - tap.transform.position.y;
+            var tapTravel = tap.transform.position.x - tapOrigin.x;
+            Assert.That(tapDrop, Is.GreaterThan(0.2f));
+            Assert.That(tap.transform.forward.y, Is.LessThan(-0.05f));
+            Object.DestroyImmediate(tap.gameObject);
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.Draw(0.375f);
+            this.Release();
+            var half = FindArrow();
+            var halfOrigin = half.transform.position;
+            half.Tick(0.2f);
+            var halfDrop = halfOrigin.y - half.transform.position.y;
+            Assert.That(halfDrop, Is.GreaterThan(0.05f));
+            Assert.That(halfDrop, Is.LessThan(tapDrop));
+            Assert.That(half.transform.position.x - halfOrigin.x, Is.GreaterThan(tapTravel));
+            Object.DestroyImmediate(half.gameObject);
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.Draw(0.75f);
+            this.Release();
+            var full = FindArrow();
+            var fullOrigin = full.transform.position;
+            full.Tick(0.5f);
+            Assert.That(FindArrow(), Is.Not.Null);
+            Assert.That(full.transform.position.y, Is.EqualTo(fullOrigin.y).Within(0.001f));
+            Assert.That(Mathf.Abs(full.transform.forward.y), Is.LessThan(0.001f));
+            full.Tick(0.2f);
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void FallingArrow_HeadStaysAlongItsMotion()
+        {
+            var visual = CreateSidewaysArrowMesh();
+            var arrow = ArrowProjectile.Spawn(new ArrowLaunch
+            {
+                Origin = Vector3.zero,
+                Direction = Vector3.right,
+                Speed = 8f,
+                DropAcceleration = 12f,
+                Lifetime = 2f,
+                HitboxSize = new Vector3(0.4f, 0.4f, 0.6f),
+                Visual = visual,
+            });
+            arrow.Tick(0.25f);
+            var expected = new Vector3(8f, -3f, 0f).normalized;
+            Assert.That(Vector3.Dot(arrow.transform.forward, expected), Is.GreaterThan(0.99f));
+            var points = CollectWorldPoints(arrow.transform);
+            Object.DestroyImmediate(arrow.gameObject);
+            Object.DestroyImmediate(visual);
+            var min = float.PositiveInfinity;
+            var max = float.NegativeInfinity;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var along = Vector3.Dot(points[i], expected);
+                min = Mathf.Min(min, along);
+                max = Mathf.Max(max, along);
+            }
+
+            var length = max - min;
+            Assert.That(EndSpread(points, max, expected, length), Is.LessThan(EndSpread(points, min, expected, length)));
+        }
+
+        [Test]
         public void Arrow_StopsOnAWall_AndDoesNotHitTheEnemyBehindIt()
         {
             this.wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
