@@ -3,7 +3,14 @@
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode",
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
-        "UnityEngine.TestRunner"
+        "TravisRFrench.Signals.Runtime",
+        "KinematicCharacterController",
+        "Unity.Behavior",
+        "Unity.Behavior.SerializableGUID",
+        "Unity.Timeline",
+        "UnityEngine.TestRunner",
+        "UnityEngine.UI",
+        "PrimeTween.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

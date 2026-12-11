@@ -1,0 +1,78 @@
+.experience-behaviour-editor {
+    padding: 2px 0 4px 0;
+}
+
+.script-field {
+    margin-bottom: 2px;
+}
+
+.config-section,
+.live-section,
+.stats-section {
+    margin-top: 2px;
+    margin-bottom: 4px;
+}
+
+.section-header {
+    -unity-font-style: bold;
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+
+.level-label {
+    margin-bottom: 4px;
+}
+
+.config-fields {
+    margin-bottom: 2px;
+}
+
+.runtime-field {
+    margin-bottom: 2px;
+}
+
+.experience-bar {
+    margin: 4px 0 8px 0;
+    height: 24px;
+}
+
+.experience-bar > .unity-progress-bar__container {
+    height: 18px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.35);
+    border-radius: 3px;
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.experience-bar > .unity-progress-bar__container > .unity-progress-bar__background {
+    background-color: transparent;
+}
+
+.experience-bar > .unity-progress-bar__container > .unity-progress-bar__background > .unity-progress-bar__progress {
+    background-color: #3D9BE9;
+    border-radius: 2px;
+}
+
+.actions {
+    margin-top: 2px;
+    margin-bottom: 4px;
+}
+
+.action-buttons {
+    flex-direction: row;
+    margin-top: 2px;
+    margin-bottom: 4px;
+}
+
+.action-button {
+    flex-grow: 1;
+    margin-right: 4px;
+}
+
+.action-button--last {
+    margin-right: 0;
+}
+
+.stat-cards {
+    margin-top: 2px;
+}

@@ -1,14 +1,35 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
-    public class MoveModule : CharacterModule
+    public class MoveModule : CharacterModule, IHasMoveSpeed
     {
         public float MaxStableSpeed = 8f;
         public float StableMovementSharpness = 15f;
         public float AirAcceleration = 40f;
 
+        private Stat moveSpeedStat;
+
         public override int Priority => 10;
+
+        public IStat MoveSpeed => this.moveSpeedStat;
+
+        private void Awake()
+        {
+            this.moveSpeedStat = new Stat
+            {
+                Base = this.MaxStableSpeed,
+            };
+        }
+
+        private void OnValidate()
+        {
+            if (this.moveSpeedStat != null)
+            {
+                this.moveSpeedStat.Base = this.MaxStableSpeed;
+            }
+        }
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
@@ -50,7 +71,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 slopeDirection = -slopeDirection;
             }
 
-            var targetVelocity = slopeDirection * (context.Command.MoveX * this.MaxStableSpeed);
+            var speed = this.GetEffectiveMaxStableSpeed();
+            var targetVelocity = slopeDirection * (context.Command.MoveX * speed);
             var groundedVelocity = Vector3.ProjectOnPlane(velocity, normal);
             var blend = 1f - Mathf.Exp(-this.StableMovementSharpness * context.DeltaTime);
             velocity = Vector3.Lerp(groundedVelocity, targetVelocity, blend);
@@ -66,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             var added = moveX * this.AirAcceleration * context.DeltaTime;
             var newX = velocity.x + added;
-            var cap = this.MaxStableSpeed;
+            var cap = this.GetEffectiveMaxStableSpeed();
 
             if (Mathf.Abs(velocity.x) < cap || added * velocity.x < 0f)
             {
@@ -77,6 +99,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
                 velocity.x = newX;
             }
+        }
+
+        private float GetEffectiveMaxStableSpeed()
+        {
+            return this.moveSpeedStat != null ? this.moveSpeedStat.Value : this.MaxStableSpeed;
         }
     }
 }
