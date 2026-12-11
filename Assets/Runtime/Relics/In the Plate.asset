@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: In the Plate
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: in-the-plate
-  displayName: In the Plate
-  description: You take less, and you can no longer parry.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Ironclad
+  description: Incoming damage is reduced to two thirds. You can no longer parry.
+  icon: {fileID: 21300000, guid: 213621de7619cf641a82531273aa41ba, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 55

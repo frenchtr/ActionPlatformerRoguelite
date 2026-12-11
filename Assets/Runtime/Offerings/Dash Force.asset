@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Dash Force
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
-  displayName: Dash Force
-  description: Increase dash speed by 1.
-  icon: {fileID: 21300000, guid: a770db206c859094aa913d9adae7b518, type: 3}
+  displayName: Windstep
+  description: Dash speed +1.
+  icon: {fileID: 21300000, guid: 8b7b18b575b7c994694cc7f83c4faef1, type: 3}
   effects:
   - {fileID: 2000000001}
   kind: 5

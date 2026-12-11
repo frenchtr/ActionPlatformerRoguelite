@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
   m_Name: Full Draw
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
-  displayName: Full Draw
-  description: A quick tap hits harder. It never becomes a free full-draw shot.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Marksman
+  description: "A quick bow shot deals 10% more of a full-draw hit, up to 85%."
+  icon: {fileID: 21300000, guid: 026f4873a9afe1b4fb08bef9617fda7d, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0
