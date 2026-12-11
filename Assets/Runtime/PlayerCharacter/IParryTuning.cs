@@ -4,6 +4,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     {
         float ParryRange { get; set; }
 
+        void SetBaseline(float parryRange);
+
         void ResetTuning();
     }
 }

@@ -31,6 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
             Assert.That(view.Shows[0].Label, Does.Not.StartWith("+"));
             Assert.That(view.Shows[0].Style, Is.SameAs(this.damage));
             Assert.That(view.Shows[0].Point, Is.EqualTo(new Vector2(4f, 8f)));
+            Assert.That(view.Shows[0].StackKey, Is.SameAs(target));
             presenter.Dispose();
         }
 
@@ -238,19 +239,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
         {
             public List<Shown> Shows { get; } = new();
 
-            public void Show(Vector2 canvasPoint, string label, FloatingTextStyle style)
+            public void Show(Vector2 canvasPoint, string label, FloatingTextStyle style, object stackKey)
             {
-                this.Shows.Add(new Shown(canvasPoint, label, style));
+                this.Shows.Add(new Shown(canvasPoint, label, style, stackKey));
             }
         }
 
         private readonly struct Shown
         {
-            public Shown(Vector2 point, string label, FloatingTextStyle style)
+            public Shown(Vector2 point, string label, FloatingTextStyle style, object stackKey)
             {
                 this.Point = point;
                 this.Label = label;
                 this.Style = style;
+                this.StackKey = stackKey;
             }
 
             public Vector2 Point { get; }
@@ -258,6 +260,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Floating
             public string Label { get; }
 
             public FloatingTextStyle Style { get; }
+
+            public object StackKey { get; }
         }
     }
 }

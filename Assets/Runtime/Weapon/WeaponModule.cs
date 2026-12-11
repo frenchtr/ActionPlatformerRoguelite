@@ -1,22 +1,31 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Sim driver for the weapon cast. The prefab owns the pipeline; this module owns
-    /// the attack button, facing lock, loadout numbers, and the damage source.
+    /// Sim driver for the weapon cast. The prefab owns the pipeline and which attack
+    /// gesture the button uses. This module owns facing lock, loadout numbers, and the damage source.
     /// </summary>
-    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IDamageSource, IAbilityFacing, IAbilitySuppression
+    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IDamageSource, IAbilityFacing, IAbilitySuppression
     {
         public const float MinimumRecoveryDuration = 0.05f;
 
+        public const float DefaultHeavyHoldSeconds = 0.18f;
+
+        public const float MinimumWindupDuration = 0.05f;
+
         [SerializeField]
         private Ability.Ability ability;
+
+        [SerializeField]
+        private Transform weaponsRoot;
 
         [SerializeField]
         private float damage = 14f;
@@ -24,23 +33,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         [SerializeField]
         private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
 
+        [SerializeField]
+        private float heavyHoldSeconds = DefaultHeavyHoldSeconds;
+
         private Stat damageStat;
         private bool isEvolved;
         private bool baselinesCaptured;
         private float baselineDamage;
         private float baselineRiposte;
+        private float baselineWindupDuration;
         private float baselineActiveDuration;
         private float baselineRecoveryDuration;
         private Vector3 baselineHitboxSize;
         private float baselineForwardOffset;
         private float baselineImpactShake;
         private int swingFacingSign = 1;
+        private string equippedWeaponId = string.Empty;
         private ActiveWindowDelivery window;
+        private TimedWindup windup;
         private TimedRecovery recovery;
         private ForwardBoxResolver resolver;
         private SwingDamageEffect damageEffect;
         private SwingFeedback feedback;
         private ImpactShakeEffect impactShake;
+        private HeavySwing heavySwing;
+        private bool attackPending;
+        private float attackHeldSeconds;
+        private bool heavyCast;
+        private float restoreWindup;
+        private float restoreActive;
+        private float restoreRecovery;
+        private Vector3 restoreHitbox;
+        private float restoreForward;
+        private float restoreShake;
+        private readonly List<HeldPropLoadout> presentations = new();
+        private ChargeOnHoldTrigger charge;
+        private BowShot bowShot;
+        private BowDrawFeedback drawFeedback;
+        private BowPresentation bowPresentation;
+        private BowFeedbackAudio bowAudio;
+        private bool attackHeld;
+        private bool bowEquipped;
+        private float baselineMaxDraw = 0.75f;
+        private float baselineMinDamageFraction = 0.35f;
+        private float baselineMinSpeed = 8f;
+        private float baselineMaxSpeed = 24f;
+        private float baselineLifetime = 0.6f;
+        private Vector3 baselineArrowSize = new(0.4f, 0.4f, 0.6f);
 
         public override int Priority => 30;
 
@@ -48,7 +87,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public bool IsEvolved => this.isEvolved;
 
+        public string Id => this.equippedWeaponId ?? string.Empty;
+
         public bool IsAttacking => this.ability != null && this.ability.State == AbilityState.Firing;
+
+        public bool IsDrawing => this.charge != null && this.charge.IsHolding;
+
+        public float DrawCharge => this.charge != null ? this.charge.ChargeLevel : 0f;
+
+        public float DrawSecondsRemaining => this.charge == null
+            ? 0f
+            : Mathf.Max(0f, this.charge.MaxChargeSeconds * (1f - this.charge.ChargeLevel));
+
+        public bool UsesBow => this.bowEquipped;
+
+        public AnimationClip RangedAttackClip => this.bowPresentation != null ? this.bowPresentation.LooseClip : null;
+
+        public AnimationClip RangedMoveClip => this.bowPresentation != null ? this.bowPresentation.MoveClip : null;
 
         public int FacingSign { get; private set; } = 1;
 
@@ -57,6 +112,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public float RiposteDamageMultiplier => this.riposteDamageMultiplier;
 
         public Ability.Ability ActiveAbility => this.ability;
+
+        /// <summary>
+        /// Seconds until the hit pose, then the follow-through after it.
+        /// The hit pose arrives as the active window closes.
+        /// </summary>
+        public bool TryCopySwingTiming(out float secondsUntilImpact, out float followThrough)
+        {
+            this.ResolveRefs();
+            if (this.ability == null || this.ability.State == AbilityState.Idle)
+            {
+                secondsUntilImpact = 0f;
+                followThrough = 0f;
+                return false;
+            }
+
+            WeaponSwingClock.Copy(
+                this.ability.State,
+                this.ability.PhaseTimeRemaining,
+                this.window != null ? this.window.Remaining : 0f,
+                this.window != null ? this.window.Duration : 0f,
+                out secondsUntilImpact,
+                out followThrough);
+            return true;
+        }
 
         private void Awake()
         {
@@ -105,6 +184,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.recovery.SetDuration(Mathf.Max(MinimumRecoveryDuration, this.recovery.Duration - amount));
         }
 
+        public void ReduceWindupDuration(float amount)
+        {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            this.ResolveRefs();
+            this.CaptureBaselines();
+            if (this.charge != null)
+            {
+                this.charge.SetMaxChargeSeconds(
+                    Mathf.Max(MinimumWindupDuration, this.charge.MaxChargeSeconds - amount));
+                return;
+            }
+
+            if (this.windup == null)
+            {
+                return;
+            }
+
+            this.windup.SetDuration(Mathf.Max(MinimumWindupDuration, this.windup.Duration - amount));
+        }
+
         public void AddActiveDuration(float amount)
         {
             if (amount == 0f)
@@ -114,26 +217,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             this.ResolveRefs();
             this.CaptureBaselines();
-            if (this.window == null)
+            if (this.window != null)
             {
+                this.window.SetDuration(Mathf.Max(0f, this.window.Duration + amount));
                 return;
             }
 
-            this.window.SetDuration(Mathf.Max(0f, this.window.Duration + amount));
+            this.charge?.SetMaxChargeSeconds(this.charge.MaxChargeSeconds + amount);
         }
 
         public void AddHitboxSize(float additive)
         {
             this.ResolveRefs();
             this.CaptureBaselines();
-            this.resolver?.AddHitboxSize(additive);
+            if (this.resolver != null)
+            {
+                this.resolver.AddHitboxSize(additive);
+                return;
+            }
+
+            this.bowShot?.AddHitboxSize(additive);
         }
 
         public void AddForwardReach(float amount)
         {
             this.ResolveRefs();
             this.CaptureBaselines();
-            this.resolver?.AddForwardReach(amount);
+            if (this.resolver != null)
+            {
+                this.resolver.AddForwardReach(amount);
+                return;
+            }
+
+            this.bowShot?.AddSpeed(amount);
         }
 
         public void AddRiposteMultiplier(float amount)
@@ -153,76 +269,132 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         }
 
         /// <summary>
-        /// Replaces the swing baselines with a starting-weapon profile.
-        /// Later <see cref="Reset"/> calls restore this profile, not the prefab numbers.
-        /// Riposte stays on the weapon prefab.
+        /// Destroys the current weapon under <see cref="weaponsRoot"/> and instances <paramref name="prefab"/>.
+        /// Swing baselines and defense tuning are captured from that instance.
+        /// A <see cref="HeldPropLoadout"/> on the prefab replaces the meshes in the knight's slots.
         /// </summary>
-        public void ApplyStartingProfile(
-            float damage,
-            float activeDuration,
-            float recoveryDuration,
-            Vector3 hitboxSize,
-            float hitboxForwardOffset,
-            float impactShake)
+        public void Equip(GameObject prefab)
         {
-            this.ResolveRefs();
-            this.CaptureBaselines();
+            this.equippedWeaponId = string.Empty;
+            this.TryEquipPrefab(prefab);
+        }
+
+        public void Equip(StartingWeaponDefinition definition)
+        {
+            if (definition == null)
+            {
+                return;
+            }
+
+            this.equippedWeaponId = string.Empty;
+            if (!this.TryEquipPrefab(definition.Prefab))
+            {
+                return;
+            }
+
+            this.equippedWeaponId = definition.Id;
+        }
+
+        private bool TryEquipPrefab(GameObject prefab)
+        {
+            if (prefab == null)
+            {
+                return false;
+            }
+
+            this.attackPending = false;
+            this.attackHeldSeconds = 0f;
+            this.heavyCast = false;
+            this.attackHeld = false;
+            var parent = this.ResolveWeaponsRoot();
+            this.RestorePresentation();
+            this.ClearWeaponChildren(parent);
+
+            var instance = Object.Instantiate(prefab, parent, false);
+            instance.name = prefab.name;
+            var equipped = instance.GetComponent<Ability.Ability>()
+                ?? instance.GetComponentInChildren<Ability.Ability>(true);
+            if (equipped == null)
+            {
+                DestroyObject(instance);
+                return false;
+            }
+
+            equipped.AutoBindFromSiblings();
+            equipped.OwnerOverride = instance;
+            this.ability = equipped;
             this.isEvolved = false;
+            this.baselinesCaptured = false;
+            this.ResolveRefs();
             this.EnsureStat();
-
-            var nextDamage = Mathf.Max(0f, damage);
-            var nextActive = Mathf.Max(0f, activeDuration);
-            var nextRecovery = Mathf.Max(MinimumRecoveryDuration, recoveryDuration);
-            var nextSize = new Vector3(
-                Mathf.Max(0f, hitboxSize.x),
-                Mathf.Max(0f, hitboxSize.y),
-                Mathf.Max(0f, hitboxSize.z));
-            var nextForward = Mathf.Max(0f, hitboxForwardOffset);
-            var nextShake = Mathf.Max(0f, impactShake);
-
-            this.damageStat.ClearModifiers();
-            this.damageStat.Base = nextDamage;
-            this.window?.SetDuration(nextActive);
-            this.recovery?.SetDuration(nextRecovery);
-            if (this.resolver != null)
+            this.CaptureBaselines();
+            if (this.damageStat != null)
             {
-                this.resolver.HitboxSize = nextSize;
-                this.resolver.ForwardOffset = nextForward;
+                this.damageStat.ClearModifiers();
+                this.damageStat.Base = this.baselineDamage;
             }
 
-            if (this.impactShake != null)
+            if (this.damageEffect != null)
             {
-                this.impactShake.Force = nextShake;
+                this.damageEffect.RiposteMultiplier = this.baselineRiposte;
             }
 
-            this.baselineDamage = nextDamage;
-            this.baselineActiveDuration = nextActive;
-            this.baselineRecoveryDuration = nextRecovery;
-            this.baselineHitboxSize = nextSize;
-            this.baselineForwardOffset = nextForward;
-            this.baselineImpactShake = nextShake;
+            this.ApplyDefense(instance);
+            this.bowEquipped = this.charge != null;
+            this.ShowPresentation(instance);
+            return true;
         }
 
         public void Reset()
         {
             this.ResolveRefs();
             this.CaptureBaselines();
+            this.attackPending = false;
+            this.attackHeldSeconds = 0f;
+            this.heavyCast = false;
+            if (this.damageEffect != null)
+            {
+                this.damageEffect.HeavyDamageBonus = 0f;
+            }
+
             this.isEvolved = false;
             this.EnsureStat();
             this.damageStat.ClearModifiers();
             this.damageStat.Base = this.baselineDamage;
             this.riposteDamageMultiplier = this.baselineRiposte;
+            if (this.damageEffect != null)
+            {
+                this.damageEffect.RiposteMultiplier = this.riposteDamageMultiplier;
+            }
+
+            if (this.bowEquipped)
+            {
+                this.charge?.SetMaxChargeSeconds(this.baselineMaxDraw);
+                this.recovery?.SetDuration(this.baselineRecoveryDuration);
+                if (this.bowShot != null)
+                {
+                    this.bowShot.MinDamageFraction = this.baselineMinDamageFraction;
+                    this.bowShot.MinSpeed = this.baselineMinSpeed;
+                    this.bowShot.MaxSpeed = this.baselineMaxSpeed;
+                    this.bowShot.Lifetime = this.baselineLifetime;
+                    this.bowShot.HitboxSize = this.baselineArrowSize;
+                }
+
+                if (this.impactShake != null)
+                {
+                    this.impactShake.Force = this.baselineImpactShake;
+                }
+
+                return;
+            }
+
+            this.windup?.SetDuration(this.baselineWindupDuration);
             this.window?.SetDuration(this.baselineActiveDuration);
             this.recovery?.SetDuration(this.baselineRecoveryDuration);
             if (this.resolver != null)
             {
                 this.resolver.HitboxSize = this.baselineHitboxSize;
                 this.resolver.ForwardOffset = this.baselineForwardOffset;
-            }
-
-            if (this.damageEffect != null)
-            {
-                this.damageEffect.RiposteMultiplier = this.riposteDamageMultiplier;
             }
 
             if (this.impactShake != null)
@@ -240,36 +412,251 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.IsSuppressed = context.SuppressAttack;
 
             var wasFiring = this.IsAttacking;
-            if (wasFiring)
+            this.DriveWeaponAttack(context);
+
+            // Windup weapons enter the hit inside Tick. Capture facing after that,
+            // or a left-facing swing locks to the default right sign.
+            this.ability?.Tick(context.DeltaTime);
+            if (this.heavyCast && (this.ability == null || this.ability.State == AbilityState.Idle))
             {
-                context.LockFacing = true;
-                context.FacingSign = this.swingFacingSign;
+                this.RestoreLightSwing();
             }
 
-            if (context.Command.AttackDown && this.ability?.Trigger != null)
-            {
-                this.ability.Trigger.Pull();
-            }
-
-            var entered = !wasFiring && this.IsAttacking;
-            if (entered)
+            var firing = this.IsAttacking;
+            if (!wasFiring && firing)
             {
                 this.swingFacingSign = incoming;
-                context.LockFacing = true;
-                context.FacingSign = this.swingFacingSign;
                 this.feedback?.Begin(this.gameObject);
             }
 
-            this.ability?.Tick(context.DeltaTime);
-
-            if (wasFiring || entered)
+            if (firing)
             {
+                context.LockFacing = true;
+                context.FacingSign = this.swingFacingSign;
+                this.FacingSign = this.swingFacingSign;
                 this.ShowSwing();
             }
-
-            if ((wasFiring || entered) && !this.IsAttacking)
+            else if (wasFiring)
             {
                 this.feedback?.End();
+            }
+
+            this.drawFeedback?.Present(this.FacingSign, context.DeltaTime);
+        }
+
+        /// <summary>
+        /// The equipped prefab decides the button. A charge trigger draws and looses.
+        /// A heavy swing taps for the light and holds for the heavy. Anything else fires on the press.
+        /// </summary>
+        private void DriveWeaponAttack(CharacterSimulationContext context)
+        {
+            if (this.charge != null)
+            {
+                this.attackPending = false;
+                this.DriveAttack(context);
+                return;
+            }
+
+            if (this.heavySwing != null)
+            {
+                this.ConsiderAttack(context);
+                return;
+            }
+
+            this.attackPending = false;
+            if (context.SuppressAttack
+                || !context.Command.AttackDown
+                || this.ability == null
+                || this.ability.State != AbilityState.Idle
+                || this.ability.Trigger == null)
+            {
+                return;
+            }
+
+            this.ability.Trigger.Pull();
+        }
+
+        private void DriveAttack(CharacterSimulationContext context)
+        {
+            var trigger = this.ability?.Trigger;
+            if (trigger == null)
+            {
+                return;
+            }
+
+            if (context.Command.AttackCancelled)
+            {
+                if (trigger is ChargeOnHoldTrigger cancelled)
+                {
+                    cancelled.Cancel();
+                }
+
+                this.attackHeld = false;
+                return;
+            }
+
+            var chargeHold = trigger as ChargeOnHoldTrigger;
+            var canStart = this.ability.State == AbilityState.Idle
+                && !context.SuppressAttack
+                && (chargeHold == null || !chargeHold.IsHolding);
+            var started = false;
+            if (canStart && (context.Command.AttackDown || (context.Command.AttackHeld && !this.attackHeld)))
+            {
+                trigger.Pull();
+                started = true;
+                this.bowAudio?.PlayDraw();
+            }
+
+            var released = this.attackHeld && !context.Command.AttackHeld;
+            if (started && !context.Command.AttackHeld)
+            {
+                released = true;
+            }
+
+            if (released)
+            {
+                trigger.Release();
+            }
+
+            this.attackHeld = context.Command.AttackHeld;
+        }
+
+        private void ConsiderAttack(CharacterSimulationContext context)
+        {
+            if (this.heavySwing == null || this.ability?.Trigger == null)
+            {
+                this.attackPending = false;
+                return;
+            }
+
+            if (context.Command.AttackCancelled || context.SuppressAttack || this.ability.State != AbilityState.Idle)
+            {
+                this.attackPending = false;
+                return;
+            }
+
+            var command = context.Command;
+            if (command.AttackDown && !command.AttackHeld)
+            {
+                this.attackPending = false;
+                this.BeginLight();
+                return;
+            }
+
+            if (command.AttackDown && command.AttackHeld)
+            {
+                this.attackPending = true;
+                this.attackHeldSeconds = 0f;
+            }
+
+            if (!this.attackPending)
+            {
+                return;
+            }
+
+            if (command.AttackReleased)
+            {
+                this.attackPending = false;
+                this.BeginLight();
+                return;
+            }
+
+            if (!command.AttackHeld)
+            {
+                this.attackPending = false;
+                return;
+            }
+
+            this.attackHeldSeconds += Mathf.Max(0f, context.DeltaTime);
+            if (this.attackHeldSeconds >= this.heavyHoldSeconds)
+            {
+                this.attackPending = false;
+                this.BeginHeavy();
+            }
+        }
+
+        private void BeginLight()
+        {
+            this.ability.Trigger.Pull();
+        }
+
+        private void BeginHeavy()
+        {
+            if (this.heavySwing == null)
+            {
+                this.BeginLight();
+                return;
+            }
+
+            this.CaptureBaselines();
+            this.restoreWindup = this.windup != null ? this.windup.Duration : 0f;
+            this.restoreActive = this.window != null ? this.window.Duration : 0f;
+            this.restoreRecovery = this.recovery != null ? this.recovery.Duration : 0f;
+            this.restoreHitbox = this.resolver != null ? this.resolver.HitboxSize : Vector3.zero;
+            this.restoreForward = this.resolver != null ? this.resolver.ForwardOffset : 0f;
+            this.restoreShake = this.impactShake != null ? this.impactShake.Force : 0f;
+            this.heavyCast = true;
+
+            this.windup?.SetDuration(this.heavySwing.WindupDuration + (this.restoreWindup - this.baselineWindupDuration));
+            this.window?.SetDuration(this.heavySwing.ActiveDuration + (this.restoreActive - this.baselineActiveDuration));
+            this.recovery?.SetDuration(Mathf.Max(
+                MinimumRecoveryDuration,
+                this.heavySwing.RecoveryDuration + (this.restoreRecovery - this.baselineRecoveryDuration)));
+
+            if (this.resolver != null)
+            {
+                var size = this.heavySwing.HitboxSize + (this.restoreHitbox - this.baselineHitboxSize);
+                size.x = Mathf.Max(0f, size.x);
+                size.y = Mathf.Max(0f, size.y);
+                size.z = Mathf.Max(0f, size.z);
+                this.resolver.HitboxSize = size;
+                this.resolver.ForwardOffset = this.heavySwing.ForwardOffset + (this.restoreForward - this.baselineForwardOffset);
+            }
+
+            if (this.impactShake != null)
+            {
+                this.impactShake.Force = Mathf.Max(
+                    0f,
+                    this.heavySwing.ImpactShake + (this.restoreShake - this.baselineImpactShake));
+            }
+
+            if (this.damageEffect != null)
+            {
+                this.damageEffect.HeavyDamageBonus = this.heavySwing.Damage - this.baselineDamage;
+            }
+
+            this.ability.Trigger.Pull();
+            if (this.ability.State == AbilityState.Idle)
+            {
+                this.RestoreLightSwing();
+            }
+        }
+
+        private void RestoreLightSwing()
+        {
+            if (!this.heavyCast)
+            {
+                return;
+            }
+
+            this.heavyCast = false;
+            this.windup?.SetDuration(this.restoreWindup);
+            this.window?.SetDuration(this.restoreActive);
+            this.recovery?.SetDuration(this.restoreRecovery);
+            if (this.resolver != null)
+            {
+                this.resolver.HitboxSize = this.restoreHitbox;
+                this.resolver.ForwardOffset = this.restoreForward;
+            }
+
+            if (this.impactShake != null)
+            {
+                this.impactShake.Force = this.restoreShake;
+            }
+
+            if (this.damageEffect != null)
+            {
+                this.damageEffect.HeavyDamageBonus = 0f;
             }
         }
 
@@ -284,6 +671,86 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.feedback.Show(volume.Center, volume.Size);
         }
 
+        private Transform ResolveWeaponsRoot()
+        {
+            if (this.weaponsRoot != null)
+            {
+                return this.weaponsRoot;
+            }
+
+            var found = this.transform.Find("Weapons");
+            if (found != null)
+            {
+                this.weaponsRoot = found;
+                return found;
+            }
+
+            var created = new GameObject("Weapons");
+            created.transform.SetParent(this.transform, false);
+            this.weaponsRoot = created.transform;
+            return this.weaponsRoot;
+        }
+
+        private void RestorePresentation()
+        {
+            for (var i = 0; i < this.presentations.Count; i++)
+            {
+                this.presentations[i]?.Restore();
+            }
+
+            this.presentations.Clear();
+        }
+
+        private void ShowPresentation(GameObject instance)
+        {
+            var found = instance.GetComponents<HeldPropLoadout>();
+            for (var i = 0; i < found.Length; i++)
+            {
+                found[i].Show(this.transform);
+                this.presentations.Add(found[i]);
+            }
+        }
+
+        private void ClearWeaponChildren(Transform parent)
+        {
+            for (var i = parent.childCount - 1; i >= 0; i--)
+            {
+                DestroyObject(parent.GetChild(i).gameObject);
+            }
+        }
+
+        private void ApplyDefense(GameObject weaponRoot)
+        {
+            var defense = weaponRoot.GetComponent<WeaponDefense>();
+            if (defense == null)
+            {
+                return;
+            }
+
+            var parry = this.GetComponent<IParryTuning>();
+            parry?.SetBaseline(defense.ParryRange);
+
+            var block = this.GetComponent<IBlockTuning>();
+            block?.SetBaseline(defense.ChipDamageFraction);
+        }
+
+        private static void DestroyObject(Object target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (UnityEngine.Application.isPlaying)
+            {
+                Object.Destroy(target);
+            }
+            else
+            {
+                Object.DestroyImmediate(target);
+            }
+        }
+
         private void ResolveRefs()
         {
             if (this.ability == null)
@@ -293,11 +760,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             var host = this.ability != null ? this.ability.gameObject : this.gameObject;
             this.window = host.GetComponent<ActiveWindowDelivery>();
+            this.windup = host.GetComponent<TimedWindup>();
             this.recovery = host.GetComponent<TimedRecovery>();
             this.resolver = host.GetComponent<ForwardBoxResolver>();
             this.damageEffect = host.GetComponent<SwingDamageEffect>();
             this.feedback = host.GetComponent<SwingFeedback>();
             this.impactShake = host.GetComponent<ImpactShakeEffect>();
+            this.heavySwing = host.GetComponent<HeavySwing>();
+            this.charge = host.GetComponent<ChargeOnHoldTrigger>();
+            this.bowShot = host.GetComponent<BowShot>();
+            this.drawFeedback = host.GetComponent<BowDrawFeedback>();
+            this.bowPresentation = host.GetComponent<BowPresentation>();
+            this.bowAudio = host.GetComponent<BowFeedbackAudio>();
+            this.BindSwipeFeedback();
+        }
+
+        /// <summary>
+        /// The swipe volume lives on the player. A freshly equipped weapon does not
+        /// carry that reference, so an attack would play with no visible volume.
+        /// </summary>
+        private void BindSwipeFeedback()
+        {
+            if (this.feedback == null || this.feedback.SwipeFeedback != null)
+            {
+                return;
+            }
+
+            var swipe = this.GetComponent<AttackSwipeFeedback>()
+                ?? this.GetComponentInChildren<AttackSwipeFeedback>(true);
+            if (swipe != null)
+            {
+                this.feedback.SwipeFeedback = swipe;
+            }
         }
 
         private void EnsureStat()
@@ -336,11 +830,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.baselineRiposte = this.damageEffect != null
                 ? this.damageEffect.RiposteMultiplier
                 : this.riposteDamageMultiplier;
+            this.baselineWindupDuration = this.windup != null ? this.windup.Duration : 0f;
             this.baselineActiveDuration = this.window != null ? this.window.Duration : 0.12f;
             this.baselineRecoveryDuration = this.recovery != null ? this.recovery.Duration : 0.23f;
             this.baselineHitboxSize = this.resolver != null ? this.resolver.HitboxSize : new Vector3(2f, 1.6f, 1.5f);
             this.baselineForwardOffset = this.resolver != null ? this.resolver.ForwardOffset : 1.3f;
             this.baselineImpactShake = this.impactShake != null ? this.impactShake.Force : 0f;
+            if (this.bowShot != null)
+            {
+                this.baselineDamage = this.bowShot.FullDamage;
+                this.baselineMaxDraw = this.charge != null ? this.charge.MaxChargeSeconds : this.baselineMaxDraw;
+                this.baselineMinDamageFraction = this.bowShot.MinDamageFraction;
+                this.baselineMinSpeed = this.bowShot.MinSpeed;
+                this.baselineMaxSpeed = this.bowShot.MaxSpeed;
+                this.baselineLifetime = this.bowShot.Lifetime;
+                this.baselineArrowSize = this.bowShot.HitboxSize;
+            }
+
             this.baselinesCaptured = true;
         }
     }

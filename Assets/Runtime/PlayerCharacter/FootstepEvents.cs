@@ -35,6 +35,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.Step();
         }
 
+        /// <summary>
+        /// The archer release clips mark the loose with a Shoot event. The arrow itself
+        /// fires when Attack is released, so this only keeps the event from logging a missing receiver.
+        /// </summary>
+        public void Shoot()
+        {
+        }
+
         private void Step()
         {
             if (Time.time < this.nextStepTime)

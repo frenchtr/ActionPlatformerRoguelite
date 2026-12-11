@@ -3,6 +3,8 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
@@ -22,6 +24,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         {
             this.clock.Dispose();
             Time.timeScale = 1f;
+        }
+
+        [Test]
+        public void BackgroundClick_KeepsSelectionWhileAMenuIsOpen()
+        {
+            var eventSystemGo = new GameObject("MenuSelectionEventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            var module = eventSystemGo.GetComponent<InputSystemUIInputModule>();
+            module.deselectOnBackgroundClick = false;
+
+            var layers = CreateLayers();
+            UIScreen screen = null;
+            UIScreen overlay = null;
+            try
+            {
+                var controller = new UIController(layers, this.clock);
+                Assert.That(module.deselectOnBackgroundClick, Is.True, "An empty stack leaves background clicks able to clear a HUD widget.");
+
+                screen = CreateScreen("shop", pauses: false);
+                controller.Show(screen);
+                Assert.That(module.deselectOnBackgroundClick, Is.False);
+
+                overlay = CreateScreen("pause", pauses: false);
+                controller.PushOverlay(overlay);
+                controller.Hide();
+                Assert.That(module.deselectOnBackgroundClick, Is.False, "An open overlay keeps the highlight when the screen underneath closes.");
+
+                controller.PopOverlay();
+                Assert.That(module.deselectOnBackgroundClick, Is.True);
+            }
+            finally
+            {
+                if (screen != null)
+                {
+                    Object.DestroyImmediate(screen.gameObject);
+                }
+
+                if (overlay != null)
+                {
+                    Object.DestroyImmediate(overlay.gameObject);
+                }
+
+                Object.DestroyImmediate(eventSystemGo);
+                DestroyLayers(layers);
+            }
         }
 
         [Test]

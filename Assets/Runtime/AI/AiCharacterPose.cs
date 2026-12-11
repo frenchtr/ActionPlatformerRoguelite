@@ -1,29 +1,30 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
-using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 {
     /// <summary>
     /// Maps a telegraphed verb onto the shared Mecanim pose. A charge uses the held dash
     /// while it is moving. A leap leaves the airborne blend to the motor. Other verbs
-    /// play their swing across the telegraph so the strike lands as the hit begins.
+    /// play the swing across the time still left before impact, then the rest of the clip
+    /// across the hit and recovery.
     /// </summary>
     public static class AiCharacterPose
     {
         public static void Apply(
             CombatMoveId move,
             AttackExecutionPhase phase,
-            float telegraphDuration,
+            float phaseRemaining,
+            float recoveryDuration,
             ref bool isSwinging,
             ref bool isDashing,
-            ref float swingWindow)
+            ref SwingTiming timing)
         {
             if (phase == AttackExecutionPhase.Idle)
             {
                 return;
             }
 
-            var window = Mathf.Max(0.05f, telegraphDuration);
             switch (move)
             {
                 case CombatMoveId.ChargeAttack:
@@ -34,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                     else if (phase == AttackExecutionPhase.Telegraph)
                     {
                         isSwinging = true;
-                        swingWindow = window;
+                        timing = SwingTiming.Approach(phaseRemaining);
                     }
 
                     return;
@@ -42,13 +43,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                     if (phase == AttackExecutionPhase.Telegraph)
                     {
                         isSwinging = true;
-                        swingWindow = window;
+                        timing = SwingTiming.Approach(phaseRemaining);
                     }
 
                     return;
                 default:
                     isSwinging = true;
-                    swingWindow = window;
+                    timing = phase == AttackExecutionPhase.Telegraph
+                        ? SwingTiming.Approach(phaseRemaining)
+                        : SwingTiming.Follow(phaseRemaining + (phase == AttackExecutionPhase.Active ? recoveryDuration : 0f));
                     return;
             }
         }

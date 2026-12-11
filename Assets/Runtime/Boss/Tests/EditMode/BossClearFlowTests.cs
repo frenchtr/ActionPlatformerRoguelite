@@ -27,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<RunEndedSignal>(ended.Add);
 
             using var tracker = new RunEndTracker(player, new FakeHasExperience(1), bus, wallet, startTimeOverride: 0f);
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Iron Skin", Source = RunChoiceSource.Offering });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Iron Skin", Source = RunChoiceSource.Offering });
             using var flow = new BossClearFlow(bus, tracker);
 
             bus.Publish(new RoomClearedSignal { RoomId = BossClearFlow.DefaultRoomId });
@@ -43,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended[0].Summary.Build.Count, Is.EqualTo(1));
             Assert.That(ended[0].Summary.Build[0].Title, Is.EqualTo("Iron Skin"));
 
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
 
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
@@ -88,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(wallet.Balance, Is.EqualTo(VictoryCurrency));
 
             tracker.ResetForNewRun(startTimeOverride: 10f);
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Next Run Offering", Source = RunChoiceSource.Offering });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Next Run Offering", Source = RunChoiceSource.Offering });
 
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
@@ -121,7 +121,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Victory));
 
             tracker.ResetForNewRun(startTimeOverride: 20f);
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Shop Relic", Source = RunChoiceSource.Shop });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Shop Relic", Source = RunChoiceSource.Shop });
 
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(1));
@@ -156,7 +156,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(wallet.Balance, Is.EqualTo(0));
             Assert.That(ended.Count, Is.EqualTo(0));
 
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
 
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(wallet.Balance, Is.EqualTo(0));
@@ -195,7 +195,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(wallet.Balance, Is.EqualTo(DeathCurrencyWithBossKill));
 
             bus.Publish(new BossDeathCelebratedSignal());
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Late Gift", Source = RunChoiceSource.Offering });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Late Gift", Source = RunChoiceSource.Offering });
 
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
@@ -239,7 +239,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(wallet.Balance, Is.EqualTo(0));
 
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Boss Gift", Source = RunChoiceSource.Offering });
 
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(wallet.Balance, Is.EqualTo(0));
@@ -339,7 +339,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(wallet.Balance, Is.EqualTo(DeathCurrencyWithBossKill));
 
             bus.Publish(new BossVictoryFanfareFinishedSignal());
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Late Gift", Source = RunChoiceSource.Offering });
+            bus.Publish(new BoonGrantedSignal { DisplayName = "Late Gift", Source = RunChoiceSource.Offering });
 
             Assert.That(ended.Count, Is.EqualTo(1));
             Assert.That(ended[0].Outcome, Is.EqualTo(RunOutcome.Death));
@@ -514,7 +514,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(flow.IsWaitingForEndlessChoice, Is.False);
             Assert.That(tracker.HasEnded, Is.False);
 
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Gift", Source = RunChoiceSource.Offering });
+            bus.Publish(new OfferingResolvedSignal { GrantedBoon = true });
 
             Assert.That(continued, Is.EqualTo(2));
             Assert.That(summaries, Is.EqualTo(1));

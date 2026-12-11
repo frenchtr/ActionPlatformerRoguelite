@@ -10,8 +10,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 {
     /// <summary>
-    /// Builds the player Mecanim graph: a direct blend for locomotion, a hub for
-    /// swing and block, and a death layer whose weight is driven from code.
+    /// Builds the player Mecanim graph: locomotion on the base layer, a masked
+    /// hub for swing and block, and a death layer whose weight is driven from code.
     /// </summary>
     public static class PlayerAnimatorBuilder
     {
@@ -27,8 +27,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         {
             var clips = ResolveClips();
             var controller = BuildController(clips, ControllerPath);
-            var mask = BuildUpperBodyMask();
-            AssignMask(controller, mask);
             WirePrefab(controller, clips);
             CharacterPresentationBuilder.WireAll(controller);
             AssetDatabase.SaveAssets();
@@ -51,11 +49,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             if (!clips.IsComplete)
             {
                 clips = WithStandIns(clips);
-            }
-
-            if (clips.MoveAttack == null)
-            {
-                clips.MoveAttack = clips.Attack;
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Assets");
@@ -92,12 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             backstep.motion = backstepClip;
             backstep.speed = 0f;
             backstep.cycleOffset = CharacterAnimationPose.BackstepHold;
-            var moveSwing = baseMachine.AddState("MoveSwing", new Vector3(560f, 380f, 0f));
-            moveSwing.motion = clips.MoveAttack;
-            moveSwing.speed = 1f;
-            moveSwing.speedParameterActive = true;
-            moveSwing.speedParameter = CharacterAnimationParameters.SwingPlayback;
-            WireBaseTransitions(locomotion, air, dash, backstep, moveSwing);
+            WireBaseTransitions(locomotion, air, dash, backstep);
             baseMachine.defaultState = locomotion;
 
             var upperMachine = CreateMachine(controller, CharacterAnimationParameters.UpperBodyLayer);
@@ -129,6 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 blendingMode = AnimatorLayerBlendingMode.Override,
             };
             controller.layers = layers;
+            AssignMask(controller, BuildUpperBodyMask());
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
@@ -231,7 +220,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("dashClipLength").floatValue = clips.Dash != null ? clips.Dash.length : CharacterAnimationPose.DashDuration;
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
                 serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
-                serialized.FindProperty("moveSwingStrikeTime").floatValue = StrikeTime(clips.MoveAttack);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
                 CharacterPresentationBuilder.AssignFootsteps(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -342,12 +330,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             AnimatorState locomotion,
             AnimatorState air,
             AnimatorState dash,
-            AnimatorState backstep,
-            AnimatorState moveSwing)
+            AnimatorState backstep)
         {
             AddTransition(locomotion, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
             AddTransition(air, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
-            AddTransition(moveSwing, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
             AddTransition(backstep, dash, CharacterAnimationPose.DashEnterBlend, (AnimatorConditionMode.If, CharacterAnimationParameters.IsDashing));
 
             AddTransition(
@@ -363,12 +349,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 (AnimatorConditionMode.If, CharacterAnimationParameters.IsBackstepping),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
             AddTransition(
-                moveSwing,
-                backstep,
-                CharacterAnimationPose.DashEnterBlend,
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsBackstepping),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
-            AddTransition(
                 dash,
                 backstep,
                 CharacterAnimationPose.DashEnterBlend,
@@ -384,19 +364,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
             AddTransition(
                 dash,
-                moveSwing,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-            AddTransition(
-                dash,
                 locomotion,
                 CharacterAnimationPose.LandBlend,
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
                 (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
 
             AddTransition(
@@ -408,19 +379,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
             AddTransition(
                 backstep,
-                moveSwing,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
-            AddTransition(
-                backstep,
                 locomotion,
                 CharacterAnimationPose.LandBlend,
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping),
                 (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
 
             AddTransition(
@@ -435,38 +397,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 locomotion,
                 CharacterAnimationPose.LandBlend,
                 (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-            AddTransition(
-                air,
-                moveSwing,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-
-            AddTransition(
-                locomotion,
-                moveSwing,
-                CharacterAnimationPose.DashEnterBlend,
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-            AddTransition(
-                moveSwing,
-                locomotion,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsMoveSwinging),
-                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
-            AddTransition(
-                moveSwing,
-                air,
-                CharacterAnimationPose.PoseBlend,
-                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing),
                 (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
         }
@@ -538,7 +468,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         private static void BuildSwing(AnimatorStateMachine machine, PlayerAnimatorClipSet clips)
         {
             var empty = machine.AddState("Empty", new Vector3(280f, 40f, 0f));
-            var swing = machine.AddState("Swing", new Vector3(280f, 220f, 0f));
+            var swing = machine.AddState(CharacterAnimationParameters.SwingState, new Vector3(280f, 220f, 0f));
             var block = machine.AddState("Block", new Vector3(560f, 130f, 0f));
             machine.defaultState = empty;
 
@@ -609,8 +539,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public static AnimatorOverrideController CreateOverride(
             AnimatorController source,
             string path,
-            AnimationClip attack,
-            AnimationClip moveAttack)
+            AnimationClip attack)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Assets");
             if (AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(path) != null)
@@ -622,18 +551,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             AssetDatabase.CreateAsset(over, path);
             var pairs = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>>();
             over.GetOverrides(pairs);
-            var originalAttack = FindMotion(source, "Swing");
-            var originalMove = FindMotion(source, "MoveSwing");
+            var originalAttack = FindMotion(source, CharacterAnimationParameters.SwingState);
             for (var i = 0; i < pairs.Count; i++)
             {
                 var replacement = pairs[i].Value;
                 if (attack != null && pairs[i].Key == originalAttack)
                 {
                     replacement = attack;
-                }
-                else if (moveAttack != null && pairs[i].Key == originalMove)
-                {
-                    replacement = moveAttack;
                 }
 
                 pairs[i] = new System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>(pairs[i].Key, replacement);
@@ -694,7 +618,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionWeight, 1f));
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.LocomotionPlayback, 1f));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsSwinging));
-            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsMoveSwinging));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsDashing));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBackstepping));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsGrounded));
