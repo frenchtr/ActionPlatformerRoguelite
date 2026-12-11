@@ -35,7 +35,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(tracker.HasEnded, Is.False);
             Assert.That(ended.Count, Is.EqualTo(0));
 
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Blood Oak" });
+            bus.Publish(new BoonGrantedSignal
+            {
+                DisplayName = "Blood Oak",
+                Source = RunChoiceSource.Offering,
+            });
+            bus.Publish(new OfferingResolvedSignal { GrantedBoon = true });
 
             Assert.That(flow.IsWaitingForOffering, Is.False);
             Assert.That(tracker.HasEnded, Is.False);
@@ -204,7 +209,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(offered, Is.EqualTo(1), "A clear during the open draft does not push another.");
             Assert.That(releases, Is.EqualTo(2));
 
-            bus.Publish(new OfferingTakenSignal { DisplayName = "Blood Oak" });
+            bus.Publish(new OfferingResolvedSignal());
             bus.Publish(new RoomClearedSignal { RoomId = EliteEncounterDirector.DefaultRoomId });
             Assert.That(flow.IsWaitingForFanfare, Is.True);
             Assert.That(offered, Is.EqualTo(1));

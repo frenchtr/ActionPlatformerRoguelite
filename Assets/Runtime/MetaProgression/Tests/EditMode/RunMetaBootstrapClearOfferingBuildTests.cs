@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -14,13 +15,14 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.VitalRegen;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 {
-    public class RunMetaBootstrapClearOfferingBuildTests
+    public class RunMetaBootstrapClearBoonBuildTests
     {
         [Test]
-        public void ClearOfferingBuild_ClearsRelicsEvolutionsAndLoadouts()
+        public void ClearBoonBuild_ClearsRelicsEvolutionsAndLoadouts()
         {
             var inventory = new RelicInventory();
             var relic = CreateRelic("iron-heart");
@@ -39,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
             var host = new FakeHost(inventory, evolutions, weapon, ability);
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
             Assert.AreEqual(0, inventory.Relics.Count);
             Assert.IsFalse(inventory.Owns(relic));
@@ -51,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
         }
 
         [Test]
-        public void ClearOfferingBuild_ClearsMoveSpeedModifiersAndBlockTuning()
+        public void ClearBoonBuild_ClearsMoveSpeedModifiersAndBlockTuning()
         {
             var move = new FakeMoveSpeed(8f);
             move.MoveSpeed.AddModifier(
@@ -63,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
             Assert.That(move.MoveSpeed.Value, Is.EqualTo(10f).Within(0.001f));
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
             Assert.That(move.MoveSpeed.Modifiers.Count, Is.EqualTo(0));
             Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
@@ -72,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
         }
 
         [Test]
-        public void ClearOfferingBuild_AllowsPreviouslyOwnedRelicAndEvolutionAgain()
+        public void ClearBoonBuild_AllowsPreviouslyOwnedRelicAndEvolutionAgain()
         {
             var inventory = new RelicInventory();
             var relic = CreateRelic("keen-blade");
@@ -85,18 +87,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             weapon.Evolve(10f);
 
             var host = new FakeHost(inventory, evolutions, weapon, new FakeAbility(3f));
-            Assert.IsFalse(relic.CanOffer(host));
+            Assert.IsFalse(relic.CanApply(host));
             Assert.IsFalse(evolutions.TryAcquire("crimson-arc"));
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
-            Assert.IsTrue(relic.CanOffer(host));
+            Assert.IsTrue(relic.CanApply(host));
             Assert.IsTrue(evolutions.TryAcquire("crimson-arc"));
             Assert.IsFalse(weapon.IsEvolved);
         }
 
         [Test]
-        public void ClearOfferingBuild_ClearsScalarsSustainAndTuning()
+        public void ClearBoonBuild_ClearsScalarsSustainAndTuning()
         {
             var scalars = new FakeRunRewardScalars();
             scalars.XpGain.AddModifier(
@@ -117,7 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 .With<IVitalRegen>(vitalRegen)
                 .With<IIncomingDamageReduction>(damageReduction);
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
             Assert.That(scalars.XpGain.Value, Is.EqualTo(1f).Within(0.001f));
             Assert.That(sustainKill.EntryCount, Is.EqualTo(0));
@@ -127,10 +129,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
         }
 
         [Test]
-        public void ClearOfferingBuild_ClearsTakenUniqueOfferings()
+        public void ClearBoonBuild_ClearsTakenUniqueOfferings()
         {
-            var taken = new TakenOfferingSet();
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var taken = new TakenHealSet();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = "Second Wind";
             SetField(offering, "displayName", "Second Wind");
             SetField(offering, "isUnique", true);
@@ -147,7 +149,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             Assert.IsTrue(taken.Contains(offering));
             Assert.IsFalse(offering.CanOffer(host));
 
-            RunMetaBootstrap.ClearOfferingBuild(host);
+            RunMetaBootstrap.ClearBoonBuild(host);
 
             Assert.IsFalse(taken.Contains(offering));
             Assert.IsTrue(offering.CanOffer(host));
@@ -202,6 +204,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
 
             public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
             {
             }
 
@@ -397,7 +403,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             }
         }
 
-        private sealed class CapabilityHost : IOfferingHost
+        private sealed class CapabilityHost : IRunHost
         {
             private readonly System.Collections.Generic.Dictionary<System.Type, object> map = new();
 
@@ -425,13 +431,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             public IHealth Health => null;
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IEvolutionState evolutions;
             private readonly IWeaponLoadout weapon;
             private readonly IAbilityLoadout ability;
-            private readonly ITakenOfferings taken;
+            private readonly ITakenHeals taken;
             private readonly IHasHealth health;
 
             public FakeHost(
@@ -439,7 +445,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 IEvolutionState evolutions,
                 IWeaponLoadout weapon,
                 IAbilityLoadout ability,
-                ITakenOfferings taken = null,
+                ITakenHeals taken = null,
                 IHasHealth health = null)
             {
                 this.inventory = inventory;

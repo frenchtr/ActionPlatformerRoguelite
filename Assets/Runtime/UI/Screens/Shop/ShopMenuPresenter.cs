@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -14,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         private readonly ShopStockPool stockPool;
         private readonly IShopStockLedger stockLedger;
         private readonly IGoldWallet wallet;
-        private readonly IOfferingHost host;
+        private readonly IRunHost host;
         private readonly ISignalBus signalBus;
         private readonly System.Random random;
         private readonly Action onCloseRequested;
@@ -27,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             IShopMenuView view,
             ShopStockPool stockPool,
             IGoldWallet wallet,
-            IOfferingHost host,
+            IRunHost host,
             IShopStockLedger stockLedger = null,
             System.Random random = null,
             ISignalBus signalBus = null,
@@ -89,7 +90,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             for (var i = 0; i < stock.Count; i++)
             {
                 var item = stock[i];
-                var name = item?.Offering?.DisplayName ?? "(null)";
+                var name = item?.Choice?.DisplayName ?? "(null)";
                 var sold = item != null && item.IsSold ? "sold" : $"price={item?.Price ?? 0}";
                 parts[i] = $"{i}:{name}({sold})";
             }
@@ -196,8 +197,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             }
 
             var stockBefore = this.shop.Stock;
-            var offering = index >= 0 && index < stockBefore.Count
-                ? stockBefore[index]?.Offering
+            var choice = index >= 0 && index < stockBefore.Count
+                ? stockBefore[index]?.Choice
                 : null;
 
             if (!this.shop.TryBuy(index))
@@ -207,14 +208,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
                 return false;
             }
 
-            if (offering != null)
+            if (choice != null && choice.IsBoon && this.signalBus != null)
             {
-                this.signalBus?.Publish(new OfferingTakenSignal
+                this.signalBus.Publish(new BoonGrantedSignal
                 {
-                    Id = OfferingIds.Of(offering),
-                    DisplayName = offering.DisplayName,
-                    Description = offering.Description,
-                    Icon = offering.Icon,
+                    Id = BoonIds.Of(choice.Boon),
+                    DisplayName = choice.DisplayName,
+                    Description = choice.Description,
+                    Icon = choice.Icon,
                     Source = RunChoiceSource.Shop,
                 });
             }
@@ -253,7 +254,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
             for (var i = 0; i < stock.Count; i++)
             {
                 var item = stock[i];
-                var offering = item.Offering;
+                var offering = item.Choice;
                 var price = this.shop.GetPrice(i);
                 presentations[i] = new ShopPresentation
                 {

@@ -144,6 +144,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void WindupReduction_ShortensTheSwingWindup_AndFloors()
+        {
+            var windup = this.player.GetComponentInChildren<TimedWindup>(true);
+            windup.SetDuration(0.2f);
+
+            this.weapon.ReduceWindupDuration(0.05f);
+            Assert.That(windup.Duration, Is.EqualTo(0.15f).Within(0.001f));
+
+            this.weapon.ReduceWindupDuration(1f);
+            Assert.That(windup.Duration, Is.EqualTo(WeaponModule.MinimumWindupDuration).Within(0.001f));
+        }
+
+        [Test]
         public void Swing_LastsUntilTheActiveWindowCloses()
         {
             this.weapon.AddActiveDuration(0.1f);
