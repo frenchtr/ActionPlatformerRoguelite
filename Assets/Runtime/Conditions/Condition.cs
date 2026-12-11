@@ -13,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         private ManaBehaviour manaBehaviour;
         private ConditionIncomingMitigation mitigation;
         private bool staysUntilRemoved;
+        private float tickAccumulator;
+        private float bonusTickPerSecond;
 
         public Condition(ConditionTemplate template, GameObject source, IConditionBank bank)
         {
@@ -47,12 +49,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         {
             this.RunEffects(this.template?.OnAppliedEffects, context);
             this.TryRegisterMitigator();
+            this.ArmChill();
         }
 
         public void OnTicked(EffectContext context)
         {
             this.RunEffects(this.template?.OnTickedEffects, context);
             this.TryRegisterMitigator();
+            this.TickDamage(context);
+        }
+
+        internal void AddTickBonus(float amount)
+        {
+            if (amount > 0f)
+            {
+                this.bonusTickPerSecond += amount;
+            }
         }
 
         /// <summary>
@@ -79,7 +91,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         public void OnRemoved(EffectContext context)
         {
             this.UnregisterMitigator();
+            this.ClearChill();
             this.RunEffects(this.template?.OnRemovedEffects, context);
+        }
+
+        private void TickDamage(EffectContext context)
+        {
+            var rate = (this.template != null ? this.template.TickDamagePerSecond : 0f) + this.bonusTickPerSecond;
+            if (rate <= 0f || context.DeltaTime <= 0f)
+            {
+                return;
+            }
+
+            var interval = this.template != null ? this.template.TickInterval : 1f;
+            this.tickAccumulator += context.DeltaTime;
+            if (this.tickAccumulator < interval)
+            {
+                return;
+            }
+
+            var ticks = Mathf.FloorToInt(this.tickAccumulator / interval);
+            this.tickAccumulator -= ticks * interval;
+            if (this.Bank is not Component bank)
+            {
+                return;
+            }
+
+            var health = bank.GetComponent<IHasHealth>() ?? bank.GetComponentInParent<IHasHealth>();
+            health?.Health?.TakeDamage(null, rate * ticks, null);
+        }
+
+        private void ArmChill()
+        {
+            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
+            {
+                return;
+            }
+
+            ChillMark.Arm(bank.gameObject, this.template.Duration, this.template.ChillScale);
+        }
+
+        private void ClearChill()
+        {
+            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
+            {
+                return;
+            }
+
+            ChillMark.Clear(bank.gameObject);
         }
 
         public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
@@ -110,6 +111,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.LastDeflect = null;
 
             if (!context.Command.AttackDown || context.SuppressAttack)
+            {
+                return;
+            }
+
+            var rules = this.GetComponent<BoonRulesBehaviour>();
+            if (rules != null && rules.IsLocked(VerbLock.Parry))
             {
                 return;
             }

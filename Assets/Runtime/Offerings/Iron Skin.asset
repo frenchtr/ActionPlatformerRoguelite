@@ -19,7 +19,7 @@ MonoBehaviour:
   - {fileID: 2000000001}
   - {fileID: 2000000002}
   effectType: 1
-  amount: 5
+  amount: 12
   isUnique: 1
 --- !u!114 &2000000001
 MonoBehaviour:
@@ -35,7 +35,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
   statTarget: 1
   mode: 0
-  value: 5
+  value: 12
   modifierGroup: {fileID: 0}
   fallbackGroupPriority: 0
 --- !u!114 &2000000002
@@ -50,4 +50,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d269df2ea7994dd0a791c76a2d166cb3, type: 3}
   m_Name: Iron Skin Heal
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.HealEffectTemplate
-  amount: 5
+  amount: 12

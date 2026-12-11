@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
+using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
@@ -110,6 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
 
             SaveBow();
             AssetDatabase.SaveAssets();
+            PlayerAnimatorBuilder.StampStartingWeapons();
         }
 
         /// <summary>
@@ -219,6 +222,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             var greatsword = SaveGreatswordPrefab(bus);
             AssignPrefab(GreatswordDefinitionPath, greatsword);
             AssetDatabase.SaveAssets();
+            var weapons = PlayerAnimatorBuilder.ResolveStartingWeapons();
+            PlayerAnimatorBuilder.StampWeaponPrefab(
+                GreatswordPrefabPath,
+                CharacterAnimationParameters.TwoHandedWeapon,
+                weapons[2]);
         }
 
         private static GameObject SaveGreatswordPrefab(ScriptableSignalBus bus)
