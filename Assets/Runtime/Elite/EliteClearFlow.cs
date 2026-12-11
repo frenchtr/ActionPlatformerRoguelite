@@ -46,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
             this.signalBus.Subscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.signalBus.Subscribe<EliteVictoryFanfareFinishedSignal>(this.OnFanfareFinished);
-            this.signalBus.Subscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Subscribe<OfferingResolvedSignal>(this.OnOfferingResolved);
             this.signalBus.Subscribe<RunEndedSignal>(this.OnRunEnded);
         }
 
@@ -72,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.wasDisposed = true;
             this.signalBus.Unsubscribe<RoomClearedSignal>(this.OnRoomCleared);
             this.signalBus.Unsubscribe<EliteVictoryFanfareFinishedSignal>(this.OnFanfareFinished);
-            this.signalBus.Unsubscribe<OfferingTakenSignal>(this.OnOfferingTaken);
+            this.signalBus.Unsubscribe<OfferingResolvedSignal>(this.OnOfferingResolved);
             this.signalBus.Unsubscribe<RunEndedSignal>(this.OnRunEnded);
         }
 
@@ -205,7 +205,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.signalBus.Publish(new ExitHoldReleasedSignal());
         }
 
-        private void OnOfferingTaken(OfferingTakenSignal signal)
+        private void OnOfferingResolved(OfferingResolvedSignal signal)
         {
             if (!this.waitingForOffering)
             {

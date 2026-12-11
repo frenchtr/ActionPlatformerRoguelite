@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -9,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
@@ -52,7 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.IsFalse(gated.CanOffer(host));
             var hidden = pool.Draw(2, host, new System.Random(1));
             Assert.AreEqual(1, hidden.Count);
-            Assert.AreSame(open, hidden[0]);
+            Assert.AreSame(open, hidden[0].Heal);
 
             inventory.TryAdd(relic);
 
@@ -84,13 +86,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var unique = CreateSustain("Second Wind", isUnique: true);
             var gated = CreateSustain("Gated", isUnique: false);
             SetField(gated, "prerequisites", new[] { Owns(unique) });
-            var taken = new TakenOfferingSet();
-            var host = new Host().With<ITakenOfferings>(taken);
+            var taken = new TakenHealSet();
+            var granted = 0;
+            var bus = new SignalBus();
+            bus.Subscribe<BoonGrantedSignal>(_ => granted++);
+            var host = new Host(bus).With<ITakenHeals>(taken);
 
             Assert.IsFalse(gated.CanOffer(host));
 
             unique.Apply(host);
 
+            Assert.AreEqual(0, granted);
             Assert.IsTrue(taken.Contains(unique));
             Assert.IsTrue(gated.CanOffer(host));
         }
@@ -107,7 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var loosePrefab = BuildWeapon("Loose");
             var cleaver = CreateWeapon("cleaver", cleaverPrefab);
             var greatsword = CreateWeapon("greatsword", greatswordPrefab);
-            var gated = ScriptableObject.CreateInstance<WeaponDamageUpgradeOffering>();
+            var gated = ScriptableObject.CreateInstance<WeaponDamageBoon>();
             gated.name = "Riposte Honing";
             SetField(gated, "displayName", "Riposte Honing");
             SetField(gated, "prerequisites", new[] { RequiresWeapon(cleaver) });
@@ -115,19 +121,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 .With<IWeaponLoadout>(weapon)
                 .With<IEquippedWeapon>(weapon);
 
-            Assert.IsFalse(gated.CanOffer(host));
+            Assert.IsFalse(gated.CanApply(host));
 
             weapon.Equip(greatsword);
             Assert.AreEqual("greatsword", weapon.Id);
-            Assert.IsFalse(gated.CanOffer(host));
+            Assert.IsFalse(gated.CanApply(host));
 
             weapon.Equip(cleaver);
             Assert.AreEqual("cleaver", weapon.Id);
-            Assert.IsTrue(gated.CanOffer(host));
+            Assert.IsTrue(gated.CanApply(host));
 
             weapon.Equip(loosePrefab);
             Assert.AreEqual(string.Empty, weapon.Id);
-            Assert.IsFalse(gated.CanOffer(host));
+            Assert.IsFalse(gated.CanApply(host));
 
             Object.DestroyImmediate(player);
             Object.DestroyImmediate(cleaverPrefab);
@@ -180,13 +186,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 .With<IWeaponLoadout>(new IdleWeapon())
                 .With<IEquippedWeapon>(equipped);
 
-            Assert.IsFalse(evolution.CanOffer(host));
+            Assert.IsFalse(evolution.CanApply(host));
 
             equipped.Id = "cleaver";
-            Assert.IsTrue(evolution.CanOffer(host));
+            Assert.IsTrue(evolution.CanApply(host));
         }
 
-        private static CompositeOfferingPool CreatePool(params OfferingDefinition[] offerings)
+        private static CompositeOfferingPool CreatePool(params HealOffering[] offerings)
         {
             var provider = ScriptableObject.CreateInstance<OfferingPool>();
             SetField(provider, "offerings", offerings);
@@ -195,9 +201,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return pool;
         }
 
-        private static OfferingDefinition CreateSustain(string name, bool isUnique)
+        private static HealOffering CreateSustain(string name, bool isUnique)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = name;
             SetField(offering, "displayName", name);
             SetField(offering, "effectType", OfferingEffectType.Heal);
@@ -224,9 +230,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return weapon;
         }
 
-        private static OwnsOfferingPrerequisite Owns(ScriptableObject required)
+        private static OwnsPrerequisite Owns(ScriptableObject required)
         {
-            var prerequisite = ScriptableObject.CreateInstance<OwnsOfferingPrerequisite>();
+            var prerequisite = ScriptableObject.CreateInstance<OwnsPrerequisite>();
             SetField(prerequisite, "required", required);
             return prerequisite;
         }
@@ -254,13 +260,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             field.SetValue(target, value);
         }
 
-        private sealed class Host : IOfferingHost, IHasHealth
+        private sealed class Host : IRunHost, IHasHealth
         {
             private readonly Dictionary<System.Type, object> map = new();
 
-            public Host()
+            public Host(ISignalBus signalBus = null)
             {
-                this.Health = new Health(this, null, 100f);
+                this.Health = new Health(this, signalBus, 100f);
                 this.map[typeof(IHasHealth)] = this;
             }
 

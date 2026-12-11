@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
         }
 
         /// <summary>
-        /// Who it happens to. A condition bank, or an offering host.
+        /// Who it happens to. A condition bank, or a run host.
         /// </summary>
         public object Subject { get; }
 

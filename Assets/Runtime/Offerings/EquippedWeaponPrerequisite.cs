@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private StartingWeaponDefinition weapon;
 
-        public override bool IsMet(IOfferingHost host)
+        public override bool IsMet(IRunHost host)
         {
             if (host == null || this.weapon == null)
             {

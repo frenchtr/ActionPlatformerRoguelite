@@ -1,8 +1,10 @@
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
 {
     public static class OfferingPrerequisiteRules
     {
-        public static bool Allows(OfferingPrerequisite[] prerequisites, IOfferingHost host)
+        public static bool Allows(OfferingPrerequisite[] prerequisites, IRunHost host)
         {
             if (prerequisites == null || prerequisites.Length == 0)
             {

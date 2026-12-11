@@ -1,11 +1,13 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
@@ -14,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void WeaponDamageUpgrade_AddsToDamageBase()
         {
-            var offering = ScriptableObject.CreateInstance<WeaponDamageUpgradeOffering>();
+            var offering = ScriptableObject.CreateInstance<WeaponDamageBoon>();
             var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
             SetField(modify, "statTarget", EffectStatTarget.WeaponDamage);
             SetField(modify, "mode", ModifierStackingMode.Additive);
@@ -23,14 +25,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var damage = new Stat { Base = 20f };
             var host = new MultiHost().With<IWeaponLoadout>(new FakeWeaponLoadout(damage));
 
-            Assert.IsTrue(offering.CanOffer(host));
+            Assert.IsTrue(offering.CanApply(host));
             offering.Apply(host);
 
             Assert.That(damage.Base, Is.EqualTo(20f));
             Assert.That(damage.Value, Is.EqualTo(30f));
             Assert.That(damage.Modifiers.Count, Is.EqualTo(1));
             Assert.That(damage.Modifiers[0].Source, Is.SameAs(offering));
-            Assert.That(offering.Kind, Is.EqualTo(OfferingKind.WeaponUpgrade));
+            Assert.That(offering.Kind, Is.EqualTo(BoonKind.WeaponUpgrade));
 
             Object.DestroyImmediate(modify);
             Object.DestroyImmediate(offering);
@@ -39,19 +41,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void AbilityCooldownUpgrade_ReducesDuration_WithFloor()
         {
-            var offering = ScriptableObject.CreateInstance<AbilityCooldownUpgradeOffering>();
+            var offering = ScriptableObject.CreateInstance<AbilityCooldownBoon>();
             SetField(offering, "amount", 0.5f);
             var loadout = new FakeAbilityLoadout(4f);
             var host = new MultiHost().With<IAbilityLoadout>(loadout);
 
-            Assert.IsTrue(offering.CanOffer(host));
+            Assert.IsTrue(offering.CanApply(host));
             offering.Apply(host);
             Assert.That(loadout.CooldownDuration, Is.EqualTo(3.5f));
 
             SetField(offering, "amount", 10f);
             offering.Apply(host);
             Assert.That(loadout.CooldownDuration, Is.EqualTo(AbilityCasterModule.MinimumCooldownDuration));
-            Assert.That(offering.Kind, Is.EqualTo(OfferingKind.AbilityUpgrade));
+            Assert.That(offering.Kind, Is.EqualTo(BoonKind.AbilityUpgrade));
         }
 
         [Test]
@@ -96,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             field.SetValue(target, value);
         }
 
-        private sealed class MultiHost : IOfferingHost
+        private sealed class MultiHost : IRunHost
         {
             private readonly System.Collections.Generic.Dictionary<System.Type, object> map = new();
 

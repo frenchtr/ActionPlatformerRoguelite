@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
@@ -16,7 +17,7 @@ using HealthState = TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Healt
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.EditMode
 {
-    public class OfferingDebugGrantTests
+    public class BoonDebugGrantTests
     {
         private readonly List<Object> created = new();
 
@@ -37,20 +38,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
         [Test]
         public void Catalog_MatchesIdAndUniqueDisplayName_AndRejectsDuplicates()
         {
-            var offering = this.CreateSustain("ZzAsset212", "Zz Heart 212", OfferingEffectType.Heal, 10f, false);
-            Assert.That(OfferingDebugCatalog.TryResolve("zzasset212", out var byId, out _), Is.True);
+            var offering = this.CreateMaxHealth("ZzAsset212", "Zz Heart 212", 10f, false);
+            Assert.That(BoonDebugCatalog.TryResolve("zzasset212", out var byId, out _), Is.True);
             Assert.That(byId, Is.SameAs(offering));
-            Assert.That(OfferingDebugCatalog.TryResolve("zz heart 212", out var byName, out _), Is.True);
+            Assert.That(BoonDebugCatalog.TryResolve("zz heart 212", out var byName, out _), Is.True);
             Assert.That(byName, Is.SameAs(offering));
 
-            var described = OfferingDebugCatalog.Describe("zzasset212");
+            var described = BoonDebugCatalog.Describe("zzasset212");
             Assert.That(described, Does.Contain("ZzAsset212"));
-            Assert.That(described, Does.Contain("[Sustain]"));
-            Assert.That(OfferingDebugCatalog.Describe("zzz-no-such-offering-212"), Is.EqualTo("offerings: (none)"));
+            Assert.That(described, Does.Contain("[MaxHealth]"));
+            Assert.That(BoonDebugCatalog.Describe("zzz-no-such-offering-212"), Is.EqualTo("boons: (none)"));
 
-            this.CreateSustain("ZzDup212", "Zz Dup A", OfferingEffectType.Heal, 1f, false);
-            this.CreateSustain("ZzDup212", "Zz Dup B", OfferingEffectType.Heal, 1f, false);
-            Assert.That(OfferingDebugCatalog.TryResolve("ZzDup212", out _, out var error), Is.False);
+            var heal = this.CreateSustain("ZzHeal212", "Zz Heal 212", OfferingEffectType.Heal, 10f, true);
+            Assert.That(BoonDebugCatalog.TryResolve(heal.name, out _, out var healError), Is.False);
+            Assert.That(healError, Does.Contain("not found"));
+
+            this.CreateMaxHealth("ZzDup212", "Zz Dup A", 1f, false);
+            this.CreateMaxHealth("ZzDup212", "Zz Dup B", 1f, false);
+            Assert.That(BoonDebugCatalog.TryResolve("ZzDup212", out _, out var error), Is.False);
             Assert.That(error, Does.Contain("matches"));
         }
 
@@ -68,19 +73,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
                 meta));
             var bus = new SignalBus();
             var takenSignals = 0;
-            bus.Subscribe<OfferingTakenSignal>(_ => takenSignals++);
+            bus.Subscribe<BoonGrantedSignal>(_ => takenSignals++);
             using var tracker = this.Tracker(bus);
 
-            Assert.That(OfferingDebugGrant.Add(host, bus, "zzbulk212"), Is.EqualTo("Added 'ZzBulk212'."));
-            Assert.That(OfferingDebugGrant.Add(host, bus, offering.name), Is.EqualTo("Added 'ZzBulk212'."));
+            Assert.That(BoonDebugGrant.Add(host, bus, "zzbulk212"), Is.EqualTo("Added 'ZzBulk212'."));
+            Assert.That(BoonDebugGrant.Add(host, bus, offering.name), Is.EqualTo("Added 'ZzBulk212'."));
 
             Assert.That(takenSignals, Is.EqualTo(2));
             Assert.That(tracker.Build.Count, Is.EqualTo(2));
             Assert.That(host.Health.Maximum.Value, Is.EqualTo(140f).Within(0.001f));
             Assert.That(ModifiersFrom(host.Health.Maximum, offering), Is.EqualTo(2));
-            Assert.That(OfferingDebugGrant.DescribeBuild(tracker), Does.Contain("ZzBulk212"));
+            Assert.That(BoonDebugGrant.DescribeBuild(tracker), Does.Contain("ZzBulk212"));
 
-            var removed = OfferingDebugGrant.Remove(host, tracker, "ZzBulk212", baselineMaxHp: 100f);
+            var removed = BoonDebugGrant.Remove(host, tracker, "ZzBulk212", baselineMaxHp: 100f);
 
             Assert.That(removed, Is.EqualTo("Removed 'ZzBulk212'."));
             Assert.That(tracker.Build.Count, Is.EqualTo(1));
@@ -95,73 +100,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
         [Test]
         public void Add_UniqueHeal_SecondAddFails_RemoveKeepsTheHealAndAllowsAnotherOffer()
         {
-            var offering = this.CreateSustain("ZzSecondWind212", "Second Wind 212", OfferingEffectType.Heal, 25f, true);
+            var offering = this.CreateMaxHealth("ZzSecondWind212", "Second Wind 212", 25f, true);
             var host = new Host(current: 40f, maximum: 100f);
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
 
-            Assert.That(OfferingDebugGrant.Add(host, bus, offering.name), Is.EqualTo("Added 'ZzSecondWind212'."));
+            Assert.That(BoonDebugGrant.Add(host, bus, offering.name), Is.EqualTo("Added 'ZzSecondWind212'."));
             Assert.That(host.Health.Current.Value, Is.EqualTo(65f).Within(0.001f));
             Assert.That(host.Taken.Contains(offering), Is.True);
 
-            var second = OfferingDebugGrant.Add(host, bus, offering.name);
-            Assert.That(second, Is.EqualTo("Offering 'ZzSecondWind212' is already taken."));
+            var second = BoonDebugGrant.Add(host, bus, offering.name);
+            Assert.That(second, Is.EqualTo("Boon 'ZzSecondWind212' is already taken."));
             Assert.That(host.Health.Current.Value, Is.EqualTo(65f).Within(0.001f));
             Assert.That(tracker.Build.Count, Is.EqualTo(1));
 
             Assert.That(
-                OfferingDebugGrant.Remove(host, tracker, offering.name, baselineMaxHp: 100f),
+                BoonDebugGrant.Remove(host, tracker, offering.name, baselineMaxHp: 100f),
                 Is.EqualTo("Removed 'ZzSecondWind212'."));
             Assert.That(tracker.Build.Count, Is.EqualTo(0));
             Assert.That(host.Health.Current.Value, Is.EqualTo(65f).Within(0.001f));
             Assert.That(host.Health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(host.Taken.Contains(offering), Is.False);
-            Assert.That(offering.CanOffer(host), Is.True);
+            Assert.That(offering.CanApply(host), Is.True);
             host.Health.Dispose();
         }
 
         [Test]
         public void Remove_StatUpgrade_LeavesARemainingUniqueHealMarked()
         {
-            var heal = this.CreateSustain("ZzMend212", "Mend 212", OfferingEffectType.Heal, 25f, true);
+            var heal = this.CreateMaxHealth("ZzMend212", "Mend 212", 25f, true);
             var stat = this.CreateStatUpgrade("ZzHaste212", 10f);
             var host = new Host(current: 40f, maximum: 100f);
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
 
-            OfferingDebugGrant.Add(host, bus, heal.name);
-            OfferingDebugGrant.Add(host, bus, stat.name);
+            BoonDebugGrant.Add(host, bus, heal.name);
+            BoonDebugGrant.Add(host, bus, stat.name);
 
             Assert.That(
-                OfferingDebugGrant.Remove(host, tracker, stat.name, baselineMaxHp: 100f),
+                BoonDebugGrant.Remove(host, tracker, stat.name, baselineMaxHp: 100f),
                 Is.EqualTo("Removed 'ZzHaste212'."));
             Assert.That(tracker.Build.Count, Is.EqualTo(1));
             Assert.That(tracker.Build[0].Id, Is.EqualTo(heal.name));
             Assert.That(host.Health.Current.Value, Is.EqualTo(65f).Within(0.001f));
             Assert.That(ModifiersFrom(host.Health.Maximum, stat), Is.EqualTo(0));
             Assert.That(host.Taken.Contains(heal), Is.True);
-            Assert.That(heal.CanOffer(host), Is.False);
+            Assert.That(heal.CanApply(host), Is.False);
             host.Health.Dispose();
         }
 
         [Test]
         public void Remove_MaxHealthOffering_RestoresBaselineAndKeepsTheHeal()
         {
-            var offering = this.CreateSustain(
-                "ZzIron212",
-                "Iron 212",
-                OfferingEffectType.IncreaseMaximumHealth,
-                40f,
-                false);
+            var offering = this.CreateMaxHealth("ZzIron212", "Iron 212", 40f, false);
             var host = new Host(current: 50f, maximum: 100f);
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
 
-            OfferingDebugGrant.Add(host, bus, offering.name);
+            BoonDebugGrant.Add(host, bus, offering.name);
             Assert.That(host.Health.Maximum.Base, Is.EqualTo(140f).Within(0.001f));
             Assert.That(host.Health.Current.Value, Is.EqualTo(90f).Within(0.001f));
 
-            OfferingDebugGrant.Remove(host, tracker, offering.name, baselineMaxHp: 100f);
+            BoonDebugGrant.Remove(host, tracker, offering.name, baselineMaxHp: 100f);
 
             Assert.That(host.Health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(host.Health.Current.Value, Is.EqualTo(90f).Within(0.001f));
@@ -177,20 +177,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
 
-            Assert.That(OfferingDebugGrant.Add(host, bus, "zzrelic212"), Is.EqualTo("Added 'ZzRelic212'."));
+            Assert.That(BoonDebugGrant.Add(host, bus, "zzrelic212"), Is.EqualTo("Added 'ZzRelic212'."));
             Assert.That(host.Get<IRelicInventory>().Owns(relic), Is.True);
             Assert.That(tracker.Build.Count, Is.EqualTo(1));
 
             Assert.That(
-                OfferingDebugGrant.Add(host, bus, relic.name),
+                BoonDebugGrant.Add(host, bus, relic.name),
                 Is.EqualTo("Relic 'ZzRelic212' is already owned."));
             Assert.That(tracker.Build.Count, Is.EqualTo(1));
 
             Assert.That(
-                OfferingDebugGrant.Remove(host, tracker, relic.name, baselineMaxHp: 100f),
+                BoonDebugGrant.Remove(host, tracker, relic.name, baselineMaxHp: 100f),
                 Is.EqualTo("Removed 'ZzRelic212'."));
             Assert.That(host.Get<IRelicInventory>().Owns(relic), Is.False);
-            Assert.That(relic.CanOffer(host), Is.True);
+            Assert.That(relic.CanApply(host), Is.True);
             Assert.That(tracker.Build.Count, Is.EqualTo(0));
             host.Health.Dispose();
         }
@@ -208,7 +208,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
 
-            var result = OfferingDebugGrant.Add(host, bus, evolution.name);
+            var result = BoonDebugGrant.Add(host, bus, evolution.name);
 
             Assert.That(result, Is.EqualTo("Evolution 'ZzEvoLocked212' is not eligible."));
             Assert.That(weapon.IsEvolved, Is.False);
@@ -229,16 +229,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
 
-            Assert.That(OfferingDebugGrant.Add(host, bus, evolution.name), Is.EqualTo("Added 'ZzEvo212'."));
+            Assert.That(BoonDebugGrant.Add(host, bus, evolution.name), Is.EqualTo("Added 'ZzEvo212'."));
             Assert.That(weapon.IsEvolved, Is.True);
             Assert.That(state.Owns(evolution.Id), Is.True);
 
             Assert.That(
-                OfferingDebugGrant.Remove(host, tracker, evolution.name, baselineMaxHp: 100f),
+                BoonDebugGrant.Remove(host, tracker, evolution.name, baselineMaxHp: 100f),
                 Is.EqualTo("Removed 'ZzEvo212'."));
             Assert.That(weapon.IsEvolved, Is.False);
             Assert.That(state.Owns(evolution.Id), Is.False);
-            Assert.That(evolution.CanOffer(host), Is.True);
+            Assert.That(evolution.CanApply(host), Is.True);
             host.Health.Dispose();
         }
 
@@ -249,9 +249,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
 
-            Assert.That(OfferingDebugGrant.Add(host, bus, "zzz-missing-offering-212"), Does.Contain("not found"));
+            Assert.That(BoonDebugGrant.Add(host, bus, "zzz-missing-offering-212"), Does.Contain("not found"));
             Assert.That(
-                OfferingDebugGrant.Remove(host, tracker, "zzz-missing-offering-212"),
+                BoonDebugGrant.Remove(host, tracker, "zzz-missing-offering-212"),
                 Does.Contain("not found"));
             host.Health.Dispose();
         }
@@ -263,15 +263,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             var host = new Host(current: 100f, maximum: 100f);
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
-            OfferingDebugGrant.Add(host, bus, offering.name);
-            bus.Publish(new OfferingTakenSignal
+            BoonDebugGrant.Add(host, bus, offering.name);
+            bus.Publish(new BoonGrantedSignal
             {
                 Id = "ZzMissingRow212",
                 DisplayName = "Missing Row",
                 Source = RunChoiceSource.Offering,
             });
 
-            var removed = OfferingDebugGrant.Remove(host, tracker, offering.name, baselineMaxHp: 100f);
+            var removed = BoonDebugGrant.Remove(host, tracker, offering.name, baselineMaxHp: 100f);
 
             Assert.That(removed, Is.EqualTo("Removed 'ZzKeep212'. Unresolved: ZzMissingRow212."));
             Assert.That(tracker.Build.Count, Is.EqualTo(1));
@@ -283,14 +283,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
         [Test]
         public void Remove_WhenNotInTheBuild_Fails()
         {
-            var offering = this.CreateSustain("ZzIdle212", "Idle 212", OfferingEffectType.Heal, 5f, false);
+            var offering = this.CreateMaxHealth("ZzIdle212", "Idle 212", 5f, false);
             var host = new Host(current: 100f, maximum: 100f);
             var bus = new SignalBus();
             using var tracker = this.Tracker(bus);
 
             Assert.That(
-                OfferingDebugGrant.Remove(host, tracker, offering.name),
-                Is.EqualTo("Offering 'ZzIdle212' is not in the build."));
+                BoonDebugGrant.Remove(host, tracker, offering.name),
+                Is.EqualTo("Boon 'ZzIdle212' is not in the build."));
             Assert.That(host.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
             host.Health.Dispose();
         }
@@ -300,14 +300,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             return new RunEndTracker(new IdleHealth(), null, bus, null, startTimeOverride: 0f);
         }
 
-        private OfferingDefinition CreateSustain(
+        private MaxHealthBoon CreateMaxHealth(string assetName, string displayName, float amount, bool isUnique)
+        {
+            var offering = this.Track(ScriptableObject.CreateInstance<MaxHealthBoon>());
+            offering.name = assetName;
+            SetField(offering, "displayName", displayName);
+            SetField(offering, "amount", amount);
+            SetField(offering, "isUnique", isUnique);
+            return offering;
+        }
+
+        private HealOffering CreateSustain(
             string assetName,
             string displayName,
             OfferingEffectType effectType,
             float amount,
             bool isUnique)
         {
-            var offering = this.Track(ScriptableObject.CreateInstance<OfferingDefinition>());
+            var offering = this.Track(ScriptableObject.CreateInstance<HealOffering>());
             offering.name = assetName;
             SetField(offering, "displayName", displayName);
             SetField(offering, "effectType", effectType);
@@ -316,13 +326,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             return offering;
         }
 
-        private StatUpgradeOffering CreateStatUpgrade(string assetName, float amount)
+        private StatUpgradeBoon CreateStatUpgrade(string assetName, float amount)
         {
             var effect = this.Track(ScriptableObject.CreateInstance<ModifyStatEffectTemplate>());
             SetField(effect, "statTarget", EffectStatTarget.MaximumHealth);
             SetField(effect, "mode", ModifierStackingMode.Additive);
             SetField(effect, "value", amount);
-            var offering = this.Track(ScriptableObject.CreateInstance<StatUpgradeOffering>());
+            var offering = this.Track(ScriptableObject.CreateInstance<StatUpgradeBoon>());
             offering.name = assetName;
             SetField(offering, "displayName", assetName);
             SetField(offering, "effects", new EffectTemplate[] { effect });
@@ -381,7 +391,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             public IHealth Health => null;
         }
 
-        private sealed class Host : IOfferingHost, IHasHealth
+        private sealed class Host : IRunHost, IHasHealth
         {
             private readonly Dictionary<System.Type, object> capabilities = new();
 
@@ -389,14 +399,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Tests.Edi
             {
                 this.Health = new HealthState(this, null, maximum);
                 this.Health.Current.Base = current;
-                this.Taken = new TakenOfferingSet();
+                this.Taken = new TakenBoonSet();
                 this.capabilities[typeof(IHasHealth)] = this;
-                this.capabilities[typeof(ITakenOfferings)] = this.Taken;
+                this.capabilities[typeof(ITakenBoons)] = this.Taken;
             }
 
             public HealthState Health { get; }
 
-            public TakenOfferingSet Taken { get; }
+            public TakenBoonSet Taken { get; }
 
             IHealth IHasHealth.Health => this.Health;
 
