@@ -2,11 +2,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -75,10 +78,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 100f);
             owner.Health = health;
 
-            service.ApplyOwnedUpgrades(gold, health);
+            service.CreateEffectApplicator().ApplyOwnedUpgrades(gold, health);
 
             Assert.That(gold.Balance, Is.EqualTo(25));
+            Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(120f).Within(0.001f));
+            Assert.That(health.Maximum.Modifiers[0].Source, Is.SameAs(hpUpgrade));
+            Assert.That(health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+
+            health.Reset();
             Assert.That(health.Current.Value, Is.EqualTo(120f).Within(0.001f));
 
             health.Dispose();
@@ -97,17 +105,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
             var inventory = new RelicInventory();
             var host = new FakeHost(inventory);
-            var provider = ScriptableObject.CreateInstance<RelicOfferingProvider>();
+            var provider = ScriptableObject.CreateInstance<RelicBoonProvider>();
             SetField(provider, "relics", new[] { relic });
             SetField(provider, "metaProgression", service);
 
-            var into = new List<IOffering>();
-            provider.CollectCandidates(host, into);
+            var into = new List<IBoon>();
+            provider.CollectBoons(host, into);
             Assert.That(into, Is.Empty);
 
             Assert.That(service.TryPurchase(unlock), Is.True);
             into.Clear();
-            provider.CollectCandidates(host, into);
+            provider.CollectBoons(host, into);
             Assert.That(into.Count, Is.EqualTo(1));
             Assert.That(into[0], Is.SameAs(relic));
 
@@ -129,6 +137,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             reloaded.Initialize(new MetaProgressFileStore(this.tempPath));
             Assert.That(reloadedWallet.Balance, Is.EqualTo(7));
             reloaded.Dispose();
+        }
+
+        [Test]
+        public void ClearOwnedUpgrades_RemovesOwnershipAndPersists()
+        {
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var upgrade = CreateUpgrade("starting-gold", MetaUpgradeEffectType.StartingGold, 15, 25);
+            var service = CreateService(wallet, upgrade);
+            service.Initialize(new MetaProgressFileStore(this.tempPath));
+            wallet.Add(50);
+            Assert.That(service.TryPurchase(upgrade), Is.True);
+            Assert.That(service.Owns("starting-gold"), Is.True);
+
+            service.ClearOwnedUpgrades();
+            Assert.That(service.Owns("starting-gold"), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(35));
+
+            service.Dispose();
+
+            var reloaded = CreateService(wallet, upgrade);
+            reloaded.Initialize(new MetaProgressFileStore(this.tempPath));
+            Assert.That(reloaded.Owns("starting-gold"), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(35));
+            reloaded.Dispose();
+        }
+
+        [Test]
+        public void GetAdditionalOfferingRerolls_SumsOwnedAmounts()
+        {
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var first = CreateUpgrade("offering-reroll", MetaUpgradeEffectType.AdditionalOfferingRerolls, 30, 1);
+            var second = CreateUpgrade("offering-reroll-plus", MetaUpgradeEffectType.AdditionalOfferingRerolls, 40, 2);
+            var service = CreateService(wallet, first, second);
+            service.Initialize(new MetaProgressFileStore(this.tempPath));
+            wallet.Add(100);
+
+            Assert.That(service.GetAdditionalOfferingRerollsPerOffering(), Is.EqualTo(0));
+
+            Assert.That(service.TryPurchase(first), Is.True);
+            Assert.That(service.GetAdditionalOfferingRerollsPerOffering(), Is.EqualTo(1));
+
+            Assert.That(service.TryPurchase(second), Is.True);
+            Assert.That(service.GetAdditionalOfferingRerollsPerOffering(), Is.EqualTo(3));
+
+            var gold = new GoldWallet();
+            service.CreateEffectApplicator().ApplyOwnedUpgrades(gold, null);
+            Assert.That(gold.Balance, Is.EqualTo(0));
+            service.Dispose();
+        }
+
+        [Test]
+        public void TryGrant_AddsOwnershipWithoutSpending()
+        {
+            var wallet = ScriptableObject.CreateInstance<MetaCurrencyWallet>();
+            var upgrade = CreateUpgrade("starting-gold", MetaUpgradeEffectType.StartingGold, 15, 25);
+            var service = CreateService(wallet, upgrade);
+            service.Initialize(new MetaProgressFileStore(this.tempPath));
+            wallet.Add(50);
+
+            Assert.That(service.TryGrant(upgrade), Is.True);
+            Assert.That(service.Owns("starting-gold"), Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(50));
+            Assert.That(service.TryGrant(upgrade), Is.False);
+
+            service.Dispose();
         }
 
         private static MetaProgressionService CreateService(
@@ -157,6 +230,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             SetField(upgrade, "effectType", effectType);
             SetField(upgrade, "amount", amount);
             SetField(upgrade, "relic", relic);
+            if (effectType == MetaUpgradeEffectType.StartingMaxHp)
+            {
+                var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+                SetField(modify, "statTarget", EffectStatTarget.MaximumHealth);
+                SetField(modify, "mode", ModifierStackingMode.Additive);
+                SetField(modify, "value", (float)amount);
+                SetField(upgrade, "effects", new EffectTemplate[] { modify });
+            }
+
             return upgrade;
         }
 
@@ -184,7 +266,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             public IHealth Health { get; set; }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
 

@@ -9,7 +9,12 @@
         "Unity.Cinemachine",
         "TravisRFrench.Signals.Runtime",
         "PrimeTween.Runtime",
-        "UniTask"
+        "UniTask",
+        "QFSW.QC",
+        "Unity.Behavior",
+        "Unity.Behavior.GraphFramework",
+        "Unity.Behavior.SerializableGUID",
+        "Unity.Timeline"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -44,5 +44,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
             this.relics.Add(relic);
             return true;
         }
+
+        public void Clear()
+        {
+            this.relics.Clear();
+        }
     }
 }

@@ -59,7 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Hub.MetaShop
                     {
                         Id = upgrade.Id,
                         Title = upgrade.DisplayName,
-                        Description = upgrade.Description,
+                        Description = MetaShopCopy.Describe(upgrade),
                         Cost = upgrade.Cost,
                         IsOwned = owned,
                         CanAfford = !owned && balance >= upgrade.Cost,

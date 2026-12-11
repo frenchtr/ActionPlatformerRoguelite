@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
@@ -10,6 +10,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         string Description { get; }
         Sprite Icon { get; }
 
-        void OnAcquired(IOfferingHost host);
+        void OnAcquired(IRunHost host);
     }
 }

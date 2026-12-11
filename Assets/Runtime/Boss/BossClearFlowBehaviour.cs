@@ -1,6 +1,8 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
@@ -19,15 +21,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
         [SerializeField]
         private UIService uiService;
 
+        [SerializeField]
+        private string roomId = BossClearFlow.DefaultRoomId;
+
         private BossClearFlow flow;
 
         public BossClearFlow Flow => this.flow;
 
         private void Awake()
         {
-            if (this.runEndTracker == null)
+            var identity = this.GetComponentInParent<IRoomIdentity>(true);
+            if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
-                this.runEndTracker = UnityEngine.Object.FindAnyObjectByType<RunEndTrackerBehaviour>();
+                this.roomId = identity.RoomId;
             }
         }
 
@@ -42,7 +48,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow = new BossClearFlow(
                 this.signalBus,
                 this.runEndTracker.Tracker,
-                this.PushBossOfferingOrFallback);
+                this.roomId,
+                waitForDeathCelebration: true,
+                waitForVictoryFanfare: true,
+                pushBossOffering: this.TryPushBossOffering,
+                pushScriptedSummary: this.TryPushScriptedSummary,
+                onEndlessContinued: this.RequestEndlessSegment);
         }
 
         private void OnDestroy()
@@ -50,19 +61,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss
             this.flow?.Dispose();
         }
 
-        private void PushBossOfferingOrFallback()
+        private bool TryPushBossOffering()
         {
             if (this.uiService != null && this.uiService.PushBossOffering())
             {
+                return true;
+            }
+
+            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; staying in the run.", this);
+            return false;
+        }
+
+        private bool TryPushScriptedSummary(RunSummaryData summary)
+        {
+            var screen = Object.FindAnyObjectByType<RunSummaryScreen>(FindObjectsInactive.Include);
+            if (screen != null && screen.TryShowScriptedBossChoice(summary))
+            {
+                return true;
+            }
+
+            Debug.LogWarning("[BossClearFlow] Run summary unavailable; ending as Victory.", this);
+            return false;
+        }
+
+        private void RequestEndlessSegment()
+        {
+            var controller = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            if (controller == null)
+            {
+                Debug.LogError("[BossClearFlow] RunController missing; endless segment was not appended.", this);
                 return;
             }
 
-            Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; ending as Victory.", this);
-            // Keep Flow waiting flag consistent by completing through the tracker only once.
-            if (this.runEndTracker.Tracker is { HasEnded: false })
-            {
-                this.runEndTracker.Tracker.CompleteBossVictory();
-            }
+            _ = controller.ContinueEndlessAsync();
         }
     }
 }

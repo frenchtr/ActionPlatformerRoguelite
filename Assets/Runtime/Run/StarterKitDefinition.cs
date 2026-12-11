@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     public sealed class StarterKitDefinition : ScriptableObject
     {
         [SerializeField]
-        private string weaponId = "starter_weapon";
+        private string weaponId = "shortsword";
 
         [SerializeField]
         private string abilityId = "starter_ability";

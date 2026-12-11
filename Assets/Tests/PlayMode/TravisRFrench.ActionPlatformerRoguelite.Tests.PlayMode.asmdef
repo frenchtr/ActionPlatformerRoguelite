@@ -4,7 +4,13 @@
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
         "TravisRFrench.Signals.Runtime",
-        "UnityEngine.TestRunner"
+        "KinematicCharacterController",
+        "Unity.Behavior",
+        "Unity.Behavior.SerializableGUID",
+        "Unity.Timeline",
+        "UnityEngine.TestRunner",
+        "UnityEngine.UI",
+        "PrimeTween.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
