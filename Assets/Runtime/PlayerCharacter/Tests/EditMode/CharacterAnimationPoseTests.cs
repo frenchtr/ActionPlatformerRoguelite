@@ -147,6 +147,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void AimYawCorrection_TurnsAPosedBodyOntoTheAim()
+        {
+            Assert.That(CharacterAnimationPose.AimYawCorrection(Vector3.right, 1), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(CharacterAnimationPose.AimYawCorrection(Vector3.forward, 1), Is.EqualTo(90f).Within(0.001f));
+            Assert.That(
+                Mathf.Abs(CharacterAnimationPose.AimYawCorrection(Vector3.right, -1)),
+                Is.EqualTo(180f).Within(0.001f));
+
+            var chest = new GameObject("AimChest");
+            var left = new GameObject("LeftShoulder");
+            var right = new GameObject("RightShoulder");
+            left.transform.SetParent(chest.transform, false);
+            right.transform.SetParent(chest.transform, false);
+            left.transform.localPosition = Vector3.left;
+            right.transform.localPosition = Vector3.right;
+
+            var facing = CharacterAnimationPose.ShoulderFacing(right.transform.position, left.transform.position);
+            var correction = CharacterAnimationPose.AimYawCorrection(facing, 1);
+            chest.transform.Rotate(Vector3.up, correction, Space.World);
+            facing = CharacterAnimationPose.ShoulderFacing(right.transform.position, left.transform.position);
+
+            Assert.That(Vector3.Angle(facing, Vector3.right), Is.EqualTo(0f).Within(0.001f));
+            Object.DestroyImmediate(chest);
+        }
+
+        [Test]
         public void Apply_DampsAnUnmovingBodyOffTheGround()
         {
             var body = new GameObject(nameof(this.Apply_DampsAnUnmovingBodyOffTheGround));

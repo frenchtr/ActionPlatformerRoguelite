@@ -181,6 +181,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void UndrawnAttack_DoesNothing()
+        {
+            var pose = this.weapon.BowPoseVersion;
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { AttackDown = true, AttackHeld = true },
+                0.2f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackReleased = true }, 0f));
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(this.weapon.BowPoseVersion, Is.EqualTo(pose));
+            Assert.That(FindArrow(), Is.Null);
+
+            this.BeginDraw();
+            this.Draw(0.2f);
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+            pose = this.weapon.BowPoseVersion;
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { AttackDown = true, AttackHeld = true },
+                0.2f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackReleased = true }, 0f));
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(this.weapon.BowPoseVersion, Is.EqualTo(pose));
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
         public void FireHold_ChargesTheShot_AndBlockAloneDoesNot()
         {
             this.BeginDraw();
