@@ -15,10 +15,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private float minDamageFraction = 0.35f;
 
         [SerializeField]
-        private float minSpeed = 8f;
+        private float minSpeed = 16f;
 
         [SerializeField]
-        private float maxSpeed = 24f;
+        private float maxSpeed = 48f;
 
         /// <summary>
         /// Downward acceleration for a tap. A full draw uses none of it.

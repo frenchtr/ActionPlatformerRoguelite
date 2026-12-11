@@ -61,8 +61,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private bool bowEquipped;
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
-        private float baselineMinSpeed = 8f;
-        private float baselineMaxSpeed = 24f;
+        private float baselineMinSpeed = 16f;
+        private float baselineMaxSpeed = 48f;
         private float baselineLifetime = 0.6f;
         private Vector3 baselineArrowSize = new(0.4f, 0.4f, 0.6f);
 
