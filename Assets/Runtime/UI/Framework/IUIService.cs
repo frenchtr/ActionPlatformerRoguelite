@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
+{
+    /// <summary>
+    /// Facade for exclusive-screen and overlay navigation. Bound at runtime by <see cref="UIRoot"/>.
+    /// Domain and gameplay code should depend on this interface (or <see cref="UIService"/>),
+    /// not call <see cref="UIRoot"/> push/notify APIs directly.
+    /// </summary>
+    public interface IUIService
+    {
+        bool IsBound { get; }
+
+        UIScreen ActiveScreen { get; }
+
+        int OverlayCount { get; }
+
+        void Show(UIScreen screen);
+
+        void Hide();
+
+        void PushOverlay(UIScreen screen);
+
+        UIScreen PopOverlay();
+
+        bool PopOverlay(UIScreen screen);
+
+        void NotifyOfferingClosed();
+
+        bool PushBossOffering();
+
+        bool PushEndlessContinue();
+
+        bool PushEliteOffering();
+
+        bool TryOpenPendingLevelUpOffering();
+
+        int PendingLevelUpOfferingCount { get; }
+
+        bool PushShop(string shopId = null);
+
+        bool PushEventDialog(
+            string line,
+            string optionA,
+            string optionB,
+            string optionC,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null);
+
+        bool PushEventDialog(
+            string line,
+            IReadOnlyList<string> options,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null,
+            string speaker = null,
+            string role = null,
+            string verb = null);
+
+        bool ShowMetaShop();
+
+        bool HideMetaShop();
+
+        bool ShowSignatureAbilities();
+
+        bool HideSignatureAbilities();
+
+        bool ShowStartingWeapon();
+
+        bool HideStartingWeapon();
+    }
+}

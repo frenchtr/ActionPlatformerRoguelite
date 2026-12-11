@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7972d8be15774d1bb34403a3e12922eb, type: 3}
+  m_Name: DefaultRunRoomSequenceRecipe
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunRoomSequenceRecipe
+  midRoomCount: 30
+  endlessRoomsBetweenBosses: 20
+  enemyStatScalePerRoom: 0.04
+  enemyDamageScalePerRoom: 0.015
+  xpPerCombatRoom: 120
+  scalePerSurplusLevel: 0.08
+  midRoomPools:
+  - roomType: 0
+    weight: 52
+    scenes:
+    - sceneName: TeachingHorde
+      assetGuid: 
+    - sceneName: Combat_01
+      assetGuid: 
+    - sceneName: Combat_02
+      assetGuid: 
+    - sceneName: Combat_03
+      assetGuid: 
+    - sceneName: Combat_04
+      assetGuid: 
+    - sceneName: Combat_05
+      assetGuid: 
+    sceneNames: []
+  - roomType: 1
+    weight: 10
+    scenes:
+    - sceneName: Elite
+      assetGuid: 
+    sceneNames: []
+  - roomType: 2
+    weight: 14
+    scenes:
+    - sceneName: Shop
+      assetGuid: 
+    sceneNames: []
+  - roomType: 5
+    weight: 24
+    scenes:
+    - sceneName: Rest
+      assetGuid: 
+    sceneNames: []
+  - roomType: 4
+    weight: 12
+    scenes:
+    - sceneName: Event
+      assetGuid: 
+    sceneNames: []
+  homeScene:
+    sceneName: Hub
+    assetGuid: 
+  homeSceneName: 
+  gateScene:
+    sceneName: Gate
+    assetGuid: 
+  gateSceneName: 
+  portalGateScene:
+    sceneName: PortalGate
+    assetGuid: 
+  portalGateSceneName: 
+  crossroadsScene:
+    sceneName: Crossroads
+    assetGuid: 
+  crossroadsSceneName: 
+  bossScene:
+    sceneName: Boss
+    assetGuid: 
+  bossSceneName: 
+  minPathStretch: 3
+  maxPathStretch: 5
+  useSeed: 0
+  seed: 0

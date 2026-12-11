@@ -6,8 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
     /// <summary>
     /// Snap / adjacency point on a <see cref="LevelModule"/>.
     /// <see cref="Module"/> is the module that owns this coupler.
-    /// Across additive scenes, the paired module is
-    /// <c>GetNearestOtherCoupler()?.Module</c> after placement.
+    /// Gameplay adjacency uses <see cref="LevelModule.LinkedNext"/> / <see cref="LevelModule.LinkedPrevious"/>.
+    /// Nearest-coupler scan is editor gizmo aid only.
     /// </summary>
     public class Coupler : MonoBehaviour
     {
@@ -21,7 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms
         }
 
         /// <summary>
-        /// Finds the closest coupler that is not this one (typically the mate in an adjacent scene).
+        /// Editor/gizmo helper: closest other coupler by distance. Not used for gameplay adjacency.
         /// </summary>
         public Coupler GetNearestOtherCoupler()
         {

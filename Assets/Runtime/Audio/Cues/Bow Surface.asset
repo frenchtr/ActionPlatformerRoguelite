@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
+  m_Name: Bow Surface
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.SoundCue
+  bus: 6
+  volumeDb: -4
+  resource: {fileID: 8300000, guid: 9775749857f4cd54a931ff5a0f65dfec, type: 3}
+  variants:
+  - {fileID: 8300000, guid: 3494a3801ebac3345b5225e59722108c, type: 3}
+  - {fileID: 8300000, guid: 751f9d6adcea84c4fb11ebcc0b345d3a, type: 3}
+  - {fileID: 8300000, guid: 5168b6dfb029f0a4aa24af81630375fd, type: 3}
+  - {fileID: 8300000, guid: f93989efcf6790c499df1a46b1464cb5, type: 3}
+  - {fileID: 8300000, guid: 9c6e921975a1ff243916b5bb867f5a35, type: 3}
+  - {fileID: 8300000, guid: 1590282e0951fac488ef7f8f94d44b34, type: 3}
+  - {fileID: 8300000, guid: 9eda5c0aa8e6d7b4885b115ce4163d4b, type: 3}
+  - {fileID: 8300000, guid: 020ba5abede1d274d8d0bd53cbb51c92, type: 3}
+  - {fileID: 8300000, guid: 83412b33371bbe04bb64b8c3270a13d1, type: 3}
+  voiceCap: 4
+  minInterval: 0.04

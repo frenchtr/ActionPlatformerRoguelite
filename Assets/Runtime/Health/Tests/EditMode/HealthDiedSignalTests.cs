@@ -50,5 +50,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.Tests.EditMode
             Assert.That(health.IsDead, Is.False);
             Assert.That(health.Current.Value, Is.EqualTo(10f));
         }
+
+        [Test]
+        public void TakeDamage_WhenInvulnerable_IsNoOp()
+        {
+            var bus = new SignalBus();
+            var damagedCount = 0;
+            bus.Subscribe<DamagedSignal>(_ => damagedCount++);
+
+            var entity = new DummyEntity();
+            var health = new Health(entity, bus, 10f);
+            entity.Health = health;
+            health.IsInvulnerable = true;
+
+            health.TakeDamage(null, 5f, null);
+
+            Assert.That(health.Current.Value, Is.EqualTo(10f));
+            Assert.That(health.IsDead, Is.False);
+            Assert.That(damagedCount, Is.EqualTo(0));
+        }
     }
 }

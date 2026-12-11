@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b303ec0b5f8e43ad8c1055a4325b1a78, type: 3}
+  m_Name: Shop Stock Pool
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop.ShopStockPool
+  sourcePool: {fileID: 11400000, guid: 047bd6be76e943df81fd522eb62cafcf, type: 2}
+  priceTable: {fileID: 11400000, guid: 0fd283b81c9140248671161f6265f5e5, type: 2}
+  stockCount: 4
+  restocksPerSlot: -1
