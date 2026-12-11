@@ -1,7 +1,9 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using UnityEngine;
@@ -11,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
     public sealed class ShopScreen : UIScreen
     {
         [SerializeField]
-        private OfferingHostBehaviour recipientHost;
+        private RunHostBehaviour recipientHost;
 
         [SerializeField]
         private ShopMenuView view;
@@ -31,12 +33,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         [SerializeField]
         private UIRoot uiRoot;
 
+        [SerializeField]
+        private UIService uiService;
+
+        [SerializeField]
+        private ScriptablePlayerService playerService;
+
         private ShopMenuPresenter presenter;
         private string pendingShopId = "Shop";
+
+        public bool IsShowingShop => this.presenter != null && this.presenter.IsOpen;
+
+        public string OpenShopId => this.presenter != null ? this.presenter.OpenShopId : null;
+
+        public string DescribeOpenStock() =>
+            this.presenter != null ? this.presenter.DescribeStock() : "Shop presenter not ready.";
+
+        public bool TryBuyItem(int index) =>
+            this.presenter != null && this.presenter.TryBuy(index);
+
+        public void CloseOpenShop()
+        {
+            this.RequestClose();
+        }
+
+        public int OpenStockCount => this.presenter != null ? this.presenter.StockCount : 0;
+
+        public int OpenGold => this.presenter != null ? this.presenter.GoldOnHand : 0;
+
+        public bool TryGetOpenStock(int index, out int price, out bool sold)
+        {
+            price = 0;
+            sold = false;
+            return this.presenter != null && this.presenter.TryGetStock(index, out price, out sold);
+        }
 
         private void Awake()
         {
             this.EnsurePresenter();
+            // Hide content only — ShopMenuView must not deactivate this UIScreen host.
             this.view?.Hide();
         }
 
@@ -56,7 +91,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
         protected override void OnShown()
         {
             this.EnsurePresenter();
-            this.presenter?.Open(this.pendingShopId);
+            if (this.presenter == null)
+            {
+                Debug.LogError(
+                    $"[ShopScreen] Cannot open shop: {this.DescribeMissingDependencies()}. Closing overlay.",
+                    this);
+                this.RequestClose();
+                return;
+            }
+
+            this.presenter.Open(this.pendingShopId);
+        }
+
+        private string DescribeMissingDependencies()
+        {
+            var missing = new System.Collections.Generic.List<string>();
+            if (this.view == null)
+            {
+                missing.Add("view");
+            }
+
+            if (this.stockPool == null)
+            {
+                missing.Add("stockPool");
+            }
+
+            if (this.ResolveWallet() == null)
+            {
+                missing.Add("gold wallet (playerService / runMetaBootstrap)");
+            }
+
+            if (this.ResolveHost() == null)
+            {
+                missing.Add("offering host (recipientHost / playerService)");
+            }
+
+            return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";
         }
 
         protected override void OnHidden()
@@ -66,14 +136,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private void EnsurePresenter()
         {
-            var host = this.ResolveHost();
-            var wallet = this.ResolveWallet();
             if (this.presenter != null)
             {
-                this.presenter.Dispose();
-                this.presenter = null;
+                return;
             }
 
+            var host = this.ResolveHost();
+            var wallet = this.ResolveWallet();
             if (this.stockPool == null || this.view == null || wallet == null || host == null)
             {
                 return;
@@ -92,44 +161,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Shop
 
         private IGoldWallet ResolveWallet()
         {
-            if (this.runMetaBootstrap == null)
+            var fromPlayer = this.playerService?.Player?.GoldWallet;
+            if (fromPlayer != null)
             {
-                this.runMetaBootstrap = UnityEngine.Object.FindAnyObjectByType<RunMetaBootstrap>();
+                return fromPlayer;
             }
 
-            return this.runMetaBootstrap != null ? this.runMetaBootstrap.GoldWallet : null;
+            if (this.runMetaBootstrap != null)
+            {
+                return this.runMetaBootstrap.GoldWallet;
+            }
+
+            return null;
         }
 
-        private IOfferingHost ResolveHost()
+        private IRunHost ResolveHost()
         {
             if (this.recipientHost != null)
             {
                 return this.recipientHost;
             }
 
-            this.recipientHost = UnityEngine.Object.FindAnyObjectByType<OfferingHostBehaviour>();
+            this.recipientHost = this.playerService?.Player?.RunHost;
             return this.recipientHost;
         }
 
         private void RequestClose()
         {
-            var root = this.ResolveUiRoot();
+            if (this.uiService != null && this.uiService.IsBound && this.uiService.PopOverlay(this))
+            {
+                return;
+            }
+
+            var root = this.uiRoot;
             var controller = root != null ? root.Controller : null;
-
-            if (controller != null)
-            {
-                controller.PopOverlay(this);
-            }
-        }
-
-        private UIRoot ResolveUiRoot()
-        {
-            if (this.uiRoot != null)
-            {
-                return this.uiRoot;
-            }
-
-            return UnityEngine.Object.FindAnyObjectByType<UIRoot>();
+            controller?.PopOverlay(this);
         }
     }
 }

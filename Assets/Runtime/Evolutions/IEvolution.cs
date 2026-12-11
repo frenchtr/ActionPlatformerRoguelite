@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         string Description { get; }
         Sprite Icon { get; }
 
-        bool IsEligible(IOfferingHost host);
-        void Apply(IOfferingHost host);
+        bool IsEligible(IRunHost host);
+        void Apply(IRunHost host);
     }
 }

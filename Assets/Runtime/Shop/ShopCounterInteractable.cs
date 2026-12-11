@@ -4,7 +4,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
 {
@@ -18,16 +17,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private static readonly Collider[] OverlapBuffer = new Collider[16];
 
         [SerializeField]
-        private InputActionAsset actions;
-
-        [SerializeField]
         private ScriptableSignalBus signalBus;
 
         [SerializeField]
         private GameplayInputGate inputGate;
 
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
 
         [SerializeField]
         private string playerTag = "Player";
@@ -37,12 +33,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private string shopId;
 
         [SerializeField]
-        private string promptLabel = "[E] Shop";
+        private string promptLabel = "Shop";
 
         private Collider triggerCollider;
-        private InputAction interact;
         private bool playerInRange;
         private bool promptPublished;
+        private CharacterCommandSource playerSource;
+
+        public bool PlayerInRange => this.playerInRange;
 
         private void Awake()
         {
@@ -53,22 +51,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             }
         }
 
-        private void OnEnable()
-        {
-            if (this.actions == null)
-            {
-                return;
-            }
-
-            var map = this.actions.FindActionMap("Player", throwIfNotFound: false);
-            this.interact = map?.FindAction("Interact", throwIfNotFound: false);
-            this.interact?.Enable();
-        }
-
         private void OnDisable()
         {
-            this.interact = null;
             this.playerInRange = false;
+            this.playerSource = null;
             this.PublishPrompt(false);
         }
 
@@ -89,8 +75,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             }
 
             this.PublishPrompt(true);
+        }
 
-            if (this.interact != null && this.interact.WasPressedThisFrame())
+        private void LateUpdate()
+        {
+            if (this.IsInputLocked() || !this.playerInRange)
+            {
+                return;
+            }
+
+            if (this.playerSource != null
+                && this.playerSource.isActiveAndEnabled
+                && this.playerSource.TryTakeInteract())
             {
                 this.TryOpenShop();
             }
@@ -99,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
         private void RefreshPlayerInRange()
         {
             this.playerInRange = false;
+            this.playerSource = null;
             if (this.triggerCollider == null)
             {
                 return;
@@ -134,6 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 if (hit != null && this.IsPlayer(hit))
                 {
                     this.playerInRange = true;
+                    this.playerSource = FindActiveCommandSource(hit);
                     return;
                 }
             }
@@ -146,23 +144,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return;
             }
 
-            var root = this.uiRoot != null
-                ? this.uiRoot
-                : Object.FindFirstObjectByType<UIRoot>();
-
-            if (root == null)
+            if (this.uiService != null && this.uiService.PushShop(this.ResolveShopId()))
             {
-                Debug.LogWarning("[ShopCounterInteractable] UIRoot missing; cannot open shop.", this);
+                ISignalBus acceptedBus = this.signalBus;
+                acceptedBus?.Publish(new InteractAcceptedSignal { Source = this });
+                this.PublishPrompt(false);
                 return;
             }
 
-            if (!root.PushShop(this.ResolveShopId()))
-            {
-                Debug.LogWarning("[ShopCounterInteractable] Shop screen is not wired on UIRoot.", this);
-                return;
-            }
-
-            this.PublishPrompt(false);
+            Debug.LogWarning("[ShopCounterInteractable] UIService missing or unbound; cannot open shop.", this);
         }
 
         private string ResolveShopId()
@@ -172,10 +162,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
                 return this.shopId;
             }
 
-            var room = this.GetComponentInParent<Rooms.Room>();
-            if (room != null && !string.IsNullOrEmpty(room.RoomId))
+            var identity = this.GetComponentInParent<Rooms.IRoomIdentity>();
+            if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
-                return room.RoomId;
+                return identity.RoomId;
             }
 
             return "Shop";
@@ -208,15 +198,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop
             return this.inputGate != null && this.inputGate.IsLocked;
         }
 
+        private static CharacterCommandSource FindActiveCommandSource(Collider hit)
+        {
+            return CharacterCommandSource.FindActiveOn(hit);
+        }
+
         private bool IsPlayer(Collider other)
         {
-            if (!string.IsNullOrEmpty(this.playerTag) && other.CompareTag(this.playerTag))
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(this.playerTag)
+                && (other.CompareTag(this.playerTag) || other.transform.root.CompareTag(this.playerTag)))
             {
                 return true;
             }
 
-            return other.GetComponentInParent<PlayerCharacterInput>() != null
-                   || other.GetComponentInParent<CharacterMovementController>() != null;
+            return other.GetComponentInParent<PlayerCharacterInput>() != null;
         }
     }
 }

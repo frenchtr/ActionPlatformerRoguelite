@@ -1731,10 +1731,10 @@ MonoBehaviour:
   actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
-  uiRoot: {fileID: 0}
+  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   playerTag: Player
   shopId: 
-  promptLabel: '[E] Shop'
+  promptLabel: Shop
 --- !u!65 &2063883664
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -16,9 +16,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             public float LastAnimated { get; private set; } = -1f;
             public float LastSet { get; private set; } = -1f;
+            public float LastFlashed { get; private set; } = -1f;
 
             public void AnimateTo(float percentage) => this.LastAnimated = percentage;
             public void SetTo(float percentage) => this.LastSet = percentage;
+            public void FlashDenied(float percentage) => this.LastFlashed = percentage;
         }
 
         [Test]
@@ -72,6 +74,67 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Publish(new ManaResetSignal { Target = entity });
 
             Assert.That(view.LastSet, Is.EqualTo(1f));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ManaDeniedSignal_FlashesCurrentPercentage()
+        {
+            var entity = new FakeEntity();
+            using var mana = new Mana(entity, null, 100f);
+            entity.Mana = mana;
+            mana.Spend(null, 25f);
+
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = new ManaBarPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new ManaDeniedSignal { Target = entity });
+
+            Assert.That(view.LastFlashed, Is.EqualTo(0.75f).Within(0.0001f));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ManaDeniedSignal_ForOtherEntity_DoesNotFlash()
+        {
+            var entity = new FakeEntity();
+            using var mana = new Mana(entity, null, 100f);
+            entity.Mana = mana;
+
+            var other = new FakeEntity();
+            using var otherMana = new Mana(other, null, 100f);
+            other.Mana = otherMana;
+            otherMana.Spend(null, 50f);
+
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = new ManaBarPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new ManaDeniedSignal { Target = other });
+
+            Assert.That(view.LastFlashed, Is.EqualTo(-1f));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ManaDeniedSignal_WhenEmpty_PassesZero()
+        {
+            var entity = new FakeEntity();
+            using var mana = new Mana(entity, null, 100f);
+            entity.Mana = mana;
+            mana.Spend(null, 100f);
+
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = new ManaBarPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new ManaDeniedSignal { Target = entity });
+
+            Assert.That(view.LastFlashed, Is.EqualTo(0f));
             presenter.Dispose();
         }
     }

@@ -1,0 +1,79 @@
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
+{
+    [CreateAssetMenu(
+        fileName = "WeaponDamageBoon",
+        menuName = "Action Platformer/Boons/Weapon Damage")]
+    public sealed class WeaponDamageBoon : ScriptableObject, IBoon
+    {
+        [SerializeField]
+        private string displayName;
+        [SerializeField]
+        [TextArea]
+        private string description;
+        [SerializeField]
+        private Sprite icon;
+        [SerializeField]
+        private EffectTemplate[] effects;
+        [SerializeField]
+        private float amount = 10f;
+        [SerializeField]
+        private bool isUnique;
+        [SerializeField]
+        private BuildTag[] tags = System.Array.Empty<BuildTag>();
+        [SerializeField]
+        private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
+
+        public string Id => this.name;
+
+        public string DisplayName =>
+            string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public string Description => this.description;
+
+        public Sprite Icon => this.icon;
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.effects ?? System.Array.Empty<EffectTemplate>();
+
+        public BoonKind Kind => BoonKind.WeaponUpgrade;
+
+        public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public bool CanApply(IRunHost host)
+        {
+            if (host == null || !host.TryGet<IWeaponLoadout>(out _))
+            {
+                return false;
+            }
+
+            return UniqueBoonRules.Allows(this.isUnique, this, host)
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
+        }
+
+        public void Apply(IRunHost host)
+        {
+            if (host == null || !host.TryGet<IWeaponLoadout>(out var loadout))
+            {
+                return;
+            }
+
+            if (this.effects != null && this.effects.Length > 0)
+            {
+                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            }
+            else
+            {
+                loadout.AddDamageBonus(this.amount);
+            }
+
+            UniqueBoonRules.MarkTaken(this.isUnique, this, host);
+        }
+    }
+}

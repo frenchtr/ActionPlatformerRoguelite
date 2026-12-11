@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa57d49fc28e40f3a8c2e7033c3d9ded, type: 3}
   m_Name: Relic Offering Provider
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicOfferingProvider
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicBoonProvider
   relics:
   - {fileID: 11400000, guid: ca82a3ea775548d2a1c60caad9cfa31a, type: 2}
   - {fileID: 11400000, guid: 1b11da1018de42bfa5f3517490a4bcb0, type: 2}
@@ -19,4 +19,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: abd2ce5fd9784a0b975dd77c45d00291, type: 2}
   - {fileID: 11400000, guid: f8610746507f437aa3111e53336f33e9, type: 2}
   - {fileID: 11400000, guid: 52acd30f170e41eb8f8c81534e61b0c9, type: 2}
+  - {fileID: 11400000, guid: 10163a2879b24ea98f54d21fc71be6bc, type: 2}
+  - {fileID: 11400000, guid: af9e747debce4a62b5f88cb46d065e8b, type: 2}
+  - {fileID: 11400000, guid: 5abb3329605b4fe7816a91b97bc0990e, type: 2}
+  - {fileID: 11400000, guid: c3a8155b0e7d4f1a9b2c6d8e0f4a1550, type: 2}
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}

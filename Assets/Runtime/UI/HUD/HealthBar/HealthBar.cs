@@ -13,6 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
         private HealthBarView view;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+        [SerializeField]
+        private ScriptablePlayerService playerService;
         private HealthBarPresenter presenter;
 
         private void Start()
@@ -20,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
             // Resolve in Start so the player's HealthBehaviour.Awake has created Health.
             if (this.entity == null)
             {
-                this.entity = this.ResolvePlayerHealth();
+                this.entity = this.playerService?.Player?.Health;
             }
 
             if (this.entity == null || this.entity.Health == null)
@@ -43,12 +45,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar
         private void OnDestroy()
         {
             this.presenter?.Dispose();
-        }
-
-        private HealthBehaviour ResolvePlayerHealth()
-        {
-            var player = FindAnyObjectByType<PlayerCharacterInput>();
-            return player != null ? player.GetComponent<HealthBehaviour>() : null;
         }
     }
 }

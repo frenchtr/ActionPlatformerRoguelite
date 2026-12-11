@@ -22,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public IAbilityCooldown AbilityCooldown { get; set; }
         }
 
-        private sealed class FakeView : IAbilityCooldownView
+        private sealed class FakeIndicatorView : IAbilityCooldownIndicatorView
         {
             public float LastAnimated { get; private set; } = -1f;
             public float LastSet { get; private set; } = -1f;
@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var cooldown = new FakeCooldown { ReadyPercentage = 0f, IsReady = false, Remaining = 2f, Duration = 2f };
             var entity = new FakeEntity { AbilityCooldown = cooldown };
             var bus = new SignalBus();
-            var view = new FakeView();
+            var view = new FakeIndicatorView();
             var presenter = new AbilityCooldownPresenter(view, bus, entity);
             presenter.Initialize();
 
@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var entity = new FakeEntity { AbilityCooldown = new FakeCooldown { ReadyPercentage = 1f } };
             var other = new FakeEntity { AbilityCooldown = new FakeCooldown { ReadyPercentage = 0f } };
             var bus = new SignalBus();
-            var view = new FakeView();
+            var view = new FakeIndicatorView();
             var presenter = new AbilityCooldownPresenter(view, bus, entity);
             presenter.Initialize();
 
@@ -76,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             };
             var entity = new FakeEntity { AbilityCooldown = cooldown };
             var bus = new SignalBus();
-            var view = new FakeView();
+            var view = new FakeIndicatorView();
             var presenter = new AbilityCooldownPresenter(view, bus, entity);
             presenter.Initialize();
 
@@ -104,7 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             };
             var entity = new FakeEntity { AbilityCooldown = cooldown };
             var bus = new SignalBus();
-            var view = new FakeView();
+            var view = new FakeIndicatorView();
             var presenter = new AbilityCooldownPresenter(view, bus, entity);
             presenter.Initialize();
 

@@ -1,4 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -17,9 +16,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private string abilityId = string.Empty;
 
-        [SerializeField]
-        private ShopStockLedger shopStockLedger;
-
         public bool IsActive => this.isActive;
 
         public string WeaponId => this.weaponId;
@@ -28,17 +24,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         public void BeginRun(StarterKitDefinition kit)
         {
+            this.BeginRun(kit, null);
+        }
+
+        public void BeginRun(StarterKitDefinition kit, string weaponIdOverride)
+        {
             this.Clear();
 
             if (kit != null)
             {
-                this.weaponId = kit.WeaponId ?? string.Empty;
+                var weaponId = string.IsNullOrEmpty(weaponIdOverride)
+                    ? kit.WeaponId
+                    : weaponIdOverride;
+                this.weaponId = weaponId ?? string.Empty;
                 this.abilityId = kit.AbilityId ?? string.Empty;
             }
 
             this.isActive = true;
             Debug.Log(
                 $"[RunSession] BeginRun wipe+kit weapon={this.weaponId} ability={this.abilityId}");
+        }
+
+        public void SetAbilityId(string abilityId)
+        {
+            this.abilityId = abilityId ?? string.Empty;
         }
 
         public void EndRun()
@@ -52,8 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.isActive = false;
             this.weaponId = string.Empty;
             this.abilityId = string.Empty;
-            // In-run gold is owned by RunMetaBootstrap (reset on ApplyForNewRun).
-            this.shopStockLedger?.Clear();
+            // Shop stock is cleared by IRunEconomy (RunMetaBootstrap) on ApplyForNewRun.
         }
     }
 }

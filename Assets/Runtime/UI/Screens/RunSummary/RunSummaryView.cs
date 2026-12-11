@@ -1,6 +1,6 @@
+
 using System;
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using UnityEngine;
@@ -21,12 +21,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         [SerializeField]
         private GameObject choiceRowPrefab;
         [SerializeField]
-        private Button returnToHubButton;
-
+        private Button continueEndlessButton;
+        [SerializeField]
+        private Button closeButton;
         private readonly List<GameObject> spawnedRows = new();
-
-        public event Action ReturnToHubClicked;
-
+        
+        public event Action ContinueEndlessClicked;
+        public event Action CloseClicked;
+        
         private void Awake()
         {
             if (this.root == null)
@@ -39,47 +41,73 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void OnEnable()
         {
-            if (this.returnToHubButton != null)
+            if (this.closeButton != null)
             {
-                this.returnToHubButton.onClick.AddListener(this.OnReturnClicked);
+                this.closeButton.onClick.AddListener(this.OnReturnClicked);
+            }
+
+            if (this.continueEndlessButton != null)
+            {
+                this.continueEndlessButton.onClick.AddListener(this.OnContinueClicked);
             }
         }
 
         private void OnDisable()
         {
-            if (this.returnToHubButton != null)
+            if (this.closeButton != null)
             {
-                this.returnToHubButton.onClick.RemoveListener(this.OnReturnClicked);
+                this.closeButton.onClick.RemoveListener(this.OnReturnClicked);
+            }
+
+            if (this.continueEndlessButton != null)
+            {
+                this.continueEndlessButton.onClick.RemoveListener(this.OnContinueClicked);
             }
         }
 
-        public void Show(RunSummaryData summary)
+        public void Show(RunSummaryPresentation presentation)
         {
             if (this.titleText != null)
             {
-                this.titleText.text = summary.Outcome == RunOutcome.Victory ? "Victory" : "Defeat";
+                this.titleText.text = presentation.Title ?? string.Empty;
             }
 
             if (this.detailsText != null)
             {
-                var builder = new StringBuilder();
-                builder.AppendLine($"Time: {FormatDuration(summary.DurationSeconds)}");
-                builder.AppendLine($"Level: {summary.Level}");
-                builder.AppendLine($"Kills: {summary.Kills}");
-                builder.AppendLine($"Currency: +{summary.CurrencyEarned}");
-                this.detailsText.text = builder.ToString().TrimEnd();
+                this.detailsText.text = presentation.DetailsText ?? string.Empty;
             }
 
-            this.RebuildChoiceRows(summary.Build);
+            this.RebuildChoiceRows(presentation.Build);
+            this.SetEndlessChoiceVisible(presentation.OfferEndlessContinue);
             this.root.SetActive(true);
         }
 
         public void Hide()
         {
             this.ClearChoiceRows();
+
             if (this.root != null)
             {
                 this.root.SetActive(false);
+            }
+
+            this.SetReturnInteractable(true);
+            this.SetEndlessChoiceVisible(false);
+        }
+
+        private void SetEndlessChoiceVisible(bool visible)
+        {
+            if (this.continueEndlessButton != null)
+            {
+                this.continueEndlessButton.gameObject.SetActive(visible);
+            }
+        }
+
+        public void SetReturnInteractable(bool interactable)
+        {
+            if (this.closeButton != null)
+            {
+                this.closeButton.interactable = interactable;
             }
         }
 
@@ -106,7 +134,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void SpawnRow(bool bindEmpty, RunChoiceSummary choice)
         {
-            var rowObject = UnityEngine.Object.Instantiate(this.choiceRowPrefab, this.choiceContent);
+            var rowObject = UnityEngine.Object.Instantiate(
+                this.choiceRowPrefab,
+                this.choiceContent);
+
             rowObject.SetActive(true);
             this.spawnedRows.Add(rowObject);
 
@@ -155,15 +186,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void OnReturnClicked()
         {
-            this.ReturnToHubClicked?.Invoke();
+            this.CloseClicked?.Invoke();
         }
 
-        private static string FormatDuration(float seconds)
+        private void OnContinueClicked()
         {
-            var total = Mathf.Max(0, Mathf.FloorToInt(seconds));
-            var minutes = total / 60;
-            var secs = total % 60;
-            return $"{minutes:00}:{secs:00}";
+            this.ContinueEndlessClicked?.Invoke();
         }
     }
 }
