@@ -18,11 +18,16 @@ MonoBehaviour:
   effects:
   - {fileID: 2000000001}
   kind: 5
+  requiresVerb: 2
   isUnique: 0
   tags:
   - 2
   maxStacks: 4
-  requiresVerb: 2
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

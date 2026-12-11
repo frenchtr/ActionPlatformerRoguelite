@@ -25,3 +25,8 @@ MonoBehaviour:
   requiresVerb: 0
   excludedIds:
   - the-palm
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

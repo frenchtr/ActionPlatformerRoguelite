@@ -20,6 +20,10 @@ MonoBehaviour:
   requiredRelicId: keen-blade
   effects:
   - {fileID: 2000000001}
+  tags:
+  - 3
+  rarity: 3
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
