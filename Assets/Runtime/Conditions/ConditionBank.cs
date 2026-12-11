@@ -1,17 +1,25 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 {
     /// <summary>
-    /// Holds timed <see cref="ICondition"/> instances for an entity and ticks their lifetimes.
+    /// Holds <see cref="ICondition"/> instances for an entity and ticks their lifetimes.
+    /// A template that persists until removed is ticked, but only leaves through remove, dispel, or clear.
     /// </summary>
     public sealed class ConditionBank : MonoBehaviour, IConditionBank
     {
+        [SerializeField]
+        private ScriptableSignalBus signalBus;
+
         private readonly List<ICondition> conditions = new();
 
         public IReadOnlyList<ICondition> Conditions => this.conditions;
+
+        private ISignalBus Bus => this.signalBus;
 
         public void Apply(IConditionTemplate template, GameObject source)
         {
@@ -39,6 +47,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             {
                 this.RefreshAllDurations(templateId, template.Duration);
             }
+
+            this.PublishChanged();
         }
 
         public bool Remove(ICondition condition)
@@ -54,16 +64,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
                 return false;
             }
 
-            this.RemoveAt(index);
+            this.RemoveAt(index, notify: true);
             return true;
+        }
+
+        public bool Dispel(ICondition condition)
+        {
+            if (condition == null || this.conditions.IndexOf(condition) < 0)
+            {
+                return false;
+            }
+
+            var source = condition is Condition concrete ? concrete.Source : this.gameObject;
+            condition.OnDispelled(this.CreateContext(source, condition, 0f));
+
+            if (this.conditions.IndexOf(condition) < 0)
+            {
+                return true;
+            }
+
+            return this.Remove(condition);
         }
 
         public void Clear()
         {
+            if (this.conditions.Count == 0)
+            {
+                return;
+            }
+
             for (var i = this.conditions.Count - 1; i >= 0; i--)
             {
-                this.RemoveAt(i);
+                this.RemoveAt(i, notify: false);
             }
+
+            this.PublishChanged();
         }
 
         public void Tick(float deltaTime)
@@ -78,17 +113,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
                 var condition = this.conditions[i];
                 var source = condition is Condition concrete ? concrete.Source : this.gameObject;
                 var context = this.CreateContext(source, condition, deltaTime);
+                if (PersistsUntilRemoved(condition))
+                {
+                    condition.OnTicked(context);
+                    continue;
+                }
 
                 condition.RemainingDuration -= deltaTime;
                 condition.OnTicked(context);
-
                 if (condition.RemainingDuration > 0f)
                 {
                     continue;
                 }
 
                 condition.OnExpired(context);
-                this.RemoveAt(i);
+                this.RemoveAt(i, notify: true);
             }
         }
 
@@ -128,14 +167,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             }
         }
 
-        private void RemoveAt(int index)
+        private void RemoveAt(int index, bool notify)
         {
             var condition = this.conditions[index];
             this.conditions.RemoveAt(index);
 
-            // Always invoke OnRemoved when leaving the bank (after OnExpired on natural timeout).
+            // Every exit calls OnRemoved: after OnExpired, after OnDispelled, or on its own for teardown.
             var source = condition is Condition concrete ? concrete.Source : this.gameObject;
             condition.OnRemoved(this.CreateContext(source, condition, 0f));
+
+            if (notify)
+            {
+                this.PublishChanged();
+            }
+        }
+
+        private void PublishChanged()
+        {
+            this.Bus?.Publish(new ConditionBankChangedSignal { Bank = this });
+        }
+
+        private static bool PersistsUntilRemoved(ICondition condition)
+        {
+            if (condition is Condition concrete)
+            {
+                return concrete.StaysUntilRemoved;
+            }
+
+            return condition?.Template is ConditionTemplate template && template.PersistsUntilRemoved;
         }
 
         private EffectContext CreateContext(GameObject source, ICondition condition, float deltaTime)

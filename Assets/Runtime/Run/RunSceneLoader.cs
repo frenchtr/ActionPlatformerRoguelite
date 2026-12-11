@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -112,6 +113,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             Debug.Log("[RunSceneLoader] Hub loaded additively under Gameplay.");
+        }
+
+        /// <summary>
+        /// Unloads Hub and every generated encounter scene, leaving the Gameplay or Run shell.
+        /// </summary>
+        public static async UniTask UnloadGeneratedRunScenesAsync()
+        {
+            var shell = ResolveGameplaySceneName();
+            var pending = new List<AsyncOperation>();
+            for (var i = SceneManager.sceneCount - 1; i >= 0; i--)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (!scene.IsValid() || !RunSceneRetention.ShouldUnloadOnRunReset(scene.name, shell))
+                {
+                    continue;
+                }
+
+                // Also cancel a module whose additive load has not flipped isLoaded yet.
+                var unload = SceneManager.UnloadSceneAsync(scene);
+                if (unload != null)
+                {
+                    pending.Add(unload);
+                }
+            }
+
+            for (var i = 0; i < pending.Count; i++)
+            {
+                while (!pending[i].isDone)
+                {
+                    await UniTask.Yield();
+                }
+            }
         }
 
         /// <summary>

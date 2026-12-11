@@ -38,6 +38,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         public float TelegraphDuration => this.telegraphDuration;
 
+        public float RecoveryDuration => this.recoveryDuration;
+
         /// <summary>
         /// 0 at telegraph start, 1 at telegraph end / after telegraph. Idle returns 0.
         /// </summary>
