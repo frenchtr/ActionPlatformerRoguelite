@@ -64,8 +64,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(bow.Prefab, Is.Not.Null);
             var prefab = bow.Prefab;
             Assert.That(prefab.GetComponent<Ability>(), Is.Null);
-            Assert.That(prefab.GetComponent<WeaponDefense>().ParryRange, Is.EqualTo(3.25f).Within(0.001f));
-            Assert.That(prefab.GetComponent<WeaponDefense>().ChipDamageFraction, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(prefab.GetComponent<WeaponDefense>().ParryRange, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(prefab.GetComponent<WeaponDefense>().ChipDamageFraction, Is.EqualTo(1f).Within(0.001f));
             var shot = prefab.transform.Find(WeaponCast.ShotChildName);
             Assert.That(shot, Is.Not.Null);
             Assert.That(shot.GetComponent<ChargeOnHoldTrigger>().MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));

@@ -3,8 +3,11 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
@@ -388,6 +391,64 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(drawing.IsSwinging, Is.True);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+        }
+
+        [Test]
+        public void Bow_DoesNotParryBlockOrRiposte_AndASwordRestoresDefense()
+        {
+            var parry = this.player.AddComponent<ParryModule>();
+            var block = this.player.AddComponent<BlockModule>();
+            InvokeMessage(parry, "Awake");
+            InvokeMessage(block, "Awake");
+            InvokeMessage(block, "OnEnable");
+            this.weapon.Equip(this.bow);
+
+            Assert.That(parry.ParryRange, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(1f).Within(0.001f));
+
+            var attack = this.enemy.AddComponent<OpenParryAttack>();
+            attack.WorldPosition = this.player.transform.position + Vector3.right;
+            var press = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            };
+            Assert.That(parry.TryParryCandidates(press, new List<IParryableAttack> { attack }), Is.False);
+            Assert.That(attack.DeflectCount, Is.EqualTo(0));
+
+            block.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { BlockHeld = true, BlockDown = true },
+                DeltaTime = 0.016f,
+                FacingSign = 1,
+            });
+            this.playerHealth.Health.TakeDamage(null, 20f, null);
+            Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(80f).Within(0.001f));
+
+            block.ChipDamageFraction = 0f;
+            this.playerHealth.Health.TakeDamage(null, 10f, null);
+            Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(80f).Within(0.001f));
+            block.ChipDamageFraction = 1f;
+
+            var window = new OpenWindow();
+            Assert.That(block.TryArmTimedBlock(window), Is.False);
+            block.FullBlockArmed = true;
+            this.playerHealth.Health.TakeDamage(null, 20f, null);
+            Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(60f).Within(0.001f));
+
+            var riposte = this.enemy.AddComponent<RiposteVulnerabilityBehaviour>();
+            riposte.ArmRiposteVulnerability(1f);
+            this.BeginDraw();
+            this.Draw(0.75f);
+            this.Release();
+            this.FlyUntilHit();
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(70f).Within(0.001f));
+            Assert.That(riposte.IsRiposteVulnerable, Is.True);
+
+            this.weapon.Equip(this.sword);
+            Assert.That(parry.ParryRange, Is.EqualTo(WeaponProfile.Shortsword.ParryRange).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(WeaponProfile.Shortsword.ChipDamageFraction).Within(0.001f));
         }
 
         [Test]
@@ -889,6 +950,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             Assert.That(method, Is.Not.Null, methodName);
             method.Invoke(target, null);
+        }
+
+        private sealed class OpenWindow : IPreImpactDefenseWindowSource
+        {
+            public bool IsInPreImpactDefenseWindow => true;
+
+            public float RemainingPreImpactDefenseWindow => 0.15f;
+        }
+
+        private sealed class OpenParryAttack : MonoBehaviour, IParryableAttack
+        {
+            public int DeflectCount { get; private set; }
+
+            public bool IsInPreImpactDefenseWindow => true;
+
+            public float RemainingPreImpactDefenseWindow => 0.15f;
+
+            public bool IsParryWindowOpen => true;
+
+            public Vector3 WorldPosition { get; set; }
+
+            public CombatMoveId MoveId => CombatMoveId.MeleeSlash;
+
+            public bool TryDeflect(Component parrier)
+            {
+                this.DeflectCount++;
+                return true;
+            }
         }
 
         private sealed class RecordingAudio : IAudioService
