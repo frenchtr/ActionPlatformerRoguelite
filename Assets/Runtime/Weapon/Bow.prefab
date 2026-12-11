@@ -275,8 +275,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4e8a1b73f2d4a6e9c0b5d8f1a7e3c42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponDefense
-  parryRange: 3.25
-  chipDamageFraction: 0.5
+  parryRange: 0
+  chipDamageFraction: 1
 --- !u!114 &982889685188007317
 MonoBehaviour:
   m_ObjectHideFlags: 0

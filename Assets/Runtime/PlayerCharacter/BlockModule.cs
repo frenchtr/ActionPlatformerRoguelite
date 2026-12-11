@@ -11,7 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     /// <summary>
     /// Hold-block defense with chip, plus timed-block arming against the shared pre-impact
-    /// defense window. No stamina. Does not implement parry or riposte.
+    /// defense window. A chip of one blocks nothing, including a timed block.
+    /// No stamina. Does not implement parry or riposte.
     /// <para>
     /// APR-144 owns the Block input + chip baseline; APR-145 owns arming
     /// <see cref="FullBlockArmed"/> when Block starts inside the pre-impact window and is
@@ -171,7 +172,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         /// </summary>
         public bool TryArmTimedBlock(IPreImpactDefenseWindowSource source)
         {
-            if (source == null || !source.IsInPreImpactDefenseWindow)
+            if (this.chipDamageFraction >= 1f || source == null || !source.IsInPreImpactDefenseWindow)
             {
                 return false;
             }
@@ -189,7 +190,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
         {
-            if (!this.isActiveAndEnabled || !this.IsBlocking || amount <= 0f)
+            if (!this.isActiveAndEnabled || !this.IsBlocking || amount <= 0f || this.chipDamageFraction >= 1f)
             {
                 return amount;
             }

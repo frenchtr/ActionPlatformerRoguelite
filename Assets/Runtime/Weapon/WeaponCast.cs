@@ -144,8 +144,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         }
 
         /// <summary>
-        /// Stamps the charged bow. Defense matches the player's authored parry and block,
-        /// so equipping the bow replaces a sword's defense instead of leaving it on.
+        /// Stamps the charged bow. It cannot parry or block, so equipping it
+        /// replaces a sword's defense instead of leaving that defense on.
         /// </summary>
         public static void ApplyBow(GameObject host)
         {
@@ -165,8 +165,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             shot.GetComponent<ImpactShakeEffect>().Force = 0.35f;
 
             var defense = host.GetComponent<WeaponDefense>();
-            defense.SetParryRange(3.25f);
-            defense.SetChipDamageFraction(0.5f);
+            defense.SetParryRange(0f);
+            defense.SetChipDamageFraction(1f);
             ability.AutoBindFromSiblings();
         }
 
