@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         private string playerTag = "Player";
 
         [SerializeField]
-        private string promptPrefix = "[E] Path:";
+        private string promptPrefix = "Path:";
 
         [SerializeField]
         private TextMesh label;

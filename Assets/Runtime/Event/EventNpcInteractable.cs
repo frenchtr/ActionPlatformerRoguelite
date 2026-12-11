@@ -1,5 +1,8 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
@@ -11,8 +14,9 @@ using UnityEngine.InputSystem;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 {
     /// <summary>
-    /// Event NPC. While the player stands in the trigger, press Interact to open a dialog.
-    /// Choosing an option clears the room once and unseals the east exit. No offering.
+    /// Event NPC. While the player stands in the trigger, press Interact to play a conversation.
+    /// Invokes in that conversation run their own listeners. When the conversation ends, the room clears once.
+    /// The NPC cannot be used again.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class EventNpcInteractable : MonoBehaviour
@@ -35,27 +39,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         private string playerTag = "Player";
 
         [SerializeField]
-        private string promptLabel = "[E] Talk";
+        private string promptLabel = "Talk";
 
         [SerializeField]
-        private string npcLine =
-            "Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it.";
+        private ConversationAsset conversation;
 
         [SerializeField]
-        private string optionGrudge = "I carry a grudge.";
+        private RewardService rewardService;
 
         [SerializeField]
-        private string optionWound = "I carry a wound.";
-
-        [SerializeField]
-        private string optionNothing = "I carry nothing at all.";
+        private CompositeOfferingPool offeringPool;
 
         private Collider triggerCollider;
         private InputAction interact;
         private bool playerInRange;
         private bool promptPublished;
         private bool dialogOpen;
+        private bool choiceSpent;
         private bool cleared;
+        private ConversationPlayer activeConversation;
 
         public bool IsCleared => this.cleared;
 
@@ -89,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
         private void Update()
         {
-            if (this.cleared || this.dialogOpen || this.IsInputLocked())
+            if (this.IsUnavailable())
             {
                 this.PublishPrompt(false);
                 return;
@@ -112,26 +114,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
         }
 
         /// <summary>
-        /// Opens the dialog overlay. The room stays sealed until a choice calls <see cref="TryClear"/>.
+        /// Plays the conversation. The room stays sealed until it ends, which calls <see cref="TryClear"/>.
         /// </summary>
         public bool TryOpenDialog()
         {
-            if (this.cleared || this.dialogOpen || this.IsInputLocked())
+            if (this.IsUnavailable())
             {
                 return false;
             }
 
-            if (this.uiService == null
-                || !this.uiService.PushEventDialog(
-                    this.npcLine,
-                    this.optionGrudge,
-                    this.optionWound,
-                    this.optionNothing,
-                    this.OnDialogChosen))
+            if (this.uiService == null || this.conversation == null)
             {
                 return false;
             }
 
+            this.rewardService?.BindPool(this.offeringPool);
+            var player = new ConversationPlayer();
+            var started = player.TryStart(
+                this.conversation,
+                new UiConversationDialog(this.uiService),
+                this.OnConversationFinished);
+            if (!started)
+            {
+                this.rewardService?.ClearPool(this.offeringPool);
+                return false;
+            }
+
+            if (!player.IsRunning)
+            {
+                return true;
+            }
+
+            this.activeConversation = player;
             this.dialogOpen = true;
             this.PublishPrompt(false);
             ISignalBus acceptedBus = this.signalBus;
@@ -139,20 +153,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
             return true;
         }
 
-        private void OnDialogChosen(int optionIndex)
+        private void OnConversationFinished()
         {
-            if (optionIndex < 0 || this.cleared)
+            this.rewardService?.ClearPool(this.offeringPool);
+            this.dialogOpen = false;
+            this.activeConversation = null;
+            if (this.choiceSpent)
             {
                 return;
             }
 
-            this.dialogOpen = false;
+            this.choiceSpent = true;
             this.TryClear();
+        }
+
+        private bool IsUnavailable()
+        {
+            return this.choiceSpent || this.cleared || this.dialogOpen || this.IsInputLocked();
         }
 
         /// <summary>
         /// Publishes one <see cref="RoomClearedSignal"/> for the parent room, the same
-        /// clear combat rooms publish, so the banner, stinger, and gold grant run.
+        /// clear combat rooms publish, so the banner and stinger run. Event clears
+        /// opt into the flat gold purse; combat gold is paid per kill.
         /// A second call does nothing.
         /// </summary>
         public bool TryClear()
@@ -175,6 +198,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
             bus.Publish(new RoomClearedSignal
             {
                 RoomId = roomId,
+                GrantFlatGold = true,
             });
             return true;
         }

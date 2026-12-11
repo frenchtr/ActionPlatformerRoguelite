@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
@@ -14,13 +15,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private readonly IOfferingMenuView view;
         private readonly ISignalBus signalBus;
         private readonly IOfferingPool pool;
-        private readonly IOfferingHost host;
+        private readonly IRunHost host;
         private readonly System.Random random;
         private readonly Action onCloseRequested;
         private readonly int rerollsPerOffering;
 
-        private readonly List<IOffering> currentChoices = new();
-        private readonly List<IOffering> rejected = new();
+        private readonly List<OfferingChoice> currentChoices = new();
+        private readonly List<OfferingChoice> rejected = new();
         private readonly List<int> remainingRerolls = new();
         private IOfferingPool activePool;
         private bool isOpen;
@@ -29,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             IOfferingMenuView view,
             ISignalBus signalBus,
             IOfferingPool pool,
-            IOfferingHost host,
+            IRunHost host,
             System.Random random = null,
             Action onCloseRequested = null,
             int rerollsPerOffering = 0)
@@ -104,10 +105,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             var drawPool = poolOverride ?? this.pool;
-            var drawn = drawPool.Draw(ChoiceCount, this.host, this.random);
+            var drawn = this.DrawChoices(drawPool);
             if (drawn == null || drawn.Count == 0)
             {
-                var hostHint = this.host == null ? " (offering host is null)" : string.Empty;
+                var hostHint = this.host == null ? " (run host is null)" : string.Empty;
                 Debug.LogWarning($"OfferingMenuPresenter: pool drew no offerings.{hostHint}");
                 // Do not leave an empty pausing overlay on the stack.
                 this.onCloseRequested?.Invoke();
@@ -167,7 +168,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
                 return;
             }
 
-            var exclude = new HashSet<IOffering>();
+            var exclude = new HashSet<OfferingChoice>();
             for (var i = 0; i < this.currentChoices.Count; i++)
             {
                 if (this.currentChoices[i] != null)
@@ -185,7 +186,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             var drawn = this.activePool.Draw(1, this.host, this.random, exclude);
-            if (drawn == null || drawn.Count == 0 || drawn[0] == null || exclude.Contains(drawn[0]))
+            if (drawn == null || drawn.Count == 0 || drawn[0] == null || ContainsAsset(exclude, drawn[0]))
             {
                 return;
             }
@@ -201,7 +202,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             this.view.ReplaceCard(index, ToPresentation(drawn[0]), this.remainingRerolls[index] > 0);
         }
 
-        private static OfferingPresentation ToPresentation(IOffering offering)
+        private IReadOnlyList<OfferingChoice> DrawChoices(IOfferingPool drawPool)
+        {
+            if (drawPool is CompositeOfferingPool composite
+                && this.host != null
+                && this.host.TryGet<IDraftSympathy>(out var sympathy)
+                && sympathy.IsArmed)
+            {
+                var candidates = composite.CollectCandidates(this.host);
+                if (DraftLean.TryDraw(
+                        candidates,
+                        sympathy.LeanToward,
+                        sympathy.Drop,
+                        ChoiceCount,
+                        this.random,
+                        out var leaned))
+                {
+                    sympathy.Disarm();
+                    return leaned;
+                }
+            }
+
+            return drawPool.Draw(ChoiceCount, this.host, this.random);
+        }
+
+        private static bool ContainsAsset(IReadOnlyCollection<OfferingChoice> exclude, OfferingChoice choice)
+        {
+            foreach (var item in exclude)
+            {
+                if (item != null && ReferenceEquals(item.Asset, choice.Asset))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static OfferingPresentation ToPresentation(OfferingChoice offering)
         {
             return new OfferingPresentation
             {
@@ -224,14 +262,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             var offering = this.currentChoices[index];
-            offering.Apply(this.host);
-            this.signalBus.Publish(new OfferingTakenSignal
+            if (offering != null && offering.IsBoon)
             {
-                Id = OfferingIds.Of(offering),
-                DisplayName = offering.DisplayName,
-                Description = offering.Description,
-                Icon = offering.Icon,
-                Source = RunChoiceSource.Offering,
+                BoonGrant.ApplyAsReward(offering.Boon, this.host, this.signalBus, RunChoiceSource.Offering);
+            }
+            else
+            {
+                offering?.Apply(this.host);
+            }
+
+            this.signalBus.Publish(new OfferingResolvedSignal
+            {
+                GrantedBoon = offering != null && offering.IsBoon,
             });
             this.CloseChoices();
             this.onCloseRequested?.Invoke();

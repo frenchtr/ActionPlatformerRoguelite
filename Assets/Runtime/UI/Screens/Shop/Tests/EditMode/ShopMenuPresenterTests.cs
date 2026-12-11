@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -74,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
         }
 
         [Test]
-        public void Buy_SpendsGoldAndMarksSold()
+        public void Buy_SpendsGoldAndRestocksTheSlot()
         {
             var view = new FakeView();
             var wallet = new GoldWallet();
@@ -83,7 +84,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 CreateOffering("A"),
                 CreateOffering("B"),
                 CreateOffering("C"),
-                CreateOffering("D"));
+                CreateOffering("D"),
+                CreateOffering("E"),
+                CreateOffering("F"));
             var presenter = new ShopMenuPresenter(
                 view,
                 pool,
@@ -94,16 +97,173 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             presenter.Initialize();
             presenter.Open("Shop");
             var price = view.LastStock[0].Price;
-            view.RaiseItem(0);
+            var bought = view.LastStock[0].Title;
+            var kept = new[]
+            {
+                view.LastStock[1].Title,
+                view.LastStock[2].Title,
+                view.LastStock[3].Title,
+            };
+
+            Assert.IsTrue(presenter.TryBuy(0));
 
             Assert.IsTrue(presenter.IsOpen);
             Assert.AreEqual(100 - price, wallet.Balance);
-            Assert.IsTrue(view.LastStock[0].IsSold);
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            Assert.AreNotEqual(bought, view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[0], view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[1], view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[2], view.LastStock[0].Title);
+            Assert.AreEqual(kept[0], view.LastStock[1].Title);
+            Assert.AreEqual(kept[1], view.LastStock[2].Title);
+            Assert.AreEqual(kept[2], view.LastStock[3].Title);
             presenter.Dispose();
         }
 
         [Test]
-        public void ReopenSameShop_KeepsSoldItems_DoesNotRedraw()
+        public void Buy_Again_RestocksAgain()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(100);
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"),
+                CreateOffering("E"),
+                CreateOffering("F"));
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(1));
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+            view.RaiseItem(0);
+            var firstReplacement = view.LastStock[0].Title;
+            var replacementPrice = view.LastStock[0].Price;
+            var goldAfterFirst = wallet.Balance;
+            var kept = new[]
+            {
+                view.LastStock[1].Title,
+                view.LastStock[2].Title,
+                view.LastStock[3].Title,
+            };
+
+            view.RaiseItem(0);
+
+            Assert.AreEqual(goldAfterFirst - replacementPrice, wallet.Balance);
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            Assert.AreNotEqual(firstReplacement, view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[0], view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[1], view.LastStock[0].Title);
+            Assert.AreNotEqual(kept[2], view.LastStock[0].Title);
+            Assert.AreEqual(kept[0], view.LastStock[1].Title);
+            Assert.AreEqual(kept[1], view.LastStock[2].Title);
+            Assert.AreEqual(kept[2], view.LastStock[3].Title);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Buy_WithOneRestockCharge_SecondPurchaseStaysSold()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(100);
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"),
+                CreateOffering("E"),
+                CreateOffering("F"));
+            SetField(pool, "restocksPerSlot", 1);
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(1));
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+            view.RaiseItem(0);
+            var replacement = view.LastStock[0].Title;
+            var replacementPrice = view.LastStock[0].Price;
+            var goldAfterFirst = wallet.Balance;
+
+            view.RaiseItem(0);
+
+            Assert.AreEqual(goldAfterFirst - replacementPrice, wallet.Balance);
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            Assert.AreEqual(replacement, view.LastStock[0].Title);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Buy_WhenUnaffordable_DoesNotRestock()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"),
+                CreateOffering("E"),
+                CreateOffering("F"));
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(1));
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+            var title = view.LastStock[0].Title;
+            view.RaiseItem(0);
+
+            Assert.AreEqual(0, wallet.Balance);
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            Assert.AreEqual(title, view.LastStock[0].Title);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Buy_WithNoRestockCharges_MarksSold()
+        {
+            var view = new FakeView();
+            var wallet = new GoldWallet();
+            wallet.Add(100);
+            var pool = CreateStockPool(
+                CreateOffering("A"),
+                CreateOffering("B"),
+                CreateOffering("C"),
+                CreateOffering("D"));
+            SetField(pool, "restocksPerSlot", 0);
+            var presenter = new ShopMenuPresenter(
+                view,
+                pool,
+                wallet,
+                new FakeHost(new FakeHasHealth()),
+                random: new System.Random(1));
+
+            presenter.Initialize();
+            presenter.Open("Shop");
+            var title = view.LastStock[0].Title;
+            view.RaiseItem(0);
+
+            Assert.IsTrue(view.LastStock[0].IsSold);
+            Assert.AreEqual(title, view.LastStock[0].Title);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ReopenSameShop_KeepsRestockedSlot_DoesNotRedrawShelf()
         {
             var view = new FakeView();
             var wallet = new GoldWallet();
@@ -113,33 +273,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 CreateOffering("A"),
                 CreateOffering("B"),
                 CreateOffering("C"),
-                CreateOffering("D"));
+                CreateOffering("D"),
+                CreateOffering("E"),
+                CreateOffering("F"));
             var host = new FakeHost(new FakeHasHealth());
             var random = new System.Random(1);
 
             var first = new ShopMenuPresenter(view, pool, wallet, host, ledger, random);
             first.Initialize();
             first.Open("Shop_A");
-            var firstTitles = new[]
+            view.RaiseItem(0);
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            var restocked = new[]
             {
                 view.LastStock[0].Title,
                 view.LastStock[1].Title,
                 view.LastStock[2].Title,
                 view.LastStock[3].Title,
             };
-            view.RaiseItem(0);
-            Assert.IsTrue(view.LastStock[0].IsSold);
             first.Dispose();
 
             var second = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(99));
             second.Initialize();
             second.Open("Shop_A");
 
-            Assert.IsTrue(view.LastStock[0].IsSold);
-            Assert.AreEqual(firstTitles[0], view.LastStock[0].Title);
-            Assert.AreEqual(firstTitles[1], view.LastStock[1].Title);
-            Assert.AreEqual(firstTitles[2], view.LastStock[2].Title);
-            Assert.AreEqual(firstTitles[3], view.LastStock[3].Title);
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            Assert.AreEqual(restocked[0], view.LastStock[0].Title);
+            Assert.AreEqual(restocked[1], view.LastStock[1].Title);
+            Assert.AreEqual(restocked[2], view.LastStock[2].Title);
+            Assert.AreEqual(restocked[3], view.LastStock[3].Title);
 
             second.Dispose();
             UnityEngine.Object.DestroyImmediate(ledger);
@@ -163,6 +325,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             shopA.Initialize();
             shopA.Open("Shop_A");
             view.RaiseItem(0);
+            var shopATitles = new[]
+            {
+                view.LastStock[0].Title,
+                view.LastStock[1].Title,
+                view.LastStock[2].Title,
+                view.LastStock[3].Title,
+            };
             shopA.Dispose();
 
             var shopB = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(2));
@@ -174,7 +343,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             var shopAAgain = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(3));
             shopAAgain.Initialize();
             shopAAgain.Open("Shop_A");
-            Assert.IsTrue(view.LastStock[0].IsSold);
+            Assert.IsFalse(view.LastStock[0].IsSold);
+            Assert.AreEqual(shopATitles[0], view.LastStock[0].Title);
+            Assert.AreEqual(shopATitles[1], view.LastStock[1].Title);
+            Assert.AreEqual(shopATitles[2], view.LastStock[2].Title);
+            Assert.AreEqual(shopATitles[3], view.LastStock[3].Title);
             shopAAgain.Dispose();
 
             UnityEngine.Object.DestroyImmediate(ledger);
@@ -188,13 +361,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             var wallet = new GoldWallet();
             wallet.Add(100);
             var bus = new SignalBus();
-            OfferingTakenSignal? taken = null;
-            bus.Subscribe<OfferingTakenSignal>(signal => taken = signal);
+            BoonGrantedSignal? taken = null;
+            bus.Subscribe<BoonGrantedSignal>(signal => taken = signal);
             var pool = CreateStockPool(
-                CreateOffering("A"),
-                CreateOffering("B"),
-                CreateOffering("C"),
-                CreateOffering("D"));
+                CreateBoon("A"),
+                CreateBoon("B"),
+                CreateBoon("C"),
+                CreateBoon("D"));
             var presenter = new ShopMenuPresenter(
                 view,
                 pool,
@@ -215,7 +388,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             presenter.Dispose();
         }
 
-        private static ShopStockPool CreateStockPool(params OfferingDefinition[] offerings)
+        private static MaxHealthBoon CreateBoon(string displayName)
+        {
+            var boon = ScriptableObject.CreateInstance<MaxHealthBoon>();
+            boon.name = displayName;
+            SetField(boon, "displayName", displayName);
+            SetField(boon, "description", displayName);
+            SetField(boon, "amount", 10f);
+            return boon;
+        }
+
+        private static ShopStockPool CreateStockPool(params ScriptableObject[] offerings)
         {
             var provider = ScriptableObject.CreateInstance<OfferingPool>();
             SetField(provider, "offerings", offerings);
@@ -227,12 +410,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             SetField(pool, "sourcePool", source);
             SetField(pool, "priceTable", prices);
             SetField(pool, "stockCount", 4);
+            SetField(pool, "restocksPerSlot", ShopStockItem.UnlimitedRestocks);
             return pool;
         }
 
-        private static OfferingDefinition CreateOffering(string displayName)
+        private static HealOffering CreateOffering(string displayName)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = displayName;
             SetField(offering, "displayName", displayName);
             SetField(offering, "description", displayName);
@@ -291,7 +475,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             public IHealth Health { get; set; }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly FakeHasHealth hasHealth;
 

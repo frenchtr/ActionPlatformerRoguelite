@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
 {
     /// <summary>
-    /// Reads the Pause action from its own input-asset clone so the gameplay input gate
-    /// cannot swallow the key that closes the menu.
+    /// Reads Pause and UI/Cancel from its own input-asset clone so the gameplay input gate
+    /// cannot swallow the key that opens or resumes the menu.
     /// </summary>
     public sealed class PauseInput : MonoBehaviour
     {
@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
 
         private InputActionAsset runtimeActions;
         private InputAction pauseAction;
+        private InputAction cancelAction;
+        private int shownOnFrame = -1;
 
         private void OnEnable()
         {
@@ -39,11 +41,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
 
         private void Update()
         {
-            if (this.pauseAction == null || !this.pauseAction.WasPressedThisFrame())
-            {
-                return;
-            }
-
             if (this.uiService == null || !this.uiService.IsBound || this.pauseScreen == null)
             {
                 return;
@@ -54,20 +51,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
                 return;
             }
 
-            var active = this.uiService.ActiveScreen;
-            var result = PauseMenuPolicy.Toggle(
-                pauseIsActive: active == this.pauseScreen,
-                otherExclusiveScreen: active != null && active != this.pauseScreen,
-                anyOverlay: this.uiService.OverlayCount > 0);
-
-            switch (result)
+            if (this.pauseAction != null && this.pauseAction.WasPressedThisFrame())
             {
-                case PauseToggleResult.Shown:
-                    this.uiService.Show(this.pauseScreen);
-                    break;
-                case PauseToggleResult.Hidden:
-                    this.uiService.Hide();
-                    break;
+                var active = this.uiService.ActiveScreen;
+                var result = PauseMenuPolicy.Toggle(
+                    pauseIsActive: active == this.pauseScreen,
+                    otherExclusiveScreen: active != null && active != this.pauseScreen,
+                    anyOverlay: this.uiService.OverlayCount > 0);
+
+                switch (result)
+                {
+                    case PauseToggleResult.Shown:
+                        this.uiService.Show(this.pauseScreen);
+                        this.shownOnFrame = Time.frameCount;
+                        break;
+                    case PauseToggleResult.Hidden:
+                        this.uiService.Hide();
+                        break;
+                }
+
+                return;
+            }
+
+            if (this.cancelAction == null || !this.cancelAction.WasPressedThisFrame())
+            {
+                return;
+            }
+
+            var pauseIsActive = this.uiService.ActiveScreen == this.pauseScreen;
+            var openedThisFrame = Time.frameCount == this.shownOnFrame;
+            var settingsOpen = this.pauseScreen.IsSettingsOpen;
+
+            if (PauseMenuPolicy.CloseSettingsOnCancel(pauseIsActive, settingsOpen, openedThisFrame))
+            {
+                this.pauseScreen.CloseSettings();
+                return;
+            }
+
+            if (PauseMenuPolicy.ResumeOnCancel(
+                    pauseIsActive,
+                    returningHome: this.pauseScreen.IsReturningHome,
+                    openedThisFrame,
+                    settingsOpen))
+            {
+                this.uiService.Hide();
             }
         }
 
@@ -94,6 +121,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
             }
 
             this.pauseAction.Enable();
+
+            var uiMap = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
+            this.cancelAction = uiMap != null ? uiMap.FindAction("Cancel", throwIfNotFound: false) : null;
+            if (this.cancelAction == null)
+            {
+                Debug.LogWarning("[PauseInput] Missing Cancel action on the UI map.", this);
+            }
+            else
+            {
+                this.cancelAction.Enable();
+            }
         }
 
         private void UnbindActions()
@@ -102,6 +140,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Pause
             {
                 this.pauseAction.Disable();
                 this.pauseAction = null;
+            }
+
+            if (this.cancelAction != null)
+            {
+                this.cancelAction.Disable();
+                this.cancelAction = null;
             }
 
             if (this.runtimeActions != null)

@@ -1733,11 +1733,10 @@ MonoBehaviour:
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   playerTag: Player
-  promptLabel: '[E] Talk'
-  npcLine: Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it.
-  optionGrudge: I carry a grudge.
-  optionWound: I carry a wound.
-  optionNothing: I carry nothing at all.
+  promptLabel: Talk
+  conversation: {fileID: 7194093555672020370, guid: 67c8cec89405024a09048b3a25f58089, type: 3}
+  rewardService: {fileID: 11400000, guid: 981e35ff466713ee4999b90ee110396b, type: 2}
+  offeringPool: {fileID: 11400000, guid: 047bd6be76e943df81fd522eb62cafcf, type: 2}
 --- !u!65 &2063883664
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -24,7 +24,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
 
             Assert.That(presenter.IsOpen, Is.True);
             Assert.That(view.IsVisible, Is.True);
+            Assert.That(view.LastSpeaker, Is.Empty);
+            Assert.That(view.LastRole, Is.Empty);
             Assert.That(view.LastLine, Is.EqualTo(Line));
+            Assert.That(view.LastVerb, Is.Empty);
             Assert.That(view.LastOptions, Is.Not.Null);
             Assert.That(view.LastOptions.Count, Is.EqualTo(3));
             Assert.That(view.LastOptions[0], Is.EqualTo("I carry a grudge."));
@@ -41,19 +44,137 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
             presenter.Dispose();
         }
 
+        [Test]
+        public void Open_WithReplies_ShowsTheReplyBeforeReportingTheChoice()
+        {
+            var view = new FakeView();
+            int? chosen = null;
+            var presenter = new EventDialogPresenter(view, index => chosen = index);
+            presenter.Initialize();
+            presenter.Open(
+                new EventDialogContent(Line, "I carry a grudge.", "I carry a wound.", "I carry nothing at all."),
+                new[]
+                {
+                    "A sharp thing to carry. Let it sharpen what you swing.",
+                    "Then let the lantern lick it clean.",
+                    "Ah. Then you have room for something borrowed. Do not ask who it belongs to.",
+                });
+
+            view.Raise(2);
+
+            Assert.That(chosen.HasValue, Is.False);
+            Assert.That(presenter.IsOpen, Is.True);
+            Assert.That(view.IsVisible, Is.True);
+            Assert.That(
+                presenter.Line,
+                Is.EqualTo("Ah. Then you have room for something borrowed. Do not ask who it belongs to."));
+            Assert.That(presenter.Options.Count, Is.EqualTo(1));
+            Assert.That(presenter.Options[0], Is.EqualTo(EventDialogPresenter.ContinueLabel));
+            Assert.That(presenter.TryChoose(1), Is.False);
+            Assert.That(chosen.HasValue, Is.False);
+
+            Assert.That(presenter.TryChoose(0), Is.True);
+            Assert.That(chosen, Is.EqualTo(2));
+            Assert.That(presenter.IsOpen, Is.False);
+            Assert.That(view.IsVisible, Is.False);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Open_WithTwoOptions_ReportsTheChosenIndex()
+        {
+            var view = new FakeView();
+            int? chosen = null;
+            var presenter = new EventDialogPresenter(view, index => chosen = index);
+            presenter.Initialize();
+            presenter.Open(new EventDialogContent(Line, new[] { "Stay.", "Go." }));
+
+            Assert.That(view.LastOptions.Count, Is.EqualTo(2));
+            view.Raise(1);
+            Assert.That(chosen, Is.EqualTo(1));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Open_ShowsSpeakerLineAndVerbApart_ReplyClearsTheVerb()
+        {
+            var view = new FakeView();
+            int? chosen = null;
+            var presenter = new EventDialogPresenter(view, index => chosen = index);
+            presenter.Initialize();
+            presenter.Open(
+                new EventDialogContent(
+                    "Then perhaps my final act won't be another death.",
+                    new[] { "Take it." },
+                    "The Lantern Keeper",
+                    "One light left",
+                    "He hands you the sealed letter."),
+                new[] { "Keep it close." });
+
+            Assert.That(view.LastSpeaker, Is.EqualTo("The Lantern Keeper"));
+            Assert.That(view.LastRole, Is.EqualTo("One light left"));
+            Assert.That(view.LastLine, Is.EqualTo("Then perhaps my final act won't be another death."));
+            Assert.That(view.LastVerb, Is.EqualTo("He hands you the sealed letter."));
+            Assert.That(presenter.Speaker, Is.EqualTo("The Lantern Keeper"));
+            Assert.That(presenter.Verb, Is.EqualTo("He hands you the sealed letter."));
+
+            view.Raise(0);
+
+            Assert.That(chosen.HasValue, Is.False);
+            Assert.That(view.LastSpeaker, Is.EqualTo("The Lantern Keeper"));
+            Assert.That(view.LastRole, Is.EqualTo("One light left"));
+            Assert.That(view.LastLine, Is.EqualTo("Keep it close."));
+            Assert.That(view.LastVerb, Is.Empty);
+            Assert.That(presenter.Verb, Is.Empty);
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void Content_AcceptsAVerbWithoutALine()
+        {
+            Assert.That(
+                new EventDialogContent(string.Empty, new[] { "Continue" }, verb: "He hands you the sealed letter.").IsComplete,
+                Is.True);
+            Assert.That(
+                new EventDialogContent(" ", new[] { "Continue" }, verb: " ").IsComplete,
+                Is.False);
+        }
+
+        [Test]
+        public void Content_AcceptsOneToThreeOptions()
+        {
+            Assert.That(new EventDialogContent(Line, new[] { "Stay." }).IsComplete, Is.True);
+            Assert.That(new EventDialogContent(Line, new[] { "Stay.", "Go." }).IsComplete, Is.True);
+            Assert.That(new EventDialogContent(" ", new[] { "Stay." }).IsComplete, Is.False);
+            Assert.That(new EventDialogContent(Line, new[] { "Stay.", " " }).IsComplete, Is.False);
+            Assert.That(new EventDialogContent(Line, System.Array.Empty<string>()).IsComplete, Is.False);
+            Assert.That(
+                new EventDialogContent(Line, new[] { "A", "B", "C", "D" }).IsComplete,
+                Is.False);
+        }
+
         private sealed class FakeView : IEventDialogView
         {
             public event System.Action<int> OptionChosen;
 
             public bool IsVisible { get; private set; }
 
+            public string LastSpeaker { get; private set; }
+
+            public string LastRole { get; private set; }
+
             public string LastLine { get; private set; }
+
+            public string LastVerb { get; private set; }
 
             public IReadOnlyList<string> LastOptions { get; private set; }
 
-            public void Show(string line, IReadOnlyList<string> options)
+            public void Show(string speaker, string role, string line, string verb, IReadOnlyList<string> options)
             {
+                this.LastSpeaker = speaker;
+                this.LastRole = role;
                 this.LastLine = line;
+                this.LastVerb = verb;
                 this.LastOptions = options;
                 this.IsVisible = true;
             }

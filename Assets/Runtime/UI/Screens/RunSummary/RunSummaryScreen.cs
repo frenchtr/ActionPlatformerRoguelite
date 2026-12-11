@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
@@ -19,6 +20,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private RunSummaryPresenter presenter;
         private RunOutcome pendingOutcome;
+        private bool scriptedChoice;
+        private bool suppressNextVictorySummary;
 
         public RunOutcome ShownOutcome => this.pendingOutcome;
 
@@ -40,12 +43,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 onShowRequested: this.ShowSummary,
                 onReturnToHub: this.OnReturnClicked);
             this.presenter.Initialize();
+            this.view.ContinueEndlessClicked += this.OnContinueEndlessClicked;
             this.view.Hide();
         }
 
         private void OnDestroy()
         {
+            if (this.view != null)
+            {
+                this.view.ContinueEndlessClicked -= this.OnContinueEndlessClicked;
+            }
+
             this.presenter?.Dispose();
+        }
+
+        /// <summary>
+        /// Scripted boss clear. <paramref name="summary"/> already includes the banked purse.
+        /// Return to Hub ends the run. Continue stays in the run.
+        /// </summary>
+        public bool TryShowScriptedBossChoice(RunSummaryData summary)
+        {
+            this.scriptedChoice = true;
+            this.ShowSummary(summary);
+            return true;
         }
 
         protected override void OnShown()
@@ -60,12 +80,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void ShowSummary(RunSummaryData summary)
         {
+            if (this.suppressNextVictorySummary && summary.Outcome == RunOutcome.Victory)
+            {
+                return;
+            }
+
             this.pendingOutcome = summary.Outcome;
             Debug.Log(
                 $"[RunSummaryScreen] ShowSummary outcome={summary.Outcome} kills={summary.Kills} currency={summary.CurrencyEarned}",
                 this);
 
-            this.presenter.Present(summary);
+            this.presenter.Present(summary, this.scriptedChoice);
 
             if (this.uiService == null || !this.uiService.IsBound)
             {
@@ -85,8 +110,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
             this.transform.SetAsLastSibling();
         }
 
+        private void OnContinueEndlessClicked()
+        {
+            if (!this.scriptedChoice)
+            {
+                return;
+            }
+
+            this.scriptedChoice = false;
+            this.DismissSummary();
+            ISignalBus bus = this.signalBus;
+            bus?.Publish(new EndlessContinueChoiceSignal(continueRun: true));
+        }
+
         private void OnReturnClicked()
         {
+            if (this.scriptedChoice)
+            {
+                this.scriptedChoice = false;
+                this.suppressNextVictorySummary = true;
+                ISignalBus bus = this.signalBus;
+                bus?.Publish(new EndlessContinueChoiceSignal(continueRun: false));
+                this.suppressNextVictorySummary = false;
+                this.DismissSummary();
+                return;
+            }
+
             // Victory: stay in the current world and walk Boss → Gate → Hub.
             // Death: keep this screen up as a cover while Hub reloads, then dismiss.
             if (this.pendingOutcome == RunOutcome.Death)

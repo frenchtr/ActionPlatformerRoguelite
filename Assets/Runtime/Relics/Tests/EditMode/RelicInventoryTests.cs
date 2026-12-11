@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -10,6 +11,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
 {
@@ -36,13 +38,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             var relic = CreateRelic("iron-heart");
             Assert.IsTrue(inventory.TryAdd(relic));
             var host = new FakeHost(inventory: inventory);
-            Assert.IsFalse(relic.CanOffer(host));
+            Assert.IsFalse(relic.CanApply(host));
 
             inventory.Clear();
 
             Assert.AreEqual(0, inventory.Relics.Count);
             Assert.IsFalse(inventory.Owns(relic));
-            Assert.IsTrue(relic.CanOffer(host));
+            Assert.IsTrue(relic.CanApply(host));
             Assert.IsTrue(inventory.TryAdd(relic));
         }
 
@@ -55,11 +57,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             inventory.TryAdd(owned);
 
             var host = new FakeHost(inventory: inventory, weapon: new FakeWeapon(10f));
-            var provider = ScriptableObject.CreateInstance<RelicOfferingProvider>();
+            var provider = ScriptableObject.CreateInstance<RelicBoonProvider>();
             SetField(provider, "relics", new[] { owned, available });
 
-            var into = new List<IOffering>();
-            provider.CollectCandidates(host, into);
+            var into = new List<IBoon>();
+            provider.CollectBoons(host, into);
 
             Assert.AreEqual(1, into.Count);
             Assert.AreSame(available, into[0]);
@@ -196,6 +198,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             {
             }
 
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
             public void AddActiveDuration(float amount)
             {
             }
@@ -268,6 +274,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             {
             }
 
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
             public void AddActiveDuration(float amount)
             {
             }
@@ -298,7 +308,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IHasHealth health;
