@@ -356,7 +356,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole.Commands
                 return $"Relic definition '{id}' not found.";
             }
 
-            if (!DebugConsolePlayerResolver.TryResolveOfferingHost(out var host))
+            if (!DebugConsolePlayerResolver.TryResolveRunHost(out var host))
             {
                 return "Offering host not found.";
             }

@@ -68,6 +68,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 
         public UIController Controller => this.controller;
 
+        /// <summary>
+        /// Parents developer UI onto the System layer so it draws and raycasts with that layer
+        /// instead of living on a DontDestroyOnLoad canvas of its own.
+        /// </summary>
+        public void AttachSystemContent(RectTransform content)
+        {
+            if (content == null || this.systemLayer == null)
+            {
+                return;
+            }
+
+            this.systemLayer.Attach(content);
+        }
+
         public MetaShopScreen MetaShopScreen => this.metaShopScreen;
 
         public StartingWeaponScreen StartingWeaponScreen => this.startingWeaponScreen;
@@ -270,12 +284,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             Action<int> onChosen,
             IReadOnlyList<string> replies = null)
         {
+            return this.PushEventDialog(line, new[] { optionA, optionB, optionC }, onChosen, replies);
+        }
+
+        public bool PushEventDialog(
+            string line,
+            IReadOnlyList<string> options,
+            Action<int> onChosen,
+            IReadOnlyList<string> replies = null,
+            string speaker = null,
+            string role = null,
+            string verb = null)
+        {
             if (this.controller == null || this.eventDialogScreen == null)
             {
                 return false;
             }
 
-            var content = new EventDialogContent(line, optionA, optionB, optionC);
+            var content = new EventDialogContent(line, options, speaker, role, verb);
             if (!content.IsComplete)
             {
                 return false;

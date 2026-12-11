@@ -68,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.FloatingText
                 return;
             }
 
-            this.view.Show(point.Value, label, style);
+            this.view.Show(point.Value, label, style, target);
         }
 
         private static bool TryFormat(float amount, out string label)

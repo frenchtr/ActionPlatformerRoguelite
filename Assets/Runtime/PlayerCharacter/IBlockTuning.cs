@@ -6,6 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         void CaptureBaseline();
 
+        void SetBaseline(float chipDamageFraction);
+
         void ResetTuning();
     }
 }

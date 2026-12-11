@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
@@ -9,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 {
@@ -81,11 +83,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             inventory.TryAdd(CreateOwnedRelic("keen-blade"));
             var host = new FakeHost(inventory, new FakeWeapon(10f), new FakeAbility(4f), new EvolutionState());
 
-            var provider = ScriptableObject.CreateInstance<EvolveOfferingProvider>();
+            var provider = ScriptableObject.CreateInstance<EvolveBoonProvider>();
             SetField(provider, "evolutions", new[] { weaponEvo, abilityEvo });
 
-            var into = new List<IOffering>();
-            provider.CollectCandidates(host, into);
+            var into = new List<IBoon>();
+            provider.CollectBoons(host, into);
 
             Assert.AreEqual(1, into.Count);
             Assert.AreSame(weaponEvo, into[0]);
@@ -168,7 +170,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             public string Description => this.Id;
             public Sprite Icon => null;
 
-            public void OnAcquired(IOfferingHost host)
+            public void OnAcquired(IRunHost host)
             {
             }
         }
@@ -201,6 +203,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 
 
             public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
             {
             }
 
@@ -271,6 +277,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             {
             }
 
+            public void ReduceWindupDuration(float amount)
+            {
+            }
+
             public void AddActiveDuration(float amount)
             {
             }
@@ -301,7 +311,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
             }
         }
 
-        private sealed class FakeHost : IOfferingHost
+        private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IWeaponLoadout weapon;
