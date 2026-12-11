@@ -127,10 +127,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(FindArrow(), Is.Null);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
 
-            this.Step(0.04f);
+            var recovery = this.player.GetComponentInChildren<TimedRecovery>().Duration;
+            this.Step(recovery * 0.5f);
             Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
 
-            this.Step(WeaponModule.BowChainRecoveryDuration);
+            this.Step(recovery);
             var second = FindArrow();
             Assert.That(second, Is.Not.Null);
             Assert.That(second.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
@@ -138,7 +140,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.ReleaseTap();
             Assert.That(FindArrow(), Is.Null);
-            this.Step(WeaponModule.BowChainRecoveryDuration);
+            this.Step(recovery * 0.5f);
+            Assert.That(FindArrow(), Is.Null);
+            this.Step(recovery);
             Assert.That(FindArrow(), Is.Not.Null);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
         }
@@ -154,7 +158,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
 
-            this.Draw(WeaponModule.BowChainRecoveryDuration);
+            var recovery = this.player.GetComponentInChildren<TimedRecovery>().Duration;
+            this.Draw(recovery * 0.5f);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+
+            this.Draw(recovery);
 
             Assert.That(this.weapon.IsDrawing, Is.True);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
