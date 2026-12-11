@@ -27,6 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public Func<CombatMoveId> MoveId = () => CombatMoveId.None;
 
+        public Func<Component> Source = () => null;
+
         public Func<Vector3> WorldPosition = () => Vector3.zero;
 
         public Func<ISignalBus> Bus = () => null;
@@ -78,6 +80,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
         private IAttackMotion motion;
         private IAttackDelivery delivery;
         private float activeDuration;
+        private Vector3 fallbackCenter;
+        private Vector3 fallbackSize;
+        private bool hasFallbackVolume;
 
         public AttackTimeline(TelegraphAttackScheduler scheduler, HashSet<int> hitTargetsThisSwing)
         {
@@ -102,6 +107,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                     this.indicatorDriver.Active = value;
                 }
             }
+        }
+
+        public int ActiveDamageZoneCount
+        {
+            get
+            {
+                if (!this.IsDangerousPhase)
+                {
+                    return 0;
+                }
+
+                if (this.shape != null && this.shape.DamageZoneCount > 0)
+                {
+                    return this.shape.DamageZoneCount;
+                }
+
+                return this.hasFallbackVolume ? 1 : 0;
+            }
+        }
+
+        public bool TryCopyActiveDamageZone(int index, out Vector3 center, out Vector3 size)
+        {
+            center = default;
+            size = default;
+            if (!this.IsDangerousPhase || index < 0)
+            {
+                return false;
+            }
+
+            if (this.shape != null && index < this.shape.DamageZoneCount)
+            {
+                this.shape.CopyDamageZone(index, out center, out size);
+                return true;
+            }
+
+            if (index == 0 && this.hasFallbackVolume)
+            {
+                center = this.fallbackCenter;
+                size = this.fallbackSize;
+                return true;
+            }
+
+            return false;
         }
 
         public void SetParts(
@@ -175,6 +223,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
             if (this.scheduler.JustEnteredRecovery)
             {
+                this.ClearFallbackVolume();
                 this.Host.AttackFeedback()?.HideActive();
                 this.motion?.OnRecoveryEnter();
                 this.Host.OnRecoveryEnter();
@@ -208,6 +257,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public void Cancel()
         {
+            this.ClearFallbackVolume();
             this.UnregisterParryable();
             this.Host.ParryWindowIndicator()?.Hide();
             this.scheduler.Cancel();
@@ -228,6 +278,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public void ShowTelegraph(Vector3 worldCenter, Vector3 size)
         {
+            this.fallbackCenter = worldCenter;
+            this.fallbackSize = size;
+            this.hasFallbackVolume = true;
             var visual = this.Host.TelegraphVisual();
             if (visual == null)
             {
@@ -249,6 +302,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public void UpdateTelegraphLayout(Vector3 worldCenter, Vector3 size)
         {
+            this.fallbackCenter = worldCenter;
+            this.fallbackSize = size;
+            this.hasFallbackVolume = true;
             if (this.ActiveAttackIndicator != null && this.ActiveAttackIndicator.IsShowing)
             {
                 this.ActiveAttackIndicator.Show(
@@ -263,8 +319,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             }
         }
 
+        private bool IsDangerousPhase =>
+            this.scheduler.IsBusy
+            && (this.scheduler.Phase == AttackExecutionPhase.Telegraph
+                || this.scheduler.Phase == AttackExecutionPhase.Active);
+
+        private void ClearFallbackVolume()
+        {
+            this.hasFallbackVolume = false;
+        }
+
         private void FinishCycle()
         {
+            this.ClearFallbackVolume();
             this.UnregisterParryable();
             this.Host.ParryWindowIndicator()?.Hide();
             this.Host.TelegraphVisual()?.HideAll();
@@ -299,6 +366,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                 MoveId = this.Host.MoveId(),
                 Phase = phase,
                 WorldPosition = this.Host.WorldPosition(),
+                Source = this.Host.Source(),
             };
 
             this.Host.Bus()?.Publish(signal);

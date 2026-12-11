@@ -20,6 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
         [UnityTest]
         public IEnumerator EliteEncounter_Clear_PublishesRoomCleared_AndPushesOffering_WithoutEndingRun()
         {
+            EncounterBudgetHost.Shared?.Fill();
             var busAsset = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var bus = (ISignalBus)busAsset;
             var cleared = new List<RoomClearedSignal>();
@@ -45,6 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
 
             var elitePrefab = new GameObject("ElitePrefab");
             elitePrefab.AddComponent<HealthBehaviour>();
+            elitePrefab.AddComponent<EliteMarker>();
             elitePrefab.SetActive(false);
 
             var escortPrefab = new GameObject("EscortPrefab");
@@ -53,6 +55,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
 
             var root = new GameObject("EliteEncounter");
             root.SetActive(false);
+            var shell = root.AddComponent<TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room>();
+            shell.Configure(
+                TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.RoomType.Elite,
+                EliteEncounterDirector.DefaultRoomId);
             var eliteSpawn = new GameObject("EliteSpawn").transform;
             eliteSpawn.SetParent(root.transform);
             var escort0 = new GameObject("Escort0").transform;
@@ -61,15 +67,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             var escort1 = new GameObject("Escort1").transform;
             escort1.SetParent(root.transform);
             escort1.localPosition = new Vector3(2f, 0f, 0f);
+            var spare0 = new GameObject("Spare0").transform;
+            spare0.SetParent(root.transform);
+            spare0.localPosition = new Vector3(-4f, 0f, 0f);
+            var spare1 = new GameObject("Spare1").transform;
+            spare1.SetParent(root.transform);
+            spare1.localPosition = new Vector3(4f, 0f, 0f);
+
+            var table = ScriptableObject.CreateInstance<SpawnTable>();
+            SetField(
+                table,
+                "entries",
+                new[]
+                {
+                    new SpawnTableEntry
+                    {
+                        Prefab = escortPrefab,
+                        Cost = 1,
+                        Priority = 1,
+                    },
+                    new SpawnTableEntry
+                    {
+                        Prefab = elitePrefab,
+                        Cost = 4,
+                        Priority = 0,
+                    },
+                });
+            var slash = ScriptableObject.CreateInstance<Formation>();
+            SetField(slash, "members", new[]
+            {
+                new FormationMember { Prefab = escortPrefab, Ratio = 1 },
+            });
+            var eliteFormation = ScriptableObject.CreateInstance<Formation>();
+            SetField(eliteFormation, "members", new[]
+            {
+                new FormationMember { Prefab = elitePrefab, Required = true, Ratio = 1 },
+                new FormationMember { Prefab = escortPrefab, Ratio = 1 },
+            });
 
             var director = root.AddComponent<EliteEncounterDirector>();
-            SetField(director, "roomId", EliteEncounterDirector.DefaultRoomId);
-            SetField(director, "elitePrefab", elitePrefab);
-            SetField(director, "eliteSpawnPoint", eliteSpawn);
-            SetField(director, "escortPrefab", escortPrefab);
-            SetField(director, "escortSpawnPoints", new[] { escort0, escort1 });
+            SetField(director, "spawnTable", table);
+            SetField(director, "formations", new[] { eliteFormation, slash });
+            SetField(director, "maximumBudget", 6);
+            SetField(director, "spawnPoints", new[] { eliteSpawn, escort0, escort1, spare0, spare1 });
             SetField(director, "signalBus", busAsset);
             SetField(director, "startOnEnable", false);
+            SetField(director, "beginOnRoomEnter", false);
+            SetField(director, "telegraphSeconds", 0f);
 
             // Assign signalBus on prefab HealthBehaviours before instantiate.
             SetField(elitePrefab.GetComponent<HealthBehaviour>(), "signalBus", busAsset);
@@ -79,37 +123,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             director.BeginEncounter();
             yield return null;
 
-            Assert.That(director.AliveCount, Is.EqualTo(3));
+            Assert.That(director.AliveCount, Is.GreaterThan(0));
 
-            var spawned = Object.FindObjectsByType<HealthBehaviour>(FindObjectsSortMode.None);
-            foreach (var hb in spawned)
+            for (var wave = 0; wave < 8 && !director.IsCleared; wave++)
             {
-                if (hb == null || hb.gameObject == playerGo)
+                var spawned = Object.FindObjectsByType<HealthBehaviour>(FindObjectsSortMode.None);
+                foreach (var hb in spawned)
                 {
-                    continue;
+                    if (hb == null || hb.gameObject == playerGo)
+                    {
+                        continue;
+                    }
+
+                    if (hb.Health == null)
+                    {
+                        continue;
+                    }
+
+                    // Skip inactive prefab templates.
+                    if (!hb.gameObject.activeInHierarchy)
+                    {
+                        continue;
+                    }
+
+                    hb.Health.TakeDamage(null, 999f, null);
                 }
 
-                if (hb.Health == null)
-                {
-                    continue;
-                }
-
-                // Skip inactive prefab templates.
-                if (!hb.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                hb.Health.TakeDamage(null, 999f, null);
+                yield return null;
+                yield return new WaitForFixedUpdate();
+                yield return null;
             }
-
-            yield return null;
-            yield return new WaitForFixedUpdate();
-            yield return null;
 
             Assert.That(director.IsCleared, Is.True);
             Assert.That(cleared.Count, Is.EqualTo(1));
             Assert.That(cleared[0].RoomId, Is.EqualTo(EliteEncounterDirector.DefaultRoomId));
+            Assert.That(cleared[0].SuppressClearFanfare, Is.True);
+            Assert.That(cleared[0].HoldExit, Is.True);
             Assert.That(offered, Is.EqualTo(1));
             Assert.That(flow.RewardGranted, Is.True);
             Assert.That(tracker.HasEnded, Is.False);
@@ -118,6 +167,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             Object.Destroy(root);
             Object.Destroy(elitePrefab);
             Object.Destroy(escortPrefab);
+            Object.Destroy(table);
+            Object.Destroy(slash);
+            Object.Destroy(eliteFormation);
             Object.Destroy(playerGo);
             Object.Destroy(busAsset);
             Object.Destroy(wallet);

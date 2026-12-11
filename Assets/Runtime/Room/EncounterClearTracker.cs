@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public bool HasPublishedCleared => this.publishedCleared;
 
+        public string RoomId => this.roomId;
+
         public void Configure(ISignalBus signalBus, string roomId)
         {
             this.bus = signalBus;
@@ -66,7 +68,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// Publishes <see cref="RoomClearedSignal"/> at most once when <paramref name="isCleared"/>
         /// is true and publish is not suppressed (e.g. endless wave mode).
         /// </summary>
-        public bool TryPublishCleared(bool isCleared, bool suppressPublish = false, bool suppressClearFanfare = false)
+        public bool TryPublishCleared(
+            bool isCleared,
+            bool suppressPublish = false,
+            bool suppressClearFanfare = false,
+            bool holdExit = false)
         {
             if (suppressPublish || this.publishedCleared || !isCleared)
             {
@@ -78,6 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             {
                 RoomId = this.roomId,
                 SuppressClearFanfare = suppressClearFanfare,
+                HoldExit = holdExit,
             });
             return true;
         }

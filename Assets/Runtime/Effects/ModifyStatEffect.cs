@@ -10,10 +10,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
         private readonly IModifierGroup group;
 
         public ModifyStatEffect(
+            EffectSituation situation,
             EffectStatTarget statTarget,
             ModifierStackingMode mode,
             float value,
             IModifierGroup group)
+            : base(situation)
         {
             this.statTarget = statTarget;
             this.mode = mode;
@@ -21,16 +23,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
             this.group = group ?? new PriorityModifierGroup(0);
         }
 
-        protected override void ApplyEffect(EffectContext context)
+        protected override void InvokeEffect()
         {
-            var stat = EffectStatResolver.ResolveStat(context.Target, this.statTarget);
+            var stat = EffectStatResolver.ResolveStat(this.Situation.Subject, this.statTarget);
             if (stat == null || this.value == 0f)
             {
                 return;
             }
 
-            var source = context.Condition != null ? (object)context.Condition : context.Source;
-            stat.AddModifier(new StatModifier(this.group, this.mode, this.value, source));
+            stat.AddModifier(new StatModifier(this.group, this.mode, this.value, this.Situation.Source));
         }
     }
 }
