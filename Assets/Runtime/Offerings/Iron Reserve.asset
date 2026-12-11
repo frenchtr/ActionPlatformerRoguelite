@@ -18,7 +18,7 @@ MonoBehaviour:
   effects:
   - {fileID: 2000000001}
   effectType: 1
-  amount: 5
+  amount: 15
   isUnique: 0
 --- !u!114 &2000000001
 MonoBehaviour:
@@ -34,6 +34,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
   statTarget: 1
   mode: 0
-  value: 5
+  value: 15
   modifierGroup: {fileID: 0}
   fallbackGroupPriority: 0

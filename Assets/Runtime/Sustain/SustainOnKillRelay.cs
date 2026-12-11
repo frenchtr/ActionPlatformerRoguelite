@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain
 
         public void Add(float health, float mana)
         {
-            if (health == 0f && mana == 0f)
+            if (!SustainCaps.TryFit(this.entries, ref health, ref mana))
             {
                 return;
             }

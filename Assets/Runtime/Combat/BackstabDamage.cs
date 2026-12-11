@@ -64,12 +64,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat
         }
 
         /// <summary>
+        /// Same facing test as <see cref="IsBehind(IDamageSource, Component)"/> for health targets.
+        /// </summary>
+        public static bool HitsBehind(IDamageSource source, IHasHealth target)
+        {
+            return target is Component victim && IsBehind(source, victim);
+        }
+
+        /// <summary>
         /// Uses each body's <see cref="CharacterMovementController"/> when one is present.
         /// A victim with no facing takes the unscaled amount.
         /// </summary>
         public static float Resolve(IDamageSource source, IHasHealth target, float amount)
         {
-            if (amount <= 0f || target is not Component victim || !IsBehind(source, victim))
+            if (amount <= 0f || !HitsBehind(source, target))
             {
                 return amount;
             }

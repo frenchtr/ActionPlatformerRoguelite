@@ -19,6 +19,8 @@ MonoBehaviour:
   - {fileID: 2000000001}
   amount: 0
   isUnique: 0
+  tags:
+  - 5
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33,6 +35,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
   statTarget: 4
   mode: 0
-  value: 2
+  value: 6
   modifierGroup: {fileID: 0}
   fallbackGroupPriority: 0
