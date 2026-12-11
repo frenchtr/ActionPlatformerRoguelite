@@ -20,6 +20,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         [SerializeField]
         private float maxSpeed = 24f;
 
+        /// <summary>
+        /// Downward acceleration for a tap. A full draw uses none of it.
+        /// </summary>
+        [SerializeField]
+        private float tapDropAcceleration = 12f;
+
         [SerializeField]
         private float lifetime = 0.6f;
 
@@ -54,6 +60,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             get => this.maxSpeed;
             set => this.maxSpeed = Mathf.Max(0f, value);
+        }
+
+        public float TapDropAcceleration
+        {
+            get => this.tapDropAcceleration;
+            set => this.tapDropAcceleration = Mathf.Max(0f, value);
         }
 
         public float Lifetime

@@ -191,6 +191,7 @@ MonoBehaviour:
   minDamageFraction: 0.35
   minSpeed: 8
   maxSpeed: 24
+  tapDropAcceleration: 12
   lifetime: 0.6
   hitboxSize: {x: 0.4, y: 0.4, z: 0.6}
   hitMask:

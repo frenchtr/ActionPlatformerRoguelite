@@ -32,6 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 Origin = context.AimData.Origin,
                 Direction = direction,
                 Speed = Mathf.Lerp(shot.MinSpeed, shot.MaxSpeed, charge),
+                DropAcceleration = shot.TapDropAcceleration * (1f - charge),
                 Lifetime = shot.Lifetime,
                 Damage = damage,
                 HitboxSize = shot.HitboxSize,

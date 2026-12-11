@@ -10,14 +10,17 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 {
     /// <summary>
-    /// Face-aimed shot. Travels in a straight line, damages the first other health target, and stops on a wall.
+    /// Face-aimed shot. A partial draw drops as it flies. A full draw stays level.
+    /// Damages the first other health target and stops on a wall. A miss despawns at the end of its lifetime.
     /// </summary>
     public sealed class ArrowProjectile : MonoBehaviour
     {
         private static readonly Collider[] Hits = new Collider[16];
 
         private Vector3 direction = Vector3.right;
+        private Vector3 velocity = Vector3.right;
         private float speed;
+        private float dropAcceleration;
         private float lifetime;
         private float damage;
         private Vector3 hitboxSize = new(0.4f, 0.4f, 0.6f);
@@ -64,6 +67,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var arrow = go.AddComponent<ArrowProjectile>();
             arrow.direction = direction;
             arrow.speed = Mathf.Max(0f, launch.Speed);
+            arrow.dropAcceleration = Mathf.Max(0f, launch.DropAcceleration);
+            arrow.velocity = direction * arrow.speed;
             arrow.lifetime = Mathf.Max(0f, launch.Lifetime);
             arrow.damage = Mathf.Max(0f, launch.Damage);
             arrow.hitboxSize = launch.HitboxSize;
@@ -87,7 +92,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             var step = Mathf.Max(0f, deltaTime);
             this.age += step;
-            var distance = this.speed * step;
+            this.velocity += Vector3.down * this.dropAcceleration * step;
+            if (this.velocity.sqrMagnitude > 0.0001f)
+            {
+                this.direction = this.velocity.normalized;
+                var up = Mathf.Abs(this.direction.y) > 0.99f ? Vector3.forward : Vector3.up;
+                this.transform.rotation = Quaternion.LookRotation(this.direction, up);
+            }
+
+            var distance = this.velocity.magnitude * step;
             var span = Mathf.Max(0.05f, Mathf.Max(this.hitboxSize.x, this.hitboxSize.z));
             var steps = Mathf.Max(1, Mathf.CeilToInt(distance / span));
             var slice = distance / steps;
@@ -385,6 +398,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public Vector3 Origin;
         public Vector3 Direction;
         public float Speed;
+        public float DropAcceleration;
         public float Lifetime;
         public float Damage;
         public Vector3 HitboxSize;

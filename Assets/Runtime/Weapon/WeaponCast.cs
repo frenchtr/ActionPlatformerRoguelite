@@ -159,6 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             bowShot.MinDamageFraction = 0.35f;
             bowShot.MinSpeed = 8f;
             bowShot.MaxSpeed = 24f;
+            bowShot.TapDropAcceleration = 12f;
             bowShot.Lifetime = 0.6f;
             bowShot.HitboxSize = new Vector3(0.4f, 0.4f, 0.6f);
             shot.GetComponent<ImpactShakeEffect>().Force = 0.35f;
