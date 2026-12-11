@@ -74,11 +74,13 @@ public static class BuildEnchantedForestRest
             }
         }
 
-        for (var x = -HalfWidth + 0.5f; x <= HalfWidth - 0.5f; x += 2.5f)
-        {
-            var tile = Mathf.Abs(x % 5f) < 0.1f ? "SM_Env_Footpath_02" : "SM_Env_Footpath_01";
-            Place(tile, new Vector3(x, 0f, 1.0f), Vector3.zero, parent, "PolygonElvenRealm");
-        }
+        // Exit stubs only — snap plane is ±HalfWidth on y=0 / z≈0 so abutting
+        // segments meet cleanly (same language as OutdoorArena). Couplers live farther out.
+        ClearNamed(parent, "EdgePaths");
+        RemoveTrackFootpaths(parent, HalfWidth);
+        var edgePaths = Group("EdgePaths", parent);
+        PlaceExitStubs(edgePaths, HalfWidth);
+        EnsureSnapMarkers(parent.root, HalfWidth);
     }
 
     static void BuildGates(Transform parent)
@@ -282,6 +284,80 @@ public static class BuildEnchantedForestRest
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         return go.transform;
+    }
+
+    // Mirrors KitbashSegmentPath (script run cannot see sibling AgentScripts files).
+    const float PathZ = 1.25f;
+    const float PathStep = 2.5f;
+    const float EdgePad = 1f;
+    const float StubInward = 5f;
+
+    static void ClearNamed(Transform root, string childName)
+    {
+        var existing = root.Find(childName);
+        if (existing != null)
+        {
+            Object.DestroyImmediate(existing.gameObject);
+        }
+    }
+
+    static void EnsureSnapMarkers(Transform root, float halfWidth)
+    {
+        ClearNamed(root, "SnapWest");
+        ClearNamed(root, "SnapEast");
+        var west = new GameObject("SnapWest");
+        west.transform.SetParent(root, false);
+        west.transform.position = new Vector3(-halfWidth, 0f, 0f);
+        var east = new GameObject("SnapEast");
+        east.transform.SetParent(root, false);
+        east.transform.position = new Vector3(halfWidth, 0f, 0f);
+    }
+
+    static void PlaceExitStubs(Transform parent, float halfWidth)
+    {
+        PlacePathRange(parent, -halfWidth - EdgePad, -halfWidth + StubInward);
+        PlacePathRange(parent, halfWidth - StubInward, halfWidth + EdgePad);
+    }
+
+    static void PlacePathRange(Transform parent, float xMin, float xMax)
+    {
+        var index = Mathf.RoundToInt(xMin / PathStep);
+        for (var x = xMin; x <= xMax + 0.01f; x += PathStep)
+        {
+            var name = Mathf.Abs(index) % 2 == 0 ? "SM_Env_Footpath_01" : "SM_Env_Footpath_02";
+            Place(name, new Vector3(x, 0f, PathZ), Vector3.zero, parent, "PolygonElvenRealm");
+            index++;
+        }
+    }
+
+    static void RemoveTrackFootpaths(Transform searchRoot, float halfWidth)
+    {
+        var toRemove = new List<GameObject>();
+        foreach (var transform in searchRoot.GetComponentsInChildren<Transform>(true))
+        {
+            if (!transform.name.StartsWith("SM_Env_Footpath"))
+            {
+                continue;
+            }
+
+            var x = transform.position.x;
+            if (x < -halfWidth - EdgePad - 1f || x > halfWidth + EdgePad + 1f)
+            {
+                continue;
+            }
+
+            if (Mathf.Abs(transform.position.z - PathZ) > 1.25f && Mathf.Abs(transform.position.z - 1.05f) > 0.4f)
+            {
+                continue;
+            }
+
+            toRemove.Add(transform.gameObject);
+        }
+
+        foreach (var go in toRemove)
+        {
+            Object.DestroyImmediate(go);
+        }
     }
 
     static GameObject Place(string name, Vector3 position, Vector3 euler, Transform parent, string pack)
