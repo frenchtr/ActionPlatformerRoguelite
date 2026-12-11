@@ -28,6 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Playtest
             var command = this.pending;
             this.pending.JumpDown = false;
             this.pending.DashDown = false;
+            this.pending.BackstepDown = false;
             this.pending.AttackDown = false;
             this.pending.AbilityDown = false;
             this.pending.BlockDown = false;

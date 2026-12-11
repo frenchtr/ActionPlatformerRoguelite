@@ -15,5 +15,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         void PushLock(string reason);
 
         void PopLock(string reason);
+
+        /// <summary>
+        /// Advances deferred unlock timers. No-op for gates that unlock immediately.
+        /// </summary>
+        void Tick();
     }
 }

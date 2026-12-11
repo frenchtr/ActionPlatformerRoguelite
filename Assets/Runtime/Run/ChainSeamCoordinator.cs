@@ -43,6 +43,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>Raised after the wired room unlocks inhabitants (or trailing-hub check is ready).</summary>
         public Action RoomEnteredAfterUnlock { get; set; }
 
+        /// <summary>
+        /// Raised with the chain index and module about to unlock, before inhabitants wake.
+        /// </summary>
+        public Action<int, LevelModule> BeforeInhabitantsUnlock { get; set; }
+
         public Task WireAdvanceListenerAsync()
         {
             return this.WireAdvanceListenerAsync(this.CurrentStreamingEpoch());
@@ -240,6 +245,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 return;
             }
 
+            this.BeforeInhabitantsUnlock?.Invoke(gateIndex + 1, nextModule);
+
             var room = nextModule.GetComponent<RoomModule>()
                        ?? nextModule.GetComponentInChildren<RoomModule>(true);
             if (room != null)
@@ -286,6 +293,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             // Rooms wired directly (no Gate seam) still unlock on enter.
+            var module = room.GetComponentInParent<LevelModule>(true);
+            this.BeforeInhabitantsUnlock?.Invoke(this.navigator.WiredAdvanceTargetIndex, module);
             room.UnlockInhabitants();
             this.RoomEnteredAfterUnlock?.Invoke();
         }

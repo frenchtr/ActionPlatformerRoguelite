@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         public float PillarRadiusAt(int index)
         {
             var marker = this.Find(index);
-            return marker == null ? 0f : marker.Progress * this.coverRadius;
+            return marker == null ? 0f : marker.Progress * marker.CoverRadius;
         }
 
         public float OpacityAt(int index)
@@ -68,7 +68,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             float circleDiameter,
             float pillarHeight,
             float warningSeconds = SpawnTelegraphTiming.WarningSeconds,
-            float staggerSeconds = 0f)
+            float staggerSeconds = 0f,
+            IReadOnlyList<float> coverRadii = null)
         {
             this.Clear();
             this.coverRadius = Mathf.Max(0.05f, coverRadius);
@@ -81,9 +82,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             var material = this.ResolveMaterial();
-            var diameter = Mathf.Max(circleDiameter, this.coverRadius * 2f + 0.4f);
             for (var i = 0; i < positions.Count; i++)
             {
+                var markerRadius = this.coverRadius;
+                if (coverRadii != null && i < coverRadii.Count && coverRadii[i] > 0f)
+                {
+                    markerRadius = Mathf.Max(0.05f, coverRadii[i]);
+                }
+
+                var diameter = Mathf.Max(circleDiameter, markerRadius * 2f + 0.4f);
                 var markerObject = new GameObject("SpawnTelegraph");
                 markerObject.transform.SetParent(this.transform, false);
                 markerObject.transform.position = positions[i];
@@ -91,7 +98,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     i,
                     markerObject.transform,
                     CreateDisc(markerObject.transform, diameter, material),
-                    CreatePillar(markerObject.transform, pillarHeight, material)));
+                    CreatePillar(markerObject.transform, pillarHeight, material),
+                    markerRadius));
             }
 
             this.Apply();
@@ -291,7 +299,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             for (var i = 0; i < this.markers.Count; i++)
             {
                 var marker = this.markers[i];
-                var radius = marker.Progress * this.coverRadius;
+                var radius = marker.Progress * marker.CoverRadius;
                 var pillarScale = marker.Pillar.localScale;
                 marker.Pillar.localScale = new Vector3(radius * 2f, pillarScale.y, radius * 2f);
                 this.SetColor(marker.Circle, CircleColor, marker.Opacity);
@@ -419,16 +427,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         private sealed class Marker
         {
-            public Marker(int index, Transform root, Transform circle, Transform pillar)
+            public Marker(int index, Transform root, Transform circle, Transform pillar, float coverRadius)
             {
                 this.Index = index;
                 this.Root = root;
                 this.Circle = circle;
                 this.Pillar = pillar;
+                this.CoverRadius = coverRadius > 0f ? coverRadius : SpawnTelegraphTiming.MinimumCoverRadius;
                 this.Opacity = 1f;
             }
 
             public int Index { get; }
+
+            public float CoverRadius { get; }
 
             public Transform Root { get; }
 

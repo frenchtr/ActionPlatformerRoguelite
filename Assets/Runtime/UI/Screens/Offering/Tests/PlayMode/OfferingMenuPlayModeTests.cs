@@ -29,8 +29,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.UI.Screens.Offe
             timeService.Initialize();
             this.pauseScope = timeService.Gameplay.CreateScope(0f);
             this.canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(GraphicRaycaster));
+            var canvas = this.canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             Assert.That(prefab, Is.Not.Null);
+
+            var canvasRect = this.canvasGo.GetComponent<RectTransform>();
+            canvasRect.sizeDelta = new Vector2(1920f, 1080f);
 
             var instance = Object.Instantiate(prefab, this.canvasGo.transform);
             this.view = instance.GetComponent<OfferingMenuView>();
@@ -57,6 +62,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.UI.Screens.Offe
             yield return null;
 
             this.view.Show(CreatePresentations(3));
+
+            var card = this.view.transform.Find("Panel/Window/Cards/Card0") as RectTransform;
+            Assert.That(card, Is.Not.Null);
+            Assert.That(card.rect.width, Is.GreaterThan(150f), "cards must be laid out before the fade is visible");
 
             Assert.That(this.view.IsVisible, Is.True);
             Assert.That(this.view.AreChoicesInteractable, Is.False);

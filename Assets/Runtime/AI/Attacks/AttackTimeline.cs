@@ -27,6 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public Func<CombatMoveId> MoveId = () => CombatMoveId.None;
 
+        public Func<Component> Source = () => null;
+
         public Func<Vector3> WorldPosition = () => Vector3.zero;
 
         public Func<ISignalBus> Bus = () => null;
@@ -349,6 +351,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
                 MoveId = this.Host.MoveId(),
                 Phase = phase,
                 WorldPosition = this.Host.WorldPosition(),
+                Source = this.Host.Source(),
             };
 
             this.Host.Bus()?.Publish(signal);

@@ -130,6 +130,75 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public bool IsChainIndexSuspended(int chainIndex) =>
             this.suspendedChainIndices.Contains(chainIndex);
 
+        /// <summary>
+        /// False when the slot is owned by a Crossroads slate, or the player is already inside it.
+        /// An unloaded slot can still be retargeted; preload will pick up the new scene.
+        /// </summary>
+        public bool CanReplaceLoaded(int chainIndex)
+        {
+            if (this.IsChainIndexSuspended(chainIndex))
+            {
+                return false;
+            }
+
+            if (!this.TryGetRoom(chainIndex, out var room) || room == null)
+            {
+                return true;
+            }
+
+            return !room.IsPlayerInside();
+        }
+
+        /// <summary>
+        /// Unloads a chain module and loads <paramref name="sceneName"/> in its place,
+        /// snapped onto the previous module. Shifts anything already linked further east
+        /// by the same delta so the chain does not gap. No-ops when the index is not loaded.
+        /// </summary>
+        public async Task ReplaceLoadedAsync(int chainIndex, string sceneName, Func<bool> acceptLoad = null)
+        {
+            if (this.IsChainIndexSuspended(chainIndex))
+            {
+                return;
+            }
+
+            if (!this.TryGet(chainIndex, out var existing) || existing == null)
+            {
+                return;
+            }
+
+            if (this.TryGetRoom(chainIndex, out var room) && room != null && room.IsPlayerInside())
+            {
+                Debug.Log(
+                    $"[ModuleStreamer] Leaving index {chainIndex} loaded — the player is already inside.");
+                return;
+            }
+
+            this.TryGet(chainIndex - 1, out var alignTo);
+            this.TryGet(chainIndex + 1, out var east);
+
+            await this.UnloadIndexAsync(chainIndex);
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return;
+            }
+
+            var loaded = await this.EnsureLoadedAsync(chainIndex, sceneName, alignTo, acceptLoad);
+            if (loaded == null || east == null)
+            {
+                return;
+            }
+
+            var eastBefore = east.transform.position;
+            LevelModuleAlign.SnapAndLinkPreviousOntoNext(east, loaded);
+            var delta = east.transform.position - eastBefore;
+            var further = east.LinkedNext;
+            while (further != null)
+            {
+                LevelModuleAlign.TranslateModule(further.transform, delta, resetMotorVelocity: true);
+                further = further.LinkedNext;
+            }
+        }
+
         public async Task UnloadChainIndexIfLoadedAsync(int chainIndex)
         {
             await this.UnloadIndexAsync(chainIndex);
@@ -454,6 +523,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 $"[ModuleStreamer] Loaded east Cap scene='{module.gameObject.scene.name}' " +
                 $"at {module.transform.position} for hub index={hubChainIndex}");
             return module;
+        }
+
+        public async Task UnloadIndicesAfterAsync(int keepThroughIndex)
+        {
+            var toUnload = new List<int>();
+            foreach (var index in this.loadedByIndex.Keys)
+            {
+                if (index > keepThroughIndex)
+                {
+                    toUnload.Add(index);
+                }
+            }
+
+            for (var i = 0; i < toUnload.Count; i++)
+            {
+                await this.UnloadIndexAsync(toUnload[i]);
+            }
         }
 
         public async Task UnloadEastCapAsync()

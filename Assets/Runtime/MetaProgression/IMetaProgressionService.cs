@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 {
@@ -22,8 +24,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression
 
         void ClearOwnedUpgrades();
 
+        /// <summary>
+        /// Equipped signature ability. Empty saves read back as <see cref="SignatureAbilityIds.Pulse"/>.
+        /// </summary>
+        string EquippedSignatureAbilityId { get; }
+
+        /// <summary>
+        /// Persists the equipped signature ability. An empty id is stored as the signature pulse.
+        /// Does not clear owned upgrades.
+        /// </summary>
+        void EquipSignatureAbility(string abilityId);
+
         IMetaEffectApplicator CreateEffectApplicator();
 
         void Save();
+
+        IReadOnlyList<StartingWeaponDefinition> StartingWeapons { get; }
+
+        /// <summary>
+        /// Weapon id stamped onto the next run. An empty or unknown save falls back to the first catalog entry.
+        /// </summary>
+        string EquippedStartingWeaponId { get; }
+
+        bool TryEquipStartingWeapon(string weaponId);
     }
 }

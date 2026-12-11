@@ -1,11 +1,23 @@
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.Signals;
 using UnityEngine;
+using UnityEngine.TestTools;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
@@ -31,6 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 
                 var clears = 0;
                 string roomId = null;
+                var grantFlatGold = false;
                 var suppressGold = false;
                 var suppressFanfare = false;
                 ISignalBus listener = bus;
@@ -38,6 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 {
                     clears++;
                     roomId = signal.RoomId;
+                    grantFlatGold = signal.GrantFlatGold;
                     suppressGold = signal.SuppressGoldReward;
                     suppressFanfare = signal.SuppressClearFanfare;
                 });
@@ -46,6 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(npc.IsCleared, Is.True);
                 Assert.That(clears, Is.EqualTo(1));
                 Assert.That(roomId, Is.EqualTo("Event_8"));
+                Assert.That(grantFlatGold, Is.True);
                 Assert.That(suppressGold, Is.False);
                 Assert.That(suppressFanfare, Is.False);
 
@@ -86,5 +101,525 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Object.DestroyImmediate(bus);
             }
         }
+
+        [Test]
+        public void OpenDialog_DoesNotClear_ChoiceClearsOnce()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var service = ScriptableObject.CreateInstance<UIService>();
+            var clock = new TimeClock();
+            var gate = ScriptableObject.CreateInstance<GameplayInputGate>();
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers, service, clock, gate);
+            var dialog = CreateDialog(service);
+            SetField(root, "eventDialogScreen", dialog);
+            var conversation = CreateLanternKeeperConversation();
+
+            var roomObject = new GameObject("EventRoom");
+            var npcObject = new GameObject("EventNpc");
+            try
+            {
+                var room = roomObject.AddComponent<RoomModule>();
+                room.Configure(RoomType.Event, "Event_8");
+                npcObject.transform.SetParent(roomObject.transform);
+                npcObject.AddComponent<BoxCollider>();
+                var npc = npcObject.AddComponent<EventNpcInteractable>();
+                SetField(npc, "signalBus", bus);
+                SetField(npc, "uiService", service);
+                SetField(npc, "conversation", conversation);
+
+                var clears = 0;
+                ISignalBus listener = bus;
+                listener.Subscribe<RoomClearedSignal>(_ => clears++);
+
+                Assert.That(npc.TryOpenDialog(), Is.True);
+                Assert.That(npc.IsCleared, Is.False);
+                Assert.That(clears, Is.EqualTo(0));
+                Assert.That(dialog.IsOpen, Is.True);
+                Assert.That(gate.IsLocked, Is.True);
+                Assert.That(Time.timeScale, Is.EqualTo(0f));
+                Assert.That(
+                    dialog.OpenLine,
+                    Is.EqualTo(
+                        "Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it."));
+                Assert.That(dialog.OpenOptions.Count, Is.EqualTo(3));
+                Assert.That(dialog.OpenOptions[0], Is.EqualTo("I carry a grudge."));
+                Assert.That(dialog.OpenOptions[1], Is.EqualTo("I carry a wound."));
+                Assert.That(dialog.OpenOptions[2], Is.EqualTo("I carry nothing at all."));
+                AssertOptionDoesNotNameTheReward(dialog.OpenOptions[0]);
+                AssertOptionDoesNotNameTheReward(dialog.OpenOptions[1]);
+                AssertOptionDoesNotNameTheReward(dialog.OpenOptions[2]);
+
+                Assert.That(dialog.TryChoose(0), Is.True);
+                Assert.That(clears, Is.EqualTo(0));
+                Assert.That(npc.IsCleared, Is.False);
+                Assert.That(dialog.IsOpen, Is.True);
+                Assert.That(dialog.OpenLine, Is.EqualTo(LanternKeeperChoices.GrudgeReply));
+                Assert.That(dialog.OpenOptions.Count, Is.EqualTo(1));
+                Assert.That(dialog.OpenOptions[0], Is.EqualTo(EventDialogPresenter.ContinueLabel));
+                Assert.That(gate.IsLocked, Is.True);
+                Assert.That(Time.timeScale, Is.EqualTo(0f));
+                Assert.That(dialog.TryChoose(1), Is.False);
+                Assert.That(clears, Is.EqualTo(0));
+
+                Assert.That(dialog.TryChoose(0), Is.True);
+                Assert.That(clears, Is.EqualTo(1));
+                Assert.That(npc.IsCleared, Is.True);
+                Assert.That(dialog.IsOpen, Is.False);
+                for (var frame = 0; frame < GameplayInputGate.DefaultUiReleaseHoldFrames; frame++)
+                {
+                    gate.Tick();
+                }
+
+                Assert.That(gate.IsLocked, Is.False);
+                Assert.That(Time.timeScale, Is.EqualTo(1f));
+
+                Assert.That(dialog.TryChoose(1), Is.False);
+                Assert.That(npc.TryOpenDialog(), Is.False);
+                Assert.That(clears, Is.EqualTo(1));
+            }
+            finally
+            {
+                Object.DestroyImmediate(dialog.gameObject);
+                Object.DestroyImmediate(conversation);
+                Object.DestroyImmediate(roomObject);
+                Object.DestroyImmediate(root.gameObject);
+                DestroyLayers(layers);
+                Object.DestroyImmediate(gate);
+                clock.Dispose();
+                service.Dispose();
+                Object.DestroyImmediate(service);
+                Object.DestroyImmediate(bus);
+                Time.timeScale = 1f;
+            }
+        }
+
+        [TestCase(0, LanternKeeperChoices.GrudgeReply)]
+        [TestCase(1, LanternKeeperChoices.WoundReply)]
+        [TestCase(2, LanternKeeperChoices.NothingReply)]
+        public void Choice_ShowsReply_ThenGrantsThatKindAndLocks(int index, string reply)
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var service = ScriptableObject.CreateInstance<UIService>();
+            var clock = new TimeClock();
+            var gate = ScriptableObject.CreateInstance<GameplayInputGate>();
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers, service, clock, gate);
+            var dialog = CreateDialog(service);
+            SetField(root, "eventDialogScreen", dialog);
+
+            var weapon = CreateStub("Sharpened Edge", BoonKind.WeaponUpgrade);
+            var heal = CreateHeal("Mending", 25f);
+            var ability = CreateStub("Quickened Focus", BoonKind.AbilityUpgrade);
+            var pool = CreatePool(weapon, heal, ability);
+            var rewards = CreateRewards(bus, pool);
+            var conversation = CreateLanternKeeperConversation(rewards);
+            var expected = index == 0 ? weapon : ability;
+            var rewardName = index == 1 ? heal.DisplayName : expected.DisplayName;
+            var hostObject = CreateHealHost(out var health);
+
+            var roomObject = new GameObject("EventRoom");
+            var npcObject = new GameObject("EventNpc");
+            try
+            {
+                var room = roomObject.AddComponent<RoomModule>();
+                room.Configure(RoomType.Event, "Event_8");
+                npcObject.transform.SetParent(roomObject.transform);
+                npcObject.AddComponent<BoxCollider>();
+                var npc = npcObject.AddComponent<EventNpcInteractable>();
+                SetField(npc, "signalBus", bus);
+                SetField(npc, "uiService", service);
+                SetField(npc, "offeringPool", pool);
+                SetField(npc, "rewardService", rewards);
+                SetField(npc, "conversation", conversation);
+
+                var clears = 0;
+                BoonGrantedSignal? taken = null;
+                ISignalBus listener = bus;
+                listener.Subscribe<RoomClearedSignal>(_ => clears++);
+                listener.Subscribe<BoonGrantedSignal>(signal => taken = signal);
+
+                Assert.That(npc.TryOpenDialog(), Is.True);
+                AssertOptionDoesNotNameTheReward(dialog.OpenOptions[index]);
+                Assert.That(dialog.OpenOptions[index], Is.Not.EqualTo(rewardName));
+
+                Assert.That(dialog.TryChoose(index), Is.True);
+                Assert.That(dialog.IsOpen, Is.True);
+                Assert.That(dialog.OpenLine, Is.EqualTo(reply));
+                Assert.That(weapon.ApplyCount, Is.EqualTo(0));
+                Assert.That(ability.ApplyCount, Is.EqualTo(0));
+                Assert.That(health.Current.Value, Is.EqualTo(60f));
+                Assert.That(taken.HasValue, Is.False);
+                Assert.That(clears, Is.EqualTo(0));
+
+                Assert.That(dialog.TryChoose(0), Is.True);
+                if (index == 1)
+                {
+                    Assert.That(health.Current.Value, Is.GreaterThan(60f));
+                    Assert.That(weapon.ApplyCount, Is.EqualTo(0));
+                    Assert.That(ability.ApplyCount, Is.EqualTo(0));
+                    Assert.That(taken.HasValue, Is.False);
+                }
+                else
+                {
+                    Assert.That(expected.ApplyCount, Is.EqualTo(1));
+                    Assert.That(weapon.ApplyCount, Is.EqualTo(index == 0 ? 1 : 0));
+                    Assert.That(ability.ApplyCount, Is.EqualTo(index == 2 ? 1 : 0));
+                    Assert.That(health.Current.Value, Is.EqualTo(60f));
+                    Assert.That(taken.HasValue, Is.True);
+                    Assert.That(taken.Value.Source, Is.EqualTo(RunChoiceSource.Offering));
+                    Assert.That(taken.Value.Id, Is.EqualTo(expected.name));
+                    Assert.That(taken.Value.DisplayName, Is.EqualTo(expected.DisplayName));
+                    Assert.That(taken.Value.Description, Is.EqualTo(expected.Description));
+                    Assert.That(expected.ApplyCount, Is.EqualTo(1));
+                }
+
+                Assert.That(clears, Is.EqualTo(1));
+                Assert.That(npc.IsCleared, Is.True);
+                Assert.That(npc.TryOpenDialog(), Is.False);
+                Assert.That(clears, Is.EqualTo(1));
+            }
+            finally
+            {
+                health.Dispose();
+                Object.DestroyImmediate(hostObject);
+                Object.DestroyImmediate(dialog.gameObject);
+                Object.DestroyImmediate(roomObject);
+                Object.DestroyImmediate(conversation);
+                Object.DestroyImmediate(rewards);
+                DestroyPool(pool);
+                Object.DestroyImmediate(root.gameObject);
+                DestroyLayers(layers);
+                Object.DestroyImmediate(gate);
+                clock.Dispose();
+                service.Dispose();
+                Object.DestroyImmediate(service);
+                Object.DestroyImmediate(bus);
+                Time.timeScale = 1f;
+            }
+        }
+
+        [Test]
+        public void Choice_WhenNothingCanBeDrawn_StillClearsAndLocks()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var service = ScriptableObject.CreateInstance<UIService>();
+            var clock = new TimeClock();
+            var gate = ScriptableObject.CreateInstance<GameplayInputGate>();
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers, service, clock, gate);
+            var dialog = CreateDialog(service);
+            SetField(root, "eventDialogScreen", dialog);
+            var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+            var rewards = CreateRewards(bus, pool);
+            var conversation = CreateLanternKeeperConversation(rewards);
+
+            var roomObject = new GameObject("EventRoom");
+            var npcObject = new GameObject("EventNpc");
+            try
+            {
+                var room = roomObject.AddComponent<RoomModule>();
+                room.Configure(RoomType.Event, "Event_8");
+                npcObject.transform.SetParent(roomObject.transform);
+                npcObject.AddComponent<BoxCollider>();
+                var npc = npcObject.AddComponent<EventNpcInteractable>();
+                SetField(npc, "signalBus", bus);
+                SetField(npc, "uiService", service);
+                SetField(npc, "offeringPool", pool);
+                SetField(npc, "rewardService", rewards);
+                SetField(npc, "conversation", conversation);
+
+                var clears = 0;
+                var taken = 0;
+                ISignalBus listener = bus;
+                listener.Subscribe<RoomClearedSignal>(_ => clears++);
+                listener.Subscribe<BoonGrantedSignal>(_ => taken++);
+
+                Assert.That(npc.TryOpenDialog(), Is.True);
+                Assert.That(dialog.TryChoose(1), Is.True);
+                LogAssert.Expect(LogType.Warning, "[Reward] No heal offering could be drawn.");
+                Assert.That(dialog.TryChoose(0), Is.True);
+                Assert.That(clears, Is.EqualTo(1));
+                Assert.That(taken, Is.EqualTo(0));
+                Assert.That(npc.IsCleared, Is.True);
+                Assert.That(npc.TryOpenDialog(), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(dialog.gameObject);
+                Object.DestroyImmediate(roomObject);
+                Object.DestroyImmediate(conversation);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(pool);
+                Object.DestroyImmediate(root.gameObject);
+                DestroyLayers(layers);
+                Object.DestroyImmediate(gate);
+                clock.Dispose();
+                service.Dispose();
+                Object.DestroyImmediate(service);
+                Object.DestroyImmediate(bus);
+                Time.timeScale = 1f;
+            }
+        }
+
+        private static RewardService CreateRewards(ScriptableSignalBus bus, CompositeOfferingPool pool)
+        {
+            var rewards = ScriptableObject.CreateInstance<RewardService>();
+            SetField(rewards, "signalBus", bus);
+            rewards.BindPool(pool);
+            return rewards;
+        }
+
+        private static ConversationAsset CreateLanternKeeperConversation(RewardService rewards = null)
+        {
+            var grudge = ConversationNode.Invoke(default, null, 3);
+            var wound = ConversationNode.Invoke(default, null, 6);
+            var nothing = ConversationNode.Invoke(default, null, 9);
+            if (rewards != null)
+            {
+                grudge.Action.AddListener(rewards.GrantWeaponUpgrade);
+                wound.Action.AddListener(rewards.GrantSustain);
+                nothing.Action.AddListener(rewards.GrantAbilityUpgrade);
+            }
+
+            var asset = ScriptableObject.CreateInstance<ConversationAsset>();
+            asset.SetCompiled(
+                default,
+                0,
+                new[]
+                {
+                    ConversationNode.Beat(
+                        default,
+                        null,
+                        LanternKeeperChoices.Line,
+                        string.Empty,
+                        new[] { 1, 4, 7 }),
+                    ConversationNode.Choice(
+                        default,
+                        LanternKeeperChoices.Grudge,
+                        LanternKeeperChoices.GrudgeReply,
+                        2),
+                    grudge,
+                    ConversationNode.End(default),
+                    ConversationNode.Choice(
+                        default,
+                        LanternKeeperChoices.Wound,
+                        LanternKeeperChoices.WoundReply,
+                        5),
+                    wound,
+                    ConversationNode.End(default),
+                    ConversationNode.Choice(
+                        default,
+                        LanternKeeperChoices.Nothing,
+                        LanternKeeperChoices.NothingReply,
+                        8),
+                    nothing,
+                    ConversationNode.End(default),
+                });
+            return asset;
+        }
+
+        private static void AssertOptionDoesNotNameTheReward(string option)
+        {
+            var text = option.ToLowerInvariant();
+            Assert.That(text, Does.Not.Contain("weapon"));
+            Assert.That(text, Does.Not.Contain("ability"));
+            Assert.That(text, Does.Not.Contain("sustain"));
+            Assert.That(text, Does.Not.Contain("upgrade"));
+            Assert.That(text, Does.Not.Contain("heal"));
+        }
+
+        private static EventRewardStub CreateStub(string displayName, BoonKind kind)
+        {
+            var offering = ScriptableObject.CreateInstance<EventRewardStub>();
+            offering.name = displayName;
+            offering.DisplayName = displayName;
+            offering.Description = displayName + " description";
+            offering.Kind = kind;
+            return offering;
+        }
+
+        private static HealOffering CreateHeal(string displayName, float amount)
+        {
+            var heal = ScriptableObject.CreateInstance<HealOffering>();
+            heal.name = displayName;
+            SetField(heal, "displayName", displayName);
+            SetField(heal, "description", displayName + " description");
+            SetField(heal, "effectType", OfferingEffectType.Heal);
+            SetField(heal, "amount", amount);
+            return heal;
+        }
+
+        private static GameObject CreateHealHost(out Health health)
+        {
+            var hostObject = new GameObject("RewardHost");
+            var host = hostObject.AddComponent<RunHostBehaviour>();
+            var hasHealth = new EventHasHealth();
+            health = new Health(hasHealth, null, 100f);
+            health.TakeDamage(null, 40f, null);
+            hasHealth.Health = health;
+            host.Register<IHasHealth>(hasHealth);
+            return hostObject;
+        }
+
+        private static CompositeOfferingPool CreatePool(
+            EventRewardStub weapon,
+            HealOffering heal,
+            EventRewardStub ability)
+        {
+            var boons = ScriptableObject.CreateInstance<StaticBoonProvider>();
+            SetField(boons, "kind", BoonKind.WeaponUpgrade);
+            SetField(boons, "offerings", new ScriptableObject[] { weapon, ability });
+            var heals = ScriptableObject.CreateInstance<OfferingPool>();
+            SetField(heals, "offerings", new ScriptableObject[] { heal });
+            var providers = new ScriptableObject[] { boons, heals };
+
+            var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+            SetField(pool, "providers", providers);
+            return pool;
+        }
+
+        private static void DestroyPool(CompositeOfferingPool pool)
+        {
+            if (pool == null)
+            {
+                return;
+            }
+
+            var providers = pool.GetType()
+                .GetField("providers", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.GetValue(pool) as ScriptableObject[];
+            if (providers != null)
+            {
+                for (var i = 0; i < providers.Length; i++)
+                {
+                    var provider = providers[i];
+                    if (provider == null)
+                    {
+                        continue;
+                    }
+
+                    var offerings = provider.GetType()
+                        .GetField("offerings", BindingFlags.Instance | BindingFlags.NonPublic)
+                        ?.GetValue(provider) as ScriptableObject[];
+                    if (offerings != null)
+                    {
+                        for (var j = 0; j < offerings.Length; j++)
+                        {
+                            if (offerings[j] != null)
+                            {
+                                Object.DestroyImmediate(offerings[j]);
+                            }
+                        }
+                    }
+
+                    Object.DestroyImmediate(provider);
+                }
+            }
+
+            Object.DestroyImmediate(pool);
+        }
+
+        private static UIRoot CreateBoundRoot(
+            Dictionary<UILayerId, UILayer> layers,
+            UIService service,
+            TimeClock clock,
+            GameplayInputGate gate)
+        {
+            var go = new GameObject("UIRoot", typeof(UIRoot));
+            var root = go.GetComponent<UIRoot>();
+            var controller = new UIController(layers, clock, gate);
+            SetField(root, "controller", controller);
+            service.Initialize(root);
+            return root;
+        }
+
+        private static EventDialogScreen CreateDialog(UIService service)
+        {
+            var go = new GameObject("EventDialog", typeof(RectTransform));
+            go.SetActive(false);
+            var view = go.AddComponent<EventDialogView>();
+            var screen = go.AddComponent<EventDialogScreen>();
+            SetField(screen, "view", view);
+            SetField(screen, "uiService", service);
+            SetField(typeof(UIScreen), screen, "pausesGameplay", true);
+            return screen;
+        }
+
+        private static Dictionary<UILayerId, UILayer> CreateLayers()
+        {
+            var map = new Dictionary<UILayerId, UILayer>();
+            foreach (UILayerId id in System.Enum.GetValues(typeof(UILayerId)))
+            {
+                var go = new GameObject(id.ToString(), typeof(RectTransform), typeof(UILayer));
+                var layer = go.GetComponent<UILayer>();
+                layer.Configure(id, null);
+                map[id] = layer;
+            }
+
+            return map;
+        }
+
+        private static void DestroyLayers(Dictionary<UILayerId, UILayer> layers)
+        {
+            foreach (var layer in layers.Values)
+            {
+                if (layer != null)
+                {
+                    Object.DestroyImmediate(layer.gameObject);
+                }
+            }
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            SetField(target.GetType(), target, fieldName, value);
+        }
+
+        private static void SetField(System.Type type, object target, string fieldName, object value)
+        {
+            while (type != null)
+            {
+                var field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+                if (field != null)
+                {
+                    field.SetValue(target, value);
+                    return;
+                }
+
+                type = type.BaseType;
+            }
+
+            Assert.Fail($"Missing field {fieldName}.");
+        }
+    }
+
+    public sealed class EventRewardStub : ScriptableObject, IBoon
+    {
+        public string Id => this.name;
+
+        public string DisplayName { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
+        public Sprite Icon => null;
+
+        public BoonKind Kind { get; set; }
+
+        public IReadOnlyList<BuildTag> Tags => System.Array.Empty<BuildTag>();
+
+        public int ApplyCount { get; private set; }
+
+        public bool CanApply(IRunHost host) => true;
+
+        public void Apply(IRunHost host)
+        {
+            this.ApplyCount++;
+        }
+    }
+
+    public sealed class EventHasHealth : IHasHealth
+    {
+        public IHealth Health { get; set; }
     }
 }

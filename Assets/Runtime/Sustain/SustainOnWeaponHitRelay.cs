@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -147,8 +147,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Sustain
                 return false;
             }
 
-            var attack = sourceComponent.GetComponent<AttackModule>()
-                ?? sourceComponent.GetComponentInParent<AttackModule>();
+            var attack = sourceComponent.GetComponent<WeaponModule>()
+                ?? sourceComponent.GetComponentInParent<WeaponModule>();
             if (attack == null)
             {
                 return false;

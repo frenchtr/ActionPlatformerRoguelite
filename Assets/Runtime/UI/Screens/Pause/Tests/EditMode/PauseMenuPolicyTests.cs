@@ -48,5 +48,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Paus
 
             Assert.That(result, Is.EqualTo(PauseToggleResult.Ignored));
         }
+
+        [Test]
+        public void ResumeOnCancel_WhenPauseIsOpen_Resumes()
+        {
+            Assert.IsTrue(PauseMenuPolicy.ResumeOnCancel(
+                pauseIsActive: true,
+                returningHome: false,
+                openedThisFrame: false));
+        }
+
+        [Test]
+        public void ResumeOnCancel_OnTheFramePauseOpened_DoesNotResume()
+        {
+            Assert.IsFalse(PauseMenuPolicy.ResumeOnCancel(
+                pauseIsActive: true,
+                returningHome: false,
+                openedThisFrame: true));
+        }
+
+        [Test]
+        public void ResumeOnCancel_WhileReturningHome_DoesNotResume()
+        {
+            Assert.IsFalse(PauseMenuPolicy.ResumeOnCancel(
+                pauseIsActive: true,
+                returningHome: true,
+                openedThisFrame: false));
+        }
+
+        [Test]
+        public void ResumeOnCancel_WhenPauseIsClosed_DoesNothing()
+        {
+            Assert.IsFalse(PauseMenuPolicy.ResumeOnCancel(
+                pauseIsActive: false,
+                returningHome: false,
+                openedThisFrame: false));
+        }
+
+        [Test]
+        public void ResumeOnCancel_WhenSettingsAreOpen_DoesNotResume()
+        {
+            Assert.IsFalse(PauseMenuPolicy.ResumeOnCancel(
+                pauseIsActive: true,
+                returningHome: false,
+                openedThisFrame: false,
+                settingsOpen: true));
+        }
+
+        [Test]
+        public void CloseSettingsOnCancel_WhenSettingsAreOpen_ClosesSettings()
+        {
+            Assert.IsTrue(PauseMenuPolicy.CloseSettingsOnCancel(
+                pauseIsActive: true,
+                settingsOpen: true,
+                openedThisFrame: false));
+        }
+
+        [Test]
+        public void CloseSettingsOnCancel_OnTheFramePauseOpened_DoesNotClose()
+        {
+            Assert.IsFalse(PauseMenuPolicy.CloseSettingsOnCancel(
+                pauseIsActive: true,
+                settingsOpen: true,
+                openedThisFrame: true));
+        }
+
+        [Test]
+        public void CloseSettingsOnCancel_WhenSettingsAreClosed_DoesNothing()
+        {
+            Assert.IsFalse(PauseMenuPolicy.CloseSettingsOnCancel(
+                pauseIsActive: true,
+                settingsOpen: false,
+                openedThisFrame: false));
+        }
     }
 }

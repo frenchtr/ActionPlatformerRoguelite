@@ -13,6 +13,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
     /// </summary>
     public class AbilityCasterModule : CharacterModule, IHasAbilityCooldown, IAbilityLoadout, IDamageSource
     {
+        /// <summary>
+        /// Full cooldown investment (Quickened Focus, Swift Mind, Long Breath, Echo Cast) lands here.
+        /// </summary>
+        public const float MinimumCooldownDuration = 1.35f;
+
         [Header("Ability")]
         [SerializeField]
         private Ability ability;
@@ -22,14 +27,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
         [Header("Cooldown defaults")]
         [SerializeField]
-        private float cooldownDuration = 3f;
+        private float cooldownDuration = 3.5f;
 
         [Header("Pulse defaults (used when bootstrapping SignaturePulse)")]
         [SerializeField]
-        private float damage = 40f;
+        private float damage = 22f;
 
         [SerializeField]
-        private float radius = 2.5f;
+        private float radius = 2.2f;
 
         [SerializeField]
         private float heightOffset = 1f;
@@ -61,6 +66,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         public ISignalBus SignalBus => this.signalBus;
 
         public Ability ActiveAbility => this.ability;
+
+        public Transform AbilitiesRoot
+        {
+            get
+            {
+                this.EnsureAbilitiesRoot();
+                return this.abilitiesRoot;
+            }
+        }
+
+        public string EquippedAbilityId
+        {
+            get
+            {
+                if (this.ability == null)
+                {
+                    return string.Empty;
+                }
+
+                var identity = this.ability.GetComponent<SignatureAbilityIdentity>();
+                return identity != null ? identity.Id ?? string.Empty : string.Empty;
+            }
+        }
 
         /// <summary>Cooldown timer for the equipped ability (smoke scripts / debug).</summary>
         public IAbilityCooldown Ability => this.AbilityCooldown;
@@ -270,12 +298,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                 damageEffect.Damage = this.damageStat.Value;
             }
 
-            var selfAim = abilityRoot.GetComponent<SelfAim>()
-                ?? abilityRoot.GetComponentInChildren<SelfAim>(true);
-            if (selfAim != null && this.radiusStat != null)
+            if (this.radiusStat != null)
             {
-                selfAim.Radius = this.radiusStat.Value;
+                var selfAim = abilityRoot.GetComponent<SelfAim>()
+                    ?? abilityRoot.GetComponentInChildren<SelfAim>(true);
+                if (selfAim != null)
+                {
+                    selfAim.Radius = this.radiusStat.Value;
+                }
+
+                var forwardBox = abilityRoot.GetComponent<ForwardBoxResolver>()
+                    ?? abilityRoot.GetComponentInChildren<ForwardBoxResolver>(true);
+                if (forwardBox != null)
+                {
+                    forwardBox.ForwardOffset = this.radiusStat.Value;
+                }
             }
+        }
+
+        /// <summary>
+        /// Makes <paramref name="next"/> the ability the Ability button casts, and drops the previous pipeline.
+        /// Pushes this caster's cooldown, damage, and radius baselines onto the new pipeline.
+        /// </summary>
+        public void AdoptAbility(Ability next)
+        {
+            if (next == null)
+            {
+                return;
+            }
+
+            var previous = this.ability;
+            this.ability = next;
+            next.BindCaster(this);
+            if (previous != null && previous != next)
+            {
+                DestroyObject(previous.gameObject);
+            }
+
+            next.CooldownCost?.SetDuration(this.cooldownDuration);
+            this.PushAbilityTuningToAbility();
+        }
+
+        /// <summary>
+        /// Builds the signature pulse when the catalog has no prefab for it, or the caster has something else equipped.
+        /// </summary>
+        public void EnsureSignaturePulse()
+        {
+            if (this.ability != null
+                && string.Equals(this.EquippedAbilityId, SignatureAbilityIds.Pulse, System.StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var previous = this.ability;
+            this.ability = null;
+            if (previous != null)
+            {
+                DestroyObject(previous.gameObject);
+            }
+
+            this.ability = this.BootstrapSignaturePulse();
+            this.ability.BindCaster(this);
+            this.ability.CooldownCost?.SetDuration(this.cooldownDuration);
+            this.PushAbilityTuningToAbility();
         }
 
         /// <summary>Attempts to activate the equipped ability pipeline.</summary>
@@ -349,14 +434,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.ability?.BindCaster(this);
         }
 
+        private void EnsureAbilitiesRoot()
+        {
+            if (this.abilitiesRoot != null)
+            {
+                return;
+            }
+
+            var root = new GameObject("Abilities");
+            root.transform.SetParent(this.transform, false);
+            this.abilitiesRoot = root.transform;
+        }
+
+        private static void DestroyObject(GameObject target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (UnityEngine.Application.isPlaying)
+            {
+                Destroy(target);
+            }
+            else
+            {
+                DestroyImmediate(target);
+            }
+        }
+
         private Ability BootstrapSignaturePulse()
         {
-            if (this.abilitiesRoot == null)
-            {
-                var root = new GameObject("Abilities");
-                root.transform.SetParent(this.transform, false);
-                this.abilitiesRoot = root.transform;
-            }
+            this.EnsureAbilitiesRoot();
 
             var pulseTransform = this.abilitiesRoot.Find("SignaturePulse");
             GameObject pulseGo;
@@ -405,6 +514,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             feedback.PulseFeedbackDuration = this.pulseFeedbackDuration;
 
             ability.AutoBindFromSiblings();
+            var identity = pulseGo.GetComponent<SignatureAbilityIdentity>()
+                ?? pulseGo.AddComponent<SignatureAbilityIdentity>();
+            identity.Assign(SignatureAbilityIds.Pulse);
             return ability;
         }
 

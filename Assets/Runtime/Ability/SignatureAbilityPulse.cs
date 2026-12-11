@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
@@ -31,7 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
                     continue;
                 }
 
-                target.Health.TakeDamage(source, damage, null);
+                var amount = BackstabDamage.Resolve(source, target, damage);
+                target.Health.TakeDamage(source, amount, null);
                 hitCount++;
             }
 

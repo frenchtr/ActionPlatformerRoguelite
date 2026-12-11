@@ -1734,7 +1734,7 @@ MonoBehaviour:
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   playerTag: Player
   shopId: 
-  promptLabel: '[E] Shop'
+  promptLabel: Shop
 --- !u!65 &2063883664
 BoxCollider:
   m_ObjectHideFlags: 0
