@@ -1540,6 +1540,9 @@ MonoBehaviour:
   speedDampSeconds: 0.08
   swingStrikeTime: 0.31199676
   swingWindowSeconds: 0.08
+  chainAttack: {fileID: 7400000, guid: e926077eba5f2034499fb0f5fee0b287, type: 3}
+  chainAttackSecond: {fileID: 7400000, guid: 1aaeb0cb67c673a46a21a023223a4aff, type: 3}
+  chainAttackThird: {fileID: 7400000, guid: 1ec89e9b07c32c042af2179b28712969, type: 3}
   footstepAudio: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   footstepCue: {fileID: 11400000, guid: dd438b4da1394ed28396b84cb7f3da83, type: 2}
 --- !u!114 &3985084959001399241

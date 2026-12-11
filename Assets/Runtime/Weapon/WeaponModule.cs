@@ -74,6 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private BowFeedbackAudio bowAudio;
         private bool attackHeld;
         private bool bowEquipped;
+        private readonly AttackChain chain = new();
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
         private float baselineMinSpeed = 8f;
@@ -90,6 +91,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public string Id => this.equippedWeaponId ?? string.Empty;
 
         public bool IsAttacking => this.ability != null && this.ability.State == AbilityState.Firing;
+
+        /// <summary>0, 1, or 2. Each step plays a different swing clip.</summary>
+        public int ChainStep => this.chain.Step;
 
         public bool IsDrawing => this.charge != null && this.charge.IsHolding;
 
@@ -306,6 +310,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.attackHeldSeconds = 0f;
             this.heavyCast = false;
             this.attackHeld = false;
+            this.chain.Reset();
             var parent = this.ResolveWeaponsRoot();
             this.RestorePresentation();
             this.ClearWeaponChildren(parent);
@@ -352,6 +357,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.attackPending = false;
             this.attackHeldSeconds = 0f;
             this.heavyCast = false;
+            this.chain.Reset();
             if (this.damageEffect != null)
             {
                 this.damageEffect.HeavyDamageBonus = 0f;
@@ -411,6 +417,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.FacingSign = incoming;
             this.IsSuppressed = context.SuppressAttack;
 
+            this.BufferChain(context);
             var wasFiring = this.IsAttacking;
             this.DriveWeaponAttack(context);
 
@@ -421,6 +428,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 this.RestoreLightSwing();
             }
+
+            this.AdvanceChain();
 
             var firing = this.IsAttacking;
             if (!wasFiring && firing)
@@ -596,6 +605,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.restoreForward = this.resolver != null ? this.resolver.ForwardOffset : 0f;
             this.restoreShake = this.impactShake != null ? this.impactShake.Force : 0f;
             this.heavyCast = true;
+            this.chain.Reset();
 
             this.windup?.SetDuration(this.heavySwing.WindupDuration + (this.restoreWindup - this.baselineWindupDuration));
             this.window?.SetDuration(this.heavySwing.ActiveDuration + (this.restoreActive - this.baselineActiveDuration));
@@ -749,6 +759,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 Object.DestroyImmediate(target);
             }
+        }
+
+        private void BufferChain(CharacterSimulationContext context)
+        {
+            if (this.charge != null || this.heavyCast || this.ability == null)
+            {
+                return;
+            }
+
+            if (this.ability.State != AbilityState.Recovery
+                || context.SuppressAttack
+                || !context.Command.AttackDown)
+            {
+                return;
+            }
+
+            if (this.chain.TryBuffer())
+            {
+                this.ability.ShortenRecovery(AttackChain.LinkGap);
+            }
+        }
+
+        private void AdvanceChain()
+        {
+            if (this.ability == null || this.ability.State != AbilityState.Idle)
+            {
+                return;
+            }
+
+            if (!this.chain.Consume(out _))
+            {
+                if (this.chain.Step != 0)
+                {
+                    this.chain.Reset();
+                }
+
+                return;
+            }
+
+            this.BeginLight();
         }
 
         private void ResolveRefs()

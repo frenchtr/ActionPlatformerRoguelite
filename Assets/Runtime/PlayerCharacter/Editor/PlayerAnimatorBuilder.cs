@@ -221,6 +221,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
                 serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
+                serialized.FindProperty("chainAttack").objectReferenceValue = clips.Attack;
+                serialized.FindProperty("chainAttackSecond").objectReferenceValue = clips.AttackSecond;
+                serialized.FindProperty("chainAttackThird").objectReferenceValue = clips.AttackThird;
                 CharacterPresentationBuilder.AssignFootsteps(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -260,6 +263,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 + ClipNote("Dash", clips.Dash)
                 + ClipNote("Backstep", clips.Backstep)
                 + ClipNote("Attack", clips.Attack)
+                + ClipNote("AttackSecond", clips.AttackSecond)
+                + ClipNote("AttackThird", clips.AttackThird)
                 + ClipNote("MoveAttack", clips.MoveAttack)
                 + ClipNote("Block", clips.Block)
                 + ClipNote("Death", clips.Death)
@@ -775,6 +780,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             set.Dash = PickRole(byName, new[] { "DashForward_S", "DashForward" }, "DashForward_S");
             set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX");
             set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S");
+            set.AttackSecond = PickRole(byName, new[] { "Attack2" }, "Attack2_S");
+            set.AttackThird = PickRole(byName, new[] { "Attack3" }, "Attack3_S");
             set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S");
             set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.");
             set.Death = PickRole(byName, new[] { "Death" }, "Knight@Death.");
@@ -923,6 +930,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public AnimationClip Dash;
         public AnimationClip Backstep;
         public AnimationClip Attack;
+        public AnimationClip AttackSecond;
+        public AnimationClip AttackThird;
         public AnimationClip MoveAttack;
         public AnimationClip Block;
         public AnimationClip Death;
