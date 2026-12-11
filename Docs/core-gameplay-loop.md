@@ -75,7 +75,7 @@ Keep inputs small for gamepad and possible mobile later.
 | Jump | Jump |
 | Dash | Dash; combines with Attack for dash-strike |
 | Backstep | Retreat opposite facing; own i-frames; facing stays on the threat |
-| Attack | Weapon primary |
+| Attack | The equipped weapon decides. A heavy swing taps for the light and holds for the heavy. The bow taps for a short shot and holds to draw. |
 | Ability | One signature/active ability button |
 
 **Build depth ≠ more buttons.** Many equipped effects can exist as passives/evolutions; only a tiny set are hotkeyed.
@@ -144,6 +144,16 @@ Repeat across ~2–3 regions → final boss for full-length runs.
 ---
 
 ## Rewards (in-run economy)
+
+**Offering.** A choice presented in the offering window. The overlay, the queue, the pending badge, reroll, and the title "Choose an Offering" are Offerings.
+
+**Boon.** An upgrade applied to the character that lasts until the run ends. Relic, evolution, stat upgrade, weapon upgrade, ability upgrade, and max-health increase are kinds of Boon. The shop, the starter kit, and event rewards can grant a Boon without opening the window.
+
+**Heal.** An Offering with an instant effect and no Boon. Mending, Second Wind, and Vital Surge stay heals. They leave the run-build list and the active-icon HUD.
+
+A prerequisite can require an owned boon, a unique heal, or the equipped starting weapon. Until it is met, the choice stays hidden from the window, the shop, and event rewards.
+
+Meta upgrades stay between-run purchases. The meta asset "Offering Reroll" stays an Offering, because it adds rerolls to the window.
 
 First-pass reward vocabulary:
 

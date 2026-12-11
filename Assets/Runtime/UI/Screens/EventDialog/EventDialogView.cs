@@ -13,7 +13,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
         private GameObject root;
 
         [SerializeField]
+        private GameObject speakerRow;
+
+        [SerializeField]
+        private TMP_Text speakerText;
+
+        [SerializeField]
+        private TMP_Text roleText;
+
+        [SerializeField]
         private TMP_Text lineText;
+
+        [SerializeField]
+        private TMP_Text verbText;
 
         [SerializeField]
         private Button[] optionButtons = Array.Empty<Button>();
@@ -41,12 +53,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
             this.Hide();
         }
 
-        public void Show(string line, IReadOnlyList<string> options)
+        public void Show(string speaker, string role, string line, string verb, IReadOnlyList<string> options)
         {
-            if (this.lineText != null)
+            var speakerName = speaker ?? string.Empty;
+            var speakerRole = role ?? string.Empty;
+            SetShown(this.speakerText, speakerName);
+            SetShown(this.roleText, speakerRole);
+            if (this.speakerRow != null)
             {
-                this.lineText.text = line ?? string.Empty;
+                this.speakerRow.SetActive(
+                    !string.IsNullOrWhiteSpace(speakerName) || !string.IsNullOrWhiteSpace(speakerRole));
             }
+
+            SetShown(this.lineText, line);
+            SetShown(this.verbText, verb);
 
             var count = options != null ? options.Count : 0;
             var buttonCount = this.optionButtons != null ? this.optionButtons.Length : 0;
@@ -104,6 +124,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
                 {
                     chrome.SetSelected(false);
                 }
+            }
+        }
+
+        private static void SetShown(TMP_Text text, string value)
+        {
+            if (text == null)
+            {
+                return;
+            }
+
+            var shown = !string.IsNullOrWhiteSpace(value);
+            text.gameObject.SetActive(shown);
+            if (shown)
+            {
+                text.text = value;
             }
         }
 

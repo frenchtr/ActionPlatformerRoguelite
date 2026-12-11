@@ -766,8 +766,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
             SetPrivate(this.director, "offeringTaken", offering);
             SetPrivate(this.director, "shopPurchase", shop);
 
-            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Offering });
-            this.bus.Publish(new OfferingTakenSignal { Source = RunChoiceSource.Shop });
+            this.bus.Publish(new BoonGrantedSignal { Source = RunChoiceSource.Offering });
+            this.bus.Publish(new BoonGrantedSignal { Source = RunChoiceSource.Shop });
 
             CollectionAssert.AreEqual(new[] { offering, shop }, this.audio.Played);
             Object.DestroyImmediate(offering);
@@ -815,13 +815,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         {
             public List<SoundCue> Played { get; } = new();
 
+            public List<float> Volumes { get; } = new();
+
             public List<SoundCue> Stopped { get; } = new();
 
             public List<(SoundCue Cue, float Duration)> Crossfades { get; } = new();
 
             public AudioSnapshotId? LastSnapshot { get; set; }
 
-            public void Play(SoundCue cue) => this.Played.Add(cue);
+            public void Play(SoundCue cue) => this.Play(cue, 1f);
+
+            public void Play(SoundCue cue, float volume)
+            {
+                this.Played.Add(cue);
+                this.Volumes.Add(volume);
+            }
 
             public void PlayAt(SoundCue cue, UnityEngine.Vector3 worldPosition) => this.Played.Add(cue);
 
@@ -878,7 +886,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
 
             public HealthBehaviour Health { get; }
 
-            public OfferingHostBehaviour OfferingHost => null;
+            public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet => null;
         }

@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Heartbeat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.BloodVignette;
 using TravisRFrench.Signals;
 
@@ -18,9 +19,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             public float LastSet { get; private set; } = -1f;
 
+            public int PulseIns { get; private set; }
+
+            public int PulseOuts { get; private set; }
+
             public void AnimateTo(float percentage) => this.LastAnimated = percentage;
 
             public void SetTo(float percentage) => this.LastSet = percentage;
+
+            public void PulseIn() => this.PulseIns++;
+
+            public void PulseOut() => this.PulseOuts++;
         }
 
         [Test]
@@ -122,6 +131,79 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Publish(new DamagedSignal { Target = other, Amount = 80f });
 
             Assert.That(view.LastAnimated, Is.EqualTo(-1f));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void HeartbeatIn_PulsesTheVignetteIn()
+        {
+            var entity = new FakeEntity();
+            using var health = new Health(entity, null, 100f);
+            entity.Health = health;
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = new BloodVignettePresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new HeartbeatBeatSignal { Beat = HeartbeatBeat.In, Volume = 0.5f });
+
+            Assert.That(view.PulseIns, Is.EqualTo(1));
+            Assert.That(view.PulseOuts, Is.EqualTo(0));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void HeartbeatOut_PulsesTheVignetteOut()
+        {
+            var entity = new FakeEntity();
+            using var health = new Health(entity, null, 100f);
+            entity.Health = health;
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = new BloodVignettePresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new HeartbeatBeatSignal { Beat = HeartbeatBeat.Out, Volume = 0.5f });
+
+            Assert.That(view.PulseOuts, Is.EqualTo(1));
+            Assert.That(view.PulseIns, Is.EqualTo(0));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void DiedSignal_ReleasesThePulse()
+        {
+            var entity = new FakeEntity();
+            using var health = new Health(entity, null, 100f);
+            entity.Health = health;
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = new BloodVignettePresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new DiedSignal { Target = entity });
+
+            Assert.That(view.PulseOuts, Is.EqualTo(1));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void DiedSignal_ForOtherEntity_DoesNotReleaseThePulse()
+        {
+            var entity = new FakeEntity();
+            using var health = new Health(entity, null, 100f);
+            entity.Health = health;
+            var other = new FakeEntity();
+            using var otherHealth = new Health(other, null, 100f);
+            other.Health = otherHealth;
+            var bus = new SignalBus();
+            var view = new FakeView();
+            var presenter = new BloodVignettePresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new DiedSignal { Target = other });
+
+            Assert.That(view.PulseOuts, Is.EqualTo(0));
             presenter.Dispose();
         }
     }

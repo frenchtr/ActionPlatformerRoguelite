@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
@@ -13,6 +14,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering;
 using TravisRFrench.Signals;
 using UnityEditor;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
@@ -29,7 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var wildA = Relic("keen-blade");
             var wildB = Relic("glass-fang");
             var mana = Relic("mana-barrier", BuildTag.Mana);
-            var candidates = new IOffering[] { ironHeart, heal, wildA, wildB, mana };
+            var candidates = Cards(ironHeart, heal, wildA, wildB, mana);
 
             try
             {
@@ -55,7 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var heal = Heal("Mending");
             var wildA = Relic("keen-blade");
             var wildB = Relic("glass-fang");
-            var candidates = new IOffering[] { ironHeart, heal, wildA, wildB };
+            var candidates = Cards(ironHeart, heal, wildA, wildB);
 
             try
             {
@@ -84,7 +86,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var bloodOak = Relic("blood-oak");
             var wild = Relic("keen-blade");
             var mana = Relic("mana-barrier", BuildTag.Mana);
-            var candidates = new IOffering[] { bloodOak, wild, mana };
+            var candidates = Cards(bloodOak, wild, mana);
 
             try
             {
@@ -103,7 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var heal = Heal("Mending");
             var wildA = Relic("keen-blade");
             var wildB = Relic("glass-fang");
-            var candidates = new IOffering[] { ironHeart, heal, wildA, wildB };
+            var candidates = Cards(ironHeart, heal, wildA, wildB);
 
             try
             {
@@ -135,13 +137,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             SetField(evolution, "requiredRelicId", "keen-blade");
             SetField(evolution, "target", EvolutionTarget.Weapon);
 
-            var relicProvider = ScriptableObject.CreateInstance<StaticOfferingProvider>();
-            SetField(relicProvider, "kind", OfferingKind.Relic);
+            var relicProvider = ScriptableObject.CreateInstance<StaticBoonProvider>();
+            SetField(relicProvider, "kind", BoonKind.Relic);
             SetField(relicProvider, "offerings", new ScriptableObject[] { ironHeart, wild, mana });
-            var sustain = ScriptableObject.CreateInstance<StaticOfferingProvider>();
-            SetField(sustain, "kind", OfferingKind.Sustain);
+            var sustain = ScriptableObject.CreateInstance<OfferingPool>();
             SetField(sustain, "offerings", new ScriptableObject[] { heal });
-            var evolutions = ScriptableObject.CreateInstance<EvolveOfferingProvider>();
+            var evolutions = ScriptableObject.CreateInstance<EvolveBoonProvider>();
             SetField(evolutions, "evolutions", new[] { evolution });
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
             SetField(pool, "providers", new ScriptableObject[] { relicProvider, sustain, evolutions });
@@ -276,17 +277,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
-        public void ClearOfferingBuild_DisarmsThePendingDirection()
+        public void ClearBoonBuild_DisarmsThePendingDirection()
         {
             var go = new GameObject(nameof(DraftLeanTests));
-            var host = go.AddComponent<OfferingHostBehaviour>();
+            var host = go.AddComponent<RunHostBehaviour>();
             var sympathy = go.AddComponent<DraftSympathyBehaviour>();
             sympathy.Arm(Health, Mana);
 
             try
             {
                 Assert.IsTrue(sympathy.IsArmed);
-                RunMetaBootstrap.ClearOfferingBuild(host);
+                RunMetaBootstrap.ClearBoonBuild(host);
                 Assert.IsFalse(sympathy.IsArmed);
             }
             finally
@@ -302,8 +303,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var wildA = Relic("keen-blade");
             var wildB = Relic("glass-fang");
             var heal = Heal("Mending");
-            var provider = ScriptableObject.CreateInstance<StaticOfferingProvider>();
-            SetField(provider, "kind", OfferingKind.Relic);
+            var provider = ScriptableObject.CreateInstance<OfferingPool>();
             SetField(provider, "offerings", new ScriptableObject[] { mana, wildA, wildB, heal });
             var source = ScriptableObject.CreateInstance<CompositeOfferingPool>();
             SetField(source, "providers", new ScriptableObject[] { provider });
@@ -323,7 +323,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 var found = false;
                 for (var i = 0; i < stock.Count; i++)
                 {
-                    if (ReferenceEquals(stock[i].Offering, mana))
+                    if (ReferenceEquals(stock[i].Choice?.Asset, mana))
                     {
                         found = true;
                     }
@@ -345,9 +345,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var ironHeart = Load<RelicDefinition>("Assets/Runtime/Relics/Iron Heart.asset");
             var manaBarrier = Load<RelicDefinition>("Assets/Runtime/Relics/Mana Barrier.asset");
             var bloodOak = Load<RelicDefinition>("Assets/Runtime/Relics/Blood Oak.asset");
-            var mending = Load<OfferingDefinition>("Assets/Runtime/Offerings/Mending.asset");
-            var secondWind = Load<OfferingDefinition>("Assets/Runtime/Offerings/Second Wind.asset");
-            var vitalSurge = Load<OfferingDefinition>("Assets/Runtime/Offerings/Vital Surge.asset");
+            var mending = Load<HealOffering>("Assets/Runtime/Offerings/Mending.asset");
+            var secondWind = Load<HealOffering>("Assets/Runtime/Offerings/Second Wind.asset");
+            var vitalSurge = Load<HealOffering>("Assets/Runtime/Offerings/Vital Surge.asset");
             var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/PlayerCharacter/PlayerCharacter.prefab");
 
             Assert.That(bloodPrice.LeanToward, Is.EqualTo(Health));
@@ -361,10 +361,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(player.GetComponent<DraftSympathyBehaviour>(), Is.Not.Null);
         }
 
-        private static CompositeOfferingPool PoolOf(out StaticOfferingProvider provider, params ScriptableObject[] offerings)
+        private static CompositeOfferingPool PoolOf(out OfferingPool provider, params ScriptableObject[] offerings)
         {
-            provider = ScriptableObject.CreateInstance<StaticOfferingProvider>();
-            SetField(provider, "kind", OfferingKind.Relic);
+            provider = ScriptableObject.CreateInstance<OfferingPool>();
             SetField(provider, "offerings", offerings);
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
             SetField(pool, "providers", new ScriptableObject[] { provider });
@@ -381,9 +380,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return relic;
         }
 
-        private static OfferingDefinition Heal(string name)
+        private static HealOffering Heal(string name)
         {
-            var offering = ScriptableObject.CreateInstance<OfferingDefinition>();
+            var offering = ScriptableObject.CreateInstance<HealOffering>();
             offering.name = name;
             SetField(offering, "displayName", name);
             SetField(offering, "effectType", OfferingEffectType.Heal);
@@ -399,7 +398,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return asset;
         }
 
-        private static bool HasTag(IReadOnlyList<IOffering> drawn, BuildTag tag)
+        private static OfferingChoice[] Cards(params ScriptableObject[] assets)
+        {
+            var choices = new OfferingChoice[assets.Length];
+            for (var i = 0; i < assets.Length; i++)
+            {
+                choices[i] = assets[i] switch
+                {
+                    HealOffering heal => OfferingChoice.FromHeal(heal),
+                    IBoon boon => OfferingChoice.FromBoon(boon),
+                    _ => null,
+                };
+            }
+
+            return choices;
+        }
+
+        private static bool HasTag(IReadOnlyList<OfferingChoice> drawn, BuildTag tag)
         {
             for (var i = 0; i < drawn.Count; i++)
             {
@@ -412,7 +427,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return false;
         }
 
-        private static bool HasCardWithout(IReadOnlyList<IOffering> drawn, BuildTag tag)
+        private static bool HasCardWithout(IReadOnlyList<OfferingChoice> drawn, BuildTag tag)
         {
             for (var i = 0; i < drawn.Count; i++)
             {
@@ -425,7 +440,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return false;
         }
 
-        private static bool Has(IOffering offering, BuildTag tag)
+        private static bool Has(OfferingChoice offering, BuildTag tag)
         {
             var tags = offering.Tags;
             if (tags == null)
@@ -444,11 +459,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return false;
         }
 
-        private static bool Contains(IReadOnlyList<IOffering> drawn, IOffering offering)
+        private static bool Contains(IReadOnlyList<OfferingChoice> drawn, Object asset)
         {
             for (var i = 0; i < drawn.Count; i++)
             {
-                if (ReferenceEquals(drawn[i], offering))
+                if (drawn[i] != null && ReferenceEquals(drawn[i].Asset, asset))
                 {
                     return true;
                 }
@@ -477,7 +492,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
         }
 
-        private sealed class MemoryHost : IOfferingHost
+        private sealed class MemoryHost : IRunHost
         {
             public MemoryHost(bool withWeapon = false)
             {
@@ -593,6 +608,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
 
             public void ReduceRecoveryDuration(float amount)
+            {
+            }
+
+            public void ReduceWindupDuration(float amount)
             {
             }
 

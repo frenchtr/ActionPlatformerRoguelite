@@ -45,13 +45,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(backstep.motion), Does.Contain("Knight@DashBackward.FBX"));
             Assert.That(backstep.speed, Is.EqualTo(0f));
             Assert.That(backstep.cycleOffset, Is.EqualTo(CharacterAnimationPose.BackstepHold).Within(0.001f));
+            Assert.That(controller.layers[0].stateMachine.states.Any(child => child.state.name == "MoveSwing"), Is.False);
+            Assert.That(controller.parameters.Any(parameter => parameter.name == "IsMoveSwinging"), Is.False);
+            var mask = controller.layers[1].avatarMask;
+            Assert.That(mask, Is.Not.Null);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftLeg), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.RightLeg), Is.False);
+            Assert.That(mask.GetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm), Is.True);
         }
 
         [Test]
         public void CharacterOverrides_ShareThePlayerController()
         {
             var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerAnimatorBuilder.ControllerPath);
-            AssertOverride("Assets/Runtime/Enemy/PatrolSlashEnemy.overrideController", controller, "Attack2");
+            AssertOverride("Assets/Runtime/Enemy/MeleeEnemy.overrideController", controller, "Attack2");
             AssertOverride("Assets/Runtime/Elite/Elite.overrideController", controller, "Attack3");
             AssertOverride("Assets/Runtime/Boss/Boss.overrideController", controller, "SpecialAttack2");
         }

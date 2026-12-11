@@ -7,12 +7,13 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEditor;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
 {
     public class EnemyGoldValuePrefabTests
     {
-        [TestCase("Assets/Runtime/Enemy/PatrolSlashEnemy.prefab", 2)]
+        [TestCase("Assets/Runtime/Enemy/MeleeEnemy.prefab", 2)]
         [TestCase("Assets/Runtime/Elite/Elite.prefab", 8)]
         [TestCase("Assets/Runtime/Boss/Boss.prefab", 25)]
         public void CombatPrefab_DropsItsGold(string path, int amount)
@@ -107,7 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
 
             public HealthBehaviour Health => null;
 
-            public OfferingHostBehaviour OfferingHost => null;
+            public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet => this.Wallet;
         }
