@@ -18,7 +18,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(clips.IsComplete, Is.True);
             Assert.That(clips.UsedStandIn, Is.False);
             Assert.That(AssetDatabase.GetAssetPath(clips.Attack), Does.Contain("Attack1_S"));
-            Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("DashForward_S"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Contain("Knight@DashForward.FBX"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.Dash), Does.Not.Contain("_S"));
+            Assert.That(DashRootMotion.HorizontalSpeed(clips.Dash), Is.GreaterThan(DashRootMotion.DeltaEpsilon));
             Assert.That(AssetDatabase.GetAssetPath(clips.Backstep), Does.Contain("Knight@DashBackward.FBX"));
             Assert.That(AssetDatabase.GetAssetPath(clips.MoveAttack), Does.Contain("MoveAttack1_S"));
             Assert.That(AssetDatabase.GetAssetPath(clips.Run), Does.Contain("Knight@Run."));
@@ -29,6 +31,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(AssetDatabase.GetAssetPath(clips.Death), Does.Contain("Knight@Death."));
             Assert.That(clips.Attack.length, Is.GreaterThan(0.2f));
             Assert.That(clips.Run.length, Is.GreaterThan(0.2f));
+        }
+
+        [Test]
+        public void PlayerController_PlaysTheTravelingDash()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
+                PlayerAnimatorBuilder.ControllerPath);
+            Assert.That(controller, Is.Not.Null);
+            var states = controller.layers[0].stateMachine.states.Select(child => child.state);
+            var dash = states.First(state => state.name == "Dash");
+            var locomotion = states.First(state => state.name == "Locomotion");
+
+            Assert.That(dash.speedParameterActive, Is.True);
+            Assert.That(dash.speedParameter, Is.EqualTo(CharacterAnimationParameters.DashPlayback));
+            Assert.That(dash.cycleOffset, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(AssetDatabase.GetAssetPath(dash.motion), Does.Contain("Knight@DashForward.FBX"));
+            Assert.That(AssetDatabase.GetAssetPath(dash.motion), Does.Not.Contain("_S"));
+            Assert.That(
+                locomotion.transitions.First(transition => transition.destinationState == dash).duration,
+                Is.EqualTo(CharacterAnimationPose.DashRootEnterBlend).Within(0.001f));
         }
 
         [Test]
