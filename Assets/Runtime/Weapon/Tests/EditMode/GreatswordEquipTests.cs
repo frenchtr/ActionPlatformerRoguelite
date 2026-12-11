@@ -16,8 +16,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var weapon = player.AddComponent<WeaponModule>();
             var parry = player.AddComponent<ParryModule>();
             var block = player.AddComponent<BlockModule>();
-            var weaponSlot = AddSlot(player.transform, "WeaponSlot", HeldPropSlotId.Weapon, new Vector3(1f, 2f, 3f), Quaternion.Euler(10f, 20f, 30f));
-            var armorSlot = AddSlot(player.transform, "ArmorSlot", HeldPropSlotId.Shield, Vector3.zero, Quaternion.identity);
+            var weaponSlot = AddSlot(player.transform, "RightHandSlot", HandSide.Right, new Vector3(1f, 2f, 3f), Quaternion.Euler(10f, 20f, 30f));
+            var armorSlot = AddSlot(player.transform, "LeftHandSlot", HandSide.Left, Vector3.zero, Quaternion.identity);
             var authored = new GameObject("AuthoredSword");
             authored.transform.SetParent(weaponSlot, false);
             var sword = new GameObject("SM_Wep_Straightsword_01");
@@ -26,12 +26,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var greatsword = Build(
                 "Greatsword",
                 WeaponProfile.Greatsword,
-                Identity(HeldPropSlotId.Weapon, mesh));
+                Wield(mesh, WieldHands.Both, GripClass.Greatsword, HandSide.Right));
             var shortsword = Build(
                 "Shortsword",
                 WeaponProfile.Shortsword,
-                Identity(HeldPropSlotId.Weapon, sword),
-                Identity(HeldPropSlotId.Shield, shield));
+                Wield(sword, WieldHands.Right, GripClass.Sword, HandSide.Right),
+                Wield(shield, WieldHands.Left, GripClass.Shield, HandSide.Left));
             var slotPosition = weaponSlot.localPosition;
             var slotRotation = weaponSlot.localRotation;
             player.SetActive(true);
@@ -52,8 +52,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 Assert.That(weaponSlot.localPosition, Is.EqualTo(slotPosition));
                 Assert.That(weaponSlot.localRotation, Is.EqualTo(slotRotation));
                 Assert.That(armorSlot.localPosition, Is.EqualTo(Vector3.zero));
-                Assert.That(armorSlot.childCount, Is.EqualTo(0));
-                AssertHeld(weaponSlot, mesh.name, Vector3.zero, Quaternion.identity, Vector3.one);
+                AssertGripsEmpty(armorSlot);
+                AssertHeld(weaponSlot, GripClass.Greatsword, mesh.name);
 
                 weapon.Equip(shortsword.Root);
 
@@ -65,8 +65,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 Assert.That(weaponSlot.Find(mesh.name), Is.Null);
                 Assert.That(weaponSlot.localPosition, Is.EqualTo(slotPosition));
                 Assert.That(weaponSlot.localRotation, Is.EqualTo(slotRotation));
-                AssertHeld(weaponSlot, sword.name, Vector3.zero, Quaternion.identity, Vector3.one);
-                AssertHeld(armorSlot, shield.name, Vector3.zero, Quaternion.identity, Vector3.one);
+                AssertHeld(weaponSlot, GripClass.Sword, sword.name);
+                AssertHeld(armorSlot, GripClass.Shield, shield.name);
             }
             finally
             {
@@ -80,26 +80,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void Equip_AppliesPieceLocalPose()
+        public void Equip_GripOffsetPositionsTheResetWieldable()
         {
-            var player = new GameObject(nameof(Equip_AppliesPieceLocalPose));
+            var player = new GameObject(nameof(Equip_GripOffsetPositionsTheResetWieldable));
             player.SetActive(false);
             var weapon = player.AddComponent<WeaponModule>();
-            var weaponSlot = AddSlot(player.transform, "WeaponSlot", HeldPropSlotId.Weapon, Vector3.zero, Quaternion.identity);
+            var weaponSlot = AddSlot(player.transform, "RightHandSlot", HandSide.Right, Vector3.zero, Quaternion.identity);
             var mesh = new GameObject("OffsetBlade");
             var position = new Vector3(0.25f, -0.1f, 0.4f);
             var rotation = Quaternion.Euler(10f, 20f, 30f);
             var scale = new Vector3(2f, 2f, 2f);
+            var grip = weaponSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Sword).transform;
+            grip.localPosition = position;
+            grip.localRotation = rotation;
+            grip.localScale = scale;
             var built = Build(
                 "Offset",
                 WeaponProfile.Shortsword,
-                new HeldPropLoadout.Piece(HeldPropSlotId.Weapon, mesh, position, new Vector3(10f, 20f, 30f), scale));
+                Wield(mesh, WieldHands.Right, GripClass.Sword, HandSide.Right));
             player.SetActive(true);
 
             try
             {
                 weapon.Equip(built.Root);
-                AssertHeld(weaponSlot, mesh.name, position, rotation, scale);
+                AssertHeld(weaponSlot, GripClass.Sword, mesh.name);
+                Assert.That(grip.localPosition, Is.EqualTo(position));
+                Assert.That(Quaternion.Angle(grip.localRotation, rotation), Is.EqualTo(0f).Within(0.01f));
+                Assert.That(grip.localScale, Is.EqualTo(scale));
             }
             finally
             {
@@ -115,20 +122,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var player = new GameObject(nameof(Equip_CleaverRemountsSwordAndShield));
             player.SetActive(false);
             var weapon = player.AddComponent<WeaponModule>();
-            var weaponSlot = AddSlot(player.transform, "WeaponSlot", HeldPropSlotId.Weapon, Vector3.zero, Quaternion.identity);
-            var armorSlot = AddSlot(player.transform, "ArmorSlot", HeldPropSlotId.Shield, Vector3.zero, Quaternion.identity);
+            var weaponSlot = AddSlot(player.transform, "RightHandSlot", HandSide.Right, Vector3.zero, Quaternion.identity);
+            var armorSlot = AddSlot(player.transform, "LeftHandSlot", HandSide.Left, Vector3.zero, Quaternion.identity);
             var sword = new GameObject("SM_Wep_Straightsword_01");
             var shield = new GameObject("SM_Wep_Shield_Heater_01");
             var mesh = new GameObject("SM_Wep_Greatsword_Straight_01");
             var greatsword = Build(
                 "Greatsword",
                 WeaponProfile.Greatsword,
-                Identity(HeldPropSlotId.Weapon, mesh));
+                Wield(mesh, WieldHands.Both, GripClass.Greatsword, HandSide.Right));
             var cleaver = Build(
                 "Cleaver",
                 WeaponProfile.Cleaver,
-                Identity(HeldPropSlotId.Weapon, sword),
-                Identity(HeldPropSlotId.Shield, shield));
+                Wield(sword, WieldHands.Right, GripClass.Sword, HandSide.Right),
+                Wield(shield, WieldHands.Left, GripClass.Shield, HandSide.Left));
             player.SetActive(true);
 
             try
@@ -138,8 +145,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
                 Assert.That(Swing<SwingDamageEffect>(player).Damage, Is.EqualTo(WeaponProfile.Cleaver.Damage).Within(0.001f));
                 Assert.That(weaponSlot.Find(mesh.name), Is.Null);
-                AssertHeld(weaponSlot, sword.name, Vector3.zero, Quaternion.identity, Vector3.one);
-                AssertHeld(armorSlot, shield.name, Vector3.zero, Quaternion.identity, Vector3.one);
+                AssertHeld(weaponSlot, GripClass.Sword, sword.name);
+                AssertHeld(armorSlot, GripClass.Shield, shield.name);
             }
             finally
             {
@@ -152,26 +159,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             }
         }
 
-        private static void AssertHeld(
-            Transform slot,
-            string meshName,
-            Vector3 position,
-            Quaternion rotation,
-            Vector3 scale)
+        private static void AssertHeld(Transform hand, GripClass grip, string meshName)
         {
-            Assert.That(slot.childCount, Is.EqualTo(1));
-            var held = slot.GetChild(0);
+            var gripTransform = hand.GetComponent<HeldPropSlot>().FindGrip(grip).transform;
+            Assert.That(gripTransform.childCount, Is.EqualTo(1));
+            var held = gripTransform.GetChild(0);
             Assert.That(held.name, Is.EqualTo(meshName));
             Assert.That(held.gameObject.activeSelf, Is.True);
-            Assert.That(held.localPosition, Is.EqualTo(position));
-            Assert.That(Quaternion.Angle(held.localRotation, rotation), Is.EqualTo(0f).Within(0.01f));
-            Assert.That(held.localScale, Is.EqualTo(scale));
+            Assert.That(held.localPosition, Is.EqualTo(Vector3.zero));
+            Assert.That(Quaternion.Angle(held.localRotation, Quaternion.identity), Is.EqualTo(0f).Within(0.01f));
+            Assert.That(held.localScale, Is.EqualTo(Vector3.one));
+        }
+
+        private static void AssertGripsEmpty(Transform hand)
+        {
+            var classes = new[] { GripClass.Sword, GripClass.Shield, GripClass.Greatsword, GripClass.Bow };
+            for (var i = 0; i < classes.Length; i++)
+            {
+                Assert.That(hand.GetComponent<HeldPropSlot>().FindGrip(classes[i]).transform.childCount, Is.EqualTo(0));
+            }
         }
 
         private static Transform AddSlot(
             Transform player,
             string name,
-            HeldPropSlotId id,
+            HandSide hand,
             Vector3 position,
             Quaternion rotation)
         {
@@ -179,13 +191,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             slot.SetParent(player, false);
             slot.localPosition = position;
             slot.localRotation = rotation;
-            slot.gameObject.AddComponent<HeldPropSlot>().SetId(id);
+            slot.gameObject.AddComponent<HeldPropSlot>().SetHand(hand);
+            var classes = new[] { GripClass.Sword, GripClass.Shield, GripClass.Greatsword, GripClass.Bow };
+            for (var i = 0; i < classes.Length; i++)
+            {
+                var grip = new GameObject(classes[i].ToString());
+                grip.transform.SetParent(slot, false);
+                grip.AddComponent<HandGrip>().SetGrip(classes[i]);
+            }
+
             return slot;
         }
 
-        private static HeldPropLoadout.Piece Identity(HeldPropSlotId slot, GameObject mesh)
+        private static HeldPropLoadout.Piece Wield(
+            GameObject mesh,
+            WieldHands hands,
+            GripClass grip,
+            HandSide mountHand)
         {
-            return new HeldPropLoadout.Piece(slot, mesh, Vector3.zero, Vector3.zero, Vector3.one);
+            var wieldable = mesh.GetComponent<Wieldable>() ?? mesh.AddComponent<Wieldable>();
+            wieldable.Configure(hands, grip, mountHand);
+            return new HeldPropLoadout.Piece(mesh);
         }
 
         private static T Swing<T>(GameObject player) where T : Component

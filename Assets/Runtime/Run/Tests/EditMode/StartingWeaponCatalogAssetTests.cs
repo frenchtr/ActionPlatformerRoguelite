@@ -53,9 +53,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(
                 greatsword.Prefab.GetComponent<WeaponDefense>().ParryRange,
                 Is.LessThan(cleaver.Prefab.GetComponent<WeaponDefense>().ParryRange));
-            AssertHeldProps(sword.Prefab, "SM_Wep_Straightsword_01", "SM_Wep_Shield_Heater_01");
-            AssertHeldProps(cleaver.Prefab, "SM_Wep_Straightsword_01", "SM_Wep_Shield_Heater_01");
-            AssertHeldProps(greatsword.Prefab, "SM_Wep_Greatsword_Straight_01");
+            AssertHeldProps(sword.Prefab, "Straightsword", "HeaterShield");
+            AssertHeldProps(cleaver.Prefab, "Straightsword", "HeaterShield");
+            AssertHeldProps(greatsword.Prefab, "Greatsword");
 
             var bow = catalog.Weapons[3];
             Assert.That(bow.Id, Is.EqualTo("bow"));
@@ -95,11 +95,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             var loadout = prefab.GetComponent<HeldPropLoadout>();
             Assert.That(loadout, Is.Not.Null);
             Assert.That(loadout.Pieces.Count, Is.EqualTo(1));
-            Assert.That(loadout.Pieces[0].Slot, Is.EqualTo(HeldPropSlotId.Shield));
-            Assert.That(loadout.Pieces[0].Prefab.name, Is.EqualTo("SM_Wep_Rigged_Bow_01"));
-            Assert.That(loadout.Pieces[0].LocalPosition, Is.EqualTo(Vector3.zero));
-            Assert.That(loadout.Pieces[0].LocalEulerAngles, Is.EqualTo(Vector3.zero));
-            Assert.That(loadout.Pieces[0].LocalScale, Is.EqualTo(Vector3.one));
+            AssertWieldable(loadout.Pieces[0].Prefab, WieldHands.Both, GripClass.Bow, HandSide.Left);
+            Assert.That(loadout.Pieces[0].Prefab.name, Is.EqualTo("RiggedBow"));
             Assert.That(
                 loadout.Pieces[0].Prefab.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh.vertexCount,
                 Is.GreaterThan(50));
@@ -115,16 +112,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 var piece = loadout.Pieces[i];
                 Assert.That(piece.Prefab, Is.Not.Null, prefab.name);
                 Assert.That(piece.Prefab.name, Is.EqualTo(meshNames[i]));
-                Assert.That(piece.LocalPosition, Is.EqualTo(Vector3.zero));
-                Assert.That(piece.LocalEulerAngles, Is.EqualTo(Vector3.zero));
-                Assert.That(piece.LocalScale, Is.EqualTo(Vector3.one));
             }
 
-            Assert.That(loadout.Pieces[0].Slot, Is.EqualTo(HeldPropSlotId.Weapon));
             if (meshNames.Length > 1)
             {
-                Assert.That(loadout.Pieces[1].Slot, Is.EqualTo(HeldPropSlotId.Shield));
+                AssertWieldable(loadout.Pieces[0].Prefab, WieldHands.Right, GripClass.Sword, HandSide.Right);
+                AssertWieldable(loadout.Pieces[1].Prefab, WieldHands.Left, GripClass.Shield, HandSide.Left);
             }
+            else
+            {
+                AssertWieldable(loadout.Pieces[0].Prefab, WieldHands.Both, GripClass.Greatsword, HandSide.Right);
+            }
+        }
+
+        private static void AssertWieldable(GameObject prefab, WieldHands hands, GripClass grip, HandSide mountHand)
+        {
+            var wieldable = prefab.GetComponent<Wieldable>();
+            Assert.That(wieldable, Is.Not.Null, prefab.name);
+            Assert.That(wieldable.Hands, Is.EqualTo(hands), prefab.name);
+            Assert.That(wieldable.Grip, Is.EqualTo(grip), prefab.name);
+            Assert.That(wieldable.MountHand, Is.EqualTo(mountHand), prefab.name);
         }
 
         private static float LeadingEdge(GameObject prefab)

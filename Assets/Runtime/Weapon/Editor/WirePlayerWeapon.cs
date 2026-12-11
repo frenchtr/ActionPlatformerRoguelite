@@ -32,8 +32,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             "Assets/ThirdParty/ExplosiveLLC/Archer Warrior Mecanim Animation Pack";
         private const string BowClipPath = ArcherFolder + "/Animations/Archer@RangeAttack1.FBX";
         private const string BowMoveClipPath = ArcherFolder + "/Animations/Archer@RangeAttack1_Run.FBX";
-        private const string BowGripPrefabPath =
+        private const string BowMeshPath =
             "Assets/ThirdParty/Synty/PolygonBowCrossbow/Prefabs/SM_Wep_Rigged_Bow_01.prefab";
+        private const string WieldableFolder = WeaponFolder + "/Wieldables";
+        private const string StraightswordWieldablePath = WieldableFolder + "/Straightsword.prefab";
+        private const string HeaterShieldWieldablePath = WieldableFolder + "/HeaterShield.prefab";
+        private const string GreatswordWieldablePath = WieldableFolder + "/Greatsword.prefab";
+        private const string BowWieldablePath = WieldableFolder + "/RiggedBow.prefab";
+        private const string MeleeEnemyPrefabPath = "Assets/Runtime/Enemy/MeleeEnemy.prefab";
+        private const string ElitePrefabPath = "Assets/Runtime/Elite/Elite.prefab";
         private const string BowArrowPrefabPath = ArcherFolder + "/Characters/Archer-Arrow.FBX";
         private const string SignalBusPath = "Assets/Runtime/Core/Signals/Scriptable Signal Bus.asset";
 
@@ -85,8 +92,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
                 moduleObject.FindProperty("ability").objectReferenceValue = ability;
                 moduleObject.FindProperty("weaponsRoot").objectReferenceValue = weapons;
                 moduleObject.ApplyModifiedPropertiesWithoutUndo();
-                EnsureSlot(player.transform, "WeaponSlot", HeldPropSlotId.Weapon);
-                EnsureSlot(player.transform, "ArmorSlot", HeldPropSlotId.Shield);
+                EnsureHand(player.transform, "RightHandSlot", "WeaponSlot", HandSide.Right);
+                EnsureHand(player.transform, "LeftHandSlot", "ArmorSlot", HandSide.Left);
 
                 PrefabUtility.SaveAsPrefabAsset(player, PlayerPrefabPath);
                 Debug.Log("[WirePlayerWeapon] Player prefab wired to Shortsword.");
@@ -171,18 +178,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
 
         private static void AssignBowLoadout(GameObject root)
         {
+            EnsureWieldables();
             var loadout = root.GetComponent<HeldPropLoadout>() ?? root.AddComponent<HeldPropLoadout>();
             var serialized = new SerializedObject(loadout);
             var list = serialized.FindProperty("pieces");
             list.arraySize = 1;
             var element = list.GetArrayElementAtIndex(0);
-            element.FindPropertyRelative("slot").enumValueIndex = (int)HeldPropSlotId.Shield;
             element.FindPropertyRelative("prefab").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<GameObject>(BowGripPrefabPath);
-            element.FindPropertyRelative("localPosition").vector3Value = Vector3.zero;
-            element.FindPropertyRelative("localEulerAngles").vector3Value = Vector3.zero;
-            element.FindPropertyRelative("localScale").vector3Value = Vector3.one;
+                AssetDatabase.LoadAssetAtPath<GameObject>(BowWieldablePath);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// Builds the wieldable variants, points each weapon loadout at them, and turns the
+        /// weapon and armor slots on the player, the melee enemy, and the elite into hands with grip children.
+        /// Does not restamp combat numbers.
+        /// </summary>
+        [MenuItem("APR/Agent/Migrate Hand Slots")]
+        public static void MigrateHandSlots()
+        {
+            EnsureWieldables();
+            PatchLoadout(ShortswordPrefabPath, StraightswordWieldablePath, HeaterShieldWieldablePath);
+            PatchLoadout(CleaverPrefabPath, StraightswordWieldablePath, HeaterShieldWieldablePath);
+            PatchLoadout(GreatswordPrefabPath, GreatswordWieldablePath);
+            PatchLoadout(BowPrefabPath, BowWieldablePath);
+            MigrateCharacter(PlayerPrefabPath, reparentKnownProps: true);
+            MigrateCharacter(MeleeEnemyPrefabPath, reparentKnownProps: false);
+            MigrateCharacter(ElitePrefabPath, reparentKnownProps: false);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[WirePlayerWeapon] Hand slots migrated.");
         }
 
         /// <summary>
@@ -210,7 +234,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
                 }
 
                 AssignSwingAudio(root);
-                AssignLoadout(root, (HeldPropSlotId.Weapon, GreatswordMeshPath));
+                EnsureWieldables();
+                AssignLoadout(root, GreatswordWieldablePath);
                 return PrefabUtility.SaveAsPrefabAsset(root, GreatswordPrefabPath);
             }
             finally
@@ -234,10 +259,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
             }
 
             AssignSwingAudio(root);
-            AssignLoadout(
-                root,
-                (HeldPropSlotId.Weapon, StraightswordMeshPath),
-                (HeldPropSlotId.Shield, HeaterShieldMeshPath));
+            EnsureWieldables();
+            AssignLoadout(root, StraightswordWieldablePath, HeaterShieldWieldablePath);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
@@ -264,36 +287,187 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Weapon
                 "Assets/Runtime/Audio/Cues/Player Riposte.asset");
         }
 
-        private static void EnsureSlot(Transform player, string name, HeldPropSlotId id)
+        private static void EnsureHand(Transform player, string name, string legacyName, HandSide hand)
         {
-            var slotTransform = player.Find(name);
+            var slotTransform = player.Find(name) ?? player.Find(legacyName);
             if (slotTransform == null)
             {
-                Debug.LogWarning($"[WirePlayerWeapon] Player prefab has no {name}.");
+                Debug.LogWarning($"[WirePlayerWeapon] No {name} on '{player.name}'.");
                 return;
             }
 
+            slotTransform.name = name;
             var slot = slotTransform.GetComponent<HeldPropSlot>() ?? slotTransform.gameObject.AddComponent<HeldPropSlot>();
-            var serialized = new SerializedObject(slot);
-            serialized.FindProperty("id").enumValueIndex = (int)id;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            slot.SetHand(hand);
+            EnsureGrips(slotTransform);
         }
 
-        private static void AssignLoadout(GameObject root, params (HeldPropSlotId Slot, string Path)[] pieces)
+        private static void EnsureWieldables()
+        {
+            if (!AssetDatabase.IsValidFolder(WieldableFolder))
+            {
+                AssetDatabase.CreateFolder(WeaponFolder, "Wieldables");
+            }
+
+            EnsureWieldable(StraightswordMeshPath, StraightswordWieldablePath, WieldHands.Right, GripClass.Sword, HandSide.Right);
+            EnsureWieldable(HeaterShieldMeshPath, HeaterShieldWieldablePath, WieldHands.Left, GripClass.Shield, HandSide.Left);
+            EnsureWieldable(GreatswordMeshPath, GreatswordWieldablePath, WieldHands.Both, GripClass.Greatsword, HandSide.Right);
+            EnsureWieldable(BowMeshPath, BowWieldablePath, WieldHands.Both, GripClass.Bow, HandSide.Left);
+        }
+
+        private static void EnsureWieldable(
+            string sourcePath,
+            string wieldablePath,
+            WieldHands hands,
+            GripClass grip,
+            HandSide mountHand)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(wieldablePath);
+            if (existing == null)
+            {
+                var source = AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);
+                if (source == null)
+                {
+                    Debug.LogWarning($"[WirePlayerWeapon] Missing mesh at {sourcePath}.");
+                    return;
+                }
+
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(source);
+                instance.AddComponent<Wieldable>().Configure(hands, grip, mountHand);
+                PrefabUtility.SaveAsPrefabAsset(instance, wieldablePath);
+                Object.DestroyImmediate(instance);
+                return;
+            }
+
+            var contents = PrefabUtility.LoadPrefabContents(wieldablePath);
+            try
+            {
+                var wieldable = contents.GetComponent<Wieldable>() ?? contents.AddComponent<Wieldable>();
+                wieldable.Configure(hands, grip, mountHand);
+                PrefabUtility.SaveAsPrefabAsset(contents, wieldablePath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+        }
+
+        private static void PatchLoadout(string weaponPath, params string[] wieldablePaths)
+        {
+            var root = PrefabUtility.LoadPrefabContents(weaponPath);
+            try
+            {
+                AssignLoadout(root, wieldablePaths);
+                PrefabUtility.SaveAsPrefabAsset(root, weaponPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void MigrateCharacter(string path, bool reparentKnownProps)
+        {
+            var character = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var right = FindNamed(character.transform, "RightHandSlot") ?? FindNamed(character.transform, "WeaponSlot");
+                var left = FindNamed(character.transform, "LeftHandSlot") ?? FindNamed(character.transform, "ArmorSlot");
+                if (right != null)
+                {
+                    right.name = "RightHandSlot";
+                    var slot = right.GetComponent<HeldPropSlot>() ?? right.gameObject.AddComponent<HeldPropSlot>();
+                    slot.SetHand(HandSide.Right);
+                    EnsureGrips(right);
+                    if (reparentKnownProps)
+                    {
+                        ReparentProp(right, "SM_Wep_Straightsword", GripClass.Sword);
+                    }
+                }
+
+                if (left != null)
+                {
+                    left.name = "LeftHandSlot";
+                    var slot = left.GetComponent<HeldPropSlot>() ?? left.gameObject.AddComponent<HeldPropSlot>();
+                    slot.SetHand(HandSide.Left);
+                    EnsureGrips(left);
+                    if (reparentKnownProps)
+                    {
+                        ReparentProp(left, "SM_Wep_Shield", GripClass.Shield);
+                    }
+                }
+
+                PrefabUtility.SaveAsPrefabAsset(character, path);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(character);
+            }
+        }
+
+        private static void EnsureGrips(Transform hand)
+        {
+            var classes = new[] { GripClass.Sword, GripClass.Shield, GripClass.Greatsword, GripClass.Bow };
+            for (var i = 0; i < classes.Length; i++)
+            {
+                if (hand.GetComponent<HeldPropSlot>().FindGrip(classes[i]) != null)
+                {
+                    continue;
+                }
+
+                var gripObject = new GameObject(classes[i].ToString());
+                gripObject.transform.SetParent(hand, false);
+                gripObject.AddComponent<HandGrip>().SetGrip(classes[i]);
+            }
+        }
+
+        private static void ReparentProp(Transform hand, string namePrefix, GripClass grip)
+        {
+            var gripTransform = hand.GetComponent<HeldPropSlot>().FindGrip(grip).transform;
+            for (var i = hand.childCount - 1; i >= 0; i--)
+            {
+                var child = hand.GetChild(i);
+                if (child.GetComponent<HandGrip>() != null || !child.name.StartsWith(namePrefix))
+                {
+                    continue;
+                }
+
+                child.SetParent(gripTransform, false);
+                child.localPosition = Vector3.zero;
+                child.localRotation = Quaternion.identity;
+                child.localScale = Vector3.one;
+            }
+        }
+
+        private static Transform FindNamed(Transform root, string name)
+        {
+            if (root.name == name)
+            {
+                return root;
+            }
+
+            for (var i = 0; i < root.childCount; i++)
+            {
+                var found = FindNamed(root.GetChild(i), name);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        private static void AssignLoadout(GameObject root, params string[] wieldablePaths)
         {
             var loadout = root.GetComponent<HeldPropLoadout>() ?? root.AddComponent<HeldPropLoadout>();
             var serialized = new SerializedObject(loadout);
             var list = serialized.FindProperty("pieces");
-            list.arraySize = pieces.Length;
-            for (var i = 0; i < pieces.Length; i++)
+            list.arraySize = wieldablePaths.Length;
+            for (var i = 0; i < wieldablePaths.Length; i++)
             {
-                var element = list.GetArrayElementAtIndex(i);
-                element.FindPropertyRelative("slot").enumValueIndex = (int)pieces[i].Slot;
-                element.FindPropertyRelative("prefab").objectReferenceValue =
-                    AssetDatabase.LoadAssetAtPath<GameObject>(pieces[i].Path);
-                element.FindPropertyRelative("localPosition").vector3Value = Vector3.zero;
-                element.FindPropertyRelative("localEulerAngles").vector3Value = Vector3.zero;
-                element.FindPropertyRelative("localScale").vector3Value = Vector3.one;
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("prefab").objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<GameObject>(wieldablePaths[i]);
             }
 
             serialized.ApplyModifiedPropertiesWithoutUndo();

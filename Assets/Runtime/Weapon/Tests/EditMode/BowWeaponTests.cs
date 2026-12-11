@@ -392,20 +392,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void Equip_MountsTheBowInTheShieldSlot_AndASwordLoadoutReplacesIt()
+        public void Equip_MountsTheBowOnTheLeftBowGrip_AndASwordLoadoutReplacesIt()
         {
             var weaponRotation = Quaternion.Euler(10f, 20f, 30f);
             var shieldRotation = Quaternion.Euler(0f, 90f, 0f);
-            var weaponSlot = AddSlot("WeaponSlot", HeldPropSlotId.Weapon, new Vector3(1f, 2f, 3f), weaponRotation);
+            var weaponSlot = AddSlot("RightHandSlot", HandSide.Right, new Vector3(1f, 2f, 3f), weaponRotation);
             weaponSlot.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-            var shieldSlot = AddSlot("ArmorSlot", HeldPropSlotId.Shield, new Vector3(-4f, 5f, 6f), shieldRotation);
+            var shieldSlot = AddSlot("LeftHandSlot", HandSide.Left, new Vector3(-4f, 5f, 6f), shieldRotation);
             var authored = new GameObject("AuthoredSword");
             authored.transform.SetParent(weaponSlot, false);
             var swordMesh = new GameObject("Sword");
             var shieldMesh = new GameObject("Shield");
             this.sword.AddComponent<HeldPropLoadout>().SetPieces(
-                new HeldPropLoadout.Piece(HeldPropSlotId.Weapon, swordMesh, Vector3.zero, Vector3.zero, Vector3.one),
-                new HeldPropLoadout.Piece(HeldPropSlotId.Shield, shieldMesh, Vector3.zero, Vector3.zero, Vector3.one));
+                Wield(swordMesh, WieldHands.Right, GripClass.Sword, HandSide.Right),
+                Wield(shieldMesh, WieldHands.Left, GripClass.Shield, HandSide.Left));
 
             this.weapon.Equip(CatalogBow());
 
@@ -414,18 +414,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(weaponSlot.localScale, Is.EqualTo(new Vector3(1.5f, 1.5f, 1.5f)));
             Assert.That(shieldSlot.localPosition, Is.EqualTo(new Vector3(-4f, 5f, 6f)));
             Assert.That(Quaternion.Dot(shieldSlot.localRotation, shieldRotation), Is.EqualTo(1f).Within(0.0001f));
-            Assert.That(weaponSlot.childCount, Is.EqualTo(0));
-            var bow = shieldSlot.GetChild(0);
-            Assert.That(bow.name, Is.EqualTo("SM_Wep_Rigged_Bow_01"));
+            AssertGripsEmpty(weaponSlot);
+            var bowGrip = shieldSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Bow).transform;
+            Assert.That(bowGrip.childCount, Is.EqualTo(1));
+            var bow = bowGrip.GetChild(0);
+            Assert.That(bow.name, Is.EqualTo("RiggedBow"));
             Assert.That(bow.localPosition, Is.EqualTo(Vector3.zero));
             Assert.That(Quaternion.Angle(bow.localRotation, Quaternion.identity), Is.EqualTo(0f).Within(0.01f));
             Assert.That(bow.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(shieldSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Shield).transform.childCount, Is.EqualTo(0));
 
             this.weapon.Equip(this.sword);
-            Assert.That(weaponSlot.childCount, Is.EqualTo(1));
-            Assert.That(weaponSlot.GetChild(0).name, Is.EqualTo("Sword"));
-            Assert.That(shieldSlot.childCount, Is.EqualTo(1));
-            Assert.That(shieldSlot.GetChild(0).name, Is.EqualTo("Shield"));
+            Assert.That(weaponSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Sword).transform.GetChild(0).name, Is.EqualTo("Sword"));
+            Assert.That(shieldSlot.GetComponent<HeldPropSlot>().FindGrip(GripClass.Shield).transform.GetChild(0).name, Is.EqualTo("Shield"));
+            Assert.That(bowGrip.childCount, Is.EqualTo(0));
 
             Object.DestroyImmediate(swordMesh);
             Object.DestroyImmediate(shieldMesh);
@@ -536,14 +538,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Physics.SyncTransforms();
         }
 
-        private Transform AddSlot(string name, HeldPropSlotId id, Vector3 position, Quaternion rotation)
+        private Transform AddSlot(string name, HandSide hand, Vector3 position, Quaternion rotation)
         {
             var slot = new GameObject(name).transform;
             slot.SetParent(this.player.transform, false);
             slot.localPosition = position;
             slot.localRotation = rotation;
-            slot.gameObject.AddComponent<HeldPropSlot>().SetId(id);
+            slot.gameObject.AddComponent<HeldPropSlot>().SetHand(hand);
+            var classes = new[] { GripClass.Sword, GripClass.Shield, GripClass.Greatsword, GripClass.Bow };
+            for (var i = 0; i < classes.Length; i++)
+            {
+                var grip = new GameObject(classes[i].ToString());
+                grip.transform.SetParent(slot, false);
+                grip.AddComponent<HandGrip>().SetGrip(classes[i]);
+            }
+
             return slot;
+        }
+
+        private static HeldPropLoadout.Piece Wield(
+            GameObject mesh,
+            WieldHands hands,
+            GripClass grip,
+            HandSide mountHand)
+        {
+            var wieldable = mesh.GetComponent<Wieldable>() ?? mesh.AddComponent<Wieldable>();
+            wieldable.Configure(hands, grip, mountHand);
+            return new HeldPropLoadout.Piece(mesh);
+        }
+
+        private static void AssertGripsEmpty(Transform hand)
+        {
+            var classes = new[] { GripClass.Sword, GripClass.Shield, GripClass.Greatsword, GripClass.Bow };
+            for (var i = 0; i < classes.Length; i++)
+            {
+                Assert.That(hand.GetComponent<HeldPropSlot>().FindGrip(classes[i]).transform.childCount, Is.EqualTo(0));
+            }
         }
 
         private static GameObject CatalogBow()
