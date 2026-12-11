@@ -94,8 +94,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                     CharacterAnimationPose.JumpSpeed,
                 }));
             var knightDash = State(dash, CharacterAnimationParameters.WeaponStateName(0));
-            Assert.That(knightDash.speed, Is.EqualTo(0f));
-            Assert.That(knightDash.cycleOffset, Is.EqualTo(CharacterAnimationPose.DashHoldFallback).Within(0.001f));
+            Assert.That(knightDash.speed, Is.EqualTo(1f));
+            Assert.That(knightDash.speedParameterActive, Is.True);
+            Assert.That(knightDash.speedParameter, Is.EqualTo(CharacterAnimationParameters.DashPlayback));
+            Assert.That(knightDash.cycleOffset, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(
+                TransitionTo(knightLocomotion, dash).duration,
+                Is.EqualTo(CharacterAnimationPose.DashRootEnterBlend).Within(0.001f));
+            Assert.That(
+                TransitionTo(State(air, CharacterAnimationParameters.WeaponStateName(0)), dash).duration,
+                Is.EqualTo(CharacterAnimationPose.DashRootEnterBlend).Within(0.001f));
             var dashExit = TransitionTo(knightDash, air);
             Assert.That(dashExit.hasExitTime, Is.False);
             Assert.That(dashExit.interruptionSource, Is.EqualTo(TransitionInterruptionSource.Destination));
@@ -111,6 +119,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(knightBackstep.motion.name, Is.EqualTo("DashBackward_S"));
             Assert.That(knightBackstep.speed, Is.EqualTo(0f));
             Assert.That(knightBackstep.cycleOffset, Is.EqualTo(CharacterAnimationPose.BackstepHold).Within(0.001f));
+            Assert.That(
+                TransitionTo(knightBackstep, dash).duration,
+                Is.EqualTo(CharacterAnimationPose.DashRootEnterBlend).Within(0.001f));
             var backstepEnter = TransitionTo(knightLocomotion, backstep);
             Assert.That(backstepEnter.hasExitTime, Is.False);
             Assert.That(backstepEnter.duration, Is.EqualTo(CharacterAnimationPose.DashEnterBlend).Within(0.001f));
