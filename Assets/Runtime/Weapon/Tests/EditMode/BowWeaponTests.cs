@@ -123,26 +123,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.ReleaseTap();
             Object.DestroyImmediate(FindArrow().gameObject);
 
-            this.ReleaseTap();
+            this.BeginDraw();
             Assert.That(FindArrow(), Is.Null);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
 
             var recovery = this.player.GetComponentInChildren<TimedRecovery>().Duration;
-            this.Step(recovery * 0.5f);
+            this.Draw(recovery * 0.5f);
             Assert.That(FindArrow(), Is.Null);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
 
-            this.Step(recovery);
+            this.Draw(recovery);
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(FindArrow(), Is.Null);
+            this.Release();
             var second = FindArrow();
             Assert.That(second, Is.Not.Null);
             Assert.That(second.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
             Object.DestroyImmediate(second.gameObject);
 
-            this.ReleaseTap();
+            this.BeginDraw();
             Assert.That(FindArrow(), Is.Null);
-            this.Step(recovery * 0.5f);
+            this.Draw(recovery * 0.5f);
             Assert.That(FindArrow(), Is.Null);
-            this.Step(recovery);
+            this.Draw(recovery);
+            this.Release();
             Assert.That(FindArrow(), Is.Not.Null);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
         }
@@ -390,7 +394,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.weapon.BeforeUpdate(new CharacterSimulationContext
             {
-                Command = new CharacterCommand { AttackDown = true, AttackHeld = true },
+                Command = new CharacterCommand { BlockDown = true, BlockHeld = true },
                 FacingSign = 1,
                 SuppressAttack = true,
                 DeltaTime = 0.016f,
@@ -414,11 +418,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 FacingSign = 1,
                 DeltaTime = 0.016f,
             });
-            this.Release();
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
 
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void BlockRelease_DropsTheDraw_AndAttackReleaseLooses()
+        {
+            this.BeginDraw();
+            this.Draw(0.2f);
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.BeginDraw();
+            this.Draw(0.2f);
+            this.Release();
+
+            Assert.That(FindArrow(), Is.Not.Null);
+            Assert.That(this.weapon.IsDrawing, Is.False);
         }
 
         [Test]
@@ -753,22 +775,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
         private void BeginDraw()
         {
-            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackDown = true, AttackHeld = true }, 0f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0f));
         }
 
         private void Draw(float deltaTime)
         {
-            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, deltaTime));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockHeld = true }, deltaTime));
         }
 
         private void Release()
         {
-            this.weapon.BeforeUpdate(this.Context(default, 0f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockHeld = true, AttackDown = true }, 0f));
         }
 
         private void ReleaseTap()
         {
-            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackDown = true }, 0f));
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { BlockDown = true, BlockHeld = true, AttackDown = true },
+                0f));
         }
 
         private void Step(float deltaTime)
