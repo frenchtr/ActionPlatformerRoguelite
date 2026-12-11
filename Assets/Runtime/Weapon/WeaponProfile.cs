@@ -29,6 +29,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public float ChipDamageFraction;
 
         /// <summary>
+        /// Committed melee swings shatter an enemy guard on contact. Quick cuts and the bow do not.
+        /// </summary>
+        public bool BreaksGuard;
+
+        /// <summary>
         /// Quick cut. Windup, active, and recovery together are about a third of a second.
         /// It parries well and blocks poorly.
         /// </summary>
@@ -44,6 +49,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             RiposteMultiplier = 1.75f,
             ParryRange = 3.8f,
             ChipDamageFraction = 0.7f,
+            BreaksGuard = false,
         };
 
         /// <summary>
@@ -62,6 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             RiposteMultiplier = 1.25f,
             ParryRange = 2f,
             ChipDamageFraction = 0.25f,
+            BreaksGuard = true,
         };
 
         /// <summary>
@@ -80,6 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             RiposteMultiplier = 1.1f,
             ParryRange = 1.4f,
             ChipDamageFraction = 0.4f,
+            BreaksGuard = true,
         };
     }
 }
