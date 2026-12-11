@@ -1,6 +1,8 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
@@ -20,15 +22,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         [SerializeField]
         private RunSession runSession;
 
+        [SerializeField]
+        private ScriptablePlayerService playerService;
+
         private RunEndTracker tracker;
 
         public RunEndTracker Tracker => this.tracker;
+
+        public ScriptableSignalBus SignalBus => this.signalBus;
 
         private void Awake()
         {
             if (this.player == null)
             {
-                this.player = UnityEngine.Object.FindFirstObjectByType<HealthBehaviour>();
+                this.player = this.playerService?.Player?.Health;
             }
 
             if (this.playerExperience == null && this.player != null)

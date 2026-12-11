@@ -1,6 +1,8 @@
+using System.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
@@ -12,9 +14,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
         [SerializeField]
         private ScriptableSignalBus signalBus;
         [SerializeField]
-        private UIRoot uiRoot;
+        private UIService uiService;
+        [SerializeField]
+        private RunController runController;
 
         private RunSummaryPresenter presenter;
+        private RunOutcome pendingOutcome;
+        private bool scriptedChoice;
+        private bool suppressNextVictorySummary;
+
+        public RunOutcome ShownOutcome => this.pendingOutcome;
+
+        public void RequestReturn()
+        {
+            if (!this.IsVisible)
+            {
+                return;
+            }
+
+            this.OnReturnClicked();
+        }
 
         private void Awake()
         {
@@ -22,14 +41,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
                 this.view,
                 this.signalBus,
                 onShowRequested: this.ShowSummary,
-                onReturnToHub: RunSceneLoader.LoadHub);
+                onReturnToHub: this.OnReturnClicked);
             this.presenter.Initialize();
+            this.view.ContinueEndlessClicked += this.OnContinueEndlessClicked;
             this.view.Hide();
         }
 
         private void OnDestroy()
         {
+            if (this.view != null)
+            {
+                this.view.ContinueEndlessClicked -= this.OnContinueEndlessClicked;
+            }
+
             this.presenter?.Dispose();
+        }
+
+        /// <summary>
+        /// Scripted boss clear. <paramref name="summary"/> already includes the banked purse.
+        /// Return to Hub ends the run. Continue stays in the run.
+        /// </summary>
+        public bool TryShowScriptedBossChoice(RunSummaryData summary)
+        {
+            this.scriptedChoice = true;
+            this.ShowSummary(summary);
+            return true;
         }
 
         protected override void OnShown()
@@ -44,42 +80,102 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.RunSummary
 
         private void ShowSummary(RunSummaryData summary)
         {
+            if (this.suppressNextVictorySummary && summary.Outcome == RunOutcome.Victory)
+            {
+                return;
+            }
+
+            this.pendingOutcome = summary.Outcome;
             Debug.Log(
                 $"[RunSummaryScreen] ShowSummary outcome={summary.Outcome} kills={summary.Kills} currency={summary.CurrencyEarned}",
                 this);
 
-            var controller = this.ResolveController();
-            this.presenter.Present(summary);
+            this.presenter.Present(summary, this.scriptedChoice);
 
-            if (controller == null)
+            if (this.uiService == null || !this.uiService.IsBound)
             {
-                // Fallback when UIRoot is missing: still show in-place over the run scene.
+                // Fallback when UI service is unbound: still show in-place over the run scene.
                 this.gameObject.SetActive(true);
                 this.transform.SetAsLastSibling();
-                Time.timeScale = 0f;
                 return;
             }
 
             // Clear leftover overlays (e.g. Offering) so Victory/Defeat is alone on top.
-            while (controller.OverlayCount > 0)
+            while (this.uiService.OverlayCount > 0)
             {
-                controller.PopOverlay();
+                this.uiService.PopOverlay();
             }
 
-            controller.PushOverlay(this);
+            this.uiService.Show(this);
             this.transform.SetAsLastSibling();
-            Time.timeScale = 0f;
         }
 
-        private UIController ResolveController()
+        private void OnContinueEndlessClicked()
         {
-            if (this.uiRoot != null)
+            if (!this.scriptedChoice)
             {
-                return this.uiRoot.Controller;
+                return;
             }
 
-            var root = UnityEngine.Object.FindFirstObjectByType<UIRoot>();
-            return root != null ? root.Controller : null;
+            this.scriptedChoice = false;
+            this.DismissSummary();
+            ISignalBus bus = this.signalBus;
+            bus?.Publish(new EndlessContinueChoiceSignal(continueRun: true));
+        }
+
+        private void OnReturnClicked()
+        {
+            if (this.scriptedChoice)
+            {
+                this.scriptedChoice = false;
+                this.suppressNextVictorySummary = true;
+                ISignalBus bus = this.signalBus;
+                bus?.Publish(new EndlessContinueChoiceSignal(continueRun: false));
+                this.suppressNextVictorySummary = false;
+                this.DismissSummary();
+                return;
+            }
+
+            // Victory: stay in the current world and walk Boss → Gate → Hub.
+            // Death: keep this screen up as a cover while Hub reloads, then dismiss.
+            if (this.pendingOutcome == RunOutcome.Death)
+            {
+                _ = this.RecoverFromDeathUnderCoverAsync();
+                return;
+            }
+
+            this.DismissSummary();
+        }
+
+        private async Task RecoverFromDeathUnderCoverAsync()
+        {
+            await RunSummaryDeathRecovery.RecoverUnderCoverAsync(
+                this.ResolveRunController(),
+                interactable => this.view?.SetReturnInteractable(interactable),
+                this.DismissSummary);
+        }
+
+        private RunController ResolveRunController()
+        {
+            if (this.runController == null)
+            {
+                this.runController = Object.FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
+            }
+
+            return this.runController;
+        }
+
+        private void DismissSummary()
+        {
+            if (this.uiService != null && this.uiService.IsBound)
+            {
+                this.uiService.Hide();
+            }
+            else
+            {
+                this.view?.Hide();
+                this.gameObject.SetActive(false);
+            }
         }
     }
 }

@@ -3,13 +3,15 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
+    /// <summary>
+    /// One wave after the budget has been spent: how many enemies, and which prefab each one is.
+    /// </summary>
     [Serializable]
     public struct WaveDefinition
     {
-        [Min(1)]
+        [Min(0)]
         public int Count;
 
-        [Min(0f)]
-        public float DelayBeforeSpawn;
+        public GameObject[] Prefabs;
     }
 }
