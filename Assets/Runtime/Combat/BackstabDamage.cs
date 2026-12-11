@@ -42,6 +42,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat
         /// Uses each body's <see cref="CharacterMovementController"/> when one is present.
         /// A victim with no facing takes the unscaled amount.
         /// </summary>
+        public static bool HitsBehind(IDamageSource source, IHasHealth target)
+        {
+            if (source is not Component attacker || target is not Component victim)
+            {
+                return false;
+            }
+
+            var victimBody = Body(victim);
+            if (victimBody.Movement == null)
+            {
+                return false;
+            }
+
+            var attackerBody = Body(attacker);
+            return IsBehind(
+                attackerBody.Transform.position.x,
+                victimBody.Transform.position.x,
+                victimBody.Movement.FacingSign);
+        }
+
         public static float Resolve(IDamageSource source, IHasHealth target, float amount)
         {
             if (amount <= 0f || source is not Component attacker || target is not Component victim)

@@ -53,6 +53,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         [SerializeField]
         private ConditionIncomingMitigation incomingMitigation = ConditionIncomingMitigation.None;
 
+        [SerializeField]
+        private float tickDamagePerSecond;
+
+        [SerializeField]
+        private float tickInterval = 1f;
+
+        [SerializeField]
+        private bool appliesChill;
+
+        [SerializeField]
+        private float chillScale = 1.4f;
+
         public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
 
         public string DisplayName =>
@@ -93,6 +105,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
 
         public ConditionIncomingMitigation IncomingMitigation => this.incomingMitigation;
 
+        public float TickDamagePerSecond => this.tickDamagePerSecond;
+
+        public float TickInterval => this.tickInterval > 0f ? this.tickInterval : 1f;
+
+        public bool AppliesChill => this.appliesChill;
+
+        public float ChillScale => this.chillScale > 1f ? this.chillScale : 1.4f;
+
         public ICondition Create(GameObject source, IConditionBank bank)
         {
             return new Condition(this, source, bank);
@@ -108,7 +128,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             float duration,
             int maxStacks,
             bool persistsUntilRemoved,
-            ConditionIncomingMitigation incomingMitigation)
+            ConditionIncomingMitigation incomingMitigation,
+            float tickDamagePerSecond = 0f,
+            float tickInterval = 1f,
+            bool appliesChill = false,
+            float chillScale = 1.4f)
         {
             var template = CreateInstance<ConditionTemplate>();
             template.hideFlags = HideFlags.HideAndDontSave;
@@ -118,6 +142,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             template.maxStacks = maxStacks;
             template.persistsUntilRemoved = persistsUntilRemoved;
             template.incomingMitigation = incomingMitigation;
+            template.tickDamagePerSecond = tickDamagePerSecond;
+            template.tickInterval = tickInterval;
+            template.appliesChill = appliesChill;
+            template.chillScale = chillScale;
             return template;
         }
     }
