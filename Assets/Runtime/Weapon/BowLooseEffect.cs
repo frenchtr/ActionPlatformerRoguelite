@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var weapon = context.Owner.GetComponent<WeaponModule>()
                 ?? context.Owner.GetComponentInParent<WeaponModule>();
             var damage = (weapon != null ? weapon.Damage.Value : 0f)
-                * Mathf.Lerp(shot.MinDamageFraction, 1f, charge);
+                * shot.DamageFraction(charge);
             var direction = context.AimData.Direction.sqrMagnitude > 0.0001f
                 ? context.AimData.Direction
                 : Vector3.right;

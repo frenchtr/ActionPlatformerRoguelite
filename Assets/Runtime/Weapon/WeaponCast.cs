@@ -162,6 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var bowShot = shot.GetComponent<BowShot>();
             bowShot.FullDamage = 30f;
             bowShot.MinDamageFraction = 0.35f;
+            bowShot.DamageByDraw = AnimationCurve.Linear(0f, bowShot.MinDamageFraction, 1f, 1f);
             bowShot.MinSpeed = 16f;
             bowShot.MaxSpeed = 48f;
             bowShot.TapDropAcceleration = 12f;
