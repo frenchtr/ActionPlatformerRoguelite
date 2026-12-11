@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
     /// <summary>
     /// Gating cost: ready when the owner can afford <see cref="Amount"/>; commit spends that mana.
     /// </summary>
-    public sealed class ManaCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IManaSpendSource
+    public sealed class ManaCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IManaSpendSource, IAbilityDenialReporter
     {
         [SerializeField]
         private float amount = 25f;
@@ -27,6 +27,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
         {
             var mana = ResolveMana(context);
             mana?.Spend(this, this.amount);
+        }
+
+        public void ReportDenied(AbilityContext context)
+        {
+            var mana = ResolveMana(context);
+            mana?.NotifySpendRejected(this);
         }
 
         private static IMana ResolveMana(AbilityContext context)

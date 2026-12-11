@@ -1,14 +1,14 @@
+using System;
 using System.Collections;
-using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
@@ -19,11 +19,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// Folder note: <c>Assets/Runtime/Rooms</c> = place/shell; <c>Assets/Runtime/Room</c> = encounter/waves.
     /// Prefer <see cref="IRoomIdentity"/> from the parent shell for <see cref="RoomId"/>.
     /// </para>
-        /// Prefetch may load Horde scenes early. Encounters stay <see cref="IDormantEncounter">dormant</see>
-        /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
-        /// </summary>
-    public class RoomWaveDirector : MonoBehaviour, IDormantEncounter
+    /// Prefetch may load Horde scenes early. The session stays <see cref="IDormantEncounter">dormant</see>
+    /// until the run unlocks the room (preceding Gate) or <see cref="startOnEnable"/> begins immediately.
+    /// When <see cref="beginOnRoomEnter"/> is set, spawned enemies stay in place with their AI idle
+    /// until the player is inside.
+    /// </summary>
+    public class RoomWaveDirector : MonoBehaviour, IDormantEncounter, IEncounterBudgetDebugSource
     {
+        private const int HordeSettleFrames = 2;
+
         [SerializeField]
         private string roomId = "FirstArena";
 
@@ -31,18 +35,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private RoomModule room;
 
         [SerializeField]
-        private GameObject enemyPrefab;
-
-        [SerializeField]
+        [Tooltip("Candidate places one enemy can spawn. A wave uses at most 60% of these, one enemy per chosen point. Keep points about 1.25 apart, and place enough that the largest wave still leaves points empty.")]
         private Transform[] spawnPoints;
 
         [SerializeField]
-        private WaveDefinition[] waves =
-        {
-            new() { Count = 3, DelayBeforeSpawn = 0.5f },
-            new() { Count = 5, DelayBeforeSpawn = 1f },
-            new() { Count = 7, DelayBeforeSpawn = 1.25f },
-        };
+        [Tooltip("Prices for enemy prefabs. Formations decide who appears.")]
+        private SpawnTable spawnTable;
+
+        [SerializeField]
+        [Tooltip("Lineups this room can field. The schedule picks one per wave.")]
+        private Formation[] formations = Array.Empty<Formation>();
+
+        [SerializeField]
+        [Min(0)]
+        [Tooltip("Most of the wallet this room may spend. Zero uses the run's horde pace cap.")]
+        private int maximumBudget;
+
+        private bool scheduleBuilt;
+
+        private int latchedWaveCount;
+
+        private PlannedWave[] schedule = Array.Empty<PlannedWave>();
+
+        private string openedFormation;
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
@@ -68,14 +83,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         private SquadCoordinator squadCoordinator;
 
         private WaveEncounterState state;
-        private readonly EncounterClearTracker clearTracker = new();
-        private SpawnTelegraphView telegraphView;
-        private Vector3[] pendingPositions;
-        private bool telegraphShown;
-        private bool releasing;
-        private WaveDefinition releasingWave;
-        private int spawnedThisRelease;
-        private bool hasBegun;
+        private EncounterSession session;
+        private WaveScript waveScript;
+        private RoomArmingView armingView;
+        private System.Random random;
+        private int openedBudget = -1;
+        private int openedCap;
+        private Vector3[] chosenPoints = System.Array.Empty<Vector3>();
+        private EncounterBudget localBudget;
 
         private ISignalBus Bus => this.signalBus != null
             ? this.signalBus
@@ -83,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public string RoomId => this.roomId;
 
-        public bool IsCleared => this.state != null && this.state.IsCleared;
+        public bool IsCleared => this.waveScript != null && this.waveScript.IsCleared;
 
         public bool EndlessMode => this.endlessMode;
 
@@ -91,12 +106,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public int WaveIndex => this.state?.WaveIndex ?? -1;
 
-        public bool HasBegun => this.hasBegun;
+        public bool HasBegun => this.session != null && this.session.HasBegun;
 
-        public bool IsDormant => !this.hasBegun;
+        public bool IsDormant => this.session == null || this.session.IsDormant;
 
         private void Awake()
         {
+            this.EnsureSession();
+        }
+
+        /// <summary>
+        /// Edit Mode tests, and a host enabled before Awake, can reach OnEnable first.
+        /// Building the session here keeps arming safe either way.
+        /// </summary>
+        private void EnsureSession()
+        {
+            if (this.session != null)
+            {
+                return;
+            }
+
             if (this.room == null)
             {
                 this.room = EncounterRoomResolver.Resolve(this);
@@ -108,8 +137,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     ?? this.GetComponentInParent<SquadCoordinator>();
             }
 
+            this.waveScript = new WaveScript(this);
+            this.session = new EncounterSession(this.waveScript);
+            this.waveScript.AttachTracker(this.session.Tracker);
+            this.session.ClearedPublished += this.OnClearedPublished;
+            this.session.SetRoomIdSource(this.ReadClearRoomId);
             this.SyncRoomIdFromIdentity();
-            this.clearTracker.Configure(this.Bus, this.roomId);
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
         }
 
         public void Wake()
@@ -131,155 +165,143 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
                 this.roomId = identity.RoomId;
-                this.clearTracker.SetRoomId(this.roomId);
+                this.session?.SetRoomId(this.roomId);
             }
         }
 
-        private void OnEnable()
-        {
-            this.Bus?.Subscribe<DiedSignal>(this.OnDied);
-
-            if (this.startOnEnable)
-            {
-                this.room?.UnlockInhabitants();
-                this.BeginEncounter();
-                return;
-            }
-
-            if (this.room != null && this.beginOnRoomEnter)
-            {
-                this.room.PlayerEntered += this.OnRoomPlayerEntered;
-            }
-        }
-
-        private IEnumerator Start()
-        {
-            if (this.hasBegun || this.startOnEnable || !this.beginOnRoomEnter)
-            {
-                yield break;
-            }
-
-            // Additive loads place the module at the origin before ModuleStreamer snaps
-            // it onto the chain. Checking IsPlayerInside that same frame false-triggers
-            // against the Hub player — wait for align to settle first.
-            yield return null;
-            yield return null;
-
-            if (!this.hasBegun
-                && this.room != null
-                && this.room.InhabitantsUnlocked
-                && this.room.IsPlayerInside())
-            {
-                this.BeginEncounter();
-            }
-        }
-
-        private void OnDisable()
-        {
-            this.Bus?.Unsubscribe<DiedSignal>(this.OnDied);
-
-            if (this.room != null)
-            {
-                this.room.PlayerEntered -= this.OnRoomPlayerEntered;
-            }
-
-            this.ClearTelegraph();
-        }
-
-        private void Update()
-        {
-            if (this.state == null || this.state.IsCleared)
-            {
-                this.PublishClearedIfNeeded();
-                return;
-            }
-
-            this.TickEncounter(Time.deltaTime);
-        }
-
-        private void TickEncounter(float deltaTime)
-        {
-            if (this.state == null || this.state.IsCleared)
-            {
-                this.PublishClearedIfNeeded();
-                return;
-            }
-
-            this.EnsureTelegraphShown();
-            this.state.Tick(deltaTime);
-            if (this.telegraphShown && this.telegraphView != null)
-            {
-                this.telegraphView.Advance(deltaTime);
-            }
-
-            if (this.state.TryConsumeSpawn(out var wave))
-            {
-                if (this.telegraphShown && this.telegraphView != null)
-                {
-                    this.releasing = true;
-                    this.releasingWave = wave;
-                    this.spawnedThisRelease = 0;
-                    this.SpawnReady(wave);
-                }
-                else
-                {
-                    this.SpawnWave(wave);
-                }
-            }
-            else if (this.releasing)
-            {
-                this.SpawnReady(this.releasingWave);
-            }
-
-            this.telegraphView?.Tick(deltaTime);
-            this.PublishClearedIfNeeded();
-        }
-
+        /// <summary>
+        /// Starts the wave encounter. Safe to call more than once.
+        /// When <see cref="beginOnRoomEnter"/> is set, spawned AI stays idle until the player is inside.
+        /// </summary>
         public void BeginEncounter()
         {
-            if (this.hasBegun)
+            this.EnsureSession();
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
+            this.session.Wake();
+        }
+
+        internal bool WaitsForRoomEnter => this.beginOnRoomEnter && !this.startOnEnable;
+
+        internal bool IsPlayerInsideRoom => this.room != null && this.room.IsPlayerInside();
+
+        /// <summary>
+        /// Caps what this room may spend. Ignored once the schedule has been built.
+        /// Zero defers to <see cref="HordeBudgetPace"/> when the schedule is built.
+        /// </summary>
+        public void SetMaximumBudget(int budget)
+        {
+            if (this.scheduleBuilt)
             {
                 return;
             }
 
-            this.hasBegun = true;
-            this.clearTracker.Configure(this.Bus, this.roomId);
-            this.clearTracker.Reset();
-            this.ClearTelegraph();
-            this.state = new WaveEncounterState(
-                this.waves,
-                this.endlessMode,
-                this.telegraphSeconds,
-                skipOpeningWaveDelay: this.telegraphSeconds > 0f);
-            this.state.Start();
-            Debug.Log(
-                $"[RoomWaveDirector] {this.roomId} encounter started ({this.waves.Length} waves, endless={this.endlessMode})",
-                this);
+            this.maximumBudget = budget > 0 ? budget : 0;
+        }
+
+        /// <summary>
+        /// Builds the wave list from the wallet, the room maximum, and the formations.
+        /// A second call keeps the schedule the encounter already opened.
+        /// </summary>
+        internal void BuildSchedule()
+        {
+            if (this.scheduleBuilt)
+            {
+                return;
+            }
+
+            HordeBudgetPace.ApplyWallet(this.ResolveBudget());
+            this.maximumBudget = HordeBudgetPace.ResolveSpendCap(this.maximumBudget);
+            HordeBudgetPace.BeginSample(this.maximumBudget);
+            this.schedule = this.Preview();
+            if (this.latchedWaveCount > 0 && this.schedule.Length != this.latchedWaveCount)
+            {
+                this.schedule = FitWaveCount(this.schedule, this.latchedWaveCount);
+            }
+            else
+            {
+                this.latchedWaveCount = this.schedule.Length;
+            }
+
+            this.scheduleBuilt = true;
+        }
+
+        private static PlannedWave[] FitWaveCount(PlannedWave[] waves, int count)
+        {
+            var fitted = new PlannedWave[count];
+            for (var i = 0; i < count; i++)
+            {
+                if (waves != null && waves.Length > 0)
+                {
+                    fitted[i] = waves[i < waves.Length ? i : waves.Length - 1];
+                }
+            }
+
+            return fitted;
+        }
+
+        /// <summary>
+        /// Fills a debug snapshot of the wave that is open and the budget the next open will read.
+        /// </summary>
+        public void CopyBudgetDebug(EncounterBudgetDebugSnapshot snapshot)
+        {
+            if (snapshot == null)
+            {
+                return;
+            }
+
+            snapshot.Clear();
+            snapshot.Kind = "horde";
+            snapshot.RoomId = this.RoomId;
+            snapshot.Armed = this.HasBegun;
+            snapshot.Cleared = this.IsCleared;
+            snapshot.Endless = this.endlessMode;
+            var wallet = this.ResolveBudget();
+            snapshot.WalletCurrent = wallet.Current;
+            snapshot.WalletCeiling = wallet.Ceiling;
+            snapshot.PointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
+            snapshot.RoomMaximum = this.maximumBudget;
+            var listed = this.scheduleBuilt ? this.schedule : this.Preview();
+            snapshot.WaveCount = listed.Length;
+            this.CopyBudgets(snapshot, listed);
+            this.CopyCandidates(snapshot);
+            this.CopyChosen(snapshot);
+
+            if (this.state != null && this.state.TryCopyOpenedWave(out var wave))
+            {
+                snapshot.WaveIndex = this.state.WaveIndex;
+                snapshot.Loop = this.state.LoopsCompleted;
+                snapshot.Alive = this.state.AliveCount;
+                snapshot.Waiting = this.state.IsWaitingToSpawn;
+                snapshot.Telegraph = this.state.PreSpawnProgress;
+                snapshot.OpenedBudget = this.openedBudget;
+                snapshot.SlotBudget = this.openedBudget;
+                snapshot.FormationName = this.openedFormation;
+                snapshot.Cap = this.openedCap;
+                EncounterBudgetDebug.Describe(
+                    this.spawnTable != null ? this.spawnTable.Entries : System.Array.Empty<SpawnTableEntry>(),
+                    this.openedBudget,
+                    wave.Prefabs,
+                    snapshot.Picks,
+                    out var spent,
+                    out var remainder,
+                    isElite: FormationSchedule.IsElitePrefab);
+                snapshot.Spent = spent;
+                snapshot.Remainder = remainder;
+                return;
+            }
+
+            snapshot.Cap = WaveSpawnLayout.ResolveCount(int.MaxValue, snapshot.PointCount);
+            if (listed.Length > 0)
+            {
+                snapshot.SlotBudget = listed[0].Share;
+                snapshot.FormationName = listed[0].FormationName;
+            }
         }
 
         /// <summary>Debug: kill every non-player <see cref="KillableBehaviour"/> in this director's scene.</summary>
         public int DebugKillEnemies()
         {
-            var killed = 0;
-            var killables = FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
-            for (var i = 0; i < killables.Length; i++)
-            {
-                var killable = killables[i];
-                if (!this.IsDirectorSceneEnemy(killable))
-                {
-                    continue;
-                }
-
-                if (killable.Killable == null || killable.IsKilled)
-                {
-                    continue;
-                }
-
-                killable.Killable.Kill();
-                killed++;
-            }
-
-            return killed;
+            return this.waveScript.DebugKillEnemies();
         }
 
         /// <summary>
@@ -287,293 +309,276 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
         /// </summary>
         public string DebugSkipWave()
         {
-            if (this.state == null || this.state.IsCleared)
-            {
-                return $"{this.roomId}: no active wave to skip.";
-            }
-
-            // Destroy silently so OnDied does not also advance the wave state.
-            var removed = this.DestroyEnemiesSilent();
-            this.clearTracker.ClearAlive();
-            this.ClearTelegraph();
-            this.state.ForceAdvanceWave();
-            this.PublishClearedIfNeeded();
-            return $"{this.roomId}: skipped wave (removed={removed}, waveIndex={this.state.WaveIndex}, cleared={this.state.IsCleared}).";
+            var message = this.waveScript.DebugSkipWave();
+            this.session.PublishIfCleared();
+            return message;
         }
 
-        private int DestroyEnemiesSilent()
+        /// <summary>
+        /// Ends the fight and publishes one <see cref="RoomClearedSignal"/>, including endless mode.
+        /// </summary>
+        public string DebugForceClear()
         {
-            var removed = 0;
-            var killables = FindObjectsByType<KillableBehaviour>(FindObjectsSortMode.None);
-            for (var i = 0; i < killables.Length; i++)
+            if (this.session == null || this.waveScript == null)
             {
-                var killable = killables[i];
-                if (!this.IsDirectorSceneEnemy(killable))
-                {
-                    continue;
-                }
-
-                Destroy(killable.gameObject);
-                removed++;
+                return $"No encounter session for '{this.RoomId}'.";
             }
 
-            return removed;
+            var already = this.session.Tracker.HasPublishedCleared;
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
+            if (this.IsDormant)
+            {
+                this.Wake();
+            }
+
+            var removed = this.waveScript.DebugForceClear();
+            if (!already)
+            {
+                this.session.DebugForceCleared();
+            }
+
+            return already
+                ? $"Horde '{this.RoomId}' was already cleared (removed={removed})."
+                : $"Cleared horde '{this.RoomId}' (removed={removed}).";
         }
 
-        private bool IsDirectorSceneEnemy(KillableBehaviour killable)
+        private void OnEnable()
         {
-            if (killable == null || killable.gameObject.scene != this.gameObject.scene)
-            {
-                return false;
-            }
+            this.EnsureSession();
+            this.session.Configure(this.Bus, this.ReadClearRoomId());
+            this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
+        }
 
-            return killable.GetComponentInParent<PlayerCharacter.PlayerCharacter>() == null;
+        private IEnumerator Start()
+        {
+            return this.session.RunStart(this.BuildPolicy(), this.CurrentView());
+        }
+
+        private void OnDisable()
+        {
+            this.session.OnHostDisabled();
+            this.waveScript.ClearTelegraph();
+        }
+
+        private void Update()
+        {
+            this.session.Tick(Time.deltaTime);
         }
 
         private void OnRoomPlayerEntered(RoomModule entered)
         {
-            // Room enter alone must not wake prefetch-loaded rooms before the preceding Gate.
-            if (this.room != null && !this.room.InhabitantsUnlocked)
-            {
-                return;
-            }
-
-            this.BeginEncounter();
+            _ = entered;
+            this.session.NotifyPlayerEntered();
         }
 
         private void SpawnWave(WaveDefinition wave)
         {
-            if (!this.CanSpawn())
-            {
-                return;
-            }
-
-            var positions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
-            this.LogWave(wave);
-            for (var i = 0; i < positions.Length; i++)
-            {
-                this.SpawnOne(wave, i, positions[i]);
-            }
+            this.waveScript.SpawnWave(wave);
         }
 
-        private void SpawnReady(WaveDefinition wave)
+        private void TickEncounter(float deltaTime)
         {
-            if (this.telegraphView == null || !this.CanSpawn())
+            this.session.Tick(deltaTime);
+        }
+
+        private EncounterArmingPolicy BuildPolicy()
+        {
+            return new EncounterArmingPolicy
             {
+                StartOnEnable = this.startOnEnable,
+                ListenForEnter = this.beginOnRoomEnter,
+                UnlockOnImmediateStart = this.startOnEnable,
+                SettleFramesBeforeInsideCheck = HordeSettleFrames,
+                ArmWhenRoomMissing = false,
+            };
+        }
+
+        private IRoomArmingView CurrentView()
+        {
+            if (this.room == null)
+            {
+                return null;
+            }
+
+            if (this.armingView == null || this.armingView.Source != this.room)
+            {
+                this.armingView = new RoomArmingView(this.room);
+            }
+
+            return this.armingView;
+        }
+
+        private void OnClearedPublished()
+        {
+            if (HordeBudgetPace.TryCompleteSample(Time.time))
+            {
+                HordeBudgetPace.ApplyWallet(this.ResolveBudget());
+            }
+
+            Debug.Log($"[RoomWaveDirector] {this.ReadClearRoomId()} CLEARED", this);
+        }
+
+        private string ReadClearRoomId()
+        {
+            if (this.room != null && !string.IsNullOrEmpty(this.room.RoomId))
+            {
+                return this.room.RoomId;
+            }
+
+            return this.roomId;
+        }
+
+        internal void RememberChosenPoints(Vector3[] points)
+        {
+            if (points == null || points.Length == 0)
+            {
+                this.chosenPoints = System.Array.Empty<Vector3>();
                 return;
             }
 
-            var ready = this.telegraphView.CollectReady();
-            if (ready.Count == 0)
+            this.chosenPoints = new Vector3[points.Length];
+            System.Array.Copy(points, this.chosenPoints, points.Length);
+        }
+
+        internal Transform[] WaveSpawnPoints => this.spawnPoints;
+
+        internal int WaveCount => this.scheduleBuilt && this.schedule != null ? this.schedule.Length : 0;
+
+        internal void SpendSpawn(GameObject prefab)
+        {
+            this.ResolveBudget().Spend(this.CostOf(prefab));
+        }
+
+        internal WaveDefinition PlanWave(int waveIndex)
+        {
+            var wallet = this.ResolveBudget();
+            if (this.endlessMode
+                && waveIndex == 0
+                && this.state != null
+                && this.state.LoopsCompleted > 0)
             {
-                return;
+                wallet.Fill();
+                this.scheduleBuilt = false;
             }
 
-            var indices = new int[ready.Count];
-            for (var i = 0; i < ready.Count; i++)
+            this.BuildSchedule();
+            var pointCount = this.spawnPoints != null ? this.spawnPoints.Length : 0;
+            this.openedCap = WaveSpawnLayout.ResolveCount(int.MaxValue, pointCount);
+            if (this.schedule == null || waveIndex < 0 || waveIndex >= this.schedule.Length)
             {
-                indices[i] = ready[i];
-            }
-
-            if (this.spawnedThisRelease == 0)
-            {
-                this.LogWave(wave);
-            }
-
-            for (var i = 0; i < indices.Length; i++)
-            {
-                var index = indices[i];
-                var position = this.pendingPositions != null && index < this.pendingPositions.Length
-                    ? this.pendingPositions[index]
-                    : this.spawnPoints[index % this.spawnPoints.Length].position;
-                if (this.telegraphView.TryCopyPosition(index, out var marked))
+                this.openedBudget = 0;
+                this.openedFormation = null;
+                return new WaveDefinition
                 {
-                    position = marked;
-                }
-
-                this.SpawnOne(wave, index, position);
-                this.telegraphView.BeginFade(index, SpawnTelegraphTiming.FadeSeconds, deferTick: true);
-                this.spawnedThisRelease++;
+                    Count = 0,
+                    Prefabs = Array.Empty<GameObject>(),
+                };
             }
 
-            if (this.spawnedThisRelease >= wave.Count)
+            var wave = this.schedule[waveIndex];
+            this.openedBudget = wave.Share;
+            this.openedFormation = wave.FormationName;
+            var prefabs = wave.Prefabs ?? Array.Empty<GameObject>();
+            return new WaveDefinition
             {
-                this.releasing = false;
-                this.telegraphShown = false;
-                this.pendingPositions = null;
-            }
+                Count = prefabs.Length,
+                Prefabs = prefabs,
+            };
         }
 
-        private bool CanSpawn()
-        {
-            if (this.enemyPrefab == null || this.spawnPoints == null || this.spawnPoints.Length == 0)
-            {
-                Debug.LogError($"[RoomWaveDirector] {this.roomId} missing prefab or spawn points", this);
-                return false;
-            }
+        internal float WaveTelegraphSeconds => this.telegraphSeconds;
 
-            return true;
+        internal ScriptablePlayerService WavePlayerService => this.playerService;
+
+        internal SquadCoordinator WaveSquad
+        {
+            get => this.squadCoordinator;
+            set => this.squadCoordinator = value;
         }
 
-        private void LogWave(WaveDefinition wave)
+        internal WaveEncounterState WaveState
         {
-            var absoluteWave = this.state.AbsoluteWaveIndex;
-            Debug.Log(
-                $"[RoomWaveDirector] {this.roomId} spawning wave {absoluteWave + 1}" +
-                (this.endlessMode ? $" (loop {this.state.LoopsCompleted + 1})" : $"/{this.waves.Length}") +
-                $" count={wave.Count}",
-                this);
+            get => this.state;
+            set => this.state = value;
         }
 
-        private void SpawnOne(WaveDefinition wave, int index, Vector3 position)
+        private EncounterBudget ResolveBudget()
         {
-            var rotation = this.spawnPoints[index % this.spawnPoints.Length].rotation;
-            var instance = Instantiate(this.enemyPrefab, position, rotation);
-            var absoluteWave = this.state.AbsoluteWaveIndex;
-            instance.name = $"{this.enemyPrefab.name}_W{absoluteWave}_{index}";
-
-            // Additive chain unloads rooms by scene — keep spawns in the director scene
-            // so Horde enemies do not leak into Gameplay/active and survive unload.
-            if (instance.scene != this.gameObject.scene)
+            var shared = EncounterBudgetHost.Shared;
+            if (shared != null)
             {
-                SceneManager.MoveGameObjectToScene(instance, this.gameObject.scene);
+                return shared;
             }
 
-            SyncSpawnedMotor(instance, position, rotation);
+            return this.localBudget ??= EncounterBudget.CreateFull();
+        }
 
-            if (instance.TryGetComponent<HealthBehaviour>(out var healthBehaviour))
+        private int CostOf(GameObject prefab)
+        {
+            if (prefab == null || this.spawnTable == null)
             {
-                this.clearTracker.Register(healthBehaviour.GetEntityId());
-            }
-            else
-            {
-                Debug.LogError(
-                    $"[RoomWaveDirector] {instance.name} spawned without HealthBehaviour — wave clear will stall",
-                    instance);
+                return 0;
             }
 
-            var playerRoot = this.playerService?.Player?.Root;
-            if (playerRoot != null && instance.TryGetComponent<IPlayerTargetContext>(out var targetContext))
+            var entries = this.spawnTable.Entries;
+            for (var i = 0; i < entries.Count; i++)
             {
-                targetContext.SetPlayerTarget(playerRoot);
-            }
-
-            if (wave.Count > 1)
-            {
-                var activeCoordinator = this.squadCoordinator;
-                if (activeCoordinator == null)
+                if (entries[i].Prefab == prefab)
                 {
-                    activeCoordinator = this.GetComponent<SquadCoordinator>()
-                        ?? this.gameObject.AddComponent<SquadCoordinator>();
-                    this.squadCoordinator = activeCoordinator;
+                    return entries[i].Cost > 0 ? entries[i].Cost : 0;
                 }
+            }
 
-                if (instance.TryGetComponent<SquadMemberSensor>(out var squadMember))
+            return 0;
+        }
+
+        private PlannedWave[] Preview()
+        {
+            var wallet = this.ResolveBudget();
+            var points = this.spawnPoints != null ? this.spawnPoints.Length : 0;
+            return FormationSchedule.Build(
+                this.formations,
+                this.spawnTable != null ? this.spawnTable.Entries : Array.Empty<SpawnTableEntry>(),
+                wallet.Current,
+                this.maximumBudget,
+                points,
+                FormationSchedule.IsElitePrefab);
+        }
+
+        private void CopyBudgets(EncounterBudgetDebugSnapshot snapshot, PlannedWave[] waves)
+        {
+            if (waves == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < waves.Length; i++)
+            {
+                snapshot.Budgets.Add(waves[i].Share);
+            }
+        }
+
+        private void CopyCandidates(EncounterBudgetDebugSnapshot snapshot)
+        {
+            if (this.spawnPoints == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.spawnPoints.Length; i++)
+            {
+                if (this.spawnPoints[i] != null)
                 {
-                    activeCoordinator.Register(squadMember);
+                    snapshot.Candidates.Add(this.spawnPoints[i].position);
                 }
             }
         }
 
-        private void EnsureTelegraphShown()
+        private void CopyChosen(EncounterBudgetDebugSnapshot snapshot)
         {
-            if (this.telegraphShown
-                || this.state == null
-                || !this.state.IsWaitingToSpawn
-                || this.telegraphSeconds <= 0f)
+            for (var i = 0; i < this.chosenPoints.Length; i++)
             {
-                return;
-            }
-
-            if (!this.state.TryPeekPendingWave(out var wave))
-            {
-                return;
-            }
-
-            this.pendingPositions = WaveSpawnLayout.BuildPositions(this.spawnPoints, wave.Count);
-            if (this.pendingPositions.Length == 0)
-            {
-                return;
-            }
-
-            var coverRadius = SpawnTelegraphTiming.MeasureCoverRadius(this.enemyPrefab);
-            this.spawnedThisRelease = 0;
-            this.releasing = false;
-            this.EnsureView().Begin(
-                this.pendingPositions,
-                coverRadius,
-                SpawnTelegraphTiming.CircleDiameter,
-                SpawnTelegraphTiming.PillarHeight,
-                this.telegraphSeconds,
-                SpawnTelegraphTiming.StaggerSeconds);
-            this.telegraphShown = true;
-        }
-
-        private SpawnTelegraphView EnsureView()
-        {
-            if (this.telegraphView != null)
-            {
-                return this.telegraphView;
-            }
-
-            var viewObject = new GameObject("SpawnTelegraph");
-            viewObject.transform.SetParent(this.transform, false);
-            this.telegraphView = viewObject.AddComponent<SpawnTelegraphView>();
-            return this.telegraphView;
-        }
-
-        private void ClearTelegraph()
-        {
-            this.telegraphView?.Clear();
-            this.telegraphShown = false;
-            this.releasing = false;
-            this.spawnedThisRelease = 0;
-            this.pendingPositions = null;
-        }
-
-        private void OnDied(DiedSignal signal)
-        {
-            if (this.state == null || !this.clearTracker.TryConsumeDeath(signal))
-            {
-                return;
-            }
-
-            this.state.NotifyEnemyDied();
-            Debug.Log(
-                $"[RoomWaveDirector] {this.roomId} enemy died; alive={this.state.AliveCount} wave={this.state.WaveIndex} waitingSpawn={this.state.IsWaitingToSpawn} cleared={this.state.IsCleared}",
-                this);
-            this.PublishClearedIfNeeded();
-        }
-
-        private void PublishClearedIfNeeded()
-        {
-            if (!this.clearTracker.TryPublishCleared(
-                    isCleared: this.state != null && this.state.IsCleared,
-                    suppressPublish: this.endlessMode))
-            {
-                return;
-            }
-
-            Debug.Log($"[RoomWaveDirector] {this.roomId} CLEARED", this);
-        }
-
-        private static void SyncSpawnedMotor(GameObject instance, Vector3 position, Quaternion rotation)
-        {
-            var motor = instance.GetComponent<KinematicCharacterMotor>()
-                        ?? instance.GetComponentInChildren<KinematicCharacterMotor>(true);
-            if (motor == null)
-            {
-                return;
-            }
-
-            if (motor.Transform != null)
-            {
-                motor.SetPositionAndRotation(position, rotation, bypassInterpolation: true);
-            }
-            else
-            {
-                motor.InitialTickPosition = position;
-                motor.InitialTickRotation = rotation;
+                snapshot.Chosen.Add(this.chosenPoints[i]);
             }
         }
     }

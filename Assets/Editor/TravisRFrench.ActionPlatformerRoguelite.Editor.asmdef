@@ -3,6 +3,7 @@
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Editor",
     "references": [
         "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "KinematicCharacterController",
         "Unity.Behavior",
         "Unity.Behavior.SerializableGUID",
         "Unity.InputSystem",
@@ -10,6 +11,7 @@
         "UnityEngine.UI",
         "Unity.Timeline",
         "Unity.Timeline.Editor",
+        "Unity.Cinemachine",
         "PrimeTween.Runtime"
     ],
     "includePlatforms": [

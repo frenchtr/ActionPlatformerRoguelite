@@ -1,7 +1,9 @@
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Stats;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -31,9 +33,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             applicator.ApplyOwnedUpgrades(gold, health);
 
             Assert.That(gold.Balance, Is.EqualTo(25));
+            Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(120f).Within(0.001f));
+            Assert.That(health.Maximum.Modifiers.Count, Is.EqualTo(1));
+            Assert.That(health.Maximum.Modifiers[0].Source, Is.SameAs(hpUpgrade));
 
             health.Dispose();
+            Object.DestroyImmediate(hpUpgrade.Effects[0]);
             Object.DestroyImmediate(goldUpgrade);
             Object.DestroyImmediate(hpUpgrade);
             Object.DestroyImmediate(locked);
@@ -52,6 +58,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 ?.SetValue(upgrade, type);
             typeInfo.GetField("amount", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 ?.SetValue(upgrade, amount);
+            if (type == MetaUpgradeEffectType.StartingMaxHp)
+            {
+                var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+                typeInfo = typeof(ModifyStatEffectTemplate);
+                typeInfo.GetField("statTarget", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.SetValue(modify, EffectStatTarget.MaximumHealth);
+                typeInfo.GetField("mode", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.SetValue(modify, ModifierStackingMode.Additive);
+                typeInfo.GetField("value", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.SetValue(modify, (float)amount);
+                typeof(MetaUpgradeDefinition)
+                    .GetField("effects", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.SetValue(upgrade, new EffectTemplate[] { modify });
+            }
         }
 
         private sealed class FakeHasHealth : IHasHealth

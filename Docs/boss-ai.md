@@ -1,19 +1,19 @@
 # Modular AI & Combat Architecture
 
-All enemy entities (**Horde** enemies such as `PatrolSlashEnemy`, **Elite**, **Boss**, and future archetypes) share an 8-layer modular AI architecture built on **Unity Behavior** (`com.unity.behavior`), **Kinematic Character Controller (KCC)**, **Reactive Sensors**, **Squad Coordination**, and a polymorphic **Verb Capability Seam**.
+All enemy entities (**Horde** enemies such as `MeleeEnemy`, **Elite**, **Boss**, and future archetypes) share an 8-layer modular AI architecture built on **Unity Behavior** (`com.unity.behavior`), **Kinematic Character Controller (KCC)**, **Reactive Sensors**, **Squad Coordination**, and a polymorphic **Verb Capability Seam**.
 
 ## 8-Layer AI Taxonomy
 
 | Layer | Responsibility | Key Components / Assets |
 | --- | --- | --- |
-| **1. Universal Entity Shell** | Single root graph for every AI entity: phase-transition interrupts, aggro gate, dynamic `BrainGraph` dispatch (`RunSubgraphDynamic`), recovery rest, and `IdleVerb` fallback | `Assets/Runtime/AI/Graphs/EntityShellGraph.asset` |
+| **1. Universal Entity Shell** | Single root graph for every AI entity: phase-transition interrupts, stuck-jump interrupt, aggro gate, dynamic `BrainGraph` dispatch (`RunSubgraphDynamic`), recovery rest, and `IdleVerb` fallback | `Assets/Runtime/AI/Graphs/EntityShellGraph.asset` |
 | **2. Co-located Entity Brains** | Optional enemy-specific overrides (phase gates, low-health pressure, signature tactics) delegating to reusable Archetypes | `Assets/Runtime/Elite/EliteBrain.asset`, `Assets/Runtime/Boss/BossBrain.asset` |
 | **3. Archetype Playbooks** | Reusable `Situation -> Tactic` playbooks defining combat personality (`Aggressive`, `Defensive`, `Supportive`, `Balanced`) | `Assets/Runtime/AI/Graphs/Archetypes/*.asset` |
-| **4. Situation Predicates** | Pure Blackboard conditions gating which Tactic runs (`DistanceInRangeCondition`, `FloatAtMostCondition`, `VariableComparisonCondition`) | `Assets/Runtime/AI/Behavior/DistanceInRangeCondition.cs`, `FloatAtMostCondition.cs` |
+| **4. Situation Predicates** | Pure Blackboard conditions gating which Tactic runs (`DistanceInRangeCondition`, `FloatAtMostCondition`, `VariableComparisonCondition`, `IsStuck` + `StuckEscape`) | `Assets/Runtime/AI/Behavior/DistanceInRangeCondition.cs`, `FloatAtMostCondition.cs`, `Assets/Runtime/AI/StuckEscapePlanner.cs` |
 | **5. Goal-Oriented Tactics** | Reusable "Do X" subgraphs with **no macro entry range guard**; compose movement and explicit verb Action fallbacks | `Assets/Runtime/AI/Graphs/Tactics/*.asset` |
 | **6. Polymorphic Verb Seam** | `IAIVerb` + abstract `AIVerbBase` (`MonoBehaviour`) inherited by `AICombatBehaviourBase`, `PatrolBehaviour`, and `AbilityVerbAdapter`, driven by explicit direct-`GetComponent` Action nodes (`ExecuteVerbActionBase<TVerb>`) and Blackboard-slot `ExecuteVerbAction` | `IAIVerb`, `AIVerbBase`, `AbilityVerbAdapter`, `ExecuteVerbActionBase<TVerb>`, `ExecuteMeleeSlashAction`, `ExecuteChargeAttackAction`, `ExecuteGroundSlamAction`, `ExecuteLeapSlamAction`, `ExecuteSlamBarrageAction`, `ExecuteBeamAttackAction`, `ExecuteWarpAction`, `ExecuteVerbAction` |
-| **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
-| **8. KCC Locomotion & Combat Feedback** | Physics-safe movement, gravity, wall clamping, leap arcs, teleports, telegraphs, contact damage, and hit flashes | `CharacterMovementController`, `MoveModule`, `AICommandBridge`, `AIMotionModule`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
+| **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `StuckSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
+| **8. KCC Locomotion & Combat Feedback** | Physics-safe movement, gravity, wall clamping, leap arcs, teleports, enemy ground jump, double jump, and wall climb (same launch speeds as the player: ground/air/wall-up `12`, wall push `10`), telegraphs, and hit flashes | `CharacterMovementController`, `MoveModule`, `JumpModule`, `AICommandBridge`, `AIMotionModule`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
 
 ### Attack indicators (telegraph timing)
 
@@ -62,6 +62,7 @@ Tactics contain **no macro entry range guard**; Situations in Archetypes/Brains 
 - **`HoldPerimeterTactic`**: Holds horizontal standoff offset (`AssignedSlotOffset` + standoff distance outside melee pocket) via `ChasePlayerAction`, then faces the player.
 - **`SupportAlliesTactic`**: Runs `ExecuteVerbAction` on the prefab's polymorphic `SupportVerb` slot (e.g. a heal, summon, or buff `AIVerbBase` / `AbilityVerbAdapter`).
 - **`KamikazeTactic`**: Closes to tight range via `ChasePlayerAction`, then runs `ExecuteVerbAction` on `DetonateVerb` -> `ExecuteGroundSlamAction` -> `ExecuteLeapSlamAction`.
+- **`UnstuckTactic`**: Shell interrupt while `IsStuck` and `StuckEscape` is not `None`. Shared by horde, elite, and boss. Selector: `JumpOnto` -> `[Self] jumps onto the platform`, `JumpAcross` -> `[Self] jumps across the gap`, `JumpOver` -> `[Self] jumps over the obstacle`, `DoubleJump` -> `[Self] double jumps the obstacle`, `WallClimb` -> `[Self] wall climbs the obstacle`. A ground hop clears a rise up to `2`. A double jump clears a rise up to `4` when that arc still fits under the ceiling after the body's height. A wall climb is for a taller face that has a walkable top below the ceiling. A wall that meets the ceiling, or an arc that would hop out of the arena, stays `None`. A repeat of the same escape waits `0.5s`. The boss uses this same branch; its taller capsule is part of the ceiling check.
 
 ### Archetypes (`Assets/Runtime/AI/Graphs/Archetypes/`)
 
@@ -74,7 +75,7 @@ Tactics contain **no macro entry range guard**; Situations in Archetypes/Brains 
 
 All three prefabs run `EntityShellGraph.asset` and carry `AIEntityInstanceConfig` and `SquadMemberSensor`:
 
-- **`PatrolSlashEnemy.prefab`**: `BrainGraph = AggressiveArchetype` (skips Entity Brain), `IdleVerb = PatrolBehaviour`, `PhaseTransitionVerb = null`; verbs: `PatrolBehaviour`, `MeleeSlashBehaviour`, `ChaseBehaviour`, `ContactDamageBehaviour`, flat 1-phase `CombatPhaseProfile`.
+- **`MeleeEnemy.prefab`**: `BrainGraph = AggressiveArchetype` (skips Entity Brain), `IdleVerb = PatrolBehaviour`, `PhaseTransitionVerb = null`; verbs: `PatrolBehaviour`, `MeleeSlashBehaviour`, `ChaseBehaviour`, flat 1-phase `CombatPhaseProfile`. Body overlap does not deal damage.
 - **`Elite.prefab`**: `BrainGraph = Assets/Runtime/Elite/EliteBrain.asset` (low-health pressure overrides falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = LeapSlamBehaviour`; verbs: `MeleeSlashBehaviour`, `ChargeAttackBehaviour`, `GroundSlamBehaviour`, `LeapSlamBehaviour`; 2-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 50% HP).
 - **`Boss.prefab`**: `BrainGraph = Assets/Runtime/Boss/BossBrain.asset` (`PhaseThree` mid-range `RangedPressureTactic` + far-range `RangedPressureTactic` falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = SlamBarrageBehaviour`; verbs: all Elite verbs plus `SlamBarrageBehaviour`, `BeamAttackBehaviour`, and `WarpBehaviour`; 3-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 66% -> `PhaseThree` at 33%); gated by `BossEncounterActivator`.
 
@@ -93,4 +94,4 @@ All three prefabs run `EntityShellGraph.asset` and carry `AIEntityInstanceConfig
 In the Unity Editor or batch mode:
 
 - **Rebuild Blackboard, Tactics, Archetypes, Entity Brains, and EntityShellGraph**: `Tools/AI/Rebuild All AI Graphs` (`AIGraphBuilder.BuildAllFromBatch`).
-- **Rewire PatrolSlashEnemy, Elite, and Boss Prefabs**: `Tools/AI/Wire All AI Prefabs` (`AIPrefabWirer.WireAllFromBatch`).
+- **Rewire MeleeEnemy, Elite, and Boss Prefabs**: `Tools/AI/Wire All AI Prefabs` (`AIPrefabWirer.WireAllFromBatch`).

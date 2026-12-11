@@ -14,7 +14,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: keen-blade
   displayName: Keen Blade
-  description: Increase weapon damage by 8.
-  icon: {fileID: 21300000, guid: c39242dd39af28f4e9633a121a7036eb, type: 3}
-  effectType: 1
-  amount: 8
+  description: Increase weapon damage by 2.
+  icon: {fileID: 21300000, guid: f010cdc249b1ec14b86c801177519ed6, type: 3}
+  effects:
+  - {fileID: 2000000001}
+  requiresMetaUnlock: 0
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Keen Blade Weapon Damage
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects.ModifyStatEffectTemplate
+  statTarget: 2
+  mode: 0
+  value: 2
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0

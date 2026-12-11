@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KinematicCharacterController;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Shop;
@@ -19,9 +20,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
     public sealed class ModuleStreamer
     {
         private readonly Dictionary<int, LoadedChunk> loadedByIndex = new();
+        private readonly Dictionary<string, LoadedChunk> branchCandidates = new();
+        private readonly HashSet<int> suspendedChainIndices = new();
         private LoadedChunk? westCap;
         private LoadedChunk? eastCap;
         private int eastCapHubIndex = -1;
+        private int activeLoads;
 
         private struct LoadedChunk
         {
@@ -64,6 +68,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return false;
         }
 
+        /// <summary>Finds the chain index currently holding <paramref name="module"/>, if any.</summary>
+        public bool TryFindIndex(LevelModule module, out int chainIndex)
+        {
+            chainIndex = -1;
+            if (module == null)
+            {
+                return false;
+            }
+
+            foreach (var pair in this.loadedByIndex)
+            {
+                if (pair.Value.Module == module)
+                {
+                    chainIndex = pair.Key;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool TryGetRoom(int chainIndex, out RoomModule room)
         {
             room = null;
@@ -88,24 +113,285 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             return gate != null;
         }
 
+        /// <summary>
+        /// Blocks additive load of a chain index until <see cref="ClearChainIndexSuspend"/> —
+        /// used while Crossroads candidates occupy the next combat slot off-chain.
+        /// </summary>
+        public void SuspendChainIndex(int chainIndex)
+        {
+            this.suspendedChainIndices.Add(chainIndex);
+        }
+
+        public void ClearChainIndexSuspend(int chainIndex)
+        {
+            this.suspendedChainIndices.Remove(chainIndex);
+        }
+
+        public bool IsChainIndexSuspended(int chainIndex) =>
+            this.suspendedChainIndices.Contains(chainIndex);
+
+        /// <summary>
+        /// False when the slot is owned by a Crossroads slate, or the player is already inside it.
+        /// An unloaded slot can still be retargeted; preload will pick up the new scene.
+        /// </summary>
+        public bool CanReplaceLoaded(int chainIndex)
+        {
+            if (this.IsChainIndexSuspended(chainIndex))
+            {
+                return false;
+            }
+
+            if (!this.TryGetRoom(chainIndex, out var room) || room == null)
+            {
+                return true;
+            }
+
+            return !room.IsPlayerInside();
+        }
+
+        /// <summary>
+        /// Unloads a chain module and loads <paramref name="sceneName"/> in its place,
+        /// snapped onto the previous module. Shifts anything already linked further east
+        /// by the same delta so the chain does not gap. No-ops when the index is not loaded.
+        /// </summary>
+        public async Task ReplaceLoadedAsync(int chainIndex, string sceneName, Func<bool> acceptLoad = null)
+        {
+            if (this.IsChainIndexSuspended(chainIndex))
+            {
+                return;
+            }
+
+            if (!this.TryGet(chainIndex, out var existing) || existing == null)
+            {
+                return;
+            }
+
+            if (this.TryGetRoom(chainIndex, out var room) && room != null && room.IsPlayerInside())
+            {
+                Debug.Log(
+                    $"[ModuleStreamer] Leaving index {chainIndex} loaded — the player is already inside.");
+                return;
+            }
+
+            this.TryGet(chainIndex - 1, out var alignTo);
+            this.TryGet(chainIndex + 1, out var east);
+
+            await this.UnloadIndexAsync(chainIndex);
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return;
+            }
+
+            var loaded = await this.EnsureLoadedAsync(chainIndex, sceneName, alignTo, acceptLoad);
+            if (loaded == null || east == null)
+            {
+                return;
+            }
+
+            var eastBefore = east.transform.position;
+            LevelModuleAlign.SnapAndLinkPreviousOntoNext(east, loaded);
+            var delta = east.transform.position - eastBefore;
+            var further = east.LinkedNext;
+            while (further != null)
+            {
+                LevelModuleAlign.TranslateModule(further.transform, delta, resetMotorVelocity: true);
+                further = further.LinkedNext;
+            }
+        }
+
+        public async Task UnloadChainIndexIfLoadedAsync(int chainIndex)
+        {
+            await this.UnloadIndexAsync(chainIndex);
+        }
+
+        /// <summary>
+        /// Loads a branch candidate scene that is not registered in the chain window.
+        /// Keyed by a stable id (e.g. "0" / "1" for the two Crossroads destinations).
+        /// </summary>
+        public async Task<LevelModule> LoadBranchCandidateAsync(string candidateId, string sceneName)
+        {
+            if (string.IsNullOrEmpty(candidateId))
+            {
+                throw new ArgumentException("Candidate id is required.", nameof(candidateId));
+            }
+
+            if (this.branchCandidates.TryGetValue(candidateId, out var existing) && existing.Module != null)
+            {
+                return existing.Module;
+            }
+
+            var module = await this.LoadAndFindModuleAsync(
+                sceneName,
+                $"branch candidate '{candidateId}'",
+                acceptLoad: null,
+                loaded =>
+                {
+                    // Keep dormant until promoted through a normal seam unlock.
+                    var room = loaded.GetComponent<RoomModule>()
+                        ?? loaded.GetComponentInChildren<RoomModule>(true);
+                    if (room != null)
+                    {
+                        // Room starts locked; do not unlock inhabitants here.
+                    }
+
+                    loaded.ClearLinks();
+                    // Park far below the play plane so staging geometry cannot intersect the chain.
+                    loaded.transform.position = new Vector3(0f, -500f - (this.branchCandidates.Count * 50f), 0f);
+
+                    this.branchCandidates[candidateId] = new LoadedChunk
+                    {
+                        Scene = loaded.gameObject.scene,
+                        Module = loaded,
+                    };
+                });
+
+            return module;
+        }
+
+        public bool TryGetBranchCandidate(string candidateId, out LevelModule module)
+        {
+            module = null;
+            if (string.IsNullOrEmpty(candidateId)
+                || !this.branchCandidates.TryGetValue(candidateId, out var chunk))
+            {
+                return false;
+            }
+
+            module = chunk.Module;
+            return module != null;
+        }
+
+        /// <summary>
+        /// Snaps a staged candidate onto the portal gate's east coupler and links adjacency.
+        /// Does not register the candidate in <see cref="loadedByIndex"/>.
+        /// </summary>
+        public void SnapBranchCandidateToPortalEast(string candidateId, LevelModule portalGate)
+        {
+            if (portalGate == null
+                || !this.branchCandidates.TryGetValue(candidateId, out var chunk)
+                || chunk.Module == null)
+            {
+                return;
+            }
+
+            foreach (var pair in this.branchCandidates)
+            {
+                if (pair.Value.Module == null)
+                {
+                    continue;
+                }
+
+                pair.Value.Module.ClearLinks();
+                if (pair.Key != candidateId)
+                {
+                    pair.Value.Module.transform.position =
+                        new Vector3(0f, -500f - (pair.Key.GetHashCode() & 0xFF), 0f);
+                }
+            }
+
+            LevelModuleAlign.SnapAndLinkPreviousOntoNext(chunk.Module, portalGate);
+            var gate = portalGate.GetComponent<Gate>() ?? portalGate.GetComponentInChildren<Gate>(true);
+            if (gate != null && gate.IsPortal && !gate.AirlockEngaged)
+            {
+                // East stays locked until airlock engage / commit unlocks it.
+                gate.PrepareAirlock();
+            }
+        }
+
+        /// <summary>
+        /// Registers the winning candidate at a chain index and drops other staged candidates.
+        /// </summary>
+        public async Task<LevelModule> PromoteBranchCandidateAsync(
+            string winningCandidateId,
+            int chainIndex,
+            LevelModule portalGate)
+        {
+            if (!this.branchCandidates.TryGetValue(winningCandidateId, out var winner)
+                || winner.Module == null)
+            {
+                Debug.LogError(
+                    $"[ModuleStreamer] Cannot promote missing branch candidate '{winningCandidateId}'.");
+                return null;
+            }
+
+            // Keep the index suspended until the winner is registered so a concurrent
+            // preload cannot spawn a provisional module into the same slot.
+            if (this.loadedByIndex.ContainsKey(chainIndex))
+            {
+                await this.UnloadIndexAsync(chainIndex);
+            }
+
+            if (portalGate != null)
+            {
+                LevelModuleAlign.SnapAndLinkPreviousOntoNext(winner.Module, portalGate);
+            }
+
+            var room = winner.Module.GetComponent<RoomModule>()
+                ?? winner.Module.GetComponentInChildren<RoomModule>(true);
+            ShopRoomIds.Assign(room, chainIndex);
+
+            this.loadedByIndex[chainIndex] = winner;
+            this.branchCandidates.Remove(winningCandidateId);
+            this.ClearChainIndexSuspend(chainIndex);
+
+            await this.UnloadAllBranchCandidatesAsync();
+            return winner.Module;
+        }
+
+        public async Task UnloadAllBranchCandidatesAsync()
+        {
+            if (this.branchCandidates.Count == 0)
+            {
+                return;
+            }
+
+            var ids = new List<string>(this.branchCandidates.Keys);
+            for (var i = 0; i < ids.Count; i++)
+            {
+                var id = ids[i];
+                if (!this.branchCandidates.TryGetValue(id, out var chunk))
+                {
+                    continue;
+                }
+
+                this.branchCandidates.Remove(id);
+                await this.UnloadChunkAsync(chunk, $"branch candidate '{id}'");
+            }
+        }
+
         public async Task<LevelModule> EnsureLoadedAsync(
             int chainIndex,
             string sceneName,
-            LevelModule alignToPrevious)
+            LevelModule alignToPrevious,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.TryGet(chainIndex, out var existing) && existing != null)
             {
                 return existing;
             }
 
+            if (this.suspendedChainIndices.Contains(chainIndex))
+            {
+                Debug.Log(
+                    $"[ModuleStreamer] Skipping load of suspended chain index {chainIndex} ('{sceneName}').");
+                return null;
+            }
+
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 $"index {chainIndex}",
+                acceptLoad,
                 loaded =>
                 {
                     var room = loaded.GetComponent<RoomModule>()
                         ?? loaded.GetComponentInChildren<RoomModule>(true);
                     ShopRoomIds.Assign(room, chainIndex);
+                    EventRoomIds.Assign(room, chainIndex);
 
                     if (alignToPrevious != null)
                     {
@@ -135,8 +421,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>
         /// Loads a Cap (Gate scene) west of the Hub: moving.next onto hub.previous. Throat never armed.
         /// </summary>
-        public async Task<LevelModule> EnsureWestCapAsync(string sceneName, LevelModule hub)
+        public async Task<LevelModule> EnsureWestCapAsync(
+            string sceneName,
+            LevelModule hub,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.HasWestCap)
             {
                 return this.westCap.Value.Module;
@@ -151,6 +445,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 "west Cap",
+                acceptLoad,
                 loaded =>
                 {
                     LevelModuleAlign.SnapAndLinkNextOntoPrevious(loaded, hub);
@@ -176,8 +471,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         /// <summary>
         /// Loads a Cap east of a Hub as a dead-end seal until the real next-run Gate is linked.
         /// </summary>
-        public async Task<LevelModule> EnsureEastCapAsync(string sceneName, LevelModule hub, int hubChainIndex)
+        public async Task<LevelModule> EnsureEastCapAsync(
+            string sceneName,
+            LevelModule hub,
+            int hubChainIndex,
+            Func<bool> acceptLoad = null)
         {
+            if (acceptLoad != null && !acceptLoad())
+            {
+                return null;
+            }
+
             if (this.HasEastCap && this.eastCapHubIndex == hubChainIndex)
             {
                 return this.eastCap.Value.Module;
@@ -197,6 +501,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             var module = await this.LoadAndFindModuleAsync(
                 sceneName,
                 "east Cap",
+                acceptLoad,
                 loaded =>
                 {
                     LevelModuleAlign.SnapAndLinkPreviousOntoNext(loaded, hub);
@@ -218,6 +523,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 $"[ModuleStreamer] Loaded east Cap scene='{module.gameObject.scene.name}' " +
                 $"at {module.transform.position} for hub index={hubChainIndex}");
             return module;
+        }
+
+        public async Task UnloadIndicesAfterAsync(int keepThroughIndex)
+        {
+            var toUnload = new List<int>();
+            foreach (var index in this.loadedByIndex.Keys)
+            {
+                if (index > keepThroughIndex)
+                {
+                    toUnload.Add(index);
+                }
+            }
+
+            for (var i = 0; i < toUnload.Count; i++)
+            {
+                await this.UnloadIndexAsync(toUnload[i]);
+            }
         }
 
         public async Task UnloadEastCapAsync()
@@ -264,6 +586,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
         }
 
+        /// <summary>
+        /// Waits until scene loads started by this streamer have registered or discarded.
+        /// A run reset has to do this before unloading, or a combat-room preload finishes
+        /// afterwards and leaves the previous gate in the world.
+        /// </summary>
+        public async Task WaitForLoadsIdleAsync()
+        {
+            while (this.activeLoads > 0)
+            {
+                await Task.Yield();
+            }
+        }
+
         public async Task UnloadAllAsync()
         {
             var indices = new List<int>(this.loadedByIndex.Keys);
@@ -272,6 +607,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 await this.UnloadIndexAsync(indices[i]);
             }
 
+            await this.UnloadAllBranchCandidatesAsync();
+            this.suspendedChainIndices.Clear();
             await this.UnloadWestCapAsync();
             await this.UnloadEastCapAsync();
         }
@@ -549,89 +886,105 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             Debug.Log($"[ModuleStreamer] Unloaded {label} scene='{chunk.Scene.name}'");
         }
 
-        private Task<LevelModule> LoadAndFindModuleAsync(
+        private async Task<LevelModule> LoadAndFindModuleAsync(
             string sceneName,
             string contextLabel,
+            Func<bool> acceptLoad,
             Action<LevelModule> onLoaded = null)
         {
             if (string.IsNullOrEmpty(sceneName))
             {
                 Debug.LogError($"[ModuleStreamer] Missing scene name for {contextLabel}.");
-                return Task.FromResult<LevelModule>(null);
+                return null;
             }
 
             if (!UnityEngine.Application.CanStreamedLevelBeLoaded(sceneName))
             {
                 Debug.LogError(
                     $"[ModuleStreamer] Scene '{sceneName}' is not in the build settings ({contextLabel}).");
-                return Task.FromResult<LevelModule>(null);
+                return null;
             }
 
-            var sceneCountBefore = SceneManager.sceneCount;
-            var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-            if (loadOperation == null)
+            this.activeLoads++;
+            try
             {
-                Debug.LogError($"[ModuleStreamer] Failed to start load for '{sceneName}' ({contextLabel}).");
-                return Task.FromResult<LevelModule>(null);
-            }
-
-            var tcs = new TaskCompletionSource<LevelModule>();
-
-            void CompleteLoad()
-            {
-                try
+                var handlesBefore = CaptureSceneHandles();
+                var loadOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+                if (loadOperation == null)
                 {
-                    if (!TryFindNewlyLoadedScene(sceneName, sceneCountBefore, out var scene))
-                    {
-                        Debug.LogError(
-                            $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
-                        tcs.TrySetResult(null);
-                        return;
-                    }
-
-                    var module = FindLevelModuleInScene(scene);
-                    if (module == null)
-                    {
-                        Debug.LogError($"[ModuleStreamer] No LevelModule in scene '{scene.name}' ({contextLabel}).");
-                        tcs.TrySetResult(null);
-                        return;
-                    }
-
-                    onLoaded?.Invoke(module);
-                    tcs.TrySetResult(module);
+                    Debug.LogError($"[ModuleStreamer] Failed to start load for '{sceneName}' ({contextLabel}).");
+                    return null;
                 }
-                catch (Exception ex)
+
+                if (!loadOperation.isDone)
                 {
-                    tcs.TrySetException(ex);
+                    await AwaitAsyncOperation(loadOperation);
                 }
-            }
 
-            if (loadOperation.isDone)
-            {
-                CompleteLoad();
-            }
-            else
-            {
-                loadOperation.completed += _ => CompleteLoad();
-            }
+                if (!TryFindNewlyLoadedScene(sceneName, handlesBefore, out var scene))
+                {
+                    Debug.LogError(
+                        $"[ModuleStreamer] Could not resolve scene handle for '{sceneName}' after load ({contextLabel}).");
+                    return null;
+                }
 
-            return tcs.Task;
+                if (acceptLoad != null && !acceptLoad())
+                {
+                    Debug.Log(
+                        $"[ModuleStreamer] Discarding stale load of '{sceneName}' ({contextLabel}).");
+                    await AwaitAsyncOperation(SceneManager.UnloadSceneAsync(scene));
+                    return null;
+                }
+
+                var module = FindLevelModuleInScene(scene);
+                if (module == null)
+                {
+                    Debug.LogError($"[ModuleStreamer] No LevelModule in scene '{scene.name}' ({contextLabel}).");
+                    return null;
+                }
+
+                onLoaded?.Invoke(module);
+                return module;
+            }
+            finally
+            {
+                this.activeLoads--;
+            }
         }
 
-        private static bool TryFindNewlyLoadedScene(string sceneName, int sceneCountBefore, out Scene scene)
+        private static ulong[] CaptureSceneHandles()
         {
-            for (var i = sceneCountBefore; i < SceneManager.sceneCount; i++)
+            var handles = new ulong[SceneManager.sceneCount];
+            for (var i = 0; i < handles.Length; i++)
             {
-                var candidate = SceneManager.GetSceneAt(i);
-                if (candidate.isLoaded && candidate.name == sceneName)
-                {
-                    scene = candidate;
-                    return true;
-                }
+                handles[i] = SceneManager.GetSceneAt(i).handle.GetRawData();
             }
 
+            return handles;
+        }
+
+        private static bool TryFindNewlyLoadedScene(string sceneName, ulong[] handlesBefore, out Scene scene)
+        {
             scene = default;
-            return false;
+            var found = false;
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var candidate = SceneManager.GetSceneAt(i);
+                if (!SceneLoadIdentity.BelongsToThisLoad(
+                        candidate.handle.GetRawData(),
+                        candidate.name,
+                        candidate.isLoaded,
+                        sceneName,
+                        handlesBefore))
+                {
+                    continue;
+                }
+
+                scene = candidate;
+                found = true;
+            }
+
+            return found;
         }
 
         private static LevelModule FindLevelModuleInScene(Scene scene)

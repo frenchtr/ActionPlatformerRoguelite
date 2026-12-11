@@ -9,6 +9,7 @@
         "Unity.Behavior.SerializableGUID",
         "Unity.Timeline",
         "UnityEngine.TestRunner",
+        "UnityEngine.UI",
         "PrimeTween.Runtime"
     ],
     "includePlatforms": [],

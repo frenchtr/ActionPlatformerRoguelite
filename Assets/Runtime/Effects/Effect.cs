@@ -1,20 +1,27 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
 {
     /// <summary>
-    /// Default <see cref="IEffect"/> base with shared null-guards.
+    /// Default <see cref="IEffect"/> base. <see cref="Invoke"/> no-ops when the subject is missing.
     /// </summary>
     public abstract class Effect : IEffect
     {
-        public void Apply(EffectContext context)
+        protected Effect(EffectSituation situation)
         {
-            if (context.Target == null)
+            this.Situation = situation;
+        }
+
+        protected EffectSituation Situation { get; }
+
+        public void Invoke()
+        {
+            if (this.Situation.Subject == null)
             {
                 return;
             }
 
-            this.ApplyEffect(context);
+            this.InvokeEffect();
         }
 
-        protected abstract void ApplyEffect(EffectContext context);
+        protected abstract void InvokeEffect();
     }
 }

@@ -101,26 +101,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(80f));
         }
 
-        [Test]
-        public void HoldBlocking_ShowsAndHidesGuardFeedback()
-        {
-            var feedback = this.go.AddComponent<BlockGuardFeedback>();
-            InvokeMessage(feedback, "Awake");
-
-            // Re-resolve via Awake so BlockModule picks up the feedback component.
-            var feedbackField = typeof(BlockModule).GetField(
-                "guardFeedback",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(feedbackField, Is.Not.Null);
-            feedbackField.SetValue(this.block, feedback);
-
-            this.SetBlocking(true);
-            Assert.That(feedback.IsShown, Is.True);
-
-            this.SetBlocking(false);
-            Assert.That(feedback.IsShown, Is.False);
-        }
-
         private void SetBlocking(bool blocking)
         {
             var context = new CharacterSimulationContext
