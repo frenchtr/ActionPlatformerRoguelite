@@ -67,6 +67,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private BackstepModule backstep;
 
+        private PlungeModule plunge;
+
+        private bool plungeResolved;
+
         private bool backstepResolved;
 
         private IHasHealth selfHealth;
@@ -195,6 +199,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 && this.cooldownRemaining <= 0f
                 && this.CanDash(context)
                 && !this.IsBackstepInProgress()
+                && !this.PlungeIsBusy()
                 && (rules == null || !rules.IsLocked(VerbLock.Dash)))
             {
                 this.BeginDash(context);
@@ -279,6 +284,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return this.backstep != null
                 && this.backstep.isActiveAndEnabled
                 && this.backstep.IsBackstepping;
+        }
+
+        private bool PlungeIsBusy()
+        {
+            if (!this.plungeResolved)
+            {
+                this.plunge = this.GetComponent<PlungeModule>();
+                this.plungeResolved = true;
+            }
+
+            return this.plunge != null && this.plunge.isActiveAndEnabled && this.plunge.IsBusy;
         }
 
         private void BeginDash(CharacterSimulationContext context)
