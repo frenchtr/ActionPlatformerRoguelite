@@ -34,6 +34,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
         }
 
         [Test]
+        public void DestinationInteractable_SetHighlighted_TweensFeedbackLightIntensity()
+        {
+            var go = new GameObject("Destination");
+            var lightGo = new GameObject("FeedbackLight");
+            try
+            {
+                lightGo.transform.SetParent(go.transform, false);
+                var light = lightGo.AddComponent<Light>();
+                light.enabled = true;
+                light.intensity = 1.6f;
+
+                var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
+                interactable.SetFeedbackLights(light);
+
+                Assert.That(light.enabled, Is.True, "Path-pad lights stay enabled.");
+                Assert.That(light.intensity, Is.EqualTo(0f).Within(0.001f), "Idle pads sit at idle intensity.");
+
+                interactable.SetHighlighted(true);
+                Assert.That(light.enabled, Is.True);
+                Assert.That(
+                    light.intensity,
+                    Is.EqualTo(1.6f).Within(0.001f),
+                    "Selected path tweens/snaps intensity up to the authored peak.");
+
+                interactable.SetHighlighted(false);
+                Assert.That(light.enabled, Is.True);
+                Assert.That(
+                    light.intensity,
+                    Is.EqualTo(0f).Within(0.001f),
+                    "Unselected path tweens/snaps intensity back to idle.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void Gate_SetGateKind_Portal_IsPortal()
         {
             var go = new GameObject("PortalGate");

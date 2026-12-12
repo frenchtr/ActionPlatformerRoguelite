@@ -6,9 +6,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
     public readonly struct EffectSituation
     {
         public EffectSituation(object subject, object source)
+            : this(subject, source, false, 0f)
+        {
+        }
+
+        public EffectSituation(object subject, object source, float rankValue)
+            : this(subject, source, true, rankValue)
+        {
+        }
+
+        private EffectSituation(object subject, object source, bool hasRankValue, float rankValue)
         {
             this.Subject = subject;
             this.Source = source;
+            this.HasRankValue = hasRankValue;
+            this.RankValue = rankValue;
         }
 
         /// <summary>
@@ -20,5 +32,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
         /// What caused it. A condition instance, or the authored asset.
         /// </summary>
         public object Source { get; }
+
+        public bool HasRankValue { get; }
+
+        public float RankValue { get; }
     }
 }

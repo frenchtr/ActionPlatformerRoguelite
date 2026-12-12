@@ -1,4 +1,5 @@
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 {
@@ -13,5 +14,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         public Sprite Icon { get; init; }
 
         public RunChoiceSource Source { get; init; }
+
+        public bool ShowRarity { get; init; }
+
+        public BoonRarity Rarity { get; init; }
+
+        public int Rank { get; init; }
+
+        public int RankCap { get; init; }
     }
 }

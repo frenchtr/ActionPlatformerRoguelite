@@ -20,6 +20,8 @@ MonoBehaviour:
   - {fileID: 2000000001}
   - {fileID: 2000000002}
   requiresMetaUnlock: 0
+  tags:
+  - 0
   leanToward:
   - 0
   drop:
@@ -29,6 +31,12 @@ MonoBehaviour:
   ruleSecondary: 0
   weaponFilter: 0
   requiresVerb: 0
+  maxStacks: 1
+  rarity: 4
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

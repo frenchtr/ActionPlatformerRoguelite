@@ -21,6 +21,19 @@ MonoBehaviour:
   requiresMetaUnlock: 0
   tags:
   - 1
+  leanToward:
+  - 1
+  drop: []
+  maxStacks: 4
+  rarity: 2
+  rankMode: 1
+  rankValues:
+  - 0.1
+  - 0.25
+  - 0.5
+  - 1
+  rankDescriptionFormat: "While you have mana, {0}% of each hit is paid from mana."
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -905,6 +905,18 @@ PrefabInstance:
       propertyPath: entity
       value: 
       objectReference: {fileID: 271990494}
+    - target: {fileID: 6911003376789766811, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4292143092
+      objectReference: {fileID: 0}
+    - target: {fileID: 6911003376789766811, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7585171347662065833, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
+      propertyPath: m_fontSize
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 7585171347662065992, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

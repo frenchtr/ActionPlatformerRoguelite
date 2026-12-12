@@ -167,7 +167,17 @@ First-pass reward vocabulary:
 
 Avoid raw stat sticks as the dominant reward—synergy discovery is the strategic fun.
 
-> Open: full reward table, rarity rules, shop stock, whether weapons can be swapped mid-run.
+**Rarity** is the card frame and the ceiling: Common (white), Uncommon (green), Rare (blue), Epic (purple), Legendary (orange).
+
+**Rank** is how many times that Boon has been taken. Common stacks without a cap, and each take applies its effect again. A finite cap is the take limit. Mana Barrier is the absolute case: each rank replaces the share of a hit paid from mana (10%, 25%, 50%, 100%) instead of adding a second barrier. At 100%, mana pays the hit and health pays whatever mana cannot cover.
+
+Offering hands are a recipe of three cards, then shuffled. A horde deals two Commons and a featured card. An elite deals Uncommon, Rare, and a featured card. A boss deals Rare, Epic, and Legendary. Build tags still choose the featured card: the draft prefers `LeanToward` and skips `Drop`. Commons stay an unweighted pair. An empty slot becomes a heal.
+
+The shop prices a Boon by rarity, then multiplies by the rank on offer. Kind prices remain the fallback. The shop does not sell a Legendary.
+
+Heals (Mending, Second Wind, Vital Surge) and meta purchases stay off this ladder.
+
+> Open: full reward table, whether weapons can be swapped mid-run.
 
 ---
 
@@ -231,7 +241,7 @@ If that slice feels good, expand regions, reward variety, vertical arenas, autof
 3. Run-start loadout (weapon only vs weapon + signature ability vs weapon pick).
 4. Evolution trigger rules.
 5. Exact horde density and wave rules.
-6. Full reward / rarity / shop design.
+6. Remaining reward-table and shop-stock details. Rarity and rank are decided.
 7. Meta currency identity and upgrade list.
 8. Setting specifics within dark fairytale fantasy.
 9. Precise win path (regions, final boss, optional endless).

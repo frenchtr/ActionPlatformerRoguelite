@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Style;
 using UnityEngine;
 using UnityEngine.UI;
@@ -43,7 +44,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveBoons
                 slot.Root.SetActive(true);
                 slot.Icon.sprite = state.Icon;
                 slot.Icon.enabled = state.Icon != null;
-                slot.Count.text = state.StackCount.ToString();
+                slot.Frame.color = state.ShowRarity
+                    ? BoonRarityColors.For(state.Rarity)
+                    : Color.white;
+                slot.Frame.enabled = state.ShowRarity;
+                slot.Count.text = state.RankCap > 0
+                    ? state.StackCount + "/" + state.RankCap
+                    : state.StackCount.ToString();
                 slot.Rect.anchorMin = new Vector2(0f, 1f);
                 slot.Rect.anchorMax = new Vector2(0f, 1f);
                 slot.Rect.pivot = new Vector2(0f, 1f);
@@ -92,6 +99,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveBoons
 
             var icon = CreateImage(root.transform, "Icon", Image.Type.Simple);
             icon.preserveAspect = true;
+            var iconRect = icon.rectTransform;
+            iconRect.anchorMin = Vector2.zero;
+            iconRect.anchorMax = Vector2.one;
+            iconRect.offsetMin = new Vector2(3f, 3f);
+            iconRect.offsetMax = new Vector2(-3f, -3f);
+
+            var frame = CreateImage(root.transform, "Frame", Image.Type.Simple);
+            frame.transform.SetAsFirstSibling();
+            frame.enabled = false;
 
             var plate = CreateImage(root.transform, "CountPlate", Image.Type.Simple);
             plate.sprite = this.plateSprite;
@@ -130,7 +146,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveBoons
             count.color = DialogChromePalette.Ink;
             count.text = "1";
 
-            return new Slot(root, rect, icon, count);
+            return new Slot(root, rect, frame, icon, count);
         }
 
         private static Image CreateImage(Transform parent, string name, Image.Type type)
@@ -151,10 +167,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveBoons
 
         private readonly struct Slot
         {
-            public Slot(GameObject root, RectTransform rect, Image icon, TMP_Text count)
+            public Slot(GameObject root, RectTransform rect, Image frame, Image icon, TMP_Text count)
             {
                 this.Root = root;
                 this.Rect = rect;
+                this.Frame = frame;
                 this.Icon = icon;
                 this.Count = count;
             }
@@ -162,6 +179,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveBoons
             public GameObject Root { get; }
 
             public RectTransform Rect { get; }
+
+            public Image Frame { get; }
 
             public Image Icon { get; }
 

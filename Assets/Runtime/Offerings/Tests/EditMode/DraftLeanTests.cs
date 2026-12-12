@@ -232,7 +232,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
-        public void OpenChoices_LeansOnce_ThenTheNextDrawCanIncludeMana()
+        public void OpenChoices_KeepsTheLean_AndFeaturesSupportOverTheDrop()
         {
             var ironHeart = Relic("iron-heart", BuildTag.Health);
             var heal = Heal("Mending");
@@ -244,7 +244,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             try
             {
-                for (var seed = 0; seed < 40; seed++)
+                for (var seed = 0; seed < 20; seed++)
                 {
                     var host = new MemoryHost();
                     host.Sympathy.Arm(Health, Mana);
@@ -253,18 +253,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                     presenter.OpenChoices();
 
                     var first = presenter.DescribeChoices();
-                    Assert.IsTrue(first.Contains("iron-heart") || first.Contains("Mending"));
-                    Assert.IsTrue(first.Contains("keen-blade") || first.Contains("glass-fang"));
+                    Assert.That(first, Does.Contain("iron-heart"));
                     Assert.That(first, Does.Not.Contain("mana-barrier"));
-                    Assert.IsFalse(host.Sympathy.IsArmed);
+                    Assert.IsTrue(host.Sympathy.IsArmed);
+                    presenter.Dispose();
+                }
 
-                    presenter.CloseChoices();
+                for (var seed = 0; seed < 40; seed++)
+                {
+                    var host = new MemoryHost();
+                    host.Inventory.TryAdd(ironHeart);
+                    host.Sympathy.Arm(Health, Mana);
+                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed));
+                    presenter.Initialize();
                     presenter.OpenChoices();
                     if (presenter.DescribeChoices().Contains("mana-barrier"))
                     {
                         sawMana = true;
                     }
 
+                    Assert.IsTrue(host.Sympathy.IsArmed);
                     presenter.Dispose();
                 }
 
@@ -339,7 +347,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
-        public void Catalog_TagsTheNamedBloodPriceCards_AndLeavesBloodOakUntagged()
+        public void Catalog_TagsTheNamedBloodPriceCards_AndTagsBloodOakHealth()
         {
             var bloodPrice = Load<RelicDefinition>("Assets/Runtime/Relics/Blood Price.asset");
             var ironHeart = Load<RelicDefinition>("Assets/Runtime/Relics/Iron Heart.asset");
@@ -357,7 +365,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(secondWind.Tags, Is.EqualTo(Health));
             Assert.That(vitalSurge.Tags, Is.EqualTo(Health));
             Assert.That(manaBarrier.Tags, Is.EqualTo(Mana));
-            Assert.That(bloodOak.Tags, Is.Empty);
+            Assert.That(bloodOak.Tags, Is.EqualTo(Health));
             Assert.That(player.GetComponent<DraftSympathyBehaviour>(), Is.Not.Null);
         }
 
