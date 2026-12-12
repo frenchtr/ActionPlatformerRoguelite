@@ -293,9 +293,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             // Rooms wired directly (no Gate seam) still unlock on enter.
-            var module = room.GetComponentInParent<LevelModule>(true);
+            var module = room.GetComponentInParent<LevelModule>(true)
+                ?? room.LevelModule;
             this.BeforeInhabitantsUnlock?.Invoke(this.navigator.WiredAdvanceTargetIndex, module);
             room.UnlockInhabitants();
+
+            // Gate scenes that only expose Room+Enter (no Gate throat component) still need
+            // to wake the module east of the gate — same contract as PlayerPassedThroat.
+            if (room.RoomType == RoomType.Gate)
+            {
+                this.UnlockInhabitantsPastGate(
+                    room.GetComponent<Gate>() ?? room.GetComponentInChildren<Gate>(true),
+                    this.navigator.WiredAdvanceTargetIndex);
+            }
+
             this.RoomEnteredAfterUnlock?.Invoke();
         }
     }

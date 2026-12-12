@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
     /// </summary>
     public class Trigger : MonoBehaviour
     {
-        private static readonly Collider[] OverlapBuffer = new Collider[32];
+        private const int InitialOverlapCapacity = 64;
 
         public event Action<Collider> Entered;
 
@@ -23,6 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
         private readonly HashSet<Collider> seenThisFrame = new();
         private readonly List<Collider> scratchRemove = new();
         private Collider triggerCollider;
+        private Collider[] overlapBuffer = new Collider[InitialOverlapCapacity];
 
         private void Reset()
         {
@@ -50,12 +51,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
                 return;
             }
 
-            var hitCount = this.Overlap(OverlapBuffer);
+            var hitCount = this.OverlapAll();
             this.seenThisFrame.Clear();
 
             for (var i = 0; i < hitCount; i++)
             {
-                var hit = OverlapBuffer[i];
+                var hit = this.overlapBuffer[i];
                 if (hit == null || hit == this.triggerCollider)
                 {
                     continue;
@@ -118,10 +119,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
                 return false;
             }
 
-            var hitCount = this.Overlap(OverlapBuffer);
+            var hitCount = this.OverlapAll();
             for (var i = 0; i < hitCount; i++)
             {
-                if (OverlapBuffer[i] == collider)
+                if (this.overlapBuffer[i] == collider)
                 {
                     return true;
                 }
@@ -148,10 +149,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
                 return false;
             }
 
-            var hitCount = this.Overlap(OverlapBuffer);
+            var hitCount = this.OverlapAll();
             for (var i = 0; i < hitCount; i++)
             {
-                var hit = OverlapBuffer[i];
+                var hit = this.overlapBuffer[i];
                 if (hit != null && hit != this.triggerCollider)
                 {
                     return true;
@@ -161,12 +162,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
             return false;
         }
 
+        /// <summary>
+        /// Fills <see cref="overlapBuffer"/> with every overlap, growing the buffer when a
+        /// dense volume (Synty kitbash props) would truncate a fixed NonAlloc array.
+        /// </summary>
+        private int OverlapAll()
+        {
+            while (true)
+            {
+                var hitCount = this.Overlap(this.overlapBuffer);
+                if (hitCount < this.overlapBuffer.Length)
+                {
+                    return hitCount;
+                }
+
+                var grown = new Collider[this.overlapBuffer.Length * 2];
+                this.overlapBuffer = grown;
+            }
+        }
+
         private int Overlap(Collider[] buffer)
         {
             if (this.triggerCollider is BoxCollider box)
             {
                 var worldCenter = this.transform.TransformPoint(box.center);
-                var halfExtents = Vector3.Scale(box.size * 0.5f, this.transform.lossyScale);
+                var lossyScale = this.transform.lossyScale;
+                var absScale = new Vector3(
+                    Mathf.Abs(lossyScale.x),
+                    Mathf.Abs(lossyScale.y),
+                    Mathf.Abs(lossyScale.z));
+                var halfExtents = Vector3.Scale(box.size * 0.5f, absScale);
                 return Physics.OverlapBoxNonAlloc(
                     worldCenter,
                     halfExtents,
