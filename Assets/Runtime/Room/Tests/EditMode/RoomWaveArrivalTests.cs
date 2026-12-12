@@ -106,6 +106,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void PresencePoll_EnablesAiWithoutTriggerEntered()
+        {
+            var fight = this.CreateFight(startOnEnable: false, beginOnRoomEnter: true);
+
+            fight.Room.UnlockInhabitants();
+            Tick(fight.Director);
+
+            var agent = Agent(fight.Root.scene, EnemyName + "_W0_0");
+            Assert.That(agent.enabled, Is.False);
+
+            // Player is inside the enter volume, but Trigger.FixedUpdate never ran —
+            // dense kitbash volumes can miss Entered the same way.
+            this.PlacePlayer(fight.Root.transform.position);
+            Tick(fight.Director);
+
+            Assert.That(agent.enabled, Is.True);
+        }
+
+        [Test]
         public void EnterWhileLocked_DoesNotStartWaves()
         {
             var fight = this.CreateFight(startOnEnable: false, beginOnRoomEnter: true);
