@@ -334,6 +334,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 serialized.FindProperty("runReferenceSpeed").floatValue = RunThreshold(clips);
                 serialized.FindProperty("swingStrikeTime").floatValue = StrikeTime(clips.Attack);
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
+                serialized.FindProperty("swingClip").objectReferenceValue = clips.Attack;
+                serialized.FindProperty("riposteClip").objectReferenceValue = clips.Riposte;
                 CharacterPresentationBuilder.AssignFootsteps(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -373,6 +375,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 + ClipNote("Dash", clips.Dash)
                 + ClipNote("Backstep", clips.Backstep)
                 + ClipNote("Attack", clips.Attack)
+                + ClipNote("Riposte", clips.Riposte)
                 + ClipNote("MoveAttack", clips.MoveAttack)
                 + ClipNote("Block", clips.Block)
                 + ClipNote("Death", clips.Death)
@@ -1136,6 +1139,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             set.DashTravel = PickRole(byName, new[] { "DashForward" }, "Knight@DashForward.FBX", KnightPack);
             set.Backstep = PickRole(byName, new[] { "DashBackward" }, "Knight@DashBackward.FBX", KnightPack);
             set.Attack = PickRole(byName, new[] { "Attack1" }, "Attack1_S", KnightPack);
+            set.Riposte = PickRole(byName, new[] { "SpecialAttack1" }, "Knight@SpecialAttack1.FBX", KnightPack);
             set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S", KnightPack);
             set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.", KnightPack);
             set.Death = PickRole(byName, new[] { "Death" }, "Knight@Death.", KnightPack);
@@ -1329,6 +1333,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
         public AnimationClip DashTravel;
         public AnimationClip Backstep;
         public AnimationClip Attack;
+        public AnimationClip Riposte;
         public AnimationClip MoveAttack;
         public AnimationClip Block;
         public AnimationClip Death;
