@@ -122,6 +122,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             events.Bind(this.footstepAudio, this.footstepCue);
         }
 
+        private void OnEnable()
+        {
+            Application.onBeforeRender -= this.SeatBowInHand;
+            Application.onBeforeRender += this.SeatBowInHand;
+        }
+
+        private void OnDisable()
+        {
+            Application.onBeforeRender -= this.SeatBowInHand;
+        }
+
         private void LateUpdate()
         {
             this.Apply(Time.deltaTime);
@@ -786,7 +797,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         /// <summary>
         /// The bow clip plays on an arms mask, so the spine stays on the base facing.
-        /// The run cycle still yaws the hips, and that turns the whole body off the shot.
+        /// The run cycle still yaws the hips, and the clip aims the arms along the model's side.
         /// </summary>
         private void StraightenBowAim()
         {
@@ -809,6 +820,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.animator.GetBoneTransform(HumanBodyBones.Hips),
                 this.animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg),
                 this.animator.GetBoneTransform(HumanBodyBones.RightUpperLeg));
+            this.AimBowArms();
+        }
+
+        /// <summary>
+        /// The masked clip holds the bow out to the model's side, perpendicular to the shot.
+        /// Swing both arms around world up so the bow hand lines up with the shot.
+        /// </summary>
+        private void AimBowArms()
+        {
+            var bowHand = this.animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            var drawHand = this.animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (bowHand == null || drawHand == null)
+            {
+                return;
+            }
+
+            var aim = bowHand.position - drawHand.position;
+            if (aim.sqrMagnitude < 0.0001f)
+            {
+                var chest = this.animator.GetBoneTransform(HumanBodyBones.Chest)
+                    ?? this.animator.GetBoneTransform(HumanBodyBones.Spine);
+                if (chest == null)
+                {
+                    return;
+                }
+
+                aim = bowHand.position - chest.position;
+            }
+
+            if (!CharacterAnimationPose.BowArmYaw(aim, this.movement.FacingSign, out var yaw))
+            {
+                return;
+            }
+
+            this.YawBone(this.animator.GetBoneTransform(HumanBodyBones.LeftUpperArm), yaw);
+            this.YawBone(this.animator.GetBoneTransform(HumanBodyBones.RightUpperArm), yaw);
+        }
+
+        private void YawBone(Transform bone, float yaw)
+        {
+            if (bone == null)
+            {
+                return;
+            }
+
+            bone.Rotate(Vector3.up, yaw, Space.World);
         }
 
         private void StraightenBone(Transform bone, Transform left, Transform right)
@@ -832,12 +889,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// Hip and chest yaw run after the hand constraint, so the bow would stay where the hand was.
+        /// The hand constraint runs after LateUpdate and would leave the bow on the pre-yaw hand.
         /// Put the slot back on the bone, then stand the bow up along the shot.
         /// </summary>
         private void SeatBowInHand()
         {
-            if (this.weapon == null || !this.weapon.UsesBow || this.movement == null)
+            if (this == null || this.weapon == null || !this.weapon.UsesBow || this.movement == null)
             {
                 return;
             }

@@ -181,6 +181,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void BowArmYaw_SwingsASideAimOntoTheShot()
+        {
+            Assert.That(CharacterAnimationPose.BowArmYaw(Vector3.forward, 1, out var yaw), Is.True);
+            Assert.That(yaw, Is.EqualTo(90f).Within(0.001f));
+
+            var shoulder = new GameObject("Shoulder");
+            var hand = new GameObject("Hand");
+            hand.transform.SetParent(shoulder.transform, false);
+            hand.transform.localPosition = Vector3.forward;
+            shoulder.transform.Rotate(Vector3.up, yaw, Space.World);
+            var aimed = hand.transform.position;
+            aimed.y = 0f;
+            Assert.That(Vector3.Angle(aimed, Vector3.right), Is.EqualTo(0f).Within(0.001f));
+            Object.DestroyImmediate(shoulder);
+
+            Assert.That(CharacterAnimationPose.BowArmYaw(Vector3.right, 1, out _), Is.False);
+            Assert.That(CharacterAnimationPose.BowArmYaw(Vector3.left, 1, out _), Is.False);
+        }
+
+        [Test]
         public void AimYawCorrection_TurnsAPosedBodyOntoTheAim()
         {
             Assert.That(CharacterAnimationPose.AimYawCorrection(Vector3.right, 1), Is.EqualTo(0f).Within(0.001f));

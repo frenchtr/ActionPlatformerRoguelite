@@ -145,6 +145,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float WeightSnap = 0.001f;
 
         /// <summary>
+        /// Largest arm yaw applied while the bow is up. The masked clip aims about a quarter turn
+        /// off the shot. A crossed release is nearly a half turn and must not spin the arms.
+        /// </summary>
+        public const float BowArmYawLimit = 150f;
+
+        /// <summary>
         /// Share of the pre-loose clip, and of the raise time, spent pulling an arrow.
         /// Skipped when an arrow is already loaded. The clip has no phase events before Shoot.
         /// </summary>
@@ -450,6 +456,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             var aim = facingSign < 0 ? Vector3.left : Vector3.right;
             return Vector3.SignedAngle(bodyForward, aim, Vector3.up);
+        }
+
+        /// <summary>
+        /// Yaw that swings the bow hand from the clip's side aim onto the shot.
+        /// </summary>
+        public static bool BowArmYaw(Vector3 aimForward, int facingSign, out float yaw)
+        {
+            yaw = AimYawCorrection(aimForward, facingSign);
+            var abs = Mathf.Abs(yaw);
+            return abs > WeightSnap && abs < BowArmYawLimit;
         }
 
         /// <summary>
