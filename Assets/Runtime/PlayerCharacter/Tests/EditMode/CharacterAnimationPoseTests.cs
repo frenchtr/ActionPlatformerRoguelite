@@ -149,6 +149,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void BowInHandRotation_StandsTheLimbsUpAndPointsAlongTheShot()
+        {
+            var right = CharacterAnimationPose.BowInHandRotation(1);
+            Assert.That(Vector3.Angle(right * Vector3.up, Vector3.up), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(Vector3.Angle(right * Vector3.left, Vector3.right), Is.EqualTo(0f).Within(0.001f));
+
+            var left = CharacterAnimationPose.BowInHandRotation(-1);
+            Assert.That(Vector3.Angle(left * Vector3.up, Vector3.up), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(Vector3.Angle(left * Vector3.left, Vector3.left), Is.EqualTo(0f).Within(0.001f));
+        }
+
+        [Test]
         public void AimYawCorrection_TurnsAPosedBodyOntoTheAim()
         {
             Assert.That(CharacterAnimationPose.AimYawCorrection(Vector3.right, 1), Is.EqualTo(0f).Within(0.001f));

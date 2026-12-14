@@ -428,6 +428,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return Vector3.SignedAngle(bodyForward, aim, Vector3.up);
         }
 
+        /// <summary>
+        /// Stands the rigged bow up in the hand and points its belly along the shot.
+        /// The mesh is tall on local Y and reaches toward the target on local -X.
+        /// </summary>
+        public static Quaternion BowInHandRotation(int facingSign)
+        {
+            var target = facingSign < 0 ? Vector3.left : Vector3.right;
+            var palmAxis = -target;
+            var limbAxis = Vector3.up;
+            var thickness = Vector3.Cross(palmAxis, limbAxis);
+            return Quaternion.LookRotation(thickness, limbAxis);
+        }
+
         private static float SnapToTarget(float value, float target)
         {
             if (Mathf.Abs(value - target) <= WeightSnap)

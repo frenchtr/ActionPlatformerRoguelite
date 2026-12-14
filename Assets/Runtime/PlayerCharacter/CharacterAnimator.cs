@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
+using UnityEngine.Animations;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
@@ -187,6 +188,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.Write(sample, grounded, timing);
             this.ApplyVisualYaw();
+            this.SeatBowInHand();
             return sample;
         }
 
@@ -828,6 +830,83 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             bone.Rotate(Vector3.up, correction, Space.World);
+        }
+
+        /// <summary>
+        /// Hip and chest yaw run after the hand constraint, so the bow would stay where the hand was.
+        /// Put the slot back on the bone, then stand the bow up along the shot.
+        /// </summary>
+        private void SeatBowInHand()
+        {
+            if (this.weapon == null || !this.weapon.UsesBow || this.movement == null)
+            {
+                return;
+            }
+
+            var grip = this.FindBowGrip();
+            if (grip == null || grip.transform.childCount == 0)
+            {
+                return;
+            }
+
+            var bow = grip.transform.GetChild(0);
+            var aiming = this.weapon.IsBowRaised || this.weapon.IsDrawing || this.WeaponCasting();
+            if (!aiming)
+            {
+                bow.localPosition = Vector3.zero;
+                bow.localRotation = Quaternion.identity;
+                return;
+            }
+
+            this.ReseatHandSlots();
+            var hand = grip.transform.parent != null ? grip.transform.parent : grip.transform;
+            bow.SetPositionAndRotation(
+                hand.position,
+                CharacterAnimationPose.BowInHandRotation(this.movement.FacingSign));
+        }
+
+        private HandGrip FindBowGrip()
+        {
+            var slots = this.GetComponentsInChildren<HeldPropSlot>(true);
+            for (var i = 0; i < slots.Length; i++)
+            {
+                var grip = slots[i] != null ? slots[i].FindGrip(GripClass.Bow) : null;
+                if (grip != null && grip.transform.childCount > 0)
+                {
+                    return grip;
+                }
+            }
+
+            return null;
+        }
+
+        private void ReseatHandSlots()
+        {
+            var slots = this.GetComponentsInChildren<HeldPropSlot>(true);
+            for (var i = 0; i < slots.Length; i++)
+            {
+                var slot = slots[i];
+                if (slot == null)
+                {
+                    continue;
+                }
+
+                var constraint = slot.GetComponent<ParentConstraint>();
+                if (constraint == null || constraint.sourceCount == 0)
+                {
+                    continue;
+                }
+
+                var source = constraint.GetSource(0).sourceTransform;
+                if (source == null)
+                {
+                    continue;
+                }
+
+                slot.transform.SetPositionAndRotation(
+                    source.TransformPoint(constraint.GetTranslationOffset(0)),
+                    source.rotation * Quaternion.Euler(constraint.GetRotationOffset(0)));
+            }
         }
 
         private void CacheLayers()
