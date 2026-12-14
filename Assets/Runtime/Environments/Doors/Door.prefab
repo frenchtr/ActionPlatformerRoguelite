@@ -45,6 +45,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 881fb1a1b5dd4fa48e2b82087c481d13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Trigger
+  entered:
+    m_PersistentCalls:
+      m_Calls: []
+  stayed:
+    m_PersistentCalls:
+      m_Calls: []
+  exited:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &7231282919717992454
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -107,8 +116,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2925730225377665529}
-  - component: {fileID: 6631279008498455574}
-  - component: {fileID: 3904487718682977393}
+  - component: {fileID: 4550804062100690170}
+  - component: {fileID: 9035786034884183424}
+  - component: {fileID: 8800775716927463605}
+  - component: {fileID: 9164312471083095801}
   m_Layer: 0
   m_Name: Door
   m_TagString: Untagged
@@ -134,7 +145,7 @@ Transform:
   - {fileID: 5758420795332135149}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
---- !u!114 &6631279008498455574
+--- !u!114 &4550804062100690170
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -143,22 +154,71 @@ MonoBehaviour:
   m_GameObject: {fileID: 9139308352397225878}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2e358e6a35754a83875bc0bc5c1210bf, type: 3}
+  m_Script: {fileID: 11500000, guid: 69081dd4c05a42ef8c2eab407b487c21, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors.Door
-  currentState: 0
-  isLocked: 0
-  openTransition:
-    Destination: {x: 0, y: -4.5, z: 0}
-    Duration: 2
-    Ease: 7
-  closeTransition:
-    Destination: {x: 0, y: 0, z: 0}
-    Duration: 2
-    Ease: 7
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Environments.Door
+  mechanismSource: {fileID: 8800775716927463605}
+  openableBehaviour: {fileID: 9035786034884183424}
+  openOnTrigger: {fileID: 9164312471083095801}
+--- !u!114 &9035786034884183424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9139308352397225878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97c49765f21149fcbfe787b2fffb27a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Environments.OpenableBehaviour
+--- !u!114 &8800775716927463605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9139308352397225878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31420d41046046ce962809848e6a7e32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Environments.SlidingOpenMechanism
   leafTransform: {fileID: 759103332833480536}
-  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
---- !u!114 &3904487718682977393
+  openPosition: {x: 0, y: -4.5, z: 0}
+  openTransition:
+    duration: 2
+    ease: 7
+    customEase:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    cycles: 1
+    cycleMode: 0
+    startDelay: 0
+    endDelay: 0
+    useUnscaledTime: 0
+    _useFixedUpdate: 0
+    _updateType: 0
+  closedTransition:
+    duration: 2
+    ease: 7
+    customEase:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    cycles: 1
+    cycleMode: 0
+    startDelay: 0
+    endDelay: 0
+    useUnscaledTime: 0
+    _useFixedUpdate: 0
+    _updateType: 0
+--- !u!114 &9164312471083095801
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -167,13 +227,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 9139308352397225878}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 198fe416a6ee07e4680758fc879da906, type: 3}
+  m_Script: {fileID: 11500000, guid: 4d2714392b9e434d8f781641e548e824, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Doors.DoorProximityController
-  door: {fileID: 6631279008498455574}
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Environments.OpenOnTriggerBehaviour
   trigger: {fileID: 5732438316688004209}
-  playerTag: Player
-  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!1001 &485919555178638520
 PrefabInstance:
   m_ObjectHideFlags: 0

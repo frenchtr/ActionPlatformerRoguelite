@@ -1,27 +1,35 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
 {
     /// <summary>
-    /// Trigger volume that reports enter/stay/exit.
-    /// Uses physics overlap polling so Kinematic Character Controller capsules
-    /// (no Rigidbody) still register — <see cref="OnTriggerEnter"/> alone does not.
+    /// Trigger volume that reports enter, stay, and exit events.
+    /// Uses physics overlap polling to support colliders without Rigidbody components.
     /// </summary>
     public class Trigger : MonoBehaviour
     {
+        [SerializeField]
+        private UnityEvent<Collider> entered;
+
+        [SerializeField]
+        private UnityEvent<Collider> stayed;
+
+        [SerializeField]
+        private UnityEvent<Collider> exited;
+
         private const int InitialOverlapCapacity = 64;
 
         public event Action<Collider> Entered;
-
         public event Action<Collider> Stayed;
-
         public event Action<Collider> Exited;
 
         private readonly HashSet<Collider> inside = new();
-        private readonly HashSet<Collider> seenThisFrame = new();
-        private readonly List<Collider> scratchRemove = new();
+        private readonly HashSet<Collider> overlapping = new();
+        private readonly List<Collider> exitedColliders = new();
+
         private Collider triggerCollider;
         private Collider[] overlapBuffer = new Collider[InitialOverlapCapacity];
 
@@ -38,6 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
         private void Awake()
         {
             this.triggerCollider = this.GetComponent<Collider>();
+
             if (this.triggerCollider != null)
             {
                 this.triggerCollider.isTrigger = true;
@@ -51,75 +60,92 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
                 return;
             }
 
-            var hitCount = this.OverlapAll();
-            this.seenThisFrame.Clear();
+            this.RefreshOverlaps();
+            this.DispatchExits();
+        }
+
+        /// <summary>
+        /// True when the specified collider currently overlaps this volume.
+        /// </summary>
+        public bool IsOverlapping(Collider collider)
+        {
+            return collider != null &&
+                   (this.inside.Contains(collider) || this.QueryOverlaps(collider));
+        }
+
+        /// <summary>
+        /// True when any collider currently overlaps this volume.
+        /// </summary>
+        public bool HasAnyOverlap()
+        {
+            return this.inside.Count > 0 || this.QueryOverlaps();
+        }
+
+        private void RefreshOverlaps()
+        {
+            this.overlapping.Clear();
+
+            var hitCount = this.GetOverlapCount();
 
             for (var i = 0; i < hitCount; i++)
             {
-                var hit = this.overlapBuffer[i];
-                if (hit == null || hit == this.triggerCollider)
+                var collider = this.overlapBuffer[i];
+
+                if (collider == null || collider == this.triggerCollider)
                 {
                     continue;
                 }
 
-                this.seenThisFrame.Add(hit);
-                if (this.inside.Add(hit))
+                this.overlapping.Add(collider);
+
+                if (this.inside.Add(collider))
                 {
-                    this.Entered?.Invoke(hit);
+                    this.Entered?.Invoke(collider);
+                    this.entered?.Invoke(collider);
                 }
                 else
                 {
-                    this.Stayed?.Invoke(hit);
-                }
-            }
-
-            this.scratchRemove.Clear();
-            foreach (var col in this.inside)
-            {
-                if (col == null || !this.seenThisFrame.Contains(col))
-                {
-                    this.scratchRemove.Add(col);
-                }
-            }
-
-            for (var i = 0; i < this.scratchRemove.Count; i++)
-            {
-                var col = this.scratchRemove[i];
-                this.inside.Remove(col);
-                if (col != null)
-                {
-                    this.Exited?.Invoke(col);
+                    this.Stayed?.Invoke(collider);
+                    this.stayed?.Invoke(collider);
                 }
             }
         }
 
-        /// <summary>
-        /// True when <paramref name="collider"/> is currently inside this volume
-        /// (or was seen on the latest FixedUpdate poll).
-        /// </summary>
-        public bool IsOverlapping(Collider collider)
+        private void DispatchExits()
         {
-            if (collider == null)
+            this.exitedColliders.Clear();
+
+            foreach (var collider in this.inside)
+            {
+                if (collider == null || !this.overlapping.Contains(collider))
+                {
+                    this.exitedColliders.Add(collider);
+                }
+            }
+
+            foreach (var collider in this.exitedColliders)
+            {
+                this.inside.Remove(collider);
+
+                if (collider == null)
+                {
+                    continue;
+                }
+
+                this.Exited?.Invoke(collider);
+                this.exited?.Invoke(collider);
+            }
+        }
+
+        private bool QueryOverlaps(Collider collider)
+        {
+            if (this.triggerCollider == null)
             {
                 return false;
             }
 
-            if (this.inside.Contains(collider))
-            {
-                return true;
-            }
+            var hitCount = this.GetOverlapCount();
 
-            if (this.triggerCollider == null)
-            {
-                this.triggerCollider = this.GetComponent<Collider>();
-            }
-
-            if (this.triggerCollider == null)
-            {
-                return false;
-            }
-
-            var hitCount = this.OverlapAll();
             for (var i = 0; i < hitCount; i++)
             {
                 if (this.overlapBuffer[i] == collider)
@@ -131,69 +157,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
             return false;
         }
 
-        /// <summary>True when any collider currently overlaps this volume.</summary>
-        public bool HasAnyOverlap()
+        private bool QueryOverlaps()
         {
-            if (this.inside.Count > 0)
-            {
-                return true;
-            }
-
-            if (this.triggerCollider == null)
-            {
-                this.triggerCollider = this.GetComponent<Collider>();
-            }
-
             if (this.triggerCollider == null)
             {
                 return false;
             }
 
-            var hitCount = this.OverlapAll();
-            for (var i = 0; i < hitCount; i++)
-            {
-                var hit = this.overlapBuffer[i];
-                if (hit != null && hit != this.triggerCollider)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return this.GetOverlapCount() > 0;
         }
 
-        /// <summary>
-        /// Fills <see cref="overlapBuffer"/> with every overlap, growing the buffer when a
-        /// dense volume (Synty kitbash props) would truncate a fixed NonAlloc array.
-        /// </summary>
-        private int OverlapAll()
+        private int GetOverlapCount()
         {
             while (true)
             {
-                var hitCount = this.Overlap(this.overlapBuffer);
+                var hitCount = this.GetOverlapCount(this.overlapBuffer);
+
                 if (hitCount < this.overlapBuffer.Length)
                 {
                     return hitCount;
                 }
 
-                var grown = new Collider[this.overlapBuffer.Length * 2];
-                this.overlapBuffer = grown;
+                Array.Resize(ref this.overlapBuffer, this.overlapBuffer.Length * 2);
             }
         }
 
-        private int Overlap(Collider[] buffer)
+        private int GetOverlapCount(Collider[] buffer)
         {
             if (this.triggerCollider is BoxCollider box)
             {
-                var worldCenter = this.transform.TransformPoint(box.center);
-                var lossyScale = this.transform.lossyScale;
-                var absScale = new Vector3(
-                    Mathf.Abs(lossyScale.x),
-                    Mathf.Abs(lossyScale.y),
-                    Mathf.Abs(lossyScale.z));
-                var halfExtents = Vector3.Scale(box.size * 0.5f, absScale);
+                var center = this.transform.TransformPoint(box.center);
+                var scale = this.transform.lossyScale;
+                var halfExtents = Vector3.Scale(
+                    box.size * 0.5f,
+                    new Vector3(
+                        Mathf.Abs(scale.x),
+                        Mathf.Abs(scale.y),
+                        Mathf.Abs(scale.z)));
+
                 return Physics.OverlapBoxNonAlloc(
-                    worldCenter,
+                    center,
                     halfExtents,
                     buffer,
                     this.transform.rotation,
@@ -203,10 +206,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
 
             if (this.triggerCollider is SphereCollider sphere)
             {
-                var worldCenter = this.transform.TransformPoint(sphere.center);
+                var center = this.transform.TransformPoint(sphere.center);
                 var radius = sphere.radius * MaxAbsAxis(this.transform.lossyScale);
+
                 return Physics.OverlapSphereNonAlloc(
-                    worldCenter,
+                    center,
                     radius,
                     buffer,
                     ~0,
@@ -214,6 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
             }
 
             var bounds = this.triggerCollider.bounds;
+
             return Physics.OverlapBoxNonAlloc(
                 bounds.center,
                 bounds.extents,
@@ -223,7 +228,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
                 QueryTriggerInteraction.Collide);
         }
 
-        private static float MaxAbsAxis(Vector3 v) =>
-            Mathf.Max(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
+        private static float MaxAbsAxis(Vector3 value)
+        {
+            return Mathf.Max(
+                Mathf.Abs(value.x),
+                Mathf.Abs(value.y),
+                Mathf.Abs(value.z));
+        }
     }
 }
