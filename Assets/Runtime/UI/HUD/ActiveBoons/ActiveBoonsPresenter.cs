@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -52,6 +53,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveBoons
                     }
 
                     stack.Count++;
+                    stack.ShowRarity |= choice.ShowRarity;
+                    if (choice.ShowRarity)
+                    {
+                        stack.Rarity = choice.Rarity;
+                        stack.RankCap = choice.RankCap;
+                    }
                     if (stack.Icon == null && choice.Icon != null)
                     {
                         stack.Icon = choice.Icon;
@@ -69,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveBoons
                     continue;
                 }
 
-                icons.Add(new BoonIconState(id, stack.Icon, stack.Count));
+                icons.Add(new BoonIconState(id, stack.Icon, stack.Count, stack.ShowRarity, stack.Rarity, stack.RankCap));
             }
 
             this.view?.Show(icons);
@@ -90,6 +97,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.ActiveBoons
             public Sprite Icon { get; set; }
 
             public int Count { get; set; }
+
+            public bool ShowRarity { get; set; }
+
+            public BoonRarity Rarity { get; set; }
+
+            public int RankCap { get; set; }
         }
     }
 }

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: The Palm
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: the-palm
-  displayName: The Palm
-  description: The first hit after you land is vicious. Hits in the air are weak.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Crushing Landing
+  description: The first weapon hit after you land deals triple damage. Weapon hits in the air deal half damage.
+  icon: {fileID: 21300000, guid: 06a13d2a6f19d9941a59011756e8bdd6, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 34
@@ -25,3 +25,8 @@ MonoBehaviour:
   requiresVerb: 0
   excludedIds:
   - unbroken-line
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

@@ -63,6 +63,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat
                 victimBody.Movement.FacingSign);
         }
 
+        public static bool HitsBehind(IDamageSource source, IHasHealth target)
+        {
+            return target is Component victim && IsBehind(source, victim);
+        }
+
         /// <summary>
         /// Same facing test as <see cref="IsBehind(IDamageSource, Component)"/> for health targets.
         /// </summary>

@@ -21,13 +21,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
             }
 
             Apply(boon, host);
+            var rank = host != null ? BoonOfferRules.StackCount(host, boon) : 0;
+            if (rank < 1)
+            {
+                rank = 1;
+            }
+
             signalBus.Publish(new BoonGrantedSignal
             {
                 Id = BoonIds.Of(boon),
                 DisplayName = boon.DisplayName,
-                Description = boon.Description,
+                Description = boon.DescribeRank(rank),
                 Icon = boon.Icon,
                 Source = source,
+                ShowRarity = true,
+                Rarity = boon.Rarity,
+                Rank = rank,
+                RankCap = boon.RankCap,
             });
         }
     }

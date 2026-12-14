@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
   m_Name: Long Arm
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
-  displayName: Long Arm
-  description: Increase weapon reach by 0.08. A bow's arrows fly faster.
+  displayName: Pikeman
+  description: Weapon reach +0.08.
   icon: {fileID: 21300000, guid: 29ad30149723d4b4c943199305a807dc, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -21,6 +21,12 @@ MonoBehaviour:
   isUnique: 0
   tags:
   - 3
+  maxStacks: 0
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -29,15 +29,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects
                 return;
             }
 
+            var ratio = this.Situation.HasRankValue ? this.Situation.RankValue : 0.5f;
+            var templateId = this.conditionTemplate.Id;
+            var conditions = bank.Conditions;
+            for (var i = 0; i < conditions.Count; i++)
+            {
+                if (conditions[i] is Condition existing
+                    && existing.TemplateId == templateId)
+                {
+                    existing.ArmSpendManaUntilRemoved();
+                    existing.SetAbsorptionRatio(ratio);
+                    return;
+                }
+            }
+
             var source = bank is Component component ? component.gameObject : null;
             var before = bank.Conditions.Count;
             bank.Apply(this.conditionTemplate, source);
 
-            for (var i = before; i < bank.Conditions.Count; i++)
+            conditions = bank.Conditions;
+            for (var i = before; i < conditions.Count; i++)
             {
-                if (bank.Conditions[i] is Condition condition)
+                if (conditions[i] is Condition condition)
                 {
                     condition.ArmSpendManaUntilRemoved();
+                    condition.SetAbsorptionRatio(ratio);
                 }
             }
         }

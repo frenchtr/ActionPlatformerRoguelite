@@ -12,13 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Merchant Badge
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
-  displayName: Merchant Badge
-  description: Reduce shop prices by 5%.
-  icon: {fileID: 21300000, guid: 71909a592fbd4c842b82479082cc417f, type: 3}
+  displayName: Haggler
+  description: "Shop prices are 5% lower."
+  icon: {fileID: 21300000, guid: c0711a41bc52e584383f3594719a18a7, type: 3}
   effects:
   - {fileID: 2000000001}
   kind: 5
   isUnique: 0
+  tags: []
+  maxStacks: 4
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

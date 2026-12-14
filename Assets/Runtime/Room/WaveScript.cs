@@ -67,6 +67,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void Tick(float deltaTime)
         {
+            this.TryReleaseArrivalFromPresence();
+
             var state = this.host.WaveState;
             if (state == null || state.IsCleared)
             {
@@ -111,6 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             state.NotifyEnemyDied();
+            this.ReleaseSpawnTelegraphs();
             Debug.Log(
                 $"[RoomWaveDirector] {this.host.RoomId} enemy died; alive={state.AliveCount} wave={state.WaveIndex} waitingSpawn={state.IsWaitingToSpawn} cleared={state.IsCleared}",
                 this.host);
@@ -118,6 +121,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 
         public void OnPlayerEnteredRoom()
         {
+            this.TryReleaseArrivalFromPresence(forceEnterEvent: true);
+        }
+
+        /// <summary>
+        /// Dense kitbash Enter volumes can miss <see cref="Trigger.Entered"/> when the
+        /// overlap buffer truncates. Presence polling uses <see cref="Room.IsPlayerInside"/>
+        /// so AI still arms once the player is in the arena with the wave.
+        /// </summary>
+        private void TryReleaseArrivalFromPresence(bool forceEnterEvent = false)
+        {
+            if (!this.arrival.IsWaiting)
+            {
+                return;
+            }
+
+            if (!forceEnterEvent && !this.host.IsPlayerInsideRoom)
+            {
+                return;
+            }
+
             if (!this.arrival.TryEngageOnEnter())
             {
                 return;
@@ -331,8 +354,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                     pose = new WaveSpawnLayout.SpawnPose(marked, pose.Rotation);
                 }
 
-                this.SpawnOne(wave, index, pose);
+                var spawned = this.SpawnOne(wave, index, pose);
                 this.telegraphView.BeginFade(index, SpawnTelegraphTiming.FadeSeconds, deferTick: true);
+                this.telegraphView.BindCombatant(index, spawned);
                 this.spawnedThisRelease++;
             }
 
@@ -419,13 +443,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             state.NoteSpawned(spawned);
         }
 
-        private void SpawnOne(WaveDefinition wave, int index, WaveSpawnLayout.SpawnPose pose)
+        private void ReleaseSpawnTelegraphs()
+        {
+            this.telegraphView?.DismissDeadCombatants();
+            if (this.host.WaveState != null && this.host.WaveState.IsCleared)
+            {
+                // A cleared fight stops ticking, so a pillar still fading would stay in the room.
+                this.ClearTelegraph(dropUnreleased: false);
+            }
+        }
+
+        private GameObject SpawnOne(WaveDefinition wave, int index, WaveSpawnLayout.SpawnPose pose)
         {
             var prefab = PrefabAt(wave, index);
             if (prefab == null)
             {
                 Debug.LogError($"[RoomWaveDirector] {this.host.RoomId} missing prefab or spawn points", this.host);
-                return;
+                return null;
             }
 
             var position = pose.Position;
@@ -477,6 +511,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             this.arrival.NoteSpawned(instance);
+            return instance;
         }
 
         private void EnsureTelegraphShown()

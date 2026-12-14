@@ -13,13 +13,17 @@ MonoBehaviour:
   m_Name: Crimson Arc
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions.EvolutionDefinition
   id: crimson-arc
-  displayName: Crimson Arc
-  description: Evolve your weapon into a heavier crimson strike (+5 damage). Requires Keen Blade.
+  displayName: Crimson Brand
+  description: Weapon damage +5.
   icon: {fileID: 21300000, guid: 3604e5be1d834da48b443b5b79bdf5e5, type: 3}
   target: 0
   requiredRelicId: keen-blade
   effects:
   - {fileID: 2000000001}
+  tags:
+  - 3
+  rarity: 3
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

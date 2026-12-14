@@ -72,6 +72,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void Tick(float deltaTime)
         {
+            this.TryReleaseArrivalFromPresence();
+
             if (this.blocked || this.state == null || this.state.IsCleared)
             {
                 return;
@@ -114,6 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             }
 
             this.state.NotifyEnemyDied();
+            this.ReleaseSpawnTelegraphs();
             Debug.Log(
                 $"[EliteEncounterDirector] {this.host.RoomId} target died; alive={this.state.AliveCount} wave={this.state.WaveIndex} cleared={this.state.IsCleared}",
                 this.host);
@@ -121,6 +124,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
 
         public void OnPlayerEnteredRoom()
         {
+            this.TryReleaseArrivalFromPresence(forceEnterEvent: true);
+        }
+
+        /// <summary>
+        /// Dense kitbash Enter volumes can miss Trigger.Entered. Presence polling uses the
+        /// room overlap so AI still arms once the player is inside.
+        /// </summary>
+        private void TryReleaseArrivalFromPresence(bool forceEnterEvent = false)
+        {
+            if (!this.arrival.IsWaiting)
+            {
+                return;
+            }
+
+            if (!forceEnterEvent && !this.host.IsPlayerInsideRoom)
+            {
+                return;
+            }
+
             if (!this.arrival.TryEngageOnEnter())
             {
                 return;
@@ -322,8 +344,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
                     pose = new WaveSpawnLayout.SpawnPose(marked, pose.Rotation);
                 }
 
-                this.SpawnOne(PrefabAt(wave, index), index, pose);
+                var spawned = this.SpawnOne(PrefabAt(wave, index), index, pose);
                 this.telegraphView.BeginFade(index, SpawnTelegraphTiming.FadeSeconds, deferTick: true);
+                this.telegraphView.BindCombatant(index, spawned);
                 this.spawnedThisRelease++;
             }
 
@@ -447,14 +470,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.state.NoteSpawned(spawned);
         }
 
-        private int SpawnOne(GameObject prefab, int index, WaveSpawnLayout.SpawnPose pose)
+        private void ReleaseSpawnTelegraphs()
+        {
+            this.telegraphView?.DismissDeadCombatants();
+            if (this.state != null && this.state.IsCleared)
+            {
+                // A cleared fight stops ticking, so a pillar still fading would stay in the room.
+                this.ClearTelegraph(dropUnreleased: false);
+            }
+        }
+
+        private GameObject SpawnOne(GameObject prefab, int index, WaveSpawnLayout.SpawnPose pose)
         {
             if (prefab == null)
             {
                 Debug.LogError(
                     $"[EliteEncounterDirector] {this.host.RoomId} missing spawn table or spawn points",
                     this.host);
-                return 0;
+                return null;
             }
 
             var instance = UnityEngine.Object.Instantiate(prefab, pose.Position, pose.Rotation);
@@ -467,7 +500,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite
             this.MoveSpawnToDirectorScene(instance);
             SyncSpawnedMotor(instance, pose.Position, pose.Rotation);
             this.arrival.NoteSpawned(instance);
-            return this.RegisterAlive(instance);
+            this.RegisterAlive(instance);
+            return instance;
         }
 
         private static GameObject PrefabAt(WaveDefinition wave, int index)

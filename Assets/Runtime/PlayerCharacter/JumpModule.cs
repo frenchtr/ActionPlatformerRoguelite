@@ -17,6 +17,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public bool AllowWallJump = true;
 
         /// <summary>
+        /// Share of jump height to keep. 1 is a normal jump. Takeoff speed uses the square root,
+        /// so this number is the height, not the speed.
+        /// </summary>
+        public float HeightScale { get; set; } = 1f;
+
+        /// <summary>
         /// While set, a jump press in the air is an air jump even if the body is touching a wall.
         /// Double-jump escapes use this so a tall face does not kick the enemy back off the wall.
         /// </summary>
@@ -155,13 +161,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
-            if (!context.Command.JumpDown)
+            if (context.Command.JumpDown)
             {
-                return;
+                this.jumpRequested = true;
+                this.timeSinceJumpRequested = 0f;
             }
 
-            this.jumpRequested = true;
-            this.timeSinceJumpRequested = 0f;
+            if (this.WillAcceptJump(context))
+            {
+                context.RequestWeaponCastCancel(WeaponCastCancel.Startup);
+            }
         }
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
@@ -230,10 +239,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return context.Motor.IsStableOnGround || this.timeSinceAbleToJump <= this.CoyoteTime;
         }
 
+        private bool WillAcceptJump(CharacterSimulationContext context)
+        {
+            if (!this.jumpRequested || context.SuppressLocomotion || this.DodgeOwnsLocomotion())
+            {
+                return false;
+            }
+
+            if (this.AllowWallJump && !this.SuppressWallJump && context.Motor.CanWallJump)
+            {
+                return true;
+            }
+
+            if (!this.jumpConsumed && this.CanGroundJump(context))
+            {
+                return true;
+            }
+
+            return this.AllowAirJump && this.airJumpsRemaining > 0;
+        }
+
+        private bool DodgeOwnsLocomotion()
+        {
+            var dash = this.GetComponent<DashModule>();
+            if (dash != null && dash.isActiveAndEnabled && dash.IsDashing)
+            {
+                return true;
+            }
+
+            var backstep = this.GetComponent<BackstepModule>();
+            return backstep != null && backstep.isActiveAndEnabled && backstep.IsBackstepping;
+        }
+
         private void PerformWallJump(CharacterSimulationContext context, ref Vector3 velocity)
         {
             context.UngroundRequested = true;
-            velocity.y = this.WallJumpUpSpeed;
+            velocity.y = this.ScaledVerticalSpeed(this.WallJumpUpSpeed);
 
             var pushSign = context.Motor.WallNormal.x >= 0f ? 1f : -1f;
             velocity.x = pushSign * this.WallJumpPushSpeed;
@@ -252,7 +293,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void PerformGroundJump(CharacterSimulationContext context, ref Vector3 velocity)
         {
             context.UngroundRequested = true;
-            velocity.y = this.JumpSpeed;
+            velocity.y = this.ScaledVerticalSpeed(this.JumpSpeed);
             this.jumpRequested = false;
             this.jumpConsumed = true;
             this.jumpedThisFrame = true;
@@ -272,7 +313,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void PerformAirJump(CharacterSimulationContext context, ref Vector3 velocity)
         {
             context.UngroundRequested = true;
-            velocity.y = this.AirJumpSpeed;
+            velocity.y = this.ScaledVerticalSpeed(this.AirJumpSpeed);
             this.jumpRequested = false;
             this.jumpConsumed = true;
             this.airJumpsRemaining--;
@@ -280,6 +321,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.cutApplied = false;
             this.jumpActiveForCut = true;
             this.audioService?.Play(this.jumpCue);
+        }
+
+        private float ScaledVerticalSpeed(float speed)
+        {
+            return speed * Mathf.Sqrt(Mathf.Max(0f, this.HeightScale));
         }
     }
 }

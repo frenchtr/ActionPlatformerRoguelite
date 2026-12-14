@@ -67,7 +67,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.DebugConsole
             var canonical = BoonIds.Of(offering);
             if (offering is RelicDefinition relic
                 && host.TryGet<IRelicInventory>(out var inventory)
-                && inventory.Owns(relic))
+                && inventory.Owns(relic)
+                && !relic.CanApply(host))
             {
                 return $"Relic '{canonical}' is already owned.";
             }
