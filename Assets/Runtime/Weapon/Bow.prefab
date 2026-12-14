@@ -249,7 +249,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a5e3c8f1b6d4e02b04f5b9d1e3c6085, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowPresentation
-  looseClip: {fileID: 7400000, guid: 326202b2343de92418b4d103b1460e35, type: 3}
+  raiseClip: {fileID: -6064739808733176544, guid: 24c73e424637741439890666f53fa8eb, type: 3}
+  drawClip: {fileID: -5711561936902925859, guid: e6e0f2950bae2464f8da4e33082c1ee2, type: 3}
+  looseClip: {fileID: -2136690171591843914, guid: 085803d2ee7cebc47bb03bba41dddc06, type: 3}
   moveClip: {fileID: 7400000, guid: 98f64d0b20e23ec4e9c0e835cd41888e, type: 3}
 --- !u!114 &4117311666196392178
 MonoBehaviour:

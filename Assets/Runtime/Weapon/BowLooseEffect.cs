@@ -22,14 +22,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var damage = (weapon != null ? weapon.Damage.Value : 0f)
                 * shot.DamageFraction(charge);
             var direction = context.AimData.Direction.sqrMagnitude > 0.0001f
-                ? context.AimData.Direction
+                ? context.AimData.Direction.normalized
                 : Vector3.right;
+            // The shaft is centered on the aim point. Leave that point at the tail so the
+            // arrow starts in front of the body instead of running back through the head.
+            var origin = context.AimData.Origin + (direction * 0.65f);
             var shake = this.GetComponent<ImpactShakeEffect>();
             var audio = this.GetComponent<BowFeedbackAudio>();
             audio?.PlayRelease();
             ArrowProjectile.Spawn(new ArrowLaunch
             {
-                Origin = context.AimData.Origin,
+                Origin = origin,
                 Direction = direction,
                 Speed = Mathf.Lerp(shot.MinSpeed, shot.MaxSpeed, charge),
                 DropAcceleration = shot.TapDropAcceleration * (1f - charge),

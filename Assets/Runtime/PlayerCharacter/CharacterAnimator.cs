@@ -85,6 +85,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool approachLatched;
         private bool swingPoseOpen;
         private int bowPoseVersion;
+        private AnimationClip appliedBowClip;
+        private RuntimeAnimatorController controllerBeforeBow;
+        private AnimatorOverrideController bowOverride;
+        private readonly List<KeyValuePair<AnimationClip, AnimationClip>> clipOverrides = new();
         private AbilityState observedAbilityState = AbilityState.Idle;
         private float latchedApproachSeconds;
         private int upperLayer = -1;
@@ -142,6 +146,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.runReferenceSpeed);
 
             this.NoteCastEdge();
+            this.ApplyBowPhaseClip();
             this.NoteBowPoseEdge();
 
             var aiSwinging = false;
@@ -296,6 +301,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.weapon != null && this.weapon.UsesBow)
             {
+                if (this.appliedBowClip != null)
+                {
+                    return this.BowClipSpeed(timing);
+                }
+
                 if (!this.TryReadSwing(out var bowTime, out var bowLength))
                 {
                     bowTime = 0f;
@@ -383,6 +393,157 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return 0f;
+        }
+
+        private float BowClipSpeed(SwingTiming timing)
+        {
+            var length = this.appliedBowClip != null ? this.appliedBowClip.length : 0f;
+            if (length <= CharacterAnimationPose.WeightSnap)
+            {
+                return 1f;
+            }
+
+            if (this.TryReadSwing(out var time, out var clipLength)
+                && time >= clipLength - 0.02f)
+            {
+                return 0f;
+            }
+
+            var window = this.BowClipWindow(timing);
+            if (window <= CharacterAnimationPose.WeightSnap)
+            {
+                return 0f;
+            }
+
+            return length / window;
+        }
+
+        private float BowClipWindow(SwingTiming timing)
+        {
+            if (this.weapon.BowPoseIsLoose)
+            {
+                return timing.FollowThrough > CharacterAnimationPose.WeightSnap
+                    ? timing.FollowThrough
+                    : 0.35f;
+            }
+
+            if (this.weapon.IsDrawing)
+            {
+                return Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap);
+            }
+
+            if (this.weapon.BowPoseSkipsPull)
+            {
+                return 0f;
+            }
+
+            return Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap)
+                * CharacterAnimationPose.BowPullShare;
+        }
+
+        private void ApplyBowPhaseClip()
+        {
+            if (this.animator == null
+                || this.weapon == null
+                || !this.weapon.UsesBow
+                || (!this.weapon.IsBowRaised && !this.weapon.IsDrawing && !this.WeaponCasting()))
+            {
+                this.RestoreBowOverride();
+                return;
+            }
+
+            var phase = this.CurrentBowClip();
+            var key = this.ActiveWeaponSet()?.Attack;
+            if (phase == null || key == null)
+            {
+                return;
+            }
+
+            this.EnsureBowOverride(key, phase);
+        }
+
+        private AnimationClip CurrentBowClip()
+        {
+            if (this.weapon.BowPoseIsLoose)
+            {
+                return this.weapon.BowLooseClip;
+            }
+
+            if (this.weapon.IsDrawing || this.weapon.BowPoseSkipsPull)
+            {
+                return this.weapon.BowDrawClip;
+            }
+
+            return this.weapon.BowRaiseClip;
+        }
+
+        private void EnsureBowOverride(AnimationClip key, AnimationClip phase)
+        {
+            if (this.appliedBowClip == phase
+                && this.bowOverride != null
+                && this.animator.runtimeAnimatorController == this.bowOverride)
+            {
+                return;
+            }
+
+            var current = this.animator.runtimeAnimatorController;
+            if (current == null)
+            {
+                return;
+            }
+
+            var source = current == this.bowOverride ? this.controllerBeforeBow : current;
+            if (source == null)
+            {
+                return;
+            }
+
+            if (this.bowOverride == null || this.controllerBeforeBow != source)
+            {
+                this.controllerBeforeBow = source;
+                this.bowOverride = new AnimatorOverrideController(source);
+            }
+
+            this.clipOverrides.Clear();
+            this.bowOverride.GetOverrides(this.clipOverrides);
+            var replaced = false;
+            for (var i = 0; i < this.clipOverrides.Count; i++)
+            {
+                var original = this.clipOverrides[i].Key;
+                if (original != key && (original == null || original.name != key.name))
+                {
+                    continue;
+                }
+
+                this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(original, phase);
+                replaced = true;
+            }
+
+            if (!replaced)
+            {
+                return;
+            }
+
+            this.bowOverride.ApplyOverrides(this.clipOverrides);
+            this.appliedBowClip = phase;
+            this.animator.runtimeAnimatorController = this.bowOverride;
+        }
+
+        private void RestoreBowOverride()
+        {
+            if (this.bowOverride == null || this.animator == null)
+            {
+                return;
+            }
+
+            if (this.animator.runtimeAnimatorController == this.bowOverride && this.controllerBeforeBow != null)
+            {
+                this.animator.runtimeAnimatorController = this.controllerBeforeBow;
+            }
+
+            this.appliedBowClip = null;
+            this.bowOverride = null;
+            this.controllerBeforeBow = null;
         }
 
         private bool TryReadSwing(out float clipTime, out float clipLength)
@@ -494,21 +655,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 return;
             }
 
-            var normalized = 0f;
-            var clip = this.weapon.RangedAttackClip;
-            var length = clip != null ? clip.length : 0f;
-            var loose = this.StrikeSeconds(this.ActiveWeaponSet());
-            if (this.weapon.BowPoseIsLoose)
-            {
-                normalized = length <= CharacterAnimationPose.WeightSnap ? 0f : Mathf.Clamp01(loose / length);
-            }
-            else if (this.weapon.BowPoseSkipsPull)
-            {
-                var pullEnd = loose * CharacterAnimationPose.BowPullShare;
-                normalized = length <= CharacterAnimationPose.WeightSnap ? 0f : Mathf.Clamp01(pullEnd / length);
-            }
-
-            this.animator.Play(CharacterAnimationParameters.SwingState, this.upperLayer, normalized);
+            var set = this.ActiveWeaponSet();
+            var type = set != null ? set.WeaponType : CharacterAnimationParameters.ArcherWeapon;
+            var path = CharacterAnimationParameters.UpperBodyLayer
+                + "."
+                + CharacterAnimationParameters.SwingState
+                + "."
+                + CharacterAnimationParameters.WeaponStateName(type);
+            this.animator.Play(path, this.upperLayer, 0f);
         }
 
         private void RestartSwingClip()

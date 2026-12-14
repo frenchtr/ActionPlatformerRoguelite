@@ -801,8 +801,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(this.weapon.UsesBow, Is.True);
             Assert.That(this.player.GetComponentInChildren<ChargeOnHoldTrigger>(true), Is.Not.Null);
-            Assert.That(this.weapon.RangedAttackClip, Is.Not.Null);
-            Assert.That(this.weapon.RangedAttackClip.name, Is.EqualTo("RangeAttack1"));
+            Assert.That(this.weapon.BowRaiseClip.name, Is.EqualTo("A_POLY_BOW_Stand_Idle_BowDown_ToAiming_Neut"));
+            Assert.That(this.weapon.BowDrawClip.name, Is.EqualTo("A_POLY_BOW_Stand_Aiming_ToDrawn_Neut"));
+            Assert.That(this.weapon.BowLooseClip.name, Is.EqualTo("A_POLY_BOW_Stand_Shoot_ToAiming_Neut"));
             Assert.That(this.weapon.RangedMoveClip.name, Is.EqualTo("RangeAttack1_Run"));
             Assert.That(asset.GetComponentInChildren<BowShot>().ArrowVisual.name, Is.EqualTo("Archer-Arrow"));
 

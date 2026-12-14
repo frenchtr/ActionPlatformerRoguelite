@@ -135,6 +135,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public AnimationClip RangedAttackClip => this.bowPresentation != null ? this.bowPresentation.LooseClip : null;
 
+        public AnimationClip BowRaiseClip => this.bowPresentation != null ? this.bowPresentation.RaiseClip : null;
+
+        public AnimationClip BowDrawClip => this.bowPresentation != null ? this.bowPresentation.DrawClip : null;
+
+        public AnimationClip BowLooseClip => this.bowPresentation != null ? this.bowPresentation.LooseClip : null;
+
         public AnimationClip RangedMoveClip => this.bowPresentation != null ? this.bowPresentation.MoveClip : null;
 
         public int FacingSign { get; private set; } = 1;
