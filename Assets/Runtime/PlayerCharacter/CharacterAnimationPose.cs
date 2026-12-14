@@ -35,6 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string BaseLayer = "Base";
         public const string UpperBodyLayer = "Upper Body";
         public const string DeathLayer = "Death";
+        public const string BowArmsLayer = "Bow Arms";
 
         public static string WeaponStateName(int weaponType)
         {
@@ -142,6 +143,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float LandBlend = 0.1f;
         public const float SpeedDeadzone = 0.01f;
         public const float WeightSnap = 0.001f;
+
+        /// <summary>
+        /// Share of the pre-loose clip, and of the raise time, spent pulling an arrow.
+        /// Skipped when an arrow is already loaded. The clip has no phase events before Shoot.
+        /// </summary>
+        public const float BowPullShare = 0.34f;
+
+        /// <summary>
+        /// Share of the pre-loose clip, and of the raise time, spent knocking the arrow.
+        /// The rest of the raise draws to the loose pose.
+        /// </summary>
+        public const float BowKnockShare = 0.33f;
         public const float WalkSlowFallbackSpeed = 2f;
         public const float WalkFallbackSpeed = 4f;
         public const float MinimumAuthoredSpeed = 0.5f;
@@ -325,6 +338,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             return 1f;
         }
 
+        /// <summary>
+        /// Pull, knock, and draw split the clip up to the loose pose. Loose runs from the shoot mark to the clip end.
+        /// </summary>
+        public static void BowMarks(
+            float looseTime,
+            float clipLength,
+            out float pullEnd,
+            out float knockEnd,
+            out float looseStart,
+            out float clipEnd)
+        {
+            var length = Mathf.Max(0f, clipLength);
+            looseStart = Mathf.Clamp(looseTime, 0f, Mathf.Max(length, looseTime));
+            pullEnd = looseStart * BowPullShare;
+            knockEnd = looseStart * Mathf.Clamp01(BowPullShare + BowKnockShare);
+            clipEnd = Mathf.Max(length, looseStart);
+        }
+
+        /// <summary>
+        /// Speed that carries the clip from <paramref name="phaseStart"/> to <paramref name="phaseEnd"/>
+        /// in <paramref name="secondsRemaining"/>. A shorter window speeds the phase up. Arriving early holds.
+        /// A window that has already closed catches up instead of freezing short of the pose.
+        /// </summary>
+        public static float BowPhasePlayback(float clipTime, float phaseStart, float phaseEnd, float secondsRemaining)
+        {
+            var end = Mathf.Max(phaseEnd, phaseStart);
+            var time = Mathf.Clamp(clipTime, 0f, end);
+            var target = time < phaseStart ? phaseStart : end;
+            var remaining = target - time;
+            if (remaining <= WeightSnap)
+            {
+                return 0f;
+            }
+
+            var window = secondsRemaining > WeightSnap ? secondsRemaining : WeightSnap;
+            return remaining / window;
+        }
+
         public static float UpperBodyWeight(bool isSwinging, bool isBlocking, bool dead)
         {
             if (dead || (!isSwinging && !isBlocking))
@@ -333,6 +384,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return 1f;
+        }
+
+        /// <summary>
+        /// The bow pose is solved onto the arms. The swing clip stays off so it cannot yaw the spine.
+        /// </summary>
+        public static void BowLayerWeights(
+            bool bowPose,
+            bool isSwinging,
+            bool isBlocking,
+            bool dead,
+            out float upperBody,
+            out float bowArms)
+        {
+            upperBody = UpperBodyWeight(isSwinging, isBlocking, dead);
+            bowArms = 0f;
+            if (!bowPose || isBlocking)
+            {
+                return;
+            }
+
+            upperBody = 0f;
         }
 
         public static float DeathWeight(bool dead)
@@ -346,6 +418,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public static float VisualYaw(int facingSign)
         {
             return facingSign < 0 ? -90f : 90f;
+        }
+
+        /// <summary>
+        /// Horizontal facing implied by the shoulder line. The chest bone's own axes are not the character's facing.
+        /// </summary>
+        public static Vector3 ShoulderFacing(Vector3 rightShoulder, Vector3 leftShoulder)
+        {
+            var across = rightShoulder - leftShoulder;
+            across.y = 0f;
+            if (across.sqrMagnitude < 0.0001f)
+            {
+                return Vector3.zero;
+            }
+
+            return Vector3.Cross(across, Vector3.up);
+        }
+
+        /// <summary>
+        /// World-up yaw that turns a posed body onto the horizontal aim. Zero when it already faces that way.
+        /// </summary>
+        public static float AimYawCorrection(Vector3 bodyForward, int facingSign)
+        {
+            bodyForward.y = 0f;
+            if (bodyForward.sqrMagnitude < 0.0001f)
+            {
+                return 0f;
+            }
+
+            var aim = facingSign < 0 ? Vector3.left : Vector3.right;
+            return Vector3.SignedAngle(bodyForward, aim, Vector3.up);
+        }
+
+        /// <summary>
+        /// Stands the rigged bow up in the hand and points it down the shot.
+        /// The stave is tall on local Y. The bow root is yawed, so the curve aims along local Z.
+        /// </summary>
+        public static Quaternion BowInHandRotation(int facingSign)
+        {
+            var target = facingSign < 0 ? Vector3.left : Vector3.right;
+            return Quaternion.LookRotation(target, Vector3.up);
         }
 
         private static float SnapToTarget(float value, float target)

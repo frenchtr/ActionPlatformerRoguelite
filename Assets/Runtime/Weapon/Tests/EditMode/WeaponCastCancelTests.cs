@@ -305,7 +305,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         public void Dash_CancelsBowRecovery()
         {
             this.EquipBow();
-            this.weapon.BeforeUpdate(this.Command(new CharacterCommand { AttackDown = true }, 0f));
+            this.LooseArrow();
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
             Assert.That(this.ArrowCount(), Is.EqualTo(1));
 
@@ -319,7 +319,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         public void Jump_CancelsBowRecovery()
         {
             this.EquipBow();
-            this.weapon.BeforeUpdate(this.Command(new CharacterCommand { AttackDown = true }, 0f));
+            this.LooseArrow();
             Assert.That(this.ArrowCount(), Is.EqualTo(1));
 
             this.Simulate(new CharacterCommand { JumpDown = true }, 0.016f);
@@ -331,19 +331,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         private void AssertDrawCancel(CharacterCommand command)
         {
             this.EquipBow();
-            this.weapon.BeforeUpdate(this.Command(new CharacterCommand { AttackDown = true, AttackHeld = true }, 0.016f));
+            this.RaiseBow();
+            this.weapon.BeforeUpdate(this.Command(
+                new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
+                0.016f));
             Assert.That(this.weapon.IsDrawing, Is.True);
 
             command.AttackHeld = true;
+            command.BlockHeld = true;
             this.Simulate(command, 0.016f);
 
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(this.ArrowCount(), Is.EqualTo(0));
 
-            this.weapon.BeforeUpdate(this.Command(new CharacterCommand { AttackHeld = true }, 0.016f));
+            this.weapon.BeforeUpdate(this.Command(
+                new CharacterCommand { BlockHeld = true, AttackHeld = true },
+                0.016f));
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.ArrowCount(), Is.EqualTo(0));
+        }
+
+        private void RaiseBow()
+        {
+            this.weapon.BeforeUpdate(this.Command(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0.016f));
+            this.weapon.BeforeUpdate(this.Command(
+                new CharacterCommand { BlockHeld = true },
+                (this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare) + 0.05f));
+        }
+
+        private void LooseArrow()
+        {
+            this.RaiseBow();
+            this.weapon.BeforeUpdate(this.Command(
+                new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
+                0.016f));
+            this.weapon.BeforeUpdate(this.Command(
+                new CharacterCommand { BlockHeld = true, AttackReleased = true },
+                0.016f));
         }
 
         private void EquipBow()

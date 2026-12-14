@@ -110,7 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.DidDeflectThisFrame = false;
             this.LastDeflect = null;
 
-            if (!context.Command.AttackDown || context.SuppressAttack)
+            if (!context.Command.AttackDown || context.SuppressAttack || this.BowOwnsAttack())
             {
                 return;
             }
@@ -132,7 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             CharacterSimulationContext context,
             IReadOnlyList<IParryableAttack> candidates)
         {
-            if (!context.Command.AttackDown || context.SuppressAttack)
+            if (!context.Command.AttackDown || context.SuppressAttack || this.BowOwnsAttack())
             {
                 return false;
             }
@@ -173,6 +173,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.Deflected?.Invoke(signal);
             return true;
+        }
+
+        private bool BowOwnsAttack()
+        {
+            var weapon = this.GetComponent<WeaponModule>();
+            return weapon != null && weapon.UsesBow;
         }
 
         private void PlayParrySuccess(Vector3 worldPosition)

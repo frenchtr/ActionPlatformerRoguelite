@@ -100,6 +100,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void BowPhasePlayback_SpeedsKnockDrawAndLooseToTheTimeTheyHave()
+        {
+            CharacterAnimationPose.BowMarks(0.36f, 0.67f, out var pull, out var knock, out var loose, out var end);
+            Assert.That(pull, Is.EqualTo(0.36f * CharacterAnimationPose.BowPullShare).Within(0.0001f));
+            Assert.That(knock, Is.EqualTo(0.36f * (CharacterAnimationPose.BowPullShare + CharacterAnimationPose.BowKnockShare)).Within(0.0001f));
+            Assert.That(loose, Is.EqualTo(0.36f).Within(0.0001f));
+            Assert.That(end, Is.EqualTo(0.67f).Within(0.0001f));
+
+            var pullWindow = 0.75f * CharacterAnimationPose.BowPullShare;
+            Assert.That(
+                CharacterAnimationPose.BowPhasePlayback(0f, 0f, pull, pullWindow),
+                Is.EqualTo(pull / pullWindow).Within(0.0001f));
+
+            var tail = end - loose;
+            var recovery = 0.27f;
+            Assert.That(
+                CharacterAnimationPose.BowPhasePlayback(loose, loose, end, recovery),
+                Is.EqualTo(tail / recovery).Within(0.0001f));
+            Assert.That(CharacterAnimationPose.BowPhasePlayback(loose, knock, loose, 0.2f), Is.EqualTo(0f));
+            Assert.That(CharacterAnimationPose.BowPhasePlayback(knock, knock, loose, 0f), Is.GreaterThan(1f));
+        }
+
+        [Test]
         public void SwingPlayback_PlaysTheTailAtAuthoredSpeed()
         {
             Assert.That(CharacterAnimationPose.SwingPlayback(0.24f, 0.24f, 0.8f, 0f, 0.28f), Is.EqualTo(1f));
@@ -119,10 +142,89 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void BowLayerWeights_KeepsTheSpineOnTheBaseLayer()
+        {
+            CharacterAnimationPose.BowLayerWeights(true, true, false, false, out var upper, out var arms);
+            Assert.That(upper, Is.EqualTo(0f));
+            Assert.That(arms, Is.EqualTo(0f));
+
+            CharacterAnimationPose.BowLayerWeights(false, true, false, false, out upper, out arms);
+            Assert.That(upper, Is.EqualTo(1f));
+            Assert.That(arms, Is.EqualTo(0f));
+
+            CharacterAnimationPose.BowLayerWeights(true, false, true, false, out upper, out arms);
+            Assert.That(upper, Is.EqualTo(1f));
+            Assert.That(arms, Is.EqualTo(0f));
+
+            CharacterAnimationPose.BowLayerWeights(true, true, false, true, out upper, out arms);
+            Assert.That(upper, Is.EqualTo(0f));
+            Assert.That(arms, Is.EqualTo(0f));
+        }
+
+        [Test]
         public void VisualYaw_AimsHumanoidForwardAlongX()
         {
             Assert.That(CharacterAnimationPose.VisualYaw(1), Is.EqualTo(90f));
             Assert.That(CharacterAnimationPose.VisualYaw(-1), Is.EqualTo(-90f));
+        }
+
+        [Test]
+        public void BowInHandRotation_StandsTheLimbsUpAndPointsAlongTheShot()
+        {
+            var right = CharacterAnimationPose.BowInHandRotation(1);
+            Assert.That(Vector3.Angle(right * Vector3.up, Vector3.up), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(Vector3.Angle(right * Vector3.forward, Vector3.right), Is.EqualTo(0f).Within(0.001f));
+
+            var left = CharacterAnimationPose.BowInHandRotation(-1);
+            Assert.That(Vector3.Angle(left * Vector3.up, Vector3.up), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(Vector3.Angle(left * Vector3.forward, Vector3.left), Is.EqualTo(0f).Within(0.001f));
+        }
+
+        [Test]
+        public void AimYawCorrection_TurnsAPosedBodyOntoTheAim()
+        {
+            Assert.That(CharacterAnimationPose.AimYawCorrection(Vector3.right, 1), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(CharacterAnimationPose.AimYawCorrection(Vector3.forward, 1), Is.EqualTo(90f).Within(0.001f));
+            Assert.That(
+                Mathf.Abs(CharacterAnimationPose.AimYawCorrection(Vector3.right, -1)),
+                Is.EqualTo(180f).Within(0.001f));
+
+            var chest = new GameObject("AimChest");
+            var left = new GameObject("LeftShoulder");
+            var right = new GameObject("RightShoulder");
+            left.transform.SetParent(chest.transform, false);
+            right.transform.SetParent(chest.transform, false);
+            left.transform.localPosition = Vector3.left;
+            right.transform.localPosition = Vector3.right;
+
+            var facing = CharacterAnimationPose.ShoulderFacing(right.transform.position, left.transform.position);
+            var correction = CharacterAnimationPose.AimYawCorrection(facing, 1);
+            chest.transform.Rotate(Vector3.up, correction, Space.World);
+            facing = CharacterAnimationPose.ShoulderFacing(right.transform.position, left.transform.position);
+
+            Assert.That(Vector3.Angle(facing, Vector3.right), Is.EqualTo(0f).Within(0.001f));
+            Object.DestroyImmediate(chest);
+        }
+
+        [Test]
+        public void BodyFacing_StraightensASidewaysPelvisOntoTheAim()
+        {
+            var hips = new GameObject("Hips");
+            var left = new GameObject("LeftLeg");
+            var right = new GameObject("RightLeg");
+            left.transform.SetParent(hips.transform, false);
+            right.transform.SetParent(hips.transform, false);
+            left.transform.localPosition = Vector3.left;
+            right.transform.localPosition = Vector3.right;
+            hips.transform.rotation = Quaternion.Euler(0f, 30f, 0f);
+
+            var facing = CharacterAnimationPose.ShoulderFacing(right.transform.position, left.transform.position);
+            var correction = CharacterAnimationPose.AimYawCorrection(facing, 1);
+            hips.transform.Rotate(Vector3.up, correction, Space.World);
+            facing = CharacterAnimationPose.ShoulderFacing(right.transform.position, left.transform.position);
+
+            Assert.That(Vector3.Angle(facing, Vector3.right), Is.EqualTo(0f).Within(0.001f));
+            Object.DestroyImmediate(hips);
         }
 
         [Test]

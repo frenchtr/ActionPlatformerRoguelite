@@ -119,6 +119,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 shot.AddComponent<BowDrawFeedback>();
             }
 
+            if (shot.GetComponent<BowDrawManeuver>() == null)
+            {
+                shot.AddComponent<BowDrawManeuver>();
+            }
+
             if (shot.GetComponent<ImpactShakeEffect>() == null)
             {
                 shot.AddComponent<ImpactShakeEffect>();
@@ -144,8 +149,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         }
 
         /// <summary>
-        /// Stamps the charged bow. Defense matches the player's authored parry and block,
-        /// so equipping the bow replaces a sword's defense instead of leaving it on.
+        /// Stamps the charged bow. It cannot parry or block, so equipping it
+        /// replaces a sword's defense instead of leaving that defense on.
         /// </summary>
         public static void ApplyBow(GameObject host)
         {
@@ -157,15 +162,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var bowShot = shot.GetComponent<BowShot>();
             bowShot.FullDamage = 30f;
             bowShot.MinDamageFraction = 0.35f;
-            bowShot.MinSpeed = 8f;
-            bowShot.MaxSpeed = 24f;
+            bowShot.DamageByDraw = AnimationCurve.Linear(0f, bowShot.MinDamageFraction, 1f, 1f);
+            bowShot.MinSpeed = 16f;
+            bowShot.MaxSpeed = 48f;
+            bowShot.TapDropAcceleration = 12f;
             bowShot.Lifetime = 0.6f;
             bowShot.HitboxSize = new Vector3(0.4f, 0.4f, 0.6f);
             shot.GetComponent<ImpactShakeEffect>().Force = 0.35f;
 
             var defense = host.GetComponent<WeaponDefense>();
-            defense.SetParryRange(3.25f);
-            defense.SetChipDamageFraction(0.5f);
+            defense.SetParryRange(0f);
+            defense.SetChipDamageFraction(1f);
             ability.AutoBindFromSiblings();
         }
 

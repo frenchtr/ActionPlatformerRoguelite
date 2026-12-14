@@ -151,6 +151,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void ChipOfOne_DoesNotReduceDamage_OrArmATimedBlock()
+        {
+            this.block.ChipDamageFraction = 1f;
+            this.window.InWindow = true;
+            this.TickBlock(blockHeld: true, blockDown: true);
+
+            Assert.That(this.block.IsBlocking, Is.True);
+            Assert.That(this.block.FullBlockArmed, Is.False);
+            Assert.That(this.block.TryArmTimedBlock(this.window), Is.False);
+
+            this.block.FullBlockArmed = true;
+            this.healthBehaviour.Health.TakeDamage(this.window, 20f, null);
+            Assert.That(this.healthBehaviour.Health.Current.Value, Is.EqualTo(80f));
+        }
+
+        [Test]
         public void TryArmTimedBlock_RejectsSourceOutsideWindow()
         {
             this.window.InWindow = false;

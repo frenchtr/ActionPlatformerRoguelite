@@ -77,7 +77,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             this.weapon.BeforeUpdate(new CharacterSimulationContext
             {
-                Command = new CharacterCommand { AttackDown = true, AttackHeld = true },
+                Command = new CharacterCommand { BlockDown = true, BlockHeld = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { BlockHeld = true },
+                FacingSign = 1,
+                DeltaTime = 0.4f,
+            });
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
                 FacingSign = 1,
                 DeltaTime = 0.016f,
             });

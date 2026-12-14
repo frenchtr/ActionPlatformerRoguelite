@@ -10,14 +10,17 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 {
     /// <summary>
-    /// Builds the player Mecanim graph. Locomotion stays on the base layer. Swing and
-    /// block stay on the masked upper body. Each clip state is a sub-state whose entry
-    /// order is WeaponType: Knight, Swordsman, Hammer, 2 Handed, then Archer.
-    /// </summary>
+        /// Builds the player Mecanim graph. Locomotion stays on the base layer. Swing and
+        /// block stay on the masked upper body. The bow plays that same swing on a synced
+        /// arms layer so the clip cannot yaw the spine off the play axis. Each clip state
+        /// is a sub-state whose entry order is WeaponType: Knight, Swordsman, Hammer,
+        /// 2 Handed, then Archer.
+        /// </summary>
     public static class PlayerAnimatorBuilder
     {
         public const string ControllerPath = "Assets/Runtime/PlayerCharacter/PlayerCharacter.controller";
         public const string MaskPath = "Assets/Runtime/PlayerCharacter/PlayerUpperBody.mask";
+        public const string BowArmsMaskPath = "Assets/Runtime/PlayerCharacter/PlayerBowArms.mask";
         public const string PlayerPrefabPath = "Assets/Runtime/PlayerCharacter/PlayerCharacter.prefab";
         public const string ClipSearchRoot = "Assets/ThirdParty";
         public const string KnightPack = "Knight Warrior Mecanim Animation Pack";
@@ -206,7 +209,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             baseLayer.defaultWeight = 1f;
             baseLayer.stateMachine = baseMachine;
 
-            var layers = new AnimatorControllerLayer[3];
+            var layers = new AnimatorControllerLayer[4];
             layers[0] = baseLayer;
             layers[1] = new AnimatorControllerLayer
             {
@@ -214,6 +217,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 stateMachine = upperMachine,
                 defaultWeight = 0f,
                 blendingMode = AnimatorLayerBlendingMode.Override,
+                syncedLayerIndex = -1,
             };
             layers[2] = new AnimatorControllerLayer
             {
@@ -221,9 +225,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 stateMachine = deathMachine,
                 defaultWeight = 0f,
                 blendingMode = AnimatorLayerBlendingMode.Override,
+                syncedLayerIndex = -1,
+            };
+            var bowMachine = new AnimatorStateMachine
+            {
+                name = CharacterAnimationParameters.BowArmsLayer,
+                hideFlags = HideFlags.HideInHierarchy,
+            };
+            AssetDatabase.AddObjectToAsset(bowMachine, controller);
+            layers[3] = new AnimatorControllerLayer
+            {
+                name = CharacterAnimationParameters.BowArmsLayer,
+                stateMachine = bowMachine,
+                defaultWeight = 0f,
+                blendingMode = AnimatorLayerBlendingMode.Override,
+                syncedLayerIndex = 1,
             };
             controller.layers = layers;
             AssignMask(controller, BuildUpperBodyMask());
+            AssignBowArmsMask(controller, BuildBowArmsMask());
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
@@ -245,6 +265,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
             }
 
             mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.Body, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.Head, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightArm, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftFingers, true);
+            mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightFingers, true);
+            EditorUtility.SetDirty(mask);
+            return mask;
+        }
+
+        public static AvatarMask BuildBowArmsMask()
+        {
+            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(BowArmsMaskPath);
+            if (mask == null)
+            {
+                mask = new AvatarMask();
+                AssetDatabase.CreateAsset(mask, BowArmsMaskPath);
+            }
+
+            for (var part = AvatarMaskBodyPart.Root; part < AvatarMaskBodyPart.LastBodyPart; part++)
+            {
+                mask.SetHumanoidBodyPartActive(part, false);
+            }
+
             mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.Head, true);
             mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftArm, true);
             mask.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightArm, true);
@@ -414,6 +457,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
                 }
 
                 layers[i].avatarMask = mask;
+            }
+
+            controller.layers = layers;
+            EditorUtility.SetDirty(controller);
+        }
+
+        private static void AssignBowArmsMask(AnimatorController controller, AvatarMask mask)
+        {
+            var layers = controller.layers;
+            for (var i = 0; i < layers.Length; i++)
+            {
+                if (layers[i].name != CharacterAnimationParameters.BowArmsLayer)
+                {
+                    continue;
+                }
+
+                layers[i].avatarMask = mask;
+                layers[i].syncedLayerIndex = 1;
+                layers[i].defaultWeight = 0f;
+                layers[i].blendingMode = AnimatorLayerBlendingMode.Override;
             }
 
             controller.layers = layers;
