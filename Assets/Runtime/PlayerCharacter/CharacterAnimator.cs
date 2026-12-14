@@ -92,6 +92,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private AbilityState observedAbilityState = AbilityState.Idle;
         private float latchedApproachSeconds;
         private int upperLayer = -1;
+        private int bowArmsLayer = -1;
         private int deathLayer = -1;
         private readonly List<AnimatorClipInfo> clipBuffer = new();
 
@@ -269,14 +270,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 CharacterAnimationParameters.SwingPlayback,
                 this.SwingPlayback(sample.IsSwinging, this.StrikeSeconds(weaponSet), timing));
 
+            var usesBowLayer = this.bowArmsLayer >= 0 && this.weapon != null && this.weapon.UsesBow;
+            CharacterAnimationPose.BowLayerWeights(
+                usesBowLayer,
+                sample.IsSwinging,
+                sample.IsBlocking,
+                sample.Dead,
+                out var upperWeight,
+                out var bowArmsWeight);
             if (this.upperLayer >= 0)
             {
-                this.animator.SetLayerWeight(
-                    this.upperLayer,
-                    CharacterAnimationPose.UpperBodyWeight(
-                        sample.IsSwinging,
-                        sample.IsBlocking,
-                        sample.Dead));
+                this.animator.SetLayerWeight(this.upperLayer, upperWeight);
+            }
+
+            if (this.bowArmsLayer >= 0)
+            {
+                this.animator.SetLayerWeight(this.bowArmsLayer, bowArmsWeight);
             }
 
             if (this.deathLayer >= 0)
@@ -776,8 +785,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// The run cycle yaws the hips, and the pull reaches away from the aim, so the shoulder line is not the body.
-        /// While the bow is up, yaw the hips onto the shot. Once the draw or loose starts, yaw the chest as well.
+        /// The bow clip plays on an arms mask, so the spine stays on the base facing.
+        /// The run cycle still yaws the hips, and that turns the whole body off the shot.
         /// </summary>
         private void StraightenBowAim()
         {
@@ -800,16 +809,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.animator.GetBoneTransform(HumanBodyBones.Hips),
                 this.animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg),
                 this.animator.GetBoneTransform(HumanBodyBones.RightUpperLeg));
-            if (!this.weapon.IsDrawing && !this.WeaponCasting())
-            {
-                return;
-            }
-
-            this.StraightenBone(
-                this.animator.GetBoneTransform(HumanBodyBones.Chest)
-                    ?? this.animator.GetBoneTransform(HumanBodyBones.Spine),
-                this.animator.GetBoneTransform(HumanBodyBones.LeftUpperArm),
-                this.animator.GetBoneTransform(HumanBodyBones.RightUpperArm));
         }
 
         private void StraightenBone(Transform bone, Transform left, Transform right)
@@ -912,6 +911,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void CacheLayers()
         {
             this.upperLayer = -1;
+            this.bowArmsLayer = -1;
             this.deathLayer = -1;
             if (this.animator == null)
             {
@@ -919,6 +919,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.upperLayer = this.animator.GetLayerIndex(CharacterAnimationParameters.UpperBodyLayer);
+            this.bowArmsLayer = this.animator.GetLayerIndex(CharacterAnimationParameters.BowArmsLayer);
             this.deathLayer = this.animator.GetLayerIndex(CharacterAnimationParameters.DeathLayer);
         }
 

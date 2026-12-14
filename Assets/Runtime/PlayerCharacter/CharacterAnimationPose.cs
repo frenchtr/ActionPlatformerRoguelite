@@ -35,6 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const string BaseLayer = "Base";
         public const string UpperBodyLayer = "Upper Body";
         public const string DeathLayer = "Death";
+        public const string BowArmsLayer = "Bow Arms";
 
         public static string WeaponStateName(int weaponType)
         {
@@ -383,6 +384,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return 1f;
+        }
+
+        /// <summary>
+        /// Bow clips yaw the spine. Play them on the arms mask so the base pose keeps the body on the play axis.
+        /// A block still uses the upper-body mask, which includes the spine.
+        /// </summary>
+        public static void BowLayerWeights(
+            bool usesBowLayer,
+            bool isSwinging,
+            bool isBlocking,
+            bool dead,
+            out float upperBody,
+            out float bowArms)
+        {
+            upperBody = UpperBodyWeight(isSwinging, isBlocking, dead);
+            bowArms = 0f;
+            if (!usesBowLayer || isBlocking || upperBody <= 0f)
+            {
+                return;
+            }
+
+            bowArms = upperBody;
+            upperBody = 0f;
         }
 
         public static float DeathWeight(bool dead)

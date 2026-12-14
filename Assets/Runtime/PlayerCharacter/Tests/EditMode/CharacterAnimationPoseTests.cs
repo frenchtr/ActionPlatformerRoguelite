@@ -142,6 +142,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void BowLayerWeights_KeepsTheSpineOnTheBaseLayer()
+        {
+            CharacterAnimationPose.BowLayerWeights(true, true, false, false, out var upper, out var arms);
+            Assert.That(upper, Is.EqualTo(0f));
+            Assert.That(arms, Is.EqualTo(1f));
+
+            CharacterAnimationPose.BowLayerWeights(false, true, false, false, out upper, out arms);
+            Assert.That(upper, Is.EqualTo(1f));
+            Assert.That(arms, Is.EqualTo(0f));
+
+            CharacterAnimationPose.BowLayerWeights(true, false, true, false, out upper, out arms);
+            Assert.That(upper, Is.EqualTo(1f));
+            Assert.That(arms, Is.EqualTo(0f));
+
+            CharacterAnimationPose.BowLayerWeights(true, true, false, true, out upper, out arms);
+            Assert.That(upper, Is.EqualTo(0f));
+            Assert.That(arms, Is.EqualTo(0f));
+        }
+
+        [Test]
         public void VisualYaw_AimsHumanoidForwardAlongX()
         {
             Assert.That(CharacterAnimationPose.VisualYaw(1), Is.EqualTo(90f));
