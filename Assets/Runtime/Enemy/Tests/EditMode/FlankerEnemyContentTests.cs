@@ -121,18 +121,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
 
             var director = Object.FindAnyObjectByType<RoomWaveDirector>();
             Assert.That(director, Is.Not.Null, scenePath);
+            Assert.That(DirectorFieldsFormation(director, formation), Is.True, scenePath);
+        }
 
+        [TestCase("Assets/Runtime/Arena/FirstArenaLevel.prefab")]
+        [TestCase("Assets/Scenes/SyntyKitbash/EnchantedForestTraining.prefab")]
+        public void WaveHostPrefab_FieldsFormationFlank(string prefabPath)
+        {
+            var formation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            Assert.That(root, Is.Not.Null, prefabPath);
+
+            var director = root.GetComponentInChildren<RoomWaveDirector>(true);
+            Assert.That(director, Is.Not.Null, prefabPath);
+            Assert.That(DirectorFieldsFormation(director, formation), Is.True, prefabPath);
+        }
+
+        private static bool DirectorFieldsFormation(RoomWaveDirector director, Formation formation)
+        {
             var formations = new SerializedObject(director).FindProperty("formations");
-            var found = false;
             for (var i = 0; i < formations.arraySize; i++)
             {
                 if (formations.GetArrayElementAtIndex(i).objectReferenceValue == formation)
                 {
-                    found = true;
+                    return true;
                 }
             }
 
-            Assert.That(found, Is.True, scenePath);
+            return false;
         }
 
         private static GameObject LoadPrefab()
