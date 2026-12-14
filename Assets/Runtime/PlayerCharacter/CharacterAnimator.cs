@@ -627,6 +627,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.approachLatched = false;
+            if (this.weapon != null && this.weapon.UsesBow)
+            {
+                return;
+            }
+
             this.RestartSwingClip();
         }
 
@@ -831,7 +836,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             var facing = CharacterAnimationPose.ShoulderFacing(right.position, left.position);
             var correction = CharacterAnimationPose.AimYawCorrection(facing, this.movement.FacingSign);
-            if (Mathf.Abs(correction) <= CharacterAnimationPose.WeightSnap)
+            // A release pose crosses the arms, and that shoulder line reads as the opposite aim.
+            // Turning the chest all the way around is the snap to the other facing.
+            if (Mathf.Abs(correction) <= CharacterAnimationPose.WeightSnap
+                || Mathf.Abs(correction) > 90f)
             {
                 return;
             }
