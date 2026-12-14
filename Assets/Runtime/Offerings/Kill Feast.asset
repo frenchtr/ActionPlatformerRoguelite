@@ -12,14 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Kill Feast
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
-  displayName: Kill Feast
-  description: Restore 2 health on kill.
+  displayName: Reaper
+  description: A kill restores 2 health.
   icon: {fileID: 21300000, guid: 5ce6e2c166b0e014098f45740f9e3952, type: 3}
   effects:
   - {fileID: 2000000001}
   kind: 5
   isUnique: 0
+  tags:
+  - 0
   maxStacks: 4
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

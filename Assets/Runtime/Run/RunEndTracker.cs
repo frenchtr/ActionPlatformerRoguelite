@@ -310,6 +310,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 Description = signal.Description ?? string.Empty,
                 Icon = signal.Icon,
                 Source = signal.Source,
+                ShowRarity = signal.ShowRarity,
+                Rarity = signal.Rarity,
+                RankCap = signal.RankCap,
             });
             this.PublishBuildChanged();
         }

@@ -32,6 +32,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [SerializeField]
         private LayerMask exitClearanceMask = ~0;
 
+        [SerializeField]
+        private AnimationCurve travel = new AnimationCurve();
+
         public override int Priority => 0;
 
         public bool IsDashing { get; private set; }
@@ -182,17 +185,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.ClearPassThrough();
                 this.clearanceTimeRemaining = -1f;
             }
+
+            if (this.CanBeginDash(context))
+            {
+                context.RequestWeaponCastCancel(WeaponCastCancel.All);
+            }
         }
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
-            var rules = this.GetComponent<BoonRulesBehaviour>();
-            if (!this.IsDashing
-                && context.Command.DashDown
-                && this.cooldownRemaining <= 0f
-                && this.CanDash(context)
-                && !this.IsBackstepInProgress()
-                && (rules == null || !rules.IsLocked(VerbLock.Dash)))
+            if (this.CanBeginDash(context))
             {
                 this.BeginDash(context);
             }
@@ -206,8 +208,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             context.SuppressGravity = true;
             context.LockFacing = true;
             context.FacingSign = this.dashDirection;
-            velocity.x = this.dashDirection * this.DashSpeed;
             velocity.y = 0f;
+            velocity.z = 0f;
+            velocity.x = this.DashVelocityX(context.DeltaTime);
+        }
+
+        private float DashVelocityX(float deltaTime)
+        {
+            if (this.Duration <= DashRootMotion.DeltaEpsilon)
+            {
+                return this.dashDirection * this.DashSpeed;
+            }
+
+            var elapsed = this.Duration - this.timeRemaining;
+            var u0 = Mathf.Clamp01(elapsed / this.Duration);
+            var u1 = Mathf.Clamp01((elapsed + deltaTime) / this.Duration);
+            if (!DashRootMotion.TryCurveVelocityX(
+                    this.travel,
+                    u0,
+                    u1,
+                    deltaTime,
+                    this.dashDirection,
+                    this.DashSpeed,
+                    this.Duration,
+                    out var velocityX))
+            {
+                return this.dashDirection * this.DashSpeed;
+            }
+
+            return velocityX;
         }
 
         public override void AfterUpdate(CharacterSimulationContext context)
@@ -236,6 +265,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool CanDash(CharacterSimulationContext context)
         {
             return context.Motor.IsStableOnGround || this.airDashAvailable;
+        }
+
+        private bool CanBeginDash(CharacterSimulationContext context)
+        {
+            if (this.IsDashing
+                || !context.Command.DashDown
+                || this.cooldownRemaining > 0f
+                || !this.CanDash(context)
+                || this.IsBackstepInProgress())
+            {
+                return false;
+            }
+
+            var rules = this.GetComponent<BoonRulesBehaviour>();
+            return rules == null || !rules.IsLocked(VerbLock.Dash);
         }
 
         private bool IsBackstepInProgress()

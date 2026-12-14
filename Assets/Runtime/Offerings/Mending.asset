@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 238639ddca5f79eb682a362d2cad74d6, type: 3}
   m_Name: Mending
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.HealOffering
-  displayName: Mending
-  description: Restore 4 health.
-  icon: {fileID: 21300000, guid: 6296dffc96001aa4ea3c60c71d91d3de, type: 3}
+  displayName: Lay on Hands
+  description: Restore 10 health.
+  icon: {fileID: 21300000, guid: cd4d0c25ee299964d9d985c29d536d68, type: 3}
   effects:
   - {fileID: 2000000001}
   effectType: 0

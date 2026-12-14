@@ -3,8 +3,11 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
@@ -18,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         private GameObject player;
         private GameObject enemy;
         private GameObject wall;
+        private GameObject secondEnemy;
         private WeaponModule weapon;
         private HealthBehaviour playerHealth;
         private HealthBehaviour enemyHealth;
@@ -75,6 +79,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 Object.DestroyImmediate(this.wall);
             }
 
+            if (this.secondEnemy != null)
+            {
+                Object.DestroyImmediate(this.secondEnemy);
+            }
+
             if (this.player != null)
             {
                 Object.DestroyImmediate(this.player);
@@ -107,18 +116,209 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
             Object.DestroyImmediate(arrow.gameObject);
 
-            this.ReleaseTap();
+            this.Step(0.1f);
 
             Assert.That(FindArrow(), Is.Null);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
         }
 
         [Test]
+        public void AttackDuringRecovery_WaitsUntilTheNextArrowIsPulled()
+        {
+            this.PlaceEnemy(80f);
+            this.ReleaseTap();
+            Object.DestroyImmediate(FindArrow().gameObject);
+
+            Assert.That(this.weapon.IsBowRaised, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+
+            this.PressAttack();
+            var recovery = this.player.GetComponentInChildren<TimedRecovery>().Duration;
+            this.HoldAttack(recovery * 0.5f);
+            Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+
+            this.HoldAttack(recovery);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.HoldAttack(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare);
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
+            this.Release();
+            var second = FindArrow();
+            Assert.That(second, Is.Not.Null);
+            Assert.That(second.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+            Object.DestroyImmediate(second.gameObject);
+        }
+
+        [Test]
+        public void HoldBlock_ThroughRecovery_DoesNotDrawUntilAttackIsPressed()
+        {
+            this.ReleaseTap();
+            Object.DestroyImmediate(FindArrow().gameObject);
+
+            var recovery = this.player.GetComponentInChildren<TimedRecovery>().Duration;
+            this.HoldBlock(recovery);
+            this.HoldBlock(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ArrowLoaded, Is.True);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(FindArrow(), Is.Null);
+
+            this.PressAttack();
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void UndrawnAttack_DoesNothing()
+        {
+            var pose = this.weapon.BowPoseVersion;
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { AttackDown = true, AttackHeld = true },
+                0.2f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackReleased = true }, 0f));
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(this.weapon.BowPoseVersion, Is.EqualTo(pose));
+            Assert.That(FindArrow(), Is.Null);
+
+            this.PressBlock();
+            this.HoldBlock(0.2f);
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+            pose = this.weapon.BowPoseVersion;
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { AttackDown = true, AttackHeld = true },
+                0.2f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackReleased = true }, 0f));
+
+            Assert.That(this.weapon.IsBowRaised, Is.False);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(this.weapon.BowPoseVersion, Is.EqualTo(pose));
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void FireHold_ChargesTheShot_AndBlockAloneDoesNot()
+        {
+            this.PressBlock();
+            this.HoldBlock(0.75f);
+
+            Assert.That(this.weapon.IsBowRaised, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(this.weapon.ArrowLoaded, Is.True);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+            Assert.That(this.weapon.IsBowRaised, Is.False);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.ArrowLoaded, Is.True);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { AttackDown = true, AttackHeld = true },
+                0f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, 0.75f));
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
+
+            this.PressBlock();
+            Assert.That(this.weapon.BowPoseSkipsPull, Is.True);
+            Assert.That(
+                this.weapon.RaisePoseElapsed,
+                Is.EqualTo(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare).Within(0.001f));
+
+            this.PressAttack();
+            Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+
+            this.Release();
+            var light = FindArrow();
+            Assert.That(light, Is.Not.Null);
+            Assert.That(light.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+            Assert.That(light.Pierces, Is.False);
+            Object.DestroyImmediate(light.gameObject);
+            this.Step(1f);
+
+            this.BeginDraw();
+            this.HoldFire(0.75f);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.Release();
+            var heavy = FindArrow();
+            Assert.That(heavy, Is.Not.Null);
+            Assert.That(heavy.Damage, Is.EqualTo(30f).Within(0.001f));
+            Assert.That(heavy.Pierces, Is.True);
+        }
+
+        [Test]
+        public void Draw_UsesThePrefabManeuver_AndEvasionCancelsIt()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/Weapon/Bow.prefab");
+            var tuned = prefab.GetComponentInChildren<BowDrawManeuver>(true);
+            Assert.That(tuned.MoveSpeedScale, Is.EqualTo(0.35f).Within(0.001f));
+            Assert.That(tuned.JumpHeightScale, Is.EqualTo(0.25f).Within(0.001f));
+
+            var move = this.player.AddComponent<MoveModule>();
+            move.MaxStableSpeed = 8f;
+            move.StableMovementSharpness = 100f;
+            var jump = this.player.AddComponent<JumpModule>();
+            jump.JumpSpeed = 12f;
+            var dash = this.player.AddComponent<DashModule>();
+            var backstep = this.player.AddComponent<BackstepModule>();
+            InvokeMessage(move, "Awake");
+            InvokeMessage(jump, "Awake");
+            InvokeMessage(dash, "Awake");
+            InvokeMessage(backstep, "Awake");
+
+            var walking = this.Simulate(
+                new CharacterCommand { BlockDown = true, BlockHeld = true, MoveX = 1f, JumpDown = true, JumpHeld = true },
+                0.05f);
+
+            Assert.That(this.weapon.IsBowRaised, Is.True);
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f * 0.35f).Within(0.001f));
+            Assert.That(jump.HeightScale, Is.EqualTo(0.25f).Within(0.001f));
+            Assert.That(walking.x, Is.EqualTo(8f * 0.35f).Within(0.05f));
+            Assert.That(walking.y, Is.EqualTo(12f * Mathf.Sqrt(0.25f)).Within(0.001f));
+
+            this.Simulate(new CharacterCommand { BlockHeld = true, DashDown = true }, 0.016f);
+            Assert.That(dash.IsDashing, Is.True);
+            Assert.That(this.weapon.IsBowRaised, Is.False);
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(jump.HeightScale, Is.EqualTo(1f).Within(0.001f));
+
+            this.Simulate(default, 1f);
+            Assert.That(dash.IsDashing, Is.False);
+
+            this.Simulate(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0f);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f * 0.35f).Within(0.001f));
+
+            this.Simulate(new CharacterCommand { BlockHeld = true, BackstepDown = true }, 0.016f);
+            Assert.That(backstep.IsBackstepping, Is.True);
+            Assert.That(this.weapon.IsBowRaised, Is.False);
+            Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(jump.HeightScale, Is.EqualTo(1f).Within(0.001f));
+        }
+
+        [Test]
         public void FullDraw_DealsFullDamage_AndHoldingLongerDoesNotFire()
         {
             this.BeginDraw();
-            this.Draw(0.75f);
-            this.Draw(0.5f);
+            this.HoldFire(0.75f);
+            this.HoldFire(0.5f);
 
             Assert.That(this.weapon.IsDrawing, Is.True);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
@@ -140,7 +340,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.5f).Within(0.001f));
 
             this.BeginDraw();
-            this.Draw(0.5f);
+            this.HoldFire(0.5f);
             Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
             this.Release();
             this.FlyUntilHit();
@@ -157,6 +357,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         [Test]
         public void FullDraw_FliesFartherThanATap()
         {
+            this.PlaceEnemy(80f);
             this.ReleaseTap();
             var tap = FindArrow();
             tap.Tick(0.1f);
@@ -165,7 +366,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             this.Step(0.35f);
             this.BeginDraw();
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
             this.Release();
             var full = FindArrow();
             var origin = full.transform.position.x;
@@ -173,6 +374,132 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(full.transform.position.x - origin, Is.GreaterThan(tapX + 1f));
             Object.DestroyImmediate(full.gameObject);
+        }
+
+        [Test]
+        public void MidDraw_FliesBetweenATapAndAFullDraw()
+        {
+            this.PlaceEnemy(80f);
+
+            this.ReleaseTap();
+            var tap = FindArrow();
+            var tapOrigin = tap.transform.position.x;
+            tap.Tick(0.05f);
+            var tapTravel = tap.transform.position.x - tapOrigin;
+            Object.DestroyImmediate(tap.gameObject);
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.HoldFire(0.375f);
+            this.Release();
+            var mid = FindArrow();
+            var midOrigin = mid.transform.position.x;
+            mid.Tick(0.05f);
+            var midTravel = mid.transform.position.x - midOrigin;
+            Object.DestroyImmediate(mid.gameObject);
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.HoldFire(0.75f);
+            this.Release();
+            var full = FindArrow();
+            var fullOrigin = full.transform.position.x;
+            full.Tick(0.05f);
+            var fullTravel = full.transform.position.x - fullOrigin;
+            Object.DestroyImmediate(full.gameObject);
+
+            Assert.That(tapTravel, Is.EqualTo(16f * 0.05f).Within(0.02f));
+            Assert.That(midTravel, Is.GreaterThan(tapTravel));
+            Assert.That(midTravel, Is.LessThan(fullTravel));
+            Assert.That(fullTravel, Is.EqualTo(48f * 0.05f).Within(0.02f));
+        }
+
+        [Test]
+        public void Arrow_HeadLeadsAndShaftFollowsAStraightFlight()
+        {
+            var sideways = CreateSidewaysArrowMesh();
+            AssertShaftLeads(sideways, Vector3.right);
+            AssertShaftLeads(sideways, Vector3.left);
+            Object.DestroyImmediate(sideways);
+
+            var archer = CatalogBow().GetComponentInChildren<BowShot>().ArrowVisual;
+            Assert.That(archer, Is.Not.Null);
+            AssertShaftLeads(archer, Vector3.right);
+        }
+
+        [Test]
+        public void PartialDraw_FallsLessAsTheDrawGrows_AndAFullDrawStaysLevel()
+        {
+            this.PlaceEnemy(40f);
+
+            this.ReleaseTap();
+            var tap = FindArrow();
+            var tapOrigin = tap.transform.position;
+            tap.Tick(0.2f);
+            var tapDrop = tapOrigin.y - tap.transform.position.y;
+            var tapTravel = tap.transform.position.x - tapOrigin.x;
+            Assert.That(tapDrop, Is.GreaterThan(0.2f));
+            Assert.That(tap.transform.forward.y, Is.LessThan(-0.05f));
+            Object.DestroyImmediate(tap.gameObject);
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.HoldFire(0.375f);
+            this.Release();
+            var half = FindArrow();
+            var halfOrigin = half.transform.position;
+            half.Tick(0.2f);
+            var halfDrop = halfOrigin.y - half.transform.position.y;
+            Assert.That(halfDrop, Is.GreaterThan(0.05f));
+            Assert.That(halfDrop, Is.LessThan(tapDrop));
+            Assert.That(half.transform.position.x - halfOrigin.x, Is.GreaterThan(tapTravel));
+            Object.DestroyImmediate(half.gameObject);
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.HoldFire(0.75f);
+            this.Release();
+            var full = FindArrow();
+            var fullOrigin = full.transform.position;
+            full.Tick(0.5f);
+            Assert.That(FindArrow(), Is.Not.Null);
+            Assert.That(full.transform.position.y, Is.EqualTo(fullOrigin.y).Within(0.001f));
+            Assert.That(Mathf.Abs(full.transform.forward.y), Is.LessThan(0.001f));
+            full.Tick(0.2f);
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void FallingArrow_HeadStaysAlongItsMotion()
+        {
+            var visual = CreateSidewaysArrowMesh();
+            var arrow = ArrowProjectile.Spawn(new ArrowLaunch
+            {
+                Origin = Vector3.zero,
+                Direction = Vector3.right,
+                Speed = 8f,
+                DropAcceleration = 12f,
+                Lifetime = 2f,
+                HitboxSize = new Vector3(0.4f, 0.4f, 0.6f),
+                Visual = visual,
+            });
+            arrow.Tick(0.25f);
+            var expected = new Vector3(8f, -3f, 0f).normalized;
+            Assert.That(Vector3.Dot(arrow.transform.forward, expected), Is.GreaterThan(0.99f));
+            var points = CollectWorldPoints(arrow.transform);
+            Object.DestroyImmediate(arrow.gameObject);
+            Object.DestroyImmediate(visual);
+            var min = float.PositiveInfinity;
+            var max = float.NegativeInfinity;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var along = Vector3.Dot(points[i], expected);
+                min = Mathf.Min(min, along);
+                max = Mathf.Max(max, along);
+            }
+
+            var length = max - min;
+            Assert.That(EndSpread(points, max, expected, length), Is.LessThan(EndSpread(points, min, expected, length)));
         }
 
         [Test]
@@ -186,7 +513,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             var cues = this.BindAudio();
             this.BeginDraw();
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
             this.Release();
             var arrow = FindArrow();
             for (var i = 0; i < 8 && arrow != null; i++)
@@ -202,17 +529,66 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void DamageByDraw_ScalesTheShot_AndAnEmptyCurveUsesTheMinimumFraction()
+        {
+            var shot = this.player.GetComponentInChildren<BowShot>();
+            shot.DamageByDraw = new AnimationCurve(
+                new Keyframe(0f, 0.35f),
+                new Keyframe(0.5f, 0.35f),
+                new Keyframe(1f, 1f));
+
+            this.BeginDraw();
+            this.HoldFire(0.375f);
+            this.Release();
+            var mid = FindArrow();
+            Assert.That(mid.Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+            Object.DestroyImmediate(mid.gameObject);
+
+            this.Step(0.4f);
+            shot.DamageByDraw = new AnimationCurve();
+            this.ReleaseTap();
+            Assert.That(FindArrow().Damage, Is.EqualTo(30f * 0.35f).Within(0.001f));
+        }
+
+        [Test]
+        public void FullDraw_PiercesEveryEnemy_AndAPartialDrawStopsOnTheFirst()
+        {
+            var secondHealth = this.AddSecondEnemy(6f);
+            this.BeginDraw();
+            this.HoldFire(0.3f);
+            this.Release();
+            this.FlyArrow();
+
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.LessThan(100f));
+            Assert.That(secondHealth.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
+
+            this.enemyHealth.Health.Current.Base = 10f;
+            secondHealth.Health.Current.Base = 100f;
+            this.Step(0.4f);
+            this.BeginDraw();
+            this.HoldFire(0.75f);
+            this.Release();
+            this.FlyArrow();
+
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(secondHealth.Health.Current.Value, Is.LessThan(100f));
+        }
+
+        [Test]
         public void SuppressAttack_DoesNotStartADraw()
         {
+            this.PressBlock();
+            this.HoldBlock(this.weapon.MaxDrawSeconds);
             this.weapon.BeforeUpdate(new CharacterSimulationContext
             {
-                Command = new CharacterCommand { AttackDown = true, AttackHeld = true },
+                Command = new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
                 FacingSign = 1,
                 SuppressAttack = true,
                 DeltaTime = 0.016f,
             });
-            this.Release();
 
+            Assert.That(this.weapon.IsBowRaised, Is.True);
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(FindArrow(), Is.Null);
@@ -223,6 +599,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.BeginDraw();
             Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.IsBowRaised, Is.True);
 
             this.weapon.BeforeUpdate(new CharacterSimulationContext
             {
@@ -230,11 +607,66 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 FacingSign = 1,
                 DeltaTime = 0.016f,
             });
-            this.Release();
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
 
             Assert.That(this.weapon.IsDrawing, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void BlockRelease_DropsTheDraw_AndAttackReleaseLooses()
+        {
+            this.PressBlock();
+            this.HoldBlock(0.2f);
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+
+            Assert.That(this.weapon.IsBowRaised, Is.False);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(FindArrow(), Is.Null);
+
+            this.BeginDraw();
+            this.HoldFire(0.2f);
+            this.Release();
+
+            Assert.That(FindArrow(), Is.Not.Null);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+        }
+
+        [Test]
+        public void BlockRelease_WhileAttackIsHeld_LowersWithoutLoosing()
+        {
+            this.BeginDraw();
+            this.HoldFire(0.4f);
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, 0f));
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(FindArrow(), Is.Null);
+            Assert.That(this.weapon.ArrowLoaded, Is.True);
+        }
+
+        [Test]
+        public void AttackHeldThroughRecovery_DoesNotDraw()
+        {
+            this.ReleaseTap();
+            Object.DestroyImmediate(FindArrow().gameObject);
+
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, 0.5f));
+
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(FindArrow(), Is.Null);
+        }
+
+        [Test]
+        public void ReleasingDuringThePull_LeavesTheBowUnloaded()
+        {
+            this.PressBlock();
+            this.HoldBlock(0.05f);
+            this.weapon.BeforeUpdate(this.Context(default, 0f));
+
+            Assert.That(this.weapon.ArrowLoaded, Is.False);
+            Assert.That(this.weapon.RaisePoseElapsed, Is.EqualTo(0f).Within(0.001f));
         }
 
         [Test]
@@ -245,7 +677,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(feedback.IsShowing, Is.True);
             var shortLength = feedback.ShownLength;
 
-            this.Draw(0.75f);
+            this.HoldFire(0.75f);
 
             Assert.That(feedback.ShownLength, Is.GreaterThan(shortLength + 5f));
         }
@@ -264,6 +696,64 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
+        public void Bow_DoesNotParryBlockOrRiposte_AndASwordRestoresDefense()
+        {
+            var parry = this.player.AddComponent<ParryModule>();
+            var block = this.player.AddComponent<BlockModule>();
+            InvokeMessage(parry, "Awake");
+            InvokeMessage(block, "Awake");
+            InvokeMessage(block, "OnEnable");
+            this.weapon.Equip(this.bow);
+
+            Assert.That(parry.ParryRange, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(1f).Within(0.001f));
+
+            var attack = this.enemy.AddComponent<OpenParryAttack>();
+            attack.WorldPosition = this.player.transform.position + Vector3.right;
+            var press = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            };
+            Assert.That(parry.TryParryCandidates(press, new List<IParryableAttack> { attack }), Is.False);
+            Assert.That(attack.DeflectCount, Is.EqualTo(0));
+
+            block.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { BlockHeld = true, BlockDown = true },
+                DeltaTime = 0.016f,
+                FacingSign = 1,
+            });
+            this.playerHealth.Health.TakeDamage(null, 20f, null);
+            Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(80f).Within(0.001f));
+
+            block.ChipDamageFraction = 0f;
+            this.playerHealth.Health.TakeDamage(null, 10f, null);
+            Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(80f).Within(0.001f));
+            block.ChipDamageFraction = 1f;
+
+            var window = new OpenWindow();
+            Assert.That(block.TryArmTimedBlock(window), Is.False);
+            block.FullBlockArmed = true;
+            this.playerHealth.Health.TakeDamage(null, 20f, null);
+            Assert.That(this.playerHealth.Health.Current.Value, Is.EqualTo(60f).Within(0.001f));
+
+            var riposte = this.enemy.AddComponent<RiposteVulnerabilityBehaviour>();
+            riposte.ArmRiposteVulnerability(1f);
+            this.BeginDraw();
+            this.HoldFire(0.75f);
+            this.Release();
+            this.FlyUntilHit();
+            Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(70f).Within(0.001f));
+            Assert.That(riposte.IsRiposteVulnerable, Is.True);
+
+            this.weapon.Equip(this.sword);
+            Assert.That(parry.ParryRange, Is.EqualTo(WeaponProfile.Shortsword.ParryRange).Within(0.001f));
+            Assert.That(block.ChipDamageFraction, Is.EqualTo(WeaponProfile.Shortsword.ChipDamageFraction).Within(0.001f));
+        }
+
+        [Test]
         public void Equip_AppliesBowNumbers_AndShortswordRestoresTheSwing()
         {
             var charge = this.player.GetComponentInChildren<ChargeOnHoldTrigger>();
@@ -271,20 +761,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             Assert.That(this.weapon.UsesBow, Is.True);
             Assert.That(this.weapon.Damage.Value, Is.EqualTo(30f).Within(0.001f));
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
-            Assert.That(shot.MinSpeed, Is.EqualTo(8f).Within(0.001f));
-            Assert.That(shot.MaxSpeed, Is.EqualTo(24f).Within(0.001f));
+            Assert.That(shot.MinSpeed, Is.EqualTo(16f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(48f).Within(0.001f));
             Assert.That(charge.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.35f).Within(0.001f));
 
             this.weapon.AddActiveDuration(0.1f);
             this.weapon.AddForwardReach(2f);
             this.weapon.AddHitboxSize(0.2f);
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
-            Assert.That(shot.MaxSpeed, Is.EqualTo(26f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(50f).Within(0.001f));
             Assert.That(shot.HitboxSize.x, Is.EqualTo(0.6f).Within(0.001f));
 
             this.weapon.Reset();
             Assert.That(charge.MaxChargeSeconds, Is.EqualTo(0.75f).Within(0.001f));
-            Assert.That(shot.MaxSpeed, Is.EqualTo(24f).Within(0.001f));
+            Assert.That(shot.MaxSpeed, Is.EqualTo(48f).Within(0.001f));
 
             this.weapon.Equip(this.sword);
             this.PlaceEnemy(1.5f);
@@ -311,8 +801,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(this.weapon.UsesBow, Is.True);
             Assert.That(this.player.GetComponentInChildren<ChargeOnHoldTrigger>(true), Is.Not.Null);
-            Assert.That(this.weapon.RangedAttackClip, Is.Not.Null);
-            Assert.That(this.weapon.RangedAttackClip.name, Is.EqualTo("RangeAttack1"));
+            Assert.That(this.weapon.BowRaiseClip.name, Is.EqualTo("A_POLY_BOW_Stand_Idle_BowDown_ToAiming_Neut"));
+            Assert.That(this.weapon.BowDrawClip.name, Is.EqualTo("A_POLY_BOW_Stand_Aiming_ToDrawn_Neut"));
+            Assert.That(this.weapon.BowLooseClip.name, Is.EqualTo("A_POLY_BOW_Stand_Shoot_ToAiming_Neut"));
             Assert.That(this.weapon.RangedMoveClip.name, Is.EqualTo("RangeAttack1_Run"));
             Assert.That(asset.GetComponentInChildren<BowShot>().ArrowVisual.name, Is.EqualTo("Archer-Arrow"));
 
@@ -333,7 +824,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             var cues = this.BindAudio();
             this.BeginDraw();
             Assert.That(this.recorder.Played, Is.EqualTo(new[] { cues.Draw }));
-            this.Draw(0.2f);
+            this.HoldFire(0.2f);
             Assert.That(this.recorder.Played.Count, Is.EqualTo(1));
 
             this.Release();
@@ -376,19 +867,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void FullDraw_PulsesASmallShakeOnlyWhileHeldAtMax()
+        public void DrawShake_GrowsUntilFullDraw_AndStopsWhenTheDrawEnds()
         {
-            this.BeginDraw();
-            this.Draw(0.2f);
             var feedback = this.player.GetComponentInChildren<BowDrawFeedback>();
+            this.BeginDraw();
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(0));
 
-            this.Draw(0.75f);
+            this.HoldFire(0.09f);
+            var early = feedback.LastShakeForce;
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
-            this.Draw(0.05f);
-            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(1));
-            this.Draw(0.09f);
+            Assert.That(early, Is.EqualTo(0.1f * (0.09f / 0.75f)).Within(0.0001f));
+
+            this.HoldFire(0.285f);
+            var halfway = feedback.LastShakeForce;
             Assert.That(feedback.MaxHoldShakes, Is.EqualTo(2));
+            Assert.That(halfway, Is.GreaterThan(early));
+            Assert.That(halfway, Is.EqualTo(0.05f).Within(0.0001f));
+
+            this.HoldFire(0.375f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(3));
+            Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
+            Assert.That(feedback.LastShakeForce, Is.GreaterThan(halfway));
+
+            this.HoldFire(0.09f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(4));
+            Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
+
+            this.Release();
+            Assert.That(feedback.ReleaseShakes, Is.EqualTo(1));
+            Assert.That(feedback.LastShakeForce, Is.EqualTo(0.1f).Within(0.0001f));
+            this.Step(0.2f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(4));
+            Assert.That(feedback.ReleaseShakes, Is.EqualTo(1));
+
+            this.Step(0.36f);
+            this.BeginDraw();
+            this.HoldFire(0.09f);
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(5));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackCancelled = true }, 0.2f));
+            Assert.That(feedback.MaxHoldShakes, Is.EqualTo(5));
         }
 
         [Test]
@@ -471,29 +988,90 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             return (draw, release, impact, surface);
         }
 
-        private void BeginDraw()
+        private void PressBlock()
         {
-            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackDown = true, AttackHeld = true }, 0f));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0f));
         }
 
-        private void Draw(float deltaTime)
+        private void HoldBlock(float deltaTime)
         {
-            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackHeld = true }, deltaTime));
+            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { BlockHeld = true }, deltaTime));
+        }
+
+        private void PressAttack()
+        {
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true },
+                0f));
+        }
+
+        private void HoldAttack(float deltaTime)
+        {
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { BlockHeld = true, AttackHeld = true },
+                deltaTime));
+        }
+
+        private void BeginDraw()
+        {
+            if (!this.weapon.IsBowRaised)
+            {
+                this.PressBlock();
+            }
+
+            if (!this.weapon.ArrowLoaded)
+            {
+                this.HoldBlock(this.weapon.MaxDrawSeconds * CharacterAnimationPose.BowPullShare);
+            }
+
+            this.PressAttack();
+        }
+
+        private void HoldFire(float deltaTime)
+        {
+            this.HoldAttack(deltaTime);
         }
 
         private void Release()
         {
-            this.weapon.BeforeUpdate(this.Context(default, 0f));
+            this.weapon.BeforeUpdate(this.Context(
+                new CharacterCommand { BlockHeld = true, AttackReleased = true },
+                0f));
         }
 
         private void ReleaseTap()
         {
-            this.weapon.BeforeUpdate(this.Context(new CharacterCommand { AttackDown = true }, 0f));
+            this.BeginDraw();
+            this.Release();
         }
 
         private void Step(float deltaTime)
         {
             this.weapon.BeforeUpdate(this.Context(default, deltaTime));
+        }
+
+        private Vector3 Simulate(CharacterCommand command, float deltaTime)
+        {
+            var context = new CharacterSimulationContext
+            {
+                Command = command,
+                FacingSign = 1,
+                DeltaTime = deltaTime,
+                Motor = new CharacterMotorSnapshot
+                {
+                    IsStableOnGround = true,
+                    FoundAnyGround = true,
+                    CharacterUp = Vector3.up,
+                    GroundNormal = Vector3.up,
+                },
+            };
+            var velocity = Vector3.zero;
+            CharacterMovementController.Simulate(
+                context,
+                this.player.GetComponents<CharacterModule>(),
+                Vector3.zero,
+                ref velocity);
+            return velocity;
         }
 
         private CharacterSimulationContext Context(CharacterCommand command, float deltaTime)
@@ -504,6 +1082,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 FacingSign = 1,
                 DeltaTime = deltaTime,
             };
+        }
+
+        private void FlyArrow()
+        {
+            var arrow = FindArrow();
+            for (var i = 0; i < 12 && arrow != null; i++)
+            {
+                arrow.Tick(0.1f);
+                arrow = FindArrow();
+            }
+        }
+
+        private HealthBehaviour AddSecondEnemy(float x)
+        {
+            this.secondEnemy = new GameObject("PierceTarget");
+            this.secondEnemy.SetActive(false);
+            var capsule = this.secondEnemy.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.35f;
+            capsule.height = 1.4f;
+            capsule.center = new Vector3(0f, 0.7f, 0f);
+            var health = this.secondEnemy.AddComponent<HealthBehaviour>();
+            InvokeMessage(health, "Awake");
+            this.secondEnemy.SetActive(true);
+            this.secondEnemy.transform.position = new Vector3(x, 0f, 0f);
+            Physics.SyncTransforms();
+            return health;
         }
 
         private void FlyUntilHit()
@@ -576,6 +1180,145 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             return null;
         }
 
+        private static void AssertShaftLeads(GameObject visual, Vector3 flight)
+        {
+            var arrow = ArrowProjectile.Spawn(new ArrowLaunch
+            {
+                Origin = Vector3.zero,
+                Direction = flight,
+                Speed = 8f,
+                Lifetime = 1f,
+                HitboxSize = new Vector3(0.4f, 0.4f, 0.6f),
+                Visual = visual,
+            });
+
+            var points = CollectWorldPoints(arrow.transform);
+            Object.DestroyImmediate(arrow.gameObject);
+            Assert.That(points.Count, Is.GreaterThan(2));
+
+            var direction = flight.normalized;
+            var min = float.PositiveInfinity;
+            var max = float.NegativeInfinity;
+            var minPoint = Vector3.zero;
+            var maxPoint = Vector3.zero;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var along = Vector3.Dot(points[i], direction);
+                if (along < min)
+                {
+                    min = along;
+                    minPoint = points[i];
+                }
+
+                if (along > max)
+                {
+                    max = along;
+                    maxPoint = points[i];
+                }
+            }
+
+            var length = max - min;
+            Assert.That(length, Is.GreaterThan(0.2f));
+            var perpendicular = 0f;
+            for (var i = 0; i < points.Count; i++)
+            {
+                perpendicular = Mathf.Max(perpendicular, Vector3.Cross(points[i], direction).magnitude);
+            }
+
+            Assert.That(length, Is.GreaterThan(perpendicular * 2f));
+            var lead = EndSpread(points, max, direction, length);
+            var trail = EndSpread(points, min, direction, length);
+            Assert.That(lead, Is.LessThan(trail), $"head spread {lead} should be under fletching spread {trail}");
+        }
+
+        private static float EndSpread(List<Vector3> points, float end, Vector3 direction, float length)
+        {
+            var limit = length * 0.25f;
+            var sum = 0f;
+            var count = 0;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var along = Vector3.Dot(points[i], direction);
+                if (Mathf.Abs(along - end) > limit)
+                {
+                    continue;
+                }
+
+                sum += Vector3.Cross(points[i], direction).magnitude;
+                count++;
+            }
+
+            return count == 0 ? 0f : sum / count;
+        }
+
+        private static List<Vector3> CollectWorldPoints(Transform root)
+        {
+            var points = new List<Vector3>();
+            var filters = root.GetComponentsInChildren<MeshFilter>(true);
+            for (var i = 0; i < filters.Length; i++)
+            {
+                var mesh = filters[i].sharedMesh;
+                if (mesh == null)
+                {
+                    continue;
+                }
+
+                var vertices = mesh.vertices;
+                var space = filters[i].transform;
+                for (var v = 0; v < vertices.Length; v++)
+                {
+                    points.Add(space.TransformPoint(vertices[v]));
+                }
+            }
+
+            var skinned = root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            for (var i = 0; i < skinned.Length; i++)
+            {
+                if (skinned[i].sharedMesh == null)
+                {
+                    continue;
+                }
+
+                var baked = new Mesh();
+                skinned[i].BakeMesh(baked);
+                var vertices = baked.vertices;
+                var space = skinned[i].transform;
+                for (var v = 0; v < vertices.Length; v++)
+                {
+                    points.Add(space.TransformPoint(vertices[v]));
+                }
+
+                Object.DestroyImmediate(baked);
+            }
+
+            return points;
+        }
+
+        private static GameObject CreateSidewaysArrowMesh()
+        {
+            var mesh = new Mesh
+            {
+                vertices = new[]
+                {
+                    new Vector3(0f, 0f, 1.2f),
+                    new Vector3(0.02f, 0f, 1.05f),
+                    new Vector3(0f, 0.02f, 1.05f),
+                    new Vector3(0f, 0f, -1.2f),
+                    new Vector3(0.5f, 0.5f, -1f),
+                    new Vector3(-0.5f, 0.5f, -1f),
+                    new Vector3(0.5f, -0.5f, -1f),
+                    new Vector3(-0.5f, -0.5f, -1f),
+                },
+            };
+
+            var child = new GameObject("Shaft");
+            child.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            child.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var root = new GameObject("SidewaysArrow");
+            child.transform.SetParent(root.transform, false);
+            return root;
+        }
+
         private static ArrowProjectile FindArrow()
         {
             var arrows = Object.FindObjectsByType<ArrowProjectile>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -608,6 +1351,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             Assert.That(method, Is.Not.Null, methodName);
             method.Invoke(target, null);
+        }
+
+        private sealed class OpenWindow : IPreImpactDefenseWindowSource
+        {
+            public bool IsInPreImpactDefenseWindow => true;
+
+            public float RemainingPreImpactDefenseWindow => 0.15f;
+        }
+
+        private sealed class OpenParryAttack : MonoBehaviour, IParryableAttack
+        {
+            public int DeflectCount { get; private set; }
+
+            public bool IsInPreImpactDefenseWindow => true;
+
+            public float RemainingPreImpactDefenseWindow => 0.15f;
+
+            public bool IsParryWindowOpen => true;
+
+            public Vector3 WorldPosition { get; set; }
+
+            public CombatMoveId MoveId => CombatMoveId.MeleeSlash;
+
+            public bool TryDeflect(Component parrier)
+            {
+                this.DeflectCount++;
+                return true;
+            }
         }
 
         private sealed class RecordingAudio : IAudioService

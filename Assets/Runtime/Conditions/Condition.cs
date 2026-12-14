@@ -13,6 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
         private ManaBehaviour manaBehaviour;
         private ConditionIncomingMitigation mitigation;
         private bool staysUntilRemoved;
+        private float absorptionRatio = 0.5f;
         private float tickAccumulator;
         private float bonusTickPerSecond;
 
@@ -76,6 +77,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
             this.mitigation = ConditionIncomingMitigation.SpendManaBeforeHealth;
             this.staysUntilRemoved = true;
             this.TryRegisterMitigator();
+        }
+
+        public void SetAbsorptionRatio(float ratio)
+        {
+            if (ratio < 0f)
+            {
+                ratio = 0f;
+            }
+
+            if (ratio > 1f)
+            {
+                ratio = 1f;
+            }
+
+            this.absorptionRatio = ratio;
         }
 
         public void OnExpired(EffectContext context)
@@ -154,9 +170,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions
                 return amount;
             }
 
-            // Half of each hit can be paid from mana. The rest still lands on health,
-            // so the barrier is a buffer and not a substitute for spacing.
-            var absorbable = amount * 0.5f;
+            // The rank's share of each hit can be paid from mana. The rest still lands
+            // on health, and an empty mana pool lets the hit through.
+            var absorbable = amount * this.absorptionRatio;
             var spent = Mathf.Min(absorbable, pool.Current.Value);
             if (spent <= 0f)
             {

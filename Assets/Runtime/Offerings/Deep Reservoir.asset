@@ -12,14 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
   m_Name: Deep Reservoir
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.StatUpgradeBoon
-  displayName: Deep Reservoir
-  description: Increase maximum mana by 5 and restore 5 mana.
-  icon: {fileID: 21300000, guid: 82b132a1ea27d4a49bb007722b1e7bd6, type: 3}
+  displayName: Mana Font
+  description: "Maximum mana +5, and restore 5 mana."
+  icon: {fileID: 21300000, guid: d82b3f6f176ff6d479ff17333de98bd8, type: 3}
   effects:
   - {fileID: 2000000001}
   - {fileID: 2000000002}
   kind: 5
   isUnique: 0
+  tags:
+  - 1
+  maxStacks: 0
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

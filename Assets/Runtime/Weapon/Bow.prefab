@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7676534926687729573}
   - component: {fileID: 7755346976790356380}
   - component: {fileID: 8351322619023044266}
+  - component: {fileID: 8123456789012345671}
   - component: {fileID: 5797620090764583570}
   - component: {fileID: 4167356962532453501}
   - component: {fileID: 1276210307998533205}
@@ -109,7 +110,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60a6334e1f1674aa1ae91b3e58f53f8f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.FacingAim
-  heightOffset: 1
+  heightOffset: 1.45
 --- !u!114 &7755346976790356380
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135,6 +136,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.TimedRecovery
   duration: 0.35
+--- !u!114 &8123456789012345671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2961769302721694449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e4c1a09d3f4e6a8c2b5d7f1a4e8c30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowDrawManeuver
+  moveSpeedScale: 0.35
+  jumpHeightScale: 0.25
 --- !u!114 &5797620090764583570
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -189,8 +204,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowShot
   fullDamage: 30
   minDamageFraction: 0.35
-  minSpeed: 8
-  maxSpeed: 24
+  damageByDraw:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.35
+      inSlope: 0.65
+      outSlope: 0.65
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0.65
+      outSlope: 0.65
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  minSpeed: 16
+  maxSpeed: 48
+  tapDropAcceleration: 12
   lifetime: 0.6
   hitboxSize: {x: 0.4, y: 0.4, z: 0.6}
   hitMask:
@@ -209,7 +249,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a5e3c8f1b6d4e02b04f5b9d1e3c6085, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.BowPresentation
-  looseClip: {fileID: 7400000, guid: 326202b2343de92418b4d103b1460e35, type: 3}
+  raiseClip: {fileID: -6064739808733176544, guid: 24c73e424637741439890666f53fa8eb, type: 3}
+  drawClip: {fileID: -5711561936902925859, guid: e6e0f2950bae2464f8da4e33082c1ee2, type: 3}
+  looseClip: {fileID: -2136690171591843914, guid: 085803d2ee7cebc47bb03bba41dddc06, type: 3}
   moveClip: {fileID: 7400000, guid: 98f64d0b20e23ec4e9c0e835cd41888e, type: 3}
 --- !u!114 &4117311666196392178
 MonoBehaviour:
@@ -275,8 +317,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4e8a1b73f2d4a6e9c0b5d8f1a7e3c42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon.WeaponDefense
-  parryRange: 3.25
-  chipDamageFraction: 0.5
+  parryRange: 0
+  chipDamageFraction: 1
 --- !u!114 &982889685188007317
 MonoBehaviour:
   m_ObjectHideFlags: 0

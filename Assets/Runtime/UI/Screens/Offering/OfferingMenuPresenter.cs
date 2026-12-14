@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -24,6 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
         private readonly List<OfferingChoice> rejected = new();
         private readonly List<int> remainingRerolls = new();
         private IOfferingPool activePool;
+        private OfferingEncounter encounter = OfferingEncounter.Horde;
         private bool isOpen;
 
         public OfferingMenuPresenter(
@@ -97,12 +99,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
         }
 
-        public void OpenChoices(IOfferingPool poolOverride = null)
+        public void OpenChoices(IOfferingPool poolOverride = null, OfferingEncounter encounter = OfferingEncounter.Horde)
         {
             if (this.isOpen)
             {
                 return;
             }
+
+            this.encounter = encounter;
 
             var drawPool = poolOverride ?? this.pool;
             var drawn = this.DrawChoices(drawPool);
@@ -204,26 +208,53 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private IReadOnlyList<OfferingChoice> DrawChoices(IOfferingPool drawPool)
         {
-            if (drawPool is CompositeOfferingPool composite
-                && this.host != null
-                && this.host.TryGet<IDraftSympathy>(out var sympathy)
-                && sympathy.IsArmed)
+            if (drawPool is CompositeOfferingPool composite && this.host != null)
             {
-                var candidates = composite.CollectCandidates(this.host);
-                if (DraftLean.TryDraw(
-                        candidates,
-                        sympathy.LeanToward,
-                        sympathy.Drop,
-                        ChoiceCount,
-                        this.random,
-                        out var leaned))
-                {
-                    sympathy.Disarm();
-                    return leaned;
-                }
+                this.host.TryGet<IDraftSympathy>(out var sympathy);
+                this.host.TryGet<IOfferingPity>(out var pity);
+                var stamped = this.StampRanks(composite.CollectCandidates(this.host));
+                return OfferingDeal.Draw(
+                    stamped,
+                    this.encounter,
+                    sympathy,
+                    pity,
+                    ChoiceCount,
+                    this.random);
             }
 
             return drawPool.Draw(ChoiceCount, this.host, this.random);
+        }
+
+        private List<OfferingChoice> StampRanks(List<OfferingChoice> candidates)
+        {
+            var stamped = new List<OfferingChoice>(candidates.Count);
+            for (var i = 0; i < candidates.Count; i++)
+            {
+                var choice = candidates[i];
+                if (choice == null || !choice.IsBoon)
+                {
+                    stamped.Add(choice);
+                    continue;
+                }
+
+                stamped.Add(OfferingChoice.FromBoon(choice.Boon, this.NextRank(choice.Boon)));
+            }
+
+            return stamped;
+        }
+
+        private int NextRank(IBoon boon)
+        {
+            var count = BoonOfferRules.StackCount(this.host, boon);
+            if (count < 1
+                && boon is RelicDefinition relic
+                && this.host.TryGet<IRelicInventory>(out var inventory)
+                && inventory.Owns(relic))
+            {
+                count = 1;
+            }
+
+            return count + 1;
         }
 
         private static bool ContainsAsset(IReadOnlyCollection<OfferingChoice> exclude, OfferingChoice choice)
@@ -241,11 +272,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
 
         private static OfferingPresentation ToPresentation(OfferingChoice offering)
         {
+            var boon = offering != null && offering.IsBoon ? offering.Boon : null;
+            var rank = offering != null ? offering.OfferRank : 0;
             return new OfferingPresentation
             {
                 Title = offering != null ? offering.DisplayName : string.Empty,
                 Description = offering != null ? offering.Description : string.Empty,
                 Icon = offering != null ? offering.Icon : null,
+                ShowRarity = boon != null,
+                Rarity = boon != null ? boon.Rarity : BoonRarity.Common,
+                Rank = rank < 1 ? 1 : rank,
+                RankCap = boon != null ? boon.RankCap : 0,
             };
         }
 
@@ -262,6 +299,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             var offering = this.currentChoices[index];
+            this.NoteEpicPasses(offering);
             if (offering != null && offering.IsBoon)
             {
                 BoonGrant.ApplyAsReward(offering.Boon, this.host, this.signalBus, RunChoiceSource.Offering);
@@ -277,6 +315,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             });
             this.CloseChoices();
             this.onCloseRequested?.Invoke();
+        }
+
+        private void NoteEpicPasses(OfferingChoice chosen)
+        {
+            if (this.host == null || !this.host.TryGet<IOfferingPity>(out var pity))
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.currentChoices.Count; i++)
+            {
+                var choice = this.currentChoices[i];
+                if (choice == null || !choice.IsBoon || choice.Boon.Rarity != BoonRarity.Epic)
+                {
+                    continue;
+                }
+
+                pity.NoteEpic(BoonIds.Of(choice.Boon), ReferenceEquals(choice, chosen));
+            }
         }
     }
 }
