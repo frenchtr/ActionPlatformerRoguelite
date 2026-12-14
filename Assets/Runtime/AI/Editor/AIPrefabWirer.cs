@@ -42,6 +42,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             "Assets/Scenes/Gameplay/Rooms/Combat_05.unity",
         };
 
+        private static readonly string[] FlankWaveHostPrefabPaths =
+        {
+            "Assets/Runtime/Arena/FirstArenaLevel.prefab",
+            "Assets/Scenes/SyntyKitbash/EnchantedForestTraining.prefab",
+        };
+
         private const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
         private const string PlayerServiceGuid = "e7cb5cf3ed594ba493f313afe823280d";
         private const string TelegraphMatGuid = "8056c96a3cf250f45ab5a49ffc9d1389";
@@ -381,6 +387,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             {
                 FieldFlankFormation(FlankCombatRoomPaths[i], formation, meleeFormation);
             }
+
+            for (var i = 0; i < FlankWaveHostPrefabPaths.Length; i++)
+            {
+                FieldFlankFormationOnPrefab(FlankWaveHostPrefabPaths[i], formation, meleeFormation);
+            }
         }
 
         private static void UpsertSpawnEntry(SpawnTable table, GameObject prefab, int cost, int priority)
@@ -443,6 +454,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     $"Missing formation assets while fielding {scenePath}.");
             }
 
+            AssignFlankFormations(director, flankFormation, meleeFormation);
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
+        }
+
+        private static void FieldFlankFormationOnPrefab(
+            string prefabPath,
+            Formation flankFormation,
+            Formation meleeFormation)
+        {
+            var root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                var director = root.GetComponentInChildren<RoomWaveDirector>(true);
+                if (director == null)
+                {
+                    throw new InvalidOperationException($"No RoomWaveDirector in {prefabPath}.");
+                }
+
+                AssignFlankFormations(director, flankFormation, meleeFormation);
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void AssignFlankFormations(
+            RoomWaveDirector director,
+            Formation flankFormation,
+            Formation meleeFormation)
+        {
             var so = new SerializedObject(director);
             var formations = so.FindProperty("formations");
             formations.ClearArray();
@@ -452,8 +496,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             formations.GetArrayElementAtIndex(1).objectReferenceValue = flankFormation;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(director);
-            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
-            EditorSceneManager.SaveOpenScenes();
         }
 
         private static void DestroyComponentIfPresent<T>(GameObject root)
