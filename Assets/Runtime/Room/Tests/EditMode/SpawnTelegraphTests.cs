@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.Signals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
@@ -178,6 +180,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             finally
             {
                 Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
+        public void View_DropsTheMarkerWhenItsEnemyDies_AndLeavesTheOther()
+        {
+            var host = new GameObject("DeadCombatantTelegraph");
+            var living = new GameObject("Living");
+            var dead = new GameObject("Dead");
+            try
+            {
+                var livingHealth = living.AddComponent<HealthBehaviour>();
+                var deadHealth = dead.AddComponent<HealthBehaviour>();
+                Invoke(livingHealth, "Awake");
+                Invoke(deadHealth, "Awake");
+                var view = host.AddComponent<SpawnTelegraphView>();
+                const float cover = 0.5f;
+                view.Begin(
+                    new[] { Vector3.zero, new Vector3(4f, 0f, 0f) },
+                    cover,
+                    SpawnTelegraphTiming.CircleDiameter,
+                    SpawnTelegraphTiming.PillarHeight);
+                view.SetGrowth(1f);
+                view.BeginFade(0, SpawnTelegraphTiming.FadeSeconds, deferTick: true);
+                view.BeginFade(1, SpawnTelegraphTiming.FadeSeconds, deferTick: true);
+                view.BindCombatant(0, dead);
+                view.BindCombatant(1, living);
+
+                deadHealth.Health.TakeDamage(null, deadHealth.Health.Maximum.Value, null);
+                view.DismissDeadCombatants();
+
+                Assert.That(view.MarkerCount, Is.EqualTo(1));
+                Assert.That(view.PillarRadiusAt(0), Is.EqualTo(0f).Within(0.001f));
+                Assert.That(view.PillarRadiusAt(1), Is.EqualTo(cover).Within(0.001f));
+                Assert.That(CountNamed(host, "LightPillar"), Is.EqualTo(1));
+                Assert.That(livingHealth.Health.Current.Value, Is.GreaterThan(0f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(living);
+                Object.DestroyImmediate(dead);
             }
         }
 
@@ -375,6 +419,98 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void Director_KillingASpawnedEnemy_RemovesItsTelegraphBeforeTheFadeFinishes()
+        {
+            var cleanup = new List<GameObject>();
+            var root = new GameObject("KilledDuringTelegraph");
+            root.SetActive(false);
+            cleanup.Add(root);
+
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            this.plans.Add(bus);
+
+            var enemyTemplate = new GameObject("EnemyTemplate");
+            enemyTemplate.SetActive(false);
+            cleanup.Add(enemyTemplate);
+            var templateHealth = enemyTemplate.AddComponent<HealthBehaviour>();
+            SetPrivate(templateHealth, "signalBus", bus);
+
+            var spawn0 = new GameObject("Spawn_0");
+            spawn0.transform.SetParent(root.transform, false);
+            var spawn1 = new GameObject("Spawn_1");
+            spawn1.transform.SetParent(root.transform, false);
+            spawn1.transform.position = new Vector3(6f, 0f, 0f);
+            var spawn2 = new GameObject("Spawn_2");
+            spawn2.transform.SetParent(root.transform, false);
+            spawn2.transform.position = new Vector3(12f, 0f, 0f);
+            var spawn3 = new GameObject("Spawn_3");
+            spawn3.transform.SetParent(root.transform, false);
+            spawn3.transform.position = new Vector3(18f, 0f, 0f);
+
+            try
+            {
+                var director = root.AddComponent<RoomWaveDirector>();
+                SetPrivate(director, "startOnEnable", false);
+                SetPrivate(director, "beginOnRoomEnter", false);
+                SetPrivate(director, "signalBus", bus);
+                SetPrivate(
+                    director,
+                    "spawnPoints",
+                    new[] { spawn0.transform, spawn1.transform, spawn2.transform, spawn3.transform });
+                UseSlash(director, enemyTemplate, 3);
+                Invoke(director, "Awake");
+                Invoke(director, "OnEnable");
+
+                director.BeginEncounter();
+                Tick(director, 0f);
+                var opening = FindSpawned(root.scene, "EnemyTemplate_W0_0");
+                Assert.That(opening, Is.Not.Null);
+                cleanup.Add(opening);
+                StateOf(director).NotifyEnemyDied();
+                Tick(director, 0f);
+                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(2));
+
+                Tick(director, SpawnTelegraphTiming.WarningSeconds);
+                var first = FindSpawned(root.scene, "EnemyTemplate_W1_0");
+                Assert.That(first, Is.Not.Null);
+                cleanup.Add(first);
+                Assert.That(FindSpawned(root.scene, "EnemyTemplate_W1_1"), Is.Null);
+
+                Kill(first);
+                Assert.That(director.AliveCount, Is.EqualTo(1));
+                Assert.That(director.IsCleared, Is.False);
+                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(1));
+                var view = root.GetComponentInChildren<SpawnTelegraphView>(true);
+                Assert.That(view.MarkerCount, Is.EqualTo(1));
+                Assert.That(view.PillarRadiusAt(0), Is.EqualTo(0f).Within(0.001f));
+                Assert.That(view.PillarRadiusAt(1), Is.GreaterThan(0f));
+
+                Tick(director, SpawnTelegraphTiming.StaggerSeconds);
+                var second = FindSpawned(root.scene, "EnemyTemplate_W1_1");
+                Assert.That(second, Is.Not.Null);
+                cleanup.Add(second);
+
+                Kill(second);
+                Assert.That(director.IsCleared, Is.True);
+                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(0));
+                Assert.That(CountNamed(root, "RuneCircle"), Is.EqualTo(0));
+
+                Invoke(director, "Update");
+                Assert.That(CountNamed(root, "LightPillar"), Is.EqualTo(0));
+            }
+            finally
+            {
+                for (var i = 0; i < cleanup.Count; i++)
+                {
+                    if (cleanup[i] != null)
+                    {
+                        Object.DestroyImmediate(cleanup[i]);
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void Director_ZeroTelegraph_SpawnsWithoutMarkers()
         {
             var cleanup = new List<GameObject>();
@@ -535,6 +671,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             return (WaveEncounterState)field.GetValue(director);
         }
 
+        private static void Kill(GameObject enemy)
+        {
+            enemy.SetActive(true);
+            var health = enemy.GetComponent<HealthBehaviour>();
+            Assert.That(health, Is.Not.Null);
+            if (health.Health == null)
+            {
+                Invoke(health, "Awake");
+            }
+
+            Assert.That(health.Health, Is.Not.Null);
+            health.Health.TakeDamage(null, health.Health.Maximum.Value, null);
+        }
+
         private static void Tick(RoomWaveDirector director, float deltaTime)
         {
             var method = typeof(RoomWaveDirector).GetMethod(
@@ -577,6 +727,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             SetPrivate(director, "maximumBudget", maximumBudget);
             this.plans.Add(table);
             this.plans.Add(formation);
+        }
+
+        private static void Invoke(object target, string methodName)
+        {
+            var method = target.GetType().GetMethod(
+                methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.That(method, Is.Not.Null, methodName);
+            method.Invoke(target, null);
         }
 
         private static void SetPrivate(object target, string fieldName, object value)

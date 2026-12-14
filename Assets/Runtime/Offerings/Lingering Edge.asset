@@ -12,17 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
   m_Name: Lingering Edge
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
-  displayName: Lingering Edge
-  description: Increase attack active duration by 0.01 seconds.
-  icon: {fileID: 21300000, guid: 7e7bb7b65b4467c489414c9b519a5306, type: 3}
+  displayName: Sweep
+  description: Melee attacks stay active 0.01 seconds longer.
+  icon: {fileID: 21300000, guid: b67219bbc1fec054fb6617aecf9997dd, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0
+  weaponFilter: 1
   isUnique: 0
   tags:
   - 3
   maxStacks: 0
-  weaponFilter: 1
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

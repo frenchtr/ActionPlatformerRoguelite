@@ -219,14 +219,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
             this.Tick(new CharacterCommand { AttackHeld = true }, 0.2f);
 
             Assert.That(this.weapon.UsesBow, Is.True);
+            Assert.That(this.weapon.IsDrawing, Is.False);
+            Assert.That(
+                Object.FindObjectsByType<ArrowProjectile>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length,
+                Is.EqualTo(0));
+
+            this.Tick(new CharacterCommand { BlockDown = true, BlockHeld = true }, 0f);
+            this.Tick(new CharacterCommand { BlockHeld = true }, 0.3f);
+            this.Tick(new CharacterCommand { BlockHeld = true, AttackDown = true, AttackHeld = true }, 0f);
+            this.Tick(new CharacterCommand { BlockHeld = true, AttackHeld = true }, 0.75f);
+
             Assert.That(this.weapon.IsDrawing, Is.True);
+            Assert.That(this.weapon.DrawCharge, Is.EqualTo(1f).Within(0.001f));
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
 
-            this.Tick(default, 0.016f);
+            this.Tick(new CharacterCommand { BlockHeld = true, AttackReleased = true }, 0.016f);
 
             Assert.That(this.weapon.IsDrawing, Is.False);
             var arrows = Object.FindObjectsByType<ArrowProjectile>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Assert.That(arrows.Length, Is.EqualTo(1));
+            Assert.That(arrows[0].Pierces, Is.True);
             Object.DestroyImmediate(arrows[0].gameObject);
         }
 

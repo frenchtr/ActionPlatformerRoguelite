@@ -1,6 +1,7 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
 {
     using System.Collections.Generic;
+    using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
     using UnityEngine;
 
     /// <summary>
@@ -241,6 +242,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             return true;
         }
 
+        /// <summary>
+        /// Remembers which enemy this marker is warning for, so a kill can drop that marker
+        /// before the fade finishes.
+        /// </summary>
+        public void BindCombatant(int index, GameObject combatant)
+        {
+            var marker = this.Find(index);
+            if (marker == null || combatant == null)
+            {
+                return;
+            }
+
+            if (!combatant.TryGetComponent(out HealthBehaviour health))
+            {
+                return;
+            }
+
+            marker.HasCombatant = true;
+            marker.Combatant = health;
+        }
+
+        /// <summary>
+        /// Drops markers whose enemy is already dead. A cleared fight stops ticking, so the
+        /// fade would otherwise leave the pillar in the room.
+        /// </summary>
+        public void DismissDeadCombatants()
+        {
+            var removed = false;
+            for (var i = this.markers.Count - 1; i >= 0; i--)
+            {
+                if (!IsCombatantGone(this.markers[i]))
+                {
+                    continue;
+                }
+
+                if (this.markers[i].Root != null)
+                {
+                    DestroyNow(this.markers[i].Root.gameObject);
+                }
+
+                this.markers.RemoveAt(i);
+                removed = true;
+            }
+
+            if (removed)
+            {
+                this.Apply();
+            }
+        }
+
         public void Clear()
         {
             for (var i = 0; i < this.markers.Count; i++)
@@ -279,6 +330,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             marker.Progress = 1f;
             marker.Opacity = 1f;
             this.Apply();
+        }
+
+        private static bool IsCombatantGone(Marker marker)
+        {
+            if (!marker.HasCombatant)
+            {
+                return false;
+            }
+
+            if (marker.Combatant == null)
+            {
+                return true;
+            }
+
+            var health = marker.Combatant.Health;
+            return health != null && health.Current.Value <= 0f;
         }
 
         private Marker Find(int index)
@@ -454,6 +521,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             public bool Fading { get; set; }
 
             public bool Released { get; set; }
+
+            public bool HasCombatant { get; set; }
+
+            public HealthBehaviour Combatant { get; set; }
 
             public bool SkipFadeTick { get; set; }
 

@@ -12,10 +12,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
     /// <summary>
     /// Despawns the enemy after death. Destruction is deferred until after the current
     /// FixedUpdate so KinematicCharacterSystem is not mid-iteration when the motor unregisters.
+    /// An airborne corpse keeps that motor until it lands, then the death pose freezes it.
     /// </summary>
     [RequireComponent(typeof(HealthBehaviour))]
     public class EnemyDeath : MonoBehaviour
     {
+        /// <summary>
+        /// How long an airborne corpse may keep simulating before the death pose freezes it.
+        /// Long enough to drop from an arena ceiling under the authored gravity, and short
+        /// enough that a body over a gap still despawns.
+        /// </summary>
+        internal const float MaxAirborneSeconds = 3f;
+
         [SerializeField]
         private HealthBehaviour healthBehaviour;
 
@@ -119,14 +127,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy
             }
         }
 
+        /// <summary>
+        /// Airborne deaths keep the motor so gravity can bring the corpse down.
+        /// A grounded death, a missing motor, or a fall that outlasts <see cref="MaxAirborneSeconds"/> freezes.
+        /// </summary>
+        internal static bool ShouldKeepFalling(KinematicCharacterMotor motor, float fallElapsed)
+        {
+            return motor != null
+                && motor.enabled
+                && !motor.GroundingStatus.IsStableOnGround
+                && fallElapsed < MaxAirborneSeconds;
+        }
+
         private IEnumerator DespawnAfterSimulation()
         {
             yield return new WaitForFixedUpdate();
             if (!this.holdDespawn && this.deathPoseSeconds > 0f)
             {
                 var motor = this.GetComponent<KinematicCharacterMotor>();
+                var fallElapsed = 0f;
+                while (ShouldKeepFalling(motor, fallElapsed))
+                {
+                    fallElapsed += Time.fixedDeltaTime;
+                    yield return new WaitForFixedUpdate();
+                }
+
                 if (motor != null)
                 {
+                    motor.BaseVelocity = Vector3.zero;
                     motor.enabled = false;
                 }
 

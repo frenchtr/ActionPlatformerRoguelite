@@ -26,3 +26,12 @@ MonoBehaviour:
     price: 75
   - kind: 5
     price: 30
+  rarityPrices:
+  - rarity: 0
+    price: 25
+  - rarity: 1
+    price: 40
+  - rarity: 2
+    price: 60
+  - rarity: 3
+    price: 90

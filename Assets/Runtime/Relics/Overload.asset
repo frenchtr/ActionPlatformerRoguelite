@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Overload
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: overload
-  displayName: Overload
-  description: The ability hits three times as hard and returns slower. Weapon hits are weak, and your life is shorter.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Glass Cannon
+  description: The ability deals triple damage and its cooldown is 1.5 seconds longer. Maximum health drops by 25. Weapon hits deal half damage.
+  icon: {fileID: 21300000, guid: a405f2291ffa9c84b9ebf6a2ae8b7181, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 35
@@ -25,3 +25,8 @@ MonoBehaviour:
   requiresVerb: 0
   excludedIds:
   - gravity
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

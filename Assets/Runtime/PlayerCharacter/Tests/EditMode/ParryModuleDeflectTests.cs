@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
@@ -91,6 +92,83 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
 
             this.weapon.BeforeUpdate(context);
             Assert.That(this.weapon.IsAttacking, Is.True);
+        }
+
+        [Test]
+        public void Parry_DuringRecovery_ClearsTheCastTheSameFrame()
+        {
+            this.playerGo.GetComponentInChildren<TimedRecovery>(true).SetDuration(0.90f);
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.2f,
+            });
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+
+            this.fakeAttack.WindowOpen = true;
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            };
+
+            Assert.That(this.parry.TryParryCandidates(context, new List<IParryableAttack> { this.fakeAttack }), Is.True);
+            this.weapon.BeforeUpdate(context);
+
+            Assert.That(context.CancelWeaponCast, Is.EqualTo(WeaponCastCancel.All));
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
+
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+            Assert.That(this.weapon.IsAttacking, Is.True);
+        }
+
+        [Test]
+        public void Parry_ClearsABufferedPress_SoTheRiposteStaysASecondPress()
+        {
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.2f,
+            });
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+
+            this.fakeAttack.WindowOpen = true;
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { AttackDown = true },
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            };
+            Assert.That(this.parry.TryParryCandidates(context, new List<IParryableAttack> { this.fakeAttack }), Is.True);
+            this.weapon.BeforeUpdate(context);
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                FacingSign = 1,
+                DeltaTime = 0.016f,
+            });
+
+            Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Idle));
         }
 
         [Test]

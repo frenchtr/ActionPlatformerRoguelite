@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Untouched Form
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: untouched-form
-  displayName: Untouched Form
-  description: Ripostes hit twice until you are hit. After that they are dull and the parry reaches less far.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Flawless
+  description: "Ripostes deal double damage until you are hit. After that, ripostes deal 70% damage and parry range drops by 0.75."
+  icon: {fileID: 21300000, guid: c3e30b66942f5c94b9798f9f9de0b8ee, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 24
@@ -24,3 +24,8 @@ MonoBehaviour:
   weaponFilter: 0
   requiresVerb: 1
   excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

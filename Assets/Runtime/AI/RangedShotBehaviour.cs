@@ -55,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                     return 0f;
                 }
 
-                var fraction = Mathf.Lerp(shot.MinDamageFraction, 1f, Mathf.Clamp01(this.charge));
+                var fraction = shot.DamageFraction(this.charge);
                 return Mathf.Max(0f, shot.FullDamage * fraction * this.DamageScale);
             }
         }

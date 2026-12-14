@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Audience
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: audience
-  displayName: Audience
-  description: You hit harder with a crowd around you, and weaker when you fight one.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Warlord
+  description: "Weapon hits deal half damage when fewer than 2 enemies are within 4 meters, and 50% more when 3 or more are within 4 meters."
+  icon: {fileID: 21300000, guid: 776b8f950c3187643bf69af7c0a6956c, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 52
@@ -24,3 +24,8 @@ MonoBehaviour:
   weaponFilter: 0
   requiresVerb: 0
   excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

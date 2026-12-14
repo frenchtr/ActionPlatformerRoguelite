@@ -5,6 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     /// <summary>
     /// Tunable shot for a charged bow. Full draw uses <see cref="MaxSpeed"/> and full weapon damage.
     /// A tap uses <see cref="MinDamageFraction"/> and <see cref="MinSpeed"/>.
+    /// Damage across the draw follows <see cref="DamageByDraw"/>.
     /// </summary>
     public sealed class BowShot : MonoBehaviour
     {
@@ -14,11 +15,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         [SerializeField]
         private float minDamageFraction = 0.35f;
 
+        /// <summary>
+        /// Damage fraction by draw charge, from 0 to 1. Tune this on the bow.
+        /// An empty curve falls back to a line from <see cref="MinDamageFraction"/> to full damage.
+        /// </summary>
         [SerializeField]
-        private float minSpeed = 8f;
+        private AnimationCurve damageByDraw = AnimationCurve.Linear(0f, 0.35f, 1f, 1f);
 
         [SerializeField]
-        private float maxSpeed = 24f;
+        private float minSpeed = 16f;
+
+        [SerializeField]
+        private float maxSpeed = 48f;
+
+        /// <summary>
+        /// Downward acceleration for a tap. A full draw uses none of it.
+        /// </summary>
+        [SerializeField]
+        private float tapDropAcceleration = 12f;
 
         [SerializeField]
         private float lifetime = 0.6f;
@@ -44,6 +58,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             set => this.minDamageFraction = Mathf.Clamp01(value);
         }
 
+        public AnimationCurve DamageByDraw
+        {
+            get => this.damageByDraw;
+            set => this.damageByDraw = value;
+        }
+
+        public float DamageFraction(float charge)
+        {
+            charge = Mathf.Clamp01(charge);
+            if (this.damageByDraw == null || this.damageByDraw.length == 0)
+            {
+                return Mathf.Lerp(this.minDamageFraction, 1f, charge);
+            }
+
+            return Mathf.Max(0f, this.damageByDraw.Evaluate(charge));
+        }
+
         public float MinSpeed
         {
             get => this.minSpeed;
@@ -54,6 +85,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         {
             get => this.maxSpeed;
             set => this.maxSpeed = Mathf.Max(0f, value);
+        }
+
+        public float TapDropAcceleration
+        {
+            get => this.tapDropAcceleration;
+            set => this.tapDropAcceleration = Mathf.Max(0f, value);
         }
 
         public float Lifetime

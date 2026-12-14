@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Leaving Image
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: leaving-image
-  displayName: Leaving Image
-  description: A dash or backstep leaves a weaker copy of the ability, and the ability itself hits for less.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Mirror Image
+  description: "The ability deals 70% damage. A dash or backstep leaves an image that hits enemies within 2.5 meters for your ability damage."
+  icon: {fileID: 21300000, guid: 79927b15981bcbd4598cd51c224a8551, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 37
@@ -24,3 +24,8 @@ MonoBehaviour:
   weaponFilter: 0
   requiresVerb: 0
   excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

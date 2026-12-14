@@ -13,12 +13,22 @@ MonoBehaviour:
   m_Name: Swift Mind
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: swift-mind
-  displayName: Swift Mind
-  description: Reduce ability cooldown by 0.15s.
-  icon: {fileID: 21300000, guid: e41dc75a07fa8e947aea0b286da7a1a3, type: 3}
+  displayName: Haste
+  description: Ability cooldown is 0.15 seconds shorter.
+  icon: {fileID: 21300000, guid: 6bea5eb2b942259468520f64756bcf46, type: 3}
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0
+  tags:
+  - 5
+  leanToward: []
+  drop: []
+  maxStacks: 3
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
