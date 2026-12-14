@@ -145,12 +145,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public const float WeightSnap = 0.001f;
 
         /// <summary>
-        /// Largest arm yaw applied while the bow is up. The masked clip aims about a quarter turn
-        /// off the shot. A crossed release is nearly a half turn and must not spin the arms.
-        /// </summary>
-        public const float BowArmYawLimit = 150f;
-
-        /// <summary>
         /// Share of the pre-loose clip, and of the raise time, spent pulling an arrow.
         /// Skipped when an arrow is already loaded. The clip has no phase events before Shoot.
         /// </summary>
@@ -393,11 +387,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// Bow clips yaw the spine. Play them on the arms mask so the base pose keeps the body on the play axis.
-        /// A block still uses the upper-body mask, which includes the spine.
+        /// The bow pose is solved onto the arms. The swing clip stays off so it cannot yaw the spine.
         /// </summary>
         public static void BowLayerWeights(
-            bool usesBowLayer,
+            bool bowPose,
             bool isSwinging,
             bool isBlocking,
             bool dead,
@@ -406,12 +399,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         {
             upperBody = UpperBodyWeight(isSwinging, isBlocking, dead);
             bowArms = 0f;
-            if (!usesBowLayer || isBlocking || upperBody <= 0f)
+            if (!bowPose || isBlocking)
             {
                 return;
             }
 
-            bowArms = upperBody;
             upperBody = 0f;
         }
 
@@ -456,16 +448,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             var aim = facingSign < 0 ? Vector3.left : Vector3.right;
             return Vector3.SignedAngle(bodyForward, aim, Vector3.up);
-        }
-
-        /// <summary>
-        /// Yaw that swings the bow hand from the clip's side aim onto the shot.
-        /// </summary>
-        public static bool BowArmYaw(Vector3 aimForward, int facingSign, out float yaw)
-        {
-            yaw = AimYawCorrection(aimForward, facingSign);
-            var abs = Mathf.Abs(yaw);
-            return abs > WeightSnap && abs < BowArmYawLimit;
         }
 
         /// <summary>

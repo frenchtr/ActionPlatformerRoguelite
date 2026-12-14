@@ -84,11 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool actionPosesResolved;
         private float dampedSpeed;
         private bool approachLatched;
-        private int bowPoseVersion;
-        private AnimationClip appliedBowClip;
-        private RuntimeAnimatorController controllerBeforeBow;
-        private AnimatorOverrideController bowOverride;
-        private readonly List<KeyValuePair<AnimationClip, AnimationClip>> clipOverrides = new();
+        private float bowLooseWindow;
         private AbilityState observedAbilityState = AbilityState.Idle;
         private float latchedApproachSeconds;
         private int upperLayer = -1;
@@ -122,17 +118,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             events.Bind(this.footstepAudio, this.footstepCue);
         }
 
-        private void OnEnable()
-        {
-            UnityEngine.Application.onBeforeRender -= this.SeatBowInHand;
-            UnityEngine.Application.onBeforeRender += this.SeatBowInHand;
-        }
-
-        private void OnDisable()
-        {
-            UnityEngine.Application.onBeforeRender -= this.SeatBowInHand;
-        }
-
         private void LateUpdate()
         {
             this.Apply(Time.deltaTime);
@@ -158,8 +143,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.runReferenceSpeed);
 
             this.NoteCastEdge();
-            this.ApplyBowPhaseClip();
-            this.NoteBowPoseEdge();
 
             var aiSwinging = false;
             var aiDashing = false;
@@ -200,7 +183,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             this.Write(sample, grounded, timing);
             this.ApplyVisualYaw();
-            this.SeatBowInHand();
+            this.PoseBowArms(timing);
             return sample;
         }
 
@@ -281,9 +264,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 CharacterAnimationParameters.SwingPlayback,
                 this.SwingPlayback(sample.IsSwinging, this.StrikeSeconds(weaponSet), timing));
 
-            var usesBowLayer = this.bowArmsLayer >= 0 && this.weapon != null && this.weapon.UsesBow;
+            var bowPose = this.weapon != null && this.weapon.UsesBow;
             CharacterAnimationPose.BowLayerWeights(
-                usesBowLayer,
+                bowPose,
                 sample.IsSwinging,
                 sample.IsBlocking,
                 sample.Dead,
@@ -317,18 +300,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
             if (this.weapon != null && this.weapon.UsesBow)
             {
-                if (this.appliedBowClip != null)
-                {
-                    return this.BowClipSpeed(timing);
-                }
-
-                if (!this.TryReadSwing(out var bowTime, out var bowLength))
-                {
-                    bowTime = 0f;
-                    bowLength = strike;
-                }
-
-                return this.BowPlayback(bowTime, strike, bowLength, timing);
+                return 1f;
             }
 
             if (!this.approachLatched)
@@ -359,207 +331,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             return CharacterAnimationPose.SwingPlayback(strike, strike, strike, 0f, timing.FollowThrough);
-        }
-
-        private float BowPlayback(float clipTime, float looseTime, float clipLength, SwingTiming timing)
-        {
-            CharacterAnimationPose.BowMarks(
-                looseTime,
-                clipLength,
-                out var pullEnd,
-                out var knockEnd,
-                out var looseStart,
-                out var clipEnd);
-            if (this.weapon != null && this.weapon.IsDrawing)
-            {
-                var window = Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap);
-                var elapsed = Mathf.Clamp(this.weapon.DrawPoseElapsed, 0f, window);
-                var knockShare = CharacterAnimationPose.BowKnockShare
-                    / Mathf.Max(CharacterAnimationPose.WeightSnap, 1f - CharacterAnimationPose.BowPullShare);
-                var knockWindow = window * Mathf.Clamp01(knockShare);
-                if (elapsed < knockWindow)
-                {
-                    return CharacterAnimationPose.BowPhasePlayback(clipTime, pullEnd, knockEnd, knockWindow - elapsed);
-                }
-
-                if (elapsed < window)
-                {
-                    return CharacterAnimationPose.BowPhasePlayback(clipTime, knockEnd, looseStart, window - elapsed);
-                }
-
-                return CharacterAnimationPose.BowPhasePlayback(clipTime, looseStart, looseStart, 0f);
-            }
-
-            if (this.weapon != null && this.weapon.IsBowRaised && timing.FollowThrough <= 0f)
-            {
-                var pullWindow = Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap)
-                    * CharacterAnimationPose.BowPullShare;
-                var elapsed = Mathf.Clamp(this.weapon.RaisePoseElapsed, 0f, pullWindow);
-                if (elapsed < pullWindow)
-                {
-                    return CharacterAnimationPose.BowPhasePlayback(clipTime, 0f, pullEnd, pullWindow - elapsed);
-                }
-
-                return CharacterAnimationPose.BowPhasePlayback(clipTime, pullEnd, pullEnd, 0f);
-            }
-
-            if (timing.FollowThrough > 0f)
-            {
-                return CharacterAnimationPose.BowPhasePlayback(clipTime, looseStart, clipEnd, timing.FollowThrough);
-            }
-
-            return 0f;
-        }
-
-        private float BowClipSpeed(SwingTiming timing)
-        {
-            var length = this.appliedBowClip != null ? this.appliedBowClip.length : 0f;
-            if (length <= CharacterAnimationPose.WeightSnap)
-            {
-                return 1f;
-            }
-
-            if (this.TryReadSwing(out var time, out var clipLength)
-                && time >= clipLength - 0.02f)
-            {
-                return 0f;
-            }
-
-            var window = this.BowClipWindow(timing);
-            if (window <= CharacterAnimationPose.WeightSnap)
-            {
-                return 0f;
-            }
-
-            return length / window;
-        }
-
-        private float BowClipWindow(SwingTiming timing)
-        {
-            if (this.weapon.BowPoseIsLoose)
-            {
-                return timing.FollowThrough > CharacterAnimationPose.WeightSnap
-                    ? timing.FollowThrough
-                    : 0.35f;
-            }
-
-            if (this.weapon.IsDrawing)
-            {
-                return Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap);
-            }
-
-            if (this.weapon.BowPoseSkipsPull)
-            {
-                return 0f;
-            }
-
-            return Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap)
-                * CharacterAnimationPose.BowPullShare;
-        }
-
-        private void ApplyBowPhaseClip()
-        {
-            if (this.animator == null
-                || this.weapon == null
-                || !this.weapon.UsesBow
-                || (!this.weapon.IsBowRaised && !this.weapon.IsDrawing && !this.WeaponCasting()))
-            {
-                this.RestoreBowOverride();
-                return;
-            }
-
-            var phase = this.CurrentBowClip();
-            var key = this.ActiveWeaponSet()?.Attack;
-            if (phase == null || key == null)
-            {
-                return;
-            }
-
-            this.EnsureBowOverride(key, phase);
-        }
-
-        private AnimationClip CurrentBowClip()
-        {
-            if (this.weapon.BowPoseIsLoose)
-            {
-                return this.weapon.BowLooseClip;
-            }
-
-            if (this.weapon.IsDrawing || this.weapon.BowPoseSkipsPull)
-            {
-                return this.weapon.BowDrawClip;
-            }
-
-            return this.weapon.BowRaiseClip;
-        }
-
-        private void EnsureBowOverride(AnimationClip key, AnimationClip phase)
-        {
-            if (this.appliedBowClip == phase
-                && this.bowOverride != null
-                && this.animator.runtimeAnimatorController == this.bowOverride)
-            {
-                return;
-            }
-
-            var current = this.animator.runtimeAnimatorController;
-            if (current == null)
-            {
-                return;
-            }
-
-            var source = current == this.bowOverride ? this.controllerBeforeBow : current;
-            if (source == null)
-            {
-                return;
-            }
-
-            if (this.bowOverride == null || this.controllerBeforeBow != source)
-            {
-                this.controllerBeforeBow = source;
-                this.bowOverride = new AnimatorOverrideController(source);
-            }
-
-            this.clipOverrides.Clear();
-            this.bowOverride.GetOverrides(this.clipOverrides);
-            var replaced = false;
-            for (var i = 0; i < this.clipOverrides.Count; i++)
-            {
-                var original = this.clipOverrides[i].Key;
-                if (original != key && (original == null || original.name != key.name))
-                {
-                    continue;
-                }
-
-                this.clipOverrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(original, phase);
-                replaced = true;
-            }
-
-            if (!replaced)
-            {
-                return;
-            }
-
-            this.bowOverride.ApplyOverrides(this.clipOverrides);
-            this.appliedBowClip = phase;
-            this.animator.runtimeAnimatorController = this.bowOverride;
-        }
-
-        private void RestoreBowOverride()
-        {
-            if (this.bowOverride == null || this.animator == null)
-            {
-                return;
-            }
-
-            if (this.animator.runtimeAnimatorController == this.bowOverride && this.controllerBeforeBow != null)
-            {
-                this.animator.runtimeAnimatorController = this.controllerBeforeBow;
-            }
-
-            this.appliedBowClip = null;
-            this.bowOverride = null;
-            this.controllerBeforeBow = null;
         }
 
         private bool TryReadSwing(out float clipTime, out float clipLength)
@@ -649,41 +420,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             }
 
             this.RestartSwingClip();
-        }
-
-        private void NoteBowPoseEdge()
-        {
-            if (this.weapon == null || !this.weapon.UsesBow)
-            {
-                return;
-            }
-
-            var version = this.weapon.BowPoseVersion;
-            if (version == this.bowPoseVersion)
-            {
-                return;
-            }
-
-            this.bowPoseVersion = version;
-            this.approachLatched = false;
-            if (this.animator == null || !this.animator.isActiveAndEnabled || !this.animator.isInitialized)
-            {
-                return;
-            }
-
-            if (this.upperLayer < 0)
-            {
-                return;
-            }
-
-            var set = this.ActiveWeaponSet();
-            var type = set != null ? set.WeaponType : CharacterAnimationParameters.ArcherWeapon;
-            var path = CharacterAnimationParameters.UpperBodyLayer
-                + "."
-                + CharacterAnimationParameters.SwingState
-                + "."
-                + CharacterAnimationParameters.WeaponStateName(type);
-            this.animator.Play(path, this.upperLayer, 0f);
         }
 
         private void RestartSwingClip()
@@ -796,8 +532,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// The bow clip plays on an arms mask, so the spine stays on the base facing.
-        /// The run cycle still yaws the hips, and the clip aims the arms along the model's side.
+        /// The run cycle yaws the hips while the bow is up, which turns the whole body off the shot.
         /// </summary>
         private void StraightenBowAim()
         {
@@ -820,52 +555,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.animator.GetBoneTransform(HumanBodyBones.Hips),
                 this.animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg),
                 this.animator.GetBoneTransform(HumanBodyBones.RightUpperLeg));
-            this.AimBowArms();
-        }
-
-        /// <summary>
-        /// The masked clip holds the bow out to the model's side, perpendicular to the shot.
-        /// Swing both arms around world up so the bow hand lines up with the shot.
-        /// </summary>
-        private void AimBowArms()
-        {
-            var bowHand = this.animator.GetBoneTransform(HumanBodyBones.LeftHand);
-            var drawHand = this.animator.GetBoneTransform(HumanBodyBones.RightHand);
-            if (bowHand == null || drawHand == null)
-            {
-                return;
-            }
-
-            var aim = bowHand.position - drawHand.position;
-            if (aim.sqrMagnitude < 0.0001f)
-            {
-                var chest = this.animator.GetBoneTransform(HumanBodyBones.Chest)
-                    ?? this.animator.GetBoneTransform(HumanBodyBones.Spine);
-                if (chest == null)
-                {
-                    return;
-                }
-
-                aim = bowHand.position - chest.position;
-            }
-
-            if (!CharacterAnimationPose.BowArmYaw(aim, this.movement.FacingSign, out var yaw))
-            {
-                return;
-            }
-
-            this.YawBone(this.animator.GetBoneTransform(HumanBodyBones.LeftUpperArm), yaw);
-            this.YawBone(this.animator.GetBoneTransform(HumanBodyBones.RightUpperArm), yaw);
-        }
-
-        private void YawBone(Transform bone, float yaw)
-        {
-            if (bone == null)
-            {
-                return;
-            }
-
-            bone.Rotate(Vector3.up, yaw, Space.World);
         }
 
         private void StraightenBone(Transform bone, Transform left, Transform right)
@@ -889,80 +578,138 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// The hand constraint runs after LateUpdate and would leave the bow on the pre-yaw hand.
-        /// Put the slot back on the bone, then stand the bow up along the shot.
+        /// Locomotion keeps the body. The hands reach along the shot, and the string hand pulls back.
         /// </summary>
-        private void SeatBowInHand()
+        private void PoseBowArms(SwingTiming timing)
         {
-            if (this == null || this.weapon == null || !this.weapon.UsesBow || this.movement == null)
+            if (this.animator == null
+                || !this.animator.isHuman
+                || this.movement == null
+                || this.weapon == null
+                || !this.weapon.UsesBow)
             {
                 return;
             }
 
-            var grip = this.FindBowGrip();
-            if (grip == null || grip.transform.childCount == 0)
-            {
-                return;
-            }
-
-            var bow = grip.transform.GetChild(0);
             var aiming = this.weapon.IsBowRaised || this.weapon.IsDrawing || this.WeaponCasting();
             if (!aiming)
             {
-                bow.localPosition = Vector3.zero;
-                bow.localRotation = Quaternion.identity;
+                this.bowLooseWindow = 0f;
                 return;
             }
 
-            this.ReseatHandSlots();
-            var hand = grip.transform.parent != null ? grip.transform.parent : grip.transform;
-            bow.SetPositionAndRotation(
-                hand.position,
-                CharacterAnimationPose.BowInHandRotation(this.movement.FacingSign));
-        }
-
-        private HandGrip FindBowGrip()
-        {
-            var slots = this.GetComponentsInChildren<HeldPropSlot>(true);
-            for (var i = 0; i < slots.Length; i++)
+            var loose = this.WeaponCasting();
+            if (loose)
             {
-                var grip = slots[i] != null ? slots[i].FindGrip(GripClass.Bow) : null;
-                if (grip != null && grip.transform.childCount > 0)
+                if (this.bowLooseWindow <= 0f)
                 {
-                    return grip;
+                    this.bowLooseWindow = timing.FollowThrough > CharacterAnimationPose.WeightSnap
+                        ? timing.FollowThrough
+                        : BowAimPose.LooseSeconds;
                 }
             }
+            else
+            {
+                this.bowLooseWindow = 0f;
+            }
 
-            return null;
+            var raiseWindow = Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap)
+                * CharacterAnimationPose.BowPullShare;
+            BowAimPose.Weights(
+                this.weapon.RaisePoseElapsed,
+                raiseWindow,
+                this.weapon.DrawPoseElapsed,
+                Mathf.Max(this.weapon.MaxDrawSeconds, CharacterAnimationPose.WeightSnap),
+                loose ? timing.FollowThrough : 0f,
+                this.bowLooseWindow,
+                this.weapon.IsDrawing,
+                loose,
+                this.weapon.ArrowLoaded || this.weapon.BowPoseSkipsPull,
+                out var pose,
+                out var pull);
+            if (pose <= CharacterAnimationPose.WeightSnap)
+            {
+                return;
+            }
+
+            var bowShoulder = this.animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            var bowElbow = this.animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+            var bowHand = this.animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            var drawShoulder = this.animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            var drawElbow = this.animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            var drawHand = this.animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (bowShoulder == null
+                || bowElbow == null
+                || bowHand == null
+                || drawShoulder == null
+                || drawElbow == null
+                || drawHand == null)
+            {
+                return;
+            }
+
+            var reach = Vector3.Distance(bowShoulder.position, bowElbow.position)
+                + Vector3.Distance(bowElbow.position, bowHand.position);
+            var forward = this.movement.FacingSign < 0 ? Vector3.left : Vector3.right;
+            BowAimPose.Targets(
+                bowShoulder.position,
+                drawShoulder.position,
+                reach,
+                this.movement.FacingSign,
+                pull,
+                out var bowTarget,
+                out var drawTarget);
+            var fromBow = bowHand.position;
+            var fromDraw = drawHand.position;
+            TwoBoneIk.Solve(
+                bowShoulder,
+                bowElbow,
+                bowHand,
+                Vector3.Lerp(fromBow, bowTarget, pose),
+                bowTarget - Vector3.up);
+            TwoBoneIk.Solve(
+                drawShoulder,
+                drawElbow,
+                drawHand,
+                Vector3.Lerp(fromDraw, drawTarget, pose),
+                drawShoulder.position + Vector3.up);
+            this.AlignBowHand(bowHand);
+            drawHand.rotation = Quaternion.LookRotation(forward, Vector3.up);
         }
 
-        private void ReseatHandSlots()
+        private void AlignBowHand(Transform hand)
         {
+            var desired = CharacterAnimationPose.BowInHandRotation(this.movement.FacingSign);
             var slots = this.GetComponentsInChildren<HeldPropSlot>(true);
             for (var i = 0; i < slots.Length; i++)
             {
                 var slot = slots[i];
-                if (slot == null)
+                if (slot == null || slot.Hand != HandSide.Left)
                 {
                     continue;
                 }
 
+                var grip = slot.FindGrip(GripClass.Bow);
                 var constraint = slot.GetComponent<ParentConstraint>();
-                if (constraint == null || constraint.sourceCount == 0)
+                if (grip == null || constraint == null || constraint.sourceCount == 0)
                 {
                     continue;
                 }
 
-                var source = constraint.GetSource(0).sourceTransform;
-                if (source == null)
+                if (grip.transform.childCount > 0)
                 {
-                    continue;
+                    grip.transform.GetChild(0).localRotation = Quaternion.identity;
                 }
 
-                slot.transform.SetPositionAndRotation(
-                    source.TransformPoint(constraint.GetTranslationOffset(0)),
-                    source.rotation * Quaternion.Euler(constraint.GetRotationOffset(0)));
+                var offset = Quaternion.Euler(constraint.GetRotationOffset(0));
+                hand.rotation = desired
+                    * Quaternion.Inverse(grip.transform.localRotation)
+                    * Quaternion.Inverse(offset);
+                return;
             }
+
+            var forward = this.movement.FacingSign < 0 ? Vector3.left : Vector3.right;
+            hand.rotation = Quaternion.LookRotation(forward, Vector3.up);
         }
 
         private void CacheLayers()
