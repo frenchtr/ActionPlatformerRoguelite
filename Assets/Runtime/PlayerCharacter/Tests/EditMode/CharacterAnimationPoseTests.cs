@@ -153,11 +153,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         {
             var right = CharacterAnimationPose.BowInHandRotation(1);
             Assert.That(Vector3.Angle(right * Vector3.up, Vector3.up), Is.EqualTo(0f).Within(0.001f));
-            Assert.That(Vector3.Angle(right * Vector3.left, Vector3.right), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(Vector3.Angle(right * Vector3.forward, Vector3.right), Is.EqualTo(0f).Within(0.001f));
 
             var left = CharacterAnimationPose.BowInHandRotation(-1);
             Assert.That(Vector3.Angle(left * Vector3.up, Vector3.up), Is.EqualTo(0f).Within(0.001f));
-            Assert.That(Vector3.Angle(left * Vector3.left, Vector3.left), Is.EqualTo(0f).Within(0.001f));
+            Assert.That(Vector3.Angle(left * Vector3.forward, Vector3.left), Is.EqualTo(0f).Within(0.001f));
         }
 
         [Test]

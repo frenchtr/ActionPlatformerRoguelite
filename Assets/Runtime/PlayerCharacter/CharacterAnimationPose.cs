@@ -429,16 +429,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
-        /// Stands the rigged bow up in the hand and points its belly along the shot.
-        /// The mesh is tall on local Y and reaches toward the target on local -X.
+        /// Stands the rigged bow up in the hand and points it down the shot.
+        /// The stave is tall on local Y. The bow root is yawed, so the curve aims along local Z.
         /// </summary>
         public static Quaternion BowInHandRotation(int facingSign)
         {
             var target = facingSign < 0 ? Vector3.left : Vector3.right;
-            var palmAxis = -target;
-            var limbAxis = Vector3.up;
-            var thickness = Vector3.Cross(palmAxis, limbAxis);
-            return Quaternion.LookRotation(thickness, limbAxis);
+            return Quaternion.LookRotation(target, Vector3.up);
         }
 
         private static float SnapToTarget(float value, float target)
