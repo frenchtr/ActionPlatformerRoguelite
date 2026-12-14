@@ -124,13 +124,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private void OnEnable()
         {
-            Application.onBeforeRender -= this.SeatBowInHand;
-            Application.onBeforeRender += this.SeatBowInHand;
+            UnityEngine.Application.onBeforeRender -= this.SeatBowInHand;
+            UnityEngine.Application.onBeforeRender += this.SeatBowInHand;
         }
 
         private void OnDisable()
         {
-            Application.onBeforeRender -= this.SeatBowInHand;
+            UnityEngine.Application.onBeforeRender -= this.SeatBowInHand;
         }
 
         private void LateUpdate()
