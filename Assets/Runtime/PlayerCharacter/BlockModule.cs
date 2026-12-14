@@ -167,6 +167,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 if (context.Command.BlockDown)
                 {
+                    context.RequestWeaponCastCancel(WeaponCastCancel.Startup);
                     this.TryArmTimedBlockFromWindows();
                 }
             }

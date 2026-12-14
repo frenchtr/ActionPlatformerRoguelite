@@ -159,6 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.DidDeflectThisFrame = true;
             this.LastDeflect = signal;
             context.SuppressAttack = true;
+            context.RequestWeaponCastCancel(WeaponCastCancel.All);
 
             var command = context.Command;
             command.AttackDown = false;

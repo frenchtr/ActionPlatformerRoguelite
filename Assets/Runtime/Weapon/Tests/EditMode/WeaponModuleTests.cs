@@ -201,7 +201,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         }
 
         [Test]
-        public void SecondPress_DuringRecovery_DoesNotSwing()
+        public void SecondPress_DuringRecovery_BuffersUntilIdle()
         {
             this.weapon.BeforeUpdate(new CharacterSimulationContext
             {
@@ -222,6 +222,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
 
             Assert.That(this.weapon.IsAttacking, Is.False);
             Assert.That(this.weapon.ActiveAbility.State, Is.EqualTo(AbilityState.Recovery));
+
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                FacingSign = 1,
+                DeltaTime = 0.3f,
+            });
+
+            Assert.That(this.weapon.IsAttacking, Is.True);
         }
 
         [Test]
