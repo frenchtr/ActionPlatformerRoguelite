@@ -155,13 +155,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override void BeforeUpdate(CharacterSimulationContext context)
         {
-            if (!context.Command.JumpDown)
+            if (context.Command.JumpDown)
             {
-                return;
+                this.jumpRequested = true;
+                this.timeSinceJumpRequested = 0f;
             }
 
-            this.jumpRequested = true;
-            this.timeSinceJumpRequested = 0f;
+            if (this.WillAcceptJump(context))
+            {
+                context.RequestWeaponCastCancel(WeaponCastCancel.Startup);
+            }
         }
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
@@ -228,6 +231,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool CanGroundJump(CharacterSimulationContext context)
         {
             return context.Motor.IsStableOnGround || this.timeSinceAbleToJump <= this.CoyoteTime;
+        }
+
+        private bool WillAcceptJump(CharacterSimulationContext context)
+        {
+            if (!this.jumpRequested || context.SuppressLocomotion || this.DodgeOwnsLocomotion())
+            {
+                return false;
+            }
+
+            if (this.AllowWallJump && !this.SuppressWallJump && context.Motor.CanWallJump)
+            {
+                return true;
+            }
+
+            if (!this.jumpConsumed && this.CanGroundJump(context))
+            {
+                return true;
+            }
+
+            return this.AllowAirJump && this.airJumpsRemaining > 0;
+        }
+
+        private bool DodgeOwnsLocomotion()
+        {
+            var dash = this.GetComponent<DashModule>();
+            if (dash != null && dash.isActiveAndEnabled && dash.IsDashing)
+            {
+                return true;
+            }
+
+            var backstep = this.GetComponent<BackstepModule>();
+            return backstep != null && backstep.isActiveAndEnabled && backstep.IsBackstepping;
         }
 
         private void PerformWallJump(CharacterSimulationContext context, ref Vector3 velocity)

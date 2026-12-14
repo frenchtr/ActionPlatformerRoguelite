@@ -83,7 +83,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool actionPosesResolved;
         private float dampedSpeed;
         private bool approachLatched;
-        private bool swingPoseOpen;
         private AbilityState observedAbilityState = AbilityState.Idle;
         private float latchedApproachSeconds;
         private int upperLayer = -1;
@@ -215,11 +214,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                     FollowThrough = followThrough,
                     Supplied = true,
                 };
-            }
-
-            if (this.swingPoseOpen)
-            {
-                return SwingTiming.Follow(1f);
             }
 
             if (!swinging)
@@ -482,16 +476,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private bool IsWeaponSwinging()
         {
-            var casting = this.WeaponCasting();
-            var keep = casting || (this.swingPoseOpen && this.SwingClipHasTail());
-            this.swingPoseOpen = keep;
-            return keep;
-        }
-
-        private bool SwingClipHasTail()
-        {
-            return this.TryReadSwing(out var swingTime, out var swingLength)
-                && swingLength - swingTime > CharacterAnimationPose.WeightSnap;
+            return this.WeaponCasting();
         }
 
         private void ApplyVisualYaw()

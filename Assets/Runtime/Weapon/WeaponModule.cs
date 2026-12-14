@@ -73,6 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private BowPresentation bowPresentation;
         private BowFeedbackAudio bowAudio;
         private bool attackHeld;
+        private bool bufferedAttack;
         private bool bowEquipped;
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
@@ -348,6 +349,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.attackHeldSeconds = 0f;
             this.heavyCast = false;
             this.attackHeld = false;
+            this.bufferedAttack = false;
             var parent = this.ResolveWeaponsRoot();
             this.RestorePresentation();
             this.ClearWeaponChildren(parent);
@@ -394,6 +396,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.attackPending = false;
             this.attackHeldSeconds = 0f;
             this.heavyCast = false;
+            this.bufferedAttack = false;
             if (this.damageEffect != null)
             {
                 this.damageEffect.HeavyDamageBonus = 0f;
@@ -454,6 +457,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             this.IsSuppressed = context.SuppressAttack;
 
             var wasFiring = this.IsAttacking;
+            if (this.ApplyCastCancel(context))
+            {
+                var stripped = context.Command;
+                stripped.AttackDown = false;
+                context.Command = stripped;
+            }
+
+            if (this.heavyCast && !this.IsCastBusy)
+            {
+                this.RestoreLightSwing();
+            }
+
+            this.RememberAttackPress(context);
+            this.ArmBufferedPress(context);
             this.DriveWeaponAttack(context);
 
             // Windup weapons enter the hit inside Tick. Capture facing after that,
@@ -462,6 +479,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             if (this.heavyCast && (this.ability == null || this.ability.State == AbilityState.Idle))
             {
                 this.RestoreLightSwing();
+            }
+
+            if (this.ArmBufferedPress(context))
+            {
+                this.DriveWeaponAttack(context);
             }
 
             var firing = this.IsAttacking;
@@ -484,6 +506,86 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             }
 
             this.drawFeedback?.Present(this.FacingSign, context.DeltaTime);
+        }
+
+        private bool IsCastBusy => this.ability != null && this.ability.State != AbilityState.Idle;
+
+        /// <summary>
+        /// Ends the cast requested by a defensive verb before this step ticks the ability.
+        /// A same-frame Attack press is consumed so the cancel does not start a new swing.
+        /// </summary>
+        private bool ApplyCastCancel(CharacterSimulationContext context)
+        {
+            if (context.CancelWeaponCast == WeaponCastCancel.None)
+            {
+                return false;
+            }
+
+            var ended = false;
+            if (this.charge != null && this.charge.IsHolding)
+            {
+                this.charge.Cancel();
+                ended = true;
+            }
+
+            if (this.ability != null && this.ability.CancelCast(context.CancelWeaponCast == WeaponCastCancel.All))
+            {
+                ended = true;
+            }
+
+            return ended && context.Command.AttackDown;
+        }
+
+        private void RememberAttackPress(CharacterSimulationContext context)
+        {
+            if (context.SuppressAttack || context.Command.AttackCancelled)
+            {
+                this.bufferedAttack = false;
+                return;
+            }
+
+            if (context.Command.AttackDown && this.IsCastBusy)
+            {
+                this.bufferedAttack = true;
+            }
+        }
+
+        /// <summary>
+        /// One remembered Attack press becomes a press on the first idle frame after dash and backstep.
+        /// </summary>
+        private bool ArmBufferedPress(CharacterSimulationContext context)
+        {
+            if (!this.bufferedAttack
+                || this.IsCastBusy
+                || context.SuppressAttack
+                || this.HoldBufferedAttack(context)
+                || (this.charge != null && this.charge.IsHolding))
+            {
+                return false;
+            }
+
+            this.bufferedAttack = false;
+            var command = context.Command;
+            command.AttackDown = true;
+            context.Command = command;
+            return true;
+        }
+
+        private bool HoldBufferedAttack(CharacterSimulationContext context)
+        {
+            if (context.CancelWeaponCast == WeaponCastCancel.All)
+            {
+                return true;
+            }
+
+            var dash = this.GetComponent<DashModule>();
+            if (dash != null && dash.isActiveAndEnabled && dash.IsDashing)
+            {
+                return true;
+            }
+
+            var backstep = this.GetComponent<BackstepModule>();
+            return backstep != null && backstep.isActiveAndEnabled && backstep.IsBackstepping;
         }
 
         /// <summary>
