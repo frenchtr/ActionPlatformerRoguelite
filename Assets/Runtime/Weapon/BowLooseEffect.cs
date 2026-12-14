@@ -24,9 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var direction = context.AimData.Direction.sqrMagnitude > 0.0001f
                 ? context.AimData.Direction.normalized
                 : Vector3.right;
-            // The shaft is centered on the aim point. Leave that point at the tail so the
-            // arrow starts in front of the body instead of running back through the head.
-            var origin = context.AimData.Origin + (direction * 0.65f);
+            // The projectile sits on the fletching. Put that nock at the bow, clear of the chest.
+            var origin = context.AimData.Origin + (direction * 0.85f);
             var shake = this.GetComponent<ImpactShakeEffect>();
             var audio = this.GetComponent<BowFeedbackAudio>();
             audio?.PlayRelease();

@@ -39,6 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private float age;
         private bool despawned;
         private bool pierces;
+        private float hitLead;
 
         public float Damage => this.damage;
 
@@ -52,9 +53,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 : Vector3.right;
             go.transform.position = launch.Origin;
             go.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            var nocked = false;
             if (launch.Visual != null)
             {
-                MountVisual(go.transform, launch.Visual);
+                nocked = MountVisual(go.transform, launch.Visual);
             }
             else
             {
@@ -88,6 +90,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             arrow.impactCue = launch.ImpactCue;
             arrow.surfaceCue = launch.SurfaceCue;
             arrow.pierces = launch.Pierces;
+            arrow.hitLead = nocked ? ShaftLength * 0.5f : 0f;
             return arrow;
         }
 
@@ -136,7 +139,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         private bool TryHit()
         {
             var count = Physics.OverlapBoxNonAlloc(
-                this.transform.position,
+                this.transform.position + (this.direction * this.hitLead),
                 this.hitboxSize * 0.5f,
                 Hits,
                 Quaternion.identity,
@@ -291,7 +294,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             renderer.sharedMaterial = material;
         }
 
-        private static void MountVisual(Transform root, GameObject prefab)
+        private static bool MountVisual(Transform root, GameObject prefab)
         {
             var visual = Object.Instantiate(prefab, root, false);
             visual.name = prefab.name;
@@ -302,26 +305,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 DestroyObject(colliders[i]);
             }
 
-            AimShaftAlongForward(visual.transform);
+            return AimShaftAlongForward(visual.transform);
         }
 
+        private const float ShaftLength = 0.7f;
+
         /// <summary>
-        /// The Archer arrow is not modeled along forward. Turn it so the narrow head
-        /// leads, the fletching trails, and the shaft is centered on the hit.
+        /// The Archer mesh is a long ribbon and is not modeled along forward. Fit it to
+        /// a nocked arrow, point the narrow head forward, and park the fletching on the projectile.
         /// </summary>
-        private static void AimShaftAlongForward(Transform visual)
+        private static bool AimShaftAlongForward(Transform visual)
         {
             var points = new List<Vector3>(64);
             CollectLocalPoints(visual, points);
             if (!TryShaftEnds(points, out var head, out var tail))
             {
-                return;
+                return false;
             }
 
             var shaft = head - tail;
-            visual.localRotation = Quaternion.FromToRotation(shaft, Vector3.forward);
-            var midpoint = (head + tail) * 0.5f;
-            visual.localPosition = -(visual.localRotation * midpoint);
+            var length = shaft.magnitude;
+            if (length < 0.0001f)
+            {
+                return false;
+            }
+
+            var fit = ShaftLength / length;
+            var aim = Quaternion.FromToRotation(shaft, Vector3.forward);
+            visual.localScale = Vector3.one * fit;
+            visual.localRotation = aim;
+            visual.localPosition = -(aim * (tail * fit));
+            return true;
         }
 
         private static void CollectLocalPoints(Transform visual, List<Vector3> points)
