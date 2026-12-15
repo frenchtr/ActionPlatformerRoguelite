@@ -197,6 +197,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void TightPurse_OpensAShareForThePricierCore()
+        {
+            var cheap = new GameObject("cheap");
+            var pricey = new GameObject("pricey");
+            try
+            {
+                // TeachingHorde shape: budget 3, three points (slot cap 1). A rising drip of
+                // 1-point shares must not strand the cost-2 flanker core.
+                var waves = FormationSchedule.Build(
+                    new[] { Required(cheap), Required(pricey) },
+                    Catalog(cheap, 1, pricey, 2),
+                    walletCurrent: 8,
+                    maximumBudget: 3,
+                    pointCount: 3);
+
+                var sawPricey = false;
+                var spent = 0;
+                for (var i = 0; i < waves.Length; i++)
+                {
+                    spent += waves[i].Spent;
+                    for (var p = 0; p < waves[i].Prefabs.Length; p++)
+                    {
+                        if (waves[i].Prefabs[p] == pricey)
+                        {
+                            sawPricey = true;
+                        }
+                    }
+                }
+
+                Assert.That(sawPricey, Is.True);
+                Assert.That(spent, Is.EqualTo(3));
+            }
+            finally
+            {
+                Object.DestroyImmediate(cheap);
+                Object.DestroyImmediate(pricey);
+            }
+        }
+
+        [Test]
         public void UnsetMaximum_SpendsTheWallet()
         {
             var slash = new GameObject("slash");

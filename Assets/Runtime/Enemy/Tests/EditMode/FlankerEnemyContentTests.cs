@@ -108,6 +108,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
             Assert.That(waves[0].Prefabs, Does.Contain(flanker));
         }
 
+        [Test]
+        public void FormationSchedule_TeachingPurse_PlacesTheFlanker()
+        {
+            var flanker = LoadPrefab();
+            var formation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
+            var meleeFormation = AssetDatabase.LoadAssetAtPath<Formation>(
+                "Assets/Runtime/Room/Formations/Formation_Melee.asset");
+            var table = AssetDatabase.LoadAssetAtPath<SpawnTable>(SpawnTablePath);
+
+            // Matches EnchantedForestTraining / TeachingHorde: max 3, three spawn points.
+            var waves = FormationSchedule.Build(
+                new[] { meleeFormation, formation },
+                table.Entries,
+                walletCurrent: 8,
+                maximumBudget: 3,
+                pointCount: 3);
+
+            Assert.That(waves, Is.Not.Empty);
+            var sawFlanker = false;
+            for (var i = 0; i < waves.Length; i++)
+            {
+                for (var p = 0; p < waves[i].Prefabs.Length; p++)
+                {
+                    if (waves[i].Prefabs[p] == flanker)
+                    {
+                        sawFlanker = true;
+                    }
+                }
+            }
+
+            Assert.That(sawFlanker, Is.True);
+        }
+
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_01.unity")]
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_02.unity")]
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_03.unity")]
