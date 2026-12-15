@@ -16,9 +16,10 @@ public static class WireEnchantedForestTraining
     // Recipe + EditorBuildSettings keep scene name TeachingHorde.
     const string GameplayScenePath = "Assets/Scenes/Gameplay/Rooms/TeachingHorde.unity";
 
-    // Match Gate/Shop Travis mid-chain coupler span — art HalfWidth stays at ±20.
-    const float CouplerX = 60f;
-    const float EnterX = 120f;
+    // Couplers sit on the outer footpath tiles so the passage floor meets the path.
+    const float CouplerWest = 21f;
+    const float CouplerEast = 20f;
+    const float EnterX = 42f;
     const float EnterY = 10f;
     const float EnterZ = 24f;
     const float HalfWidth = 20f;
@@ -57,8 +58,8 @@ public static class WireEnchantedForestTraining
 
         var couplers = new GameObject("Couplers");
         couplers.transform.SetParent(root.transform, false);
-        var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerX, 0f, 0f));
-        var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerX, 0f, 0f));
+        var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerWest, 0f, 0f));
+        var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerEast, 0f, 0f));
         var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
         var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
 
@@ -125,8 +126,8 @@ public static class WireEnchantedForestTraining
         }
 
         report.Append("prefab=").Append(PrefabPath);
-        report.Append(" west=").Append(-CouplerX);
-        report.Append(" east=").Append(CouplerX);
+        report.Append(" west=").Append(-CouplerWest);
+        report.Append(" east=").Append(CouplerEast);
         report.Append(" snap=±").Append(HalfWidth);
         report.Append(" enter=").Append(EnterX).Append('x').Append(EnterY).Append('x').Append(EnterZ);
         report.Append(" director=").Append(director != null);
