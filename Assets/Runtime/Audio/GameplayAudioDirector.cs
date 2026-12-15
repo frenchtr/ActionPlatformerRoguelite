@@ -403,7 +403,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 return;
             }
 
-            this.Play(this.ResolveImpactCue(signal.MoveId));
+            var impact = this.ResolveImpactCue(signal.MoveId);
+            if (impact != null)
+            {
+                this.Play(impact);
+            }
         }
 
         private void OnDoorOpening(DoorOpeningSignal signal)
@@ -516,6 +520,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 CombatMoveId.SlamBarrage => this.impactSlam,
                 CombatMoveId.BeamAttack => this.impactBeam,
                 CombatMoveId.Warp => this.impactWarp,
+                CombatMoveId.RangedShot => null,
+                CombatMoveId.FlankStrike => this.impactSlash,
                 _ => this.impactSlash,
             };
         }

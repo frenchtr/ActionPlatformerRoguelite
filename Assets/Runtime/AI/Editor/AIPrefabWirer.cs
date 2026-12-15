@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using System.IO;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
@@ -12,6 +13,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using Unity.Behavior;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -27,16 +29,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
     {
         private const string MeleeEnemyPrefabPath = "Assets/Runtime/Enemy/MeleeEnemy.prefab";
         private const string FlankerEnemyPrefabPath = "Assets/Runtime/Enemy/FlankerEnemy.prefab";
+        private const string RangedEnemyPrefabPath = "Assets/Runtime/Enemy/RangedEnemy.prefab";
         private const string ElitePrefabPath = "Assets/Runtime/Elite/Elite.prefab";
         private const string BossPrefabPath = "Assets/Runtime/Boss/Boss.prefab";
         private const string SpawnTablePath = "Assets/Runtime/Room/SpawnTable.asset";
         private const string FormationFlankPath = "Assets/Runtime/Room/Formations/Formation_Flank.asset";
         private const string FormationMeleePath = "Assets/Runtime/Room/Formations/Formation_Melee.asset";
+        private const string RangedMixFormationPath = "Assets/Runtime/Room/Formations/Formation_RangedMix.asset";
+        private const string Combat02ScenePath = "Assets/Scenes/Gameplay/Rooms/Combat_02.unity";
+        private const string MeleeFormationGuid = "f6a7b8c9d0e14f2a3b4c5d6e7f8091a2";
+        private const string BowPrefabPath = "Assets/Runtime/Weapon/Bow.prefab";
 
+        // Combat_02 is owned by Formation_RangedMix; keep flank on the other horde rooms.
         private static readonly string[] FlankCombatRoomPaths =
         {
             "Assets/Scenes/Gameplay/Rooms/Combat_01.unity",
-            "Assets/Scenes/Gameplay/Rooms/Combat_02.unity",
             "Assets/Scenes/Gameplay/Rooms/Combat_03.unity",
             "Assets/Scenes/Gameplay/Rooms/Combat_04.unity",
             "Assets/Scenes/Gameplay/Rooms/Combat_05.unity",
@@ -106,6 +113,273 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[AIPrefabWirer] Successfully rewired MeleeEnemy, FlankerEnemy, Elite, and Boss prefabs.");
+        }
+
+        public static void WireRangedEnemyFromBatch()
+        {
+            AIGraphBuilder.BuildRangedChaffFromBatch();
+
+            var signalBus = LoadAssetByGuid<ScriptableSignalBus>(SignalBusGuid);
+            var playerService = LoadAssetByGuid<ScriptablePlayerService>(PlayerServiceGuid);
+            var telegraphMat = LoadAssetByGuid<Material>(TelegraphMatGuid);
+            WireRangedEnemy(signalBus, playerService, telegraphMat);
+
+            var rangedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RangedEnemyPrefabPath);
+            var meleePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MeleeEnemyPrefabPath);
+            if (rangedPrefab == null || meleePrefab == null)
+            {
+                throw new InvalidOperationException("Ranged or melee prefab failed to load after wiring.");
+            }
+
+            EnsureSpawnCost(rangedPrefab, 1);
+            var formation = EnsureRangedMix(rangedPrefab, meleePrefab);
+            PointCombat02At(formation);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[AIPrefabWirer] Wired RangedEnemy, Formation_RangedMix, and Combat_02.");
+        }
+
+        private static void WireRangedEnemy(
+            ScriptableSignalBus signalBus,
+            ScriptablePlayerService playerService,
+            Material telegraphMat)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(RangedEnemyPrefabPath) == null)
+            {
+                if (!AssetDatabase.CopyAsset(MeleeEnemyPrefabPath, RangedEnemyPrefabPath))
+                {
+                    throw new InvalidOperationException($"Failed to copy {MeleeEnemyPrefabPath} to {RangedEnemyPrefabPath}.");
+                }
+            }
+
+            var root = PrefabUtility.LoadPrefabContents(RangedEnemyPrefabPath);
+            try
+            {
+                root.name = "RangedEnemy";
+                var slash = root.GetComponent<MeleeSlashBehaviour>();
+                if (slash != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(slash);
+                }
+
+                var gfx = root.transform.Find("GFX");
+                var bodyRenderer = ActiveBodyRenderer(gfx);
+                var slashVisual = root.transform.Find("SlashVisual");
+                var slashRenderer = slashVisual != null ? slashVisual.GetComponent<Renderer>() : null;
+                var telegraphVisual = EnsureTelegraphVisualChild(root.transform, telegraphMat);
+                var telegraphRenderer = telegraphVisual.GetComponent<Renderer>();
+
+                var movement = GetOrAdd<CharacterMovementController>(root);
+                var motor = root.GetComponent("KinematicCharacterMotor");
+                var moveModule = GetOrAdd<MoveModule>(root);
+                var jumpModule = GetOrAdd<JumpModule>(root);
+                var bridge = GetOrAdd<AICommandBridge>(root);
+                var motionModule = GetOrAdd<AIMotionModule>(root);
+                GetOrAdd<StuckSensor>(root);
+
+                ConfigureMoveModule(moveModule, maxSpeed: 3.5f, sharpness: 15f, airAccel: 40f);
+                ConfigureEnemyJump(jumpModule);
+                ConfigureMovementController(movement, motor, bridge, gfx, ignoreOtherMotors: true, moveModule, motionModule, jumpModule);
+                ConfigureBridgeAndMotion(bridge, motionModule, movement, moveModule, motor);
+
+                var health = GetOrAdd<HealthBehaviour>(root);
+                GetOrAdd<RiposteVulnerabilityBehaviour>(root);
+                var killable = GetOrAdd<KillableBehaviour>(root);
+                SetSerializedBool(killable, "destroyOnKill", false);
+
+                var enemyDeath = GetOrAdd<EnemyDeath>(root);
+                ConfigureEnemyDeath(enemyDeath, health, signalBus);
+
+                var agent = GetOrAdd<BehaviorGraphAgent>(root);
+                var targetSensor = GetOrAdd<PlayerTargetSensor>(root);
+                var arenaSensor = GetOrAdd<ArenaBoundsSensor>(root);
+                var phaseProfile = GetOrAdd<CombatPhaseProfile>(root);
+                var phaseSensor = GetOrAdd<CombatPhaseSensor>(root);
+                var squadSensor = GetOrAdd<SquadMemberSensor>(root);
+                var instanceConfig = GetOrAdd<AIEntityInstanceConfig>(root);
+
+                ConfigureSensors(agent, targetSensor, arenaSensor, phaseSensor, squadSensor, phaseProfile,
+                    movement, health, playerService, arenaFallbackHalfWidth: 10f, arenaEdgeMargin: 1.0f);
+                phaseProfile.Configure(0.8f, CombatPhaseProfile.CreateFlatDefaults());
+                EditorUtility.SetDirty(phaseProfile);
+
+                var telegraph = GetOrAdd<AttackTelegraphVisual>(root);
+                ConfigureTelegraphVisual(telegraph, telegraphVisual, telegraphRenderer);
+
+                var feedback = GetOrAdd<AttackActiveFeedback>(root);
+                ConfigureActiveFeedback(feedback, slashVisual, slashRenderer, bodyRenderer);
+
+                var hitFlash = GetOrAdd<DamageHitFlash>(root);
+                ConfigureHitFlash(hitFlash, health, signalBus);
+
+                var patrol = GetOrAdd<PatrolBehaviour>(root);
+                SetSerializedEnum(patrol, "facingPolicy", (int)VerbFacingPolicy.None);
+                SetSerializedObjectRef(patrol, "commandBridge", bridge);
+                SetSerializedObjectRef(patrol, "motionModule", motionModule);
+                SetSerializedFloat(patrol, "patrolHalfWidth", 2f);
+                SetSerializedInt(patrol, "initialFacingSign", 1);
+                SetSerializedBool(patrol, "reverseOnWallHit", true);
+
+                var chase = GetOrAdd<ChaseBehaviour>(root);
+                SetSerializedObjectRef(chase, "commandBridge", bridge);
+                SetSerializedObjectRef(chase, "targetSensor", targetSensor);
+                SetSerializedFloat(chase, "defaultStoppingDistance", 0.75f);
+
+                var shot = GetOrAdd<RangedShotBehaviour>(root);
+                ConfigureCombatBase(shot, bridge, motionModule, targetSensor, arenaSensor, phaseProfile, telegraph, feedback, health);
+                SetSerializedBool(shot, "isParryable", true);
+                SetSerializedFloat(shot, "telegraphDuration", 0.4f);
+                SetSerializedFloat(shot, "activeDuration", 0.15f);
+                SetSerializedFloat(shot, "recoveryDuration", 0.7f);
+                SetSerializedFloat(shot, "charge", 1f);
+                SetSerializedVector3(shot, "laneSize", new Vector3(16f, 0.35f, 0.5f));
+                SetSerializedVector3(shot, "laneOffset", new Vector3(8.4f, 1f, 0f));
+                SetSerializedObjectRef(shot, "bowPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(BowPrefabPath));
+
+                if (gfx != null)
+                {
+                    RemovePlaceholderBow(gfx);
+                }
+
+                var shellGraph = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.EntityShellGraphPath);
+                var brain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.RangedChaffArchetypePath);
+                if (shellGraph == null || brain == null)
+                {
+                    throw new InvalidOperationException("Ranged chaff graph or entity shell failed to load.");
+                }
+
+                var idle = root.GetComponent<PatrolBehaviour>();
+                ConfigureInstanceAndAgent(
+                    instanceConfig,
+                    agent,
+                    root,
+                    shellGraph,
+                    brainGraph: brain,
+                    phaseTransitionVerb: null,
+                    idleVerb: idle,
+                    aggroRange: 16f,
+                    meleeRange: 4.5f,
+                    longRange: 12f,
+                    lowHealthThreshold: 0.25f,
+                    restDuration: 0.8f);
+
+                PrefabUtility.SaveAsPrefabAsset(root, RangedEnemyPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void RemovePlaceholderBow(Transform gfx)
+        {
+            var placeholder = gfx.Find("Bow");
+            if (placeholder == null || placeholder.GetComponentInChildren<BowLooseEffect>(true) != null)
+            {
+                return;
+            }
+
+            UnityEngine.Object.DestroyImmediate(placeholder.gameObject);
+        }
+
+        private static void EnsureSpawnCost(GameObject prefab, int cost)
+        {
+            var table = AssetDatabase.LoadAssetAtPath<SpawnTable>(SpawnTablePath);
+            if (table == null)
+            {
+                throw new InvalidOperationException($"Missing spawn table at {SpawnTablePath}.");
+            }
+
+            var serialized = new SerializedObject(table);
+            var entries = serialized.FindProperty("entries");
+            for (var i = 0; i < entries.arraySize; i++)
+            {
+                var entry = entries.GetArrayElementAtIndex(i);
+                if (entry.FindPropertyRelative("Prefab").objectReferenceValue == prefab)
+                {
+                    entry.FindPropertyRelative("Cost").intValue = cost;
+                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(table);
+                    return;
+                }
+            }
+
+            var index = entries.arraySize;
+            entries.arraySize = index + 1;
+            var added = entries.GetArrayElementAtIndex(index);
+            added.FindPropertyRelative("Prefab").objectReferenceValue = prefab;
+            added.FindPropertyRelative("Cost").intValue = cost;
+            added.FindPropertyRelative("Priority").intValue = 1;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(table);
+        }
+
+        private static Formation EnsureRangedMix(GameObject rangedPrefab, GameObject meleePrefab)
+        {
+            var formation = AssetDatabase.LoadAssetAtPath<Formation>(RangedMixFormationPath);
+            if (formation == null)
+            {
+                formation = ScriptableObject.CreateInstance<Formation>();
+                AssetDatabase.CreateAsset(formation, RangedMixFormationPath);
+            }
+
+            formation.name = "Formation_RangedMix";
+            var serialized = new SerializedObject(formation);
+            var members = serialized.FindProperty("members");
+            members.arraySize = 2;
+            WriteMember(members.GetArrayElementAtIndex(0), rangedPrefab, required: false, ratio: 1);
+            WriteMember(members.GetArrayElementAtIndex(1), meleePrefab, required: false, ratio: 2);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(formation);
+            return formation;
+        }
+
+        private static void WriteMember(SerializedProperty member, GameObject prefab, bool required, int ratio)
+        {
+            member.FindPropertyRelative("Prefab").objectReferenceValue = prefab;
+            member.FindPropertyRelative("Required").boolValue = required;
+            member.FindPropertyRelative("Ratio").intValue = ratio;
+        }
+
+        private static void PointCombat02At(Formation formation)
+        {
+            EditorSceneManager.OpenScene(Combat02ScenePath, OpenSceneMode.Single);
+            var director = UnityEngine.Object.FindAnyObjectByType<RoomWaveDirector>();
+            if (director == null)
+            {
+                throw new InvalidOperationException($"No RoomWaveDirector in {Combat02ScenePath}.");
+            }
+
+            var ranged = AssetDatabase.LoadAssetAtPath<Formation>(RangedMixFormationPath);
+            var flank = AssetDatabase.LoadAssetAtPath<Formation>(FormationFlankPath);
+            var melee = AssetDatabase.LoadAssetAtPath<Formation>(FormationMeleePath);
+            if (ranged == null || melee == null)
+            {
+                throw new InvalidOperationException("Missing ranged or melee formation while fielding Combat_02.");
+            }
+
+            var so = new SerializedObject(director);
+            var formations = so.FindProperty("formations");
+            formations.ClearArray();
+            formations.InsertArrayElementAtIndex(0);
+            formations.GetArrayElementAtIndex(0).objectReferenceValue = ranged;
+            if (flank != null)
+            {
+                formations.InsertArrayElementAtIndex(1);
+                formations.GetArrayElementAtIndex(1).objectReferenceValue = flank;
+                formations.InsertArrayElementAtIndex(2);
+                formations.GetArrayElementAtIndex(2).objectReferenceValue = melee;
+            }
+            else
+            {
+                formations.InsertArrayElementAtIndex(1);
+                formations.GetArrayElementAtIndex(1).objectReferenceValue = melee;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(director);
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
         }
 
         private static void WireMeleeEnemy(
@@ -1123,6 +1397,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
             RelinkPrefab(ElitePrefabPath, shell, eliteBrain);
             RelinkPrefab(BossPrefabPath, shell, bossBrain);
+            var rangedBrain = AssetDatabase.LoadAssetAtPath<BehaviorGraph>(AIGraphBuilder.RangedChaffArchetypePath);
+            if (rangedBrain != null && AssetDatabase.LoadAssetAtPath<GameObject>(RangedEnemyPrefabPath) != null)
+            {
+                RelinkPrefab(RangedEnemyPrefabPath, shell, rangedBrain);
+            }
+
             AssetDatabase.SaveAssets();
         }
 
