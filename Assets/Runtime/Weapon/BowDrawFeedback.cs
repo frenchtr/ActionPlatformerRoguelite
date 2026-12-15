@@ -24,6 +24,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         public int MaxHoldShakes { get; private set; }
 
+        public int ReleaseShakes { get; private set; }
+
+        public float LastShakeForce { get; private set; }
+
         public float ShownLength => this.marker != null && this.marker.gameObject.activeSelf
             ? this.marker.localScale.x
             : 0f;
@@ -51,7 +55,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
         private void PulseHoldShake(ChargeOnHoldTrigger trigger, float deltaTime)
         {
-            if (trigger.ChargeLevel < 1f)
+            var charge = Mathf.Clamp01(trigger.ChargeLevel);
+            if (charge <= 0f)
             {
                 this.holdShakeDebt = 0f;
                 return;
@@ -66,9 +71,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
 
             this.holdShakeDebt = 0f;
             this.MaxHoldShakes++;
+            this.PublishShake(this.holdShakeForce * charge);
+        }
+
+        /// <summary>One charge-scaled kick when the arrow leaves the string.</summary>
+        public void ReleaseImpulse(float charge)
+        {
+            var force = this.holdShakeForce * Mathf.Clamp01(charge);
+            this.LastShakeForce = force;
+            if (force <= 0f)
+            {
+                return;
+            }
+
+            this.ReleaseShakes++;
+            this.PublishShake(force);
+        }
+
+        private void PublishShake(float force)
+        {
+            this.LastShakeForce = force;
             var shake = this.GetComponent<ImpactShakeEffect>();
             var bus = shake != null ? shake.Bus : null;
-            if (bus == null || this.holdShakeForce <= 0f)
+            if (bus == null || force <= 0f)
             {
                 return;
             }
@@ -77,7 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             {
                 Source = this.GetComponentInParent<WeaponModule>(),
                 Target = this.GetComponentInParent<IHasHealth>(),
-                Force = this.holdShakeForce,
+                Force = force,
             });
         }
 

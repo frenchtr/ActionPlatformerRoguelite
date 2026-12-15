@@ -119,17 +119,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.ClearPassThrough();
                 this.clearanceTimeRemaining = -1f;
             }
+
+            if (this.CanBeginBackstep(context))
+            {
+                context.RequestWeaponCastCancel(WeaponCastCancel.All);
+            }
         }
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
-            var rules = this.GetComponent<BoonRulesBehaviour>();
-            if (!this.IsBackstepping
-                && context.Command.BackstepDown
-                && this.cooldownRemaining <= 0f
-                && this.CanBackstep(context)
-                && !this.IsDashInProgress()
-                && (rules == null || !rules.IsLocked(VerbLock.Backstep)))
+            if (this.CanBeginBackstep(context))
             {
                 this.BeginBackstep(context);
             }
@@ -170,6 +169,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool CanBackstep(CharacterSimulationContext context)
         {
             return context.Motor.IsStableOnGround || this.airBackstepAvailable;
+        }
+
+        private bool CanBeginBackstep(CharacterSimulationContext context)
+        {
+            if (this.IsBackstepping
+                || !context.Command.BackstepDown
+                || this.cooldownRemaining > 0f
+                || !this.CanBackstep(context)
+                || this.IsDashInProgress())
+            {
+                return false;
+            }
+
+            var rules = this.GetComponent<BoonRulesBehaviour>();
+            return rules == null || !rules.IsLocked(VerbLock.Backstep);
         }
 
         private bool IsDashInProgress()

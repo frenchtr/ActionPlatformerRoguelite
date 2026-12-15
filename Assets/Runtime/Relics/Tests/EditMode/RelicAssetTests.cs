@@ -80,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
         {
             var relic = Load("Blood Price.asset");
             AssertIdentity(relic, "blood-price", false);
-            Assert.That(relic.DisplayName, Is.EqualTo("Blood Pact"));
+            Assert.That(relic.DisplayName, Is.EqualTo("Hemomancer"));
             Assert.That(relic.Effects.Count, Is.EqualTo(2));
             Assert.That(relic.Effects[0], Is.InstanceOf<ConvertAbilityCostToHealthEffectTemplate>());
             var damage = relic.Effects[1] as ModifyStatEffectTemplate;

@@ -298,6 +298,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
         }
 
+        /// <summary>
+        /// Ends windup or recovery this frame. The active hit ends only when
+        /// <paramref name="includeActive"/> is set, and a cancelled delivery does not enter recovery.
+        /// </summary>
+        public bool CancelCast(bool includeActive)
+        {
+            this.EnsureWired();
+            if (this.state == AbilityState.Idle)
+            {
+                return false;
+            }
+
+            if (!includeActive
+                && (this.state == AbilityState.Firing || this.state == AbilityState.Channeling))
+            {
+                return false;
+            }
+
+            if (this.state == AbilityState.Windup)
+            {
+                this.CancelWindup("cancelled");
+                return true;
+            }
+
+            if (this.state == AbilityState.Recovery)
+            {
+                this.context.WasCancelled = true;
+                this.context.CancelReason = "cancelled";
+                this.ExitRecovery();
+                this.EndCast(cancelled: true);
+                return true;
+            }
+
+            this.context.WasCancelled = true;
+            this.context.CancelReason = "cancelled";
+            this.delivery?.Stop(this.context);
+            if (this.state != AbilityState.Idle)
+            {
+                this.EndCast(cancelled: true);
+            }
+
+            return true;
+        }
+
         public void ResolveTargets(AbilityContext ctx)
         {
             ctx.Phase = AbilityPhase.Resolving;

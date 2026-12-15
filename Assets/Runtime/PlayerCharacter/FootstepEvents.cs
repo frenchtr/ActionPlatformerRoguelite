@@ -4,8 +4,11 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     /// <summary>
-    /// Mecanim delivers <c>FootL</c> and <c>FootR</c> to the GameObject that owns the Animator.
-    /// Each call plays the shared footstep cue at this transform, in 3D.
+    /// Mecanim delivers clip events to the GameObject that owns the Animator.
+    /// <c>FootL</c> and <c>FootR</c> play the shared footstep cue at this transform, in 3D.
+    /// <c>Hit</c>, <c>Land</c>, <c>Shoot</c>, and <c>WeaponSwitch</c> are received here so
+    /// the imported clips do not log a missing receiver. Strike, travel, and the equipped
+    /// weapon stay on their modules.
     /// </summary>
     public sealed class FootstepEvents : MonoBehaviour
     {
@@ -36,10 +39,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         }
 
         /// <summary>
+        /// Attack clips mark the strike with Hit. Damage stays on the weapon module.
+        /// </summary>
+        public void Hit()
+        {
+        }
+
+        /// <summary>
+        /// Dash and hop clips mark the plant with Land. Travel stays on the motor.
+        /// </summary>
+        public void Land()
+        {
+        }
+
+        /// <summary>
         /// The archer release clips mark the loose with a Shoot event. The arrow itself
-        /// fires when Attack is released, so this only keeps the event from logging a missing receiver.
+        /// fires when Attack is released.
         /// </summary>
         public void Shoot()
+        {
+        }
+
+        /// <summary>
+        /// Sheath clips mark the swap with WeaponSwitch. The equipped weapon stays on the weapon module.
+        /// </summary>
+        public void WeaponSwitch()
         {
         }
 

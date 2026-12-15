@@ -41,6 +41,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
         [SerializeField]
         private float ruleSecondary;
         [SerializeField]
+        private int maxStacks = 1;
+        [SerializeField]
+        private BoonRarity rarity = BoonRarity.Uncommon;
+        [SerializeField]
+        private BoonRankMode rankMode;
+        [SerializeField]
+        private float[] rankValues = System.Array.Empty<float>();
+        [SerializeField]
+        private string rankDescriptionFormat;
+        [SerializeField]
         private WeaponOfferFilter weaponFilter;
         [SerializeField]
         private VerbLock requiresVerb;
@@ -78,14 +88,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
 
         public IReadOnlyList<BuildTag> Drop => this.drop ?? System.Array.Empty<BuildTag>();
 
+        public BoonRarity Rarity => this.rarity;
+
+        /// <summary>
+        /// A missing cap stays a single take. Authored caps, including Mana Barrier's four ranks, win.
+        /// </summary>
+        public int RankCap => this.maxStacks <= 0 ? 1 : this.maxStacks;
+
+        public BoonRankMode RankMode => this.rankMode;
+
+        public IReadOnlyList<float> RankValues => this.rankValues ?? System.Array.Empty<float>();
+
+        public string DescribeRank(int rank)
+        {
+            return BoonRankText.Describe(
+                this.Description,
+                this.rankDescriptionFormat,
+                this.rankMode,
+                this.rankValues,
+                rank);
+        }
+
         public bool CanApply(IRunHost host)
         {
-            if (host == null || !host.TryGet<IRelicInventory>(out var inventory))
+            if (host == null || !host.TryGet<IRelicInventory>(out _))
             {
                 return false;
             }
 
-            return !inventory.Owns(this)
+            return this.TakenRank(host) < this.RankCap
                 && OfferingPrerequisiteRules.Allows(this.prerequisites, host)
                 && BoonOfferRules.Allows(
                     host,
@@ -104,22 +135,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics
                 return;
             }
 
-            if (!inventory.TryAdd(this))
+            if (!this.CanApply(host))
             {
                 return;
             }
 
-            this.OnAcquired(host);
+            var next = this.TakenRank(host) + 1;
+            if (!inventory.Owns(this) && !inventory.TryAdd(this))
+            {
+                return;
+            }
+
+            this.ApplyRank(host, next);
+            BoonOfferRules.Note(host, this, this.RankCap);
         }
 
         public void OnAcquired(IRunHost host)
+        {
+            this.ApplyRank(host, 1);
+        }
+
+        private int TakenRank(IRunHost host)
+        {
+            var rank = BoonOfferRules.StackCount(host, this);
+            if (rank < 1
+                && host.TryGet<IRelicInventory>(out var inventory)
+                && inventory.Owns(this))
+            {
+                return 1;
+            }
+
+            return rank;
+        }
+
+        private void ApplyRank(IRunHost host, int rank)
         {
             if (host == null)
             {
                 return;
             }
 
-            EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            var situation = this.rankMode == BoonRankMode.Absolute
+                ? new EffectSituation(host, this, BoonRankText.ValueAt(this.rankValues, rank, 0.5f))
+                : new EffectSituation(host, this);
+            EffectTemplate.InvokeAll(this.effects, situation);
             if (this.rule != BoonRuleId.None && host.TryGet<IBoonRules>(out var rules))
             {
                 rules.Grant(this.rule, this.rulePrimary, this.ruleSecondary);

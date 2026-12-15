@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Kindling
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: kindling
-  displayName: Kindling
-  description: The ability hits for half, then the target burns.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Pyromancer
+  description: The ability deals half damage and burns the target for 5 damage per second for 4 seconds.
+  icon: {fileID: 21300000, guid: acf289201fffe904686ec31f4e65a12d, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 13
@@ -24,3 +24,8 @@ MonoBehaviour:
   weaponFilter: 0
   requiresVerb: 0
   excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

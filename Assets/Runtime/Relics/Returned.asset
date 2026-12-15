@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Returned
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: returned
-  displayName: Returned
-  description: Waiting restores no mana. A riposte gives back a cast and hits twice.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Perfect Riposte
+  description: Mana does not regenerate. A riposte deals double damage and restores 25 mana.
+  icon: {fileID: 21300000, guid: 114116c86c08f6943a1f3c04316db269, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 7
@@ -24,3 +24,8 @@ MonoBehaviour:
   weaponFilter: 0
   requiresVerb: 1
   excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

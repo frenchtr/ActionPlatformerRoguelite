@@ -11,15 +11,22 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
   m_Name: Swift Draw
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings.WeaponDamageUpgradeOffering
-  displayName: Swift Draw
-  description: Reduce attack windup by 0.02 seconds. A bow reaches full draw that much sooner.
-  icon: {fileID: 21300000, guid: 026f4873a9afe1b4fb08bef9617fda7d, type: 3}
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.WeaponDamageBoon
+  displayName: Quick Draw
+  description: Attack windup is 0.02 seconds shorter.
+  icon: {fileID: 21300000, guid: 62d281ec9c1fe1a4ca1517608d64230c, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0
   isUnique: 0
-  tags: []
+  tags:
+  - 4
+  maxStacks: 0
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

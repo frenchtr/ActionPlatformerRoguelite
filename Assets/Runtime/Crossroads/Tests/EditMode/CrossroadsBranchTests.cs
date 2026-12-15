@@ -34,6 +34,98 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
         }
 
         [Test]
+        public void DestinationInteractable_SetHighlighted_TweensFeedbackLightIntensity()
+        {
+            var go = new GameObject("Destination");
+            var lightGo = new GameObject("FeedbackLight");
+            try
+            {
+                lightGo.transform.SetParent(go.transform, false);
+                var light = lightGo.AddComponent<Light>();
+                light.enabled = true;
+                light.intensity = 1.6f;
+
+                var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
+                interactable.SetFeedbackLights(light);
+
+                Assert.That(light.enabled, Is.True, "Path-pad lights stay enabled.");
+                Assert.That(light.intensity, Is.EqualTo(0f).Within(0.001f), "Idle pads sit at idle intensity.");
+
+                interactable.SetHighlighted(true);
+                Assert.That(light.enabled, Is.True);
+                Assert.That(
+                    light.intensity,
+                    Is.EqualTo(1.6f).Within(0.001f),
+                    "Selected path tweens/snaps intensity up to the authored peak.");
+
+                interactable.SetHighlighted(false);
+                Assert.That(light.enabled, Is.True);
+                Assert.That(
+                    light.intensity,
+                    Is.EqualTo(0f).Within(0.001f),
+                    "Unselected path tweens/snaps intensity back to idle.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void DestinationInteractable_SetHighlighted_SnapsRuneTintAlpha()
+        {
+            var go = new GameObject("Destination");
+            var runeGo = new GameObject("Rune");
+            Material material = null;
+            try
+            {
+                runeGo.transform.SetParent(go.transform, false);
+                var shader = Shader.Find("Sprites/Default");
+                Assert.That(shader, Is.Not.Null, "Sprites/Default is required to author a _Color tint.");
+                material = new Material(shader);
+                var authored = new Color(2f, 3f, 4f, 0.25f);
+                material.SetColor("_Color", authored);
+
+                runeGo.AddComponent<ParticleSystem>();
+                var renderer = runeGo.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = material;
+
+                var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
+                interactable.SetRuneRenderers(renderer);
+
+                var idle = ReadRuneTint(renderer);
+                Assert.That(idle.a, Is.EqualTo(0f).Within(0.0001f), "Idle rune tint alpha is cleared.");
+                Assert.That(idle.r, Is.EqualTo(authored.r).Within(0.001f), "Idle fade keeps the authored RGB.");
+
+                interactable.SetHighlighted(true);
+                var selected = ReadRuneTint(renderer);
+                Assert.That(selected.a, Is.EqualTo(authored.a).Within(0.0001f));
+                Assert.That(selected.r, Is.EqualTo(authored.r).Within(0.001f));
+                Assert.That(selected.g, Is.EqualTo(authored.g).Within(0.001f));
+                Assert.That(selected.b, Is.EqualTo(authored.b).Within(0.001f));
+
+                interactable.SetHighlighted(false);
+                Assert.That(ReadRuneTint(renderer).a, Is.EqualTo(0f).Within(0.0001f));
+            }
+            finally
+            {
+                if (material != null)
+                {
+                    Object.DestroyImmediate(material);
+                }
+
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        private static Color ReadRuneTint(ParticleSystemRenderer renderer)
+        {
+            var block = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(block);
+            return block.GetColor("_Color");
+        }
+
+        [Test]
         public void Gate_SetGateKind_Portal_IsPortal()
         {
             var go = new GameObject("PortalGate");

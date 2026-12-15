@@ -13,13 +13,23 @@ MonoBehaviour:
   m_Name: Blood Oak
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: blood-oak
-  displayName: Blood Oak
-  description: Raise maximum health by 25.
-  icon: {fileID: 21300000, guid: fcdea702a441dd046867e164d4e8cfa2, type: 3}
+  displayName: Colossus
+  description: "Maximum health +25, then heal 25."
+  icon: {fileID: 21300000, guid: 0c54efbe8329f1f4f9d049d13f652fd1, type: 3}
   effects:
   - {fileID: 2000000001}
   - {fileID: 2000000002}
   requiresMetaUnlock: 0
+  tags:
+  - 0
+  leanToward: []
+  drop: []
+  maxStacks: 2
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

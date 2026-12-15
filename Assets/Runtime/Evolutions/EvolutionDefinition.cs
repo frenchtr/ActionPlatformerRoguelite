@@ -31,6 +31,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         [SerializeField]
         private EffectTemplate[] effects;
         [SerializeField]
+        private BoonRarity rarity = BoonRarity.Epic;
+        [SerializeField]
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
         [SerializeField]
         private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
@@ -45,6 +47,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
         public Sprite Icon => this.icon;
 
         public BoonKind Kind => BoonKind.Evolve;
+
+        public BoonRarity Rarity => this.rarity;
+
+        public int RankCap => 1;
 
         public EvolutionTarget Target => this.target;
 

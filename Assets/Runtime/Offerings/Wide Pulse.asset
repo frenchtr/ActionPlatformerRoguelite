@@ -12,13 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93b9facdf40e419ba6e0568c808d0462, type: 3}
   m_Name: Wide Pulse
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons.AbilityCooldownBoon
-  displayName: Wide Pulse
-  description: Increase ability radius by 0.2.
-  icon: {fileID: 21300000, guid: 22e23ddea42967c4f81a14090a482da9, type: 3}
+  displayName: Shockwave
+  description: Ability radius +0.2.
+  icon: {fileID: 21300000, guid: 8edcc859063115e40a6d648cac032eec, type: 3}
   effects:
   - {fileID: 2000000001}
   amount: 0
   isUnique: 0
+  tags:
+  - 5
+  maxStacks: 0
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: The Bite
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Relics.RelicDefinition
   id: the-bite
-  displayName: The Bite
-  description: Weapon hits heal for a quarter of the damage. Stillness drinks you, and other healing is thin.
-  icon: {fileID: 21300000, guid: 0a9b69a8638d6de4fb44841bab8c9dc2, type: 3}
+  displayName: Vampirism
+  description: "Weapon hits heal you for 25% of the damage they deal. Other healing is reduced to 15%. If you go 1.4 seconds without a weapon hit, you take 2 damage per second."
+  icon: {fileID: 21300000, guid: 7edea5da28882fc4a970adc1410b1ecc, type: 3}
   effects: []
   requiresMetaUnlock: 0
   rule: 10
@@ -24,3 +24,8 @@ MonoBehaviour:
   weaponFilter: 0
   requiresVerb: 0
   excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

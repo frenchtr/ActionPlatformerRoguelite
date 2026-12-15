@@ -28,6 +28,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         [SerializeField]
         private bool isUnique;
         [SerializeField]
+        private int maxStacks;
+        [SerializeField]
+        private BoonRarity rarity;
+        [SerializeField]
+        private BoonRankMode rankMode;
+        [SerializeField]
+        private float[] rankValues = System.Array.Empty<float>();
+        [SerializeField]
+        private string rankDescriptionFormat;
+        [SerializeField]
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
         [SerializeField]
         private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
@@ -42,6 +52,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         public Sprite Icon => this.icon;
 
         public BoonKind Kind => BoonKind.MaxHealth;
+
+        public BoonRarity Rarity => this.rarity;
+
+        public int RankCap => this.maxStacks > 0 ? this.maxStacks : (this.isUnique ? 1 : 0);
+
+        public BoonRankMode RankMode => this.rankMode;
+
+        public IReadOnlyList<float> RankValues => this.rankValues ?? System.Array.Empty<float>();
+
+        public string DescribeRank(int rank)
+        {
+            return BoonRankText.Describe(
+                this.Description,
+                this.rankDescriptionFormat,
+                this.rankMode,
+                this.rankValues,
+                rank);
+        }
 
         public IReadOnlyList<EffectTemplate> Effects =>
             this.effects ?? System.Array.Empty<EffectTemplate>();
@@ -61,7 +89,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
             }
 
             return UniqueBoonRules.Allows(this.isUnique, this, host)
-                && OfferingPrerequisiteRules.Allows(this.prerequisites, host);
+                && OfferingPrerequisiteRules.Allows(this.prerequisites, host)
+                && BoonOfferRules.Allows(host, this, this.maxStacks, WeaponOfferFilter.Any, null, VerbLock.None, null);
         }
 
         public void Apply(IRunHost host)
@@ -75,6 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
             {
                 EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
                 UniqueBoonRules.MarkTaken(this.isUnique, this, host);
+                BoonOfferRules.Note(host, this, this.maxStacks);
                 return;
             }
 
@@ -86,6 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
             if (this.IncreaseMaximumHealth(recipient))
             {
                 UniqueBoonRules.MarkTaken(this.isUnique, this, host);
+                BoonOfferRules.Note(host, this, this.maxStacks);
             }
         }
 

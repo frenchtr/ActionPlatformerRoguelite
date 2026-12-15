@@ -20,18 +20,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
             var weapon = context.Owner.GetComponent<WeaponModule>()
                 ?? context.Owner.GetComponentInParent<WeaponModule>();
             var damage = (weapon != null ? weapon.Damage.Value : 0f)
-                * Mathf.Lerp(shot.MinDamageFraction, 1f, charge);
+                * shot.DamageFraction(charge);
             var direction = context.AimData.Direction.sqrMagnitude > 0.0001f
-                ? context.AimData.Direction
+                ? context.AimData.Direction.normalized
                 : Vector3.right;
+            // The projectile sits on the fletching. Put that nock at the bow, clear of the chest.
+            var origin = context.AimData.Origin + (direction * 0.85f);
             var shake = this.GetComponent<ImpactShakeEffect>();
             var audio = this.GetComponent<BowFeedbackAudio>();
             audio?.PlayRelease();
             ArrowProjectile.Spawn(new ArrowLaunch
             {
-                Origin = context.AimData.Origin,
+                Origin = origin,
                 Direction = direction,
                 Speed = Mathf.Lerp(shot.MinSpeed, shot.MaxSpeed, charge),
+                DropAcceleration = shot.TapDropAcceleration * (1f - charge),
                 Lifetime = shot.Lifetime,
                 Damage = damage,
                 HitboxSize = shot.HitboxSize,
@@ -44,6 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
                 ImpactCue = audio != null ? audio.ImpactCue : null,
                 SurfaceCue = audio != null ? audio.SurfaceCue : null,
                 Visual = shot.ArrowVisual,
+                Pierces = charge >= 1f,
             });
         }
     }

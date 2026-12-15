@@ -39,6 +39,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         [SerializeField]
         private int maxStacks;
         [SerializeField]
+        private BoonRarity rarity;
+        [SerializeField]
+        private BoonRankMode rankMode;
+        [SerializeField]
+        private float[] rankValues = System.Array.Empty<float>();
+        [SerializeField]
+        private string rankDescriptionFormat;
+        [SerializeField]
         private WeaponOfferFilter weaponFilter;
         [SerializeField]
         private string requiresBoonId;
@@ -62,6 +70,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         public BoonKind Kind => this.kind == 0 ? BoonKind.StatUpgrade : this.kind;
 
         public int MaxStacks => this.maxStacks;
+
+        public BoonRarity Rarity => this.rarity;
+
+        public int RankCap => this.maxStacks > 0 ? this.maxStacks : (this.isUnique ? 1 : 0);
+
+        public BoonRankMode RankMode => this.rankMode;
+
+        public IReadOnlyList<float> RankValues => this.rankValues ?? System.Array.Empty<float>();
+
+        public string DescribeRank(int rank)
+        {
+            return BoonRankText.Describe(
+                this.Description,
+                this.rankDescriptionFormat,
+                this.rankMode,
+                this.rankValues,
+                rank);
+        }
 
         public WeaponOfferFilter WeaponFilter => this.weaponFilter;
 

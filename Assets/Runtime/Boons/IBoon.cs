@@ -22,6 +22,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         /// </summary>
         IReadOnlyList<BuildTag> Tags { get; }
 
+        /// <summary>
+        /// Frame and ceiling. Defaults to Common when a boon has not authored one.
+        /// </summary>
+        BoonRarity Rarity => BoonRarity.Common;
+
+        /// <summary>
+        /// Takes allowed this run. Zero means the boon stacks without a cap.
+        /// </summary>
+        int RankCap => 0;
+
+        BoonRankMode RankMode => BoonRankMode.Additive;
+
+        IReadOnlyList<float> RankValues => System.Array.Empty<float>();
+
+        string DescribeRank(int rank) => this.Description ?? string.Empty;
+
         bool CanApply(IRunHost host);
 
         void Apply(IRunHost host);

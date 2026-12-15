@@ -88,18 +88,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.Offering
             }
 
             CompositeOfferingPool overridePool = null;
+            var encounter = OfferingEncounter.Horde;
             if (this.useEliteRewardPool)
             {
                 overridePool = this.eliteRewardPool;
+                encounter = OfferingEncounter.Elite;
             }
             else if (this.useBossRewardPool)
             {
                 overridePool = this.bossRewardPool;
+                encounter = OfferingEncounter.Boss;
             }
 
             this.useBossRewardPool = false;
             this.useEliteRewardPool = false;
-            this.presenter.OpenChoices(overridePool);
+            this.presenter.OpenChoices(overridePool, encounter);
         }
 
         private void EnsurePresenter()

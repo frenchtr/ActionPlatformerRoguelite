@@ -13,13 +13,17 @@ MonoBehaviour:
   m_Name: Echo Cast
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions.EvolutionDefinition
   id: echo-cast
-  displayName: Echo Cast
-  description: Evolve your ability into a rapid echo (-0.3s cooldown). Requires Swift Mind.
+  displayName: Spell Echo
+  description: Ability cooldown is 0.3 seconds shorter.
   icon: {fileID: 21300000, guid: 10492d3ab5b3c3443ae4c4f89de52caa, type: 3}
   target: 1
   requiredRelicId: swift-mind
   effects:
   - {fileID: 2000000001}
+  tags:
+  - 5
+  rarity: 3
+
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
