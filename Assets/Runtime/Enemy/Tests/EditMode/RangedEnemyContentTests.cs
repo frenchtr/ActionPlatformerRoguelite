@@ -45,6 +45,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
             var config = prefab.GetComponent<AIEntityInstanceConfig>();
             Assert.That(config.IdleVerb, Is.InstanceOf<PatrolBehaviour>());
             Assert.That(AssetDatabase.GetAssetPath(config.BrainGraph), Is.EqualTo(BrainPath));
+            Assert.That(config.LongAttackRange, Is.EqualTo(12f));
+            Assert.That(config.AggroDetectionRange, Is.EqualTo(16f));
+            Assert.That(shotObject.FindProperty("laneSize").vector3Value.x, Is.EqualTo(16f));
+            Assert.That(shotObject.FindProperty("laneOffset").vector3Value.x, Is.EqualTo(8.4f));
 
             var health = new SerializedObject(prefab.GetComponent<HealthBehaviour>());
             Assert.That(health.FindProperty("baseMaximum").floatValue, Is.EqualTo(100f));

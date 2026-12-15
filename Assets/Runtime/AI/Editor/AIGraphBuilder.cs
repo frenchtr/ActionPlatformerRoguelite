@@ -617,7 +617,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         }
 
         /// <summary>
-        /// Horde archer. Walks to a 6m standoff (closing or backing away), then fires.
+        /// Horde archer. Walks to a 12m standoff (closing or backing away), then fires.
         /// Not the elite ranged-pressure tactic: that one beams, warps, and slams.
         /// </summary>
         private static BuiltGraph BuildRangedChaffArchetype(ScriptableObject sharedBlackboard)
@@ -638,7 +638,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             g.SetNodeLocalFloat(chase, "StopDistance", 0.75f);
             g.LinkField(chase, "MaxChaseDistance", AIBlackboardVariableNames.AggroDetectionRange);
             g.SetNodeLocalFloat(chase, "TargetOffsetX", 0f);
-            g.SetNodeLocalFloat(chase, "StandoffDistance", 6f);
+            g.SetNodeLocalFloat(chase, "StandoffDistance", 12f);
 
             var face = g.CreateAction(typeof(FacePlayerAction), new Vector2(420f, 200f), seqOut);
             g.LinkField(face, "Self", AIBlackboardVariableNames.Self);

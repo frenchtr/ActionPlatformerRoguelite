@@ -32,10 +32,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
 
         [Header("Lane")]
         [SerializeField]
-        private Vector3 laneSize = new(8f, 0.35f, 0.5f);
+        private Vector3 laneSize = new(16f, 0.35f, 0.5f);
 
         [SerializeField]
-        private Vector3 laneOffset = new(4.2f, 1f, 0f);
+        private Vector3 laneOffset = new(8.4f, 1f, 0f);
 
         private FacingBoxShape shape;
         private SingleIndicatorDriver indicators;

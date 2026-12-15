@@ -598,7 +598,7 @@ MonoBehaviour:
           m_Value0: 16978908772733677065
           m_Value1: 14019105729936286166
         Name: AggroDetectionRange
-        m_Value: 10
+        m_Value: 16
     - rid: 7632098590824333440
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -614,7 +614,7 @@ MonoBehaviour:
           m_Value0: 10597852435568992704
           m_Value1: 436540271304196806
         Name: LongAttackRange
-        m_Value: 6
+        m_Value: 12
     - rid: 7632098590824333442
       type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -835,9 +835,9 @@ MonoBehaviour:
   idleVerb: {fileID: 8209821379740717727}
   supportVerb: {fileID: 0}
   detonateVerb: {fileID: 0}
-  aggroDetectionRange: 10
+  aggroDetectionRange: 16
   meleeAttackRange: 4.5
-  longAttackRange: 6
+  longAttackRange: 12
   lowHealthThreshold: 0.25
   recoveryRestDuration: 0.8
 --- !u!114 &7100000000000000001
@@ -1000,8 +1000,8 @@ MonoBehaviour:
   recoveryDuration: 0.7
   charge: 1
   bowPrefab: {fileID: 4123456789012345001, guid: a7b8c9d0e1f24345061728394a5b6c7d, type: 3}
-  laneSize: {x: 8, y: 0.35, z: 0.5}
-  laneOffset: {x: 4.2, y: 1, z: 0}
+  laneSize: {x: 16, y: 0.35, z: 0.5}
+  laneOffset: {x: 8.4, y: 1, z: 0}
 --- !u!114 &1841102593110918654
 MonoBehaviour:
   m_ObjectHideFlags: 0

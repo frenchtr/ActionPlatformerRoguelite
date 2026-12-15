@@ -197,8 +197,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 SetSerializedFloat(shot, "activeDuration", 0.15f);
                 SetSerializedFloat(shot, "recoveryDuration", 0.7f);
                 SetSerializedFloat(shot, "charge", 1f);
-                SetSerializedVector3(shot, "laneSize", new Vector3(8f, 0.35f, 0.5f));
-                SetSerializedVector3(shot, "laneOffset", new Vector3(4.2f, 1f, 0f));
+                SetSerializedVector3(shot, "laneSize", new Vector3(16f, 0.35f, 0.5f));
+                SetSerializedVector3(shot, "laneOffset", new Vector3(8.4f, 1f, 0f));
                 SetSerializedObjectRef(shot, "bowPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(BowPrefabPath));
 
                 if (gfx != null)
@@ -222,9 +222,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     brainGraph: brain,
                     phaseTransitionVerb: null,
                     idleVerb: idle,
-                    aggroRange: 10f,
+                    aggroRange: 16f,
                     meleeRange: 4.5f,
-                    longRange: 6f,
+                    longRange: 12f,
                     lowHealthThreshold: 0.25f,
                     restDuration: 0.8f);
 
