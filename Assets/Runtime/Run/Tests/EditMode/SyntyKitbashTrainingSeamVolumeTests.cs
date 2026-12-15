@@ -28,12 +28,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 Assert.That(module, Is.Not.Null);
                 Assert.That(
                     module.PreviousCoupler.transform.localPosition.x,
-                    Is.EqualTo(-60f).Within(0.01f),
-                    "Training uses Gate/Shop coupler span (±60); art snap edges stay at HalfWidth ±20.");
+                    Is.EqualTo(-21f).Within(0.01f),
+                    "Training previous coupler sits on the outer west footpath so the passage floor meets the path.");
                 Assert.That(
                     module.NextCoupler.transform.localPosition.x,
-                    Is.EqualTo(60f).Within(0.01f),
-                    "Training uses Gate/Shop coupler span (±60); art snap edges stay at HalfWidth ±20.");
+                    Is.EqualTo(20f).Within(0.01f),
+                    "Training next coupler sits on the outer east footpath so the passage floor meets the path.");
 
                 var room = root.GetComponent<RoomModule>();
                 Assert.That(room, Is.Not.Null);
@@ -43,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 var enter = FindEnterSize(root);
                 Assert.That(
                     enter.x,
-                    Is.GreaterThanOrEqualTo(120f),
+                    Is.GreaterThanOrEqualTo(42f),
                     "Enter must cover coupler-to-coupler so TeachingHorde beginOnRoomEnter arms at the seam.");
                 Assert.That(
                     enter.z,

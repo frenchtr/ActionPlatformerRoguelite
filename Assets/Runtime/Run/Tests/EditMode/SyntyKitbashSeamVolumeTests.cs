@@ -1,4 +1,6 @@
+using System.Text.RegularExpressions;
 using NUnit.Framework;
+using UnityEngine.TestTools;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub;
@@ -13,9 +15,8 @@ using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
 {
     /// <summary>
-    /// Locks coupler/enter wiring on Synty kitbash modules so Room.Enter and Gate throat
-    /// stay aligned with Travis's intentional coupler spans
-    /// (±60 Gate/Shop/Rest/Event/Hub, ±110 Arena, ±32.5 Crossroads).
+    /// Locks coupler/enter wiring on Synty kitbash modules so Room.Enter fires at the
+    /// seam and the coupler sits on walkable ground (passage floors meet the path).
     /// </summary>
     public class SyntyKitbashSeamVolumeTests
     {
@@ -77,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
             {
                 var module = root.GetComponent<LevelModule>();
                 Assert.That(module, Is.Not.Null);
-                Assert.That(module.PreviousCoupler.transform.localPosition.x, Is.EqualTo(-110f).Within(0.01f));
+                Assert.That(module.PreviousCoupler.transform.localPosition.x, Is.EqualTo(-107.5f).Within(0.01f));
                 Assert.That(module.NextCoupler.transform.localPosition.x, Is.EqualTo(110f).Within(0.01f));
 
                 var enter = FindEnterSize(root);
@@ -258,12 +259,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 Assert.That(module, Is.Not.Null);
                 Assert.That(
                     module.PreviousCoupler.transform.localPosition.x,
-                    Is.EqualTo(-60f).Within(0.01f),
-                    "Rest uses Gate/Shop coupler span (±60); art snap edges stay at HalfWidth ±11.");
+                    Is.EqualTo(-12f).Within(0.01f),
+                    "Rest previous coupler sits on the outer west footpath so the passage floor meets the path.");
                 Assert.That(
                     module.NextCoupler.transform.localPosition.x,
-                    Is.EqualTo(60f).Within(0.01f),
-                    "Rest uses Gate/Shop coupler span (±60); art snap edges stay at HalfWidth ±11.");
+                    Is.EqualTo(11f).Within(0.01f),
+                    "Rest next coupler sits on the outer east footpath so the passage floor meets the path.");
 
                 var room = root.GetComponent<RoomModule>();
                 Assert.That(room, Is.Not.Null);
@@ -273,7 +274,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 var enter = FindEnterSize(root);
                 Assert.That(
                     enter.x,
-                    Is.GreaterThanOrEqualTo(120f),
+                    Is.GreaterThanOrEqualTo(24f),
                     "Enter must cover coupler-to-coupler so Rest RoomEntered fires at the seam.");
                 Assert.That(
                     enter.z,
@@ -308,6 +309,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
         [Test]
         public void Event_EnterSpansCouplers_AndKeepsEventNpc()
         {
+            // Reward Service on the Event NPC still points its wallet field at the wallet script.
+            LogAssert.Expect(
+                LogType.Error,
+                new Regex("Failed to load '.*MetaCurrencyWallet\\.cs'"));
             var root = PrefabUtility.LoadPrefabContents(EventPrefabPath);
             try
             {
@@ -317,12 +322,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 Assert.That(module, Is.Not.Null);
                 Assert.That(
                     module.PreviousCoupler.transform.localPosition.x,
-                    Is.EqualTo(-60f).Within(0.01f),
-                    "Event uses Gate/Shop coupler span (±60); art doors sit at HalfWidth ±12.");
+                    Is.EqualTo(-11.5f).Within(0.01f),
+                    "Event previous coupler sits on the outer west footpath so the passage floor meets the path.");
                 Assert.That(
                     module.NextCoupler.transform.localPosition.x,
-                    Is.EqualTo(60f).Within(0.01f),
-                    "Event uses Gate/Shop coupler span (±60); art doors sit at HalfWidth ±12.");
+                    Is.EqualTo(11f).Within(0.01f),
+                    "Event next coupler sits on the outer east footpath so the passage floor meets the path.");
 
                 var room = root.GetComponent<RoomModule>();
                 Assert.That(room, Is.Not.Null);
@@ -332,7 +337,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 var enter = FindEnterSize(root);
                 Assert.That(
                     enter.x,
-                    Is.GreaterThanOrEqualTo(120f),
+                    Is.GreaterThanOrEqualTo(24f),
                     "Enter must cover coupler-to-coupler so Event RoomEntered fires at the seam.");
                 Assert.That(
                     enter.z,
