@@ -79,14 +79,18 @@ Material:
     - _CastShadows: 0
     - _Cull: 0
     - _DstBlend: 0
+    - _DstBlendAlpha: 0
     - _Emission_Power: 0.13
     - _Mask_Clip: 0.1
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ReceiveShadows: 0
+    - _ScreenSpaceReflectionsContributeTransparent: 1
     - _SrcBlend: 1
+    - _SrcBlendAlpha: 1
     - _Surface: 0
     - _WorkflowMode: 1
+    - _WritesColor: 1
     - _ZTest: 4
     - _ZWrite: 1
     - _ZWriteControl: 0

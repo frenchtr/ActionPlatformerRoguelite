@@ -127,51 +127,51 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4381003584856784288, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 4945301354852789119, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6464134802433590998, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 6814248097459041520, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 8730924024204446573, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
+    - target: {fileID: 6814248097459041520, guid: d2a8783202d2c1042a890b3fab1f78ab, type: 3}
       propertyPath: m_Name
       value: EnchantedForestCrossroads
       objectReference: {fileID: 0}
