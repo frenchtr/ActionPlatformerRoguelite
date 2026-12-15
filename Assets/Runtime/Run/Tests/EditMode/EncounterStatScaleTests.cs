@@ -29,6 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(recipe.XpPerCombatRoom, Is.EqualTo(120f).Within(0.0001f));
             Assert.That(recipe.ScalePerSurplusLevel, Is.EqualTo(0.08f).Within(0.0001f));
             Assert.That(EventSceneNames(recipe), Is.EqualTo(new[] { "BoonSwap" }));
+            Assert.That(EventWeight(recipe), Is.EqualTo(18f).Within(0.0001f));
             Assert.That(
                 EncounterStatScale.ForSpawn(true, 31, recipe.EnemyDamageScalePerRoom),
                 Is.LessThan(EncounterStatScale.ForSpawn(true, 31, recipe.EnemyStatScalePerRoom)));
@@ -89,6 +90,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             }
 
             return System.Array.Empty<string>();
+        }
+
+        private static float EventWeight(RunRoomSequenceRecipe recipe)
+        {
+            var pools = recipe.MidRoomPools;
+            for (var i = 0; i < pools.Length; i++)
+            {
+                if (pools[i].RoomType == RoomType.Event)
+                {
+                    return pools[i].Weight;
+                }
+            }
+
+            return 0f;
         }
     }
 }
