@@ -12,10 +12,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 {
     /// <summary>
     /// Floor-plane Crossroads destination: Interact selects this room-type path option.
+    /// Selection fades the point light and the rune particle tint together.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class CrossroadsDestinationInteractable : MonoBehaviour
     {
+        private static readonly int RuneTintId = Shader.PropertyToID("_Color");
         private static readonly Collider[] OverlapBuffer = new Collider[16];
         private static readonly Color IdlePedestalColor = new Color(0.25f, 0.55f, 0.85f, 1f);
         private static readonly Color SelectedPedestalColor = new Color(1f, 0.85f, 0.2f, 1f);
@@ -45,6 +47,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         private Light[] feedbackLights;
 
         [SerializeField]
+        [Tooltip("Particle renderers whose _Color alpha fades in when this path is selected.")]
+        private ParticleSystemRenderer[] runeRenderers;
+
+        [SerializeField]
         [Tooltip("Idle path-pad light intensity (lights stay enabled).")]
         private float idleLightIntensity = 0f;
 
@@ -54,6 +60,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
         [SerializeField]
         private TweenSettings lightIntensityTweenSettings = new(0.28f, Ease.OutCubic);
+
+        private MaterialPropertyBlock runeTintBlock;
 
         private Collider triggerCollider;
         private InputAction interact;
@@ -65,6 +73,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         private RoomType roomType;
         private string candidateId;
         private string displayName;
+        private Color[] authoredRuneTints = Array.Empty<Color>();
+        private float runeWeight;
+        private Tween runeTween;
 
         public RoomType RoomType => this.roomType;
 
@@ -123,6 +134,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
 
             this.ApplySelectionVisual(animate: false);
+        }
+
+        /// <summary>
+        /// Kitbash path: fade these particle renderers by scaling each authored <c>_Color</c> alpha.
+        /// Shared materials stay unchanged. The systems keep playing so living particles fade with the tint.
+        /// </summary>
+        public void SetRuneRenderers(params ParticleSystemRenderer[] renderers)
+        {
+            this.runeRenderers = renderers;
+            this.CacheAuthoredRuneTints();
+            this.ApplyRuneFade(animate: false);
         }
 
         public void SetLabel(TextMesh mesh)
@@ -194,6 +216,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
 
             this.CaptureSelectedIntensityFromLights();
+            this.CacheAuthoredRuneTints();
             // Idle until branch controller highlights a path (lights stay on at idle intensity).
             this.ApplySelectionVisual(animate: false);
         }
@@ -203,7 +226,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             this.interact = null;
             this.playerInRange = false;
             this.PublishPrompt(false);
-            this.StopFeedbackLightTweens();
+            this.StopSelectionTweens();
         }
 
         private void OnEnable()
@@ -213,7 +236,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
         private void OnDestroy()
         {
-            this.StopFeedbackLightTweens();
+            this.StopSelectionTweens();
         }
 
         private void BindInteractAction()
@@ -231,7 +254,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
         private void Update()
         {
-            if (this.locked || this.IsInputLocked() || !this.IsConfigured)
+            if (this.locked || this.IsInputLocked())
             {
                 this.PublishPrompt(false);
                 return;
@@ -263,6 +286,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
 
             this.ApplyFeedbackLightIntensities(animate);
+            this.ApplyRuneFade(animate);
         }
 
         private void ApplyFeedbackLightIntensities(bool animate)
@@ -322,8 +346,97 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
         }
 
-        private void StopFeedbackLightTweens()
+        private void ApplyRuneFade(bool animate)
         {
+            if (this.runeRenderers == null || this.runeRenderers.Length == 0)
+            {
+                return;
+            }
+
+            var target = this.selected ? 1f : 0f;
+            var shouldAnimate = animate
+                && UnityEngine.Application.isPlaying
+                && this.lightIntensityTweenSettings.duration > 0f;
+
+            if (this.runeTween.isAlive)
+            {
+                this.runeTween.Stop();
+            }
+
+            if (!shouldAnimate)
+            {
+                this.ApplyRuneWeight(target);
+                return;
+            }
+
+            this.runeTween = Tween.Custom(
+                this,
+                this.runeWeight,
+                target,
+                this.lightIntensityTweenSettings,
+                static (pad, weight) => pad.ApplyRuneWeight(weight));
+        }
+
+        private void CacheAuthoredRuneTints()
+        {
+            if (this.runeRenderers == null || this.runeRenderers.Length == 0)
+            {
+                this.authoredRuneTints = Array.Empty<Color>();
+                return;
+            }
+
+            this.authoredRuneTints = new Color[this.runeRenderers.Length];
+            for (var i = 0; i < this.runeRenderers.Length; i++)
+            {
+                var renderer = this.runeRenderers[i];
+                if (renderer == null)
+                {
+                    continue;
+                }
+
+                var material = renderer.sharedMaterial;
+                if (material == null || !material.HasProperty(RuneTintId))
+                {
+                    continue;
+                }
+
+                this.authoredRuneTints[i] = material.GetColor(RuneTintId);
+            }
+        }
+
+        private void ApplyRuneWeight(float weight)
+        {
+            this.runeWeight = weight;
+            if (this.runeRenderers == null)
+            {
+                return;
+            }
+
+            var count = Mathf.Min(this.runeRenderers.Length, this.authoredRuneTints.Length);
+            for (var i = 0; i < count; i++)
+            {
+                var renderer = this.runeRenderers[i];
+                if (renderer == null)
+                {
+                    continue;
+                }
+
+                var tint = this.authoredRuneTints[i];
+                tint.a *= weight;
+                this.runeTintBlock ??= new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(this.runeTintBlock);
+                this.runeTintBlock.SetColor(RuneTintId, tint);
+                renderer.SetPropertyBlock(this.runeTintBlock);
+            }
+        }
+
+        private void StopSelectionTweens()
+        {
+            if (this.runeTween.isAlive)
+            {
+                this.runeTween.Stop();
+            }
+
             if (this.feedbackLights == null)
             {
                 return;
@@ -395,6 +508,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             return this.inputGate != null && this.inputGate.IsLocked;
         }
 
+        private string PromptLabel
+        {
+            get
+            {
+                var name = string.IsNullOrEmpty(this.displayName)
+                    ? this.gameObject.name
+                    : this.displayName;
+                return $"{this.promptPrefix} {name}";
+            }
+        }
+
         private void PublishPrompt(bool visible)
         {
             if (visible == this.promptPublished)
@@ -414,7 +538,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 {
                     Source = this,
                     Visible = visible,
-                    Label = visible ? $"{this.promptPrefix} {this.displayName}" : string.Empty,
+                    Label = visible ? this.PromptLabel : string.Empty,
                 });
         }
     }
