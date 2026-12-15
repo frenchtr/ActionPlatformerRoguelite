@@ -56,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
         private bool bootstrapped;
         private bool bootstrapInFlight;
         private bool bootstrapRequested;
+        private bool loggedMissingRun;
 
         private void Awake()
         {
@@ -261,7 +262,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
             if (!this.TryResolveRunContext())
             {
-                Debug.LogError("[CrossroadsBranchController] Run context missing — cannot branch.");
+                if (!this.loggedMissingRun)
+                {
+                    this.loggedMissingRun = true;
+                    Debug.Log(
+                        "[CrossroadsBranchController] No run in this scene — switch selection is visual only.");
+                }
+
+                this.bootstrapRequested = false;
                 return;
             }
 
@@ -442,15 +450,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 return;
             }
 
-            if (!this.streamer.TryGetBranchCandidate(destination.CandidateId, out _))
+            if (this.streamer == null
+                || !this.streamer.TryGetBranchCandidate(destination.CandidateId, out _))
             {
-                Debug.LogWarning(
-                    $"[CrossroadsBranchController] Ignoring select for unloaded candidate '{destination.CandidateId}'.");
+                if (this.streamer != null)
+                {
+                    Debug.LogWarning(
+                        $"[CrossroadsBranchController] Ignoring select for unloaded candidate '{destination.CandidateId}'.");
+                    return;
+                }
+
+                this.PresentSelection(destination, playFeedback: true);
                 return;
             }
 
             var scene = destination.CandidateId == CandidateIdA ? this.sceneA : this.sceneB;
             this.ApplySelection(destination, scene, playFeedback: true);
+        }
+
+        private void PresentSelection(CrossroadsDestinationInteractable destination, bool playFeedback)
+        {
+            this.destinationA?.SetHighlighted(destination == this.destinationA);
+            this.destinationB?.SetHighlighted(destination == this.destinationB);
+            if (playFeedback)
+            {
+                destination.PlaySelectedFeedback();
+            }
+            else
+            {
+                destination.SetHighlighted(true);
+            }
         }
 
         private void ApplySelection(
@@ -464,17 +493,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             var portalModule = this.portalGate != null ? this.portalGate.LevelModule : null;
             this.streamer.SnapBranchCandidateToPortalEast(destination.CandidateId, portalModule);
             _ = this.EnsureExitGateEastOfSelectionAsync();
-
-            this.destinationA?.SetHighlighted(destination == this.destinationA);
-            this.destinationB?.SetHighlighted(destination == this.destinationB);
-            if (playFeedback)
-            {
-                destination.PlaySelectedFeedback();
-            }
-            else
-            {
-                destination.SetHighlighted(true);
-            }
+            this.PresentSelection(destination, playFeedback);
 
             Debug.Log(
                 $"[CrossroadsBranchController] Selected {this.selectedType} ('{this.selectedScene}') " +
