@@ -108,11 +108,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Blocker.Tests.EditMode
             Assert.That(formation.Members[1].Required, Is.False);
         }
 
-        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_02.unity")]
+        [Test]
+        public void Combat02_FieldsFormationBlocker_BesideRangedMix()
+        {
+            var blockerFormation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
+            var rangedMix = AssetDatabase.LoadAssetAtPath<Formation>(
+                "Assets/Runtime/Room/Formations/Formation_RangedMix.asset");
+            var scene = EditorSceneManager.OpenScene(
+                "Assets/Scenes/Gameplay/Rooms/Combat_02.unity",
+                OpenSceneMode.Single);
+            Assume.That(scene.IsValid(), Is.True);
+
+            var director = Object.FindAnyObjectByType<RoomWaveDirector>();
+            Assert.That(director, Is.Not.Null);
+
+            var formations = new SerializedObject(director).FindProperty("formations");
+            var foundBlocker = false;
+            var foundRangedMix = false;
+            for (var i = 0; i < formations.arraySize; i++)
+            {
+                var value = formations.GetArrayElementAtIndex(i).objectReferenceValue;
+                if (value == blockerFormation)
+                {
+                    foundBlocker = true;
+                }
+
+                if (value == rangedMix)
+                {
+                    foundRangedMix = true;
+                }
+            }
+
+            Assert.That(foundRangedMix, Is.True);
+            Assert.That(foundBlocker, Is.True);
+        }
+
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_03.unity")]
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_04.unity")]
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_05.unity")]
-        public void BlockerRooms_FieldFormationBlocker_BesideMelee(string scenePath)
+        public void LaterCombatRooms_FieldFormationBlocker_BesideMelee(string scenePath)
         {
             var blockerFormation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
             var meleeFormation = AssetDatabase.LoadAssetAtPath<Formation>(MeleeFormationPath);
