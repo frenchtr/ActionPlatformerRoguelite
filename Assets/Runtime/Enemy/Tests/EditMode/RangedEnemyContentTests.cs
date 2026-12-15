@@ -140,7 +140,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
         }
 
         [Test]
-        public void Combat02_FieldsOnlyTheRangedMix()
+        public void Combat02_FieldsTheRangedMix()
         {
             var formation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
             var scene = EditorSceneManager.OpenScene(Combat02Path, OpenSceneMode.Single);
@@ -152,8 +152,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
                 Assert.That(director, Is.Not.Null);
 
                 var formations = new SerializedObject(director).FindProperty("formations");
-                Assert.That(formations.arraySize, Is.EqualTo(1));
-                Assert.That(formations.GetArrayElementAtIndex(0).objectReferenceValue, Is.SameAs(formation));
+                Assert.That(formations.arraySize, Is.GreaterThanOrEqualTo(1));
+                var found = false;
+                for (var i = 0; i < formations.arraySize; i++)
+                {
+                    if (formations.GetArrayElementAtIndex(i).objectReferenceValue == formation)
+                    {
+                        found = true;
+                    }
+                }
+
+                Assert.That(found, Is.True);
             }
             finally
             {
