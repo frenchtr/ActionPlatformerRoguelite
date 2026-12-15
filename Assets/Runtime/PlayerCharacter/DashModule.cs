@@ -13,6 +13,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         public float Duration = 0.12f;
         public float Cooldown = 0.35f;
 
+        [Tooltip("How long a dash press stays armed when the dash cannot start yet.")]
+        public float BufferTime = 0.1f;
+
         [SerializeField]
         private ScriptableAudioService audioService;
 
@@ -54,6 +57,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float timeRemaining;
 
         private float cooldownRemaining;
+
+        private bool dashRequested;
+
+        private float timeSinceDashRequested;
 
         private int dashDirection = 1;
 
@@ -164,6 +171,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             this.ClearInvulnerabilityWindow();
             this.ClearPassThrough();
             this.clearanceTimeRemaining = -1f;
+            this.dashRequested = false;
+            this.timeSinceDashRequested = 0f;
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -186,6 +195,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.clearanceTimeRemaining = -1f;
             }
 
+            this.NoteDashPress(context);
             if (this.CanBeginDash(context))
             {
                 context.RequestWeaponCastCancel(WeaponCastCancel.All);
@@ -194,9 +204,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         public override void ContributeVelocity(CharacterSimulationContext context, ref Vector3 velocity)
         {
+            this.NoteDashPress(context);
+            if (this.dashRequested)
+            {
+                this.timeSinceDashRequested += context.DeltaTime;
+            }
+
             if (this.CanBeginDash(context))
             {
                 this.BeginDash(context);
+            }
+            else if (this.dashRequested && this.timeSinceDashRequested > this.BufferTime)
+            {
+                this.dashRequested = false;
             }
 
             if (!this.IsDashing)
@@ -270,7 +290,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private bool CanBeginDash(CharacterSimulationContext context)
         {
             if (this.IsDashing
-                || !context.Command.DashDown
+                || !this.dashRequested
                 || this.cooldownRemaining > 0f
                 || !this.CanDash(context)
                 || this.IsBackstepInProgress())
@@ -295,8 +315,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 && this.backstep.IsBackstepping;
         }
 
+        private void NoteDashPress(CharacterSimulationContext context)
+        {
+            if (!context.Command.DashDown)
+            {
+                return;
+            }
+
+            this.dashRequested = true;
+            this.timeSinceDashRequested = 0f;
+        }
+
         private void BeginDash(CharacterSimulationContext context)
         {
+            this.dashRequested = false;
+            this.timeSinceDashRequested = 0f;
             this.dashDirection = ResolveDirection(context);
             this.IsDashing = true;
             this.timeRemaining = this.Duration;

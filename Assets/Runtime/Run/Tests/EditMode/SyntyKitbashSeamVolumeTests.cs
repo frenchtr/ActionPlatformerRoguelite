@@ -15,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
     /// <summary>
     /// Locks coupler/enter wiring on Synty kitbash modules so Room.Enter and Gate throat
     /// stay aligned with Travis's intentional coupler spans
-    /// (±60 Gate/Shop/Rest/Event/Hub, ±110 Arena, ±65 Crossroads).
+    /// (±60 Gate/Shop/Rest/Event/Hub, ±110 Arena, ±32.5 Crossroads).
     /// </summary>
     public class SyntyKitbashSeamVolumeTests
     {
@@ -104,78 +104,73 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
         }
 
         [Test]
-        public void Crossroads_EnterSpansCouplers_AndKeepsSyntyGateVisuals()
+        public void Crossroads_EnterSpansCouplers_AndWiresSwitches()
         {
             var root = PrefabUtility.LoadPrefabContents(CrossroadsPrefabPath);
             try
             {
-                Assert.That(root.name, Is.EqualTo("EnchantedForestCrossroads"));
+                Assert.That(root.name, Is.EqualTo("Crossroads"));
 
                 var module = root.GetComponent<LevelModule>();
                 Assert.That(module, Is.Not.Null);
                 Assert.That(
                     module.PreviousCoupler.transform.localPosition.x,
-                    Is.EqualTo(-65f).Within(0.01f),
-                    "Preserve Travis Crossroads coupler span.");
+                    Is.EqualTo(-32.5f).Within(0.01f),
+                    "Preserve rebuilt Crossroads coupler span.");
                 Assert.That(
                     module.NextCoupler.transform.localPosition.x,
-                    Is.EqualTo(65f).Within(0.01f),
-                    "Preserve Travis Crossroads coupler span.");
+                    Is.EqualTo(32.5f).Within(0.01f),
+                    "Preserve rebuilt Crossroads coupler span.");
 
                 var room = root.GetComponent<RoomModule>();
                 Assert.That(room, Is.Not.Null);
                 Assert.That(room.RoomType, Is.EqualTo(RoomType.Crossroads));
                 Assert.That(room.RoomId, Is.EqualTo("Crossroads"));
+                Assert.That(
+                    root.GetComponent<Gate>(),
+                    Is.Null,
+                    "Crossroads must not airlock itself; PortalGate is the next module.");
 
-                var branch = root.GetComponentInChildren<CrossroadsBranchController>(true);
+                var branch = root.GetComponent<CrossroadsBranchController>();
                 Assert.That(branch, Is.Not.Null);
 
                 var enter = FindEnterSize(root);
                 Assert.That(
                     enter.x,
-                    Is.GreaterThanOrEqualTo(130f),
-                    "Enter must cover ±65 couplers so PlayerEntered arms Crossroads branch bootstrap.");
+                    Is.GreaterThanOrEqualTo(65f),
+                    "Enter must cover ±32.5 couplers so PlayerEntered arms Crossroads branch bootstrap.");
                 Assert.That(
                     enter.z,
-                    Is.GreaterThanOrEqualTo(24f),
-                    "Enter Z must cover dense kitbash GroundFill so presence is not missed on the play pad.");
+                    Is.GreaterThanOrEqualTo(16f),
+                    "Enter Z must cover the rebuilt walkable floor.");
 
-                var gates = root.transform.Find("Gates");
-                Assert.That(gates, Is.Not.Null);
-                Assert.That(
-                    gates.gameObject.activeSelf,
-                    Is.True,
-                    "Crossroads keeps Synty west door + east tree portal visuals (not competing Gate modules).");
+                Assert.That(FindChildNamed(root.transform, "DoorWest"), Is.Not.Null);
 
-                var destA = FindChildNamed(root.transform, "DestinationA");
-                var destB = FindChildNamed(root.transform, "DestinationB");
-                Assert.That(destA, Is.Not.Null);
-                Assert.That(destB, Is.Not.Null);
+                var switchA = FindChildNamed(root.transform, "SwitchA");
+                var switchB = FindChildNamed(root.transform, "SwitchB");
+                Assert.That(switchA, Is.Not.Null);
+                Assert.That(switchB, Is.Not.Null);
 
-                var interactableA = destA.GetComponent<CrossroadsDestinationInteractable>();
-                var interactableB = destB.GetComponent<CrossroadsDestinationInteractable>();
+                var interactableA = switchA.GetComponent<CrossroadsDestinationInteractable>();
+                var interactableB = switchB.GetComponent<CrossroadsDestinationInteractable>();
                 Assert.That(interactableA, Is.Not.Null);
                 Assert.That(interactableB, Is.Not.Null);
-                Assert.That(destA.GetComponent<Collider>(), Is.Not.Null);
-                Assert.That(destB.GetComponent<Collider>(), Is.Not.Null);
+                Assert.That(switchA.GetComponent<Collider>(), Is.Not.Null);
+                Assert.That(switchB.GetComponent<Collider>(), Is.Not.Null);
+                Assert.That(GetBranchDestination(branch, "destinationA"), Is.SameAs(interactableA));
+                Assert.That(GetBranchDestination(branch, "destinationB"), Is.SameAs(interactableB));
 
-                var lightA = FindChildNamed(root.transform, "RuneA")?.GetComponent<Light>();
-                var lightB = FindChildNamed(root.transform, "RuneD")?.GetComponent<Light>();
-                Assert.That(lightA, Is.Not.Null, "Outer left runestone switch light (DestinationA feedback).");
-                Assert.That(lightB, Is.Not.Null, "Outer right runestone switch light (DestinationB feedback).");
-                Assert.That(
-                    GetFeedbackLight(interactableA),
-                    Is.SameAs(lightA),
-                    "DestinationA must drive Lighting/RuneA intensity.");
-                Assert.That(
-                    GetFeedbackLight(interactableB),
-                    Is.SameAs(lightB),
-                    "DestinationB must drive Lighting/RuneD intensity.");
+                var lightA = FindChildNamed(switchA.transform, "Point Light")?.GetComponent<Light>();
+                var lightB = FindChildNamed(switchB.transform, "Point Light")?.GetComponent<Light>();
+                Assert.That(lightA, Is.Not.Null, "SwitchA point light.");
+                Assert.That(lightB, Is.Not.Null, "SwitchB point light.");
+                Assert.That(GetFeedbackLight(interactableA), Is.SameAs(lightA));
+                Assert.That(GetFeedbackLight(interactableB), Is.SameAs(lightB));
+                Assert.That(GetRuneRendererCount(interactableA), Is.GreaterThanOrEqualTo(2));
+                Assert.That(GetRuneRendererCount(interactableB), Is.GreaterThanOrEqualTo(2));
                 Assert.That(lightA.enabled, Is.True, "Path-pad lights stay enabled.");
                 Assert.That(lightB.enabled, Is.True, "Path-pad lights stay enabled.");
 
-                // Prefab stores the authored selected peak; interactable snaps idle on Awake in play,
-                // and SetHighlighted(false) snaps idle in EditMode.
                 interactableA.SetHighlighted(false);
                 interactableB.SetHighlighted(false);
                 Assert.That(lightA.intensity, Is.EqualTo(0f).Within(0.001f));
@@ -428,6 +423,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        private static CrossroadsDestinationInteractable GetBranchDestination(
+            CrossroadsBranchController branch,
+            string propertyName)
+        {
+            var serialized = new SerializedObject(branch);
+            var property = serialized.FindProperty(propertyName);
+            Assert.That(property, Is.Not.Null, propertyName);
+            return property.objectReferenceValue as CrossroadsDestinationInteractable;
+        }
+
+        private static int GetRuneRendererCount(CrossroadsDestinationInteractable interactable)
+        {
+            var serialized = new SerializedObject(interactable);
+            var renderers = serialized.FindProperty("runeRenderers");
+            Assert.That(renderers, Is.Not.Null);
+            return renderers.arraySize;
         }
 
         private static Light GetFeedbackLight(CrossroadsDestinationInteractable interactable)
