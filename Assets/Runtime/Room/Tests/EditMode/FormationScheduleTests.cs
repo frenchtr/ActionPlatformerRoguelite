@@ -197,6 +197,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
         }
 
         [Test]
+        public void RangedMix_IncludesAnArcherOnASmallWallet()
+        {
+            var ranged = new GameObject("RangedEnemy");
+            var melee = new GameObject("MeleeEnemy");
+            try
+            {
+                var formation = this.FormationOf(
+                    new FormationMember { Prefab = ranged, Ratio = 1 },
+                    new FormationMember { Prefab = melee, Ratio = 2 });
+                var catalog = Catalog(ranged, 1, melee, 1);
+
+                var one = FormationSchedule.Build(
+                    new[] { formation },
+                    catalog,
+                    walletCurrent: 1,
+                    maximumBudget: 0,
+                    pointCount: 20);
+                Assert.That(one, Has.Length.EqualTo(1));
+                Assert.That(one[0].Prefabs, Is.EqualTo(new[] { ranged }));
+
+                var six = FormationSchedule.Build(
+                    new[] { formation },
+                    catalog,
+                    walletCurrent: 6,
+                    maximumBudget: 0,
+                    pointCount: 20);
+                Assert.That(six, Has.Length.EqualTo(1));
+                Assert.That(
+                    six[0].Prefabs,
+                    Is.EqualTo(new[] { ranged, melee, melee, ranged, melee, melee }));
+            }
+            finally
+            {
+                Object.DestroyImmediate(ranged);
+                Object.DestroyImmediate(melee);
+            }
+        }
+
+        [Test]
         public void UnsetMaximum_SpendsTheWallet()
         {
             var slash = new GameObject("slash");
