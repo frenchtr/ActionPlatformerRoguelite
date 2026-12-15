@@ -168,6 +168,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
             CombatMoveId.ChargeAttack => this.chargeActiveColor,
             CombatMoveId.Warp => this.chargeActiveColor,
             CombatMoveId.BeamAttack => this.beamActiveColor,
+            CombatMoveId.RangedShot => this.chargeActiveColor,
             _ => this.slashActiveColor,
         };
 

@@ -681,6 +681,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio.Tests.EditMode
         }
 
         [Test]
+        public void EnemyAttackPhase_RangedShot_TelegraphsWithoutASlashImpact()
+        {
+            var telegraph = ScriptableObject.CreateInstance<SoundCue>();
+            var impactSlash = ScriptableObject.CreateInstance<SoundCue>();
+            SetPrivate(this.director, "enemyTelegraph", telegraph);
+            SetPrivate(this.director, "impactSlash", impactSlash);
+
+            this.bus.Publish(new EnemyAttackPhaseSignal
+            {
+                MoveId = CombatMoveId.RangedShot,
+                Phase = AttackExecutionPhase.Telegraph,
+            });
+            this.bus.Publish(new EnemyAttackPhaseSignal
+            {
+                MoveId = CombatMoveId.RangedShot,
+                Phase = AttackExecutionPhase.Active,
+            });
+
+            CollectionAssert.AreEqual(new[] { telegraph }, this.audio.Played);
+            Object.DestroyImmediate(telegraph);
+            Object.DestroyImmediate(impactSlash);
+        }
+
+        [Test]
         public void AbilityCast_PlaysAssignedCue()
         {
             var cast = ScriptableObject.CreateInstance<SoundCue>();

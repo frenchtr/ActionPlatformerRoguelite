@@ -1220,7 +1220,7 @@ MonoBehaviour:
   - {fileID: 126165113}
   spawnTable: {fileID: 11400000, guid: a6b7c8d9e0f14789a0b1c2d3e4f50617, type: 2}
   formations:
-  - {fileID: 11400000, guid: f6a7b8c9d0e14f2a3b4c5d6e7f8091a2, type: 2}
+  - {fileID: 11400000, guid: 9f8cd384913194f6c9b0bf86b68711f2, type: 2}
   maximumBudget: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}

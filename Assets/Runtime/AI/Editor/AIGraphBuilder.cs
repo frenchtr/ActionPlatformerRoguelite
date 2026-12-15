@@ -44,6 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         public const string DefensiveArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/DefensiveArchetype.asset";
         public const string SupportiveArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/SupportiveArchetype.asset";
         public const string BalancedArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/BalancedArchetype.asset";
+        public const string RangedChaffArchetypePath = "Assets/Runtime/AI/Graphs/Archetypes/RangedChaffArchetype.asset";
 
         // Co-located Entity Brain asset paths
         public const string EliteBrainPath = "Assets/Runtime/Elite/EliteBrain.asset";
@@ -71,6 +72,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         {
             var summary = BuildAll();
             Debug.Log($"[AIGraphBuilder] {summary}");
+        }
+
+        public static void BuildRangedChaffFromBatch()
+        {
+            var sharedBlackboard = AssetDatabase.LoadAssetAtPath<ScriptableObject>(SharedBlackboardAssetPath);
+            if (sharedBlackboard == null)
+            {
+                throw new InvalidOperationException($"Missing shared blackboard at {SharedBlackboardAssetPath}.");
+            }
+
+            var rangedChaff = BuildRangedChaffArchetype(sharedBlackboard);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[AIGraphBuilder] Built {rangedChaff.Runtime.name} at {RangedChaffArchetypePath}.");
         }
 
         public static string BuildAll()
@@ -103,6 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var defensive = BuildDefensiveArchetype(sharedBlackboard, maintainDistance, rangedPressure, closeToMelee);
             var supportive = BuildSupportiveArchetype(sharedBlackboard, maintainDistance, supportAllies, rangedPressure);
             var balanced = BuildBalancedArchetype(sharedBlackboard, maintainDistance, rangedPressure, punishPocket, closeGap, closeToMelee, holdPerimeter);
+            var rangedChaff = BuildRangedChaffArchetype(sharedBlackboard);
 
             // Layer 2: Co-located Entity Brains
             var eliteBrain = BuildEliteBrain(sharedBlackboard, closeGap, punishPocket, aggressive);
@@ -119,10 +134,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             AIPrefabWirer.RelinkBehaviorGraphs();
 
             return
-                $"Built AICombatBlackboard + 9 Tactics + 4 Archetypes + 2 Entity Brains + EntityShellGraph: " +
+                $"Built AICombatBlackboard + 9 Tactics + 5 Archetypes + 2 Entity Brains + EntityShellGraph: " +
                 $"Shell={shell.Runtime.name}, " +
                 $"Brains=[{eliteBrain.Runtime.name}, {bossBrain.Runtime.name}], " +
-                $"Archetypes=[{aggressive.Runtime.name}, {defensive.Runtime.name}, {supportive.Runtime.name}, {balanced.Runtime.name}]";
+                $"Archetypes=[{aggressive.Runtime.name}, {defensive.Runtime.name}, {supportive.Runtime.name}, {balanced.Runtime.name}, {rangedChaff.Runtime.name}]";
         }
 
         private static void DeleteObsoleteGraphs()
@@ -597,6 +612,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
 
             // [5] Fallback -> HoldPerimeterTactic
             g.CreateStaticSubgraphNode(new Vector2(1600f, 200f), selOut, holdPerimeter);
+
+            return g.FinalizeGraph();
+        }
+
+        /// <summary>
+        /// Horde archer. Walks to a 12m standoff (closing or backing away), then fires.
+        /// Not the elite ranged-pressure tactic: that one beams, warps, and slams.
+        /// </summary>
+        private static BuiltGraph BuildRangedChaffArchetype(ScriptableObject sharedBlackboard)
+        {
+            var g = BeginGraph(
+                RangedChaffArchetypePath,
+                "RangedChaffArchetype",
+                sharedBlackboard,
+                repeatStart: false,
+                exposeSelf: true,
+                storyRepresentation: "[Self] adopts RangedChaff archetype");
+
+            var seq = g.CreateComposite(FindRequiredType("Unity.Behavior.SequenceComposite"), new Vector2(280f, 0f), g.StartOutputPort);
+            var seqOut = GetDefaultOutputPort(seq);
+
+            var chase = g.CreateAction(typeof(ChasePlayerAction), new Vector2(80f, 200f), seqOut);
+            g.LinkField(chase, "Self", AIBlackboardVariableNames.Self);
+            g.SetNodeLocalFloat(chase, "StopDistance", 0.75f);
+            g.LinkField(chase, "MaxChaseDistance", AIBlackboardVariableNames.AggroDetectionRange);
+            g.SetNodeLocalFloat(chase, "TargetOffsetX", 0f);
+            g.SetNodeLocalFloat(chase, "StandoffDistance", 12f);
+
+            var face = g.CreateAction(typeof(FacePlayerAction), new Vector2(420f, 200f), seqOut);
+            g.LinkField(face, "Self", AIBlackboardVariableNames.Self);
+
+            g.CreateTypedVerbAction(
+                typeof(ExecuteRangedShotAction),
+                new Vector2(760f, 200f),
+                seqOut,
+                avoidRepeat: false,
+                recordAsLastVerb: true);
 
             return g.FinalizeGraph();
         }
