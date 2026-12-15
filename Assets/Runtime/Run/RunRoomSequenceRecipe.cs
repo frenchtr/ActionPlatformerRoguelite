@@ -58,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             new RunRoomTypePool(RoomType.Elite, 10f, "Elite"),
             new RunRoomTypePool(RoomType.Shop, 14f, "Shop"),
             new RunRoomTypePool(RoomType.Rest, 24f, "Rest"),
-            new RunRoomTypePool(RoomType.Event, 12f, "BoonSwap"),
+            new RunRoomTypePool(RoomType.Event, 18f, "BoonSwap"),
         };
 
         [Header("Fixed bookends")]
