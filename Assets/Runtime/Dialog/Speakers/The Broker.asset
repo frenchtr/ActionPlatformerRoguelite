@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4b7aa4c29c0a46d5b6670f4c5ae0df32, type: 3}
-  m_Name: Lantern Keeper
+  m_Name: The Broker
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog.Speaker
-  displayName: The Lantern Keeper
-  role: One light left
+  displayName: The Broker
+  role: One for another

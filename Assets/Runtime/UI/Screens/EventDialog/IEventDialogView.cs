@@ -9,7 +9,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
 
         bool IsVisible { get; }
 
-        void Show(string speaker, string role, string line, string verb, IReadOnlyList<string> options);
+        void Show(
+            string speaker,
+            string role,
+            string line,
+            string verb,
+            IReadOnlyList<string> options,
+            EventDialogTrade trade = default);
 
         void Hide();
     }

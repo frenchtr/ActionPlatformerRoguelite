@@ -171,5 +171,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
 
             public OfferingSlot Slot { get; }
         }
+
+        public void CopyTo(List<HealOffering> destination)
+        {
+            if (destination == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.takenHeals.Count; i++)
+            {
+                destination.Add(this.takenHeals[i]);
+            }
+        }
     }
 }

@@ -50,15 +50,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 RoomType.Horde,
                 52f,
                 "TeachingHorde",
-                "Combat_01",
-                "Combat_02",
-                "Combat_03",
-                "Combat_04",
-                "Combat_05"),
+                "Combat_06"),
             new RunRoomTypePool(RoomType.Elite, 10f, "Elite"),
             new RunRoomTypePool(RoomType.Shop, 14f, "Shop"),
             new RunRoomTypePool(RoomType.Rest, 24f, "Rest"),
-            new RunRoomTypePool(RoomType.Event, 12f, "Event"),
+            new RunRoomTypePool(RoomType.Event, 18f, "Event"),
         };
 
         [Header("Fixed bookends")]
@@ -77,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private string gateSceneName;
 
         [SerializeField]
-        private SceneReference portalGateScene = new SceneReference("PortalGate");
+        private SceneReference portalGateScene = new SceneReference("Gate");
 
         [SerializeField]
         [HideInInspector]
@@ -207,8 +203,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.homeScene = new SceneReference(string.IsNullOrEmpty(home) ? "Hub" : home);
             this.gateScene = new SceneReference(string.IsNullOrEmpty(gate) ? "Gate" : gate);
             this.bossScene = new SceneReference(string.IsNullOrEmpty(boss) ? "Boss" : boss);
-            this.portalGateScene = new SceneReference(
-                string.IsNullOrEmpty(portalGate) ? "PortalGate" : portalGate);
+            var passage = string.IsNullOrEmpty(portalGate)
+                ? (string.IsNullOrEmpty(gate) ? "Gate" : gate)
+                : portalGate;
+            this.portalGateScene = new SceneReference(passage);
             this.crossroadsScene = new SceneReference(
                 string.IsNullOrEmpty(crossroads) ? "Crossroads" : crossroads);
             this.homeSceneName = string.Empty;

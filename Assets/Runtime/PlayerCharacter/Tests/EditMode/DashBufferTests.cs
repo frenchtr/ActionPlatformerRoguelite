@@ -144,14 +144,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             var tuned = prefab.GetComponent<DashModule>();
             var afterimage = prefab.GetComponent<DashAfterimage>();
 
-            Assert.That(tuned.DashSpeed, Is.EqualTo(18f));
+            Assert.That(tuned.DashSpeed, Is.EqualTo(36f));
             Assert.That(tuned.Duration, Is.EqualTo(0.12f));
             Assert.That(tuned.Cooldown, Is.EqualTo(0.35f));
             Assert.That(tuned.BufferTime, Is.EqualTo(0.1f));
             Assert.That(afterimage, Is.Not.Null);
             Assert.That(afterimage.Hologram, Is.Not.Null);
             Assert.That(afterimage.Hologram.shader.name, Is.EqualTo("ActionPlatformerRoguelite/DashHologram"));
-            Assert.That(afterimage.SampleInterval, Is.EqualTo(0.04f));
+            Assert.That(afterimage.SampleInterval, Is.EqualTo(0.01f));
             Assert.That(afterimage.FadeDuration, Is.EqualTo(0.2f));
         }
 

@@ -166,7 +166,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
         public void Beat_ShowsTheSpeakerLineAndVerbAsSeparateParts()
         {
             var speaker = ScriptableObject.CreateInstance<Speaker>();
-            speaker.name = "The Lantern Keeper";
+            speaker.name = "The Speaker";
             var conversation = ScriptableObject.CreateInstance<ConversationAsset>();
             conversation.SetCompiled(
                 default,
@@ -187,7 +187,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             {
                 var player = new ConversationPlayer();
                 Assert.That(player.TryStart(conversation, dialog, () => { }), Is.True);
-                Assert.That(dialog.Speakers, Is.EqualTo(new[] { "The Lantern Keeper" }));
+                Assert.That(dialog.Speakers, Is.EqualTo(new[] { "The Speaker" }));
                 Assert.That(dialog.Lines, Is.EqualTo(new[] { "Then perhaps my final act won't be another death." }));
                 Assert.That(dialog.Verbs, Is.EqualTo(new[] { "He hands you the sealed letter." }));
             }

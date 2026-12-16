@@ -157,7 +157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
                         new EncounterChainEntry("Hub", RoomType.Home),
                         new EncounterChainEntry("Gate", RoomType.Gate),
                         new EncounterChainEntry("Crossroads", RoomType.Crossroads),
-                        new EncounterChainEntry("PortalGate", RoomType.Gate),
+                        new EncounterChainEntry("Gate", RoomType.Gate),
                         new EncounterChainEntry("Combat_01", RoomType.Horde),
                         new EncounterChainEntry("Gate", RoomType.Gate),
                         new EncounterChainEntry("Boss", RoomType.Boss),

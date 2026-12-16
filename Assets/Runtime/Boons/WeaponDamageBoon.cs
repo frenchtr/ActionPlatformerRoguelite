@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
     [CreateAssetMenu(
         fileName = "WeaponDamageBoon",
         menuName = "Action Platformer/Boons/Weapon Damage")]
-    public sealed class WeaponDamageBoon : ScriptableObject, IBoon
+    public sealed class WeaponDamageBoon : ScriptableObject, IBoon, IOfferingPrerequisites
     {
         [SerializeField]
         private string displayName;
@@ -87,6 +87,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         public string RequiresBoonId => this.requiresBoonId;
 
         public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public OfferingPrerequisite[] Prerequisites =>
+            this.prerequisites ?? System.Array.Empty<OfferingPrerequisite>();
 
         public bool CanApply(IRunHost host)
         {

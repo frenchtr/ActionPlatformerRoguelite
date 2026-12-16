@@ -24,6 +24,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 {
     public sealed class EventNpcInteractableTests
     {
+        private const string RewardLine = "Tell me what you carry.";
+
+        private const string RewardGrudge = "I carry a grudge.";
+
+        private const string RewardWound = "I carry a wound.";
+
+        private const string RewardNothing = "I carry nothing at all.";
+
+        private const string RewardGrudgeReply = "A sharp thing to carry. Let it sharpen what you swing.";
+
+        private const string RewardWoundReply = "Then let the lantern lick it clean.";
+
+        private const string RewardNothingReply =
+            "Ah. Then you have room for something borrowed. Do not ask who it belongs to.";
+
         [Test]
         public void TryClear_PublishesOneClear_ForThatRoom()
         {
@@ -113,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var root = CreateBoundRoot(layers, service, clock, gate);
             var dialog = CreateDialog(service);
             SetField(root, "eventDialogScreen", dialog);
-            var conversation = CreateLanternKeeperConversation();
+            var conversation = CreateRewardConversation();
 
             var roomObject = new GameObject("EventRoom");
             var npcObject = new GameObject("EventNpc");
@@ -138,14 +153,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(dialog.IsOpen, Is.True);
                 Assert.That(gate.IsLocked, Is.True);
                 Assert.That(Time.timeScale, Is.EqualTo(0f));
-                Assert.That(
-                    dialog.OpenLine,
-                    Is.EqualTo(
-                        "Careful, traveler. The dark here is hungry, and I have only the one light left to burn. Tell me what you carry, and I'll trade you something for it."));
+                Assert.That(dialog.OpenLine, Is.EqualTo(RewardLine));
                 Assert.That(dialog.OpenOptions.Count, Is.EqualTo(3));
-                Assert.That(dialog.OpenOptions[0], Is.EqualTo("I carry a grudge."));
-                Assert.That(dialog.OpenOptions[1], Is.EqualTo("I carry a wound."));
-                Assert.That(dialog.OpenOptions[2], Is.EqualTo("I carry nothing at all."));
+                Assert.That(dialog.OpenOptions[0], Is.EqualTo(RewardGrudge));
+                Assert.That(dialog.OpenOptions[1], Is.EqualTo(RewardWound));
+                Assert.That(dialog.OpenOptions[2], Is.EqualTo(RewardNothing));
                 AssertOptionDoesNotNameTheReward(dialog.OpenOptions[0]);
                 AssertOptionDoesNotNameTheReward(dialog.OpenOptions[1]);
                 AssertOptionDoesNotNameTheReward(dialog.OpenOptions[2]);
@@ -154,7 +166,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(clears, Is.EqualTo(0));
                 Assert.That(npc.IsCleared, Is.False);
                 Assert.That(dialog.IsOpen, Is.True);
-                Assert.That(dialog.OpenLine, Is.EqualTo(LanternKeeperChoices.GrudgeReply));
+                Assert.That(dialog.OpenLine, Is.EqualTo(RewardGrudgeReply));
                 Assert.That(dialog.OpenOptions.Count, Is.EqualTo(1));
                 Assert.That(dialog.OpenOptions[0], Is.EqualTo(EventDialogPresenter.ContinueLabel));
                 Assert.That(gate.IsLocked, Is.True);
@@ -194,9 +206,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             }
         }
 
-        [TestCase(0, LanternKeeperChoices.GrudgeReply)]
-        [TestCase(1, LanternKeeperChoices.WoundReply)]
-        [TestCase(2, LanternKeeperChoices.NothingReply)]
+        [TestCase(0, RewardGrudgeReply)]
+        [TestCase(1, RewardWoundReply)]
+        [TestCase(2, RewardNothingReply)]
         public void Choice_ShowsReply_ThenGrantsThatKindAndLocks(int index, string reply)
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
@@ -213,7 +225,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var ability = CreateStub("Quickened Focus", BoonKind.AbilityUpgrade);
             var pool = CreatePool(weapon, heal, ability);
             var rewards = CreateRewards(bus, pool);
-            var conversation = CreateLanternKeeperConversation(rewards);
+            var conversation = CreateRewardConversation(rewards);
             var expected = index == 0 ? weapon : ability;
             var rewardName = index == 1 ? heal.DisplayName : expected.DisplayName;
             var hostObject = CreateHealHost(out var health);
@@ -312,7 +324,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             SetField(root, "eventDialogScreen", dialog);
             var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
             var rewards = CreateRewards(bus, pool);
-            var conversation = CreateLanternKeeperConversation(rewards);
+            var conversation = CreateRewardConversation(rewards);
 
             var roomObject = new GameObject("EventRoom");
             var npcObject = new GameObject("EventNpc");
@@ -370,7 +382,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             return rewards;
         }
 
-        private static ConversationAsset CreateLanternKeeperConversation(RewardService rewards = null)
+        private static ConversationAsset CreateRewardConversation(RewardService rewards = null)
         {
             var grudge = ConversationNode.Invoke(default, null, 3);
             var wound = ConversationNode.Invoke(default, null, 6);
@@ -391,30 +403,319 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                     ConversationNode.Beat(
                         default,
                         null,
-                        LanternKeeperChoices.Line,
+                        RewardLine,
                         string.Empty,
                         new[] { 1, 4, 7 }),
                     ConversationNode.Choice(
                         default,
-                        LanternKeeperChoices.Grudge,
-                        LanternKeeperChoices.GrudgeReply,
+                        RewardGrudge,
+                        RewardGrudgeReply,
                         2),
                     grudge,
                     ConversationNode.End(default),
                     ConversationNode.Choice(
                         default,
-                        LanternKeeperChoices.Wound,
-                        LanternKeeperChoices.WoundReply,
+                        RewardWound,
+                        RewardWoundReply,
                         5),
                     wound,
                     ConversationNode.End(default),
                     ConversationNode.Choice(
                         default,
-                        LanternKeeperChoices.Nothing,
-                        LanternKeeperChoices.NothingReply,
+                        RewardNothing,
+                        RewardNothingReply,
                         8),
                     nothing,
                     ConversationNode.End(default),
+                });
+            return asset;
+        }
+
+        [Test]
+        public void OpenDialog_WithATrade_NamesBothBoons_AcceptClearsOnce()
+        {
+            var owned = CreateSwapBoon("ZzNpcGive266", "Give");
+            var replacement = CreateSwapBoon("ZzNpcTake266", "Take");
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var service = ScriptableObject.CreateInstance<UIService>();
+            var clock = new TimeClock();
+            var gate = ScriptableObject.CreateInstance<GameplayInputGate>();
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers, service, clock, gate);
+            var dialog = CreateDialog(service);
+            SetField(root, "eventDialogScreen", dialog);
+            var swap = ScriptableObject.CreateInstance<BoonSwapService>();
+            SetField(swap, "signalBus", bus);
+            var host = new SwapHost();
+            using var tracker = new RunEndTracker(host, null, bus, null, startTimeOverride: 0f);
+            swap.BindRun(host, tracker);
+            BoonGrant.ApplyAsReward(owned, host, bus, RunChoiceSource.Offering);
+            var pool = CreateSwapPool(owned, replacement);
+            var trade = CreateBrokerTrade(swap);
+            var nothing = CreateBrokerNothing();
+
+            var roomObject = new GameObject("EventRoom");
+            var npcObject = new GameObject("Broker");
+            try
+            {
+                var room = roomObject.AddComponent<RoomModule>();
+                room.Configure(RoomType.Event, "Event_4");
+                npcObject.transform.SetParent(roomObject.transform);
+                npcObject.AddComponent<BoxCollider>();
+                var npc = npcObject.AddComponent<EventNpcInteractable>();
+                SetField(npc, "signalBus", bus);
+                SetField(npc, "uiService", service);
+                SetField(npc, "conversation", trade);
+                SetField(npc, "emptyConversation", nothing);
+                SetField(npc, "swapService", swap);
+                SetField(npc, "offeringPool", pool);
+
+                var clears = 0;
+                ISignalBus listener = bus;
+                listener.Subscribe<RoomClearedSignal>(_ => clears++);
+
+                Assert.That(npc.TryOpenDialog(), Is.True);
+                Assert.That(dialog.OpenLine, Is.EqualTo("Give me Give. Take Take."));
+                Assert.That(dialog.OpenOptions.Count, Is.EqualTo(2));
+                Assert.That(dialog.OpenOptions[0], Is.EqualTo(BoonSwapChoices.Accept));
+                Assert.That(dialog.OpenOptions[1], Is.EqualTo(BoonSwapChoices.Leave));
+                Assert.That(clears, Is.EqualTo(0));
+
+                Assert.That(dialog.TryChoose(0), Is.True);
+                Assert.That(dialog.OpenLine, Is.EqualTo(BoonSwapChoices.AcceptReply));
+                Assert.That(tracker.Build.Count, Is.EqualTo(1));
+                Assert.That(dialog.TryChoose(0), Is.True);
+                Assert.That(clears, Is.EqualTo(1));
+                Assert.That(npc.IsCleared, Is.True);
+                Assert.That(tracker.Build.Count, Is.EqualTo(1));
+                Assert.That(tracker.Build[0].Id, Is.EqualTo(replacement.name));
+                Assert.That(npc.TryOpenDialog(), Is.False);
+            }
+            finally
+            {
+                host.Health.Dispose();
+                Object.DestroyImmediate(dialog.gameObject);
+                Object.DestroyImmediate(trade);
+                Object.DestroyImmediate(nothing);
+                Object.DestroyImmediate(swap);
+                DestroyPool(pool);
+                Object.DestroyImmediate(roomObject);
+                Object.DestroyImmediate(root.gameObject);
+                DestroyLayers(layers);
+                Object.DestroyImmediate(gate);
+                clock.Dispose();
+                service.Dispose();
+                Object.DestroyImmediate(service);
+                Object.DestroyImmediate(bus);
+                Time.timeScale = 1f;
+            }
+        }
+
+        [Test]
+        public void OpenDialog_WithATrade_LeaveClearsWithoutChangingTheBuild()
+        {
+            var owned = CreateSwapBoon("ZzNpcKeep266", "Keep");
+            var replacement = CreateSwapBoon("ZzNpcOther266", "Other");
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var service = ScriptableObject.CreateInstance<UIService>();
+            var clock = new TimeClock();
+            var gate = ScriptableObject.CreateInstance<GameplayInputGate>();
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers, service, clock, gate);
+            var dialog = CreateDialog(service);
+            SetField(root, "eventDialogScreen", dialog);
+            var swap = ScriptableObject.CreateInstance<BoonSwapService>();
+            SetField(swap, "signalBus", bus);
+            var host = new SwapHost();
+            using var tracker = new RunEndTracker(host, null, bus, null, startTimeOverride: 0f);
+            swap.BindRun(host, tracker);
+            BoonGrant.ApplyAsReward(owned, host, bus, RunChoiceSource.Offering);
+            var pool = CreateSwapPool(owned, replacement);
+            var trade = CreateBrokerTrade(swap);
+            var nothing = CreateBrokerNothing();
+
+            var roomObject = new GameObject("EventRoom");
+            var npcObject = new GameObject("Broker");
+            try
+            {
+                var room = roomObject.AddComponent<RoomModule>();
+                room.Configure(RoomType.Event, "Event_6");
+                npcObject.transform.SetParent(roomObject.transform);
+                npcObject.AddComponent<BoxCollider>();
+                var npc = npcObject.AddComponent<EventNpcInteractable>();
+                SetField(npc, "signalBus", bus);
+                SetField(npc, "uiService", service);
+                SetField(npc, "conversation", trade);
+                SetField(npc, "emptyConversation", nothing);
+                SetField(npc, "swapService", swap);
+                SetField(npc, "offeringPool", pool);
+
+                var clears = 0;
+                ISignalBus listener = bus;
+                listener.Subscribe<RoomClearedSignal>(_ => clears++);
+
+                Assert.That(npc.TryOpenDialog(), Is.True);
+                Assert.That(dialog.TryChoose(1), Is.True);
+                Assert.That(dialog.OpenLine, Is.EqualTo(BoonSwapChoices.LeaveReply));
+                Assert.That(tracker.Build.Count, Is.EqualTo(1));
+                Assert.That(tracker.Build[0].Id, Is.EqualTo(owned.name));
+                Assert.That(dialog.TryChoose(0), Is.True);
+                Assert.That(clears, Is.EqualTo(1));
+                Assert.That(npc.IsCleared, Is.True);
+                Assert.That(tracker.Build.Count, Is.EqualTo(1));
+                Assert.That(tracker.Build[0].Id, Is.EqualTo(owned.name));
+                Assert.That(npc.TryOpenDialog(), Is.False);
+            }
+            finally
+            {
+                host.Health.Dispose();
+                Object.DestroyImmediate(dialog.gameObject);
+                Object.DestroyImmediate(trade);
+                Object.DestroyImmediate(nothing);
+                Object.DestroyImmediate(swap);
+                DestroyPool(pool);
+                Object.DestroyImmediate(roomObject);
+                Object.DestroyImmediate(root.gameObject);
+                DestroyLayers(layers);
+                Object.DestroyImmediate(gate);
+                clock.Dispose();
+                service.Dispose();
+                Object.DestroyImmediate(service);
+                Object.DestroyImmediate(bus);
+                Time.timeScale = 1f;
+            }
+        }
+
+        [Test]
+        public void OpenDialog_WithNothingToTrade_ClearsWithoutChangingTheBuild()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var service = ScriptableObject.CreateInstance<UIService>();
+            var clock = new TimeClock();
+            var gate = ScriptableObject.CreateInstance<GameplayInputGate>();
+            var layers = CreateLayers();
+            var root = CreateBoundRoot(layers, service, clock, gate);
+            var dialog = CreateDialog(service);
+            SetField(root, "eventDialogScreen", dialog);
+            var swap = ScriptableObject.CreateInstance<BoonSwapService>();
+            SetField(swap, "signalBus", bus);
+            var host = new SwapHost();
+            using var tracker = new RunEndTracker(host, null, bus, null, startTimeOverride: 0f);
+            swap.BindRun(host, tracker);
+            var pool = CreateSwapPool();
+            var trade = CreateBrokerTrade(swap);
+            var nothing = CreateBrokerNothing();
+
+            var roomObject = new GameObject("EventRoom");
+            var npcObject = new GameObject("Broker");
+            try
+            {
+                var room = roomObject.AddComponent<RoomModule>();
+                room.Configure(RoomType.Event, "Event_5");
+                npcObject.transform.SetParent(roomObject.transform);
+                npcObject.AddComponent<BoxCollider>();
+                var npc = npcObject.AddComponent<EventNpcInteractable>();
+                SetField(npc, "signalBus", bus);
+                SetField(npc, "uiService", service);
+                SetField(npc, "conversation", trade);
+                SetField(npc, "emptyConversation", nothing);
+                SetField(npc, "swapService", swap);
+                SetField(npc, "offeringPool", pool);
+
+                var clears = 0;
+                ISignalBus listener = bus;
+                listener.Subscribe<RoomClearedSignal>(_ => clears++);
+
+                Assert.That(npc.TryOpenDialog(), Is.True);
+                Assert.That(dialog.OpenLine, Is.EqualTo(BoonSwapChoices.NothingLine));
+                Assert.That(dialog.TryChoose(0), Is.True);
+                Assert.That(clears, Is.EqualTo(1));
+                Assert.That(tracker.Build.Count, Is.EqualTo(0));
+                Assert.That(npc.TryOpenDialog(), Is.False);
+            }
+            finally
+            {
+                host.Health.Dispose();
+                Object.DestroyImmediate(dialog.gameObject);
+                Object.DestroyImmediate(trade);
+                Object.DestroyImmediate(nothing);
+                Object.DestroyImmediate(swap);
+                DestroyPool(pool);
+                Object.DestroyImmediate(roomObject);
+                Object.DestroyImmediate(root.gameObject);
+                DestroyLayers(layers);
+                Object.DestroyImmediate(gate);
+                clock.Dispose();
+                service.Dispose();
+                Object.DestroyImmediate(service);
+                Object.DestroyImmediate(bus);
+                Time.timeScale = 1f;
+            }
+        }
+
+        private static StatUpgradeBoon CreateSwapBoon(string assetName, string displayName)
+        {
+            var boon = ScriptableObject.CreateInstance<StatUpgradeBoon>();
+            boon.name = assetName;
+            SetField(boon, "displayName", displayName);
+            return boon;
+        }
+
+        private static CompositeOfferingPool CreateSwapPool(params StatUpgradeBoon[] boons)
+        {
+            var provider = ScriptableObject.CreateInstance<StaticBoonProvider>();
+            SetField(provider, "kind", BoonKind.StatUpgrade);
+            SetField(provider, "offerings", boons);
+            var pool = ScriptableObject.CreateInstance<CompositeOfferingPool>();
+            SetField(pool, "providers", new ScriptableObject[] { provider });
+            return pool;
+        }
+
+        private static ConversationAsset CreateBrokerTrade(BoonSwapService swap)
+        {
+            var invoke = ConversationNode.Invoke(default, null, ConversationNode.None);
+            invoke.Action.AddListener(swap.Commit);
+            var asset = ScriptableObject.CreateInstance<ConversationAsset>();
+            asset.SetCompiled(
+                default,
+                0,
+                new[]
+                {
+                    ConversationNode.Beat(
+                        default,
+                        null,
+                        BoonSwapChoices.Line,
+                        string.Empty,
+                        new[] { 1, 3 }),
+                    ConversationNode.Choice(
+                        default,
+                        BoonSwapChoices.Accept,
+                        BoonSwapChoices.AcceptReply,
+                        2),
+                    invoke,
+                    ConversationNode.Choice(
+                        default,
+                        BoonSwapChoices.Leave,
+                        BoonSwapChoices.LeaveReply,
+                        ConversationNode.None),
+                });
+            return asset;
+        }
+
+        private static ConversationAsset CreateBrokerNothing()
+        {
+            var asset = ScriptableObject.CreateInstance<ConversationAsset>();
+            asset.SetCompiled(
+                default,
+                0,
+                new[]
+                {
+                    ConversationNode.Beat(
+                        default,
+                        null,
+                        BoonSwapChoices.NothingLine,
+                        string.Empty,
+                        System.Array.Empty<int>()),
                 });
             return asset;
         }
@@ -621,5 +922,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
     public sealed class EventHasHealth : IHasHealth
     {
         public IHealth Health { get; set; }
+    }
+
+    public sealed class SwapHost : IRunHost, IHasHealth
+    {
+        private readonly System.Collections.Generic.Dictionary<System.Type, object> capabilities = new();
+
+        public SwapHost()
+        {
+            this.Health = new Health(this, null, 100f);
+            this.capabilities[typeof(IHasHealth)] = this;
+            this.capabilities[typeof(ITakenBoons)] = new TakenBoonSet();
+            this.capabilities[typeof(ITakenHeals)] = new TakenHealSet();
+        }
+
+        public Health Health { get; }
+
+        IHealth IHasHealth.Health => this.Health;
+
+        public bool TryGet<T>(out T capability)
+            where T : class
+        {
+            if (this.capabilities.TryGetValue(typeof(T), out var value))
+            {
+                capability = (T)value;
+                return true;
+            }
+
+            capability = null;
+            return false;
+        }
     }
 }
