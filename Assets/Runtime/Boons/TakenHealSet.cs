@@ -39,5 +39,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Boons
         {
             this.taken.Clear();
         }
+
+        public void CopyTo(List<HealOffering> destination)
+        {
+            if (destination == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.taken.Count; i++)
+            {
+                destination.Add(this.taken[i]);
+            }
+        }
     }
 }

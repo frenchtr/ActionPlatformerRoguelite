@@ -14,9 +14,10 @@ public static class WireEnchantedForestRest
     const string PrefabPath = "Assets/Scenes/SyntyKitbash/EnchantedForestRest.prefab";
     const string GameplayScenePath = "Assets/Scenes/Gameplay/Rooms/Rest.unity";
 
-    // Match Gate/Shop Travis coupler span — art HalfWidth stays intimate at ±11.
-    const float CouplerX = 60f;
-    const float EnterX = 120f;
+    // Couplers sit on the outer footpath tiles so the passage floor meets the path.
+    const float CouplerWest = 12f;
+    const float CouplerEast = 11f;
+    const float EnterX = 24f;
     const float EnterY = 10f;
     const float EnterZ = 24f;
     const float HalfWidth = 11f;
@@ -45,8 +46,8 @@ public static class WireEnchantedForestRest
 
         var couplers = new GameObject("Couplers");
         couplers.transform.SetParent(root.transform, false);
-        var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerX, 0f, 0f));
-        var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerX, 0f, 0f));
+        var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerWest, 0f, 0f));
+        var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerEast, 0f, 0f));
         var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
         var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
 
@@ -102,8 +103,8 @@ public static class WireEnchantedForestRest
         }
 
         report.Append("prefab=").Append(PrefabPath);
-        report.Append(" west=").Append(-CouplerX);
-        report.Append(" east=").Append(CouplerX);
+        report.Append(" west=").Append(-CouplerWest);
+        report.Append(" east=").Append(CouplerEast);
         report.Append(" snap=±").Append(HalfWidth);
         report.Append(" enter=").Append(EnterX).Append('x').Append(EnterY).Append('x').Append(EnterZ);
         report.Append(" restObject=").Append(restObject.name);

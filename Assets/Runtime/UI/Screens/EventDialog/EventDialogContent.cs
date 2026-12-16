@@ -18,12 +18,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
             IReadOnlyList<string> options,
             string speaker = null,
             string role = null,
-            string verb = null)
+            string verb = null,
+            EventDialogTrade trade = default)
         {
             this.Speaker = speaker ?? string.Empty;
             this.Role = role ?? string.Empty;
             this.Line = line ?? string.Empty;
             this.Verb = verb ?? string.Empty;
+            this.Trade = trade;
             var count = options != null ? options.Count : 0;
             this.options = new string[count];
             for (var i = 0; i < count; i++)
@@ -39,6 +41,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
         public string Line { get; }
 
         public string Verb { get; }
+
+        public EventDialogTrade Trade { get; }
 
         public IReadOnlyList<string> Options => this.options ?? System.Array.Empty<string>();
 

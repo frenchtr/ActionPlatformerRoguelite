@@ -315,9 +315,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             var homeScene = string.IsNullOrEmpty(recipe.HomeSceneName) ? "Hub" : recipe.HomeSceneName;
             var gateScene = string.IsNullOrEmpty(recipe.GateSceneName) ? "Gate" : recipe.GateSceneName;
-            var portalGateScene = string.IsNullOrEmpty(recipe.PortalGateSceneName)
-                ? "PortalGate"
-                : recipe.PortalGateSceneName;
+            var portalGateScene = recipe.PortalGateSceneName;
+            if (string.IsNullOrEmpty(portalGateScene))
+            {
+                portalGateScene = gateScene;
+            }
             var crossroadsScene = string.IsNullOrEmpty(recipe.CrossroadsSceneName)
                 ? "Crossroads"
                 : recipe.CrossroadsSceneName;
@@ -978,8 +980,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         }
 
         /// <summary>
-        /// Horde scenes get denser as the run goes on. Names outside the band are left alone
-        /// so a custom pool that does not use the Combat_0N scenes still resolves.
+        /// The played horde is the dungeon Combat_06 room. Names outside that scene are left alone
+        /// when Combat_06 is not in the pool, so a custom pool still resolves.
         /// Mid 0 prefers TeachingHorde when that scene is in the pool.
         /// </summary>
         public static string[] FilterHordeScenesForDepth(string[] scenes, int midIndex)
@@ -1000,23 +1002,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 }
             }
 
-            string[] band;
-            if (midIndex <= 0)
-            {
-                band = new[] { "Combat_01" };
-            }
-            else if (midIndex < 10)
-            {
-                band = new[] { "Combat_01", "Combat_02" };
-            }
-            else if (midIndex < 20)
-            {
-                band = new[] { "Combat_02", "Combat_03", "Combat_04" };
-            }
-            else
-            {
-                band = new[] { "Combat_04", "Combat_05" };
-            }
+            var band = new[] { "Combat_06" };
 
             var filtered = new List<string>(scenes.Length);
             for (var i = 0; i < scenes.Length; i++)

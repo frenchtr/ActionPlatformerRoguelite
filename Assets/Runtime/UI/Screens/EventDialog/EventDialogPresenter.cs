@@ -16,6 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
         private string verb = string.Empty;
         private IReadOnlyList<string> options = Array.Empty<string>();
         private IReadOnlyList<string> replies = Array.Empty<string>();
+        private EventDialogTrade trade;
         private bool isOpen;
         private bool awaitingDismiss;
         private int committedIndex = -1;
@@ -37,6 +38,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
         public string Verb => this.verb;
 
         public IReadOnlyList<string> Options => this.options;
+
+        public EventDialogTrade Trade => this.trade;
 
         public void Initialize()
         {
@@ -62,10 +65,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
             this.verb = content.Verb ?? string.Empty;
             this.options = CopyReplies(content.Options);
             this.replies = CopyReplies(replies);
+            this.trade = content.Trade;
             this.awaitingDismiss = false;
             this.committedIndex = -1;
             this.isOpen = true;
-            this.view.Show(this.speaker, this.role, this.line, this.verb, this.options);
+            this.view.Show(this.speaker, this.role, this.line, this.verb, this.options, this.trade);
         }
 
         public void Close()
@@ -108,8 +112,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog
             this.awaitingDismiss = true;
             this.line = reply;
             this.verb = string.Empty;
+            this.trade = default;
             this.options = new[] { ContinueLabel };
-            this.view.Show(this.speaker, this.role, this.line, this.verb, this.options);
+            this.view.Show(this.speaker, this.role, this.line, this.verb, this.options, this.trade);
             return true;
         }
 

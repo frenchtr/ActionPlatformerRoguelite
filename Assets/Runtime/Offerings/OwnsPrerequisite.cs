@@ -14,6 +14,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Offerings
         [SerializeField]
         private ScriptableObject required;
 
+        public ScriptableObject Required => this.required;
+
         public override bool IsMet(IRunHost host)
         {
             if (host == null || this.required == null)

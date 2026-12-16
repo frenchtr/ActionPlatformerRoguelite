@@ -24,15 +24,7 @@ MonoBehaviour:
     scenes:
     - sceneName: TeachingHorde
       assetGuid: 
-    - sceneName: Combat_01
-      assetGuid: 
-    - sceneName: Combat_02
-      assetGuid: 
-    - sceneName: Combat_03
-      assetGuid: 
-    - sceneName: Combat_04
-      assetGuid: 
-    - sceneName: Combat_05
+    - sceneName: Combat_06
       assetGuid: 
     sceneNames: []
   - roomType: 1
@@ -54,7 +46,7 @@ MonoBehaviour:
       assetGuid: 
     sceneNames: []
   - roomType: 4
-    weight: 12
+    weight: 18
     scenes:
     - sceneName: Event
       assetGuid: 
@@ -68,7 +60,7 @@ MonoBehaviour:
     assetGuid: 
   gateSceneName: 
   portalGateScene:
-    sceneName: PortalGate
+    sceneName: Gate
     assetGuid: 
   portalGateSceneName: 
   crossroadsScene:

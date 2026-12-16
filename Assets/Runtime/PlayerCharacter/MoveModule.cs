@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     public class MoveModule : CharacterModule, IHasMoveSpeed
     {
-        public float MaxStableSpeed = 8f;
+        public float MaxStableSpeed = 12f;
         public float StableMovementSharpness = 15f;
         public float AirAcceleration = 40f;
 

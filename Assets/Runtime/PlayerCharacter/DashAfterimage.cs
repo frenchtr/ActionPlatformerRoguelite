@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 {
     /// <summary>
-    /// Stamps the posed body and gripped meshes during a dash and fades them
+    /// Stamps the posed body and gripped meshes during a dash or backstep and fades them
     /// with the hologram material. Ghosts stay in world space and do not move
     /// or collide.
     /// </summary>
@@ -30,9 +30,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         private DashModule dash;
 
+        private BackstepModule backstep;
+
         private float sampleTimer;
 
-        private bool wasDashing;
+        private bool wasHopping;
 
         public Material Hologram
         {
@@ -65,6 +67,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             {
                 this.dash = this.GetComponent<DashModule>();
             }
+
+            if (this.backstep == null)
+            {
+                this.backstep = this.GetComponent<BackstepModule>();
+            }
         }
 
         private void LateUpdate()
@@ -75,7 +82,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void OnDisable()
         {
             this.ReleaseAll();
-            this.wasDashing = false;
+            this.wasHopping = false;
             this.sampleTimer = 0f;
         }
 
@@ -91,19 +98,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 this.dash = this.GetComponent<DashModule>();
             }
 
-            var dashing = this.dash != null && this.dash.IsDashing;
-            if (dashing)
+            if (this.backstep == null)
+            {
+                this.backstep = this.GetComponent<BackstepModule>();
+            }
+
+            var hopping = (this.dash != null && this.dash.IsDashing)
+                || (this.backstep != null && this.backstep.IsBackstepping);
+            if (hopping)
             {
                 this.Sample(deltaTime);
             }
 
-            this.wasDashing = dashing;
+            this.wasHopping = hopping;
             this.Fade(Mathf.Max(0f, deltaTime));
         }
 
         private void Sample(float deltaTime)
         {
-            if (!this.wasDashing)
+            if (!this.wasHopping)
             {
                 this.Stamp();
                 this.sampleTimer = 0f;

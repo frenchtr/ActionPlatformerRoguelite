@@ -28,6 +28,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             Assert.That(recipe.EnemyDamageScalePerRoom, Is.EqualTo(0.015f).Within(0.0001f));
             Assert.That(recipe.XpPerCombatRoom, Is.EqualTo(120f).Within(0.0001f));
             Assert.That(recipe.ScalePerSurplusLevel, Is.EqualTo(0.08f).Within(0.0001f));
+            Assert.That(EventSceneNames(recipe), Is.EqualTo(new[] { "Event" }));
+            Assert.That(EventWeight(recipe), Is.EqualTo(18f).Within(0.0001f));
+            Assert.That(HordeSceneNames(recipe), Is.EqualTo(new[] { "TeachingHorde", "Combat_06" }));
             Assert.That(
                 EncounterStatScale.ForSpawn(true, 31, recipe.EnemyDamageScalePerRoom),
                 Is.LessThan(EncounterStatScale.ForSpawn(true, 31, recipe.EnemyStatScalePerRoom)));
@@ -74,6 +77,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
             {
                 Object.DestroyImmediate(definition);
             }
+        }
+
+        private static string[] EventSceneNames(RunRoomSequenceRecipe recipe)
+        {
+            var pools = recipe.MidRoomPools;
+            for (var i = 0; i < pools.Length; i++)
+            {
+                if (pools[i].RoomType == RoomType.Event)
+                {
+                    return pools[i].SceneNames;
+                }
+            }
+
+            return System.Array.Empty<string>();
+        }
+
+        private static string[] HordeSceneNames(RunRoomSequenceRecipe recipe)
+        {
+            var pools = recipe.MidRoomPools;
+            for (var i = 0; i < pools.Length; i++)
+            {
+                if (pools[i].RoomType == RoomType.Horde)
+                {
+                    return pools[i].SceneNames;
+                }
+            }
+
+            return System.Array.Empty<string>();
+        }
+
+        private static float EventWeight(RunRoomSequenceRecipe recipe)
+        {
+            var pools = recipe.MidRoomPools;
+            for (var i = 0; i < pools.Length; i++)
+            {
+                if (pools[i].RoomType == RoomType.Event)
+                {
+                    return pools[i].Weight;
+                }
+            }
+
+            return 0f;
         }
     }
 }

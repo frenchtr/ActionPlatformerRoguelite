@@ -2,7 +2,6 @@ using System.IO;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Dialog;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Event;
 using Unity.GraphToolkit.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -14,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
         private const string TempPath = "Assets/Runtime/Dialog/Tests/EditMode/TempConversation.conversation";
 
         [Test]
-        public void LanternKeeperShape_CompilesTheThreeGrants()
+        public void ThreeChoices_CompileToInvokes()
         {
             var graph = CreateGraph();
             try
@@ -22,19 +21,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
                 graph.UndoBeginRecordGraph("Test conversation");
                 try
                 {
-                    BuildLantern(graph);
+                    BuildThreeChoices(graph);
                     Assert.That(ConversationCompiler.TryCompile(graph, out var asset, out var error), Is.True, error);
                     try
                     {
                         Assert.That(asset.StartIndex, Is.EqualTo(0));
                         Assert.That(asset.TryGetNode(asset.StartIndex, out var beat), Is.True);
                         Assert.That(beat.Kind, Is.EqualTo(ConversationNodeKind.Beat));
-                        Assert.That(beat.Line, Is.EqualTo(LanternKeeperChoices.Line));
+                        Assert.That(beat.Line, Is.EqualTo(ChoiceLine));
                         Assert.That(beat.ChoiceIndices.Length, Is.EqualTo(3));
 
-                        AssertChoice(asset, beat.ChoiceIndices[0], LanternKeeperChoices.Grudge);
-                        AssertChoice(asset, beat.ChoiceIndices[1], LanternKeeperChoices.Wound);
-                        AssertChoice(asset, beat.ChoiceIndices[2], LanternKeeperChoices.Nothing);
+                        AssertChoice(asset, beat.ChoiceIndices[0], ChoiceGrudge);
+                        AssertChoice(asset, beat.ChoiceIndices[1], ChoiceWound);
+                        AssertChoice(asset, beat.ChoiceIndices[2], ChoiceNothing);
                     }
                     finally
                     {
@@ -423,28 +422,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
         }
 
         [Test]
-        public void LanternKeeperAsset_ImportsTheThreeChoices()
-        {
-            var asset = LanternKeeperConversationBuilder.EnsureAsset();
-            Assert.That(asset, Is.Not.Null);
-            Assert.That(asset.TryGetNode(asset.StartIndex, out var beat), Is.True);
-            Assert.That(beat.Line, Is.EqualTo(LanternKeeperChoices.Line));
-            Assert.That(beat.Verb, Is.Empty);
-            Assert.That(beat.Speaker, Is.Not.Null);
-            Assert.That(beat.Speaker.DisplayName, Is.EqualTo("The Lantern Keeper"));
-            Assert.That(beat.Speaker.Role, Is.EqualTo("One light left"));
-            Assert.That(beat.ChoiceIndices.Length, Is.EqualTo(3));
-            AssertInvoke(asset, beat.ChoiceIndices[0], "GrantWeaponUpgrade");
-            AssertInvoke(asset, beat.ChoiceIndices[1], "GrantSustain");
-            AssertInvoke(asset, beat.ChoiceIndices[2], "GrantAbilityUpgrade");
-            Assert.That(
-                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out string guid, out long fileId),
-                Is.True);
-            Assert.That(guid, Is.EqualTo("67c8cec89405024a09048b3a25f58089"));
-            Assert.That(fileId, Is.EqualTo(7194093555672020370L));
-        }
-
-        [Test]
         public void Minimap_MapsADragToTheGraphAndCentersIt()
         {
             var graph = new Rect(0f, 0f, 1000f, 500f);
@@ -517,30 +494,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialog
             Assert.That(invoke.Next, Is.EqualTo(ConversationNode.None));
         }
 
-        private static void AssertInvoke(ConversationAsset asset, int choiceIndex, string methodName)
-        {
-            Assert.That(asset.TryGetNode(choiceIndex, out var choice), Is.True);
-            Assert.That(asset.TryGetNode(choice.Next, out var call), Is.True);
-            Assert.That(call.Action, Is.Not.Null);
-            Assert.That(call.Action.GetPersistentEventCount(), Is.EqualTo(1));
-            Assert.That(call.Action.GetPersistentMethodName(0), Is.EqualTo(methodName));
-            Assert.That(call.Action.GetPersistentTarget(0), Is.Not.Null);
-        }
+        private const string ChoiceLine = "Tell me what you carry.";
 
-        private static void BuildLantern(ConversationGraph graph)
+        private const string ChoiceGrudge = "I carry a grudge.";
+
+        private const string ChoiceWound = "I carry a wound.";
+
+        private const string ChoiceNothing = "I carry nothing at all.";
+
+        private static void BuildThreeChoices(ConversationGraph graph)
         {
             var start = new StartNode { Position = Vector2.zero };
             var beat = new BeatNode { Position = new Vector2(240f, 0f) };
             graph.AddNode(start);
             graph.AddNode(beat);
-            Set(beat, ConversationPorts.Line, LanternKeeperChoices.Line);
+            Set(beat, ConversationPorts.Line, ChoiceLine);
             graph.Connect(
                 start.GetOutputPortByName(ConversationPorts.Next),
                 beat.GetInputPortByName(ConversationPorts.In));
 
-            Link(graph, beat, LanternKeeperChoices.Grudge, LanternKeeperChoices.GrudgeReply, 160f);
-            Link(graph, beat, LanternKeeperChoices.Wound, LanternKeeperChoices.WoundReply, 0f);
-            Link(graph, beat, LanternKeeperChoices.Nothing, LanternKeeperChoices.NothingReply, -160f);
+            Link(graph, beat, ChoiceGrudge, "A sharp thing to carry.", 160f);
+            Link(graph, beat, ChoiceWound, "Then let it mend.", 0f);
+            Link(graph, beat, ChoiceNothing, "Then you have room for something borrowed.", -160f);
         }
 
         private static void Link(
