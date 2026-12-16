@@ -50,16 +50,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
                 RoomType.Horde,
                 52f,
                 "TeachingHorde",
-                "Combat_01",
-                "Combat_02",
-                "Combat_03",
-                "Combat_04",
-                "Combat_05",
                 "Combat_06"),
             new RunRoomTypePool(RoomType.Elite, 10f, "Elite"),
             new RunRoomTypePool(RoomType.Shop, 14f, "Shop"),
             new RunRoomTypePool(RoomType.Rest, 24f, "Rest"),
-            new RunRoomTypePool(RoomType.Event, 12f, "Event"),
+            new RunRoomTypePool(RoomType.Event, 18f, "Event"),
         };
 
         [Header("Fixed bookends")]

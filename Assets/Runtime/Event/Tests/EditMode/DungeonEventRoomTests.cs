@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
         private const string ScenePath = "Assets/Scenes/Gameplay/Rooms/Event.unity";
 
         [Test]
-        public void EventScene_InstancesTheDungeonShell_AndWiresTheLanternKeeper()
+        public void EventScene_InstancesTheDungeonShell_AndWiresTheBroker()
         {
             // Opening a room scene in this editor logs a pre-existing native import
             // error for MetaCurrencyWallet.cs. It is not part of this room.
@@ -58,7 +58,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 var npc = root.GetComponentInChildren<EventNpcInteractable>(true);
                 Assert.That(npc, Is.Not.Null);
                 var serialized = new SerializedObject(npc);
-                Assert.That(serialized.FindProperty("conversation").objectReferenceValue, Is.Not.Null);
+                var conversation = serialized.FindProperty("conversation").objectReferenceValue;
+                Assert.That(conversation, Is.Not.Null);
+                Assert.That(
+                    AssetDatabase.GetAssetPath(conversation),
+                    Is.EqualTo("Assets/Runtime/Dialog/Conversations/The Broker.conversation"));
+                Assert.That(
+                    AssetDatabase.GetAssetPath(serialized.FindProperty("emptyConversation").objectReferenceValue),
+                    Is.EqualTo("Assets/Runtime/Dialog/Conversations/The Broker Has Nothing.conversation"));
+                Assert.That(
+                    AssetDatabase.GetAssetPath(serialized.FindProperty("swapService").objectReferenceValue),
+                    Is.EqualTo("Assets/Runtime/Event/Boon Swap Service.asset"));
                 Assert.That(serialized.FindProperty("signalBus").objectReferenceValue, Is.Not.Null);
                 Assert.That(serialized.FindProperty("promptLabel").stringValue, Is.EqualTo("Talk"));
             }

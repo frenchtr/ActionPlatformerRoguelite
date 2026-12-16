@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
     [CreateAssetMenu(
         fileName = "Evolution",
         menuName = "Action Platformer/Evolutions/Evolution")]
-    public sealed class EvolutionDefinition : ScriptableObject, IEvolution, IBoon
+    public sealed class EvolutionDefinition : ScriptableObject, IEvolution, IBoon, IOfferingPrerequisites
     {
         [SerializeField]
         private string id;
@@ -60,6 +60,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Evolutions
             this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
+
+        public OfferingPrerequisite[] Prerequisites =>
+            this.prerequisites ?? System.Array.Empty<OfferingPrerequisite>();
 
         public bool CanApply(IRunHost host)
         {

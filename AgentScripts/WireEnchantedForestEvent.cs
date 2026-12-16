@@ -5,7 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // Wires EnchantedForestEvent kitbash into a playable LevelModule prefab
-// (Room + Couplers ±60 + Enter/Approach 120×10×24 + EventNpcInteractable),
+// (Room + Couplers on the outer footpath + Enter/Approach 24×10×24 + EventNpcInteractable),
 // then points Gameplay/Rooms/Event.unity at that prefab — same pattern as Shop/Rest.
 // Uses reflection for Runtime types so script run still works if Input System churns.
 public static class WireEnchantedForestEvent
@@ -14,10 +14,10 @@ public static class WireEnchantedForestEvent
     const string PrefabPath = "Assets/Scenes/SyntyKitbash/EnchantedForestEvent.prefab";
     const string GameplayScenePath = "Assets/Scenes/Gameplay/Rooms/Event.unity";
 
-    // Match Gate/Shop mid-chain coupler span (±60). Event visual shell is ±12 but
-    // run snaps use intentional coupler spacing, not art width.
-    const float CouplerX = 60f;
-    const float EnterX = 120f;
+    // Couplers sit on the outer footpath tiles so the passage floor meets the path.
+    const float CouplerWest = 11.5f;
+    const float CouplerEast = 11f;
+    const float EnterX = 24f;
     const float EnterY = 10f;
     const float EnterZ = 24f;
 
@@ -28,7 +28,7 @@ public static class WireEnchantedForestEvent
     const string InputGateGuid = "9386319385d2752998df3905ee9a7ebb";
     const string UiServiceGuid = "b90860fea269448bacf60a9b2d60a099";
     const string ActionsGuid = "052faaac586de48259a63d0c4782560b";
-    const string ConversationGuid = "67c8cec89405024a09048b3a25f58089";
+    const string ConversationGuid = "0b978e4bedd0b74d5b5822516c074ab3";
     const string RewardServiceGuid = "981e35ff466713ee4999b90ee110396b";
     const string OfferingPoolGuid = "047bd6be76e943df81fd522eb62cafcf";
 
@@ -53,8 +53,8 @@ public static class WireEnchantedForestEvent
 
         var couplers = new GameObject("Couplers");
         couplers.transform.SetParent(root.transform, false);
-        var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerX, 0f, 0f));
-        var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerX, 0f, 0f));
+        var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerWest, 0f, 0f));
+        var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerEast, 0f, 0f));
         var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
         var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
 
@@ -114,8 +114,8 @@ public static class WireEnchantedForestEvent
         }
 
         report.Append("prefab=").Append(PrefabPath);
-        report.Append(" west=").Append(-CouplerX);
-        report.Append(" east=").Append(CouplerX);
+        report.Append(" west=").Append(-CouplerWest);
+        report.Append(" east=").Append(CouplerEast);
         report.Append(" enter=").Append(EnterX).Append('x').Append(EnterY).Append('x').Append(EnterZ);
         report.Append(" npc=").Append(npc.name);
         report.Append(" interactable=").Append(npcInteractable != null);

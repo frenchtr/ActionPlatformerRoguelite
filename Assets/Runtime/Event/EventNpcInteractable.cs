@@ -7,6 +7,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Runtime.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.InteractPrompt;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 using TravisRFrench.Signals;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -43,6 +44,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
         [SerializeField]
         private ConversationAsset conversation;
+
+        [SerializeField]
+        private ConversationAsset emptyConversation;
+
+        [SerializeField]
+        private BoonSwapService swapService;
 
         [SerializeField]
         private RewardService rewardService;
@@ -128,11 +135,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
                 return false;
             }
 
+            var playing = this.conversation;
+            EventDialogTrade trade = default;
+            if (this.swapService != null && this.swapService.TryPrepare(this.offeringPool))
+            {
+                trade = new EventDialogTrade(
+                    this.swapService.Sacrifice != null ? this.swapService.Sacrifice.Icon : null,
+                    this.swapService.Sacrifice != null ? this.swapService.Sacrifice.DisplayName : string.Empty,
+                    this.swapService.Replacement != null ? this.swapService.Replacement.Icon : null,
+                    this.swapService.Replacement != null ? this.swapService.Replacement.DisplayName : string.Empty,
+                    BoonSwapChoices.Prompt);
+            }
+            else if (this.swapService != null)
+            {
+                if (this.emptyConversation != null)
+                {
+                    playing = this.emptyConversation;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            IConversationDialog dialog = new UiConversationDialog(this.uiService, trade);
+            if (trade.IsShown)
+            {
+                dialog = new FormattedConversationDialog(dialog, this.swapService.Format);
+            }
+
             this.rewardService?.BindPool(this.offeringPool);
             var player = new ConversationPlayer();
             var started = player.TryStart(
-                this.conversation,
-                new UiConversationDialog(this.uiService),
+                playing,
+                dialog,
                 this.OnConversationFinished);
             if (!started)
             {

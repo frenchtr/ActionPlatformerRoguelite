@@ -294,14 +294,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             IReadOnlyList<string> replies = null,
             string speaker = null,
             string role = null,
-            string verb = null)
+            string verb = null,
+            EventDialogTrade trade = default)
         {
             if (this.controller == null || this.eventDialogScreen == null)
             {
                 return false;
             }
 
-            var content = new EventDialogContent(line, options, speaker, role, verb);
+            var content = new EventDialogContent(line, options, speaker, role, verb, trade);
             if (!content.IsComplete)
             {
                 return false;
