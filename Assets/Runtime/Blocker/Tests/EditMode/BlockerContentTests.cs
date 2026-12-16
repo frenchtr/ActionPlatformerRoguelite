@@ -108,19 +108,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Blocker.Tests.EditMode
             Assert.That(formation.Members[1].Required, Is.False);
         }
 
-        [Test]
-        public void Combat02_FieldsFormationBlocker_BesideRangedMix()
+        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_02.unity")]
+        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_06.unity")]
+        public void ActiveCombatRooms_FieldFormationBlocker_BesideRangedMix(string scenePath)
         {
             var blockerFormation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
             var rangedMix = AssetDatabase.LoadAssetAtPath<Formation>(
                 "Assets/Runtime/Room/Formations/Formation_RangedMix.asset");
-            var scene = EditorSceneManager.OpenScene(
-                "Assets/Scenes/Gameplay/Rooms/Combat_02.unity",
-                OpenSceneMode.Single);
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             Assume.That(scene.IsValid(), Is.True);
 
             var director = Object.FindAnyObjectByType<RoomWaveDirector>();
-            Assert.That(director, Is.Not.Null);
+            Assert.That(director, Is.Not.Null, scenePath);
 
             var formations = new SerializedObject(director).FindProperty("formations");
             var foundBlocker = false;
@@ -139,8 +138,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Blocker.Tests.EditMode
                 }
             }
 
-            Assert.That(foundRangedMix, Is.True);
-            Assert.That(foundBlocker, Is.True);
+            Assert.That(foundRangedMix, Is.True, scenePath);
+            Assert.That(foundBlocker, Is.True, scenePath);
         }
 
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_03.unity")]

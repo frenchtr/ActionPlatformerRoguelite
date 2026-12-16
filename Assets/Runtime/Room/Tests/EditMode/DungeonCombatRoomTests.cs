@@ -12,7 +12,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
     {
         private const string PrefabPath = "Assets/Runtime/Environments/Combat_06.prefab";
         private const string ScenePath = "Assets/Scenes/Gameplay/Rooms/Combat_06.unity";
-        private const string MeleeFormationPath = "Assets/Runtime/Room/Formations/Formation_Melee.asset";
+        private const string RangedMixFormationPath = "Assets/Runtime/Room/Formations/Formation_RangedMix.asset";
+        private const string BlockerFormationPath = "Assets/Runtime/Room/Formations/Formation_Blocker.asset";
 
         [Test]
         public void Prefab_UsesDungeonShell_AndHordeSequencing()
@@ -92,18 +93,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.Tests.EditMode
             Assert.That(director.RoomId, Is.EqualTo("Combat_06"));
             Assert.That(director.WaitsForRoomEnter, Is.True);
 
-            var formation = AssetDatabase.LoadAssetAtPath<Formation>(MeleeFormationPath);
+            var rangedMix = AssetDatabase.LoadAssetAtPath<Formation>(RangedMixFormationPath);
+            var blocker = AssetDatabase.LoadAssetAtPath<Formation>(BlockerFormationPath);
             var formations = new SerializedObject(director).FindProperty("formations");
-            var foundFormation = false;
+            var foundRangedMix = false;
+            var foundBlocker = false;
             for (var i = 0; i < formations.arraySize; i++)
             {
-                if (formations.GetArrayElementAtIndex(i).objectReferenceValue == formation)
+                var value = formations.GetArrayElementAtIndex(i).objectReferenceValue;
+                if (value == rangedMix)
                 {
-                    foundFormation = true;
+                    foundRangedMix = true;
+                }
+
+                if (value == blocker)
+                {
+                    foundBlocker = true;
                 }
             }
 
-            Assert.That(foundFormation, Is.True);
+            Assert.That(foundRangedMix, Is.True);
+            Assert.That(foundBlocker, Is.True);
 
             var spawns = root.transform.Find("RoomWaveDirector/WaveSpawnPoints");
             Assert.That(spawns, Is.Not.Null);
