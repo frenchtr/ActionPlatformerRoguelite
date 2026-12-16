@@ -249,10 +249,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             var meleeGuard = g.CreateConditionalGuard(new Vector2(520f, 200f), seqOut, "None", requiresAll: true);
             AddDistanceRangeCondition(g, meleeGuard, AIBlackboardVariableNames.DistanceToPlayer, 0f, AIBlackboardVariableNames.MeleeAttackRange);
 
+            var attackSelector = g.CreateComposite(
+                FindRequiredType("Unity.Behavior.SelectorComposite"),
+                new Vector2(520f, 380f),
+                GetDefaultOutputPort(meleeGuard));
+            var attackOut = GetDefaultOutputPort(attackSelector);
+
+            // Prefer FlankStrike when the entity has it; MeleeSlash remains the fallback.
+            g.CreateTypedVerbAction(
+                typeof(ExecuteFlankStrikeAction),
+                new Vector2(400f, 560f),
+                attackOut,
+                avoidRepeat: false,
+                recordAsLastVerb: true);
             g.CreateTypedVerbAction(
                 typeof(ExecuteMeleeSlashAction),
-                new Vector2(520f, 380f),
-                GetDefaultOutputPort(meleeGuard),
+                new Vector2(640f, 560f),
+                attackOut,
                 avoidRepeat: false,
                 recordAsLastVerb: true);
 

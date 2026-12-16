@@ -14,5 +14,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior
         BeamAttack = 6,
         Warp = 7,
         RangedShot = 8,
+        FlankStrike = 9,
     }
 }

@@ -34,6 +34,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
     /// <summary>
     /// Splits a room's spendable purse into a rising ramp of waves and fills each wave
     /// from the formation whose required core is the most expensive one that fits.
+    /// When a ramp share is too small for a richer core the remaining purse can still buy,
+    /// that share opens at the richer core cost so a tight room (TeachingHorde) can field it.
     /// An elite formation, one whose prefab carries <see cref="EliteMarker"/>, is used once.
     /// </summary>
     public static class FormationSchedule
@@ -84,6 +86,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
                 }
 
                 var share = nominal < remaining ? nominal : remaining;
+                // A rising drip of 1-point shares can never field a cost-2 core. When the
+                // remaining purse can afford a richer eligible core, open that share now.
+                var richestCore = RichestAffordableCore(
+                    formations,
+                    catalog,
+                    remaining,
+                    slotCap,
+                    eliteUsed,
+                    isElite);
+                if (richestCore > share && richestCore <= remaining)
+                {
+                    share = richestCore;
+                }
+
                 var wave = PlanShare(formations, catalog, share, slotCap, eliteUsed, isElite);
                 if (wave.Spent <= 0)
                 {
@@ -273,6 +289,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Room
             }
 
             return picked;
+        }
+
+        private static int RichestAffordableCore(
+            IReadOnlyList<Formation> formations,
+            IReadOnlyList<SpawnTableEntry> catalog,
+            int remaining,
+            int slotCap,
+            bool eliteUsed,
+            Func<GameObject, bool> isElite)
+        {
+            var richest = 0;
+            for (var i = 0; i < formations.Count; i++)
+            {
+                var formation = formations[i];
+                if (formation == null)
+                {
+                    continue;
+                }
+
+                if (IsEliteFormation(formation, isElite) && eliteUsed)
+                {
+                    continue;
+                }
+
+                if (!TryCore(formation, catalog, out var coreCost, out var coreCount))
+                {
+                    continue;
+                }
+
+                if (coreCost <= 0 || coreCost > remaining || coreCount > slotCap)
+                {
+                    continue;
+                }
+
+                if (coreCost > richest)
+                {
+                    richest = coreCost;
+                }
+            }
+
+            return richest;
         }
 
         private static bool TryCore(

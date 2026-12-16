@@ -15,6 +15,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
 
         public Vector3 TargetPosition;
 
+        public bool HasTargetFacing;
+
+        public int TargetFacingSign;
+
         public bool HasArena;
 
         public float ArenaMinX;

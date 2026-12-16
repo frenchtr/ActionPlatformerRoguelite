@@ -521,6 +521,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio
                 CombatMoveId.BeamAttack => this.impactBeam,
                 CombatMoveId.Warp => this.impactWarp,
                 CombatMoveId.RangedShot => null,
+                CombatMoveId.FlankStrike => this.impactSlash,
                 _ => this.impactSlash,
             };
         }

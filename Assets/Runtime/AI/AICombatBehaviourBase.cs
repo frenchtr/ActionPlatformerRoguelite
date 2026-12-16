@@ -383,6 +383,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 TargetPosition = target != null ? target.position : this.transform.position,
             };
 
+            if (target != null)
+            {
+                var targetMovement = target.GetComponent<CharacterMovementController>()
+                    ?? target.GetComponentInParent<CharacterMovementController>(true);
+                if (targetMovement != null)
+                {
+                    space.HasTargetFacing = true;
+                    space.TargetFacingSign = targetMovement.FacingSign;
+                }
+            }
+
             if (this.arenaBoundsSensor != null)
             {
                 space.HasArena = true;
