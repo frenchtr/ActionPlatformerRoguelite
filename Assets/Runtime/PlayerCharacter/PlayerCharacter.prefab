@@ -918,21 +918,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.PlayerCharacterInput
   actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
---- !u!114 &9182736400112233001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9203573358294875747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8d4f02c5e3a49f7c1b26d9e4a8f3572, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.DashAfterimage
-  hologram: {fileID: 2100000, guid: c9e5013d6f4b40a8d2c37e0f5b9a4683, type: 2}
-  sampleInterval: 0.04
-  fadeDuration: 0.2
 --- !u!114 &6928574285142783058
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1350,6 +1335,21 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &9182736400112233001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8d4f02c5e3a49f7c1b26d9e4a8f3572, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.DashAfterimage
+  hologram: {fileID: 2100000, guid: c9e5013d6f4b40a8d2c37e0f5b9a4683, type: 2}
+  sampleInterval: 0.01
+  fadeDuration: 0.2
 --- !u!114 &6612048391827364502
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1421,9 +1421,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfc3300ca07b1994e8fda97472b31811, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.MoveModule
-  MaxStableSpeed: 12
-  StableMovementSharpness: 6
-  AirAcceleration: 32
+  MaxStableSpeed: 8
+  StableMovementSharpness: 4
+  AirAcceleration: 22
 --- !u!114 &4789971507031764044
 MonoBehaviour:
   m_ObjectHideFlags: 0
