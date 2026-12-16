@@ -63,6 +63,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Assert.That(
                     AssetDatabase.GetAssetPath(conversation),
                     Is.EqualTo("Assets/Runtime/Dialog/Conversations/The Broker.conversation"));
+                Assert.That(
+                    AssetDatabase.GetAssetPath(serialized.FindProperty("emptyConversation").objectReferenceValue),
+                    Is.EqualTo("Assets/Runtime/Dialog/Conversations/The Broker Has Nothing.conversation"));
+                Assert.That(
+                    AssetDatabase.GetAssetPath(serialized.FindProperty("swapService").objectReferenceValue),
+                    Is.EqualTo("Assets/Runtime/Event/Boon Swap Service.asset"));
                 Assert.That(serialized.FindProperty("signalBus").objectReferenceValue, Is.Not.Null);
                 Assert.That(serialized.FindProperty("promptLabel").stringValue, Is.EqualTo("Talk"));
             }

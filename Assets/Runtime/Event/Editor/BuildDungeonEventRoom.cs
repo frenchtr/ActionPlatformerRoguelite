@@ -24,6 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Event
         private const string InputGateGuid = "9386319385d2752998df3905ee9a7ebb";
         private const string UiServiceGuid = "b90860fea269448bacf60a9b2d60a099";
         private const string ConversationGuid = "0b978e4bedd0b74d5b5822516c074ab3";
+        private const string EmptyConversationGuid = "b43981667fc81e5d19fd1385caaec44c";
+        private const string SwapServiceGuid = "7a3881c5ba72dd369a7a00639e274609";
         private const string RewardServiceGuid = "981e35ff466713ee4999b90ee110396b";
         private const string OfferingPoolGuid = "047bd6be76e943df81fd522eb62cafcf";
 
@@ -123,7 +125,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Event
             AssignAsset(serialized, "signalBus", SignalBusGuid);
             AssignAsset(serialized, "inputGate", InputGateGuid);
             AssignAsset(serialized, "uiService", UiServiceGuid);
-            AssignConversation(serialized);
+            AssignConversation(serialized, "conversation", ConversationGuid);
+            AssignConversation(serialized, "emptyConversation", EmptyConversationGuid);
+            AssignAsset(serialized, "swapService", SwapServiceGuid);
             AssignAsset(serialized, "rewardService", RewardServiceGuid);
             AssignAsset(serialized, "offeringPool", OfferingPoolGuid);
             serialized.FindProperty("playerTag").stringValue = "Player";
@@ -131,6 +135,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Event
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             if (serialized.FindProperty("conversation").objectReferenceValue == null
+                || serialized.FindProperty("emptyConversation").objectReferenceValue == null
+                || serialized.FindProperty("swapService").objectReferenceValue == null
                 || serialized.FindProperty("signalBus").objectReferenceValue == null)
             {
                 return null;
@@ -139,9 +145,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Event
             return npc;
         }
 
-        private static void AssignConversation(SerializedObject serialized)
+        private static void AssignConversation(SerializedObject serialized, string property, string guid)
         {
-            var path = AssetDatabase.GUIDToAssetPath(ConversationGuid);
+            var path = AssetDatabase.GUIDToAssetPath(guid);
             var assets = AssetDatabase.LoadAllAssetsAtPath(path);
             ConversationAsset conversation = null;
             for (var i = 0; i < assets.Length; i++)
@@ -153,7 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Event
                 }
             }
 
-            serialized.FindProperty("conversation").objectReferenceValue = conversation;
+            serialized.FindProperty(property).objectReferenceValue = conversation;
         }
 
         private static void AssignAsset(SerializedObject serialized, string property, string guid)

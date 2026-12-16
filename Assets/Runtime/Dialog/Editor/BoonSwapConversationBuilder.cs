@@ -25,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         public const string ServicePath = "Assets/Runtime/Event/Boon Swap Service.asset";
 
-        public const string ScenePath = "Assets/Scenes/Gameplay/Rooms/BoonSwap.unity";
+        public const string ScenePath = "Assets/Scenes/Gameplay/Rooms/Event.unity";
 
         private const string PlayerServicePath = "Assets/Runtime/PlayerCharacter/Player Service.asset";
 
@@ -135,7 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
             if (!File.Exists(ScenePath))
             {
-                throw new System.InvalidOperationException("BoonSwap.unity is missing at " + ScenePath);
+                throw new System.InvalidOperationException("Event.unity is missing at " + ScenePath);
             }
 
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -145,7 +145,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             var npc = Object.FindAnyObjectByType<EventNpcInteractable>();
             if (npc == null)
             {
-                throw new System.InvalidOperationException("EventNpcInteractable missing in BoonSwap.unity.");
+                throw new System.InvalidOperationException("EventNpcInteractable missing in Event.unity.");
             }
 
             if (trade == null || nothing == null || service == null)
@@ -170,7 +170,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
             {
-                throw new System.InvalidOperationException("Failed to save BoonSwap.unity.");
+                throw new System.InvalidOperationException("Failed to save Event.unity.");
             }
         }
 
@@ -210,7 +210,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
                 var scenes = pool.FindPropertyRelative("scenes");
                 for (var s = 0; s < scenes.arraySize; s++)
                 {
-                    if (scenes.GetArrayElementAtIndex(s).FindPropertyRelative("sceneName").stringValue == "BoonSwap")
+                    if (scenes.GetArrayElementAtIndex(s).FindPropertyRelative("sceneName").stringValue == "Event")
                     {
                         return;
                     }
@@ -218,7 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
                 scenes.InsertArrayElementAtIndex(scenes.arraySize);
                 var added = scenes.GetArrayElementAtIndex(scenes.arraySize - 1);
-                added.FindPropertyRelative("sceneName").stringValue = "BoonSwap";
+                added.FindPropertyRelative("sceneName").stringValue = "Event";
                 added.FindPropertyRelative("assetGuid").stringValue = string.Empty;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(recipe);
