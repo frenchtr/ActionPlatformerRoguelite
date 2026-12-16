@@ -110,6 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_03.unity")]
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_04.unity")]
         [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_05.unity")]
+        [TestCase("Assets/Scenes/Gameplay/Rooms/Combat_06.unity")]
         public void HordeRoom_FieldsFormationMelee(string scenePath)
         {
             var formation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
