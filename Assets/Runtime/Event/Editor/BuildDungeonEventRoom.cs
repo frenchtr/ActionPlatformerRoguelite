@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Event
 {
     /// <summary>
     /// Dungeon event chamber.
-    /// Experience: a quiet enclosed room where the player talks to the lantern keeper, then leaves.
+    /// Experience: a quiet enclosed room where the player talks to the Broker, then leaves.
     /// Encounter type: event.
     /// Restrictions: same PolygonDungeon shell, doors, and coupler span as Rest. No set dressing.
     /// </summary>
@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Event
         private const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
         private const string InputGateGuid = "9386319385d2752998df3905ee9a7ebb";
         private const string UiServiceGuid = "b90860fea269448bacf60a9b2d60a099";
-        private const string ConversationGuid = "67c8cec89405024a09048b3a25f58089";
+        private const string ConversationGuid = "0b978e4bedd0b74d5b5822516c074ab3";
         private const string RewardServiceGuid = "981e35ff466713ee4999b90ee110396b";
         private const string OfferingPoolGuid = "047bd6be76e943df81fd522eb62cafcf";
 

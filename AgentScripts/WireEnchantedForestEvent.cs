@@ -28,7 +28,7 @@ public static class WireEnchantedForestEvent
     const string InputGateGuid = "9386319385d2752998df3905ee9a7ebb";
     const string UiServiceGuid = "b90860fea269448bacf60a9b2d60a099";
     const string ActionsGuid = "052faaac586de48259a63d0c4782560b";
-    const string ConversationGuid = "67c8cec89405024a09048b3a25f58089";
+    const string ConversationGuid = "0b978e4bedd0b74d5b5822516c074ab3";
     const string RewardServiceGuid = "981e35ff466713ee4999b90ee110396b";
     const string OfferingPoolGuid = "047bd6be76e943df81fd522eb62cafcf";
 
