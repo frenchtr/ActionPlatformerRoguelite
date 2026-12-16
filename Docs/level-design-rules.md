@@ -96,12 +96,13 @@ Values from `PlayerCharacter` / movement modules. Re-measure in a gym after any 
 | Metric | Value | Notes |
 | --- | --- | --- |
 | Capsule width × height | `1.0 × 2.0` | Radius `0.5`, height `2`, center at `y = 1` |
-| Max ground speed | `6` u/s | `MoveModule.MaxStableSpeed` |
+| Max ground speed | `8` u/s | `MoveModule.MaxStableSpeed` |
 | Gravity | `-30` on Y | `CharacterMovementController` |
 | Jump launch speed | `12` | Full hold apex ≈ **`2.4`** (`v² / 2g`); jump-cut lowers this |
 | Air jump | `12`, max `1` | Same apex budget as ground jump when held |
 | Wall jump | up `12`, push `10` | Lateral escape / climb tool |
-| Dash | speed `18`, duration `0.12`, cooldown `0.35` | Horizontal distance ≈ **`2.16`** while dashing. A press stays armed for `0.1` when the dash cannot start yet. |
+| Dash | speed `36`, duration `0.12`, cooldown `0.35` | Horizontal distance ≈ **`4.32`** while dashing. A press stays armed for `0.1` when the dash cannot start yet. I-frames last **`0.32`**: the dash plus the `0.2` afterimage fade. |
+| Backstep | speed `54`, duration `0.08`, cooldown `0.85` | Horizontal distance ≈ **`4.32`**, the same ground as a dash. Facing stays toward the threat. Ghosts use the dash afterimage. I-frames last **`0.28`**: the hop plus the `0.2` afterimage fade. Velocity is cleared when the hop ends. |
 | Coyote / buffer | `0.1` / `0.1` | Forgiveness; do not design “pixel” ledges that need them |
 
 **Comfort bands (working guidelines until gym-locked):**
@@ -112,7 +113,7 @@ Values from `PlayerCharacter` / movement modules. Re-measure in a gym after any 
 | Standard jump-up platform | `2` high (inside full-jump budget with margin) |
 | Max intentional single jump-up | `2` high; treat `2.4` as hard ceiling, not a design target |
 | Short gap (walk/run) | `1–2` wide |
-| Dashable gap | about `2` wide with landing forgiveness; test both facing directions |
+| Dashable gap | about `4` wide with landing forgiveness; test both facing directions |
 | Minimum playable headroom (non-arena) | `3` (player is `2` tall; swing / jump clearance) |
 | Arena wall + ceiling height | **min `4`, prefer `6`** — required containment; see Arena containment |
 | Wall-jump channel width | start near `2–3`; verify both wall normals and camera framing |
