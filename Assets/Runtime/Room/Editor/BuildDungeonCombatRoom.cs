@@ -24,7 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Combat
         private const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
         private const string PlayerServiceGuid = "e7cb5cf3ed594ba493f313afe823280d";
         private const string SpawnTableGuid = "a6b7c8d9e0f14789a0b1c2d3e4f50617";
-        private const string MeleeFormationGuid = "f6a7b8c9d0e14f2a3b4c5d6e7f8091a2";
+        private const string RangedMixFormationGuid = "9f8cd384913194f6c9b0bf86b68711f2";
+        private const string BlockerFormationGuid = "b5ace01666e44964ac099183b2b3d9fe";
 
         private const float SpawnMarginFromDoor = 4f;
         private const float SpawnSpacing = 4f;
@@ -122,16 +123,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Combat
                 return 0;
             }
 
-            var formation = AssetDatabase.LoadAssetAtPath<Formation>(
-                AssetDatabase.GUIDToAssetPath(MeleeFormationGuid));
-            if (formation == null)
+            var rangedMix = AssetDatabase.LoadAssetAtPath<Formation>(
+                AssetDatabase.GUIDToAssetPath(RangedMixFormationGuid));
+            var blocker = AssetDatabase.LoadAssetAtPath<Formation>(
+                AssetDatabase.GUIDToAssetPath(BlockerFormationGuid));
+            if (rangedMix == null || blocker == null)
             {
                 return 0;
             }
 
+            // Match the live Combat_02 mix: ranged chaff + required blockers.
             var formations = serialized.FindProperty("formations");
-            formations.arraySize = 1;
-            formations.GetArrayElementAtIndex(0).objectReferenceValue = formation;
+            formations.arraySize = 2;
+            formations.GetArrayElementAtIndex(0).objectReferenceValue = rangedMix;
+            formations.GetArrayElementAtIndex(1).objectReferenceValue = blocker;
 
             var spawnPoints = serialized.FindProperty("spawnPoints");
             spawnPoints.arraySize = points.Length;
