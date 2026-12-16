@@ -608,7 +608,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
 
         /// <summary>
         /// Re-arms the next seam after Crossroads promotes a suspended branch candidate.
-        /// PortalGate advance can miss the Shop/Elite/Horde slot while it was still suspended.
+        /// Passage advance can miss the Shop/Elite/Horde slot while it was still suspended.
         /// </summary>
         public async Task RewireSeamAsync()
         {
@@ -796,10 +796,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             _ = this.window.ReplaceLoadedModuleAsync(chainIndex, sceneName);
             if (roomType == RoomType.Crossroads)
             {
-                var portal = this.chainGenerator.Recipe.PortalGateSceneName;
-                _ = this.window.ReplaceLoadedModuleAsync(
-                    chainIndex + 1,
-                    string.IsNullOrEmpty(portal) ? "PortalGate" : portal);
+                _ = this.window.ReplaceLoadedModuleAsync(chainIndex + 1, this.PassageSceneName());
             }
         }
 
@@ -817,13 +814,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             var gateIndex = chainIndex + 1;
-            var portal = this.chainGenerator.Recipe != null
-                ? this.chainGenerator.Recipe.PortalGateSceneName
-                : null;
-            if (string.IsNullOrEmpty(portal))
-            {
-                portal = "PortalGate";
-            }
+            var portal = this.PassageSceneName();
 
             var writesPortal = false;
             if (roomType == RoomType.Crossroads)
@@ -851,6 +842,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Scene loaded in the gate slot after a Crossroads. That slot uses the normal passage.
+        /// </summary>
+        private string PassageSceneName()
+        {
+            var recipe = this.chainGenerator != null ? this.chainGenerator.Recipe : null;
+            if (recipe == null)
+            {
+                return "Gate";
+            }
+
+            if (!string.IsNullOrEmpty(recipe.PortalGateSceneName))
+            {
+                return recipe.PortalGateSceneName;
+            }
+
+            return string.IsNullOrEmpty(recipe.GateSceneName) ? "Gate" : recipe.GateSceneName;
         }
 
         private bool TryPlanRelief(out int chainIndex, out RoomType roomType, out string sceneName)

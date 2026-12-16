@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using UnityEditor;
 using UnityEngine;
 using Random = System.Random;
 
@@ -507,17 +508,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         }
 
         [Test]
-        public void Build_PlacesPortalGateAfterCrossroads()
+        public void Build_PlacesNormalPassageAfterCrossroads()
         {
             var recipe = this.CreateRecipe(
                 midCount: 12,
                 seed: 4,
                 new RunRoomTypePool(RoomType.Horde, 100f, "Horde_01"));
-            recipe.SetBookendScenes("Hub", "Gate", "Boss", "PortalGate", "Crossroads");
+            recipe.SetBookendScenes("Hub", "Gate", "Boss");
             recipe.SetPathStretch(3, 5);
             try
             {
                 var entries = EncounterChainBuilder.Build(recipe, new Random(4));
+                var sawCrossroads = false;
                 for (var i = 0; i < entries.Length - 1; i++)
                 {
                     if (entries[i].RoomType != RoomType.Crossroads)
@@ -525,16 +527,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                         continue;
                     }
 
+                    sawCrossroads = true;
                     Assert.That(i + 1 < entries.Length - 1, Is.True);
                     Assert.That(entries[i + 1].RoomType, Is.EqualTo(RoomType.Gate));
-                    Assert.That(entries[i + 1].SceneName, Is.EqualTo("PortalGate"));
+                    Assert.That(entries[i + 1].SceneName, Is.EqualTo("Gate"));
                     Assert.That(entries[i + 2].RoomType, Is.Not.EqualTo(RoomType.Gate));
                 }
+
+                Assert.That(sawCrossroads, Is.True);
             }
             finally
             {
                 Object.DestroyImmediate(recipe);
             }
+        }
+
+        [Test]
+        public void DefaultRecipe_UsesNormalPassageAfterCrossroads()
+        {
+            var recipe = AssetDatabase.LoadAssetAtPath<RunRoomSequenceRecipe>(
+                "Assets/Runtime/Run/Resources/DefaultRunRoomSequenceRecipe.asset");
+            Assert.That(recipe, Is.Not.Null);
+            Assert.That(recipe.GateSceneName, Is.EqualTo("Gate"));
+            Assert.That(recipe.PortalGateSceneName, Is.EqualTo("Gate"));
         }
 
         [Test]

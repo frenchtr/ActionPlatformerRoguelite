@@ -15,9 +15,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Gameplay/Rooms/Gate.unity
     guid: ef82c93c017cc280dbbd74db4d80d06c
   - enabled: 1
-    path: Assets/Scenes/Gameplay/Rooms/PortalGate.unity
-    guid: a83436a0d3c24d90b9a8137a187cad8b
-  - enabled: 1
     path: Assets/Scenes/Gameplay/Rooms/Crossroads.unity
     guid: d54abcfa45fc4a72b09b91e6e51641f8
   - enabled: 1

@@ -68,7 +68,7 @@ MonoBehaviour:
     assetGuid: 
   gateSceneName: 
   portalGateScene:
-    sceneName: PortalGate
+    sceneName: Gate
     assetGuid: 
   portalGateSceneName: 
   crossroadsScene:

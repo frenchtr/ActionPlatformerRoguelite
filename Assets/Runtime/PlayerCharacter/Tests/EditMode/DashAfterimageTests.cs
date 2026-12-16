@@ -116,6 +116,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(this.afterimage.ActiveCount, Is.EqualTo(0));
         }
 
+        [Test]
+        public void Backstep_StampsHologramMeshes()
+        {
+            var backstep = this.go.AddComponent<BackstepModule>();
+            backstep.Duration = 0.08f;
+            backstep.Cooldown = 0.45f;
+            backstep.InvulnerabilityDuration = 0f;
+
+            var context = new CharacterSimulationContext
+            {
+                Command = new CharacterCommand { BackstepDown = true },
+                Motor = new CharacterMotorSnapshot { IsStableOnGround = true },
+                DeltaTime = 0.016f,
+                FacingSign = 1,
+            };
+            var velocity = Vector3.zero;
+            backstep.ContributeVelocity(context, ref velocity);
+            Assert.That(backstep.IsBackstepping, Is.True);
+
+            this.afterimage.Tick(0.001f);
+
+            Assert.That(this.afterimage.ActiveCount, Is.EqualTo(2));
+        }
+
         private void StartDash()
         {
             var context = new CharacterSimulationContext

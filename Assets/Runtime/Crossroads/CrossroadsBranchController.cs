@@ -11,8 +11,8 @@ using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room;
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 {
     /// <summary>
-    /// Owns Crossroads path pick: preload two room-type candidates, snap/swap onto PortalGate east,
-    /// commit when the PortalGate west airlock seals.
+    /// Owns Crossroads path pick: preload two room-type candidates, snap/swap onto the passage to the east,
+    /// commit when that passage's west airlock seals.
     /// </summary>
     public sealed class CrossroadsBranchController : MonoBehaviour
     {
@@ -289,7 +289,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 || this.portalGateIndex >= this.definition.Count)
             {
                 Debug.LogError(
-                    "[CrossroadsBranchController] Chain indices out of range for PortalGate / next combat.");
+                    "[CrossroadsBranchController] Chain indices out of range for the passage / next combat.");
                 return;
             }
 
@@ -297,7 +297,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             if (portalEntry.RoomType != RoomType.Gate)
             {
                 Debug.LogError(
-                    "[CrossroadsBranchController] Expected PortalGate at index " +
+                    "[CrossroadsBranchController] Expected the passage at index " +
                     $"{this.portalGateIndex}, found {portalEntry.RoomType} '{portalEntry.SceneName}'.");
                 return;
             }
@@ -315,7 +315,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             }
 
             // A bad preload may have linked the next mid directly onto Crossroads — detach it
-            // unless that neighbor is already the PortalGate module.
+            // unless that neighbor is already the passage module.
             this.streamer.TryGet(this.portalGateIndex, out var existingPortalModule);
             if (this.crossroadsModule != null
                 && this.crossroadsModule.LinkedNext != null
@@ -332,14 +332,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
             if (!this.streamer.TryGetGate(this.portalGateIndex, out this.portalGate) || this.portalGate == null)
             {
                 Debug.LogError(
-                    "[CrossroadsBranchController] PortalGate missing at index " + this.portalGateIndex +
+                    "[CrossroadsBranchController] Passage missing at index " + this.portalGateIndex +
                     $" (scene '{portalEntry.SceneName}'). Is it in Editor Build Settings?");
                 this.bootstrapped = false;
                 this.streamer.ClearChainIndexSuspend(this.nextCombatIndex);
                 return;
             }
 
-            // Ensure Crossroads east is the PortalGate even if a prior snap went elsewhere.
+            // Ensure Crossroads east is the passage even if a prior snap went elsewhere.
             if (this.crossroadsModule != null
                 && this.portalGate.LevelModule != null
                 && !ReferenceEquals(this.crossroadsModule.LinkedNext, this.portalGate.LevelModule))
@@ -401,7 +401,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
             Debug.Log(
                 $"[CrossroadsBranchController] Bootstrapped at chain {crossroadsIndex}; " +
-                $"PortalGate={this.portalGateIndex} ('{portalEntry.SceneName}'), " +
+                $"passage={this.portalGateIndex} ('{portalEntry.SceneName}'), " +
                 $"next combat suspended at {this.nextCombatIndex}.");
         }
 
@@ -502,7 +502,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
 
         /// <summary>
         /// Preload the normal Gate east of the chosen mid so the preview/commit strip is not an open void.
-        /// Chain: Crossroads → PortalGate → chosen → Gate → …
+        /// Chain: Crossroads → passage → chosen → Gate → …
         /// </summary>
         private async Task EnsureExitGateEastOfSelectionAsync()
         {
@@ -658,7 +658,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Crossroads
                 this.committed = true;
                 await this.EnsureExitGateEastOfSelectionAsync();
 
-                // PortalGate seam advance often races promote while this slot was suspended,
+                // Passage seam advance often races promote while this slot was suspended,
                 // leaving the exit Gate east of Shop/Elite/Horde disarmed and permanently locked.
                 var runController = FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
                 if (runController != null)

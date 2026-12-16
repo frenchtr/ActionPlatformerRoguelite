@@ -130,7 +130,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.Tests.EditMode
                 Assert.That(
                     root.GetComponent<Gate>(),
                     Is.Null,
-                    "Crossroads must not airlock itself; PortalGate is the next module.");
+                    "Crossroads must not airlock itself; the next module is the normal passage.");
 
                 var branch = root.GetComponent<CrossroadsBranchController>();
                 Assert.That(branch, Is.Not.Null);
