@@ -80,6 +80,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         }
 
         [Test]
+        public void Invulnerability_LastsThroughAfterimageFade()
+        {
+            var afterimage = this.go.AddComponent<DashAfterimage>();
+            afterimage.FadeDuration = 0.2f;
+            this.backstep.Duration = 0.08f;
+            this.backstep.InvulnerabilityDuration = 0.08f;
+
+            this.StartBackstep();
+            this.Advance(0.08f);
+
+            Assert.That(this.backstep.IsBackstepping, Is.False);
+            Assert.That(this.healthBehaviour.Health.IsInvulnerable, Is.True);
+
+            this.Advance(0.2f);
+            Assert.That(this.healthBehaviour.Health.IsInvulnerable, Is.False);
+        }
+
+        [Test]
+        public void BackstepEnd_KillsVelocityOnTheNextStep()
+        {
+            this.StartBackstep();
+            this.Advance(this.backstep.Duration);
+            Assert.That(this.backstep.IsBackstepping, Is.False);
+
+            var context = this.Context(default, facingSign: 1, grounded: true);
+            var velocity = new Vector3(-this.backstep.BackstepSpeed, 4f, 1f);
+            this.backstep.ContributeVelocity(context, ref velocity);
+
+            Assert.That(velocity, Is.EqualTo(Vector3.zero));
+        }
+
+        [Test]
         public void Backstep_BlocksDamageForInvulnerabilityDuration_ThenAllowsDamage()
         {
             this.StartBackstep();
