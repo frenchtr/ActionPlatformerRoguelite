@@ -53,6 +53,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         {
             "Assets/Runtime/Arena/FirstArenaLevel.prefab",
             "Assets/Scenes/SyntyKitbash/EnchantedForestTraining.prefab",
+            "Assets/Runtime/Environments/TeachingHorde.prefab",
+            "Assets/Runtime/Environments/Combat_06.prefab",
         };
 
         private const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
