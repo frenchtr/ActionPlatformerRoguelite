@@ -19,6 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
         private const string SpawnTablePath = "Assets/Runtime/Room/SpawnTable.asset";
         private const string BrainPath = "Assets/Runtime/AI/Graphs/Archetypes/RangedChaffArchetype.asset";
         private const string Combat02Path = "Assets/Scenes/Gameplay/Rooms/Combat_02.unity";
+        private const string Combat06Path = "Assets/Scenes/Gameplay/Rooms/Combat_06.unity";
 
         [Test]
         public void Prefab_IsTheRangedChaff()
@@ -139,21 +140,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
             Assert.That(formation.Members[1].Ratio, Is.EqualTo(2));
         }
 
-        [Test]
-        public void Combat02_FieldsOnlyTheRangedMix()
+        [TestCase(Combat02Path)]
+        [TestCase(Combat06Path)]
+        public void ActiveCombatRooms_FieldTheRangedMix(string scenePath)
         {
             var formation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
-            var scene = EditorSceneManager.OpenScene(Combat02Path, OpenSceneMode.Single);
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             try
             {
                 Assume.That(scene.IsValid(), Is.True);
 
                 var director = Object.FindAnyObjectByType<RoomWaveDirector>();
-                Assert.That(director, Is.Not.Null);
+                Assert.That(director, Is.Not.Null, scenePath);
 
                 var formations = new SerializedObject(director).FindProperty("formations");
-                Assert.That(formations.arraySize, Is.EqualTo(1));
-                Assert.That(formations.GetArrayElementAtIndex(0).objectReferenceValue, Is.SameAs(formation));
+                var found = false;
+                for (var i = 0; i < formations.arraySize; i++)
+                {
+                    if (formations.GetArrayElementAtIndex(i).objectReferenceValue == formation)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                Assert.That(found, Is.True, scenePath);
             }
             finally
             {

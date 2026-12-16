@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.MeleeDefense;
@@ -14,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
     /// Sim driver for the weapon cast. The prefab owns the pipeline and which attack
     /// gesture the button uses. This module owns facing lock, loadout numbers, and the damage source.
     /// </summary>
-    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IBowScalars, IDamageSource, IAbilityFacing, IAbilitySuppression
+    public sealed class WeaponModule : CharacterModule, IWeaponLoadout, IEquippedWeapon, IBowScalars, IDamageSource, IGuardBreakSource, IAbilityFacing, IAbilitySuppression
     {
         public const float MinimumRecoveryDuration = 0.05f;
 
@@ -149,6 +150,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon
         public bool IsSuppressed { get; private set; }
 
         public float RiposteDamageMultiplier => this.riposteDamageMultiplier;
+
+        /// <summary>
+        /// True for the duration of a heavy swing (APR-235 hold). Light taps and the bow do not break guards.
+        /// </summary>
+        public bool BreaksGuard => this.heavyCast;
 
         public Ability.Ability ActiveAbility => this.ability;
 

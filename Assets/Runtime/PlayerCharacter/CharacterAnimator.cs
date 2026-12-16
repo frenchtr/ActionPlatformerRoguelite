@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using KinematicCharacterController;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Weapon;
 using UnityEngine;
@@ -36,6 +37,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
 
         [SerializeField]
         private BlockModule block;
+
+        private IBreakableGuard breakableGuard;
 
         [SerializeField]
         private PlayerDefeatSequence defeat;
@@ -164,7 +167,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 IsDashing = playerDashing || aiDashing,
                 IsBackstepping = this.backstep != null && this.backstep.IsBackstepping,
                 IsSwinging = swinging,
-                IsBlocking = !bowAiming && this.block != null && this.block.IsBlocking,
+                IsBlocking = !bowAiming
+                    && ((this.block != null && this.block.IsBlocking)
+                        || (this.breakableGuard != null && this.breakableGuard.IsGuarding)),
                 Dead = (this.defeat != null && this.defeat.IsPlaying) || this.IsHealthDead(),
                 SpeedDeadzone = this.speedDeadzone,
                 RunReferenceSpeed = this.runReferenceSpeed,
@@ -762,6 +767,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.block == null)
             {
                 this.block = this.GetComponent<BlockModule>();
+            }
+
+            if (this.breakableGuard == null)
+            {
+                this.breakableGuard = this.GetComponent<IBreakableGuard>()
+                    ?? this.GetComponentInChildren<IBreakableGuard>(true);
             }
 
             if (this.defeat == null)
