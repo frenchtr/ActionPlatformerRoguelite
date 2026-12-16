@@ -1009,7 +1009,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             }
             else if (midIndex < 10)
             {
-                band = new[] { "Combat_01", "Combat_02" };
+                band = new[] { "Combat_01", "Combat_02", "Combat_06" };
             }
             else if (midIndex < 20)
             {
