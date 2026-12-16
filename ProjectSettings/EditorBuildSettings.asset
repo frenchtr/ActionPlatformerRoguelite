@@ -48,6 +48,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Gameplay/Rooms/Combat_05.unity
     guid: e61f51ab0a24a93c8b8354614ea09585
   - enabled: 1
+    path: Assets/Scenes/Gameplay/Rooms/Combat_06.unity
+    guid: ad0a27bdb83ed3f28a0e3a0eb228d901
+  - enabled: 1
     path: Assets/Scenes/Gameplay/Rooms/Boss.unity
     guid: 921f74c4f8837ad53af7281101d053e4
   m_configObjects:

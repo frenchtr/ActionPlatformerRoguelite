@@ -34,6 +34,8 @@ MonoBehaviour:
       assetGuid: 
     - sceneName: Combat_05
       assetGuid: 
+    - sceneName: Combat_06
+      assetGuid: 
     sceneNames: []
   - roomType: 1
     weight: 10
