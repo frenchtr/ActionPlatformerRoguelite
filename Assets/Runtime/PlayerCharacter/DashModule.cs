@@ -25,8 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [Tooltip("Seconds after dash start before i-frames begin.")]
         public float InvulnerabilityDelay = 0f;
 
-        [Tooltip("How long dash i-frames last. Independent of dash movement Duration.")]
-        public float InvulnerabilityDuration = 0.12f;
+        [Tooltip("How long dash i-frames last. Covers the dash plus the afterimage fade.")]
+        public float InvulnerabilityDuration = 0.32f;
 
         [Tooltip("Max extra dash time spent clearing out of a damageable after Duration.")]
         [SerializeField]
@@ -456,16 +456,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 QueryTriggerInteraction.Ignore);
         }
 
+        private float EffectiveInvulnerabilityDuration()
+        {
+            if (this.InvulnerabilityDuration <= 0f)
+            {
+                return 0f;
+            }
+
+            var afterimage = this.GetComponent<DashAfterimage>();
+            if (afterimage == null)
+            {
+                return this.InvulnerabilityDuration;
+            }
+
+            return Mathf.Max(this.InvulnerabilityDuration, this.Duration + afterimage.FadeDuration);
+        }
+
         private void BeginInvulnerabilityWindow()
         {
             this.ClearInvulnerabilityWindow();
 
-            if (this.InvulnerabilityDuration <= 0f)
+            var window = this.EffectiveInvulnerabilityDuration();
+            if (window <= 0f)
             {
                 return;
             }
 
-            this.invulnerabilityTimeRemaining = this.InvulnerabilityDuration;
+            this.invulnerabilityTimeRemaining = window;
             if (this.InvulnerabilityDelay <= 0f)
             {
                 this.invulnerabilityDelayRemaining = -1f;

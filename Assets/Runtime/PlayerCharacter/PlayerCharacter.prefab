@@ -937,7 +937,7 @@ MonoBehaviour:
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   dashCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
   InvulnerabilityDelay: 0
-  InvulnerabilityDuration: 0.12
+  InvulnerabilityDuration: 0.32
   exitClearanceFailSafe: 0.2
   exitClearanceMask:
     serializedVersion: 2
@@ -1362,13 +1362,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3e8a1b74d9f4e2a8b6c0d5f1a7e3942, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter.BackstepModule
-  BackstepSpeed: 28
+  BackstepSpeed: 54
   Duration: 0.08
   Cooldown: 0.85
   audioService: {fileID: 11400000, guid: fd6913b31ad449bdaedb2e2719c1d08a, type: 2}
   backstepCue: {fileID: 11400000, guid: 78c793b188e2484a86ec129bec2f1fbc, type: 2}
   InvulnerabilityDelay: 0
-  InvulnerabilityDuration: 0.08
+  InvulnerabilityDuration: 0.28
   exitClearanceFailSafe: 0.2
   exitClearanceMask:
     serializedVersion: 2

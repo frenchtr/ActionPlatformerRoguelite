@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     {
         private static readonly Collider[] OverlapBuffer = new Collider[16];
 
-        public float BackstepSpeed = 28f;
+        public float BackstepSpeed = 54f;
         public float Duration = 0.08f;
         public float Cooldown = 0.45f;
 
@@ -36,8 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         [Tooltip("Seconds after backstep start before i-frames begin.")]
         public float InvulnerabilityDelay = 0f;
 
-        [Tooltip("How long backstep i-frames last. Independent of backstep movement Duration.")]
-        public float InvulnerabilityDuration = 0.08f;
+        [Tooltip("How long backstep i-frames last. Covers the hop plus the afterimage fade.")]
+        public float InvulnerabilityDuration = 0.28f;
 
         [Tooltip("Max extra backstep time spent clearing out of a damageable after Duration.")]
         [SerializeField]
@@ -81,6 +81,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private float invulnerabilityTimeRemaining;
 
         private float clearanceTimeRemaining = -1f;
+
+        private bool haltVelocity;
 
         private void Awake()
         {
@@ -131,6 +133,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
             if (this.CanBeginBackstep(context))
             {
                 this.BeginBackstep(context);
+            }
+
+            if (this.haltVelocity)
+            {
+                this.haltVelocity = false;
+                if (!this.IsBackstepping && !this.IsDashInProgress())
+                {
+                    velocity = Vector3.zero;
+                }
             }
 
             if (!this.IsBackstepping)
@@ -218,6 +229,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
         private void EndBackstep()
         {
             this.IsBackstepping = false;
+            this.haltVelocity = true;
             this.cooldownRemaining = this.Cooldown;
             this.clearanceTimeRemaining = -1f;
         }
@@ -325,16 +337,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
                 QueryTriggerInteraction.Ignore);
         }
 
+        private float EffectiveInvulnerabilityDuration()
+        {
+            if (this.InvulnerabilityDuration <= 0f)
+            {
+                return 0f;
+            }
+
+            var afterimage = this.GetComponent<DashAfterimage>();
+            if (afterimage == null)
+            {
+                return this.InvulnerabilityDuration;
+            }
+
+            return Mathf.Max(this.InvulnerabilityDuration, this.Duration + afterimage.FadeDuration);
+        }
+
         private void BeginInvulnerabilityWindow()
         {
             this.ClearInvulnerabilityWindow();
 
-            if (this.InvulnerabilityDuration <= 0f)
+            var window = this.EffectiveInvulnerabilityDuration();
+            if (window <= 0f)
             {
                 return;
             }
 
-            this.invulnerabilityTimeRemaining = this.InvulnerabilityDuration;
+            this.invulnerabilityTimeRemaining = window;
             if (this.InvulnerabilityDelay <= 0f)
             {
                 this.invulnerabilityDelayRemaining = -1f;
