@@ -24,16 +24,6 @@ MonoBehaviour:
     scenes:
     - sceneName: TeachingHorde
       assetGuid: 
-    - sceneName: Combat_01
-      assetGuid: 
-    - sceneName: Combat_02
-      assetGuid: 
-    - sceneName: Combat_03
-      assetGuid: 
-    - sceneName: Combat_04
-      assetGuid: 
-    - sceneName: Combat_05
-      assetGuid: 
     - sceneName: Combat_06
       assetGuid: 
     sceneNames: []
