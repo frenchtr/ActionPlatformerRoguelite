@@ -11,6 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Event
 
         public const string Line = "Give me {sacrifice}. Take {replacement}.";
 
+        public const string Prompt = "Trade";
+
         public const string Accept = "Accept";
 
         public const string AcceptReply = "Done.";

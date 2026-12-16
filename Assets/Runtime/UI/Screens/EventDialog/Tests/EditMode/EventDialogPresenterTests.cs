@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.EventDialog
 {
@@ -96,6 +97,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
         }
 
         [Test]
+        public void Open_TradeStaysUpUntilTheReply()
+        {
+            var view = new FakeView();
+            var presenter = new EventDialogPresenter(view, _ => { });
+            presenter.Initialize();
+            var sacrifice = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f));
+            var replacement = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f));
+            var trade = new EventDialogTrade(sacrifice, "Ember", replacement, "Frost", EventDialogTrade.DefaultPrompt);
+            presenter.Open(
+                new EventDialogContent("Give me Ember.", new[] { "Accept", "Leave" }, trade: trade),
+                new[] { "Done.", "Then keep it." });
+
+            Assert.That(view.LastTrade.IsShown, Is.True);
+            Assert.That(view.LastTrade.SacrificeName, Is.EqualTo("Ember"));
+            Assert.That(view.LastTrade.ReplacementName, Is.EqualTo("Frost"));
+            Assert.That(view.LastTrade.Prompt, Is.EqualTo("Trade"));
+
+            view.Raise(0);
+
+            Assert.That(view.LastTrade.IsShown, Is.False);
+            Assert.That(view.LastLine, Is.EqualTo("Done."));
+            presenter.Dispose();
+            UnityEngine.Object.DestroyImmediate(sacrifice);
+            UnityEngine.Object.DestroyImmediate(replacement);
+        }
+
+        [Test]
         public void Open_ShowsSpeakerLineAndVerbApart_ReplyClearsTheVerb()
         {
             var view = new FakeView();
@@ -169,13 +197,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Even
 
             public IReadOnlyList<string> LastOptions { get; private set; }
 
-            public void Show(string speaker, string role, string line, string verb, IReadOnlyList<string> options)
+            public EventDialogTrade LastTrade { get; private set; }
+
+            public void Show(
+                string speaker,
+                string role,
+                string line,
+                string verb,
+                IReadOnlyList<string> options,
+                EventDialogTrade trade = default)
             {
                 this.LastSpeaker = speaker;
                 this.LastRole = role;
                 this.LastLine = line;
                 this.LastVerb = verb;
                 this.LastOptions = options;
+                this.LastTrade = trade;
                 this.IsVisible = true;
             }
 

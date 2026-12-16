@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Screens.EventDialog;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
 {
@@ -55,7 +56,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework
             IReadOnlyList<string> replies = null,
             string speaker = null,
             string role = null,
-            string verb = null);
+            string verb = null,
+            EventDialogTrade trade = default);
 
         bool ShowMetaShop();
 
