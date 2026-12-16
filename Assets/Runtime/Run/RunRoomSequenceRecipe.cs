@@ -77,7 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         private string gateSceneName;
 
         [SerializeField]
-        private SceneReference portalGateScene = new SceneReference("PortalGate");
+        private SceneReference portalGateScene = new SceneReference("Gate");
 
         [SerializeField]
         [HideInInspector]
@@ -207,8 +207,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
             this.homeScene = new SceneReference(string.IsNullOrEmpty(home) ? "Hub" : home);
             this.gateScene = new SceneReference(string.IsNullOrEmpty(gate) ? "Gate" : gate);
             this.bossScene = new SceneReference(string.IsNullOrEmpty(boss) ? "Boss" : boss);
-            this.portalGateScene = new SceneReference(
-                string.IsNullOrEmpty(portalGate) ? "PortalGate" : portalGate);
+            var passage = string.IsNullOrEmpty(portalGate)
+                ? (string.IsNullOrEmpty(gate) ? "Gate" : gate)
+                : portalGate;
+            this.portalGateScene = new SceneReference(passage);
             this.crossroadsScene = new SceneReference(
                 string.IsNullOrEmpty(crossroads) ? "Crossroads" : crossroads);
             this.homeSceneName = string.Empty;
