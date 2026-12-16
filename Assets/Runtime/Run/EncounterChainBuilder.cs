@@ -315,9 +315,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Run
         {
             var homeScene = string.IsNullOrEmpty(recipe.HomeSceneName) ? "Hub" : recipe.HomeSceneName;
             var gateScene = string.IsNullOrEmpty(recipe.GateSceneName) ? "Gate" : recipe.GateSceneName;
-            var portalGateScene = string.IsNullOrEmpty(recipe.PortalGateSceneName)
-                ? "PortalGate"
-                : recipe.PortalGateSceneName;
+            var portalGateScene = recipe.PortalGateSceneName;
+            if (string.IsNullOrEmpty(portalGateScene))
+            {
+                portalGateScene = gateScene;
+            }
             var crossroadsScene = string.IsNullOrEmpty(recipe.CrossroadsSceneName)
                 ? "Crossroads"
                 : recipe.CrossroadsSceneName;
