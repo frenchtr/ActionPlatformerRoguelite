@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     {
         private static readonly Collider[] OverlapBuffer = new Collider[16];
 
-        public float DashSpeed = 18f;
+        public float DashSpeed = 36f;
         public float Duration = 0.12f;
         public float Cooldown = 0.35f;
 

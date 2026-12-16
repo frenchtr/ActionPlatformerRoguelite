@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.PlayerCharacter
     {
         private static readonly Collider[] OverlapBuffer = new Collider[16];
 
-        public float BackstepSpeed = 14f;
+        public float BackstepSpeed = 28f;
         public float Duration = 0.08f;
         public float Cooldown = 0.45f;
 
