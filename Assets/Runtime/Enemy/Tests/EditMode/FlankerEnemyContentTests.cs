@@ -159,6 +159,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy.Tests.EditMode
 
         [TestCase("Assets/Runtime/Arena/FirstArenaLevel.prefab")]
         [TestCase("Assets/Scenes/SyntyKitbash/EnchantedForestTraining.prefab")]
+        [TestCase("Assets/Runtime/Environments/TeachingHorde.prefab")]
+        [TestCase("Assets/Runtime/Environments/Combat_06.prefab")]
         public void WaveHostPrefab_FieldsFormationFlank(string prefabPath)
         {
             var formation = AssetDatabase.LoadAssetAtPath<Formation>(FormationPath);
