@@ -160,7 +160,7 @@ Skip the four-type split for pure input/visual mirrors with **no domain binding*
 Portable shape (rename product namespaces as needed):
 
 ```
-Assets/Runtime/UI/
+Assets/Runtime/Presentation/UI/ (scripts) and `Assets/Runtime/Content/UI/` (prefabs)
   Framework/                 # UIRoot, UILayer, UIScreen, UIController
   HUD/
     HealthBar/               # composition + presenter + IView + View + prefab

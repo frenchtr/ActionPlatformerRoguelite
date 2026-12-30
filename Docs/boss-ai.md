@@ -6,18 +6,18 @@ All enemy entities (**Horde** enemies such as `MeleeEnemy`, **Elite**, **Boss**,
 
 | Layer | Responsibility | Key Components / Assets |
 | --- | --- | --- |
-| **1. Universal Entity Shell** | Single root graph for every AI entity: phase-transition interrupts, stuck-jump interrupt, aggro gate, dynamic `BrainGraph` dispatch (`RunSubgraphDynamic`), recovery rest, and `IdleVerb` fallback | `Assets/Runtime/AI/Graphs/EntityShellGraph.asset` |
-| **2. Co-located Entity Brains** | Optional enemy-specific overrides (phase gates, low-health pressure, signature tactics) delegating to reusable Archetypes | `Assets/Runtime/Elite/EliteBrain.asset`, `Assets/Runtime/Boss/BossBrain.asset` |
-| **3. Archetype Playbooks** | Reusable `Situation -> Tactic` playbooks defining combat personality (`Aggressive`, `Defensive`, `Supportive`, `Balanced`) | `Assets/Runtime/AI/Graphs/Archetypes/*.asset` |
-| **4. Situation Predicates** | Pure Blackboard conditions gating which Tactic runs (`DistanceInRangeCondition`, `FloatAtMostCondition`, `VariableComparisonCondition`, `IsStuck` + `StuckEscape`) | `Assets/Runtime/AI/Behavior/DistanceInRangeCondition.cs`, `FloatAtMostCondition.cs`, `Assets/Runtime/AI/StuckEscapePlanner.cs` |
-| **5. Goal-Oriented Tactics** | Reusable "Do X" subgraphs with **no macro entry range guard**; compose movement and explicit verb Action fallbacks | `Assets/Runtime/AI/Graphs/Tactics/*.asset` |
+| **1. Universal Entity Shell** | Single root graph for every AI entity: phase-transition interrupts, stuck-jump interrupt, aggro gate, dynamic `BrainGraph` dispatch (`RunSubgraphDynamic`), recovery rest, and `IdleVerb` fallback | `Assets/Runtime/Content/AI/Graphs/EntityShellGraph.asset` |
+| **2. Co-located Entity Brains** | Optional enemy-specific overrides (phase gates, low-health pressure, signature tactics) delegating to reusable Archetypes | `Assets/Runtime/Content/Elite/EliteBrain.asset`, `Assets/Runtime/Content/Boss/BossBrain.asset` |
+| **3. Archetype Playbooks** | Reusable `Situation -> Tactic` playbooks defining combat personality (`Aggressive`, `Defensive`, `Supportive`, `Balanced`) | `Assets/Runtime/Content/AI/Graphs/Archetypes/*.asset` |
+| **4. Situation Predicates** | Pure Blackboard conditions gating which Tactic runs (`DistanceInRangeCondition`, `FloatAtMostCondition`, `VariableComparisonCondition`, `IsStuck` + `StuckEscape`) | `Assets/Runtime/Domain/AI/Behavior/DistanceInRangeCondition.cs`, `FloatAtMostCondition.cs`, `Assets/Runtime/Domain/AI/StuckEscapePlanner.cs` |
+| **5. Goal-Oriented Tactics** | Reusable "Do X" subgraphs with **no macro entry range guard**; compose movement and explicit verb Action fallbacks | `Assets/Runtime/Content/AI/Graphs/Tactics/*.asset` |
 | **6. Polymorphic Verb Seam** | `IAIVerb` + abstract `AIVerbBase` (`MonoBehaviour`) inherited by `AICombatBehaviourBase`, `PatrolBehaviour`, and `AbilityVerbAdapter`, driven by explicit direct-`GetComponent` Action nodes (`ExecuteVerbActionBase<TVerb>`) and Blackboard-slot `ExecuteVerbAction` | `IAIVerb`, `AIVerbBase`, `AbilityVerbAdapter`, `ExecuteVerbActionBase<TVerb>`, `ExecuteMeleeSlashAction`, `ExecuteChargeAttackAction`, `ExecuteGroundSlamAction`, `ExecuteLeapSlamAction`, `ExecuteSlamBarrageAction`, `ExecuteBeamAttackAction`, `ExecuteWarpAction`, `ExecuteVerbAction` |
-| **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `StuckSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/AI/Graphs/AICombatBlackboard.asset` |
+| **7. State, Instance & Squad Plane** | Reactive world sensors, per-prefab/per-instance config overrides, and multi-enemy attack tokens / flanking slots / ally health tracking | `PlayerTargetSensor`, `ArenaBoundsSensor`, `StuckSensor`, `CombatPhaseSensor`, `AIEntityInstanceConfig`, `SquadCoordinator`, `SquadMemberSensor`, `Assets/Runtime/Content/AI/Graphs/AICombatBlackboard.asset` |
 | **8. KCC Locomotion & Combat Feedback** | Physics-safe movement, gravity, wall clamping, leap arcs, teleports, enemy ground jump, double jump, and wall climb (same launch speeds as the player: ground/air/wall-up `12`, wall push `10`), telegraphs, and hit flashes | `CharacterMovementController`, `MoveModule`, `JumpModule`, `AICommandBridge`, `AIMotionModule`, `AttackTelegraphVisual`, `AttackActiveFeedback`, `DamageHitFlash` |
 
 ### Attack indicators (telegraph timing)
 
-Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/AI/AttackIndicators/`:
+Combat verbs telegraph through atomic typed attack indicators under `Assets/Runtime/Domain/AI/AttackIndicators/`:
 
 - **`DualLayerBoxAttackIndicator`** — one danger zone: translucent outer (**where**) + PrimeTween inner grow (**when**) + impact flash.
 - **`AttackIndicatorOrigin`** — inner fill grows from `Left` / `Right` / `Top` / `Bottom` / `Center` (etc.) so the indicator reads where the attack is coming from.
@@ -50,7 +50,7 @@ Possessing a verb is simply possessing an enabled `AIVerbBase` component on the 
 
 ## Tactics, Archetypes & Entity Brains
 
-### Tactics (`Assets/Runtime/AI/Graphs/Tactics/`)
+### Tactics (`Assets/Runtime/Content/AI/Graphs/Tactics/`)
 
 Tactics contain **no macro entry range guard**; Situations in Archetypes/Brains decide when to invoke them:
 
@@ -64,7 +64,7 @@ Tactics contain **no macro entry range guard**; Situations in Archetypes/Brains 
 - **`KamikazeTactic`**: Closes to tight range via `ChasePlayerAction`, then runs `ExecuteVerbAction` on `DetonateVerb` -> `ExecuteGroundSlamAction` -> `ExecuteLeapSlamAction`.
 - **`UnstuckTactic`**: Shell interrupt while `IsStuck` and `StuckEscape` is not `None`. Shared by horde, elite, and boss. Selector: `JumpOnto` -> `[Self] jumps onto the platform`, `JumpAcross` -> `[Self] jumps across the gap`, `JumpOver` -> `[Self] jumps over the obstacle`, `DoubleJump` -> `[Self] double jumps the obstacle`, `WallClimb` -> `[Self] wall climbs the obstacle`. A ground hop clears a rise up to `2`. A double jump clears a rise up to `4` when that arc still fits under the ceiling after the body's height. A wall climb is for a taller face that has a walkable top below the ceiling. A wall that meets the ceiling, or an arc that would hop out of the arena, stays `None`. A repeat of the same escape waits `0.5s`. The boss uses this same branch; its taller capsule is part of the ceiling check.
 
-### Archetypes (`Assets/Runtime/AI/Graphs/Archetypes/`)
+### Archetypes (`Assets/Runtime/Content/AI/Graphs/Archetypes/`)
 
 - **`AggressiveArchetype`**: `PlayerInPocket & HasAttackToken -> PunishPocketTactic`, `PlayerInMidRange & HasAttackToken -> CloseGapTactic`, `HasAttackToken -> CloseToMeleeTactic`, fallback `HoldPerimeterTactic`.
 - **`DefensiveArchetype`**: `PlayerInPocket -> MaintainDistanceTactic`, `PlayerInFarRange -> RangedPressureTactic`, fallback `MaintainDistanceTactic` -> `CloseToMeleeTactic`.
@@ -76,8 +76,8 @@ Tactics contain **no macro entry range guard**; Situations in Archetypes/Brains 
 All three prefabs run `EntityShellGraph.asset` and carry `AIEntityInstanceConfig` and `SquadMemberSensor`:
 
 - **`MeleeEnemy.prefab`**: `BrainGraph = AggressiveArchetype` (skips Entity Brain), `IdleVerb = PatrolBehaviour`, `PhaseTransitionVerb = null`; verbs: `PatrolBehaviour`, `MeleeSlashBehaviour`, `ChaseBehaviour`, flat 1-phase `CombatPhaseProfile`. Body overlap does not deal damage.
-- **`Elite.prefab`**: `BrainGraph = Assets/Runtime/Elite/EliteBrain.asset` (low-health pressure overrides falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = LeapSlamBehaviour`; verbs: `MeleeSlashBehaviour`, `ChargeAttackBehaviour`, `GroundSlamBehaviour`, `LeapSlamBehaviour`; 2-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 50% HP).
-- **`Boss.prefab`**: `BrainGraph = Assets/Runtime/Boss/BossBrain.asset` (`PhaseThree` mid-range `RangedPressureTactic` + far-range `RangedPressureTactic` falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = SlamBarrageBehaviour`; verbs: all Elite verbs plus `SlamBarrageBehaviour`, `BeamAttackBehaviour`, and `WarpBehaviour`; 3-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 66% -> `PhaseThree` at 33%); gated by `BossEncounterActivator`.
+- **`Elite.prefab`**: `BrainGraph = Assets/Runtime/Content/Elite/EliteBrain.asset` (low-health pressure overrides falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = LeapSlamBehaviour`; verbs: `MeleeSlashBehaviour`, `ChargeAttackBehaviour`, `GroundSlamBehaviour`, `LeapSlamBehaviour`; 2-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 50% HP).
+- **`Boss.prefab`**: `BrainGraph = Assets/Runtime/Content/Boss/BossBrain.asset` (`PhaseThree` mid-range `RangedPressureTactic` + far-range `RangedPressureTactic` falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = SlamBarrageBehaviour`; verbs: all Elite verbs plus `SlamBarrageBehaviour`, `BeamAttackBehaviour`, and `WarpBehaviour`; 3-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 66% -> `PhaseThree` at 33%); gated by `BossEncounterActivator`.
 
 ## Instance Config & Squad Coordination
 

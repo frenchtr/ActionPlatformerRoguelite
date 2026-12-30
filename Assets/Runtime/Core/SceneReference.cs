@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Core
+namespace TravisRFrench.ActionPlatformerRoguelite.Core
 {
     /// <summary>
     /// Loadable scene name plus the asset GUID the inspector uses to show that scene.

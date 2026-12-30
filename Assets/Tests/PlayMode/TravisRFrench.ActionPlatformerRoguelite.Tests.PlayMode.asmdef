@@ -2,7 +2,12 @@
     "name": "TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode",
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode",
     "references": [
-        "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "TravisRFrench.ActionPlatformerRoguelite.Core",
+        "TravisRFrench.ActionPlatformerRoguelite.Domain",
+        "TravisRFrench.ActionPlatformerRoguelite.Content",
+        "TravisRFrench.ActionPlatformerRoguelite.Infrastructure",
+        "TravisRFrench.ActionPlatformerRoguelite.Application",
+        "TravisRFrench.ActionPlatformerRoguelite.Presentation",
         "TravisRFrench.Signals.Runtime",
         "KinematicCharacterController",
         "Unity.Behavior",

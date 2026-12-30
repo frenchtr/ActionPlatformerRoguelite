@@ -10,7 +10,7 @@ Reusable world-sequence animation authored in Unity Timeline and evaluated with 
 - **PrimeTween** supplies `Ease` curves via `Easing.Evaluate` (and optional `AnimationCurve` when `Ease.Custom`).
 - Evaluation is **deterministic** from Timeline time. Seeking and reverse scrubbing do not depend on frame history.
 
-Feature code lives in `Assets/Runtime/TimelineAnimation/`.
+Feature code lives in `Assets/Runtime/Infrastructure/TimelineAnimation/`.
 
 ## Available tracks
 
@@ -73,7 +73,7 @@ In the Editor:
 - **Tools → Timeline Animation → Create Transform Tween Sample Timeline**
 - **Tools → Timeline Animation → Create UI Tween Sample Timeline**
 
-Assets land under `Assets/Runtime/TimelineAnimation/Samples/`. Bind tracks on a `PlayableDirector` and scrub to verify.
+Assets land under `Assets/Runtime/Content/TimelineAnimation/Samples/`. Bind tracks on a `PlayableDirector` and scrub to verify.
 
 ## Add a new animated property type
 

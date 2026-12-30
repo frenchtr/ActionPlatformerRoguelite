@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
+  m_Name: Bow Release
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.SoundCue
+  bus: 7
+  volumeDb: -3
+  resource: {fileID: 8300000, guid: 684e845e47ec3ee49a8247e24defffa4, type: 3}
+  variants:
+  - {fileID: 8300000, guid: 334d864a2fb8b9844bdb28fbcf460f02, type: 3}
+  - {fileID: 8300000, guid: 96d66183221a2454eb818ffd53badd6b, type: 3}
+  - {fileID: 8300000, guid: e5018d68dd7125444851943aa2ff3816, type: 3}
+  - {fileID: 8300000, guid: a60e6af5b43346648beec7fad220ec74, type: 3}
+  - {fileID: 8300000, guid: abfc789c07820644691198b7032ddfa0, type: 3}
+  - {fileID: 8300000, guid: 8a0ffb2240e3ba042a13ddd0f68a0141, type: 3}
+  - {fileID: 8300000, guid: 14a8fa69de3fc51498ba22a0a8041bf5, type: 3}
+  - {fileID: 8300000, guid: a52981cecaaec5d41ad3eaea2fcf1df1, type: 3}
+  - {fileID: 8300000, guid: 61b0039cb10430146949cfedefd83682, type: 3}
+  voiceCap: 2
+  minInterval: 0.05

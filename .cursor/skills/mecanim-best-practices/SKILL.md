@@ -21,12 +21,12 @@ Source: Will Armstrong, [Unite 2016 — Mecanim Bonsai: Lessons from Firewatch a
 
 | Piece | File |
 | --- | --- |
-| Parameter names, layer names | `Assets/Runtime/PlayerCharacter/CharacterAnimationPose.cs` (`CharacterAnimationParameters`) |
+| Parameter names, layer names | `Assets/Runtime/Domain/PlayerCharacter/CharacterAnimationPose.cs` (`CharacterAnimationParameters`) |
 | Speeds, blend times, weight snap, swing timing | `CharacterAnimationPose` in the same file |
-| Who writes parameters and layer weights | `Assets/Runtime/PlayerCharacter/CharacterAnimator.cs` |
-| Graph, mask, transitions | `Assets/Runtime/PlayerCharacter/Editor/PlayerAnimatorBuilder.cs` |
-| Per-character clip swaps | `Assets/Runtime/PlayerCharacter/Editor/CharacterPresentationBuilder.cs` |
-| Graph contract | `Assets/Runtime/PlayerCharacter/Tests/EditMode/PlayerAnimatorGraphTests.cs` |
+| Who writes parameters and layer weights | `Assets/Runtime/Domain/PlayerCharacter/CharacterAnimator.cs` |
+| Graph, mask, transitions | `Assets/Runtime/Domain/PlayerCharacter/Editor/PlayerAnimatorBuilder.cs` |
+| Per-character clip swaps | `Assets/Runtime/Domain/PlayerCharacter/Editor/CharacterPresentationBuilder.cs` |
+| Graph contract | `Assets/Runtime/Domain/PlayerCharacter/Tests/EditMode/PlayerAnimatorGraphTests.cs` |
 
 Rebuild with **Tools/Player/Build Mecanim Animator**. That menu also rewires the player, horde, elite, and boss prefabs.
 
@@ -169,7 +169,7 @@ This project is the other case. Enemies raise the same bools through `ICharacter
 
 `Animator.Play` stays the swing-restart path: same state, normalized time `0`. Do not add Any State transitions to reach a clip. There are none on this controller.
 
-Sequenced non-character animation lives in `Assets/Runtime/TimelineAnimation`. A cinematic or a UI tween does not grow `PlayerCharacter.controller`.
+Sequenced non-character animation lives in `Assets/Runtime/Infrastructure/TimelineAnimation`. A cinematic or a UI tween does not grow `PlayerCharacter.controller`.
 
 ### Override controllers
 

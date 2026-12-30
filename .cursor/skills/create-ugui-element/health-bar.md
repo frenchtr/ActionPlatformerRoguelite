@@ -1,8 +1,8 @@
 # HealthBar canonical example
 
-Path: `Assets/Runtime/UI/HUD/HealthBar/`
+Path: `Assets/Runtime/Presentation/UI/HUD/HealthBar/ (scripts) and `Assets/Runtime/Content/UI/HUD/HealthBar/` (prefabs)`
 
-Namespace: `TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.HUD.HealthBar`
+Namespace: `TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.HealthBar`
 
 ## File map
 

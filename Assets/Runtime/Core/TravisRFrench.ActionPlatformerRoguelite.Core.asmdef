@@ -1,0 +1,16 @@
+{
+    "name": "TravisRFrench.ActionPlatformerRoguelite.Core",
+    "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Core",
+    "references": [
+        "TravisRFrench.Signals.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

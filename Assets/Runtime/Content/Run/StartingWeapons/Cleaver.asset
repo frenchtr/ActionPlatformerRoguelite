@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a11c30e8b4d64f2a9e7c1b5d0f3a6c82, type: 3}
+  m_Name: Cleaver
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons.StartingWeaponDefinition
+  id: cleaver
+  displayName: Cleaver
+  description: A heavy chop with a long windup and recovery. It reaches far, and the hit shakes the camera.
+  prefab: {fileID: 2035805548729107784, guid: 821e4761f6f682dd99fe94a486bf0964, type: 3}

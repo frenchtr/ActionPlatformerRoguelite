@@ -1,0 +1,33 @@
+{
+    "name": "TravisRFrench.ActionPlatformerRoguelite.Presentation",
+    "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Presentation",
+    "references": [
+        "TravisRFrench.ActionPlatformerRoguelite.Core",
+        "TravisRFrench.ActionPlatformerRoguelite.Application",
+        "TravisRFrench.ActionPlatformerRoguelite.Content",
+        "TravisRFrench.ActionPlatformerRoguelite.Domain",
+        "TravisRFrench.ActionPlatformerRoguelite.Infrastructure",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "KinematicCharacterController",
+        "Unity.Cinemachine",
+        "TravisRFrench.Signals.Runtime",
+        "PrimeTween.Runtime",
+        "UniTask",
+        "QFSW.QC",
+        "Unity.Behavior",
+        "Unity.Behavior.GraphFramework",
+        "Unity.Behavior.SerializableGUID",
+        "Unity.Timeline"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

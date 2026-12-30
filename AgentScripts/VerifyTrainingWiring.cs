@@ -23,9 +23,9 @@ public static class VerifyTrainingWiring
             var sb = new StringBuilder();
             sb.Append(path).Append(" name=").Append(root.name);
 
-            var moduleType = FindType("TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule");
-            var roomType = FindType("TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room");
-            var directorType = FindType("TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.RoomWaveDirector");
+            var moduleType = FindType("TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
+            var roomType = FindType("TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
+            var directorType = FindType("TravisRFrench.ActionPlatformerRoguelite.Application.Room.RoomWaveDirector");
             var module = root.GetComponent(moduleType);
             var room = root.GetComponent(roomType);
             var director = root.GetComponentInChildren(directorType, true);
@@ -170,7 +170,7 @@ public static class VerifyTrainingWiring
 
     static Type FindType(string typeName)
     {
-        var typed = Type.GetType(typeName + ", TravisRFrench.ActionPlatformerRoguelite.Runtime");
+        Type typed = null;
         if (typed != null)
         {
             return typed;

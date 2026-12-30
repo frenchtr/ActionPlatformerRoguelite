@@ -2,7 +2,12 @@
     "name": "TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode",
     "rootNamespace": "TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode",
     "references": [
-        "TravisRFrench.ActionPlatformerRoguelite.Runtime",
+        "TravisRFrench.ActionPlatformerRoguelite.Core",
+        "TravisRFrench.ActionPlatformerRoguelite.Domain",
+        "TravisRFrench.ActionPlatformerRoguelite.Content",
+        "TravisRFrench.ActionPlatformerRoguelite.Infrastructure",
+        "TravisRFrench.ActionPlatformerRoguelite.Application",
+        "TravisRFrench.ActionPlatformerRoguelite.Presentation",
         "QFSW.QC",
         "TravisRFrench.ActionPlatformerRoguelite.Editor",
         "TravisRFrench.Signals.Runtime",

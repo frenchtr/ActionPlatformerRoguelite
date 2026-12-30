@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02cffc810fbf43e988b2cc85044acc2c, type: 3}
+  m_Name: The Marked Soul
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Relics.RelicDefinition
+  id: the-marked-soul
+  displayName: Brand
+  description: The ability brands its target. A branded enemy takes double damage from later casts and half damage from weapon hits. An unbranded enemy takes half damage from the ability.
+  icon: {fileID: 21300000, guid: a2b10beaa15a77045896f47d523beeb3, type: 3}
+  effects: []
+  requiresMetaUnlock: 0
+  rule: 40
+  rulePrimary: 0
+  ruleSecondary: 0
+  weaponFilter: 0
+  requiresVerb: 0
+  excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
