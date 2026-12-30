@@ -1,6 +1,7 @@
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatVfx;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
@@ -102,8 +103,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 () => this.transform.root,
                 () => this.attackFeedback,
                 CombatMoveId.MeleeSlash,
-                showFeedbackOnEnter: true,
-                refreshFeedbackEachTick: true);
+                showFeedbackOnEnter: false,
+                refreshFeedbackEachTick: false,
+                onConnected: this.OnSlashConnected);
             this.shape.ApplyTuning(this.hitboxSize, this.hitboxOffset);
             this.Timeline.SetParts(this.shape, this.indicators, this.lunge, this.delivery);
             this.Timeline.Host.OnCompleted = this.OnChainCompleted;
@@ -137,6 +139,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI
                 this.telegraphDuration * telegraphScale * this.TempoScale,
                 this.activeDuration,
                 this.recoveryDuration * recoveryScale * this.TempoScale);
+        }
+
+        private void OnSlashConnected(Vector3 center)
+        {
+            var strike = this.telegraphVisual != null
+                ? this.telegraphVisual.GetComponent<SlashStrikeVfx>()
+                : null;
+            strike?.Impact(center, this.StrikeFacingSign);
         }
 
         private void OnChainCompleted()

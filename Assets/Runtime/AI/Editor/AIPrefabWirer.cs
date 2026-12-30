@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatVfx;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Enemy;
@@ -33,6 +34,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
         private const string Combat02ScenePath = "Assets/Scenes/Gameplay/Rooms/Combat_02.unity";
         private const string MeleeFormationGuid = "f6a7b8c9d0e14f2a3b4c5d6e7f8091a2";
         private const string BowPrefabPath = "Assets/Runtime/Weapon/Bow.prefab";
+        private const string SlashVfxPath = "Assets/Free Slash VFX/Prefabs/Slash VFX.prefab";
+        private const string ImpactVfxPath = "Assets/Free Slash VFX/Prefabs/Impact.prefab";
 
         private const string SignalBusGuid = "c96a6d90602823a428fda4f52769b95d";
         private const string PlayerServiceGuid = "e7cb5cf3ed594ba493f313afe823280d";
@@ -437,6 +440,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     lowHealthThreshold: 0.25f,
                     restDuration: 0.8f);
 
+                ConfigureSlashStrike(root);
                 PrefabUtility.SaveAsPrefabAsset(root, MeleeEnemyPrefabPath);
             }
             finally
@@ -585,6 +589,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     lowHealthThreshold: 0.25f,
                     restDuration: 1.1f);
 
+                ConfigureSlashStrike(root);
                 PrefabUtility.SaveAsPrefabAsset(root, ElitePrefabPath);
             }
             finally
@@ -766,6 +771,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                     squadSensor,
                 });
 
+                ConfigureSlashStrike(root);
                 PrefabUtility.SaveAsPrefabAsset(root, BossPrefabPath);
             }
             finally
@@ -946,6 +952,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
             SetSerializedObjectRef(squadSensor, "behaviorAgent", agent);
             SetSerializedObjectRef(squadSensor, "targetSensor", targetSensor);
             SetSerializedObjectRef(squadSensor, "healthBehaviour", health);
+        }
+
+        private static void ConfigureSlashStrike(GameObject root)
+        {
+            var strike = GetOrAdd<SlashStrikeVfx>(root);
+            SetSerializedObjectRef(strike, "slashPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(SlashVfxPath));
+            SetSerializedObjectRef(strike, "impactPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(ImpactVfxPath));
         }
 
         private static void ConfigureTelegraphVisual(

@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
         private readonly CombatMoveId moveId;
         private readonly bool showFeedbackOnEnter;
         private readonly bool refreshFeedbackEachTick;
+        private readonly Action<Vector3> onConnected;
+        private bool connectedAnnounced;
 
         public BoxOverlapDelivery(
             Func<float> scaledDamage,
@@ -30,7 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             Func<AttackActiveFeedback> feedback,
             CombatMoveId moveId,
             bool showFeedbackOnEnter,
-            bool refreshFeedbackEachTick)
+            bool refreshFeedbackEachTick,
+            Action<Vector3> onConnected = null)
         {
             this.scaledDamage = scaledDamage;
             this.hitMask = hitMask;
@@ -40,10 +43,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             this.moveId = moveId;
             this.showFeedbackOnEnter = showFeedbackOnEnter;
             this.refreshFeedbackEachTick = refreshFeedbackEachTick;
+            this.onConnected = onConnected;
         }
 
         public void OnActiveEnter(IAttackHitShape shape, HashSet<int> hitTargetsThisSwing)
         {
+            this.connectedAnnounced = false;
             if (!this.showFeedbackOnEnter)
             {
                 return;
@@ -66,7 +71,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.AI.Attacks
             for (var i = 0; i < zones; i++)
             {
                 shape.CopyDamageZone(i, out var center, out var size);
-                HitboxUtility.ApplyBoxDamage(this.source, root, center, size, damage, mask, hitTargetsThisSwing);
+                var applied = HitboxUtility.ApplyBoxDamage(this.source, root, center, size, damage, mask, hitTargetsThisSwing);
+                if (applied > 0 && !this.connectedAnnounced)
+                {
+                    this.connectedAnnounced = true;
+                    this.onConnected?.Invoke(center);
+                }
             }
 
             if (this.refreshFeedbackEachTick)

@@ -1,19 +1,22 @@
 using System;
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Runtime.Health;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 {
     /// <summary>
-    /// Timed window that re-resolves and applies once per <see cref="Tick"/>.
+    /// Timed window that overlaps once per <see cref="Tick"/> and applies on the tick that closes it.
     /// <see cref="Deliver"/> only arms the window so the caller's same-step Tick is the first query.
-    /// Targets from each apply are excluded for the rest of the window.
+    /// Anyone who overlapped during the window is hit once, on that closing tick.
+    /// Stopping the window before it closes applies nothing.
     /// </summary>
     public sealed class ActiveWindowDelivery : MonoBehaviour, IAbilityDelivery
     {
         [SerializeField]
         private float duration = 0.12f;
 
+        private readonly List<IHasHealth> struck = new();
         private bool active;
         private bool completing;
         private float remaining;
@@ -44,6 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.active = true;
             this.completing = false;
             this.remaining = this.duration;
+            this.struck.Clear();
         }
 
         public void Tick(AbilityContext context, float deltaTime, Action applyEffects, Action onComplete)
@@ -62,12 +66,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             }
 
             this.context.Ability?.ResolveTargets(this.context);
-            this.applyEffects?.Invoke();
-            this.ExcludeAppliedTargets();
+            this.CollectNewTargets();
 
             this.remaining -= Mathf.Max(0f, deltaTime);
             if (this.remaining <= 0f)
             {
+                this.ApplyStruck();
                 this.Finish();
             }
         }
@@ -83,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             this.Finish();
         }
 
-        private void ExcludeAppliedTargets()
+        private void CollectNewTargets()
         {
             if (this.context?.Targets == null)
             {
@@ -93,11 +97,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
             for (var i = 0; i < this.context.Targets.Count; i++)
             {
                 var target = this.context.Targets[i];
-                if (target != null)
+                if (target == null || !this.context.ExcludedTargets.Add(target))
                 {
-                    this.context.ExcludedTargets.Add(target);
+                    continue;
                 }
+
+                this.struck.Add(target);
             }
+        }
+
+        private void ApplyStruck()
+        {
+            if (this.context == null)
+            {
+                return;
+            }
+
+            this.context.Targets.Clear();
+            for (var i = 0; i < this.struck.Count; i++)
+            {
+                this.context.Targets.Add(this.struck[i]);
+            }
+
+            this.applyEffects?.Invoke();
         }
 
         private void Finish()
@@ -109,6 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability
 
             this.completing = true;
             this.active = false;
+            this.struck.Clear();
             var complete = this.onComplete;
             this.context = null;
             this.applyEffects = null;

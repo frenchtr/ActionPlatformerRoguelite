@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.PlaceEnemy(-0.1f);
 
-            this.Swing(facingSign: 1);
+            this.ResolveSwing(facingSign: 1);
 
             Assert.That(this.enemyHealth.Health.Current.Value, Is.LessThan(100f));
         }
@@ -101,7 +101,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.PlaceEnemy(0.1f);
 
-            this.Swing(facingSign: -1);
+            this.ResolveSwing(facingSign: -1);
 
             Assert.That(this.enemyHealth.Health.Current.Value, Is.LessThan(100f));
         }
@@ -111,7 +111,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.PlaceEnemy(1.5f);
 
-            this.Swing(facingSign: 1);
+            this.ResolveSwing(facingSign: 1);
 
             Assert.That(this.enemyHealth.Health.Current.Value, Is.LessThan(100f));
         }
@@ -121,7 +121,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         {
             this.PlaceEnemy(-1.2f);
 
-            this.Swing(facingSign: 1);
+            this.ResolveSwing(facingSign: 1);
 
             Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(100f));
         }
@@ -130,7 +130,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
         public void Swing_HitsEachTargetOnceAcrossTheWindow()
         {
             this.PlaceEnemy(1.5f);
-            this.Swing(facingSign: 1);
+            this.ResolveSwing(facingSign: 1);
             var afterFirst = this.enemyHealth.Health.Current.Value;
             Assert.That(afterFirst, Is.LessThan(100f));
 
@@ -321,6 +321,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapon
                 Command = new CharacterCommand { AttackDown = true },
                 FacingSign = facingSign,
                 DeltaTime = 0.016f,
+            });
+        }
+
+        private void ResolveSwing(int facingSign)
+        {
+            this.Swing(facingSign);
+            this.weapon.BeforeUpdate(new CharacterSimulationContext
+            {
+                FacingSign = facingSign,
+                DeltaTime = 1f,
             });
         }
 
