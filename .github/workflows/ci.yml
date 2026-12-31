@@ -42,6 +42,11 @@
 # starts and reports Build (StandaloneWindows64). Skipping that job would
 # publish the unevaluated name Build (${{ matrix.target }}) and leave the
 # required check waiting.
+#
+# The Protect main ruleset requires a check named CI. GitHub Actions reports
+# job names, not the workflow name, so a final job named CI reports that check.
+# It succeeds when lint passed and, unless the change is documentation or
+# workflow only, EditMode, PlayMode, and the Windows build also passed.
 
 name: CI
 
@@ -978,6 +983,35 @@ jobs:
         if: needs.lint.outputs.run_ci == 'true' && always() && env.UNITY_LICENSE_SERIAL != '' && env.UNITY_LICENSE == '' && env.UNITY_EMAIL == ''
         run: unity license return --yes
         continue-on-error: true
+
+  ci:
+    name: CI
+    needs: [lint, editmode, playmode, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the required CI check
+        env:
+          LINT: ${{ needs.lint.result }}
+          RUN_CI: ${{ needs.lint.outputs.run_ci }}
+          EDITMODE: ${{ needs.editmode.result }}
+          PLAYMODE: ${{ needs.playmode.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          echo "lint=$LINT run_ci=$RUN_CI editmode=$EDITMODE playmode=$PLAYMODE build=$BUILD"
+          if [[ "$LINT" != "success" ]]; then
+            echo "Lint did not succeed." >&2
+            exit 1
+          fi
+          if [[ "$RUN_CI" != "true" ]]; then
+            echo "Documentation or workflow-only change; Unity jobs were skipped."
+            exit 0
+          fi
+          if [[ "$EDITMODE" != "success" || "$PLAYMODE" != "success" || "$BUILD" != "success" ]]; then
+            echo "EditMode, PlayMode, or the Windows build did not succeed." >&2
+            exit 1
+          fi
 
   deploy:
     name: Deploy
