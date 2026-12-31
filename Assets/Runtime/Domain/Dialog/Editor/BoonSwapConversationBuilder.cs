@@ -8,6 +8,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
@@ -117,9 +118,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
             var players = AssetDatabase.LoadAssetAtPath<ScriptablePlayerService>(PlayerServicePath);
             var bus = AssetDatabase.LoadAssetAtPath<ScriptableSignalBus>(SignalBusPath);
+            var rewards = AssetDatabase.LoadAssetAtPath<RewardService>("Assets/Runtime/Content/Rewards/Reward Service.asset");
             var serialized = new SerializedObject(service);
             var changed = Assign(serialized.FindProperty("playerService"), players);
             changed |= Assign(serialized.FindProperty("signalBus"), bus);
+            changed |= Assign(serialized.FindProperty("rewardService"), rewards);
             if (changed)
             {
                 serialized.ApplyModifiedPropertiesWithoutUndo();

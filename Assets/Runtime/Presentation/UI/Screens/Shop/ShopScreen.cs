@@ -12,6 +12,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
@@ -49,6 +50,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
 
         [SerializeField]
         private ScriptablePlayerService playerService;
+
+        [SerializeField]
+        private RewardService rewardService;
 
         private ShopMenuPresenter presenter;
         private string pendingShopId = "Shop";
@@ -137,6 +141,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
                 missing.Add("offering host (recipientHost / playerService)");
             }
 
+            if (this.rewardService == null)
+            {
+                missing.Add("rewardService");
+            }
+
             return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";
         }
 
@@ -154,7 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
 
             var host = this.ResolveHost();
             var wallet = this.ResolveWallet();
-            if (this.stockPool == null || this.view == null || wallet == null || host == null)
+            if (this.stockPool == null || this.view == null || wallet == null || host == null || this.rewardService == null)
             {
                 return;
             }
@@ -166,7 +175,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
                 host,
                 this.stockLedger,
                 signalBus: this.signalBus,
-                onCloseRequested: this.RequestClose);
+                onCloseRequested: this.RequestClose,
+                rewards: this.rewardService);
             this.presenter.Initialize();
         }
 

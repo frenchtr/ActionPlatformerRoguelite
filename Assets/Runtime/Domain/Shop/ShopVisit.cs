@@ -85,7 +85,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Shop
                 return false;
             }
 
-            item.Choice.Apply(this.host);
             item.MarkSold();
             if (item.CanRestock)
             {

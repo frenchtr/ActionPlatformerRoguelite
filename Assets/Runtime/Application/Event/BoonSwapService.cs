@@ -10,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
@@ -31,6 +32,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Event
 
         [SerializeField]
         private ScriptableSignalBus signalBus;
+
+        [SerializeField]
+        private RewardService rewardService;
 
         private IRunHost host;
         private RunEndTracker tracker;
@@ -103,7 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Event
 
         public void Commit()
         {
-            if (!this.HasOffer || this.host == null || this.tracker == null || this.signalBus == null)
+            if (!this.HasOffer || this.host == null || this.tracker == null || this.signalBus == null || this.rewardService == null)
             {
                 return;
             }
@@ -122,7 +126,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Event
                 return;
             }
 
-            BoonGrant.ApplyAsReward(take, boundHost, this.signalBus, RunChoiceSource.Offering);
+            this.rewardService?.Grant(take, boundHost, RunChoiceSource.Offering, this.signalBus);
         }
 
         private void ClearOffer()

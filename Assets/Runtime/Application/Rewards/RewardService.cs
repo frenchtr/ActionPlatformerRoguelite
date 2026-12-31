@@ -21,12 +21,16 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
 {
     /// <summary>
-    /// Distributes rewards. A conversation calls into this service; the dialog graph does not know what a reward is.
-    /// The room binds its offering pool while the conversation runs. An Invoke can also name a pool, an amount, or a condition.
-    /// One Invoke can call more than one of these methods. The player, the meta wallet, and the signal bus are assets.
+    /// The only grant entry. Offerings, Shops, Events, and Dialogs request a grant.
+    /// This service asks Boons, Vitals, Gold, Experience, Conditions, and Homes/Keepsakes
+    /// to apply their own part. A conversation calls into this service; the dialog graph
+    /// does not know what a reward is. The room binds its offering pool while the
+    /// conversation runs. An Invoke can also name a pool, an amount, or a condition.
+    /// One Invoke can call more than one of these methods. The player, the meta wallet,
+    /// and the signal bus are assets.
     /// </summary>
     [CreateAssetMenu(fileName = "Reward Service", menuName = "Scriptables/Services/Reward Service")]
-    public sealed class RewardService : ScriptableObject, IExperienceSource
+    public sealed class RewardService : ScriptableObject, IExperienceSource, IRewards
     {
         [SerializeField]
         private ScriptablePlayerService playerService;
@@ -101,7 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            this.Grant(drawn[0]);
+            this.GrantChoice(drawn[0]);
         }
 
         public void GrantGold(int amount)
@@ -206,17 +210,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
 
             if (reward is IBoon boon)
             {
-                this.Grant(boon);
+                this.Grant(boon, this.ResolveHost(), RunChoiceSource.Offering, this.signalBus);
                 return;
             }
 
             if (reward is HealOffering heal)
             {
-                this.Grant(heal);
+                this.Grant(heal, this.ResolveHost());
                 return;
             }
 
             Debug.LogWarning("[Reward] Specific reward must be a boon or a heal offering.");
+        }
+
+        public bool Grant(
+            OfferingChoice choice,
+            IRunHost host,
+            RunChoiceSource source,
+            ISignalBus signalBus = null)
+        {
+            if (choice == null)
+            {
+                return false;
+            }
+
+            if (choice.IsBoon)
+            {
+                return this.Grant(choice.Boon, host, source, signalBus);
+            }
+
+            return this.Grant(choice.Heal, host);
+        }
+
+        public bool Grant(
+            IBoon boon,
+            IRunHost host,
+            RunChoiceSource source,
+            ISignalBus signalBus = null)
+        {
+            var bus = signalBus ?? this.signalBus;
+            if (boon == null)
+            {
+                return false;
+            }
+
+            if (bus == null)
+            {
+                Debug.LogWarning("[Reward] No signal bus, so the boon was not granted.");
+                return false;
+            }
+
+            BoonGrant.ApplyAsReward(boon, host, bus, source);
+            return true;
+        }
+
+        public bool Grant(HealOffering heal, IRunHost host)
+        {
+            if (heal == null)
+            {
+                return false;
+            }
+
+            heal.Apply(host);
+            return true;
         }
 
         private void GrantHeal()
@@ -234,7 +290,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            this.Grant(heal);
+            this.Grant(heal, this.ResolveHost());
         }
 
         private void GrantKind(BoonKind kind)
@@ -252,39 +308,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            this.Grant(boon);
+            this.Grant(boon, this.ResolveHost(), RunChoiceSource.Offering, this.signalBus);
         }
 
-        private void Grant(OfferingChoice choice)
+        private void GrantChoice(OfferingChoice choice)
         {
-            if (choice == null)
-            {
-                return;
-            }
-
-            if (choice.IsBoon)
-            {
-                this.Grant(choice.Boon);
-                return;
-            }
-
-            this.Grant(choice.Heal);
-        }
-
-        private void Grant(IBoon boon)
-        {
-            if (this.signalBus == null)
-            {
-                Debug.LogWarning("[Reward] No signal bus, so the boon was not granted.");
-                return;
-            }
-
-            BoonGrant.ApplyAsReward(boon, this.ResolveHost(), this.signalBus, RunChoiceSource.Offering);
-        }
-
-        private void Grant(HealOffering heal)
-        {
-            heal?.Apply(this.ResolveHost());
+            this.Grant(choice, this.ResolveHost(), RunChoiceSource.Offering, this.signalBus);
         }
 
         private IPlayer ResolvePlayer()
