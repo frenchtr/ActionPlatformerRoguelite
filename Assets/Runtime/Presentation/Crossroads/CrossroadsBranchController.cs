@@ -42,10 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
         [SerializeField]
         private GameplayInputGate inputGate;
 
-        private ModuleStreamer streamer;
-        private EncounterChainNavigator navigator;
-        private EncounterChainDefinition definition;
-        private RunRoomSequenceRecipe recipe;
+        private ICrossroadsBranch branch;
 
         private Gate portalGate;
         private LevelModule crossroadsModule;
@@ -290,15 +287,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
             this.portalGateIndex = crossroadsIndex + 1;
             this.nextCombatIndex = crossroadsIndex + 2;
 
-            if (this.nextCombatIndex >= this.definition.Count
-                || this.portalGateIndex >= this.definition.Count)
+            if (this.nextCombatIndex >= this.branch.ChainCount
+                || this.portalGateIndex >= this.branch.ChainCount)
             {
                 Debug.LogError(
                     "[CrossroadsBranchController] Chain indices out of range for the passage / next combat.");
                 return;
             }
 
-            var portalEntry = this.definition.GetEntry(this.portalGateIndex);
+            if (!this.branch.TryGetChainEntry(this.portalGateIndex, out var portalEntry))
+            {
+                Debug.LogError(
+                    "[CrossroadsBranchController] Passage entry missing at index " + this.portalGateIndex + ".");
+                return;
+            }
             if (portalEntry.RoomType != RoomType.Gate)
             {
                 Debug.LogError(
@@ -311,17 +313,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
             // after the navigator catches up.
             this.bootstrapped = true;
 
-            this.streamer.SuspendChainIndex(this.nextCombatIndex);
-            await this.streamer.UnloadChainIndexIfLoadedAsync(this.nextCombatIndex);
+            this.branch.SuspendChainIndex(this.nextCombatIndex);
+            await this.branch.UnloadChainIndexIfLoadedAsync(this.nextCombatIndex);
 
             if (this.crossroadsModule == null)
             {
-                this.streamer.TryGet(crossroadsIndex, out this.crossroadsModule);
+                this.branch.TryGetModule(crossroadsIndex, out this.crossroadsModule);
             }
 
             // A bad preload may have linked the next mid directly onto Crossroads — detach it
             // unless that neighbor is already the passage module.
-            this.streamer.TryGet(this.portalGateIndex, out var existingPortalModule);
+            this.branch.TryGetModule(this.portalGateIndex, out var existingPortalModule);
             if (this.crossroadsModule != null
                 && this.crossroadsModule.LinkedNext != null
                 && !ReferenceEquals(this.crossroadsModule.LinkedNext, existingPortalModule))
@@ -329,18 +331,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
                 this.crossroadsModule.LinkedNext.ClearLinks();
             }
 
-            await this.streamer.EnsureLoadedAsync(
+            await this.branch.EnsureLoadedAsync(
                 this.portalGateIndex,
                 portalEntry.SceneName,
                 this.crossroadsModule);
 
-            if (!this.streamer.TryGetGate(this.portalGateIndex, out this.portalGate) || this.portalGate == null)
+            if (!this.branch.TryGetGate(this.portalGateIndex, out this.portalGate) || this.portalGate == null)
             {
                 Debug.LogError(
                     "[CrossroadsBranchController] Passage missing at index " + this.portalGateIndex +
                     $" (scene '{portalEntry.SceneName}'). Is it in Editor Build Settings?");
                 this.bootstrapped = false;
-                this.streamer.ClearChainIndexSuspend(this.nextCombatIndex);
+                this.branch.ClearChainIndexSuspend(this.nextCombatIndex);
                 return;
             }
 
@@ -358,11 +360,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
             this.portalGate.PrepareAirlock();
             this.portalGate.PlayerPassedThroat += this.OnPortalGatePassed;
 
-            EncounterChainBuilder.PickCrossroadsDestinations(
-                this.recipe,
-                null,
-                RunPacingDebug.Portrait,
-                RunPacingDebug.Settings,
+            this.branch.PickDestinations(
                 out var typeA,
                 out var typeB,
                 out this.sceneA,
@@ -371,8 +369,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
             this.destinationA?.Configure(CandidateIdA, typeA, this.sceneA);
             this.destinationB?.Configure(CandidateIdB, typeB, this.sceneB);
 
-            var loadedA = await this.streamer.LoadBranchCandidateAsync(CandidateIdA, this.sceneA);
-            var loadedB = await this.streamer.LoadBranchCandidateAsync(CandidateIdB, this.sceneB);
+            var loadedA = await this.branch.LoadBranchCandidateAsync(CandidateIdA, this.sceneA);
+            var loadedB = await this.branch.LoadBranchCandidateAsync(CandidateIdB, this.sceneB);
             if (loadedA == null)
             {
                 Debug.LogError(
@@ -400,7 +398,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
                 Debug.LogError(
                     "[CrossroadsBranchController] Both branch candidates failed to load — path is blocked.");
                 this.bootstrapped = false;
-                this.streamer.ClearChainIndexSuspend(this.nextCombatIndex);
+                this.branch.ClearChainIndexSuspend(this.nextCombatIndex);
                 return;
             }
 
@@ -413,7 +411,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
         private bool TryResolveCrossroadsChainIndex(out int crossroadsIndex)
         {
             crossroadsIndex = -1;
-            if (this.streamer == null || this.definition == null)
+            if (this.branch == null)
             {
                 return false;
             }
@@ -426,20 +424,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
             }
 
             if (this.crossroadsModule != null
-                && this.streamer.TryFindIndex(this.crossroadsModule, out var found)
+                && this.branch.TryFindIndex(this.crossroadsModule, out var found)
                 && found >= 0
-                && found < this.definition.Count
-                && this.definition.GetEntry(found).RoomType == RoomType.Crossroads)
+                && found < this.branch.ChainCount
+                && this.branch.TryGetChainEntry(found, out var foundEntry)
+                && foundEntry.RoomType == RoomType.Crossroads)
             {
                 crossroadsIndex = found;
                 return true;
             }
 
             // Fallback once the navigator has committed onto this Crossroads slot.
-            var current = this.navigator.CurrentChainIndex;
+            var current = this.branch.CurrentChainIndex;
             if (current >= 0
-                && current < this.definition.Count
-                && this.definition.GetEntry(current).RoomType == RoomType.Crossroads)
+                && current < this.branch.ChainCount
+                && this.branch.TryGetChainEntry(current, out var currentEntry)
+                && currentEntry.RoomType == RoomType.Crossroads)
             {
                 crossroadsIndex = current;
                 return true;
@@ -455,10 +455,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
                 return;
             }
 
-            if (this.streamer == null
-                || !this.streamer.TryGetBranchCandidate(destination.CandidateId, out _))
+            if (this.branch == null
+                || !this.branch.TryGetBranchCandidate(destination.CandidateId, out _))
             {
-                if (this.streamer != null)
+                if (this.branch != null)
                 {
                     Debug.LogWarning(
                         $"[CrossroadsBranchController] Ignoring select for unloaded candidate '{destination.CandidateId}'.");
@@ -496,7 +496,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
             this.selectedType = destination.RoomType;
             this.selectedScene = sceneName;
             var portalModule = this.portalGate != null ? this.portalGate.LevelModule : null;
-            this.streamer.SnapBranchCandidateToPortalEast(destination.CandidateId, portalModule);
+            this.branch.SnapBranchCandidateToPortalEast(destination.CandidateId, portalModule);
             _ = this.EnsureExitGateEastOfSelectionAsync();
             this.PresentSelection(destination, playFeedback);
 
@@ -512,25 +512,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
         private async Task EnsureExitGateEastOfSelectionAsync()
         {
             var exitGateIndex = this.nextCombatIndex + 1;
-            if (this.streamer == null
-                || this.definition == null
-                || exitGateIndex >= this.definition.Count
+            if (this.branch == null
+                || exitGateIndex >= this.branch.ChainCount
                 || string.IsNullOrEmpty(this.selectedCandidateId))
             {
                 return;
             }
 
-            var entry = this.definition.GetEntry(exitGateIndex);
+            if (!this.branch.TryGetChainEntry(exitGateIndex, out var entry))
+            {
+                return;
+            }
             if (entry.RoomType != RoomType.Gate)
             {
                 return;
             }
 
             LevelModule selectedModule = null;
-            if (!this.streamer.TryGetBranchCandidate(this.selectedCandidateId, out selectedModule)
+            if (!this.branch.TryGetBranchCandidate(this.selectedCandidateId, out selectedModule)
                 || selectedModule == null)
             {
-                this.streamer.TryGet(this.nextCombatIndex, out selectedModule);
+                this.branch.TryGetModule(this.nextCombatIndex, out selectedModule);
             }
 
             if (selectedModule == null)
@@ -538,13 +540,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
                 return;
             }
 
-            if (this.streamer.TryGet(exitGateIndex, out var existingGate) && existingGate != null)
+            if (this.branch.TryGetModule(exitGateIndex, out var existingGate) && existingGate != null)
             {
                 LevelModuleAlign.SnapAndLinkPreviousOntoNext(existingGate, selectedModule);
                 return;
             }
 
-            await this.streamer.EnsureLoadedAsync(exitGateIndex, entry.SceneName, selectedModule);
+            await this.branch.EnsureLoadedAsync(exitGateIndex, entry.SceneName, selectedModule);
         }
 
         private void OnPortalGatePassed(Gate gate)
@@ -576,13 +578,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
             this.destinationB?.SetLocked(true);
             this.UnwirePortalGate();
 
-            this.definition.TrySetEntry(
-                this.nextCombatIndex,
-                new EncounterChainEntry(this.selectedScene, this.selectedType));
+            this.branch.ChooseBranch(this.nextCombatIndex, this.selectedScene, this.selectedType);
 
             var portalModule = this.portalGate != null
                 ? this.portalGate.LevelModule
-                : (this.streamer.TryGet(this.portalGateIndex, out var m) ? m : null);
+                : (this.branch.TryGetModule(this.portalGateIndex, out var m) ? m : null);
 
             _ = this.FinalizeCommitAsync(portalModule);
         }
@@ -591,23 +591,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
         {
             try
             {
-                if (!this.streamer.TryGetBranchCandidate(this.selectedCandidateId, out _))
+                if (!this.branch.TryGetBranchCandidate(this.selectedCandidateId, out _))
                 {
                     Debug.LogWarning(
                         $"[CrossroadsBranchController] Selected candidate '{this.selectedCandidateId}' " +
                         "missing at commit — reloading.");
-                    var reloaded = await this.streamer.LoadBranchCandidateAsync(
+                    var reloaded = await this.branch.LoadBranchCandidateAsync(
                         this.selectedCandidateId,
                         this.selectedScene);
                     if (reloaded != null && portalModule != null)
                     {
-                        this.streamer.SnapBranchCandidateToPortalEast(
+                        this.branch.SnapBranchCandidateToPortalEast(
                             this.selectedCandidateId,
                             portalModule);
                     }
                 }
 
-                var promoted = await this.streamer.PromoteBranchCandidateAsync(
+                var promoted = await this.branch.PromoteBranchCandidateAsync(
                     this.selectedCandidateId,
                     this.nextCombatIndex,
                     portalModule);
@@ -619,27 +619,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
                         ? (this.destinationA != null ? this.destinationA.RoomType : this.selectedType)
                         : (this.destinationB != null ? this.destinationB.RoomType : this.selectedType);
 
-                    if (!this.streamer.TryGetBranchCandidate(fallbackId, out _))
+                    if (!this.branch.TryGetBranchCandidate(fallbackId, out _))
                     {
-                        await this.streamer.LoadBranchCandidateAsync(fallbackId, fallbackScene);
+                        await this.branch.LoadBranchCandidateAsync(fallbackId, fallbackScene);
                     }
 
-                    if (this.streamer.TryGetBranchCandidate(fallbackId, out _))
+                    if (this.branch.TryGetBranchCandidate(fallbackId, out _))
                     {
                         Debug.LogWarning(
                             $"[CrossroadsBranchController] Falling back to candidate '{fallbackId}' after promote failure.");
                         this.selectedCandidateId = fallbackId;
                         this.selectedScene = fallbackScene;
                         this.selectedType = fallbackType;
-                        this.definition.TrySetEntry(
-                            this.nextCombatIndex,
-                            new EncounterChainEntry(this.selectedScene, this.selectedType));
+                        this.branch.ChooseBranch(this.nextCombatIndex, this.selectedScene, this.selectedType);
                         if (portalModule != null)
                         {
-                            this.streamer.SnapBranchCandidateToPortalEast(fallbackId, portalModule);
+                            this.branch.SnapBranchCandidateToPortalEast(fallbackId, portalModule);
                         }
 
-                        promoted = await this.streamer.PromoteBranchCandidateAsync(
+                        promoted = await this.branch.PromoteBranchCandidateAsync(
                             fallbackId,
                             this.nextCombatIndex,
                             portalModule);
@@ -665,10 +663,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
 
                 // Passage seam advance often races promote while this slot was suspended,
                 // leaving the exit Gate east of Shop/Elite/Horde disarmed and permanently locked.
-                var runController = FindAnyObjectByType<RunController>(FindObjectsInactive.Include);
-                if (runController != null)
+                if (this.branch != null)
                 {
-                    await runController.RewireSeamAsync();
+                    await this.branch.RewireSeamAsync();
                 }
 
                 Debug.Log(
@@ -696,15 +693,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads
                 return false;
             }
 
-            this.streamer = runController.Streamer;
-            this.navigator = runController.Navigator;
-            this.definition = runController.EncounterChainDefinition;
-            this.recipe = runController.RoomSequenceRecipe;
-
-            return this.streamer != null
-                   && this.navigator != null
-                   && this.definition != null
-                   && this.recipe != null;
+            this.branch = runController.Crossroads;
+            return this.branch != null;
         }
     }
 }

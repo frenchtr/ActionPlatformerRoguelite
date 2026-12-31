@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
@@ -115,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            var wallet = this.ResolvePlayer()?.GoldWallet;
+            var wallet = RunGoldAccess.Wallet;
             if (wallet == null)
             {
                 Debug.LogWarning("[Reward] No player gold to grant.");

@@ -213,6 +213,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
         {
             wallet = null;
 
+            if (RunGoldAccess.Wallet != null)
+            {
+                wallet = RunGoldAccess.Wallet;
+                return true;
+            }
+
             var behaviour = Object.FindAnyObjectByType<GoldWalletBehaviour>();
             if (behaviour != null)
             {

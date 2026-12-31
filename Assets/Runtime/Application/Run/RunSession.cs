@@ -62,7 +62,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
             this.isActive = false;
             this.weaponId = string.Empty;
             this.abilityId = string.Empty;
-            // Shop stock is cleared by IRunEconomy (RunMetaBootstrap) on ApplyForNewRun.
+            // Shop stock is cleared by Shops when Runs resets modules for a new Run.
         }
     }
 }

@@ -40,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
     /// Legacy <c>Run</c> scenes still apply once from <see cref="Start"/> when no run controller is wired.
     /// </summary>
     [DefaultExecutionOrder(100)]
-    public sealed class RunMetaBootstrap : MonoBehaviour, IRunEconomy
+    public sealed class RunMetaBootstrap : MonoBehaviour, IRunEconomy, IHomes
     {
         [SerializeField]
         private MetaProgressionService metaProgression;
@@ -76,7 +76,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
 
         public IGoldWallet GoldWallet =>
             (IGoldWallet)this.goldWallet
-            ?? this.playerService?.Player?.GoldWallet;
+            ?? RunGoldAccess.Wallet
+            ?? this.ResolveGoldWalletBehaviour();
 
         public string EquippedSignatureAbilityId =>
             this.metaProgression != null
@@ -101,12 +102,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
                 return;
             }
 
+            this.ResetModulesThenApplyHomes();
+        }
+
+        /// <summary>
+        /// Legacy scenes with no run controller still wipe modules, then apply Homes.
+        /// </summary>
+        public void ResetModulesThenApplyHomes()
+        {
+            this.ResolveDependencies();
+            this.CaptureBaselines();
+            this.GoldWallet?.Reset();
+            this.ClearShopStock();
+            this.ClearBoonBuild();
+            this.playerExperience?.Experience?.Reset();
+            this.ResetVitalsForNewRun();
             this.ApplyForNewRun();
         }
 
         /// <summary>
-        /// Wipes run-scoped power, economy, XP, and offering queue, then reseeds meta StartingGold / StartingMaxHp.
-        /// Safe to call every time a new run starts (including after a Hub victory loop).
+        /// Homes apply: Loadout and Home Upgrades. Call after Runs has reset modules.
+        /// </summary>
+        public void ApplyLoadoutAndUpgrades()
+        {
+            this.ApplyForNewRun();
+        }
+
+        /// <summary>
+        /// Applies Loadout and Home Upgrades after module reset. Does not wipe Gold,
+        /// Shop stock, or the Boon build.
         /// </summary>
         public void ApplyForNewRun()
         {
@@ -132,16 +156,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
                 return;
             }
 
-            this.ClearBoonBuild();
             this.ApplyEquippedStartingWeapon();
-            wallet.Reset();
-            this.ClearShopStock();
-            this.playerExperience?.Experience?.Reset();
-            ResetRunScopedVitals(
-                this.player.Health,
-                this.baselineMaxHp,
-                this.playerMana?.Mana,
-                this.baselineMaxMana);
 
             this.metaProgression.CreateEffectApplicator()
                 .ApplyOwnedUpgrades(wallet, this.player.Health);
@@ -153,6 +168,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
             Debug.Log(
                 $"[RunMetaBootstrap] Applied meta upgrades. gold={wallet.Balance} maxHp={this.player.Health.Maximum.Value}",
                 this);
+        }
+
+        /// <summary>
+        /// Clears HP/mana modifiers and restores captured maxima. Vitals owns this reset.
+        /// </summary>
+        public void ResetVitalsForNewRun()
+        {
+            this.ResolveDependencies();
+            this.CaptureBaselines();
+            if (this.player == null || this.player.Health == null)
+            {
+                return;
+            }
+
+            ResetRunScopedVitals(
+                this.player.Health,
+                this.baselineMaxHp,
+                this.playerMana?.Mana,
+                this.baselineMaxMana);
         }
 
         /// <summary>
@@ -215,7 +249,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
 
         public void ClearShopStock()
         {
-            this.shopStockLedger?.Clear();
+            new ShopsStock(this.shopStockLedger).ClearStock();
         }
 
         /// <summary>
@@ -223,149 +257,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
         /// </summary>
         public void ClearBoonBuild()
         {
-            var host = this.ResolveRunHost();
-            if (host == null)
-            {
-                return;
-            }
-
-            ClearBoonBuild(host);
-        }
-
-        /// <summary>
-        /// Clears run-scoped offering build state on an offering host. Order: inventories
-        /// (relics and taken unique offerings), conditions (so a persistent rule unregisters
-        /// without counting as a dispel), dash contact, on-kill registrations, then loadouts.
-        /// The ability loadout also restores a mana cost that Blood Price toggled off.
-        /// </summary>
-        public static void ClearBoonBuild(IRunHost host)
-        {
-            if (host == null)
-            {
-                return;
-            }
-
-            if (host.TryGet<IDraftSympathy>(out var sympathy))
-            {
-                sympathy.Disarm();
-            }
-
-            if (host.TryGet<IRelicInventory>(out var relics))
-            {
-                relics.Clear();
-            }
-
-            if (host.TryGet<IBoonRules>(out var rules))
-            {
-                rules.Clear();
-            }
-
-            if (host.TryGet<IBoonStacks>(out var stacks))
-            {
-                stacks.Clear();
-            }
-
-            if (host.TryGet<ITakenBoons>(out var takenBoons))
-            {
-                takenBoons.Clear();
-            }
-
-            if (host.TryGet<ITakenHeals>(out var takenHeals))
-            {
-                takenHeals.Clear();
-            }
-
-            if (host.TryGet<IConditionBank>(out var conditions))
-            {
-                conditions.Clear();
-            }
-
-            if (host.TryGet<IDashContactDamage>(out var dashContact))
-            {
-                dashContact.Disable();
-            }
-
-            if (host.TryGet<IConditionOnKillRelay>(out var onKill))
-            {
-                onKill.Clear();
-            }
-
-            if (host.TryGet<ISustainOnKillRelay>(out var sustainOnKill))
-            {
-                sustainOnKill.Clear();
-            }
-
-            if (host.TryGet<ISustainOnWeaponHitRelay>(out var sustainOnHit))
-            {
-                sustainOnHit.Clear();
-            }
-
-            if (host.TryGet<IRunRewardScalars>(out var rewardScalars))
-            {
-                rewardScalars.Reset();
-            }
-
-            if (host.TryGet<IVitalRegen>(out var vitalRegen))
-            {
-                vitalRegen.ResetTuning();
-            }
-
-            if (host.TryGet<IIncomingDamageReduction>(out var damageReduction))
-            {
-                damageReduction.ResetTuning();
-            }
-
-            if (host.TryGet<IEvolutionState>(out var evolutions))
-            {
-                evolutions.Clear();
-            }
-
-            if (host.TryGet<IWeaponLoadout>(out var weapon))
-            {
-                weapon.Reset();
-            }
-
-            if (host.TryGet<IAbilityLoadout>(out var ability))
-            {
-                ability.SetSpendsHealthInsteadOfMana(false);
-                ability.Reset();
-            }
-
-            if (host.TryGet<IHasMoveSpeed>(out var moveSpeed)
-                && moveSpeed.MoveSpeed is global::TravisRFrench.ActionPlatformerRoguelite.Domain.Stats.Stat moveStat)
-            {
-                moveStat.ClearModifiers();
-            }
-
-            if (host.TryGet<IBlockTuning>(out var blockTuning))
-            {
-                blockTuning.ResetTuning();
-            }
-
-            if (host.TryGet<IParryTuning>(out var parryTuning))
-            {
-                parryTuning.ResetTuning();
-            }
-
-            if (host.TryGet<IDashTuning>(out var dashTuning))
-            {
-                dashTuning.ResetTuning();
-            }
-
-            if (host.TryGet<IJumpTuning>(out var jumpTuning))
-            {
-                jumpTuning.ResetTuning();
-            }
-
-            if (host.TryGet<IBackstepTuning>(out var backstepTuning))
-            {
-                backstepTuning.ResetTuning();
-            }
-
-            if (host.TryGet<DefenseWindowGrace>(out var grace))
-            {
-                grace.ResetTuning();
-            }
+            var root = this.player != null
+                ? this.player.gameObject
+                : this.playerService?.Player?.Root?.gameObject;
+            new BoonsClear(this.playerService).ClearBuild(BoonBuildParts.FromPlayer(root));
         }
 
         /// <summary>
@@ -440,7 +335,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
 
             if (this.goldWallet == null)
             {
-                this.goldWallet = bound?.GoldWallet;
+                this.goldWallet = this.ResolveGoldWalletBehaviour();
             }
 
             if (this.goldWallet == null && this.player != null)
@@ -484,21 +379,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
                 ?? root.GetComponentInChildren<AbilityCasterModule>(true);
         }
 
-        private IRunHost ResolveRunHost()
+        private GoldWalletBehaviour ResolveGoldWalletBehaviour()
         {
-            var bound = this.playerService?.Player?.RunHost;
-            if (bound != null)
+            if (this.goldWallet != null)
             {
-                return bound;
+                return this.goldWallet;
+            }
+
+            if (RunGoldAccess.Wallet is GoldWalletBehaviour boundWallet)
+            {
+                return boundWallet;
             }
 
             if (this.player != null)
             {
-                return this.player.GetComponent<RunHostBehaviour>()
-                    ?? this.player.GetComponentInChildren<RunHostBehaviour>(true);
+                return this.player.GetComponent<GoldWalletBehaviour>()
+                    ?? this.player.GetComponentInChildren<GoldWalletBehaviour>(true);
             }
 
-            return null;
+            var root = this.playerService?.Player?.Root;
+            if (root == null)
+            {
+                return null;
+            }
+
+            return root.GetComponent<GoldWalletBehaviour>()
+                ?? root.GetComponentInChildren<GoldWalletBehaviour>(true);
         }
     }
 }
