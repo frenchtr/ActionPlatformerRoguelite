@@ -316,7 +316,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
 
         protected virtual void Update()
         {
-            this.Tick(Time.deltaTime);
+            this.Tick(UnityEngine.Time.deltaTime);
         }
 
         /// <summary>

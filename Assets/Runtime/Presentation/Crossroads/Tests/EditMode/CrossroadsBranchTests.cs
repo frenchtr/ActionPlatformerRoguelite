@@ -176,7 +176,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
                 Assert.That(definition.GetEntry(4).SceneName, Is.EqualTo("Elite"));
                 Assert.That(definition.GetEntry(4).RoomType, Is.EqualTo(RoomType.Elite));
 
-                var chain = new EncounterChain(definition);
+                var chain = new RunSequence(definition);
                 Assert.That(chain.GetSceneName(4), Is.EqualTo("Elite"));
                 Assert.That(chain.GetRoomType(4), Is.EqualTo(RoomType.Elite));
             }

@@ -126,7 +126,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
             var chain = this.navigator.Chain;
             if (streamer != null
                 && chain != null
-                && streamer.TryGet(chain.StartHubIndex, out var streamed)
+                && streamer.TryGet(chain.StartHomeIndex, out var streamed)
                 && streamed != null)
             {
                 return streamed;

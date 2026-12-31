@@ -11,6 +11,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 
+using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
 {
     public sealed class DungeonEventRoomTests

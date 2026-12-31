@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.TargetDummy
                 return;
             }
 
-            this.flashRemaining -= Time.deltaTime;
+            this.flashRemaining -= UnityEngine.Time.deltaTime;
             if (this.flashRemaining <= 0f)
             {
                 this.RestoreColors();

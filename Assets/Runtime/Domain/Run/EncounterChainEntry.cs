@@ -30,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Run
             this.roomType = roomType;
         }
 
-        internal EncounterChainEntry Migrated()
+        public EncounterChainEntry Migrated()
         {
             if (!this.scene.IsAssigned && !string.IsNullOrEmpty(this.sceneName))
             {

@@ -203,12 +203,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         private void Update()
         {
-            this.sinceDashEnd += Time.deltaTime;
+            this.sinceDashEnd += UnityEngine.Time.deltaTime;
             var motor = this.GetComponent<CharacterMovementController>()?.Motor;
             var airborne = motor != null && !motor.GroundingStatus.IsStableOnGround;
             this.justLanded = this.wasAirborne && !airborne;
             this.wasAirborne = airborne;
-            this.state.Tick(Time.deltaTime, this.Actions);
+            this.state.Tick(UnityEngine.Time.deltaTime, this.Actions);
             var pulse = this.state.Pulse;
             if (pulse > 0f)
             {

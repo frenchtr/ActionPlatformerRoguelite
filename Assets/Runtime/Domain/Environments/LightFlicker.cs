@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Environments
 
         private void UpdateFlicker()
         {
-            var time = Time.time * this.flickerSpeed;
+            var time = UnityEngine.Time.time * this.flickerSpeed;
 
             var primary = Mathf.PerlinNoise(this.noiseOffset, time);
             var secondary = Mathf.PerlinNoise(this.noiseOffset + 100f, time * 2.3f);
@@ -118,7 +118,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Environments
 
         private void UpdateMovement()
         {
-            var time = Time.time * this.movementSpeed;
+            var time = UnityEngine.Time.time * this.movementSpeed;
 
             var x = Mathf.PerlinNoise(this.noiseOffset + 200f, time) - 0.5f;
             var y = Mathf.PerlinNoise(this.noiseOffset + 300f, time) - 0.5f;

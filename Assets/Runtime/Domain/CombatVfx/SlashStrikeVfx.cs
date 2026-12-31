@@ -59,7 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.CombatVfx
         {
             for (var i = this.liveImpacts.Count - 1; i >= 0; i--)
             {
-                if (Time.time < this.liveImpacts[i].ReleaseAt)
+                if (UnityEngine.Time.time < this.liveImpacts[i].ReleaseAt)
                 {
                     continue;
                 }
@@ -118,7 +118,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.CombatVfx
             this.liveImpacts.Add(new LiveBurst
             {
                 Instance = impact,
-                ReleaseAt = Time.time + this.impactLifetime,
+                ReleaseAt = UnityEngine.Time.time + this.impactLifetime,
             });
         }
 

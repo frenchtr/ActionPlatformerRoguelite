@@ -40,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Run.Tests.EditMode
                 streamer.RegisterExisting(2, roomGo.scene, hordeModule);
 
                 var navigator = new EncounterChainNavigator();
-                navigator.Bind(new EncounterChain(definition));
+                navigator.Bind(new RunSequence(definition));
                 navigator.CommitAdvance(0);
 
                 var seam = new ChainSeamCoordinator(
@@ -100,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Run.Tests.EditMode
                 streamer.RegisterExisting(2, roomGo.scene, hordeModule);
 
                 var navigator = new EncounterChainNavigator();
-                navigator.Bind(new EncounterChain(definition));
+                navigator.Bind(new RunSequence(definition));
                 navigator.CommitAdvance(0);
 
                 var seam = new ChainSeamCoordinator(

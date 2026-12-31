@@ -80,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
         /// Maps the navigator cursor onto the next Horde and plans a replacement.
         /// </summary>
         public static bool TryPlanFromChain(
-            EncounterChain chain,
+            RunSequence chain,
             int currentChainIndex,
             in RoomPacingPortrait portrait,
             RoomPacingSettings settings,
@@ -135,7 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
         }
 
         public static bool TryCollectMids(
-            EncounterChain chain,
+            RunSequence chain,
             out List<RoomType> midRooms,
             out List<int> chainIndices)
         {

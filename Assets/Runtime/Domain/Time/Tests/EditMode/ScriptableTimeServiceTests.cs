@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
         {
             this.service.Dispose();
             Object.DestroyImmediate(this.service);
-            Time.timeScale = 1f;
+            UnityEngine.Time.timeScale = 1f;
         }
 
         [Test]
@@ -30,12 +30,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
             Assert.IsNotNull(this.service.Gameplay);
             var scope = this.service.Gameplay.CreateScope(0.5f);
             Assert.AreEqual(0.5f, this.service.Gameplay.Scale);
-            Assert.AreEqual(0.5f, Time.timeScale);
+            Assert.AreEqual(0.5f, UnityEngine.Time.timeScale);
 
             this.service.Dispose();
 
             Assert.IsNull(this.service.Gameplay);
-            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, UnityEngine.Time.timeScale);
             Assert.DoesNotThrow(() => scope.Dispose());
         }
     }

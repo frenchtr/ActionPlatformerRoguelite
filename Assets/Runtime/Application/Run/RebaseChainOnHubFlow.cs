@@ -82,7 +82,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
             }
 
             this.seam.UnwireAdvanceListener();
-            this.navigator.CommitAdvance(chain.TrailingHubIndex);
+            this.navigator.CommitAdvance(chain.TrailingHomeIndex);
             this.setRunActive(false);
 
             var tracker = this.getRunEndTracker()?.Tracker;

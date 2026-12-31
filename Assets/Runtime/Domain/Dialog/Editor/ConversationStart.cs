@@ -50,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog
 
         private static void OnUpdate()
         {
-            if (Application.isBatchMode || EditorApplication.isCompiling || EditorApplication.isUpdating)
+            if (UnityEngine.Application.isBatchMode || EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 return;
             }

@@ -128,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
 
         private bool IncreaseMaximumHealth(IHasHealth recipient)
         {
-            if (recipient.Health is not Runtime.Health.Health health)
+            if (recipient.Health is not global::TravisRFrench.ActionPlatformerRoguelite.Domain.Health.Health health)
             {
                 return false;
             }

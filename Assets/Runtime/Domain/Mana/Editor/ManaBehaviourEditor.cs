@@ -141,7 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Mana
 
         private void SyncLiveBinding()
         {
-            if (!Application.isPlaying || this.target is not ManaBehaviour behaviour)
+            if (!UnityEngine.Application.isPlaying || this.target is not ManaBehaviour behaviour)
             {
                 this.UnbindLiveMana();
                 return;

@@ -59,7 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
                 return;
             }
 
-            this.ability.Tick(Time.deltaTime);
+            this.ability.Tick(UnityEngine.Time.deltaTime);
         }
 
         public override bool TryBegin()

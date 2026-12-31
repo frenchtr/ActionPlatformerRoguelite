@@ -12,7 +12,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rest;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Rest;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
@@ -20,6 +19,7 @@ using UnityEditor;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 
+using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Run.Tests.EditMode
 {
     /// <summary>

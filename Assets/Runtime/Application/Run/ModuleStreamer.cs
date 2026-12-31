@@ -6,7 +6,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
 using Unity.Cinemachine;

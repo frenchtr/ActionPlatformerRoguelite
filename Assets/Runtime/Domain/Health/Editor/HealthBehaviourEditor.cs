@@ -123,7 +123,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
                 this.serializedObject.ApplyModifiedProperties();
             }
 
-            if (Application.isPlaying && this.target is HealthBehaviour behaviour && behaviour.Health != null)
+            if (UnityEngine.Application.isPlaying && this.target is HealthBehaviour behaviour && behaviour.Health != null)
             {
                 behaviour.Health.IsInvulnerable = evt.newValue;
             }
@@ -207,7 +207,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Health
 
         private void SyncLiveBinding()
         {
-            if (!Application.isPlaying || this.target is not HealthBehaviour behaviour)
+            if (!UnityEngine.Application.isPlaying || this.target is not HealthBehaviour behaviour)
             {
                 this.UnbindLiveHealth();
                 return;

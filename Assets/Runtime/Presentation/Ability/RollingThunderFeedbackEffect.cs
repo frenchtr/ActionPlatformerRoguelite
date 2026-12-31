@@ -2,7 +2,6 @@ using PrimeTween;
 using UnityEngine;
 using UnityEngine.Rendering;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Ability
 {

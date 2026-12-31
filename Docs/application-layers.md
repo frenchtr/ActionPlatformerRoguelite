@@ -25,6 +25,26 @@ Each layer root has:
 
 Namespaces mirror the layer and folder: `TravisRFrench.ActionPlatformerRoguelite.<Layer>.<Folder path>`.
 
+## Domain entities (from GLOSSARY.md)
+
+The glossary decides which concepts are Domain entities. An entity and its rules live in Domain. Use cases that coordinate entities live in Application. UI and feedback live in Presentation. Authored data lives in Content.
+
+| Glossary term | Domain home |
+| --- | --- |
+| Run, Run Outcome, Run Summary, Abandon Run | `Domain/Run/` (`RunOutcome`, `RunSummaryData`, `RunPacingSession`, `EncounterProgress`) |
+| Sequence | `Domain/Run/RunSequence` (ordered Segments; `Content/Run/EncounterChainDefinition` supplies entries through `IRunSequenceSource`) |
+| Segment, Room, Passage | `Domain/Rooms/` (`Room`, gates under `Rooms/Gates` as Passages, `Domain/Environments/Passage`) |
+| Encounter, Combat Room, Horde | `Domain/Room/` (`EncounterSession`, `WaveDefinition`, `RoomClearedSignal`, `SealedGateHintRules`); directors stay in `Application/Room/` |
+| Elite, Boss | `Domain/Elite/`, `Domain/Boss/` |
+| Offering, Hand, Recipe, Featured, Reroll, Pity, Draft Sympathy, Prerequisite, Build Tag | `Domain/Offerings/` |
+| Reward, Heal, Sustain | `Domain/Offerings/`, `Domain/Sustain/`; `RewardService` is an Application use case |
+| Boon, Passive Boon, Evolution, Rarity, Rank, Stack, Condition | `Domain/Boons/`, `Domain/Evolutions/`, `Domain/Conditions/` |
+| Gold, Keepsakes, Home Upgrade | `Domain/Gold/`, `Domain/MetaProgression/` (`MetaCurrencyWallet`, upgrade data; `MetaProgressionService` is an Application use case) |
+| Shop, Shop Stock, Restock, Price | `Domain/Shop/` (`ShopVisit`, `ShopStockItem`, `ShopPricing`, `IShopStockLedger`, `ShopStockLedger`) |
+| Rest, Crossroads, Event, Trade | `Domain/Rest/`, `Domain/Crossroads/`, `Domain/Event/` |
+| Loadout, Weapon, Ability | `Domain/Run/StartingWeapons/`, `Domain/Weapon/`, `Domain/Ability/`; authored Loadout data lives in `Content/Run/` |
+| Home, Biome, Traversal, Endless Continue | `Domain/Hub/` (Home placement), `Domain/Run/` (`EndlessContinueChoiceSignal`), scene and content data in `Content/` |
+
 ## Cross-layer contracts
 
 Use these Core members when a lower layer must stay independent of a higher one:

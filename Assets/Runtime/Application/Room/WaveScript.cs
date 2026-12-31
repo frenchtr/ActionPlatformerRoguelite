@@ -319,7 +319,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Room
                 return false;
             }
 
-            return killable.GetComponentInParent<PlayerCharacter.PlayerCharacter>() == null;
+            return killable.GetComponentInParent<PlayerCharacter>() == null;
         }
 
         private void SpawnReady(WaveDefinition wave)

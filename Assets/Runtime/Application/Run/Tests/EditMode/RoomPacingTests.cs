@@ -295,7 +295,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                     new EncounterChainEntry("Hub", RoomType.Home),
                 };
                 definition.SetEntries(entries);
-                var chain = new EncounterChain(definition);
+                var chain = new RunSequence(definition);
                 var bossIndex = chain.FindFirstIndex(RoomType.Boss);
                 var portrait = Portrait(health: 0f, intensity: 1f, fights: 2, penalty: true, penalized: RoomType.Horde);
 

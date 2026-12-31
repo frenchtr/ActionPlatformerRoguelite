@@ -70,7 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                 entries[index++] = new EncounterChainEntry("Boss", RoomType.Boss);
                 definition.SetEntries(entries);
 
-                var chain = new EncounterChain(definition);
+                var chain = new RunSequence(definition);
                 var bossIndex = chain.FindLastIndex(RoomType.Boss);
 
                 Assert.That(EncounterProgress.CountEncounterRoomsReached(chain, -1), Is.EqualTo(0));

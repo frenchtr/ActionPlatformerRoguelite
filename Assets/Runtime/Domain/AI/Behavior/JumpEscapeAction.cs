@@ -72,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior
                 return Status.Failure;
             }
 
-            this.elapsed += Time.deltaTime;
+            this.elapsed += UnityEngine.Time.deltaTime;
             this.bridge.SetMoveX(this.moveSign);
             var grounded = this.motor == null || this.motor.GroundingStatus.IsStableOnGround;
             if (!grounded)

@@ -2,6 +2,7 @@ using System;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 {
     /// <summary>
@@ -11,13 +12,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
     /// </summary>
     public sealed class EncounterChainNavigator
     {
-        private EncounterChain chain;
+        private RunSequence chain;
         private int currentChainIndex;
         private int wiredAdvanceTargetIndex = -1;
         private bool bossEncounterReached;
         private bool pendingPostVictoryReanchor;
 
-        public EncounterChain Chain => this.chain;
+        public RunSequence Chain => this.chain;
 
         public int CurrentChainIndex => this.currentChainIndex;
 
@@ -27,10 +28,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 
         public bool PendingPostVictoryReanchor => this.pendingPostVictoryReanchor;
 
-        public void Bind(EncounterChain encounterChain)
+        public void Bind(RunSequence encounterChain)
         {
             this.chain = encounterChain ?? throw new ArgumentNullException(nameof(encounterChain));
-            this.currentChainIndex = this.chain.StartHubIndex;
+            this.currentChainIndex = this.chain.StartHomeIndex;
             this.wiredAdvanceTargetIndex = -1;
             this.bossEncounterReached = false;
             this.pendingPostVictoryReanchor = false;
@@ -54,10 +55,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
             this.chain = null;
         }
 
-        public EncounterChain Reanchor(EncounterChainDefinition definition)
+        public RunSequence Reanchor(EncounterChainDefinition definition)
         {
-            this.chain = new EncounterChain(definition);
-            this.currentChainIndex = this.chain.StartHubIndex;
+            this.chain = new RunSequence(definition);
+            this.currentChainIndex = this.chain.StartHomeIndex;
             this.wiredAdvanceTargetIndex = -1;
             this.bossEncounterReached = false;
             this.pendingPostVictoryReanchor = false;
@@ -151,7 +152,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
                 return false;
             }
 
-            return newIndex > this.currentChainIndex && newIndex <= this.chain.TrailingHubIndex;
+            return newIndex > this.currentChainIndex && newIndex <= this.chain.TrailingHomeIndex;
         }
 
         public bool IsTrailingHubCatchUpEligible()
@@ -161,13 +162,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
                 return false;
             }
 
-            var trailingHub = this.chain.TrailingHubIndex;
+            var trailingHub = this.chain.TrailingHomeIndex;
             return this.currentChainIndex >= trailingHub - 1;
         }
 
         public bool IsTrailingHubWireTarget()
         {
-            return this.chain != null && this.wiredAdvanceTargetIndex == this.chain.TrailingHubIndex;
+            return this.chain != null && this.wiredAdvanceTargetIndex == this.chain.TrailingHomeIndex;
         }
 
         public bool ShouldPreloadBossWalkout(bool runActive)
@@ -178,7 +179,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
             }
 
             // After boss clear, keep trailing hub available even when runActive is false.
-            return this.currentChainIndex < this.chain.TrailingHubIndex;
+            return this.currentChainIndex < this.chain.TrailingHomeIndex;
         }
     }
 }

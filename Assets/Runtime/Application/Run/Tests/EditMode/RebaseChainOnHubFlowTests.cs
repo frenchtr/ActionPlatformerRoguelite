@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void ShouldResumeAfterVictory_False_WhenPlayerNotInTrailingHub()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
             navigator.CommitAdvance(4);
             navigator.OnRunEndedVictory();
 
@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void ShouldResumeAfterVictory_True_WhenCatchUpEligibleAfterEarlyEnter()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
 
             // Early trailing-Hub enter: commit hub index and clear wire (seam unwired while waiting).
             navigator.CommitAdvance(4);
@@ -60,7 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void ShouldResumeAfterVictory_True_WhenWireStillTargetsTrailingHub()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
             navigator.CommitAdvance(3);
             navigator.SetWireTarget(4);
             navigator.OnRunEndedVictory();

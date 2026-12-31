@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void PushLock_LocksUntilMatchingPop()
         {
-            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            var gate = ScriptableObject.CreateInstance<global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate>();
             try
             {
                 Assert.That(gate.IsLocked, Is.False);
@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void DuplicatePush_SameReason_DoesNotRequireDoublePop()
         {
-            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            var gate = ScriptableObject.CreateInstance<global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate>();
             try
             {
                 gate.PushLock("shop");
@@ -51,14 +51,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void PopLock_Ui_DefersUnlockAcrossHoldFrames()
         {
-            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            var gate = ScriptableObject.CreateInstance<global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate>();
             try
             {
                 gate.PushLock("ui");
                 gate.PopLock("ui");
                 Assert.That(gate.IsLocked, Is.True, "UI unlock should hold for a few frames");
 
-                for (var i = 0; i < Runtime.PlayerCharacter.GameplayInputGate.DefaultUiReleaseHoldFrames - 1; i++)
+                for (var i = 0; i < global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate.DefaultUiReleaseHoldFrames - 1; i++)
                 {
                     gate.Tick();
                     Assert.That(gate.IsLocked, Is.True, $"still locked after tick {i + 1}");
@@ -76,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void PushLock_DuringDeferredUiUnlock_CancelsDeferralAndRelocks()
         {
-            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            var gate = ScriptableObject.CreateInstance<global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate>();
             try
             {
                 gate.PushLock("ui");
@@ -87,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 Assert.That(gate.IsLocked, Is.True);
 
                 gate.PopLock("ui");
-                for (var i = 0; i < Runtime.PlayerCharacter.GameplayInputGate.DefaultUiReleaseHoldFrames; i++)
+                for (var i = 0; i < global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate.DefaultUiReleaseHoldFrames; i++)
                 {
                     gate.Tick();
                 }
@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void Clear_CancelsDeferredUiUnlock()
         {
-            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            var gate = ScriptableObject.CreateInstance<global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate>();
             try
             {
                 gate.PushLock("ui");
@@ -122,7 +122,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void ResetRuntimeState_AfterPushLock_Unlocks()
         {
-            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            var gate = ScriptableObject.CreateInstance<global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate>();
             try
             {
                 gate.PushLock("ui");
@@ -140,7 +140,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void ResetRuntimeState_DuringDeferredUiHold_ClearsHoldWithoutTicking()
         {
-            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            var gate = ScriptableObject.CreateInstance<global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate>();
             try
             {
                 gate.PushLock("ui");
@@ -162,7 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
         [Test]
         public void ResetRuntimeState_DropsPriorListener_AndLaterPushDoesNotCallIt()
         {
-            var gate = ScriptableObject.CreateInstance<Runtime.PlayerCharacter.GameplayInputGate>();
+            var gate = ScriptableObject.CreateInstance<global::TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.GameplayInputGate>();
             try
             {
                 var priorCalls = 0;

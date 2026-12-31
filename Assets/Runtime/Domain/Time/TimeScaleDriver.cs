@@ -4,7 +4,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Time
 {
     /// <summary>
     /// Reasserts <see cref="TimeClock.Scale"/> in LateUpdate so the value is in place before
-    /// the next frame's FixedUpdate reads <see cref="Time.timeScale"/>.
+    /// the next frame's FixedUpdate reads <see cref="UnityEngine.Time.timeScale"/>.
     /// </summary>
     [DefaultExecutionOrder(10000)]
     internal sealed class TimeScaleDriver : MonoBehaviour
@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Time
                 return;
             }
 
-            Time.timeScale = this.clock.Scale;
+            UnityEngine.Time.timeScale = this.clock.Scale;
         }
     }
 }

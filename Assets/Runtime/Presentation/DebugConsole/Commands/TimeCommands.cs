@@ -99,9 +99,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 return controller.RunningTimeScale;
             }
 
-            if (fallbackScope is TimeScope active && active.IsActive)
+            if (fallbackScope != null)
             {
-                return active.Scale;
+                return fallbackScope.Scale;
             }
 
             return 1f;

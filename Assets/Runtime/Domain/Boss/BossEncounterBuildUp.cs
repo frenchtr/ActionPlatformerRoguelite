@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boss
                 return;
             }
 
-            this.elapsed += Time.deltaTime;
+            this.elapsed += UnityEngine.Time.deltaTime;
             var duration = this.AssetDuration();
             if (duration <= 0d)
             {

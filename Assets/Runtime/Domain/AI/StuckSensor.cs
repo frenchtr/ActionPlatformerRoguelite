@@ -65,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             this.moveModule = this.GetComponent<MoveModule>();
             this.movement = this.GetComponent<CharacterMovementController>();
             this.motor = this.movement != null ? this.movement.Motor : this.GetComponent<KinematicCharacterController.KinematicCharacterMotor>();
-            this.windowStartTime = Time.time;
+            this.windowStartTime = UnityEngine.Time.time;
             this.windowStartX = this.transform.position.x;
             this.windowReady = true;
         }
@@ -83,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             }
 
             this.suppressedEscape = escape;
-            this.suppressUntil = Time.time + StuckEscapePlanner.HopCooldownSeconds;
+            this.suppressUntil = UnityEngine.Time.time + StuckEscapePlanner.HopCooldownSeconds;
             this.Refresh();
         }
 
@@ -110,7 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             var moveSign = Mathf.Abs(deltaX) > 0.2f ? (deltaX > 0f ? 1 : -1) : 0;
             this.TrackProgress(moveSign, out var stalledSeconds, out var movedTowardGoal);
 
-            var suppressed = Time.time < this.suppressUntil ? this.suppressedEscape : StuckEscape.None;
+            var suppressed = UnityEngine.Time.time < this.suppressUntil ? this.suppressedEscape : StuckEscape.None;
             var geometry = this.Probe(moveSign, playerHeight, reach);
 
             return new StuckQuery
@@ -140,7 +140,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
 
         private void TrackProgress(int moveSign, out float stalledSeconds, out float movedTowardGoal)
         {
-            var now = Time.time;
+            var now = UnityEngine.Time.time;
             var x = this.transform.position.x;
             if (!this.windowReady)
             {

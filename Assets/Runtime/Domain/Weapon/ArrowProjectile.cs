@@ -133,7 +133,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
 
         private void Update()
         {
-            this.Tick(Time.deltaTime);
+            this.Tick(UnityEngine.Time.deltaTime);
         }
 
         private bool TryHit()

@@ -259,12 +259,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
             Assert.IsTrue(snapshots.ContainsKey(AudioSnapshotId.Paused));
 
             var previousMode = mixer.updateMode;
-            var previousScale = Time.timeScale;
+            var previousScale = UnityEngine.Time.timeScale;
             this.service.Dispose();
             this.service = new AudioService(mixer, snapshots);
             try
             {
-                Time.timeScale = 0f;
+                UnityEngine.Time.timeScale = 0f;
                 this.service.Initialize();
 
                 Assert.AreEqual(AudioMixerUpdateMode.UnscaledTime, mixer.updateMode);
@@ -276,7 +276,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
             {
                 snapshots[AudioSnapshotId.Gameplay].TransitionTo(0f);
                 mixer.updateMode = previousMode;
-                Time.timeScale = previousScale;
+                UnityEngine.Time.timeScale = previousScale;
             }
         }
 

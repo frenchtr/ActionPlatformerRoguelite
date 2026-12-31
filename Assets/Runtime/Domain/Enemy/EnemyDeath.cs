@@ -148,7 +148,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemy
                 var fallElapsed = 0f;
                 while (ShouldKeepFalling(motor, fallElapsed))
                 {
-                    fallElapsed += Time.fixedDeltaTime;
+                    fallElapsed += UnityEngine.Time.fixedDeltaTime;
                     yield return new WaitForFixedUpdate();
                 }
 
@@ -162,8 +162,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemy
                 var realtime = 0f;
                 while (elapsed < this.deathPoseSeconds && realtime < this.deathPoseSeconds + 0.5f)
                 {
-                    elapsed += Time.deltaTime;
-                    realtime += Time.unscaledDeltaTime;
+                    elapsed += UnityEngine.Time.deltaTime;
+                    realtime += UnityEngine.Time.unscaledDeltaTime;
                     yield return null;
                 }
             }
@@ -175,7 +175,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemy
 
             // Offering pause sets timeScale to 0, and FixedUpdate does not run then.
             // Destroy is safe in that case: the motor simulation is not iterating.
-            if (this.holdDespawn && Time.timeScale > 0f)
+            if (this.holdDespawn && UnityEngine.Time.timeScale > 0f)
             {
                 yield return new WaitForFixedUpdate();
             }

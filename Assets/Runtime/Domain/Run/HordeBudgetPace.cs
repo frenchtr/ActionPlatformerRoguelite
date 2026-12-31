@@ -46,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Run
 
         public static void BeginSample(int fightCap)
         {
-            BeginSample(fightCap, Time.time);
+            BeginSample(fightCap, UnityEngine.Time.time);
         }
 
         public static void BeginSample(int fightCap, float now)

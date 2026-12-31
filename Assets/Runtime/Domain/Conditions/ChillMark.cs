@@ -50,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         {
             if (this.remaining > 0f)
             {
-                this.remaining = Mathf.Max(0f, this.remaining - Time.deltaTime);
+                this.remaining = Mathf.Max(0f, this.remaining - UnityEngine.Time.deltaTime);
             }
         }
     }

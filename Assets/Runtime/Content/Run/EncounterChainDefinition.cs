@@ -4,9 +4,9 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 namespace TravisRFrench.ActionPlatformerRoguelite.Content.Run
 {
     [CreateAssetMenu(
-        fileName = "EncounterChain",
+        fileName = "RunSequence",
         menuName = "Action Platformer/Run/Encounter Chain Definition")]
-    public sealed class EncounterChainDefinition : ScriptableObject, ISerializationCallbackReceiver
+    public sealed class EncounterChainDefinition : ScriptableObject, ISerializationCallbackReceiver, IRunSequenceSource
     {
         [SerializeField]
         private EncounterChainEntry[] entries = System.Array.Empty<EncounterChainEntry>();

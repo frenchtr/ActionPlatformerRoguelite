@@ -69,12 +69,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter
 
         private void Step()
         {
-            if (Time.time < this.nextStepTime)
+            if (UnityEngine.Time.time < this.nextStepTime)
             {
                 return;
             }
 
-            this.nextStepTime = Time.time + StepCooldownSeconds;
+            this.nextStepTime = UnityEngine.Time.time + StepCooldownSeconds;
             this.audioService?.PlayAt(this.cue, this.transform.position);
         }
     }

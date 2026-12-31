@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
                         new EncounterChainEntry("Elite", RoomType.Elite),
                         new EncounterChainEntry("Boss", RoomType.Boss),
                     });
-                var chain = new EncounterChain(definition);
+                var chain = new RunSequence(definition);
 
                 Assert.That(EncounterProgress.CountCombatRoomsBefore(null, 2), Is.EqualTo(0));
                 Assert.That(EncounterProgress.CountCombatRoomsBefore(chain, 0), Is.EqualTo(0));

@@ -172,7 +172,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
                 streamer.RegisterExisting(1, gateGo.scene, gate.LevelModule);
 
                 var navigator = new EncounterChainNavigator();
-                navigator.Bind(new EncounterChain(definition));
+                navigator.Bind(new RunSequence(definition));
                 var seam = new ChainSeamCoordinator(
                     navigator,
                     () => streamer,

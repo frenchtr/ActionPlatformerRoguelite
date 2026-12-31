@@ -2,6 +2,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 {
     /// <summary>
@@ -38,7 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
         /// Combat rooms the recipe expects (horde + elite weight over the mid-room count).
         /// Falls back to counting those rooms on <paramref name="chain"/> when the recipe has no weights.
         /// </summary>
-        public static int ExpectedCombatRooms(RunRoomSequenceRecipe recipe, EncounterChain chain)
+        public static int ExpectedCombatRooms(RunRoomSequenceRecipe recipe, RunSequence chain)
         {
             if (recipe != null)
             {
@@ -73,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
             return Mathf.Max(1, CountCombatRooms(chain));
         }
 
-        public static int CountCombatRooms(EncounterChain chain)
+        public static int CountCombatRooms(RunSequence chain)
         {
             if (chain == null)
             {

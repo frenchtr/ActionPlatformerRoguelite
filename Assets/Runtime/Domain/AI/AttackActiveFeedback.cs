@@ -138,7 +138,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
                 return;
             }
 
-            this.chargeTrailCooldown -= Time.deltaTime;
+            this.chargeTrailCooldown -= UnityEngine.Time.deltaTime;
             if (this.chargeTrailCooldown > 0f)
             {
                 return;

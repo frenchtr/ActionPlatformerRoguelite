@@ -3,6 +3,7 @@ using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Core.Signals;
 
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Room
 {
     /// <summary>

@@ -164,7 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio
             if (!spatial
                 && cue.MinInterval > 0f
                 && this.lastPlayTime.TryGetValue(cue, out var last)
-                && Time.unscaledTime - last < cue.MinInterval)
+                && UnityEngine.Time.unscaledTime - last < cue.MinInterval)
             {
                 return;
             }
@@ -484,7 +484,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio
             voice.Source.loop = looping;
             voice.Source.Play();
             voice.Cue = cue;
-            voice.StartedAt = Time.unscaledTime;
+            voice.StartedAt = UnityEngine.Time.unscaledTime;
             voice.IsLooping = looping || voice.Source.loop;
             this.lastPlayTime[cue] = voice.StartedAt;
         }
@@ -733,7 +733,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio
 
             private void Update()
             {
-                this.service?.TickFades(Time.unscaledDeltaTime);
+                this.service?.TickFades(UnityEngine.Time.unscaledDeltaTime);
             }
         }
     }

@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior
 
         protected override Status OnUpdate()
         {
-            this.remaining -= Time.deltaTime;
+            this.remaining -= UnityEngine.Time.deltaTime;
             return this.remaining <= 0f ? Status.Success : Status.Running;
         }
     }

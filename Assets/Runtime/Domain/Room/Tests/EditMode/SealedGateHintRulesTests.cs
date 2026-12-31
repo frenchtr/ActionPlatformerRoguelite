@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.HUD.SealedGateHint;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.SealedGateHint;
 using TravisRFrench.Signals;
 using UnityEngine;

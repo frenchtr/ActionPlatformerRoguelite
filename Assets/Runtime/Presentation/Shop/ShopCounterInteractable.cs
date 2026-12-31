@@ -164,7 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop
                 return this.shopId;
             }
 
-            var identity = this.GetComponentInParent<Rooms.IRoomIdentity>();
+            var identity = this.GetComponentInParent<global::TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.IRoomIdentity>();
             if (identity != null && !string.IsNullOrEmpty(identity.RoomId))
             {
                 return identity.RoomId;

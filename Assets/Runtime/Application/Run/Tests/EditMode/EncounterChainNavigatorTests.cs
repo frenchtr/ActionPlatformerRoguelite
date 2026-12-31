@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void Bind_StartsAtHubAndClearsFlags()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
 
             Assert.That(navigator.CurrentChainIndex, Is.EqualTo(0));
             Assert.That(navigator.WiredAdvanceTargetIndex, Is.EqualTo(-1));
@@ -41,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void ComputeWireTargetIndex_ReturnsNextOrMinusOne()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
 
             Assert.That(navigator.ComputeWireTargetIndex(), Is.EqualTo(1));
 
@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void CommitAdvance_OntoBoss_SetsBossEncounterReached()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
 
             navigator.CommitAdvance(2);
 
@@ -65,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void IsHubExitGateTarget_WhenWiringHubToGate()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
             navigator.SetWireTarget(1);
 
             Assert.That(navigator.IsHubExitGateTarget(), Is.True);
@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void CanAdvanceDuringWalkout_RequiresBossAndTrackerEnded()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
             navigator.CommitAdvance(2);
 
             Assert.That(navigator.CanAdvanceDuringWalkout(3, trackerHasEnded: false), Is.False);
@@ -87,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         public void OnRunEndedVictory_EnablesTrailingHubCatchUp()
         {
             var navigator = new EncounterChainNavigator();
-            navigator.Bind(new EncounterChain(this.CreateDefinition()));
+            navigator.Bind(new RunSequence(this.CreateDefinition()));
             navigator.CommitAdvance(3);
             navigator.OnRunEndedVictory();
 
@@ -100,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Run
         {
             var navigator = new EncounterChainNavigator();
             var definition = this.CreateDefinition();
-            navigator.Bind(new EncounterChain(definition));
+            navigator.Bind(new RunSequence(definition));
             navigator.CommitAdvance(2);
             navigator.OnRunEndedVictory();
 

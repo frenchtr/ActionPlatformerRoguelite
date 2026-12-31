@@ -5,7 +5,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;

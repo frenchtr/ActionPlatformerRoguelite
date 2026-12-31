@@ -15,14 +15,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
         public void SetUp()
         {
             this.clock = new TimeClock();
-            Time.timeScale = 1f;
+            UnityEngine.Time.timeScale = 1f;
         }
 
         [TearDown]
         public void TearDown()
         {
             this.clock.Dispose();
-            Time.timeScale = 1f;
+            UnityEngine.Time.timeScale = 1f;
         }
 
         [Test]
@@ -33,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
             var tween = Tween.Custom(0f, 1f, duration: 1f, onValueChange: next => value = next);
 
             Assert.Throws<System.InvalidOperationException>(() => composed.Adopt(tween));
-            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, UnityEngine.Time.timeScale);
 
             tween.Stop();
         }
@@ -45,7 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
 
             Assert.AreEqual(0f, local.Scale);
             Assert.AreEqual(1f, this.clock.Scale);
-            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, UnityEngine.Time.timeScale);
         }
 
         [Test]
@@ -61,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
 
             local.SetScale(2f);
             Assert.AreEqual(2f, tween.timeScale);
-            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, UnityEngine.Time.timeScale);
 
             local.Dispose();
             Assert.AreEqual(3f, tween.timeScale);
@@ -84,7 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
             var local = this.clock.CreateLocalScope(0.5f);
             local.Adopt(director);
             Assert.AreEqual(0.5d, director.playableGraph.GetRootPlayable(0).GetSpeed());
-            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, UnityEngine.Time.timeScale);
 
             local.Dispose();
             Assert.AreEqual(4d, director.playableGraph.GetRootPlayable(0).GetSpeed());

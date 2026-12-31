@@ -76,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter
 
         private void LateUpdate()
         {
-            this.Tick(Time.deltaTime);
+            this.Tick(UnityEngine.Time.deltaTime);
         }
 
         private void OnDisable()

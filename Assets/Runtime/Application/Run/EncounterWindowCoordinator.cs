@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 {
     /// <summary>
@@ -108,7 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 
             if (this.streamer == null || this.navigator.Chain == null)
             {
-                this.navigator.Bind(new EncounterChain(this.EncounterChainDefinition));
+                this.navigator.Bind(new RunSequence(this.EncounterChainDefinition));
                 this.streamer = new ModuleStreamer();
                 await this.RegisterStartHubIfPresentAsync(epoch);
                 if (!this.IsStreamingCurrent(epoch))
@@ -156,7 +157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
                 return;
             }
 
-            if (!streamer.TryGet(chain.StartHubIndex, out var hub) || hub == null)
+            if (!streamer.TryGet(chain.StartHomeIndex, out var hub) || hub == null)
             {
                 return;
             }
@@ -297,8 +298,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
                 return;
             }
 
-            if (currentChainIndex == chain.StartHubIndex
-                && streamer.TryGet(chain.StartHubIndex + 1, out _))
+            if (currentChainIndex == chain.StartHomeIndex
+                && streamer.TryGet(chain.StartHomeIndex + 1, out _))
             {
                 await streamer.UnloadEastCapAsync();
             }
@@ -362,7 +363,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
                 return;
             }
 
-            var trailingHub = chain.TrailingHubIndex;
+            var trailingHub = chain.TrailingHomeIndex;
             if (this.navigator.CurrentChainIndex < bossIndex && !this.navigator.BossEncounterReached)
             {
                 return;
@@ -422,14 +423,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
             }
 
             // Between-run start Hub seals east via the real chain Gate at index 1.
-            if (this.navigator.CurrentChainIndex == chain.StartHubIndex
-                && streamer.TryGet(chain.StartHubIndex + 1, out _))
+            if (this.navigator.CurrentChainIndex == chain.StartHomeIndex
+                && streamer.TryGet(chain.StartHomeIndex + 1, out _))
             {
                 await streamer.UnloadEastCapAsync();
                 return;
             }
 
-            var trailingHubIndex = chain.TrailingHubIndex;
+            var trailingHubIndex = chain.TrailingHomeIndex;
             if (!streamer.TryGet(trailingHubIndex, out var hub) || hub == null)
             {
                 return;
@@ -459,13 +460,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 
             if (TryFindStartHubLevelModule(out var hubModule, out var hubScene))
             {
-                streamer.RegisterExisting(chain.StartHubIndex, hubScene, hubModule);
+                streamer.RegisterExisting(chain.StartHomeIndex, hubScene, hubModule);
                 return;
             }
 
-            var entry = chain.GetSceneName(chain.StartHubIndex);
+            var entry = chain.GetSceneName(chain.StartHomeIndex);
             await streamer.EnsureLoadedAsync(
-                chain.StartHubIndex,
+                chain.StartHomeIndex,
                 entry,
                 null,
                 () => this.IsStreamingCurrent(capturedEpoch));

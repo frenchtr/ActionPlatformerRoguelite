@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.IO;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.CombatVfx;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boss;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.CombatVfx;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
@@ -322,7 +322,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.AI
                 throw new InvalidOperationException($"Formation {formation.name} has no asset guid.");
             }
 
-            var projectRoot = Directory.GetParent(Application.dataPath).FullName;
+            var projectRoot = Directory.GetParent(UnityEngine.Application.dataPath).FullName;
             var sceneFile = Path.Combine(projectRoot, Combat02ScenePath);
             var text = File.ReadAllText(sceneFile);
             var meleeReference = "{fileID: 11400000, guid: " + MeleeFormationGuid + ", type: 2}";

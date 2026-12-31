@@ -141,7 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Experience
 
         private void SyncLiveBinding()
         {
-            if (!Application.isPlaying || this.target is not ExperienceBehaviour behaviour)
+            if (!UnityEngine.Application.isPlaying || this.target is not ExperienceBehaviour behaviour)
             {
                 this.UnbindLiveExperience();
                 return;

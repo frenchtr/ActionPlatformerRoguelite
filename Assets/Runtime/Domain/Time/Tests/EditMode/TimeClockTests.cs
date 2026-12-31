@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
         public void TearDown()
         {
             this.clock.Dispose();
-            Time.timeScale = 1f;
+            UnityEngine.Time.timeScale = 1f;
         }
 
         [Test]
@@ -34,15 +34,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
             var fast = this.clock.CreateScope(0.5f);
 
             Assert.AreEqual(0.25f, this.clock.Scale);
-            Assert.AreEqual(0.25f, Time.timeScale);
+            Assert.AreEqual(0.25f, UnityEngine.Time.timeScale);
 
             fast.SetScale(2f);
             Assert.AreEqual(1f, this.clock.Scale);
-            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, UnityEngine.Time.timeScale);
 
             slow.Dispose();
             Assert.AreEqual(2f, this.clock.Scale);
-            Assert.AreEqual(2f, Time.timeScale);
+            Assert.AreEqual(2f, UnityEngine.Time.timeScale);
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
 
             Assert.AreEqual(0.5f, scope.Scale);
             Assert.AreEqual(0.5f, this.clock.Scale);
-            Assert.AreEqual(0.5f, Time.timeScale);
+            Assert.AreEqual(0.5f, UnityEngine.Time.timeScale);
         }
 
         [Test]
@@ -65,13 +65,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Timing.Tests.EditMode
             scope.Dispose();
 
             Assert.AreEqual(1f, this.clock.Scale);
-            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, UnityEngine.Time.timeScale);
 
             this.clock.CreateScope(0f);
             this.clock.Dispose();
             this.clock.Dispose();
 
-            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(1f, UnityEngine.Time.timeScale);
         }
 
         [Test]

@@ -41,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Run
             this.sceneNames = Array.Empty<string>();
         }
 
-        internal RunRoomTypePool Migrated()
+        public RunRoomTypePool Migrated()
         {
             if (!HasAssignedScene(this.scenes) && this.sceneNames != null && this.sceneNames.Length > 0)
             {

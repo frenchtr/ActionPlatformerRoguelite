@@ -1,6 +1,7 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using UnityEngine;
 
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 {
     /// <summary>
@@ -22,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
         /// <summary>
         /// Updates multipliers for a horde, elite, or boss entry. Shops and rests leave the curve alone.
         /// </summary>
-        public static bool TryApplyForEntry(EncounterChain chain, int index, int expectedCombatRooms)
+        public static bool TryApplyForEntry(RunSequence chain, int index, int expectedCombatRooms)
         {
             if (chain == null || index < 0 || index >= chain.Count)
             {

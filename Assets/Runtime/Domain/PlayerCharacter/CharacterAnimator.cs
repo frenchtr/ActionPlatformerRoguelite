@@ -120,7 +120,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter
 
         private void LateUpdate()
         {
-            this.Apply(Time.deltaTime);
+            this.Apply(UnityEngine.Time.deltaTime);
         }
 
         public CharacterAnimationSample Apply(float deltaTime)

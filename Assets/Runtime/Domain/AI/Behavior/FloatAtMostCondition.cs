@@ -2,7 +2,6 @@ using System;
 using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior
 {

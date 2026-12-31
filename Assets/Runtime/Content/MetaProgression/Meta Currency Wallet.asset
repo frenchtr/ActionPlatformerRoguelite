@@ -11,5 +11,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cd73e58c29120fc79bd7425c6b11c595, type: 3}
   m_Name: Meta Currency Wallet
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Application::TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression.MetaCurrencyWallet
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression.MetaCurrencyWallet
   balance: 0

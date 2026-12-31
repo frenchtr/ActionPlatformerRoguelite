@@ -1,6 +1,5 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;

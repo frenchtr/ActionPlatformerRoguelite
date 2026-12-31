@@ -267,7 +267,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Elite
                 return false;
             }
 
-            return killable.GetComponentInParent<PlayerCharacter.PlayerCharacter>() == null;
+            return killable.GetComponentInParent<PlayerCharacter>() == null;
         }
 
         private WaveDefinition PlanWave(int waveIndex)

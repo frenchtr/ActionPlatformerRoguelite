@@ -71,7 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Heartbeat
             }
 
             this.pulses.Clear();
-            var delta = Mathf.Clamp(Time.deltaTime, 0f, MaxFrameSeconds);
+            var delta = Mathf.Clamp(UnityEngine.Time.deltaTime, 0f, MaxFrameSeconds);
             this.clock.Tick(
                 delta,
                 ((IHealth)health).GetPercentage(),
