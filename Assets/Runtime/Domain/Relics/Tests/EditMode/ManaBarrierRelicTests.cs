@@ -1,5 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
@@ -217,7 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Relics
             relic.Apply(host);
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
 
-            RunMetaBootstrap.ClearBoonBuild(host);
+            BoonBuild.Clear(BoonBuildParts.FromHost(host));
 
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(0));
             Assert.That(inventory.Owns(relic), Is.False);
