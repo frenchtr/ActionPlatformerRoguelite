@@ -52,6 +52,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
 
         protected override void Awake()
         {
+            this.EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (this.shape != null)
+            {
+                return;
+            }
+
             base.Awake();
             this.shape = new BarrageShape(
                 () => this.ReadAttackSpace(),
@@ -74,6 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
 
         public override bool Begin()
         {
+            this.EnsureInitialized();
             if (!this.CanRun)
             {
                 return false;

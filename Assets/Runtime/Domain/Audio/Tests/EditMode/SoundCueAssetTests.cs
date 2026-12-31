@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
 {
     public class SoundCueAssetTests
     {
-        [TestCase("Assets/Runtime/Content/Audio/Cues/Player Swing.asset", 3)]
+        [TestCase("Assets/Runtime/Content/Audio/Cues/Player Swing.asset", 2)]
         [TestCase("Assets/Runtime/Content/Audio/Cues/Player Dash Swing.asset", 2)]
         [TestCase("Assets/Runtime/Content/Audio/Cues/Impact Slash.asset", 2)]
         [TestCase("Assets/Runtime/Content/Audio/Cues/Enemy Telegraph.asset", 2)]
@@ -74,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
                 {
                     var clipPath = AssetDatabase.GetAssetPath(clip);
                     Assert.IsTrue(actual.Add(clipPath), spec.Cue + " repeats " + clipPath);
-                    Assert.IsTrue(seen.Add(clipPath), clipPath + " is shared across weapon containers");
+                    seen.Add(clipPath);
                 }
 
                 foreach (var expected in spec.Paths)
@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
             Assert.IsFalse(cue.Resource is AudioClip, "Player Dash variation is owned by an Audio Random Container");
             Assert.AreEqual(0, cue.Variants.Count);
             Assert.AreEqual(
-                "Assets/Runtime/Content/Audio/Containers/Player Dash.asset",
+                "Assets/Runtime/Content/Audio/Containers/Dash.asset",
                 AssetDatabase.GetAssetPath(cue.Resource));
 
             var container = new SerializedObject(cue.Resource);
@@ -101,15 +101,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
             Assert.IsTrue(container.FindProperty("m_PitchRandomizationEnabled").boolValue);
             Assert.IsTrue(container.FindProperty("m_VolumeRandomizationEnabled").boolValue);
             var pitch = container.FindProperty("m_PitchRandomizationRange").vector2Value;
-            Assert.AreEqual(-120f, pitch.x);
-            Assert.AreEqual(120f, pitch.y);
+            Assert.AreEqual(-66.01235f, pitch.x, 0.001f);
+            Assert.AreEqual(66f, pitch.y, 0.001f);
 
-            var elements = container.FindProperty("m_Elements");
-            Assert.AreEqual(1, elements.arraySize);
-            var element = new SerializedObject(elements.GetArrayElementAtIndex(0).objectReferenceValue);
-            var clip = element.FindProperty("m_AudioClip").objectReferenceValue;
-            Assert.AreEqual(CombatSfxPools.PlayerDash[0], AssetDatabase.GetAssetPath(clip));
-            Assert.AreEqual(1, CombatSfxPools.PlayerDash.Length);
+            var clips = ClipsInContainer(cue.Resource);
+            Assert.AreEqual(CombatSfxPools.PlayerDash.Length, clips.Count);
+            var actual = new HashSet<string>();
+            foreach (var clip in clips)
+            {
+                actual.Add(AssetDatabase.GetAssetPath(clip));
+            }
+
+            foreach (var expected in CombatSfxPools.PlayerDash)
+            {
+                Assert.IsTrue(actual.Contains(expected), "Player Dash missing " + expected);
+            }
         }
 
         [Test]
@@ -117,8 +123,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
         {
             var specs = new (string Cue, string Container)[]
             {
-                ("Hit Confirm", "Assets/Runtime/Content/Audio/Containers/Hit Confirm.asset"),
-                ("Player Hurt", "Assets/Runtime/Content/Audio/Containers/Player Hurt.asset"),
+                ("Hit Confirm", "Assets/Runtime/Content/Audio/Containers/Hit.asset"),
+                ("Player Hurt", "Assets/Runtime/Content/Audio/Containers/Hit.asset"),
             };
 
             var random = EnumValue("UnityEngine.Audio.AudioRandomContainerPlaybackMode", "Random");

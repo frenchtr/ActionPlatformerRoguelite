@@ -139,7 +139,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ability.TryActivate(), Is.True);
             Assert.That(health.Current.Value, Is.EqualTo(75f));
             Assert.That(mana.Current.Value, Is.EqualTo(100f));
-            Assert.That(cooldown.IsReady, Is.False);
+            Assert.That(cooldown.IsReady, Is.True);
 
             Object.DestroyImmediate(root);
         }

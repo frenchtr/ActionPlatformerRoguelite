@@ -1070,7 +1070,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a39c8a054a5d92d6be8849667cc5894, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Application::TravisRFrench.ActionPlatformerRoguelite.Application.Room.RoomWaveDirector
-  roomId: Combat_01
+  roomId: Combat_05
   room: {fileID: 1917878843}
   spawnPoints:
   - {fileID: 1861569437}

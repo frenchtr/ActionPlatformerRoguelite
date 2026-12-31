@@ -104,7 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room.Tests.EditMode
             Assert.That(text, Does.Contain("opened budget 3  ceiling 9"));
             Assert.That(text, Does.Contain("PatrolSlash x3  cost 1"));
             Assert.That(text, Does.Contain("spent 3  left 0  alive 3"));
-            Assert.That(text, Does.Contain("budgets [9]  5"));
+            Assert.That(text, Does.Contain("budgets [9] 5"));
             snapshot.RemainderWaves.Add(false);
             snapshot.RemainderWaves.Add(true);
             Assert.That(EncounterBudgetDebug.Format(snapshot), Does.Contain("budgets [9] rest"));

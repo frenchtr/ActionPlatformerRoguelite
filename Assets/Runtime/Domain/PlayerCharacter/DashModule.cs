@@ -42,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter
 
         public bool IsDashing { get; private set; }
 
+        public int DashSerial { get; private set; }
+
         public bool IsReady => !this.IsDashing && this.cooldownRemaining <= 0f;
 
         public void Ready()
@@ -332,6 +334,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter
             this.timeSinceDashRequested = 0f;
             this.dashDirection = ResolveDirection(context);
             this.IsDashing = true;
+            this.DashSerial++;
             this.timeRemaining = this.Duration;
             this.clearanceTimeRemaining = -1f;
             this.audioService?.Play(this.dashCue);

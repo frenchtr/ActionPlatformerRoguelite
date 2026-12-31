@@ -23,6 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
                 AssetDatabase.DeleteAsset(TempDirectory);
             }
 
+            EnsureFolder("Assets/Runtime/Content/PlayerCharacter/Tests/EditMode");
             AssetDatabase.CreateFolder("Assets/Runtime/Content/PlayerCharacter/Tests/EditMode", "TempAnimator");
         }
 
@@ -56,7 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             var controller = PlayerAnimatorBuilder.BuildController(set, this.controllerPath);
 
             Assert.That(controller.parameters.Any(parameter => parameter.type == AnimatorControllerParameterType.Trigger), Is.False);
-            Assert.That(controller.layers, Has.Length.EqualTo(3));
+            Assert.That(controller.layers, Has.Length.EqualTo(4));
             Assert.That(controller.layers[0].name, Is.EqualTo(CharacterAnimationParameters.BaseLayer));
             Assert.That(controller.layers[1].name, Is.EqualTo(CharacterAnimationParameters.UpperBodyLayer));
             Assert.That(controller.layers[1].defaultWeight, Is.EqualTo(0f));
@@ -251,6 +252,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             Assert.That(
                 pairs.Exists(pair => pair.Key.name == "Idle" && (pair.Value == null || pair.Value == pair.Key)),
                 Is.True);
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+
+            var parts = path.Split('/');
+            var current = parts[0];
+            for (var i = 1; i < parts.Length; i++)
+            {
+                var next = current + "/" + parts[i];
+                if (!AssetDatabase.IsValidFolder(next))
+                {
+                    AssetDatabase.CreateFolder(current, parts[i]);
+                }
+
+                current = next;
+            }
         }
 
         private static void AssertTransition(AnimatorState source, AnimatorStateMachine destination, AnimatorConditionMode mode, string parameter)

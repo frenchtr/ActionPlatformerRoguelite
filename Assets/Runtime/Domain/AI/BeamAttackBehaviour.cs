@@ -76,6 +76,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
 
         protected override void Awake()
         {
+            this.EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (this.chain != null)
+            {
+                return;
+            }
+
             base.Awake();
             this.chain = new AttackChain();
             this.shape = new ArenaBeamShape(
@@ -105,6 +115,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
 
         public override bool Begin()
         {
+            this.EnsureInitialized();
             if (!this.CanRun)
             {
                 return false;

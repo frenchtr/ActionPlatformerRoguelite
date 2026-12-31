@@ -56,10 +56,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         static IEnumerable<string> EnumerateHosts(string assets)
         {
             foreach (var path in Directory.EnumerateFiles(assets, "*.unity", SearchOption.AllDirectories))
+            {
+                if (path.Replace('\\', '/').Contains("/ThirdParty/"))
+                    continue;
                 yield return path;
+            }
 
             foreach (var path in Directory.EnumerateFiles(assets, "*.prefab", SearchOption.AllDirectories))
+            {
+                if (path.Replace('\\', '/').Contains("/ThirdParty/"))
+                    continue;
                 yield return path;
+            }
         }
 
         static List<string> FindCollisions(

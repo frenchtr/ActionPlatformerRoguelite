@@ -20,6 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
             var go = new GameObject("Destination");
             try
             {
+                go.AddComponent<BoxCollider>();
                 var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
                 Assert.That(interactable.IsConfigured, Is.False);
 
@@ -50,6 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
                 light.enabled = true;
                 light.intensity = 1.6f;
 
+                go.AddComponent<BoxCollider>();
                 var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
                 interactable.SetFeedbackLights(light);
 
@@ -95,6 +97,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Crossroads
                 var renderer = runeGo.GetComponent<ParticleSystemRenderer>();
                 renderer.sharedMaterial = material;
 
+                go.AddComponent<BoxCollider>();
                 var interactable = go.AddComponent<CrossroadsDestinationInteractable>();
                 interactable.SetRuneRenderers(renderer);
 

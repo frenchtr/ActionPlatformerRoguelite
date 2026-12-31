@@ -58,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
         {
             if (this.material != null)
             {
-                Object.Destroy(this.material);
+                DestroyOwned(this.material);
             }
         }
 
@@ -112,7 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
                 {
                     var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                     go.name = "ParryWindowTwinkle";
-                    Object.Destroy(go.GetComponent<Collider>());
+                    DestroyOwned(go.GetComponent<Collider>());
                     go.transform.SetParent(this.transform, false);
                     this.visual = go.transform;
                 }
@@ -168,6 +168,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             }
 
             this.visualRenderer.SetPropertyBlock(this.propertyBlock);
+        }
+
+        private static void DestroyOwned(Object owned)
+        {
+            if (owned == null)
+            {
+                return;
+            }
+
+            if (UnityEngine.Application.isPlaying)
+            {
+                Object.Destroy(owned);
+            }
+            else
+            {
+                Object.DestroyImmediate(owned);
+            }
         }
     }
 }

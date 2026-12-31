@@ -18,6 +18,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
 
         public TimelineAnimationSession Session { get; set; }
 
+        public PlayableDirector Director { get; set; }
+
+        public double[] ClipStarts { get; set; }
+
+        public double[] ClipEnds { get; set; }
+
         public override void OnGraphStart(Playable playable)
         {
             this.Session?.ResetRestPoses();
@@ -80,13 +86,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
                         break;
                 }
 
-                var weight = playable.GetInputWeight(i);
+                var weight = TweenMixerUtility.GetClipWeight(playable, i, this.Director, this.ClipStarts, this.ClipEnds);
                 if (weight <= 0f)
                 {
                     continue;
                 }
 
-                var normalized = TweenMixerUtility.GetNormalizedTime(input);
+                var normalized = TweenMixerUtility.GetSampleNormalizedTime(playable, i, input);
                 var ease = behaviour.CreateEaseSettings();
                 var kind = AnimatedPropertyKindUtil.FromTransformChannel(behaviour.Channel);
 

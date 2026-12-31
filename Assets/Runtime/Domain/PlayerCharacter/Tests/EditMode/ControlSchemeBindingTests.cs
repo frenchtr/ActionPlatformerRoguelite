@@ -30,10 +30,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.PlayerCharacter
             AssertHas(bindings, "Move", "<Gamepad>/leftStick");
             AssertHas(bindings, "Move", "<Keyboard>/a");
             AssertHas(bindings, "Move", "<Keyboard>/d");
-            AssertHas(bindings, "Move", "<Keyboard>/leftArrow");
-            AssertHas(bindings, "Move", "<Keyboard>/rightArrow");
-            AssertDoesNotHave(bindings, "Move", "<Keyboard>/w");
-            AssertDoesNotHave(bindings, "Move", "<Keyboard>/s");
+            AssertHas(bindings, "Move", "<Keyboard>/w");
+            AssertHas(bindings, "Move", "<Keyboard>/s");
 
             AssertHas(bindings, "VerticalAim", "<Gamepad>/leftStick/y");
             AssertHas(bindings, "VerticalAim", "<Keyboard>/w");

@@ -31,6 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var root = new GameObject("BossDeathTest");
             root.SetActive(false);
+            root.AddComponent<AudioListener>();
             var gfx = new GameObject("GFX").transform;
             gfx.SetParent(root.transform, false);
             gfx.localScale = Vector3.one;
@@ -55,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             var reaction = new UnityEvent();
             reaction.AddListener(celebration.CompleteCelebration);
             receiver.AddReaction(complete, reaction);
+            BindSignalTracks(director, timeline, receiver);
 
             SetObject(celebration, "signalBus", bus);
             root.SetActive(true);
@@ -71,6 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             Assert.That(gfx.localScale.y, Is.GreaterThan(1.05f));
 
             yield return new WaitForSeconds(0.45f);
+            yield return new WaitForFixedUpdate();
 
             Assert.That(celebrated.Count, Is.EqualTo(1));
             yield return null;
@@ -87,6 +90,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var root = new GameObject("BossDeathCancelTest");
             root.SetActive(false);
+            root.AddComponent<AudioListener>();
             var health = root.AddComponent<HealthBehaviour>();
             var death = root.AddComponent<EnemyDeath>();
             SetObject(death, "healthBehaviour", health);
@@ -103,6 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             var reaction = new UnityEvent();
             reaction.AddListener(celebration.CompleteCelebration);
             receiver.AddReaction(complete, reaction);
+            BindSignalTracks(director, timeline, receiver);
 
             SetObject(celebration, "signalBus", bus);
             root.SetActive(true);
@@ -148,6 +153,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             marker.asset = complete;
             marker.emitOnce = true;
             return timeline;
+        }
+
+        private static void BindSignalTracks(PlayableDirector director, TimelineAsset timeline, SignalReceiver receiver)
+        {
+            foreach (var track in timeline.GetOutputTracks())
+            {
+                if (track is SignalTrack)
+                {
+                    director.SetGenericBinding(track, receiver);
+                }
+            }
         }
 
         private static TTrack FindTrack<TTrack>(TimelineAsset timeline) where TTrack : TrackAsset

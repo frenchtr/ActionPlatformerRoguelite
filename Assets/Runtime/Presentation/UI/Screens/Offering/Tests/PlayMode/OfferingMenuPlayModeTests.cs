@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.UI.Screens.Offe
             Assert.That(timeService, Is.Not.Null);
             timeService.Initialize();
             this.pauseScope = timeService.Gameplay.CreateScope(0f);
-            this.canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(GraphicRaycaster));
+            this.canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(GraphicRaycaster), typeof(AudioListener));
             var canvas = this.canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);

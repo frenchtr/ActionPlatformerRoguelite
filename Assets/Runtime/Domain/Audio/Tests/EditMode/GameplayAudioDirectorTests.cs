@@ -83,6 +83,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
             var sting = ScriptableObject.CreateInstance<SoundCue>();
             var bed = ScriptableObject.CreateInstance<SoundCue>();
             var music = ScriptableObject.CreateInstance<SoundCue>();
+            var musicClip = AudioClip.Create("BossStartTone", 4410, 1, 44100, false);
+            SetPrivate(music, "bus", AudioBus.Music);
+            SetPrivate(music, "resource", (UnityEngine.Audio.AudioResource)musicClip);
             SetPrivate(this.director, "bossStarted", sting);
             SetPrivate(this.director, "bossBed", bed);
             SetPrivate(this.director, "bossMusic", music);
@@ -94,6 +97,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
             Object.DestroyImmediate(sting);
             Object.DestroyImmediate(bed);
             Object.DestroyImmediate(music);
+            Object.DestroyImmediate(musicClip);
         }
 
         [Test]
@@ -308,6 +312,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
             var boss = ScriptableObject.CreateInstance<SoundCue>();
             var dungeon = ScriptableObject.CreateInstance<SoundCue>();
             var music = ScriptableObject.CreateInstance<SoundCue>();
+            var musicClip = AudioClip.Create("BossRestoreTone", 4410, 1, 44100, false);
+            SetPrivate(music, "bus", AudioBus.Music);
+            SetPrivate(music, "resource", (UnityEngine.Audio.AudioResource)musicClip);
             SetPrivate(this.director, "bossBed", boss);
             SetPrivate(this.director, "dungeonBed", dungeon);
             SetPrivate(this.director, "bossMusic", music);
@@ -323,6 +330,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
             Object.DestroyImmediate(boss);
             Object.DestroyImmediate(dungeon);
             Object.DestroyImmediate(music);
+            Object.DestroyImmediate(musicClip);
         }
 
         [Test]

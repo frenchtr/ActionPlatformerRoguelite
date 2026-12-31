@@ -39,6 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
         private bool airlockEngaged;
         private bool isCap;
         private bool throatCrossedWhileDisarmed;
+        private bool throatSubscribed;
 
         public LevelModule LevelModule => this.levelModule;
 
@@ -67,6 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
 
         public void SetThroatArmed(bool armed)
         {
+            this.EnsureThroatSubscribed();
             this.throatArmed = armed;
             if (!armed || this.isCap || this.airlockEngaged)
             {
@@ -98,6 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
         /// </summary>
         public void PrepareAirlock()
         {
+            this.EnsureThroatSubscribed();
             if (!this.sealExitUntilPassed || this.isCap || this.airlockEngaged)
             {
                 return;
@@ -270,18 +273,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
 
         private void OnEnable()
         {
-            if (this.throatTrigger != null)
-            {
-                this.throatTrigger.Entered += this.OnThroatEntered;
-            }
+            this.EnsureThroatSubscribed();
         }
 
         private void OnDisable()
         {
-            if (this.throatTrigger != null)
+            if (this.throatSubscribed && this.throatTrigger != null)
             {
                 this.throatTrigger.Entered -= this.OnThroatEntered;
             }
+
+            this.throatSubscribed = false;
+        }
+
+        private void EnsureThroatSubscribed()
+        {
+            if (this.throatSubscribed)
+            {
+                return;
+            }
+
+            if (this.throatTrigger == null)
+            {
+                var throat = this.transform.Find("ThroatTrigger");
+                if (throat != null)
+                {
+                    this.throatTrigger = throat.GetComponent<Trigger>();
+                }
+            }
+
+            if (this.throatTrigger == null)
+            {
+                return;
+            }
+
+            this.throatTrigger.Entered += this.OnThroatEntered;
+            this.throatSubscribed = true;
         }
 
         private void OnThroatEntered(Collider other)

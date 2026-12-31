@@ -12,6 +12,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
 
         public TimelineAnimationSession Session { get; set; }
 
+        public PlayableDirector Director { get; set; }
+
+        public double[] ClipStarts { get; set; }
+
+        public double[] ClipEnds { get; set; }
+
         public int MaterialIndex { get; set; }
 
         public string ColorPropertyName { get; set; } = RendererColorProperty.DefaultColorPropertyName;
@@ -71,13 +77,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
                 }
 
                 this.authored = true;
-                var weight = playable.GetInputWeight(i);
+                var weight = TweenMixerUtility.GetClipWeight(playable, i, this.Director, this.ClipStarts, this.ClipEnds);
                 if (weight <= 0f)
                 {
                     continue;
                 }
 
-                var normalized = TweenMixerUtility.GetNormalizedTime(input);
+                var normalized = TweenMixerUtility.GetSampleNormalizedTime(playable, i, input);
                 var absolute = ClipValueEvaluator.EvaluateColor(
                     behaviour.From,
                     behaviour.To,

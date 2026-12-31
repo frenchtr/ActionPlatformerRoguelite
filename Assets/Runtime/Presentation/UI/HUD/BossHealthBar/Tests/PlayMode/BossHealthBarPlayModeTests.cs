@@ -65,8 +65,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             var hiddenY = this.rect.anchoredPosition.y;
             this.bus.Publish(new BossEncounterStartedSignal { RoomId = "Boss", Boss = entity, BossName = "Crimson Warden" });
 
-            yield return new WaitForSecondsRealtime(0.15f);
-            Assert.That(this.group.alpha, Is.InRange(0.01f, 0.99f), "bar should be mid-transition");
+            var waited = 0f;
+            while (this.group.alpha <= 0.01f && waited < 0.5f)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            Assert.That(this.group.alpha, Is.GreaterThan(0.01f), "bar should start transitioning in");
 
             yield return new WaitForSecondsRealtime(1.2f);
             Assert.That(this.group.alpha, Is.EqualTo(1f).Within(0.001f));

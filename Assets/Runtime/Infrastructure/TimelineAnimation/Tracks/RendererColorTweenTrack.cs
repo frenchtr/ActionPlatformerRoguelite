@@ -31,6 +31,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
             var playable = ScriptPlayable<RendererColorTweenMixerBehaviour>.Create(graph, inputCount);
             var mixer = playable.GetBehaviour();
             mixer.Session = TimelineAnimationSession.GetOrCreate(go);
+            mixer.Director = go != null ? go.GetComponent<PlayableDirector>() : null;
+            TweenMixerUtility.CaptureClipWindows(this, inputCount, out var starts, out var ends);
+            mixer.ClipStarts = starts;
+            mixer.ClipEnds = ends;
             mixer.MaterialIndex = this.materialIndex;
             mixer.ColorPropertyName = this.colorPropertyName;
             mixer.AlsoSetLegacyColor = this.alsoSetLegacyColor;

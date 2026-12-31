@@ -115,10 +115,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             }
 
             this.remaining -= deltaTime;
-            if (this.remaining > 0f)
+            if (this.remaining > 0.0001f)
             {
                 return;
             }
+
+            this.remaining = 0f;
 
             switch (this.Phase)
             {

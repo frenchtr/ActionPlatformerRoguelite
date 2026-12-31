@@ -301,6 +301,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             SetPrivate(room, "signalBus", bus);
 
             root.SetActive(true);
+            InvokePrivate(room, "OnEnable");
             return root;
         }
 
@@ -338,6 +339,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             SetPrivate(gate, "eastDoor", eastDoor);
 
             root.SetActive(true);
+            InvokePrivate(gate, "OnEnable");
             return root;
         }
 

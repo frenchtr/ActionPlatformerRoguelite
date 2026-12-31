@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         public void UIRoot_MenuScrollInput_ReferencesProjectActions()
         {
             var yaml = File.ReadAllText(
-                Path.Combine(UnityEngine.Application.dataPath, "Runtime/UI/UIRoot.prefab"));
+                Path.Combine(UnityEngine.Application.dataPath, "Runtime/Content/UI/UIRoot.prefab"));
             var index = yaml.IndexOf(MenuScrollInputGuid, StringComparison.Ordinal);
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "UIRoot EventSystem must have MenuScrollInput.");
 

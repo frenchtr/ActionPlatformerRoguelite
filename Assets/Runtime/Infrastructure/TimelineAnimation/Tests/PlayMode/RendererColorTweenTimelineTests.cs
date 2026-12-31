@@ -85,7 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode
             this.director.Evaluate();
 
             var block = new MaterialPropertyBlock();
-            this.meshRenderer.GetPropertyBlock(block);
+            this.meshRenderer.GetPropertyBlock(block, 0);
             var color = block.GetColor("_BaseColor");
             Assert.That(color.r, Is.EqualTo(1f).Within(0.05f));
             Assert.That(color.g, Is.EqualTo(0.2f).Within(0.05f));

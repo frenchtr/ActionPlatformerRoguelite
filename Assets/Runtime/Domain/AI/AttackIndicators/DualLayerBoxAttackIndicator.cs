@@ -193,7 +193,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators
             this.Hide();
             if (this.outer != null)
             {
-                Object.Destroy(this.outer.gameObject);
+                DestroyOwned(this.outer.gameObject);
                 this.outer = null;
                 this.outerRenderer = null;
                 this.inner = null;
@@ -322,7 +322,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators
             var col = go.GetComponent<Collider>();
             if (col != null)
             {
-                Object.Destroy(col);
+                DestroyOwned(col);
             }
         }
 
@@ -345,6 +345,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators
             if (this.flashTween.isAlive)
             {
                 this.flashTween.Stop();
+            }
+        }
+
+        private static void DestroyOwned(Object owned)
+        {
+            if (owned == null)
+            {
+                return;
+            }
+
+            if (UnityEngine.Application.isPlaying)
+            {
+                Object.Destroy(owned);
+            }
+            else
+            {
+                Object.DestroyImmediate(owned);
             }
         }
     }
