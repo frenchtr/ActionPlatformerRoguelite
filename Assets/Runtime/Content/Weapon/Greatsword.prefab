@@ -111,6 +111,7 @@ GameObject:
   - component: {fileID: 7100000000000000022}
   - component: {fileID: 7100000000000000023}
   - component: {fileID: 7100000000000000024}
+  - component: {fileID: 7100000000000000025}
   m_Layer: 0
   m_Name: Swing
   m_TagString: Untagged
@@ -325,3 +326,21 @@ MonoBehaviour:
   hitboxSize: {x: 4.4, y: 2.8, z: 1.4}
   forwardOffset: 3.6
   impactShake: 2.25
+--- !u!114 &7100000000000000025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7100000000000000011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8a1b67d2f49e0a3b5c7d9e1f30417, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.CombatVfx.SlashStrikeVfx
+  slashPrefab: {fileID: 5545173171955001552, guid: 7ac879c2caac1ca41b6c438e77d8b25d, type: 3}
+  impactPrefab: {fileID: 1035977224672214417, guid: 057aa477789506a44bd206e9c5acad19, type: 3}
+  eulerOffset: {x: 0, y: 0, z: 0}
+  contactFraction: 1
+  referenceSpan: 2
+  scaleMultiplier: 1

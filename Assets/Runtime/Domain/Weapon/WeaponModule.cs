@@ -89,6 +89,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
         private bool raiseResumePending;
         private bool bufferedAttack;
         private bool bowEquipped;
+        private bool slashApproach;
         private float baselineMaxDraw = 0.75f;
         private float baselineMinDamageFraction = 0.35f;
         private float baselineMinSpeed = 16f;
@@ -553,12 +554,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
                 context.LockFacing = true;
                 context.FacingSign = this.swingFacingSign;
                 this.FacingSign = this.swingFacingSign;
-                this.ShowSwing();
             }
             else if (wasFiring)
             {
                 this.feedback?.End();
             }
+
+            this.PresentSwordSlash(this.ability != null ? this.ability.State : AbilityState.Idle);
 
             this.drawFeedback?.Present(this.FacingSign, context.DeltaTime);
             this.ApplyDrawManeuver();
@@ -1007,15 +1009,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
             }
         }
 
-        private void ShowSwing()
+        private void PresentSwordSlash(AbilityState state)
         {
+            if (this.UsesBow)
+            {
+                this.ClearSlashApproach();
+                return;
+            }
+
             if (this.feedback == null || this.resolver == null)
             {
                 return;
             }
 
-            var volume = this.resolver.ResolveVolume(this.transform.position, this.swingFacingSign);
-            this.feedback.Show(volume.Center, volume.Size);
+            if (state == AbilityState.Windup || state == AbilityState.Firing)
+            {
+                var facing = state == AbilityState.Firing ? this.swingFacingSign : this.FacingSign;
+                var volume = this.resolver.ResolveVolume(this.transform.position, facing);
+                if (!this.slashApproach)
+                {
+                    if (!this.TryCopySwingTiming(out var untilImpact, out _))
+                    {
+                        return;
+                    }
+
+                    this.feedback.BeginSlash(volume.Center, facing, volume.Size, untilImpact);
+                    this.slashApproach = true;
+                    return;
+                }
+
+                this.feedback.MoveSlash(volume.Center, facing, volume.Size);
+                return;
+            }
+
+            if (state == AbilityState.Recovery && this.slashApproach)
+            {
+                if (this.feedback.Connected)
+                {
+                    var volume = this.resolver.ResolveVolume(this.transform.position, this.swingFacingSign);
+                    this.feedback.MoveSlash(volume.Center, this.swingFacingSign, volume.Size);
+                    this.feedback.ImpactSlash(volume.Center, this.swingFacingSign);
+                }
+                else
+                {
+                    this.feedback.CancelSlash();
+                }
+
+                this.slashApproach = false;
+                return;
+            }
+
+            this.ClearSlashApproach();
+        }
+
+        private void ClearSlashApproach()
+        {
+            if (!this.slashApproach)
+            {
+                return;
+            }
+
+            this.feedback?.CancelSlash();
+            this.slashApproach = false;
         }
 
         private Transform ResolveWeaponsRoot()

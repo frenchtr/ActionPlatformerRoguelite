@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Modified: 0
     m_ErrorMessage: 
     m_UserModificationsEntityId:
-      m_rawData: 1099511639098
+      m_rawData: 1099511639093
     m_OriginalEntityId:
-      m_rawData: 1099511639096
-  m_LoadAssets: 0
+      m_rawData: 1099511639091
+  m_LoadAssets: -1

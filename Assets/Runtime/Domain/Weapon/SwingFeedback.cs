@@ -1,5 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.CombatVfx;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using UnityEngine;
 
@@ -15,6 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
         private AttackSwipeFeedback swipeFeedback;
 
         [SerializeField]
+        private SlashStrikeVfx slashStrike;
+
+        [SerializeField]
         private ScriptableAudioService audioService;
 
         [SerializeField]
@@ -28,6 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
 
         [SerializeField]
         private SoundCue riposteCue;
+
+        private bool connected;
 
         public AttackSwipeFeedback SwipeFeedback
         {
@@ -65,6 +71,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
             set => this.riposteCue = value;
         }
 
+        private void Awake()
+        {
+            if (this.slashStrike == null)
+            {
+                this.slashStrike = this.GetComponent<SlashStrikeVfx>();
+            }
+        }
+
         public void Begin(GameObject owner)
         {
             var dash = owner != null
@@ -81,6 +95,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
             this.swipeFeedback?.Show(worldCenter, size);
         }
 
+        public bool Connected => this.connected;
+
+        public void BeginSlash(Vector3 center, int facingSign, Vector3 size, float approachSeconds)
+        {
+            this.connected = false;
+            this.slashStrike?.Begin(center, facingSign, size, approachSeconds);
+        }
+
+        public void MoveSlash(Vector3 center, int facingSign, Vector3 size)
+        {
+            this.slashStrike?.Move(center, facingSign, size);
+        }
+
+        public void ImpactSlash(Vector3 center, int facingSign)
+        {
+            this.slashStrike?.Impact(center, facingSign);
+        }
+
+        public void CancelSlash()
+        {
+            this.slashStrike?.Cancel();
+        }
+
         public void End()
         {
             this.swipeFeedback?.Hide();
@@ -88,6 +125,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon
 
         public void OnHit(bool wasRiposte)
         {
+            this.connected = true;
             this.audioService?.Play(wasRiposte ? this.riposteCue : this.hitCue);
         }
     }

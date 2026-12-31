@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.CombatVfx;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
@@ -38,10 +39,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
         private readonly List<BeamAttackIndicator> beamPool = new();
         private readonly List<WarpAttackIndicator> warpPool = new();
         private readonly List<IAttackIndicator> activeIndicators = new();
+        private readonly List<SlashStrikeIndicator> strikePool = new();
 
         private Material sharedMaterial;
         private Transform container;
+        private SlashStrikeVfx slashStrike;
         private int slashCursor;
+        private int strikeCursor;
         private int slamCursor;
         private int chargeCursor;
         private int beamCursor;
@@ -52,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             this.ResolveTemplate();
             this.EnsureContainer();
             this.HideLegacyTemplate();
+            this.EnsureSlashStrike();
         }
 
         private void OnDisable()
@@ -66,11 +71,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             DisposePool(this.chargePool);
             DisposePool(this.beamPool);
             DisposePool(this.warpPool);
+            for (var i = 0; i < this.strikePool.Count; i++)
+            {
+                this.strikePool[i]?.Hide();
+            }
+
+            this.strikePool.Clear();
         }
 
         public IAttackIndicator Acquire(CombatMoveId moveId) => moveId switch
         {
-            CombatMoveId.MeleeSlash => this.AcquireSlash(),
+            CombatMoveId.MeleeSlash => this.AcquireStrike(),
             CombatMoveId.GroundSlam => this.AcquireSlam(),
             CombatMoveId.LeapSlam => this.AcquireSlam(),
             CombatMoveId.SlamBarrage => this.AcquireSlam(),
@@ -80,6 +91,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             CombatMoveId.RangedShot => this.AcquireSlash(),
             _ => this.AcquireSlash(),
         };
+
+        public SlashStrikeIndicator AcquireStrike()
+        {
+            this.EnsureSlashStrike();
+            SlashStrikeIndicator indicator;
+            if (this.strikeCursor < this.strikePool.Count)
+            {
+                indicator = this.strikePool[this.strikeCursor];
+            }
+            else
+            {
+                indicator = new SlashStrikeIndicator(this.slashStrike);
+                this.strikePool.Add(indicator);
+            }
+
+            this.strikeCursor++;
+            this.TrackActive(indicator);
+            return indicator;
+        }
 
         public SlashAttackIndicator AcquireSlash()
         {
@@ -208,6 +238,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
             return new DualLayerBoxAttackIndicator(this.container, this.sharedMaterial, this.presentation);
         }
 
+        private void EnsureSlashStrike()
+        {
+            if (this.slashStrike == null)
+            {
+                this.slashStrike = this.GetComponent<SlashStrikeVfx>();
+            }
+        }
+
         private void ResolveTemplate()
         {
             if (this.visualRoot == null)
@@ -257,6 +295,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI
         private void ResetCursors()
         {
             this.slashCursor = 0;
+            this.strikeCursor = 0;
             this.slamCursor = 0;
             this.chargeCursor = 0;
             this.beamCursor = 0;
