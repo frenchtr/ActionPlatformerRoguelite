@@ -58,6 +58,7 @@ ExportedObj/
 # Lint project build output
 Tools/Lint/bin/
 Tools/Lint/obj/
+/lint-report.md
 *.sln
 *.slnx
 *.suo

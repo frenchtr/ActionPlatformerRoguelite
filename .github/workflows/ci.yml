@@ -107,6 +107,15 @@ jobs:
         if: steps.detect.outputs.run_ci == 'true'
         run: bash Tools/Lint/lint.sh
 
+      - name: Upload lint report
+        if: always() && steps.detect.outputs.run_ci == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: lint-report.md
+          if-no-files-found: warn
+          retention-days: 3
+
   editmode:
     name: Test - EditMode
     needs: lint
