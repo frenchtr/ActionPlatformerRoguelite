@@ -19,6 +19,10 @@
 # checkout, installs windows-mono only for the player build, and deletes the
 # editor download cache after install.
 #
+# The first StandaloneWindows64 player build on a cold Library cache compiles
+# shaders for a long time. The Unity CLI build timeout is 90 minutes, and the
+# job timeout is 120 minutes so setup still fits.
+#
 # Important setup, cache, license, test, and build work is split into named
 # steps so a failed run shows the failing step in the GitHub Actions UI.
 #
@@ -673,7 +677,7 @@ jobs:
     needs: lint
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 75
+    timeout-minutes: 120
     env:
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
       UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -952,7 +956,7 @@ jobs:
           unity build
           --target ${{ matrix.target }}
           --output ${{ matrix.output }}
-          --timeout 2400
+          --timeout 5400
 
       - name: Upload the build
         if: needs.lint.outputs.run_ci == 'true' && success()
