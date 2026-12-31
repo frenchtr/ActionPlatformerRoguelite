@@ -22,8 +22,8 @@ Keep invariants in sync across all three. Change numbers here first, then update
 
 1. **Spaces serve mechanics.** Geometry exists to make run, jump, dash, wall-jump, aim, and encounter types feel good—not to look finished early.
 2. **Readable density over spectacle.** Cap simultaneous complex threats; prefer waves and clear silhouettes over chaotic screen fill.
-3. **Arenas lean flat first.** Add 1–2 height bands when the fight benefits. Save extreme vertical gauntlets for traversal beats, events, or special bosses.
-4. **Tell what, not how.** The room should make the goal obvious (clear the horde, reach the exit, survive the elite) while leaving route, timing, and improvisation open.
+3. **Arenas lean flat first.** Add 1–2 height bands when the fight benefits. Save extreme vertical gauntlets for Traversal beats, Events, or special Bosses.
+4. **Tell what, not how.** The room should make the goal obvious (clear the Combat Room, reach the exit, survive the Elite) while leaving route, timing, and improvisation open.
 5. **Teach → play → challenge → surprise.** Introduce a spatial idea plainly, let the player use it, then twist it later in the run or region.
 6. **Emotion starts the brief.** Pick the feeling (refuge, pressure, wonder, dread) before you mass the room; then choose shape, scale, and beats to earn it.
 7. **Modular and reusable.** Prefer kit pieces and repeatable encounter shells over one-off hero geometry—especially for a roguelite room chain.
@@ -48,7 +48,7 @@ Keep invariants in sync across all three. Change numbers here first, then update
 - Floor, wall, and ceiling runs share the corner cell (or an overlapping footprint that fills it). Outer enclosure silhouettes read as clean rectangles, not stepped frames.
 - Typical failure: a floor strip that stops one unit short of the wall, with the wall column starting one unit above the floor (and the same gap at the ceiling). That leaves skybox showing through the corner—fix it before playtest.
 - Intentional apertures (doors, gates, pits, windows) are exits or hazards, not accidental corner gaps. If a corner is open, it must be a designed aperture with a named job.
-- Apply this to every enclosed shell (arenas, shops, events, hubs): seal every outer wall–floor and wall–ceiling corner unless the brief explicitly opens that edge.
+- Apply this to every enclosed shell (arenas, Shops, Events, Homes): seal every outer wall–floor and wall–ceiling corner unless the brief explicitly opens that edge.
 
 ### Materials
 
@@ -74,7 +74,7 @@ Keep invariants in sync across all three. Change numbers here first, then update
 
 ### Arena containment
 
-Combat arenas (horde, elite, boss) must keep the player inside the playable volume.
+Combat arenas (Combat Room, Elite, Boss) must keep the player inside the playable volume.
 
 - Enclose arenas with **walls and a ceiling**—no open-top combat pits the player can jump out of.
 - Wall / ceiling height (floor top → ceiling underside): **at least `4`**. Prefer **`6`** when the design and camera allow.
@@ -129,14 +129,14 @@ Codify experience, not real-world architecture. Game spaces should feel consiste
 | Grid cell | `1×1×1` | Default construction atom |
 | Floor thickness | `1` | Readable ledge tops; easy snapping |
 | Wall thickness | `1` | Collision honesty; kit reuse |
-| Flat horde / elite arena width | ~`16–28` | Room to kite without losing the fight off-camera |
+| Flat Combat Room / Elite arena width | ~`16–28` | Room to kite without losing the fight off-camera |
 | Arena height (floor→ceiling) | **min `4`, prefer `6`** | Walls + ceiling; player cannot jump out |
 | Raised band / loft | `2–3` above main floor | Optional second band; keep under the arena ceiling; climb path obvious |
 | Door / gate aperture | `2` wide × `3` high | Clear enter/exit read |
-| Shop / event alcove | smaller, quieter footprint | Rest beat; lower combat intensity |
+| Shop / Event alcove | smaller, quieter footprint | Rest beat; lower combat intensity |
 | Traversal shaft | taller than combat arenas | Vertical expression without becoming every room |
 
-Combat metrics (spawn distances, safe radii, elite personal space) stay open until encounter tooling lands. Prefer marking spawn volumes in the whitebox over hardcoding numbers here.
+Combat metrics (spawn distances, safe radii, Elite personal space) stay open until encounter tooling lands. Prefer marking spawn volumes in the whitebox over hardcoding numbers here.
 
 ### Metrics gym
 
@@ -167,15 +167,15 @@ Prefer spatial communication over UI text. Use silhouette, light/dark contrast (
 
 ### 3. Goal clear, method open
 
-Every beat answers “what am I doing?” (clear room, survive elite, reach gate, pick a reward). Leave multiple approaches when the kit supports them (high road / low road, aggressive clear vs kiting, wall-jump skip). Improvisation should be rewarded, not punished.
+Every beat answers “what am I doing?” (clear room, survive Elite, reach gate, pick a reward). Leave multiple approaches when the kit supports them (high road / low road, aggressive clear vs kiting, wall-jump skip). Improvisation should be rewarded, not punished.
 
 ### 4. Constant teaching
 
-Human brains enjoy learning patterns. Stretch **learn → use → stress → twist** across a region, not only inside one room. A loft that is safe cover in a horde room can become a sniper perch for an elite later.
+Human brains enjoy learning patterns. Stretch **learn → use → stress → twist** across a region, not only inside one room. A loft that is safe cover in a combat room can become a sniper perch for an Elite later.
 
 ### 5. Surprise and uncertainty
 
-Vary intensity: crescendos and troughs, not a flat max-combat slog. Flip comfort (open → choke, low → high band, quiet shop → sudden event). Risk new layouts early in whitebox; paper certainty is fake.
+Vary intensity: crescendos and troughs, not a flat max-combat slog. Flip comfort (open → choke, low → high band, quiet Shop → sudden Event). Risk new layouts early in whitebox; paper certainty is fake.
 
 ### 6. Empower the player
 
@@ -187,7 +187,7 @@ Support dynamic skill expression: safe floor routes, optional air / wall paths, 
 
 ### 8. Efficiency and modularity
 
-Finite time and art budget: design **mechanic-driven encounter shells**, not unique snowflakes per seed. Reuse kits; when players revisit geometry (hub, shortcuts, bi-directional routes), change the *gameplay* on the return path rather than demanding unique meshes.
+Finite time and art budget: design **mechanic-driven encounter shells**, not unique snowflakes per seed. Reuse kits; when players revisit geometry (Home, shortcuts, bi-directional routes), change the *gameplay* on the return path rather than demanding unique meshes.
 
 ### 9. Design for emotion
 
@@ -195,11 +195,11 @@ Work backward from the feeling:
 
 | Feeling | Spatial moves (examples) |
 | --- | --- |
-| Refuge | Low ceiling shop, enclosed walls, single entrance |
+| Refuge | Low ceiling Shop, enclosed walls, single entrance |
 | Pressure | Narrow floor, spawn from both sides, limited jump outs |
 | Wonder | Reveal: choke → wide vista band (use sparingly in side-view) |
-| Vertigo / hope | Tall climb with a reward ledge (traversal / event, not every horde) |
-| Dread | Long approach, obscured elite entrance, oppressive mass above |
+| Vertigo / hope | Tall climb with a reward ledge (Traversal / Event, not every Combat Room) |
+| Dread | Long approach, obscured Elite entrance, oppressive mass above |
 
 ### 10. Mechanics drive layout
 
@@ -211,7 +211,7 @@ Before calling a room done in whitebox:
 
 | Check | Pass looks like |
 | --- | --- |
-| Restrictions / goals / context | You know encounter type, region beat, and what must be taught or avoided |
+| Restrictions / goals / context | You know the Room type, region beat, and what must be taught or avoided |
 | Critical path | Shortest clear-the-room line is fair and obvious |
 | Golden path | The route you *want* most players to take still feels best |
 | Off-path | Intentionally stray routes still resolve (no softlocks, no invisible walls) |
@@ -219,7 +219,7 @@ Before calling a room done in whitebox:
 | Landmark | One memorable shape or prop proxy so the room is distinguishable in a run |
 | Affordances | Ledges you can reach look reachable; hazards read as hazards |
 | Scale | Measured against the gym, not against real-world architecture |
-| Exits | Combat rooms don’t trap without a telegraph; shops don’t feel like arenas |
+| Exits | Combat Rooms don’t trap without a telegraph; Shops don’t feel like arenas |
 | Containment | Arena has walls + ceiling at ≥`4` (prefer `6`); jump / wall-jump cannot escape |
 | Corners sealed | Every outer wall–floor and wall–ceiling junction is solid; no missing `1×1` corner cells or stepped notches |
 | Camera clear | No solid geometry walls off the camera; play plane stays fully readable in Game view |
@@ -234,7 +234,7 @@ Before calling a room done in whitebox:
 For each room or encounter shell, write three lines:
 
 1. **Experience goal** — “Player should [learn / feel / do] …”
-2. **Encounter type** — horde / elite / boss / shop / event / traversal
+2. **Room type** — Combat Room (Horde is one kind) / Elite / Boss / Shop / Event / Traversal
 3. **Restrictions** — must teach X, no heavy verticality, uses wall-jump, etc.
 
 Optional: a one-minute parti thumbnail (core shape) and a beat list (enter → wave 1 → gate → reward).
@@ -268,18 +268,18 @@ Optional: a one-minute parti thumbnail (core shape) and a beat list (enter → w
 
 ## Encounter Shell Guidance
 
-Aligned with the core loop’s room types:
+Aligned with the core loop’s room types. **Combat Room** is the general term for a Room with regular combat. **Horde** is one kind of Combat Room: enemies swarm the player and try to overwhelm them.
 
 | Type | Spatial job | Whitebox notes |
 | --- | --- | --- |
-| Horde | Readable kite space, clear floors | Enclosed shell (walls + ceiling ≥`4`, prefer `6`); flat first; optional loft under the ceiling |
+| Combat Room | Readable kite space, clear floors. Horde: open floor and clear lanes to kite a swarm | Enclosed shell (walls + ceiling ≥`4`, prefer `6`); flat first; optional loft under the ceiling |
 | Elite | Spotlight arena, telegraph space | Same containment; slightly tighter or more authored; one strong landmark |
 | Boss | Set piece | Same containment; unique massing OK; still grid-snapped where possible |
 | Shop | Rest, lower intensity | Enclosed, obvious non-combat; soft lighting later |
 | Event | Risk / story beat | One clear gimmick; don’t bury the choice |
 | Traversal | Express jump / dash / wall-jump | Vertical OK; keep rewards and exits readable |
 
-**Pacing across a region:** alternate pressure and relief (horde → horde → elite → shop/event → horde → boss). Rooms should support that rhythm: not every space at maximum intensity.
+**Pacing across a region:** alternate pressure and relief (Combat Room → Combat Room → Elite → Shop/Event → Combat Room → Boss). Rooms should support that rhythm: not every space at maximum intensity.
 
 ---
 
