@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Hub.MetaShop;
@@ -180,6 +181,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             screenType.GetField("signalBus", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, signalBus);
             screenType.GetField("pool", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, defaultPool);
             screenType.GetField("bossRewardPool", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, emptyBossPool);
+            var rewards = ScriptableObject.CreateInstance<RewardService>();
+            screenType.GetField("rewardService", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, rewards);
             screenType.GetField("uiService", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, this.service);
 
             typeof(UIRoot)
@@ -194,6 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.AreEqual(0, coordinator.PendingLevelUpCount);
             Assert.IsFalse(coordinator.IsHandOpen);
 
+            Object.DestroyImmediate(rewards);
             Object.DestroyImmediate(emptyBossPool);
             Object.DestroyImmediate(defaultPool);
             Object.DestroyImmediate(signalBus);

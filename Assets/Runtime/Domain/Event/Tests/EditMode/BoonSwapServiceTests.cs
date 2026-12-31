@@ -13,6 +13,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Presentation.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
@@ -193,6 +194,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
         {
             var service = this.Track(ScriptableObject.CreateInstance<BoonSwapService>());
             Set(service, "signalBus", bus);
+            var rewards = this.Track(ScriptableObject.CreateInstance<RewardService>());
+            Set(rewards, "signalBus", bus);
+            Set(service, "rewardService", rewards);
             return service;
         }
 

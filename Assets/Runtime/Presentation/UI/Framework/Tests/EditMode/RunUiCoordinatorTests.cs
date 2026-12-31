@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
@@ -246,6 +247,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 SetField(offeringScreen, "view", view);
                 SetField(offeringScreen, "signalBus", signalBus);
                 SetField(offeringScreen, "pool", pool);
+                var rewards = ScriptableObject.CreateInstance<RewardService>();
+                harness.owned.Add(rewards);
+                SetField(rewards, "signalBus", signalBus);
+                SetField(offeringScreen, "rewardService", rewards);
 
                 if (drawablePools)
                 {

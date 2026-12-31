@@ -8,6 +8,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
@@ -26,6 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
         private readonly ISignalBus signalBus;
         private readonly IOfferingPool pool;
         private readonly IRunHost host;
+        private readonly IRewards rewards;
         private readonly System.Random random;
         private readonly Action onCloseRequested;
         private readonly int rerollsPerOffering;
@@ -44,12 +46,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
             IRunHost host,
             System.Random random = null,
             Action onCloseRequested = null,
-            int rerollsPerOffering = 0)
+            int rerollsPerOffering = 0,
+            IRewards rewards = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
             this.pool = pool ?? throw new ArgumentNullException(nameof(pool));
             this.host = host;
+            this.rewards = rewards ?? throw new ArgumentNullException(nameof(rewards));
             this.random = random ?? new System.Random();
             this.onCloseRequested = onCloseRequested;
             this.rerollsPerOffering = rerollsPerOffering < 0 ? 0 : rerollsPerOffering;
@@ -331,14 +335,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
 
             var offering = this.currentChoices[index];
             this.NoteEpicPasses(offering);
-            if (offering != null && offering.IsBoon)
-            {
-                BoonGrant.ApplyAsReward(offering.Boon, this.host, this.signalBus, RunChoiceSource.Offering);
-            }
-            else
-            {
-                offering?.Apply(this.host);
-            }
+            this.rewards.Grant(offering, this.host, RunChoiceSource.Offering, this.signalBus);
 
             this.signalBus.Publish(new OfferingResolvedSignal
             {

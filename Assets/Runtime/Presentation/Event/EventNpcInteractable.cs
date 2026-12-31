@@ -27,8 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Event
 {
     /// <summary>
     /// Event NPC. While the player stands in the trigger, press Interact to play a conversation.
-    /// Invokes in that conversation run their own listeners. When the conversation ends, the room clears once.
-    /// The NPC cannot be used again.
+    /// Invokes in that conversation request grants from Rewards. When the conversation ends, the room clears once.
+    /// The NPC cannot be used again. It binds the room pool for Rewards and does not grant.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class EventNpcInteractable : MonoBehaviour

@@ -8,6 +8,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using UnityEngine;
@@ -35,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
         private ScriptablePlayerService playerService;
         [SerializeField]
         private OfferingRerollPolicy rerollPolicy;
+        [SerializeField]
+        private RewardService rewardService;
 
         private OfferingMenuPresenter presenter;
         private bool useBossRewardPool;
@@ -117,7 +120,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
         private void EnsurePresenter()
         {
             var host = this.ResolveHost();
-            if (this.pool == null || this.view == null || this.signalBus == null || host == null)
+            if (this.pool == null || this.view == null || this.signalBus == null || host == null || this.rewardService == null)
             {
                 return;
             }
@@ -136,7 +139,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
                 this.pool,
                 host,
                 onCloseRequested: this.RequestClose,
-                rerollsPerOffering: this.ResolveRerollsPerOffering());
+                rerollsPerOffering: this.ResolveRerollsPerOffering(),
+                rewards: this.rewardService);
             this.presenter.Initialize();
         }
 
@@ -161,6 +165,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
             if (this.ResolveHost() == null)
             {
                 missing.Add("offering host (recipientHost / playerService)");
+            }
+
+            if (this.rewardService == null)
+            {
+                missing.Add("rewardService");
             }
 
             return missing.Count > 0 ? "missing " + string.Join(", ", missing) : "unknown";

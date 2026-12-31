@@ -67,6 +67,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         }
 
         [Test]
+        public void GrantChoice_AppliesThePick_AndPublishesTheRequestedSource()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var offering = CreateStub("Shop Relic", BoonKind.Relic);
+            var rewards = CreateService(bus, null);
+            BoonGrantedSignal? taken = null;
+            ISignalBus listener = bus;
+            listener.Subscribe<BoonGrantedSignal>(signal => taken = signal);
+            var host = new FakeHost();
+
+            try
+            {
+                Assert.That(
+                    rewards.Grant(OfferingChoice.FromBoon(offering), host, RunChoiceSource.Shop, bus),
+                    Is.True);
+                Assert.That(offering.ApplyCount, Is.EqualTo(1));
+                Assert.That(taken.HasValue, Is.True);
+                Assert.That(taken.Value.DisplayName, Is.EqualTo("Shop Relic"));
+                Assert.That(taken.Value.Source, Is.EqualTo(RunChoiceSource.Shop));
+            }
+            finally
+            {
+                Object.DestroyImmediate(offering);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
         public void GrantSpecific_SkipsThePool()
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
@@ -440,6 +469,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet { get; }
+        }
+
+        private sealed class FakeHost : IRunHost
+        {
+            public bool TryGet<T>(out T service) where T : class
+            {
+                service = null;
+                return false;
+            }
         }
 
         private sealed class RewardStub : ScriptableObject, IBoon

@@ -10,6 +10,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
@@ -42,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                random: new System.Random(3));
+                random: new System.Random(3), rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.Open("Shop");
@@ -72,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 wallet,
                 new FakeHost(new FakeHasHealth()),
                 random: new System.Random(3),
-                onCloseRequested: () => closeCount++);
+                onCloseRequested: () => closeCount++, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.Open("Shop");
@@ -102,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                random: new System.Random(1));
+                random: new System.Random(1), rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.Open("Shop");
@@ -148,7 +149,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                random: new System.Random(1));
+                random: new System.Random(1), rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.Open("Shop");
@@ -196,7 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                random: new System.Random(1));
+                random: new System.Random(1), rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.Open("Shop");
@@ -230,7 +231,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                random: new System.Random(1));
+                random: new System.Random(1), rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.Open("Shop");
@@ -260,7 +261,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 pool,
                 wallet,
                 new FakeHost(new FakeHasHealth()),
-                random: new System.Random(1));
+                random: new System.Random(1), rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.Open("Shop");
@@ -289,7 +290,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             var host = new FakeHost(new FakeHasHealth());
             var random = new System.Random(1);
 
-            var first = new ShopMenuPresenter(view, pool, wallet, host, ledger, random);
+            var first = new ShopMenuPresenter(view, pool, wallet, host, ledger, random, rewards: CreateRewards());
             first.Initialize();
             first.Open("Shop_A");
             view.RaiseItem(0);
@@ -303,7 +304,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             };
             first.Dispose();
 
-            var second = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(99));
+            var second = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(99), rewards: CreateRewards());
             second.Initialize();
             second.Open("Shop_A");
 
@@ -331,7 +332,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 CreateOffering("D"));
             var host = new FakeHost(new FakeHasHealth());
 
-            var shopA = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(1));
+            var shopA = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(1), rewards: CreateRewards());
             shopA.Initialize();
             shopA.Open("Shop_A");
             view.RaiseItem(0);
@@ -344,13 +345,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             };
             shopA.Dispose();
 
-            var shopB = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(2));
+            var shopB = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(2), rewards: CreateRewards());
             shopB.Initialize();
             shopB.Open("Shop_B");
             Assert.IsFalse(view.LastStock[0].IsSold);
             shopB.Dispose();
 
-            var shopAAgain = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(3));
+            var shopAAgain = new ShopMenuPresenter(view, pool, wallet, host, ledger, new System.Random(3), rewards: CreateRewards());
             shopAAgain.Initialize();
             shopAAgain.Open("Shop_A");
             Assert.IsFalse(view.LastStock[0].IsSold);
@@ -384,7 +385,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
                 wallet,
                 new FakeHost(new FakeHasHealth()),
                 random: new System.Random(1),
-                signalBus: bus);
+                signalBus: bus, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.Open("Shop");
@@ -396,6 +397,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Shop
             Assert.AreEqual(title, taken.Value.DisplayName);
             Assert.AreEqual(RunChoiceSource.Shop, taken.Value.Source);
             presenter.Dispose();
+        }
+
+        private static RewardService CreateRewards()
+        {
+            return ScriptableObject.CreateInstance<RewardService>();
         }
 
         private static MaxHealthBoon CreateBoon(string displayName)

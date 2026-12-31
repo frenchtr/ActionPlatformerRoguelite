@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
@@ -26,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
         private readonly IShopStockLedger stockLedger;
         private readonly IGoldWallet wallet;
         private readonly IRunHost host;
+        private readonly IRewards rewards;
         private readonly ISignalBus signalBus;
         private readonly System.Random random;
         private readonly Action onCloseRequested;
@@ -42,12 +41,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
             IShopStockLedger stockLedger = null,
             System.Random random = null,
             ISignalBus signalBus = null,
-            Action onCloseRequested = null)
+            Action onCloseRequested = null,
+            IRewards rewards = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.stockPool = stockPool ?? throw new ArgumentNullException(nameof(stockPool));
             this.wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             this.host = host ?? throw new ArgumentNullException(nameof(host));
+            this.rewards = rewards ?? throw new ArgumentNullException(nameof(rewards));
             this.stockLedger = stockLedger;
             this.random = random ?? new System.Random();
             this.signalBus = signalBus;
@@ -218,18 +219,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
                 return false;
             }
 
-            if (choice != null && choice.IsBoon && this.signalBus != null)
-            {
-                this.signalBus.Publish(new BoonGrantedSignal
-                {
-                    Id = BoonIds.Of(choice.Boon),
-                    DisplayName = choice.DisplayName,
-                    Description = choice.Description,
-                    Icon = choice.Icon,
-                    Source = RunChoiceSource.Shop,
-                });
-            }
-
+            this.rewards.Grant(choice, this.host, RunChoiceSource.Shop, this.signalBus);
             this.view.Refresh(this.BuildPresentations(), this.shop.GoldBalance);
             return true;
         }
