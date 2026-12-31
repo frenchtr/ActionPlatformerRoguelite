@@ -269,7 +269,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boss
         {
             if (this.room == null)
             {
-                this.room = EncounterRoomResolver.Resolve(this);
+                this.room = RoomPassages.AsRoom(EncounterRoomResolver.Resolve(this));
             }
 
             if (this.combatBehaviours == null || this.combatBehaviours.Length == 0)

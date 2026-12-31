@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 using TravisRFrench.Signals;
@@ -184,7 +185,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
                 return;
             }
 
-            var health = this.playerService?.Player?.Health;
+            var health = VitalsAccess.PlayerHealth(this.playerService);
             if (health != null)
             {
                 this.playerExperience = health.GetComponent<ExperienceBehaviour>();

@@ -10,10 +10,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialog
 {
     public sealed class UiConversationDialog : IConversationDialog
     {
-        private readonly IUIService uiService;
+        private readonly UIService uiService;
         private readonly EventDialogTrade trade;
 
-        public UiConversationDialog(IUIService uiService, EventDialogTrade trade = default)
+        public UiConversationDialog(UIService uiService, EventDialogTrade trade = default)
         {
             this.uiService = uiService;
             this.trade = trade;

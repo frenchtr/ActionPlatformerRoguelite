@@ -13,6 +13,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
@@ -178,6 +179,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
                 onCloseRequested: this.RequestClose,
                 rewards: this.rewardService);
             this.presenter.Initialize();
+            this.BindShops();
+        }
+
+        private void BindShops()
+        {
+            ShopsAccess.Bind(new ShopsVisit(
+                shopId =>
+                {
+                    this.PrepareVisit(shopId);
+                    if (this.uiService != null && this.uiService.IsBound)
+                    {
+                        return this.uiService.PushShop(shopId);
+                    }
+
+                    this.presenter.Open(shopId);
+                    return this.presenter.IsOpen;
+                },
+                this.presenter.TryBuy,
+                () => this.presenter.Close(),
+                () => this.stockLedger?.Clear(),
+                () => this.presenter.IsOpen,
+                () => this.presenter.OpenShopId));
         }
 
         private IGoldWallet ResolveWallet()
@@ -203,7 +226,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
                 return this.recipientHost;
             }
 
-            this.recipientHost = this.playerService?.Player?.RunHost;
+            this.recipientHost = RunHostAccess.FromPlayer(this.playerService?.Player);
             return this.recipientHost;
         }
 

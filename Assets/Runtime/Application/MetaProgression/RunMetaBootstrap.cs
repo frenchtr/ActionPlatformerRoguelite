@@ -74,6 +74,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
 
         public MetaProgressionService MetaProgression => this.metaProgression;
 
+        public string LoadoutWeaponId =>
+            this.metaProgression != null
+                ? this.metaProgression.EquippedStartingWeaponId
+                : string.Empty;
+
+        public string LoadoutAbilityId => this.EquippedSignatureAbilityId;
+
+        public int Keepsakes =>
+            this.metaProgression != null && this.metaProgression.Wallet != null
+                ? this.metaProgression.Wallet.Balance
+                : 0;
+
+        public bool OwnsHomeUpgrade(string upgradeId)
+        {
+            return this.metaProgression != null && this.metaProgression.Owns(upgradeId);
+        }
+
+        public bool IsUnlocked(RelicDefinition keepsake)
+        {
+            return this.metaProgression == null || this.metaProgression.IsRelicUnlocked(keepsake);
+        }
+
+        public bool TryEquipLoadoutWeapon(string weaponId)
+        {
+            return this.metaProgression != null && this.metaProgression.TryEquipStartingWeapon(weaponId);
+        }
+
+        public bool TryEquipLoadoutAbility(string abilityId)
+        {
+            if (this.metaProgression == null)
+            {
+                return false;
+            }
+
+            this.metaProgression.EquipSignatureAbility(abilityId);
+            return true;
+        }
+
         public IGoldWallet GoldWallet =>
             (IGoldWallet)this.goldWallet
             ?? RunGoldAccess.Wallet
@@ -88,6 +126,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
         {
             this.ResolveDependencies();
             this.CaptureBaselines();
+            HomesAccess.Bind(this);
+        }
+
+        private void OnDestroy()
+        {
+            HomesAccess.Unbind(this);
         }
 
         private void Start()
@@ -330,7 +374,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression
             var bound = this.playerService?.Player;
             if (this.player == null)
             {
-                this.player = bound?.Health;
+                this.player = VitalsAccess.PlayerHealth(bound);
             }
 
             if (this.goldWallet == null)

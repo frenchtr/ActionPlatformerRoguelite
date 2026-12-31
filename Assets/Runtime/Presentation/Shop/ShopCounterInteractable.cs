@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
@@ -146,7 +147,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop
                 return;
             }
 
-            if (this.uiService != null && this.uiService.PushShop(this.ResolveShopId()))
+            var shops = ShopsAccess.Current;
+            var opened = shops != null && shops.OpenShop(this.ResolveShopId());
+            if (!opened && this.uiService != null)
+            {
+                opened = this.uiService.PushShop(this.ResolveShopId());
+            }
+
+            if (opened)
             {
                 ISignalBus acceptedBus = this.signalBus;
                 acceptedBus?.Publish(new InteractAcceptedSignal { Source = this });
@@ -154,7 +162,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop
                 return;
             }
 
-            Debug.LogWarning("[ShopCounterInteractable] UIService missing or unbound; cannot open shop.", this);
+            Debug.LogWarning("[ShopCounterInteractable] Shops missing or unbound; cannot open shop.", this);
         }
 
         private string ResolveShopId()

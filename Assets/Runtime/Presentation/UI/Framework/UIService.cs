@@ -10,9 +10,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
     /// ScriptableObject intermediary for UI push/pop — the primary <see cref="IUIService"/>
     /// implementation for gameplay callers. <see cref="UIRoot"/> binds itself on Awake and
     /// clears the bind on destroy so domain reload / scene unload cannot leave a stale root.
-    /// PushBossOffering / PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop /
-    /// ShowSignatureAbilities / HideSignatureAbilities / ShowStartingWeapon / HideStartingWeapon /
-    /// NotifyOfferingClosed forward to the bound root.
+    /// Module screens ask this concrete service to show their overlays.
+    /// The UI framework interface stays show, hide, and overlay stacking.
     /// </summary>
     [CreateAssetMenu(menuName = "Scriptables/Services/UI Service")]
     public sealed class UIService : ScriptableObject, IUIService

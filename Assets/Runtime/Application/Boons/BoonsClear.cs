@@ -27,6 +27,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boons
             BoonBuild.ResetForNewRun(parts);
         }
 
+        public bool HasTaken(IBoon boon)
+        {
+            var root = this.ResolvePlayerRoot();
+            if (root == null || boon == null)
+            {
+                return false;
+            }
+
+            var taken = root.GetComponent<ITakenBoons>()
+                ?? root.GetComponentInChildren<ITakenBoons>(true);
+            return taken != null && taken.Contains(boon);
+        }
+
         private GameObject ResolvePlayerRoot()
         {
             var bound = this.playerService?.Player?.Root;

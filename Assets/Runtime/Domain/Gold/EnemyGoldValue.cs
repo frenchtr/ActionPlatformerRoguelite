@@ -1,6 +1,7 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.RunEconomy;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -72,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Gold
         private float ResolveGoldGainMultiplier()
         {
             IRunRewardScalars scalars = null;
-            this.playerService?.Player?.RunHost?.TryGet(out scalars);
+            RunHostAccess.FromPlayer(this.playerService?.Player)?.TryGet(out scalars);
             return scalars?.GoldGain?.Value ?? 1f;
         }
     }

@@ -1,7 +1,7 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Shop
 {
     /// <summary>
-    /// Shops owner queries used at Begin Run. Full shop visit commands land later.
+    /// Shops stock lifetime. Visit commands live on the Application Shops interface.
     /// </summary>
     public interface IShops
     {

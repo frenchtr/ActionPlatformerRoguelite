@@ -1,23 +1,23 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room
 {
     /// <summary>
-    /// Shared resolution for encounter directors that need the spatial <see cref="RoomModule"/> shell.
-    /// Prefers parent hierarchy, then any Room in the same scene (additive module loads).
+    /// Shared resolution for encounter directors that need the spatial room identity.
+    /// Prefers parent hierarchy, then any identity in the same scene (additive module loads).
     /// </summary>
     public static class EncounterRoomResolver
     {
-        public static RoomModule Resolve(Component host)
+        public static IRoomIdentity Resolve(Component host)
         {
             if (host == null)
             {
                 return null;
             }
 
-            var fromParent = host.GetComponentInParent<RoomModule>(true);
+            var fromParent = host.GetComponentInParent<IRoomIdentity>(true);
             if (fromParent != null)
             {
                 return fromParent;
@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room
             return FindInSameScene(host.gameObject.scene);
         }
 
-        public static RoomModule FindInSameScene(Scene scene)
+        public static IRoomIdentity FindInSameScene(Scene scene)
         {
             if (!scene.IsValid())
             {
@@ -36,8 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room
             var roots = scene.GetRootGameObjects();
             for (var i = 0; i < roots.Length; i++)
             {
-                var candidate = roots[i].GetComponent<RoomModule>()
-                    ?? roots[i].GetComponentInChildren<RoomModule>(true);
+                var candidate = roots[i].GetComponent<IRoomIdentity>()
+                    ?? roots[i].GetComponentInChildren<IRoomIdentity>(true);
                 if (candidate != null)
                 {
                     return candidate;

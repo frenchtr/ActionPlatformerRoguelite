@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.PlayerCharacter;
@@ -611,9 +612,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
         private void SetGodMode(bool enabled)
         {
             this.godMode = enabled;
-            if (this.player != null && this.player.Health != null)
+            var health = this.player != null
+                ? this.player.GetComponent<HealthBehaviour>()
+                    ?? this.player.GetComponentInChildren<HealthBehaviour>(true)
+                : null;
+            if (health != null)
             {
-                this.player.Health.IsInvulnerable = enabled;
+                health.IsInvulnerable = enabled;
             }
 
             this.panel?.SetGodMode(enabled);

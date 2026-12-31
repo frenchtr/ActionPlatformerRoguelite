@@ -6,8 +6,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using UnityEngine;
-using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.RemainingEnemyIndicator
 {
@@ -96,7 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.RemainingE
             return new Vector2(cameraPosition.x, cameraPosition.y);
         }
 
-        private void CollectSightings(RoomModule room, Vector2 canvasSize)
+        private void CollectSightings(IRoomIdentity room, Vector2 canvasSize)
         {
             var camera = Camera.main;
             if (camera == null || room == null)
@@ -104,7 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.RemainingE
                 return;
             }
 
-            var roomScene = room.gameObject.scene;
+            var roomScene = RoomPassages.SceneOf(room);
             var deaths = Object.FindObjectsByType<EnemyDeath>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (var i = 0; i < deaths.Length; i++)
             {
@@ -130,19 +130,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.RemainingE
             }
         }
 
-        private static RoomModule FindPlayerRoom()
+        private static IRoomIdentity FindPlayerRoom()
         {
-            var rooms = RoomModule.ActiveRooms;
-            for (var i = 0; i < rooms.Count; i++)
-            {
-                var room = rooms[i];
-                if (room != null && room.IsPlayerInside())
-                {
-                    return room;
-                }
-            }
-
-            return null;
+            return RoomsCatalog.Shared.FindPlayerRoom();
         }
 
         private static Vector2 ScreenToCanvasCenter(Vector3 screenPoint, Vector2 canvasSize)

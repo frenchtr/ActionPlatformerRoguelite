@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Hitstop
                 return HitstopProfile.None;
             }
 
-            var playerHealth = playerService?.Player?.Health;
+            var playerHealth = VitalsAccess.PlayerHealth(playerService);
             if (playerHealth != null && ReferenceEquals(signal.Target, playerHealth))
             {
                 return ClassifyIncoming(signal.Source);
@@ -50,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Hitstop
                 return HitstopProfile.None;
             }
 
-            var playerHealth = playerService?.Player?.Health;
+            var playerHealth = VitalsAccess.PlayerHealth(playerService);
             if (playerHealth != null
                 && signal.Target != null
                 && !ReferenceEquals(signal.Target, playerHealth))

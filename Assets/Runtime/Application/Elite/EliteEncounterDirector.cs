@@ -131,7 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Elite
 
             if (this.room == null)
             {
-                this.room = EncounterRoomResolver.Resolve(this);
+                this.room = RoomPassages.AsRoom(EncounterRoomResolver.Resolve(this));
             }
 
             this.squadScript = new EliteSquadScript(this);
