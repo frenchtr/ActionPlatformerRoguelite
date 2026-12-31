@@ -54,11 +54,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private bool abilityHeld;
         private bool isEvolved;
+        private bool initialized;
         private float baselineCooldownDuration = -1f;
-        private float authoredCooldownDuration = -1f;
-        private float baselineManaCost = -1f;
-        private float baselineHealthCost = -1f;
-        private bool baselinesCostCaptured;
         private Stat damageStat;
         private Stat radiusStat;
 
@@ -94,14 +91,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         /// <summary>Cooldown timer for the equipped ability (smoke scripts / debug).</summary>
         public IAbilityCooldown Ability => this.AbilityCooldown;
 
-        public IAbilityCooldown AbilityCooldown => this.ability?.CooldownCost;
+        public IAbilityCooldown AbilityCooldown => this.ability?.Cooldown;
 
-        public IAbilityCharges AbilityCharges => this.ability?.ChargeCost;
+        public IAbilityCharges AbilityCharges => this.ability?.Charges;
 
         public IAbilityCooldown Cooldown => this.AbilityCooldown;
 
         public float CooldownDuration =>
-            this.ability?.CooldownCost?.Duration ?? this.cooldownDuration;
+            this.ability?.Cooldown?.Duration ?? this.cooldownDuration;
 
         public bool IsEvolved => this.isEvolved;
 
@@ -111,14 +108,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void Awake()
         {
+            this.Initialize();
+        }
+
+        /// <summary>
+        /// Idempotent setup. Awake calls it in play mode; EditMode tests and tools call it directly.
+        /// </summary>
+        internal void Initialize()
+        {
+            if (this.initialized)
+            {
+                return;
+            }
+
+            this.initialized = true;
             this.damageStat = new Stat { Base = this.damage };
             this.radiusStat = new Stat { Base = this.radius };
             this.damageStat.Changed += this.OnAbilityTuningStatChanged;
             this.radiusStat.Changed += this.OnAbilityTuningStatChanged;
             this.ResolveAbility();
             this.CaptureBaselineCooldown();
-            this.CaptureAuthoredCooldown();
-            this.CaptureBaselineCosts();
             this.ability?.BindCaster(this);
             this.PushAbilityTuningToAbility();
         }
@@ -146,42 +155,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.ResolveAbility();
-            this.CaptureBaselineCosts();
-
-            var manaCost = this.ability?.ManaCost;
-            if (manaCost != null && manaCost.enabled)
-            {
-                if (manaCost.Amount > MinimumCost)
-                {
-                    manaCost.Amount = Mathf.Max(MinimumCost, manaCost.Amount - amount);
-                }
-
-                return;
-            }
-
-            var healthCost = this.ability?.HealthCost;
-            if (healthCost != null && healthCost.enabled && healthCost.Amount > MinimumCost)
-            {
-                healthCost.Amount = Mathf.Max(MinimumCost, healthCost.Amount - amount);
-            }
+            this.ability?.ReduceCost(amount);
         }
 
         public float GetAbilityCostAmount()
         {
             this.ResolveAbility();
-            var manaCost = this.ability?.ManaCost;
-            if (manaCost != null && manaCost.enabled)
-            {
-                return manaCost.Amount;
-            }
-
-            var healthCost = this.ability?.HealthCost;
-            if (healthCost != null && healthCost.enabled)
-            {
-                return healthCost.Amount;
-            }
-
-            return 0f;
+            return this.ability != null ? this.ability.GetCostAmount() : 0f;
         }
 
         public void Evolve(float cooldownReduction)
@@ -194,17 +174,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         {
             this.CaptureBaselineCooldown();
             this.cooldownDuration = Mathf.Max(0f, duration);
-            this.ability?.CooldownCost?.SetDuration(this.cooldownDuration);
+            this.ability?.SetCooldownDuration(this.cooldownDuration);
         }
 
         public void Reset()
         {
             this.CaptureBaselineCooldown();
-            this.CaptureBaselineCosts();
             this.isEvolved = false;
             this.cooldownDuration = Mathf.Max(0f, this.baselineCooldownDuration);
-            this.RestoreAuthoredCooldown();
-            this.ability?.CooldownCost?.ResetCooldown();
+            this.ability?.ResetCosts();
             if (this.damageStat != null)
             {
                 this.damageStat.ClearModifiers();
@@ -217,7 +195,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 this.radiusStat.Base = this.radius;
             }
 
-            this.RestoreBaselineCosts();
             this.PushAbilityTuningToAbility();
         }
 
@@ -241,74 +218,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.baselineCooldownDuration = this.cooldownDuration;
-        }
-
-        private void CaptureAuthoredCooldown()
-        {
-            if (this.ability?.CooldownCost == null)
-            {
-                this.authoredCooldownDuration = -1f;
-                return;
-            }
-
-            this.authoredCooldownDuration = this.ability.CooldownCost.Duration;
-        }
-
-        private void RestoreAuthoredCooldown()
-        {
-            if (this.ability?.CooldownCost == null)
-            {
-                return;
-            }
-
-            var restore = this.authoredCooldownDuration >= 0f
-                ? this.authoredCooldownDuration
-                : this.cooldownDuration;
-            this.ability.CooldownCost.SetDuration(restore);
-        }
-
-        private void CaptureBaselineCosts()
-        {
-            if (this.baselinesCostCaptured)
-            {
-                return;
-            }
-
-            this.ResolveAbility();
-            if (this.ability == null)
-            {
-                return;
-            }
-
-            if (this.ability.ManaCost != null)
-            {
-                this.baselineManaCost = this.ability.ManaCost.Amount;
-            }
-
-            if (this.ability.HealthCost != null)
-            {
-                this.baselineHealthCost = this.ability.HealthCost.Amount;
-            }
-
-            this.baselinesCostCaptured = true;
-        }
-
-        private void RestoreBaselineCosts()
-        {
-            if (!this.baselinesCostCaptured || this.ability == null)
-            {
-                return;
-            }
-
-            if (this.ability.ManaCost != null && this.baselineManaCost >= 0f)
-            {
-                this.ability.ManaCost.Amount = this.baselineManaCost;
-            }
-
-            if (this.ability.HealthCost != null && this.baselineHealthCost >= 0f)
-            {
-                this.ability.HealthCost.Amount = this.baselineHealthCost;
-            }
         }
 
         private void OnAbilityTuningStatChanged()
@@ -369,7 +278,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 DestroyObject(previous.gameObject);
             }
 
-            this.CaptureAuthoredCooldown();
             this.PushAbilityTuningToAbility();
         }
 
@@ -393,8 +301,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             this.ability = this.BootstrapSignaturePulse();
             this.ability.BindCaster(this);
-            this.ability.CooldownCost?.SetDuration(this.cooldownDuration);
-            this.CaptureAuthoredCooldown();
             this.PushAbilityTuningToAbility();
         }
 
@@ -402,7 +308,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public bool TryCast()
         {
             this.ResolveAbility();
-            return this.ability != null && this.ability.TryActivate();
+            return this.ability != null && this.ability.TryCast();
         }
 
         public override void BeforeUpdate(CharacterSimulationContext context)
@@ -435,13 +341,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private void ForceCast()
         {
             this.ResolveAbility();
-            this.ability?.TryActivate();
+            this.ability?.TryCast();
         }
 
         [ContextMenu("Reset Cooldown")]
         public void ResetCooldown()
         {
-            this.ability?.CooldownCost?.ResetCooldown();
+            this.ability?.ResetCooldown();
         }
 
         private void ResolveAbility()
@@ -467,10 +373,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.ability?.BindCaster(this);
-            if (this.authoredCooldownDuration < 0f)
-            {
-                this.CaptureAuthoredCooldown();
-            }
         }
 
         private void EnsureAbilitiesRoot()

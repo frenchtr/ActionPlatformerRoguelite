@@ -48,8 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
 
             cooldown.Configure(caster, bus, 0f);
             ability.AutoBindFromSiblings();
-            ability.BindCaster(caster);
-            SetField(caster, "ability", ability);
+            caster.AdoptAbility(ability);
 
             var inventory = new RelicInventory();
             var host = new FakeHost(inventory, caster);
@@ -69,11 +68,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(inventory.Owns(relic), Is.True);
             Assert.That(abilityGo.GetComponent<ManaCost>(), Is.SameAs(manaCost));
             Assert.That(manaCost.enabled, Is.False);
-            Assert.That(ability.ManaCost, Is.Null);
-            Assert.That(ability.HealthCost, Is.Not.Null);
-            Assert.That(ability.HealthCost.Amount, Is.EqualTo(25f));
+            Assert.That(caster.GetAbilityCostAmount(), Is.EqualTo(25f).Within(0.001f));
 
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(health.Current.Value, Is.EqualTo(75f));
             Assert.That(mana.Current.Value, Is.EqualTo(100f));
 
@@ -111,12 +108,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
 
             cooldown.Configure(caster, bus, 0f);
             ability.AutoBindFromSiblings();
-            ability.BindCaster(caster);
+            caster.AdoptAbility(ability);
 
-            ability.ConvertManaCostToHealthCost();
+            caster.ConvertManaCostToHealthCost();
 
             Assert.That(cooldown.IsReady, Is.True);
-            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(ability.TryCast(), Is.False);
             Assert.That(health.Current.Value, Is.EqualTo(10f));
 
             Object.DestroyImmediate(root);

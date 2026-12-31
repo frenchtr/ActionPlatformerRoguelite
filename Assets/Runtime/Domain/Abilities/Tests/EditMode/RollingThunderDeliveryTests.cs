@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
@@ -42,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             var right = this.CreateRig(1);
             right.Delivery.MaxSegments = 4;
-            Assert.That(right.Ability.TryActivate(), Is.True);
+            Assert.That(right.Ability.TryCast(), Is.True);
 
             Assert.That(right.Delivery.SpawnedCount, Is.EqualTo(4));
             for (var i = 0; i < 4; i++)
@@ -57,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var left = this.CreateRig(-1);
             left.Delivery.MaxSegments = 2;
-            Assert.That(left.Ability.TryActivate(), Is.True);
+            Assert.That(left.Ability.TryCast(), Is.True);
             Assert.That(left.Delivery.SpawnedCenters[0], Is.EqualTo(ExpectedCenter(left.Origin, -1, 0)).Using(Comparer));
             Assert.That(left.Delivery.SpawnedCenters[1], Is.EqualTo(ExpectedCenter(left.Origin, -1, 1)).Using(Comparer));
         }
@@ -68,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var rig = this.CreateRig(1);
             rig.Delivery.MaxActive = 4;
             rig.Delivery.MaxSegments = 6;
-            Assert.That(rig.Ability.TryActivate(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
 
             Assert.That(rig.Snapshot.ActiveCounts, Is.EqualTo(new[] { 1, 2, 3, 4, 4, 4 }));
             var fifth = rig.Snapshot.LiveCenters[4];
@@ -99,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             wallRig.Delivery.MaxSegments = 8;
             var blockedCenter = ExpectedCenter(wallRig.Origin, 1, 3);
             this.CreateSolid(blockedCenter, new Vector3(1f, 4f, 1f), damageable: false);
-            Assert.That(wallRig.Ability.TryActivate(), Is.True);
+            Assert.That(wallRig.Ability.TryCast(), Is.True);
             Assert.That(wallRig.Delivery.SpawnedCount, Is.EqualTo(3));
             Assert.That(wallRig.Ability.State, Is.EqualTo(AbilityState.Idle));
 
@@ -109,7 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 floorRig.Origin + new Vector3(4f, -0.5f, 0f),
                 new Vector3(20f, 1f, 4f),
                 damageable: false);
-            Assert.That(floorRig.Ability.TryActivate(), Is.True);
+            Assert.That(floorRig.Ability.TryCast(), Is.True);
             Assert.That(floorRig.Delivery.SpawnedCount, Is.EqualTo(3));
         }
 
@@ -123,7 +122,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             body.size = new Vector3(1f, 2f, 1f);
             Physics.SyncTransforms();
 
-            Assert.That(rig.Ability.TryActivate(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Delivery.SpawnedCount, Is.EqualTo(3));
         }
 
@@ -137,7 +136,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 new Vector3(0.8f, 1.2f, 0.8f),
                 damageable: true);
 
-            Assert.That(rig.Ability.TryActivate(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Delivery.SpawnedCount, Is.EqualTo(4));
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - Damage).Within(0.001f));
         }
@@ -150,7 +149,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var midpoint = (ExpectedCenter(rig.Origin, 1, 0) + ExpectedCenter(rig.Origin, 1, 1)) * 0.5f;
             var enemy = this.CreateSolid(midpoint, new Vector3(2.5f, 1.2f, 0.8f), damageable: true);
 
-            Assert.That(rig.Ability.TryActivate(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - (Damage * 2f)).Within(0.001f));
         }
 
@@ -165,7 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 new Vector3(0.8f, 1.2f, 0.8f),
                 damageable: true);
 
-            Assert.That(rig.Ability.TryActivate(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Firing));
 
@@ -187,7 +186,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             rig.Delivery.MaxSegments = 4;
             var origin = rig.Origin;
 
-            Assert.That(rig.Ability.TryActivate(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
             rig.Owner.transform.position = origin + new Vector3(30f, 0f, 0f);
             rig.Facing.FacingSign = -1;
             Physics.SyncTransforms();
@@ -204,11 +203,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             rig.Delivery.SpawnInterval = 0f;
             rig.Delivery.MaxSegments = 5;
 
-            Assert.That(rig.Ability.TryActivate(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Delivery.SpawnedCount, Is.EqualTo(5));
             Assert.That(rig.Mana.Current.Value, Is.EqualTo(70f).Within(0.001f));
-            Assert.That(rig.Cooldown.Remaining, Is.EqualTo(3.5f).Within(0.001f));
-            Assert.That(rig.Ability.TryActivate(), Is.False);
+            Assert.That(rig.Ability.Cooldown.Remaining, Is.EqualTo(3.5f).Within(0.001f));
+            Assert.That(rig.Ability.TryCast(), Is.False);
             Assert.That(rig.Mana.Current.Value, Is.EqualTo(70f).Within(0.001f));
         }
 
@@ -217,7 +216,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             var rig = this.CreateRig(1);
             rig.Delivery.MaxSegments = 3;
-            Assert.That(rig.Ability.TryActivate(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Delivery.SpawnedCount, Is.EqualTo(3));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
         }
@@ -320,28 +319,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Delivery = delivery,
                 Facing = facing,
                 Mana = mana,
-                Cooldown = cooldown,
                 Snapshot = snapshot,
             };
         }
 
-        private HealthBehaviour CreateSolid(Vector3 center, Vector3 size, bool damageable)
+        private TestHealthHost CreateSolid(Vector3 center, Vector3 size, bool damageable)
         {
             var go = new GameObject(damageable ? "RollingThunderEnemy" : "RollingThunderSolid");
             this.spawned.Add(go);
             go.transform.position = center;
             var box = go.AddComponent<BoxCollider>();
             box.size = size;
-            HealthBehaviour health = null;
+            TestHealthHost health = null;
             if (damageable)
             {
-                health = go.AddComponent<HealthBehaviour>();
-                if (health.Health == null)
-                {
-                    typeof(HealthBehaviour)
-                        .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
-                        ?.Invoke(health, null);
-                }
+                health = go.AddComponent<TestHealthHost>();
+                health.Init(new SignalBus(), 100f);
             }
 
             Physics.SyncTransforms();
@@ -359,12 +352,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             public GameObject Owner;
             public Vector3 Origin;
-            public Ability Ability;
+            public IAbilityCast Ability;
             public RollingThunderDelivery Delivery;
             public FacingStub Facing;
             public Mana Mana;
-            public CooldownCost Cooldown;
             public CastSnapshot Snapshot;
+        }
+
+        private sealed class TestHealthHost : MonoBehaviour, IHasHealth
+        {
+            public Health Health { get; private set; }
+
+            IHealth IHasHealth.Health => this.Health;
+
+            public Health Init(ISignalBus signalBus, float maximum)
+            {
+                this.Health = new Health(this, signalBus, maximum);
+                this.Health.Reset();
+                return this.Health;
+            }
+
+            private void OnDestroy()
+            {
+                this.Health?.Dispose();
+            }
         }
 
         private sealed class FacingStub : MonoBehaviour, IAbilityFacing
