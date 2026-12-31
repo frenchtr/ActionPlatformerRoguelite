@@ -24,7 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
     {
         private const float MarkerEpsilon = 0.2f;
 
-        public static bool Visible { get; set; } = true;
+        public static bool Visible { get; set; } = false;
 
         private readonly List<IEncounterBudgetDebugSource> sources = new List<IEncounterBudgetDebugSource>();
         private readonly EncounterBudgetDebugSnapshot snapshot = new EncounterBudgetDebugSnapshot();
