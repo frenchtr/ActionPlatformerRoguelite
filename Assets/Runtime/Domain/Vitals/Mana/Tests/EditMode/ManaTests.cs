@@ -82,6 +82,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void Spend_WhenFrozen_LeavesCurrentUnchanged()
+        {
+            var entity = new TestEntity();
+            using var mana = new Mana(entity, null, 50f);
+            mana.IsFrozen = true;
+
+            mana.Spend(new TestSpendSource(), 20f);
+
+            Assert.That(mana.Current.Value, Is.EqualTo(50f));
+        }
+
+        [Test]
         public void Spend_PublishesSpentSignal()
         {
             var entity = new TestEntity();

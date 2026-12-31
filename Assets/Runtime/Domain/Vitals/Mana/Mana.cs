@@ -12,9 +12,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana
         private readonly Stat current;
         private readonly Stat maximum;
         private bool wasDisposed;
+        private bool frozen;
 
         public Stat Current => this.current;
         public Stat Maximum => this.maximum;
+
+        /// <summary>
+        /// Sticky god-mode latch. While true, <see cref="Spend"/> does not reduce current mana.
+        /// </summary>
+        public bool IsFrozen
+        {
+            get => this.frozen;
+            set => this.frozen = value;
+        }
 
         IStat IMana.Current => this.current;
         IStat IMana.Maximum => this.maximum;
@@ -39,6 +49,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana
 
         public void Spend(IManaSpendSource source, float amount)
         {
+            if (this.frozen)
+            {
+                return;
+            }
+
             this.current.Base = Mathf.Clamp(this.current.Base - amount, 0f, this.maximum.Value);
 
             var signal = new SpentSignal()

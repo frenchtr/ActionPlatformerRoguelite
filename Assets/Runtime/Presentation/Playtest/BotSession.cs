@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.Players.PlayerCharacter;
@@ -619,6 +620,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
             if (health != null)
             {
                 health.IsInvulnerable = enabled;
+            }
+
+            var mana = this.player != null
+                ? this.player.GetComponent<ManaBehaviour>()
+                    ?? this.player.GetComponentInChildren<ManaBehaviour>(true)
+                : null;
+            if (mana?.Mana != null)
+            {
+                mana.Mana.IsFrozen = enabled;
             }
 
             this.panel?.SetGodMode(enabled);

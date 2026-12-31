@@ -66,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             return result;
         }
 
-        public static List<IHasHealth> FindOnScreenEnemies(GameObject owner)
+        public static List<IHasHealth> FindOnScreenEnemies(GameObject owner, float viewportMargin = 0f)
         {
             var all = FindEnemies(owner);
             var camera = Camera.main;
@@ -75,6 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return all;
             }
 
+            var margin = Mathf.Max(0f, viewportMargin);
             var visible = new List<IHasHealth>();
             for (var i = 0; i < all.Count; i++)
             {
@@ -85,13 +86,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 }
 
                 var view = camera.WorldToViewportPoint(component.transform.position);
-                if (view.z > 0f && view.x >= 0f && view.x <= 1f && view.y >= 0f && view.y <= 1f)
+                if (view.z > 0f
+                    && view.x >= -margin
+                    && view.x <= 1f + margin
+                    && view.y >= -margin
+                    && view.y <= 1f + margin)
                 {
                     visible.Add(all[i]);
                 }
             }
 
             return visible;
+        }
+
+        public static IHasHealth FindNearestOnScreenInFacing(GameObject owner, float viewportMargin)
+        {
+            if (owner == null)
+            {
+                return null;
+            }
+
+            var facing = FacingSign(owner);
+            var origin = owner.transform.position;
+            IHasHealth best = null;
+            var bestDistance = float.MaxValue;
+            var enemies = FindOnScreenEnemies(owner, viewportMargin);
+            for (var i = 0; i < enemies.Count; i++)
+            {
+                var component = enemies[i] as Component;
+                if (component == null)
+                {
+                    continue;
+                }
+
+                var deltaX = component.transform.position.x - origin.x;
+                if (deltaX * facing < -0.05f)
+                {
+                    continue;
+                }
+
+                var distance = Mathf.Abs(deltaX);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = enemies[i];
+                }
+            }
+
+            return best;
         }
 
         public static IHasHealth FindNearestInFacing(GameObject owner, float range)
@@ -134,13 +176,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public static Vector3 GroundMarkAhead(GameObject owner, float distance)
         {
             var facing = FacingSign(owner);
-            var start = owner.transform.position + new Vector3(facing * distance, 2.5f, 0f);
-            if (Physics.Raycast(start, Vector3.down, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore))
+            var origin = owner != null ? owner.transform.position : Vector3.zero;
+            if (TryGroundAt(owner, origin.x + facing * distance, origin.z, origin.y, out var point))
             {
-                return hit.point;
+                return point;
             }
 
-            return owner.transform.position + new Vector3(facing * distance, 0f, 0f);
+            return origin + new Vector3(facing * distance, 0f, 0f);
+        }
+
+        public static bool TryGroundAt(GameObject owner, float x, float z, float fallbackY, out Vector3 point)
+        {
+            var start = new Vector3(x, fallbackY + 16f, z);
+            var hits = Physics.RaycastAll(start, Vector3.down, 32f, ~0, QueryTriggerInteraction.Ignore);
+            var bestDelta = float.MaxValue;
+            var found = false;
+            point = new Vector3(x, fallbackY, z);
+            for (var i = 0; i < hits.Length; i++)
+            {
+                var hit = hits[i];
+                if (hit.collider == null || hit.normal.y < 0.5f)
+                {
+                    continue;
+                }
+
+                if (owner != null
+                    && (hit.collider.transform == owner.transform
+                        || hit.collider.transform.IsChildOf(owner.transform)))
+                {
+                    continue;
+                }
+
+                if (hit.collider.GetComponentInParent<IHasHealth>() != null)
+                {
+                    continue;
+                }
+
+                var delta = Mathf.Abs(hit.point.y - fallbackY);
+                if (delta < bestDelta)
+                {
+                    bestDelta = delta;
+                    point = hit.point;
+                    found = true;
+                }
+            }
+
+            return found;
         }
 
         public static GameObject MakeMarker(string name, Vector3 position, Vector3 scale, Color color)

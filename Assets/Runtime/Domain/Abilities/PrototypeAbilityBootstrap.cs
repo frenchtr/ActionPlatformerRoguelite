@@ -44,10 +44,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             if (this.caster.EquippedAbilityId != PrototypeAbilityRuntime.SelectedId)
             {
+                PrototypeAbilityRuntime.ClearTransient(this.caster.gameObject);
+                this.caster.ActiveAbility?.CancelCast(includeActive: true);
                 this.EquipSelected();
             }
 
             this.RefreshOverlayDetail();
+            PrototypeAbilityIcons.ApplyToHud();
         }
 
         private void OnGUI()
@@ -55,10 +58,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             const int width = 460;
             GUI.Box(new Rect(12f, 12f, width, 148f), "PROTOTYPE ability verbs");
             GUI.Label(new Rect(24f, 36f, width - 24f, 22f), "Question: do these four verbs feel right in a fight?");
-            GUI.Label(new Rect(24f, 58f, width - 24f, 22f), "[ / ] cycle    Ability button casts    branch prototype/ability-verbs");
-            GUI.Label(new Rect(24f, 80f, width - 24f, 22f), "Selected: " + PrototypeAbilityRuntime.SelectedName);
+            GUI.Label(new Rect(24f, 58f, width - 24f, 22f), "[ / ] cycle    Ability casts    Skyfall aim: left/right");
+            GUI.Label(new Rect(24f, 80f, width - 24f, 22f), "Selected: " + SelectedLabel());
             GUI.Label(new Rect(24f, 102f, width - 24f, 22f), "Phase: " + PrototypeAbilityRuntime.Phase);
             GUI.Label(new Rect(24f, 124f, width - 24f, 22f), PrototypeAbilityRuntime.Detail);
+
+            var icon = PrototypeAbilityIcons.CurrentSprite;
+            if (icon != null && icon.texture != null)
+            {
+                GUI.DrawTexture(new Rect(width + 20f, 12f, 72f, 72f), icon.texture, ScaleMode.ScaleToFit);
+            }
+        }
+
+        private static string SelectedLabel()
+        {
+            if (PrototypeAbilityRuntime.SelectedId != PrototypeAbilityRuntime.ShadowstepId)
+            {
+                return PrototypeAbilityRuntime.SelectedName;
+            }
+
+            return PrototypeAbilityRuntime.ShadowstepStage == PrototypeShadowstepDelivery.StrikeStage
+                ? "Shadowstep — Strike"
+                : "Shadowstep — Veil";
         }
 
         private void HandleCycle()
@@ -96,6 +117,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void EquipSelected()
         {
+            PrototypeAbilityRuntime.ClearTransient(this.caster.gameObject);
+            this.caster.ActiveAbility?.CancelCast(includeActive: true);
             var ability = PrototypeAbilityFactory.Create(
                 PrototypeAbilityRuntime.SelectedId,
                 this.caster.AbilitiesRoot);
@@ -116,7 +139,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             if (ability.ChargeCost != null)
             {
                 PrototypeAbilityRuntime.Detail =
-                    $"charges {ability.ChargeCost.Charges}/{ability.ChargeCost.MaxCharges}  mana {manaText}  stealth={PrototypeAbilityRuntime.HidesPlayerFromEnemies}  x2={PrototypeAbilityRuntime.NextAttackDoubled}";
+                    $"charges {ability.ChargeCost.Charges}/{ability.ChargeCost.MaxCharges}  mana {manaText}  stealth={PrototypeAbilityRuntime.HidesPlayerFromEnemies}";
                 return;
             }
 
@@ -124,7 +147,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             if (PrototypeAbilityRuntime.Phase == "ready" || string.IsNullOrEmpty(PrototypeAbilityRuntime.Detail))
             {
                 PrototypeAbilityRuntime.Detail =
-                    $"cd {cooldown:0.00}  mana {manaText}  stealth={PrototypeAbilityRuntime.HidesPlayerFromEnemies}  x2={PrototypeAbilityRuntime.NextAttackDoubled}";
+                    $"cd {cooldown:0.00}  mana {manaText}  stealth={PrototypeAbilityRuntime.HidesPlayerFromEnemies}  stage={PrototypeAbilityRuntime.ShadowstepStage}";
             }
         }
     }

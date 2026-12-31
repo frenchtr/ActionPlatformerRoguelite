@@ -1,16 +1,19 @@
 using System;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 {
     /// <summary>
-    /// PROTOTYPE Grapple: tether the first enemy ahead, pull them in, stun on arrival.
+    /// PROTOTYPE Grapple: tether the first enemy ahead, suppress and pull them in,
+    /// then weapon-attack for double damage and stun on arrival.
     /// </summary>
     public sealed class PrototypeGrappleDelivery : MonoBehaviour, IAbilityDelivery
     {
         [SerializeField]
-        private float range = 8f;
+        [Tooltip("Viewport padding so enemies just off the screen edge can still be hooked.")]
+        private float screenEdgeMargin = 0.12f;
 
         [SerializeField]
         private float pullSpeed = 22f;
@@ -32,10 +35,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.context = context;
             this.onComplete = onComplete;
             var owner = context?.Owner;
-            this.target = owner != null ? PrototypeAbilityWorld.FindNearestInFacing(owner, this.range) : null;
+            this.target = owner != null
+                ? PrototypeAbilityWorld.FindNearestOnScreenInFacing(owner, this.screenEdgeMargin)
+                : null;
             if (this.target == null)
             {
-                PrototypeAbilityRuntime.SetPhase("grapple-miss", "no enemy in facing range");
+                PrototypeAbilityRuntime.SetPhase("grapple-miss", "no on-screen enemy in facing");
                 onComplete?.Invoke();
                 return;
             }
@@ -62,17 +67,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            var dest = owner.transform.position + Vector3.up * 0f;
+            var facing = PrototypeAbilityWorld.FacingSign(owner);
+            var dest = owner.transform.position + new Vector3(facing * this.arriveDistance, 0f, 0f);
             dest.y = body.transform.position.y;
+            dest.z = body.transform.position.z;
+            PrototypeEnemyLock.Hold(this.target);
             PrototypeEnemyLock.PullToward(this.target, dest, this.pullSpeed, Mathf.Max(0f, deltaTime));
             this.DrawTether(owner.transform.position, body.transform.position);
 
             var distance = Mathf.Abs(body.transform.position.x - owner.transform.position.x);
             PrototypeAbilityRuntime.SetPhase("grapple-pull", $"{TargetName()} dist={distance:0.00}");
-            if (distance <= this.arriveDistance)
+            if (distance <= this.arriveDistance + 0.05f)
             {
-                PrototypeEnemyLock.Stun(this.target, this.stunSeconds);
-                PrototypeAbilityRuntime.SetPhase("grapple-stun", $"{TargetName()} {this.stunSeconds:0.0}s");
+                this.StrikeArrival(owner);
                 this.Finish(stun: true);
             }
         }
@@ -97,6 +104,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.tether.transform.position = mid;
             var length = Mathf.Max(0.2f, Vector3.Distance(from, to));
             this.tether.transform.localScale = new Vector3(length, 0.08f, 0.08f);
+        }
+
+        private void StrikeArrival(GameObject owner)
+        {
+            var body = this.target as Component;
+            var movement = owner.GetComponent<CharacterMovementController>()
+                ?? owner.GetComponentInParent<CharacterMovementController>();
+            if (body != null && movement != null)
+            {
+                movement.SetFacingSign(body.transform.position.x >= owner.transform.position.x ? 1 : -1);
+            }
+
+            PrototypeAbilityRuntime.ArmDoubleAttack(owner);
+            PrototypeAbilityRuntime.PerformWeaponAttack(owner);
+            PrototypeEnemyLock.Stun(this.target, this.stunSeconds);
+            PrototypeAbilityRuntime.SetPhase(
+                "grapple-strike",
+                $"{TargetName()} double hit + stun {this.stunSeconds:0.0}s");
         }
 
         private string TargetName()

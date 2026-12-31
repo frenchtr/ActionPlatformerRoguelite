@@ -112,7 +112,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
             return $"Player damaged to death. dead={health.IsDead}.";
         }
 
-        [Command("player.god", "Toggle or set player invulnerability. Pass 1/0 or omit to toggle.")]
+        [Command("player.god", "Toggle or set player god mode: freeze health and mana. Pass 1/0 or omit to toggle.")]
         [Command("god", "Alias for player.god.")]
         private static string God(int enabled = -1)
         {
@@ -121,16 +121,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 return "Player health not found.";
             }
 
-            if (enabled < 0)
+            var next = enabled < 0 ? !health.IsInvulnerabilityLatched : enabled != 0;
+            health.IsInvulnerable = next;
+            var manaFrozen = false;
+            if (DebugConsolePlayerResolver.TryResolvePlayerMana(out var mana))
             {
-                health.IsInvulnerable = !health.IsInvulnerabilityLatched;
-            }
-            else
-            {
-                health.IsInvulnerable = enabled != 0;
+                mana.IsFrozen = next;
+                manaFrozen = mana.IsFrozen;
             }
 
-            return $"God mode={(health.IsInvulnerabilityLatched ? "on" : "off")} invuln={health.IsInvulnerable}.";
+            return
+                $"God mode={(health.IsInvulnerabilityLatched ? "on" : "off")} " +
+                $"invuln={health.IsInvulnerable} manaFrozen={manaFrozen}.";
         }
 
         [Command("player.gold.add", "Add gold to the in-run wallet.")]

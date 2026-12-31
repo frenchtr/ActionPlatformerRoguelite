@@ -338,6 +338,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             next.BindCaster(this);
             if (previous != null && previous != next)
             {
+                previous.CancelCast(includeActive: true);
                 DestroyObject(previous.gameObject);
             }
 
@@ -360,6 +361,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.ability = null;
             if (previous != null)
             {
+                previous.CancelCast(includeActive: true);
                 DestroyObject(previous.gameObject);
             }
 

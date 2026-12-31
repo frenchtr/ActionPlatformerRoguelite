@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public bool Evaluate(AbilityContext context)
         {
             var mana = ResolveMana(context);
-            return mana != null && mana.Current.Value >= this.amount;
+            return mana != null && (mana.IsFrozen || mana.Current.Value >= this.amount);
         }
 
         public void Commit(AbilityContext context)

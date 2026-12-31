@@ -2,9 +2,37 @@ PROTOTYPE — wipe me. Throwaway branch: prototype/ability-verbs
 
 Question: do Skyfall, Grapple, Shadowstep, and Flickering Waltz feel right in a real fight?
 
+Shadowstep is two-stage:
+- First cast cloaks you: enemies lose you, but a Halo-style camo shader keeps your silhouette visible
+- Stage 1 has a long cooldown so the cloak cannot be spammed
+- Second cast marks the nearest enemy ahead, blinks behind them, and swings your weapon
+- The cloak lasts until it is broken (damage, attack, swap)
+- Losing the cloak returns Shadowstep to the first stage and starts that cooldown
+
+Grapple:
+- Hook the nearest on-screen enemy in facing
+- The enemy is suppressed while pulled in
+- On arrival the player weapon-attacks for double damage and stuns
+
+Flickering Waltz:
+- Blink-strikes stay on the player's XY play plane
+- Hits split across on-screen enemies, nearest first
+- Each blink appears on the far side of the next enemy in that chain
+
+Skyfall:
+- Cast to vanish with i-frames; the player stays in the arena
+- A landing mark appears on the ground; left/right slides it along the surface
+- The camera follows that mark
+- After a short delay you appear above the mark and plunge, accelerating on an exponential curve
+- Impact is a held superhero landing: fall pose, squash, expanding pulse sphere, and camera kick
+- Impact damages and launches enemies away on a slower arc while the landing pose is held
+- Collision and control return only after the player is grounded and the land pose finishes
+
 Play Mode:
 - [ / ] cycle abilities
 - Ability button casts the selected prototype
-- Overlay shows live state
+- Overlay and ability HUD icon show the current verb / Shadowstep stage
+
+Verdict: the four abilities are in a pretty good state. Skyfall, Grapple, Shadowstep, and Flickering Waltz feel right enough in a fight to replace Pulse and Arc. Production rules live in Docs/abilities.md on docs/abilities.
 
 This is not production. Do not merge to main.

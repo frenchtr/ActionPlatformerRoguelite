@@ -36,6 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 }
                 else
                 {
+                    go.GetComponent<CooldownCost>()?.SetDuration(8f);
                     go.AddComponent<PrototypeShadowstepDelivery>();
                 }
             }
