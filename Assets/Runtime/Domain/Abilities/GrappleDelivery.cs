@@ -106,7 +106,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             if (this.owner == null
                 || aimTarget == null
                 || aimTarget.Health == null
-                || aimTarget.Health.IsDead
                 || aimTarget.Health.Current.Value <= 0f)
             {
                 this.Finish();
@@ -148,7 +147,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.onComplete = onComplete ?? this.onComplete;
             if (this.target == null
                 || this.target.Health == null
-                || this.target.Health.IsDead
+                || this.target.Health.Current.Value <= 0f
                 || this.targetTransform == null)
             {
                 this.Finish();
