@@ -79,6 +79,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                     });
                 }
 
+                amount = TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.PrototypeAbilityRuntime.ModifyNextPlayerAttack(source.gameObject, amount);
                 target.Health.TakeDamage(source, amount, null);
                 feedback?.OnHit(wasRiposte);
             }

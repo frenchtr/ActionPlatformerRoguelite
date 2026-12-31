@@ -227,6 +227,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                 }
             }
 
+            if (this.source is Component arrowOwner)
+            {
+                damage = TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.PrototypeAbilityRuntime.ModifyNextPlayerAttack(arrowOwner.gameObject, damage);
+            }
+
             target.Health.TakeDamage(this.source, damage, null);
             this.PublishShake(target);
             this.PlayCue(this.impactCue);

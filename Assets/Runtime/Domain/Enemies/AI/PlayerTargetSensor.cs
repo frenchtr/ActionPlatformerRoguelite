@@ -37,6 +37,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
         {
             get
             {
+                if (TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.PrototypeAbilityRuntime.HidesPlayerFromEnemies)
+                {
+                    return null;
+                }
+
                 if (this.playerTarget == null && this.playerService != null)
                 {
                     var root = this.playerService.Player?.Root;
@@ -83,6 +88,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
         public void Refresh()
         {
             var target = this.PlayerTarget;
+            if (TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.PrototypeAbilityRuntime.HidesPlayerFromEnemies)
+            {
+                target = null;
+            }
+
             var hasTarget = target != null;
             var here = this.transform.position;
 

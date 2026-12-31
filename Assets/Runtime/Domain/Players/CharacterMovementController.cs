@@ -197,6 +197,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
             Simulate(context, this.modules, this.gravity, ref currentVelocity);
 
+            if (TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.PrototypeAbilityRuntime.TryConsumeMotorLock(this.gameObject, ref currentVelocity))
+            {
+                return;
+            }
+
             this.canWallJump = false;
             this.hasWallContact = false;
 

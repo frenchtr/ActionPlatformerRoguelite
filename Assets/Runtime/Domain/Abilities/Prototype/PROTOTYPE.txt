@@ -1,0 +1,10 @@
+PROTOTYPE — wipe me. Throwaway branch: prototype/ability-verbs
+
+Question: do Skyfall, Grapple, Shadowstep, and Flickering Waltz feel right in a real fight?
+
+Play Mode:
+- [ / ] cycle abilities
+- Ability button casts the selected prototype
+- Overlay shows live state
+
+This is not production. Do not merge to main.

@@ -56,6 +56,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
         }
 
+        public void Grant(int amount = 1)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+
+            this.charges = Mathf.Min(this.maxCharges, this.charges + amount);
+            if (this.charges >= this.maxCharges)
+            {
+                this.rechargeRemaining = 0f;
+            }
+        }
+
         public void Tick(float deltaTime)
         {
             if (this.charges >= this.maxCharges)
