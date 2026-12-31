@@ -105,7 +105,7 @@ MonoBehaviour:
         m_Items: []
         m_Title: 
     - rid: 7632098592717275149
-      type: {class: ConversationGraph, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ConversationGraph, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 7632098592717275150
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -304,14 +304,14 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: In
     - rid: 7632098592717275155
-      type: {class: StartNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: StartNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 7632098592717275156
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: The trade
     - rid: 7632098592717275157
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 880576068d6d04317b43f60dfb60731d, type: 2}
     - rid: 7632098592717275158
@@ -413,7 +413,7 @@ MonoBehaviour:
         m_Node:
           rid: 7632098592717275171
     - rid: 7632098592717275163
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 7632098592717275164
       type: {class: 'Constant`1[[UnityEngine.Events.UnityEvent, UnityEngine.CoreModule]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -422,7 +422,7 @@ MonoBehaviour:
           m_PersistentCalls:
             m_Calls:
             - m_Target: {fileID: 11400000, guid: 7a3881c5ba72dd369a7a00639e274609, type: 2}
-              m_TargetAssemblyTypeName: TravisRFrench.ActionPlatformerRoguelite.Application.Event.BoonSwapService, TravisRFrench.ActionPlatformerRoguelite.Application
+              m_TargetAssemblyTypeName: TravisRFrench.ActionPlatformerRoguelite.Application.Events.BoonSwapService, TravisRFrench.ActionPlatformerRoguelite.Application
               m_MethodName: Commit
               m_Mode: 0
               m_Arguments:
@@ -434,7 +434,7 @@ MonoBehaviour:
                 m_BoolArgument: 0
               m_CallState: 2
     - rid: 7632098592717275165
-      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 7632098592717275166
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -445,7 +445,7 @@ MonoBehaviour:
       data:
         m_Value: Done.
     - rid: 7632098592717275168
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 7632098592717275169
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -456,5 +456,5 @@ MonoBehaviour:
       data:
         m_Value: Then keep it.
     - rid: 7632098592717275171
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 

@@ -87,7 +87,7 @@ MonoBehaviour:
         m_Items: []
         m_Title: 
     - rid: 7632098592717275174
-      type: {class: ConversationGraph, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ConversationGraph, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 7632098592717275175
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -209,14 +209,14 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: In
     - rid: 7632098592717275178
-      type: {class: StartNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: StartNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 7632098592717275179
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: Nothing to trade
     - rid: 7632098592717275180
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 880576068d6d04317b43f60dfb60731d, type: 2}
     - rid: 7632098592717275181
@@ -232,5 +232,5 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 7632098592717275184
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 

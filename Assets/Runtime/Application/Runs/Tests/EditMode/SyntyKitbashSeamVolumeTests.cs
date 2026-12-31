@@ -317,7 +317,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Tests.EditMode
         [Test]
         public void Event_EnterSpansCouplers_AndKeepsEventNpc()
         {
-            // Reward Service on the Event NPC still points its wallet field at the wallet script.
+            // Loading the Event prefab still surfaces Unity's wallet script load error.
             LogAssert.Expect(
                 LogType.Error,
                 new Regex("Failed to load '.*MetaCurrencyWallet\\.cs'"));

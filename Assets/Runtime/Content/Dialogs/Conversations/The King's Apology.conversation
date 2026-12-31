@@ -451,7 +451,7 @@ MonoBehaviour:
         m_Items: []
         m_Title: 
     - rid: 6651435344974316288
-      type: {class: ConversationGraph, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ConversationGraph, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316289
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -488,7 +488,7 @@ MonoBehaviour:
         m_Node:
           rid: 6651435344974316290
     - rid: 6651435344974316290
-      type: {class: StartNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: StartNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316428
       type: {class: UserContextNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -1793,7 +1793,7 @@ MonoBehaviour:
           m_Color: {r: 0.20784314, g: 0.22745098, b: 0.2784314, a: 1}
           m_HasUserColor: 0
     - rid: 6651435344974316464
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316465
@@ -1805,10 +1805,10 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435344974316467
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316468
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316469
@@ -1940,10 +1940,10 @@ MonoBehaviour:
         m_Node:
           rid: 6651435350172631050
     - rid: 6651435344974316474
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316475
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316476
@@ -1955,10 +1955,10 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435344974316478
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316479
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316480
@@ -2050,10 +2050,10 @@ MonoBehaviour:
         m_Node:
           rid: 6651435350172631056
     - rid: 6651435344974316484
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316485
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316486
@@ -2065,10 +2065,10 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435344974316488
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316489
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316490
@@ -2160,10 +2160,10 @@ MonoBehaviour:
         m_Node:
           rid: 6651435350172631062
     - rid: 6651435344974316494
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316495
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316496
@@ -2175,10 +2175,10 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435344974316498
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316499
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316500
@@ -2270,10 +2270,10 @@ MonoBehaviour:
         m_Node:
           rid: 6651435350172631068
     - rid: 6651435344974316504
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316505
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316506
@@ -2405,10 +2405,10 @@ MonoBehaviour:
         m_Node:
           rid: 6651435350172631077
     - rid: 6651435344974316511
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316512
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316513
@@ -2420,10 +2420,10 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435344974316515
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316516
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316517
@@ -2515,10 +2515,10 @@ MonoBehaviour:
         m_Node:
           rid: 6651435350172631083
     - rid: 6651435344974316521
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316522
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316523
@@ -2530,10 +2530,10 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435344974316525
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316526
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316527
@@ -2625,10 +2625,10 @@ MonoBehaviour:
         m_Node:
           rid: 6651435350172631089
     - rid: 6651435344974316531
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316532
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316533
@@ -2640,10 +2640,10 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435344974316535
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435344974316536
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435344974316537
@@ -2655,7 +2655,7 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435344974316539
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631040
       type: {class: 'Constant`1[[UnityEngine.Events.UnityEvent, UnityEngine.CoreModule]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2676,7 +2676,7 @@ MonoBehaviour:
                 m_BoolArgument: 0
               m_CallState: 2
     - rid: 6651435350172631041
-      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631042
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2687,7 +2687,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631044
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631045
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2698,7 +2698,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631047
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631048
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2709,7 +2709,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631050
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631051
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2720,7 +2720,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631053
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631054
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2731,7 +2731,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631056
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631057
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2742,7 +2742,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631059
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631060
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2753,7 +2753,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631062
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631063
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2764,7 +2764,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631065
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631066
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2775,7 +2775,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631068
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631069
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2786,7 +2786,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631071
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631072
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2797,7 +2797,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631074
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631075
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2808,7 +2808,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631077
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631078
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2819,7 +2819,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631080
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631081
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2830,7 +2830,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631083
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631084
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2841,7 +2841,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631086
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631087
       type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2852,7 +2852,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 6651435350172631089
-      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: ChoiceNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631090
       type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -2938,7 +2938,7 @@ MonoBehaviour:
       data:
         m_Value: Of course. Nothing is free, not even a little decency.
     - rid: 6651435350172631134
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435350172631135
@@ -2954,7 +2954,7 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435350172631138
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631139
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -3043,7 +3043,7 @@ MonoBehaviour:
                 m_BoolArgument: 0
               m_CallState: 2
     - rid: 6651435350172631142
-      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631143
       type: {class: UserContextNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -3097,7 +3097,7 @@ MonoBehaviour:
       data:
         m_Value: Question His Motives
     - rid: 6651435350172631145
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435350172631146
@@ -3113,7 +3113,7 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435350172631149
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631150
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -3202,7 +3202,7 @@ MonoBehaviour:
                 m_BoolArgument: 0
               m_CallState: 2
     - rid: 6651435350172631153
-      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631154
       type: {class: UserContextNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -3256,7 +3256,7 @@ MonoBehaviour:
       data:
         m_Value: Condemn Him
     - rid: 6651435350172631156
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435350172631157
@@ -3272,7 +3272,7 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435350172631160
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631161
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -3361,7 +3361,7 @@ MonoBehaviour:
                 m_BoolArgument: 0
               m_CallState: 2
     - rid: 6651435350172631164
-      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631165
       type: {class: UserContextNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -3415,7 +3415,7 @@ MonoBehaviour:
       data:
         m_Value: Learn the Secret
     - rid: 6651435350172631167
-      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialog.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs.Speaker, TravisRFrench.ActionPlatformerRoguelite.Domain]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 3f8c1e6a9b2d4c07a5e1d8f04b6c2a91, type: 2}
     - rid: 6651435350172631168
@@ -3431,7 +3431,7 @@ MonoBehaviour:
       data:
         m_Value: 560
     - rid: 6651435350172631171
-      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: BeatNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631172
       type: {class: PlacematModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -3612,7 +3612,7 @@ MonoBehaviour:
                 m_BoolArgument: 0
               m_CallState: 2
     - rid: 6651435350172631179
-      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialog, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
+      type: {class: InvokeNode, ns: TravisRFrench.ActionPlatformerRoguelite.Editor.Dialogs, asm: TravisRFrench.ActionPlatformerRoguelite.Editor}
       data: 
     - rid: 6651435350172631180
       type: {class: PlacematModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
