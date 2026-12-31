@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
             var host = new FakeHost(inventory, evolutions, weapon, ability);
 
-            RunMetaBootstrap.ClearBoonBuild(host);
+            BoonBuild.Clear(BoonBuildParts.FromHost(host));
 
             Assert.AreEqual(0, inventory.Relics.Count);
             Assert.IsFalse(inventory.Owns(relic));
@@ -80,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
 
             Assert.That(move.MoveSpeed.Value, Is.EqualTo(10f).Within(0.001f));
 
-            RunMetaBootstrap.ClearBoonBuild(host);
+            BoonBuild.Clear(BoonBuildParts.FromHost(host));
 
             Assert.That(move.MoveSpeed.Modifiers.Count, Is.EqualTo(0));
             Assert.That(move.MoveSpeed.Value, Is.EqualTo(8f).Within(0.001f));
@@ -105,7 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             Assert.IsFalse(relic.CanApply(host));
             Assert.IsFalse(evolutions.TryAcquire("crimson-arc"));
 
-            RunMetaBootstrap.ClearBoonBuild(host);
+            BoonBuild.Clear(BoonBuildParts.FromHost(host));
 
             Assert.IsTrue(relic.CanApply(host));
             Assert.IsTrue(evolutions.TryAcquire("crimson-arc"));
@@ -134,7 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
                 .With<IVitalRegen>(vitalRegen)
                 .With<IIncomingDamageReduction>(damageReduction);
 
-            RunMetaBootstrap.ClearBoonBuild(host);
+            BoonBuild.Clear(BoonBuildParts.FromHost(host));
 
             Assert.That(scalars.XpGain.Value, Is.EqualTo(1f).Within(0.001f));
             Assert.That(sustainKill.EntryCount, Is.EqualTo(0));
@@ -164,7 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.MetaProgression
             Assert.IsTrue(taken.Contains(offering));
             Assert.IsFalse(offering.CanOffer(host));
 
-            RunMetaBootstrap.ClearBoonBuild(host);
+            BoonBuild.Clear(BoonBuildParts.FromHost(host));
 
             Assert.IsFalse(taken.Contains(offering));
             Assert.IsTrue(offering.CanOffer(host));

@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Gold
                 return;
             }
 
-            var wallet = this.playerService?.Player?.GoldWallet;
+            var wallet = RunGoldAccess.Wallet;
             if (wallet == null)
             {
                 return;

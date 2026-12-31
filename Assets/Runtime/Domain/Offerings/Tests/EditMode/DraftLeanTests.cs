@@ -312,7 +312,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             try
             {
                 Assert.IsTrue(sympathy.IsArmed);
-                RunMetaBootstrap.ClearBoonBuild(host);
+                BoonBuild.Clear(BoonBuildParts.FromPlayer(go));
                 Assert.IsFalse(sympathy.IsArmed);
             }
             finally

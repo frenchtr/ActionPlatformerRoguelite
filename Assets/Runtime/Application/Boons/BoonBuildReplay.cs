@@ -80,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boons
                 return new Result(false, canonical, Array.Empty<string>());
             }
 
-            RunMetaBootstrap.ClearBoonBuild(host);
+            BoonBuild.Clear(BoonBuildParts.FromHost(host));
             RestoreMaximumBases(host, baselineMaxHp, baselineMaxMana);
             StripModifiers(host, sources);
 

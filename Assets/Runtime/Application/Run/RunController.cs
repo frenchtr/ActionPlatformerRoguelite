@@ -12,6 +12,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Core;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
@@ -20,7 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
     /// MonoBehaviour adapter for run lifecycle. Holds serialized wiring and forwards to
     /// <see cref="RunDriver"/>. Process entry lives on the persistent Gameplay scene.
     /// </summary>
-    public sealed class RunController : MonoBehaviour, IRunLifecycle, ISerializationCallbackReceiver
+    public sealed class RunController : MonoBehaviour, IRuns, ISerializationCallbackReceiver
     {
         [Header("Chain")]
         [SerializeField]
@@ -92,17 +93,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 
         public int CurrentChainIndex => this.driver != null ? this.driver.CurrentChainIndex : 0;
 
-        public ModuleStreamer Streamer => this.driver?.Streamer;
+        internal ModuleStreamer Streamer => this.driver?.Streamer;
 
-        /// <summary>Alias for agent scripts / older call sites.</summary>
-        public ModuleStreamer RoomLoader => this.Streamer;
+        internal EncounterChainNavigator Navigator => this.driver?.Navigator;
 
-        public EncounterChainNavigator Navigator => this.driver?.Navigator;
+        public ICrossroadsBranch Crossroads => this.EnsureDriver().Crossroads;
 
-        public EncounterChainDefinition EncounterChainDefinition =>
+        public IGoldWallet GoldWallet => this.EnsureDriver().GoldWallet;
+
+        public IGoldBalanceSource GoldBalance => this.EnsureDriver().GoldBalance;
+
+        internal EncounterChainDefinition EncounterChainDefinition =>
             this.driver?.EncounterChainDefinition ?? this.encounterChainDefinition;
 
-        public RunRoomSequenceRecipe RoomSequenceRecipe =>
+        internal RunRoomSequenceRecipe RoomSequenceRecipe =>
             this.driver?.RoomSequenceRecipe ?? this.roomSequenceRecipe;
 
         private void LateUpdate()
@@ -162,6 +166,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
         public Task RewireSeamAsync()
         {
             return this.EnsureDriver().RewireSeamAsync();
+        }
+
+        public void ResetForNewRun()
+        {
+            this.EnsureDriver().ResetForNewRun();
         }
 
         public Task ReturnHomeAsync()

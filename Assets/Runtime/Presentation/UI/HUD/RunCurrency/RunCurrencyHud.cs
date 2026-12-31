@@ -71,7 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.RunCurrenc
                 return this.goldWallet;
             }
 
-            return this.playerService?.Player?.GoldWallet;
+            return RunGoldAccess.Balance;
         }
     }
 }

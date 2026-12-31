@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Gold
 {
     /// <summary>
     /// Player-owned in-run gold. Mirrors <c>HealthBehaviour</c>: thin MB over plain <see cref="GoldWallet"/>.
-    /// Exposed to consumers via <see cref="PlayerCharacter.IPlayer.GoldWallet"/>.
+    /// Runs binds this wallet through <see cref="RunGoldAccess"/>.
     /// </summary>
     public sealed class GoldWalletBehaviour : MonoBehaviour, IGoldWallet, IGoldBalanceSource
     {
@@ -30,6 +30,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Gold
         private void Awake()
         {
             this.EnsureWallet();
+        }
+
+        private void OnEnable()
+        {
+            RunGoldAccess.Bind(this, this);
+        }
+
+        private void OnDisable()
+        {
+            RunGoldAccess.Unbind(this);
         }
 
         private GoldWallet EnsureWallet()

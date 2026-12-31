@@ -182,10 +182,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop
 
         private IGoldWallet ResolveWallet()
         {
-            var fromPlayer = this.playerService?.Player?.GoldWallet;
-            if (fromPlayer != null)
+            var fromRuns = RunGoldAccess.Wallet;
+            if (fromRuns != null)
             {
-                return fromPlayer;
+                return fromRuns;
             }
 
             if (this.runMetaBootstrap != null)

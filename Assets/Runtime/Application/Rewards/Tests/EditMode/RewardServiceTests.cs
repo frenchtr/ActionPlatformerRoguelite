@@ -290,6 +290,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var rewards = CreateService(bus, null);
+            RunGoldAccess.Clear();
             LogAssert.Expect(LogType.Warning, "[Reward] No player gold to grant.");
 
             try
@@ -378,6 +379,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             var service = ScriptableObject.CreateInstance<ScriptablePlayerService>();
             service.Bind(player);
             SetField(rewards, "playerService", service);
+            RunGoldAccess.Bind(wallet, wallet);
             return player;
         }
 
@@ -449,6 +451,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
 
             if (root != null)
             {
+                var wallet = root.GetComponent<GoldWalletBehaviour>();
+                if (wallet != null)
+                {
+                    RunGoldAccess.Unbind(wallet);
+                }
+
                 Object.DestroyImmediate(root);
             }
         }

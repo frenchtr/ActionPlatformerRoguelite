@@ -7,8 +7,10 @@ using TravisRFrench.ActionPlatformerRoguelite.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
 using ExperienceModel = TravisRFrench.ActionPlatformerRoguelite.Domain.Experience.Experience;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
@@ -31,10 +33,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
     /// Plain run lifecycle orchestrator: session/meta/tracker, chain advance, hub chrome,
     /// and composition of window / seam / death / rebase collaborators.
     /// </summary>
-    public sealed class RunDriver : IRunLifecycle
+    public sealed class RunDriver : IRuns
     {
         private readonly EncounterChainNavigator navigator;
         private readonly EncounterWindowCoordinator window;
+        private readonly CrossroadsBranchFlow crossroads;
+        private readonly RunResetCoordinator resetCoordinator = new();
         private readonly ChainSeamCoordinator seam;
         private readonly EncounterChainGenerator chainGenerator;
         private readonly RestoreHubOnDeathFlow restoreOnDeath;
@@ -66,6 +70,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 
             this.navigator = new EncounterChainNavigator();
             this.window = new EncounterWindowCoordinator(this.navigator);
+            this.crossroads = new CrossroadsBranchFlow(
+                () => this.window.Streamer,
+                () => this.navigator,
+                () => this.window.EncounterChainDefinition,
+                () => this.chainGenerator.Recipe,
+                this.RewireSeamAsync);
             this.chainGenerator = new EncounterChainGenerator();
             this.seam = new ChainSeamCoordinator(
                 this.navigator,
@@ -138,9 +148,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
 
         public int CurrentChainIndex => this.navigator.CurrentChainIndex;
 
-        public ModuleStreamer Streamer => this.window.Streamer;
+        internal ModuleStreamer Streamer => this.window.Streamer;
 
-        public EncounterChainNavigator Navigator => this.navigator;
+        internal EncounterChainNavigator Navigator => this.navigator;
+
+        public ICrossroadsBranch Crossroads => this.crossroads;
+
+        public IGoldWallet GoldWallet => RunGoldAccess.Wallet ?? this.ResolveGoldWallet();
+
+        public IGoldBalanceSource GoldBalance =>
+            RunGoldAccess.Balance ?? this.ResolveGoldWallet() as IGoldBalanceSource;
 
         public EncounterChainDefinition EncounterChainDefinition => this.window.EncounterChainDefinition;
 
@@ -557,6 +574,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
             }
         }
 
+        public void ResetForNewRun()
+        {
+            this.ApplyMetaUpgradesForNewRun();
+        }
+
         private void ApplyMetaUpgradesForNewRun()
         {
             this.resolveDependencies();
@@ -566,14 +588,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
                 .FindAnyObjectByType<RunUiResetReceiver>(FindObjectsInactive.Include)
                 ?.ClearForNewRun();
 
-            if (this.runMetaBootstrap == null)
+            var gold = this.ResolveGoldWallet();
+            if (gold != null)
             {
-                Debug.LogWarning(
-                    "[RunDriver] RunMetaBootstrap missing — owned meta upgrades will not apply this run.");
+                RunGoldAccess.Bind(gold, gold as IGoldBalanceSource);
+            }
+
+            this.resetCoordinator.ResetForNewRun(
+                resetGold: () => gold?.Reset(),
+                resetShops: () => this.runMetaBootstrap?.ClearShopStock(),
+                resetBoons: () => new BoonsClear().ResetForNewRun(),
+                resetOfferings: () => { },
+                resetExperience: () => this.ResetExperience(),
+                resetVitals: () => this.runMetaBootstrap?.ResetVitalsForNewRun(),
+                applyHomes: () =>
+                {
+                    if (this.runMetaBootstrap == null)
+                    {
+                        Debug.LogWarning(
+                            "[RunDriver] RunMetaBootstrap missing — owned meta upgrades will not apply this run.");
+                        return;
+                    }
+
+                    this.runMetaBootstrap.ApplyForNewRun();
+                });
+        }
+
+        private IGoldWallet ResolveGoldWallet()
+        {
+            if (this.playerRoot == null)
+            {
+                return RunGoldAccess.Wallet;
+            }
+
+            var wallet = this.playerRoot.GetComponent<GoldWalletBehaviour>()
+                ?? this.playerRoot.GetComponentInChildren<GoldWalletBehaviour>(true);
+            return wallet;
+        }
+
+        private void ResetExperience()
+        {
+            if (this.playerRoot == null)
+            {
                 return;
             }
 
-            this.runMetaBootstrap.ApplyForNewRun();
+            var experience = this.playerRoot.GetComponent<ExperienceBehaviour>()
+                ?? this.playerRoot.GetComponentInChildren<ExperienceBehaviour>(true);
+            experience?.Experience?.Reset();
         }
 
         private async Task AdvanceToIndexAsync(int newIndex)
@@ -1003,8 +1065,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
                 return 0;
             }
 
-            var wallet = this.playerRoot.GetComponent<GoldWalletBehaviour>()
-                ?? this.playerRoot.GetComponentInChildren<GoldWalletBehaviour>(true);
+            var wallet = this.GoldWallet;
             return wallet != null ? wallet.Balance : 0;
         }
 

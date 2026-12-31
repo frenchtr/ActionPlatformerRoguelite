@@ -3,8 +3,8 @@ using System;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Gold
 {
     /// <summary>
-    /// In-run gold balance. Owned by the player (<c>GoldWalletBehaviour</c>); seeded by meta starting-gold upgrades.
-    /// Shop spend and room-clear grants resolve the same instance via <c>ScriptablePlayerService</c>.
+    /// In-run gold balance. Runs owns the wallet; Homes seeds starting-gold upgrades after reset.
+    /// Shop spend and room-clear grants resolve the same instance via <c>RunGoldAccess</c>.
     /// </summary>
     public sealed class GoldWallet : IGoldWallet, IGoldBalanceSource
     {
