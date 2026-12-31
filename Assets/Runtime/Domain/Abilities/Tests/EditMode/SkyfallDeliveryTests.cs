@@ -227,7 +227,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Delivery.HasActiveMark, Is.True);
             Assert.That(rig.Health.Health.IsInvulnerable, Is.True);
 
-            Assert.That(rig.Ability.CancelCast(includeActive: true), Is.True);
+            Assert.That(rig.Ability.Cancel(includeActive: true), Is.True);
 
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Idle));

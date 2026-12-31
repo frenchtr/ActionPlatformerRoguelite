@@ -263,7 +263,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Health.IsInvulnerable, Is.True);
             Assert.That(rig.Owner.transform.position, Is.EqualTo(rig.Origin + new Vector3(4f + SideOffset, 0f, 0f)).Using(Comparer));
 
-            Assert.That(rig.Ability.CancelCast(includeActive: true), Is.True);
+            Assert.That(rig.Ability.Cancel(includeActive: true), Is.True);
 
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(rig.Owner.transform.position, Is.EqualTo(rig.Origin).Using(Comparer));
