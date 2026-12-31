@@ -59,6 +59,7 @@ Keep invariants in sync across all three. Change numbers here first, then update
 ### Side-view massing
 
 - Depth (Z) is a readability rail, not a playground. Keep playable collision thin and consistent so the camera and combat stay honest.
+- Ability teleports, pulls, blinks, and plunges stay on the XY play plane. See [`abilities.md`](./abilities.md).
 - Floors should read as continuous bands the player can parse at a glance.
 - Silhouette beats detail: a three-box room that plays well beats ornate geometry that muddies hitboxes.
 

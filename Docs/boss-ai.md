@@ -79,6 +79,14 @@ All three prefabs run `EntityShellGraph.asset` and carry `AIEntityInstanceConfig
 - **`Elite.prefab`**: `BrainGraph = Assets/Runtime/Content/Encounters/Elite/EliteBrain.asset` (low-health pressure overrides falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = LeapSlamBehaviour`; verbs: `MeleeSlashBehaviour`, `ChargeAttackBehaviour`, `GroundSlamBehaviour`, `LeapSlamBehaviour`; 2-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 50% HP).
 - **`Boss.prefab`**: `BrainGraph = Assets/Runtime/Content/Encounters/Boss/BossBrain.asset` (`PhaseThree` mid-range `RangedPressureTactic` + far-range `RangedPressureTactic` falling through to `AggressiveArchetype`), `IdleVerb = null`, `PhaseTransitionVerb = SlamBarrageBehaviour`; verbs: all Elite verbs plus `SlamBarrageBehaviour`, `BeamAttackBehaviour`, and `WarpBehaviour`; 3-phase `CombatPhaseProfile` (`PhaseOne` -> `PhaseTwo` at 66% -> `PhaseThree` at 33%); gated by `BossEncounterActivator`.
 
+## Player Ability states
+
+Horde, Elite, and Boss all yield to the same Ability states. Verb rules: [`abilities.md`](./abilities.md).
+
+- A cloaked player is hidden from enemy targeting and movement. The camera still sees the camo silhouette.
+- A Grapple-suppressed enemy stops attacking and moving under its own AI until the pull and arrival hit finish.
+- Skyfall knockback and stun interrupt the current enemy verb long enough for the launch or stun to read.
+
 ## Instance Config & Squad Coordination
 
 - **`AIEntityInstanceConfig`** (`[DefaultExecutionOrder(-60)]`): Holds per-prefab / per-instance overrides (`BrainGraph`, `PhaseTransitionVerb`, `IdleVerb`, `SupportVerb`, `DetonateVerb`, `AggroDetectionRange`, `MeleeAttackRange`, `LongAttackRange`, `LowHealthThreshold`, `RecoveryRestDuration`) and pushes them into `BehaviorGraphAgent` on `Awake`/`OnEnable`/`Start` or dynamically via `ApplyOverrides(...)`.
