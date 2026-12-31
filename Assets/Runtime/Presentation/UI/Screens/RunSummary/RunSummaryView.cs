@@ -29,10 +29,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.RunSum
         [SerializeField]
         private Button closeButton;
         private readonly List<GameObject> spawnedRows = new();
-        
+
         public event Action ContinueEndlessClicked;
         public event Action CloseClicked;
-        
+
         private void Awake()
         {
             if (this.root == null)

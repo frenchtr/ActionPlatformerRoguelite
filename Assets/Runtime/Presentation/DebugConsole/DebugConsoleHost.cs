@@ -469,6 +469,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
 
             this.systemLayerOwned = false;
         }
-        
+
     }
 }

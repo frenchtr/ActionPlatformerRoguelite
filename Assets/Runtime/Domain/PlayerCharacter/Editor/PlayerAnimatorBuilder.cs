@@ -10,12 +10,12 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Editor.PlayerCharacter
 {
     /// <summary>
-        /// Builds the player Mecanim graph. Locomotion stays on the base layer. Swing and
-        /// block stay on the masked upper body. The bow plays that same swing on a synced
-        /// arms layer so the clip cannot yaw the spine off the play axis. Each clip state
-        /// is a sub-state whose entry order is WeaponType: Knight, Swordsman, Hammer,
-        /// 2 Handed, then Archer.
-        /// </summary>
+    /// Builds the player Mecanim graph. Locomotion stays on the base layer. Swing and
+    /// block stay on the masked upper body. The bow plays that same swing on a synced
+    /// arms layer so the clip cannot yaw the spine off the play axis. Each clip state
+    /// is a sub-state whose entry order is WeaponType: Knight, Swordsman, Hammer,
+    /// 2 Handed, then Archer.
+    /// </summary>
     public static class PlayerAnimatorBuilder
     {
         public const string ControllerPath = "Assets/Runtime/Content/PlayerCharacter/PlayerCharacter.controller";

@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.HealthBar
         private const int DeniedFlashCount = 3;
 
         private Sequence deniedFlash;
-        
+
         public void AnimateTo(float percentage)
         {
             percentage = Mathf.Clamp01(percentage);

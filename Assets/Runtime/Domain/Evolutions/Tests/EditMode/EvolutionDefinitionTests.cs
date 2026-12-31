@@ -260,7 +260,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Evolutions
 
             public IAbilityCooldown Cooldown => null;
             public float CooldownDuration => this.duration;
-            
+
             public IStat Damage { get; } = null;
 
             public IStat Radius { get; } = null;

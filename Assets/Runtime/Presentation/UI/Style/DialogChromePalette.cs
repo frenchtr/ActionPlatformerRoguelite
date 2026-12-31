@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Style
 {
-        /// <summary>
-        /// Shared colors for panels, frames, and screens.
-        /// </summary>
+    /// <summary>
+    /// Shared colors for panels, frames, and screens.
+    /// </summary>
     public static class DialogChromePalette
     {
         public static readonly Color Panel = Hex(0x14, 0x11, 0x0E, 0.98f);
