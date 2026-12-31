@@ -65,12 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         public void Equip_Arc_UsesTheSharedRadiusAsForwardReach()
         {
             var caster = CreateCaster();
-            if (caster.Radius == null)
-            {
-                typeof(AbilityCasterModule)
-                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(caster, null);
-            }
+            caster.Initialize();
 
             var catalog = AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(
                 "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset");

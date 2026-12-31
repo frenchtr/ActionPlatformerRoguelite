@@ -604,7 +604,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                 ended = true;
             }
 
-            if (this.ability != null && this.ability.CancelCast(context.CancelWeaponCast == WeaponCastCancel.All))
+            if (this.ability != null && this.ability.Cancel(context.CancelWeaponCast == WeaponCastCancel.All))
             {
                 ended = true;
             }

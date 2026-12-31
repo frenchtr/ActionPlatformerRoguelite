@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// <summary>
     /// Orchestrates the cast pipeline for a composed ability GameObject.
     /// </summary>
-    public class Ability : MonoBehaviour
+    public class Ability : MonoBehaviour, IAbilityCast
     {
         [SerializeField]
         private AbilityTrigger trigger;
@@ -63,47 +63,68 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private float stateTimeRemaining;
         private bool subscribed;
         private bool cachesBuilt;
+        private CooldownCost cooldownCost;
+        private ChargeCost chargeCost;
+        private ManaCost manaCost;
+        private HealthCost healthCost;
+        private bool baselinesCaptured;
+        private float authoredCooldownDuration = -1f;
+        private float baselineManaCost = -1f;
+        private float baselineHealthCost = -1f;
 
         public AbilityState State => this.state;
 
         /// <summary>
+        /// Cooldown readout for the HUD and loadout. Null when the Ability is gated by charges.
+        /// </summary>
+        public IAbilityCooldown Cooldown
+        {
+            get
+            {
+                this.EnsureWired();
+                return this.cooldownCost;
+            }
+        }
+
+        /// <summary>
         /// Seconds left in windup or recovery. The active hit keeps its own clock on the delivery.
         /// </summary>
-        public float PhaseTimeRemaining =>
+        internal float PhaseTimeRemaining =>
             this.state == AbilityState.Windup || this.state == AbilityState.Recovery
                 ? Mathf.Max(0f, this.stateTimeRemaining)
                 : 0f;
 
-        public AbilityTrigger Trigger => this.trigger;
+        internal AbilityTrigger Trigger => this.trigger;
 
-        public CooldownCost CooldownCost { get; private set; }
+        internal IAbilityCharges Charges
+        {
+            get
+            {
+                this.EnsureWired();
+                return this.chargeCost;
+            }
+        }
 
-        public ChargeCost ChargeCost { get; private set; }
-
-        public ManaCost ManaCost { get; private set; }
-
-        public HealthCost HealthCost { get; private set; }
-
-        public AbilityContext Context => this.context;
+        internal AbilityContext Context => this.context;
 
         /// <summary>
         /// Cast owner when no <see cref="AbilityCasterModule"/> is bound.
         /// Weapon equip points this at the weapon root.
         /// </summary>
-        public GameObject OwnerOverride { get; set; }
+        internal GameObject OwnerOverride { get; set; }
 
-        public void BindCaster(AbilityCasterModule module)
+        internal void BindCaster(AbilityCasterModule module)
         {
             this.caster = module;
             this.EnsureWired();
-            if (this.CooldownCost != null && module != null)
+            if (this.cooldownCost != null && module != null)
             {
-                this.CooldownCost.Configure(module, module.SignalBus, this.CooldownCost.Duration);
+                this.cooldownCost.Configure(module, module.SignalBus, this.cooldownCost.Duration);
             }
 
-            if (this.ChargeCost != null && module != null)
+            if (this.chargeCost != null && module != null)
             {
-                this.ChargeCost.BindHud(module, module.SignalBus);
+                this.chargeCost.BindHud(module, module.SignalBus);
             }
         }
 
@@ -111,15 +132,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         /// Swaps <see cref="ManaCost"/> for <see cref="HealthCost"/> using the current mana amount.
         /// Cooldown and other costs stay wired.
         /// </summary>
-        public void ConvertManaCostToHealthCost()
+        internal void ConvertManaCostToHealthCost()
         {
             this.EnsureWired();
+            this.CaptureBaselines();
 
-            var amount = this.ManaCost != null ? this.ManaCost.Amount : 25f;
+            var manaCost = this.manaCost ?? this.GetComponent<ManaCost>();
+            var amount = manaCost != null ? manaCost.Amount : 25f;
             var healthCost = this.GetComponent<HealthCost>() ?? this.gameObject.AddComponent<HealthCost>();
             healthCost.Amount = amount;
-
-            var manaCost = this.ManaCost ?? this.GetComponent<ManaCost>();
             this.conditionComponents = ReplaceCostComponent(this.conditionComponents, manaCost, healthCost);
             this.costComponents = ReplaceCostComponent(this.costComponents, manaCost, healthCost);
 
@@ -143,9 +164,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         /// Swaps the authored <see cref="ManaCost"/> for <see cref="HealthCost"/> without destroying it.
         /// Passing <c>false</c> puts the mana cost back in the cast pipeline.
         /// </summary>
-        public void SetSpendsHealthInsteadOfMana(bool spendHealth)
+        internal void SetSpendsHealthInsteadOfMana(bool spendHealth)
         {
             this.EnsureWired();
+            this.CaptureBaselines();
 
             var manaCost = this.GetComponent<ManaCost>();
             if (spendHealth)
@@ -181,6 +203,93 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             this.cachesBuilt = false;
             this.RebuildCaches();
+        }
+
+        internal void SetCooldownDuration(float duration)
+        {
+            this.EnsureWired();
+            this.cooldownCost?.SetDuration(Mathf.Max(0f, duration));
+        }
+
+        internal void ResetCooldown()
+        {
+            this.EnsureWired();
+            this.cooldownCost?.ResetCooldown();
+        }
+
+        /// <summary>
+        /// Restores the authored cooldown duration, clears the cooldown timer,
+        /// and puts the authored mana and health cost amounts back.
+        /// </summary>
+        internal void ResetCosts()
+        {
+            this.EnsureWired();
+            if (this.cooldownCost != null)
+            {
+                if (this.authoredCooldownDuration >= 0f)
+                {
+                    this.cooldownCost.SetDuration(this.authoredCooldownDuration);
+                }
+
+                this.cooldownCost.ResetCooldown();
+            }
+
+            if (this.manaCost != null && this.baselineManaCost >= 0f)
+            {
+                this.manaCost.Amount = this.baselineManaCost;
+            }
+
+            if (this.healthCost != null && this.baselineHealthCost >= 0f)
+            {
+                this.healthCost.Amount = this.baselineHealthCost;
+            }
+        }
+
+        internal void ReduceCost(float amount)
+        {
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            this.EnsureWired();
+            this.CaptureBaselines();
+            if (this.manaCost != null && this.manaCost.enabled)
+            {
+                if (this.manaCost.Amount > AbilityCasterModule.MinimumCost)
+                {
+                    this.manaCost.Amount = Mathf.Max(
+                        AbilityCasterModule.MinimumCost,
+                        this.manaCost.Amount - amount);
+                }
+
+                return;
+            }
+
+            if (this.healthCost != null
+                && this.healthCost.enabled
+                && this.healthCost.Amount > AbilityCasterModule.MinimumCost)
+            {
+                this.healthCost.Amount = Mathf.Max(
+                    AbilityCasterModule.MinimumCost,
+                    this.healthCost.Amount - amount);
+            }
+        }
+
+        internal float GetCostAmount()
+        {
+            this.EnsureWired();
+            if (this.manaCost != null && this.manaCost.enabled)
+            {
+                return this.manaCost.Amount;
+            }
+
+            if (this.healthCost != null && this.healthCost.enabled)
+            {
+                return this.healthCost.Amount;
+            }
+
+            return 0f;
         }
 
         private void Awake()
@@ -249,12 +358,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
         }
 
-        public bool CanActivate()
+        internal bool CanActivate()
         {
             return this.PassesConditions(reportDenial: false);
         }
 
-        public bool TryActivate()
+        public bool TryCast()
         {
             if (this.state != AbilityState.Idle)
             {
@@ -289,7 +398,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             return true;
         }
 
-        public void RequestStop()
+        internal void RequestStop()
         {
             if (this.state == AbilityState.Windup)
             {
@@ -307,7 +416,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         /// Ends windup or recovery this frame. The active hit ends only when
         /// <paramref name="includeActive"/> is set, and a cancelled delivery does not enter recovery.
         /// </summary>
-        public bool CancelCast(bool includeActive)
+        public bool Cancel(bool includeActive)
         {
             this.EnsureWired();
             if (this.state == AbilityState.Idle)
@@ -347,7 +456,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             return true;
         }
 
-        public void ResolveTargets(AbilityContext ctx)
+        internal void ResolveTargets(AbilityContext ctx)
         {
             ctx.Phase = AbilityPhase.Resolving;
             for (var i = 0; i < this.resolvers.Count; i++)
@@ -357,9 +466,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         }
 
         /// <summary>
+        /// Binds channel-tick gates. Prefab wiring uses the serialized arrays;
+        /// this is the code seam for tests and tools that build an Ability in code.
+        /// </summary>
+        internal void BindChannelTickComponents(
+            MonoBehaviour[] conditionComponents,
+            MonoBehaviour[] costComponents)
+        {
+            this.channelTickConditionComponents = conditionComponents ?? System.Array.Empty<MonoBehaviour>();
+            this.channelTickCostComponents = costComponents ?? System.Array.Empty<MonoBehaviour>();
+            this.cachesBuilt = false;
+            this.RebuildCaches();
+        }
+
+        /// <summary>
         /// Auto-binds serialized phase component arrays from sibling components when left empty.
         /// </summary>
-        public void AutoBindFromSiblings()
+        internal void AutoBindFromSiblings()
         {
             if (this.trigger == null)
             {
@@ -590,7 +713,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void OnTriggered()
         {
-            this.TryActivate();
+            this.TryCast();
         }
 
         private void OnStopped()
@@ -647,10 +770,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.channelTickCosts.Clear();
             this.channelTickConditions.Clear();
             this.tickables.Clear();
-            this.CooldownCost = null;
-            this.ChargeCost = null;
-            this.ManaCost = null;
-            this.HealthCost = null;
+            this.cooldownCost = null;
+            this.chargeCost = null;
+            this.manaCost = null;
+            this.healthCost = null;
             this.delivery = null;
 
             Collect(this.conditionComponents, this.conditions);
@@ -678,24 +801,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             {
                 if (this.costs[i] is CooldownCost cooldown)
                 {
-                    this.CooldownCost = cooldown;
+                    this.cooldownCost = cooldown;
                 }
 
                 if (this.costs[i] is ChargeCost charge)
                 {
-                    this.ChargeCost = charge;
+                    this.chargeCost = charge;
                 }
 
                 if (this.costs[i] is ManaCost mana)
                 {
-                    this.ManaCost = mana;
+                    this.manaCost = mana;
                 }
 
                 if (this.costs[i] is HealthCost health)
                 {
-                    this.HealthCost = health;
+                    this.healthCost = health;
                 }
             }
+
+            this.CaptureBaselines();
 
             CollectTickables(this.trigger);
             CollectTickables(this.conditionComponents);
@@ -712,6 +837,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             this.cachesBuilt = true;
             this.SubscribeTrigger();
+        }
+
+        private void CaptureBaselines()
+        {
+            if (this.cooldownCost != null && this.authoredCooldownDuration < 0f)
+            {
+                this.authoredCooldownDuration = this.cooldownCost.Duration;
+            }
+
+            if (this.baselinesCaptured)
+            {
+                return;
+            }
+
+            if (this.manaCost != null)
+            {
+                this.baselineManaCost = this.manaCost.Amount;
+            }
+
+            if (this.healthCost != null)
+            {
+                this.baselineHealthCost = this.healthCost.Amount;
+            }
+
+            this.baselinesCaptured = true;
         }
 
         private void CollectTickables(MonoBehaviour behaviour)
