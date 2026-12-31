@@ -46,9 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.Tests.E
         private sealed class FakePlayer : MonoBehaviour, IPlayer
         {
             public Transform Root => this.transform;
-            public HealthBehaviour Health => null;
-            public RunHostBehaviour RunHost => null;
-            public GoldWalletBehaviour GoldWallet => null;
+            public bool IsDefeated => false;
         }
     }
 }

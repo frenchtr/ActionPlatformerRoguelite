@@ -35,7 +35,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.ScreenShake.Tests
             this.playerGo = new GameObject("Player");
             this.playerHealth = this.playerGo.AddComponent<HealthBehaviour>();
             this.player = this.playerGo.AddComponent<FakePlayer>();
-            this.player.Health = this.playerHealth;
             this.playerService.Bind(this.player);
         }
 
@@ -290,11 +289,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.ScreenShake.Tests
         {
             public Transform Root => this.transform;
 
-            public HealthBehaviour Health { get; set; }
-
-            public RunHostBehaviour RunHost => null;
-
-            public GoldWalletBehaviour GoldWallet => null;
+            public bool IsDefeated => false;
         }
 
         private sealed class FakePlayerDamageSource : MonoBehaviour, IDamageSource

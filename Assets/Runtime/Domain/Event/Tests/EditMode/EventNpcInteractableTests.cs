@@ -258,7 +258,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 SetField(npc, "signalBus", bus);
                 SetField(npc, "uiService", service);
                 SetField(npc, "offeringPool", pool);
-                SetField(npc, "rewardService", rewards);
                 SetField(npc, "conversation", conversation);
 
                 var clears = 0;
@@ -354,7 +353,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 SetField(npc, "signalBus", bus);
                 SetField(npc, "uiService", service);
                 SetField(npc, "offeringPool", pool);
-                SetField(npc, "rewardService", rewards);
                 SetField(npc, "conversation", conversation);
 
                 var clears = 0;
@@ -395,6 +393,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             var rewards = ScriptableObject.CreateInstance<RewardService>();
             SetField(rewards, "signalBus", bus);
             rewards.BindPool(pool);
+            RewardsAccess.Bind(rewards);
             return rewards;
         }
 

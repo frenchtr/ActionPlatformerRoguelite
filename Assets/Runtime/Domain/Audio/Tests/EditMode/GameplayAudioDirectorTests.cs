@@ -927,11 +927,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
 
             public Transform Root => this.Health.transform;
 
+            public bool IsDefeated => false;
+
             public HealthBehaviour Health { get; }
-
-            public RunHostBehaviour RunHost => null;
-
-            public GoldWalletBehaviour GoldWallet => null;
         }
     }
 }

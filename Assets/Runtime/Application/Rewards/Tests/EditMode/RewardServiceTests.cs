@@ -472,9 +472,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
 
             public Transform Root { get; }
 
-            public HealthBehaviour Health { get; }
+            public bool IsDefeated =>
+                this.Health != null && this.Health.Health != null && this.Health.Health.IsDead;
 
-            public RunHostBehaviour RunHost => null;
+            public HealthBehaviour Health { get; }
 
             public GoldWalletBehaviour GoldWallet { get; }
         }
