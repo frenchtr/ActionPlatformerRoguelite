@@ -107,6 +107,77 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void ManaCost_WhenManaFrozen_CastsEvenWhenManaTooLow_AndDoesNotSpend()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            mana.Spend(null, 90f);
+            mana.IsFrozen = true;
+            var caster = root.AddComponent<AbilityCasterModule>();
+            var abilityGo = new GameObject("SignaturePulse");
+            abilityGo.transform.SetParent(root.transform);
+
+            var ability = abilityGo.AddComponent<Ability>();
+            abilityGo.AddComponent<PressTrigger>();
+            var cooldown = abilityGo.AddComponent<CooldownCost>();
+            var manaCost = abilityGo.AddComponent<ManaCost>();
+            manaCost.Amount = 25f;
+            abilityGo.AddComponent<SelfAim>();
+            abilityGo.AddComponent<SphereAoEResolver>();
+            abilityGo.AddComponent<InstantDelivery>();
+            abilityGo.AddComponent<DamageEffect>();
+
+            cooldown.Configure(caster, bus, 0f);
+            ability.AutoBindFromSiblings();
+            ability.BindCaster(caster);
+
+            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(mana.Current.Value, Is.EqualTo(10f));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void ManaCost_WhenUnfrozenAfterFreeze_SpendsManaAgain()
+        {
+            var bus = new SignalBus();
+            var root = new GameObject("Caster");
+            var manaHost = root.AddComponent<ManaHost>();
+            var mana = manaHost.Init(bus, 100f);
+            mana.IsFrozen = true;
+            var caster = root.AddComponent<AbilityCasterModule>();
+            var abilityGo = new GameObject("SignaturePulse");
+            abilityGo.transform.SetParent(root.transform);
+
+            var ability = abilityGo.AddComponent<Ability>();
+            abilityGo.AddComponent<PressTrigger>();
+            var cooldown = abilityGo.AddComponent<CooldownCost>();
+            var manaCost = abilityGo.AddComponent<ManaCost>();
+            manaCost.Amount = 25f;
+            abilityGo.AddComponent<SelfAim>();
+            abilityGo.AddComponent<SphereAoEResolver>();
+            abilityGo.AddComponent<InstantDelivery>();
+            abilityGo.AddComponent<DamageEffect>();
+
+            cooldown.Configure(caster, bus, 0f);
+            ability.AutoBindFromSiblings();
+            ability.BindCaster(caster);
+
+            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(mana.Current.Value, Is.EqualTo(100f));
+
+            mana.IsFrozen = false;
+            cooldown.Configure(caster, bus, 0f);
+
+            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(mana.Current.Value, Is.EqualTo(75f));
+
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
         public void ConvertManaCostToHealthCost_CastSpendsHealthNotMana()
         {
             var bus = new SignalBus();
