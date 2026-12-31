@@ -1,6 +1,5 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.AbilityCooldown;
 using TravisRFrench.Signals;
 
@@ -18,18 +17,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public float GetReadyPercentage() => this.ReadyPercentage;
         }
 
-        private sealed class FakeEntity : IHasAbilityCooldown
+        private sealed class FakeCharges : IAbilityCharges
+        {
+            public int Charges { get; set; } = 3;
+            public int MaxCharges { get; set; } = 3;
+            public float RechargeRemaining { get; set; }
+            public float RechargeDuration { get; set; } = 8f;
+            public float ReadyPercentage { get; set; } = 1f;
+
+            public float GetRechargeReadyPercentage() => this.ReadyPercentage;
+        }
+
+        private sealed class FakeEntity : IHasAbilityCooldown, IHasAbilityCharges
         {
             public IAbilityCooldown AbilityCooldown { get; set; }
+            public IAbilityCharges AbilityCharges { get; set; }
         }
 
         private sealed class FakeIndicatorView : IAbilityCooldownIndicatorView
         {
             public float LastAnimated { get; private set; } = -1f;
             public float LastSet { get; private set; } = -1f;
+            public AbilityClockDim LastDim { get; private set; } = AbilityClockDim.None;
+            public bool ChargeCountVisible { get; private set; }
+            public int LastChargeCount { get; private set; } = -1;
 
             public void AnimateTo(float readyPercentage) => this.LastAnimated = readyPercentage;
             public void SetTo(float readyPercentage) => this.LastSet = readyPercentage;
+            public void SetClockDim(AbilityClockDim dim) => this.LastDim = dim;
+            public void SetChargeCountVisible(bool visible) => this.ChargeCountVisible = visible;
+            public void SetChargeCount(int charges) => this.LastChargeCount = charges;
         }
 
         [Test]
@@ -45,6 +62,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Publish(new AbilityCastSignal { Target = entity });
 
             Assert.That(view.LastSet, Is.EqualTo(0f).Within(0.0001f));
+            Assert.That(view.LastDim, Is.EqualTo(AbilityClockDim.Cooldown));
+            Assert.That(view.ChargeCountVisible, Is.False);
             presenter.Dispose();
         }
 
@@ -57,10 +76,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var view = new FakeIndicatorView();
             var presenter = new AbilityCooldownPresenter(view, bus, entity);
             presenter.Initialize();
+            var setAfterInitialize = view.LastSet;
 
             bus.Publish(new AbilityCastSignal { Target = other });
 
-            Assert.That(view.LastSet, Is.EqualTo(-1f));
+            Assert.That(view.LastSet, Is.EqualTo(setAfterInitialize));
             Assert.That(view.LastAnimated, Is.EqualTo(-1f));
             presenter.Dispose();
         }
@@ -90,6 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             });
 
             Assert.That(view.LastSet, Is.EqualTo(0.4f).Within(0.0001f));
+            Assert.That(view.LastDim, Is.EqualTo(AbilityClockDim.Cooldown));
             presenter.Dispose();
         }
 
@@ -118,6 +139,113 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             });
 
             Assert.That(view.LastSet, Is.EqualTo(1f).Within(0.0001f));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ChargeAbility_WithChargesRemaining_UsesSlightDimClockAndCount()
+        {
+            var charges = new FakeCharges
+            {
+                Charges = 2,
+                MaxCharges = 3,
+                ReadyPercentage = 0.25f,
+                RechargeRemaining = 6f,
+                RechargeDuration = 8f,
+            };
+            var entity = new FakeEntity { AbilityCharges = charges };
+            var bus = new SignalBus();
+            var view = new FakeIndicatorView();
+            var presenter = new AbilityCooldownPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new AbilityChargesChangedSignal
+            {
+                Target = entity,
+                Charges = 2,
+                MaxCharges = 3,
+                RechargeRemaining = 6f,
+                RechargeDuration = 8f,
+            });
+
+            Assert.That(view.LastSet, Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That(view.LastDim, Is.EqualTo(AbilityClockDim.Slight));
+            Assert.That(view.ChargeCountVisible, Is.True);
+            Assert.That(view.LastChargeCount, Is.EqualTo(2));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ChargeAbility_WhenEmpty_UsesCooldownDimUntilChargeReturns()
+        {
+            var charges = new FakeCharges
+            {
+                Charges = 0,
+                MaxCharges = 3,
+                ReadyPercentage = 0.1f,
+                RechargeRemaining = 7.2f,
+                RechargeDuration = 8f,
+            };
+            var entity = new FakeEntity { AbilityCharges = charges };
+            var bus = new SignalBus();
+            var view = new FakeIndicatorView();
+            var presenter = new AbilityCooldownPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            Assert.That(view.LastSet, Is.EqualTo(0.1f).Within(0.0001f));
+            Assert.That(view.LastDim, Is.EqualTo(AbilityClockDim.Cooldown));
+            Assert.That(view.ChargeCountVisible, Is.True);
+            Assert.That(view.LastChargeCount, Is.EqualTo(0));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void ChargeAbility_WhenFull_HidesClockAndShowsCount()
+        {
+            var charges = new FakeCharges
+            {
+                Charges = 3,
+                MaxCharges = 3,
+                ReadyPercentage = 1f,
+            };
+            var entity = new FakeEntity { AbilityCharges = charges };
+            var bus = new SignalBus();
+            var view = new FakeIndicatorView();
+            var presenter = new AbilityCooldownPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            Assert.That(view.LastSet, Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(view.LastDim, Is.EqualTo(AbilityClockDim.None));
+            Assert.That(view.ChargeCountVisible, Is.True);
+            Assert.That(view.LastChargeCount, Is.EqualTo(3));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void AbilityChargesChangedSignal_ForOtherEntity_IsIgnored()
+        {
+            var entity = new FakeEntity
+            {
+                AbilityCharges = new FakeCharges { Charges = 3, MaxCharges = 3, ReadyPercentage = 1f },
+            };
+            var other = new FakeEntity
+            {
+                AbilityCharges = new FakeCharges { Charges = 0, MaxCharges = 3, ReadyPercentage = 0f },
+            };
+            var bus = new SignalBus();
+            var view = new FakeIndicatorView();
+            var presenter = new AbilityCooldownPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            bus.Publish(new AbilityChargesChangedSignal
+            {
+                Target = other,
+                Charges = 0,
+                MaxCharges = 3,
+            });
+
+            Assert.That(view.LastChargeCount, Is.EqualTo(3));
+            Assert.That(view.LastDim, Is.EqualTo(AbilityClockDim.None));
             presenter.Dispose();
         }
     }
