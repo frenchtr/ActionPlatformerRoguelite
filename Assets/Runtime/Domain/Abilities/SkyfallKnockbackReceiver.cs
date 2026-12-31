@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void Update()
         {
-            this.Tick(Time.deltaTime);
+            this.Tick(UnityEngine.Time.deltaTime);
         }
 
         private void OnDisable()
