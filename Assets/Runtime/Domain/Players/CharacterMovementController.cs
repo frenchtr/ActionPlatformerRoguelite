@@ -92,6 +92,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             set => this.ignoreDamageableColliders = value;
         }
 
+        /// <summary>
+        /// When set, the motor skips velocity integration. Skyfall owns the transform while suspended.
+        /// </summary>
+        public bool MovementSuspended { get; set; }
+
+        /// <summary>
+        /// When set, the motor ignores all world and body colliders. Skyfall restores it after the landing.
+        /// </summary>
+        public bool CollisionSuspended { get; set; }
+
+        public void TeleportTo(Vector3 position)
+        {
+            if (this.motor != null)
+            {
+                this.motor.SetPosition(position);
+                this.motor.BaseVelocity = Vector3.zero;
+            }
+
+            this.transform.position = position;
+        }
+
         public void SetFacingSign(int sign)
         {
             if (sign == 0)
@@ -185,6 +206,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         public void UpdateVelocity(ref Vector3 currentVelocity, float deltaTime)
         {
+            if (this.MovementSuspended)
+            {
+                currentVelocity = Vector3.zero;
+                return;
+            }
+
             var command = this.input != null && this.input.isActiveAndEnabled ? this.input.Consume() : default;
             this.ledgeAssistMoveX = command.MoveX;
             var context = new CharacterSimulationContext
@@ -394,6 +421,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         public bool IsColliderValidForCollisions(Collider coll)
         {
+            if (this.CollisionSuspended)
+            {
+                return false;
+            }
+
             if (coll == null)
             {
                 return true;
