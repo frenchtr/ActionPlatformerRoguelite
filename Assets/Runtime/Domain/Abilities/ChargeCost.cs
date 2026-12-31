@@ -83,6 +83,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.PublishChanged();
         }
 
+        /// <summary>
+        /// Adds one charge, up to <see cref="MaxCharges"/>, and publishes the HUD change.
+        /// </summary>
+        public void GrantCharge()
+        {
+            if (this.charges >= this.maxCharges)
+            {
+                return;
+            }
+
+            this.charges++;
+            if (this.charges >= this.maxCharges)
+            {
+                this.rechargeRemaining = 0f;
+            }
+
+            this.PublishChanged();
+        }
+
         public void Tick(float deltaTime)
         {
             if (this.charges >= this.maxCharges)

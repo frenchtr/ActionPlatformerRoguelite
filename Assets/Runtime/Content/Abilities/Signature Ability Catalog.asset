@@ -33,3 +33,7 @@ MonoBehaviour:
     displayName: Grapple
     description: Hook the nearest on-screen foe in facing, pull them in, then weapon-attack.
     abilityPrefab: {fileID: 8200000000000000001, guid: b291000000000006a1b2c3d4e5f67806, type: 3}
+  - id: flickering-waltz
+    displayName: Flickering Waltz
+    description: Blink-strike a chain of on-screen foes, then return.
+    abilityPrefab: {fileID: 8200000000000000001, guid: a170000000000032a1b2c3d4e5f67832, type: 3}
