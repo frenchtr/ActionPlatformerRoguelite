@@ -1,20 +1,10 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop

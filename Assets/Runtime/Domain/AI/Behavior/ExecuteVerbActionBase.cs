@@ -1,7 +1,6 @@
 using System;
 using Unity.Behavior;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
 using Action = Unity.Behavior.Action;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior

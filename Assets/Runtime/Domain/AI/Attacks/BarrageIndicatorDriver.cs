@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators;
-using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
-using AttackTelegraphVisual = TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackTelegraphVisual;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Attacks
 {

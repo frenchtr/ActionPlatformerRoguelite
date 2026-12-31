@@ -1,8 +1,5 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.Signals;
 

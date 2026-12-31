@@ -2,12 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 using QFSW.QC;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Room;
 using UnityEngine;
 using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.PlayerCharacter;
 using RoomBehaviour = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;

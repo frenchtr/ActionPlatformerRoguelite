@@ -1,6 +1,4 @@
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offering

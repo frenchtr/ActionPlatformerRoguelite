@@ -3,7 +3,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.HUD.InteractPrompt;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rest;

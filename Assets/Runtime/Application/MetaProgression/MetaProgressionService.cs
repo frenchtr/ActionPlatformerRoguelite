@@ -1,13 +1,8 @@
 using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;

@@ -1,18 +1,11 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.Signals;
 using UnityEngine;
 

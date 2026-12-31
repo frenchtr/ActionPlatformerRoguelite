@@ -2,10 +2,7 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.Signals;
-using UnityEngine;
 using RoomShell = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room

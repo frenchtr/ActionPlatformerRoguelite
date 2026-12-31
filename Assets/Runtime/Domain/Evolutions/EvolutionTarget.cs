@@ -1,5 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Evolutions
 {
     public enum EvolutionTarget

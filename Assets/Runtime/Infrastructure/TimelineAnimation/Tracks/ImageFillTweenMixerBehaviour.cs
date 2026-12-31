@@ -1,7 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation.Binding;
 using UnityEngine.Playables;
 using UnityEngine.UI;
-using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation.Tracks
 {

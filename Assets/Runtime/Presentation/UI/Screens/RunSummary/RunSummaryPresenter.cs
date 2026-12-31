@@ -1,11 +1,7 @@
 using System;
 using System.Text;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.Signals;
 using UnityEngine;
 

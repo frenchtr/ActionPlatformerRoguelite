@@ -1,6 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Sustain
 {
     public readonly struct SustainRestoreAmounts

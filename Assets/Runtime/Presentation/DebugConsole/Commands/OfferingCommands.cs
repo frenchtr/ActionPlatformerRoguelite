@@ -1,10 +1,7 @@
 #if UNITY_EDITOR || DEBUG
 using QFSW.QC;
 using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Commands
 {

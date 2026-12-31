@@ -7,7 +7,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Core.Signals;

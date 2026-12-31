@@ -4,7 +4,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior;
 using TravisRFrench.Signals;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Attacks
 {

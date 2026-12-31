@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run

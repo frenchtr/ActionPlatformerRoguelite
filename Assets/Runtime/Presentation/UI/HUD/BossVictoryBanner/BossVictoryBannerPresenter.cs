@@ -1,6 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boss;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boss;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.BossVictoryBanner

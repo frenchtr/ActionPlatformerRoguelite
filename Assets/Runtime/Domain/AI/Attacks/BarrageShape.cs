@@ -1,5 +1,4 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Attacks

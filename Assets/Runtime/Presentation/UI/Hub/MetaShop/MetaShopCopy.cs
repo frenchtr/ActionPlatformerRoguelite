@@ -1,10 +1,6 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Hub.MetaShop
 {

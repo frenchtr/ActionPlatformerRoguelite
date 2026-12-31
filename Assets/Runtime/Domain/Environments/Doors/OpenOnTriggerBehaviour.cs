@@ -3,7 +3,6 @@ using Cysharp.Threading.Tasks;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Environments.Doors
 {

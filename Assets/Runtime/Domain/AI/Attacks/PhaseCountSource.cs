@@ -1,5 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Attacks
 {
     /// <summary>

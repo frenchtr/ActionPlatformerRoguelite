@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Elite;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Room;

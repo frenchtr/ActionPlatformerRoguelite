@@ -1,7 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.RunEconomy;
 using UnityEngine;

@@ -1,7 +1,5 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;

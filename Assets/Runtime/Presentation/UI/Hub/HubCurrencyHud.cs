@@ -1,5 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 using UnityEngine;
 

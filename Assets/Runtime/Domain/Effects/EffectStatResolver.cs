@@ -1,10 +1,8 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;

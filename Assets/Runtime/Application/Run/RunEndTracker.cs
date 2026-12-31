@@ -4,8 +4,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.Signals;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 

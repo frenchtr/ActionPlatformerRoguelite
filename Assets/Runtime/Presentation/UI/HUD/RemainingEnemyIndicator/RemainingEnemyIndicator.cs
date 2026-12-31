@@ -2,10 +2,7 @@ using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemy;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Room;
 using UnityEngine;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 

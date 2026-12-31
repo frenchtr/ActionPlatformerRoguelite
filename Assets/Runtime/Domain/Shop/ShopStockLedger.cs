@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Shop
 {

@@ -1,9 +1,7 @@
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Audio;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.ScreenShake;
 using TravisRFrench.Signals;

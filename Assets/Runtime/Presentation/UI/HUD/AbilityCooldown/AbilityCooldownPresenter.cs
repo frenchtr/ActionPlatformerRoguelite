@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Ability;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.AbilityCooldown

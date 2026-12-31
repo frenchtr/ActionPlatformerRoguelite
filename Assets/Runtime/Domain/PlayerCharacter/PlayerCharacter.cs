@@ -1,7 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using UnityEngine;
 using UnityEngine.Serialization;
 

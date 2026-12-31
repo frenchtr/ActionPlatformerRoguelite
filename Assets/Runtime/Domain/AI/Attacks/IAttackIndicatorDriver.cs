@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators;
-using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Attacks
 {

@@ -1,12 +1,7 @@
 #if UNITY_EDITOR || DEBUG
 using System;
 using QFSW.QC;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Commands
 {

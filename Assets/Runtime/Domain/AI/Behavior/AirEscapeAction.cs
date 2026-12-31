@@ -4,7 +4,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
 using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
 using Action = Unity.Behavior.Action;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior

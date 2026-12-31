@@ -1,6 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using UnityEngine;
 

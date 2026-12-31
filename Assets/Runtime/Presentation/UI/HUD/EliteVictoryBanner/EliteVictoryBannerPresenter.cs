@@ -1,6 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Application.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Elite;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Elite;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.EliteVictoryBanner

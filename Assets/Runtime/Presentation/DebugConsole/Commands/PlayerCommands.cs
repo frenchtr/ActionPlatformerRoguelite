@@ -2,9 +2,7 @@
 using System.Text;
 using QFSW.QC;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Commands
 {

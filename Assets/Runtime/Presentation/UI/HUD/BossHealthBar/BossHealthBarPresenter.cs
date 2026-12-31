@@ -1,12 +1,6 @@
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boss;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.BossHealthBar

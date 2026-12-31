@@ -1,5 +1,4 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Screens.EventDialog;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.EventDialog;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Dialog;

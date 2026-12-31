@@ -1,8 +1,6 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators;
 using UnityEngine;
-using AIMotionModule = TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AIMotionModule;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Attacks
 {

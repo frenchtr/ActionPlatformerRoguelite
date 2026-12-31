@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Health
 {
     public readonly struct DamagedSignal

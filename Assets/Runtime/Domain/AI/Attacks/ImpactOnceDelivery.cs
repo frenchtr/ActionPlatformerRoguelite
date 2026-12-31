@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
-using AttackActiveFeedback = TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackActiveFeedback;
-using HitboxUtility = TravisRFrench.ActionPlatformerRoguelite.Domain.AI.HitboxUtility;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Attacks
 {

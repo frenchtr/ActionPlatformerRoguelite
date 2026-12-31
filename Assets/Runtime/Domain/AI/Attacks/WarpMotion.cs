@@ -2,10 +2,6 @@ using System;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackIndicators;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
-using AICommandBridge = TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AICommandBridge;
-using AIMotionModule = TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AIMotionModule;
-using AttackActiveFeedback = TravisRFrench.ActionPlatformerRoguelite.Domain.AI.AttackActiveFeedback;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Attacks
 {

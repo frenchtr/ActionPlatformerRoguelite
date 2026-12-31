@@ -1,7 +1,6 @@
 #if UNITY_EDITOR || DEBUG
 using System.Text;
 using QFSW.QC;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Commands
 {

@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression
 {

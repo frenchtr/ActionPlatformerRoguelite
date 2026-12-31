@@ -1,10 +1,7 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Core;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates

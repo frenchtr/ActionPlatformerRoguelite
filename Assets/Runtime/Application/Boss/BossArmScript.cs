@@ -1,6 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boss;
