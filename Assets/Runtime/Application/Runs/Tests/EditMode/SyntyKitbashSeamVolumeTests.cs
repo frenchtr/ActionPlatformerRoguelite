@@ -1,6 +1,4 @@
-using System.Text.RegularExpressions;
 using NUnit.Framework;
-using UnityEngine.TestTools;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Crossroads;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Crossroads;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Events;
@@ -317,10 +315,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Tests.EditMode
         [Test]
         public void Event_EnterSpansCouplers_AndKeepsEventNpc()
         {
-            // Loading the Event prefab still surfaces Unity's wallet script load error.
-            LogAssert.Expect(
-                LogType.Error,
-                new Regex("Failed to load '.*MetaCurrencyWallet\\.cs'"));
             var root = PrefabUtility.LoadPrefabContents(EventPrefabPath);
             try
             {
