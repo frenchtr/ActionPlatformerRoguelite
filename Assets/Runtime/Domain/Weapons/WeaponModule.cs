@@ -353,6 +353,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         }
 
         /// <summary>
+        /// Starts the equipped weapon's attack for a Grapple arrival. The next connecting
+        /// swing deals <paramref name="damageMultiplier"/> times damage and stuns for
+        /// <paramref name="stunDuration"/> seconds. Returns false when no melee swing can start.
+        /// </summary>
+        public bool TryPerformGrappleStrike(float damageMultiplier, float stunDuration)
+        {
+            this.ResolveRefs();
+            if (this.ability == null || this.ability.State != AbilityState.Idle)
+            {
+                return false;
+            }
+
+            var trigger = this.ability.Trigger;
+            if (trigger == null || this.damageEffect == null)
+            {
+                return false;
+            }
+
+            this.damageEffect.ArmGrappleStrike(damageMultiplier, stunDuration);
+            trigger.Pull();
+            if (this.ability.State == AbilityState.Idle && this.damageEffect.GrappleStrikeArmed)
+            {
+                this.damageEffect.ClearGrappleStrike();
+                return false;
+            }
+
+            return true;
+        }
+
+        public void ClearPendingGrappleStrike()
+        {
+            this.ResolveRefs();
+            this.damageEffect?.ClearGrappleStrike();
+        }
+
+        /// <summary>
         /// Destroys the current weapon under <see cref="weaponsRoot"/> and instances <paramref name="prefab"/>.
         /// Swing baselines and defense tuning are captured from that instance.
         /// A <see cref="HeldPropLoadout"/> on the prefab replaces the meshes in the knight's slots.

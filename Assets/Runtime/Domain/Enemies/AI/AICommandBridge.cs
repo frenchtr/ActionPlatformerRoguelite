@@ -88,6 +88,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         protected override CharacterCommand OnConsume()
         {
+            if (EnemyActionGate.IsBlocked(this.gameObject))
+            {
+                this.moveX = 0f;
+                this.jumpDownPending = false;
+                this.jumpHeld = false;
+                return default;
+            }
+
             var jumpDown = this.jumpDownPending;
             this.jumpDownPending = false;
             return new CharacterCommand

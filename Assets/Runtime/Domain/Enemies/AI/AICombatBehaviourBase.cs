@@ -164,7 +164,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
                 ref timing);
         }
 
-        public virtual bool CanRun => this.isActiveAndEnabled && !this.IsRunning && !this.IsDead();
+        public virtual bool CanRun => this.isActiveAndEnabled
+            && !this.IsRunning
+            && !this.IsDead()
+            && !EnemyActionGate.IsBlocked(this.gameObject);
 
         public override bool CanActivate => this.CanRun;
 
@@ -324,6 +327,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
         /// </summary>
         public void Tick(float deltaTime)
         {
+            if (EnemyActionGate.IsBlocked(this.gameObject))
+            {
+                if (this.IsRunning)
+                {
+                    this.Cancel();
+                }
+
+                this.commandBridge?.Stop();
+                return;
+            }
+
             this.timeline.Tick(deltaTime);
         }
 

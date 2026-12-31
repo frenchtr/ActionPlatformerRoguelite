@@ -24,7 +24,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         public bool IsRunning => this.isRunning;
 
-        public bool CanRun => this.isActiveAndEnabled && this.targetSensor != null && this.targetSensor.PlayerTarget != null;
+        public bool CanRun => this.isActiveAndEnabled
+            && this.targetSensor != null
+            && this.targetSensor.PlayerTarget != null
+            && !EnemyActionGate.IsBlocked(this.gameObject);
 
         public bool HasReachedTarget { get; private set; }
 
@@ -96,6 +99,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         private void StepChase()
         {
+            if (EnemyActionGate.IsBlocked(this.gameObject))
+            {
+                this.commandBridge?.Stop();
+                return;
+            }
+
             var target = this.targetSensor != null ? this.targetSensor.PlayerTarget : null;
             if (target == null)
             {
