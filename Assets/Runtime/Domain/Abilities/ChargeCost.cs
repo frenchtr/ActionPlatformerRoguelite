@@ -1,11 +1,13 @@
 using UnityEngine;
+using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 {
     /// <summary>
     /// Alternative gating cost to <see cref="CooldownCost"/>: spend charges at fire, regen over time.
+    /// Implements <see cref="IAbilityCharges"/> for the Ability HUD.
     /// </summary>
-    public sealed class ChargeCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityTickable
+    public sealed class ChargeCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityTickable, IAbilityCharges
     {
         [SerializeField]
         private int maxCharges = 2;
@@ -15,6 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private int charges;
         private float rechargeRemaining;
+        private IHasAbilityCharges entity;
+        private ISignalBus signalBus;
 
         public int Charges => this.charges;
 
@@ -35,6 +39,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.rechargeDuration = Mathf.Max(0.01f, recharge);
             this.charges = this.maxCharges;
             this.rechargeRemaining = 0f;
+            this.PublishChanged();
+        }
+
+        /// <summary>
+        /// Wires the Ability HUD to this charge clock.
+        /// </summary>
+        public void BindHud(IHasAbilityCharges entity, ISignalBus signalBus)
+        {
+            this.entity = entity;
+            this.signalBus = signalBus;
+            this.PublishChanged();
+        }
+
+        public float GetRechargeReadyPercentage()
+        {
+            if (this.charges >= this.maxCharges || this.rechargeDuration <= 0f)
+            {
+                return 1f;
+            }
+
+            return 1f - (this.RechargeRemaining / this.rechargeDuration);
         }
 
         public bool Evaluate(AbilityContext context)
@@ -54,13 +79,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             {
                 this.rechargeRemaining = this.rechargeDuration;
             }
+
+            this.PublishChanged();
         }
 
         public void Tick(float deltaTime)
         {
             if (this.charges >= this.maxCharges)
             {
-                this.rechargeRemaining = 0f;
+                if (this.rechargeRemaining != 0f)
+                {
+                    this.rechargeRemaining = 0f;
+                    this.PublishChanged();
+                }
+
                 return;
             }
 
@@ -82,6 +114,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     this.rechargeRemaining = 0f;
                 }
             }
+
+            this.PublishChanged();
+        }
+
+        private void PublishChanged()
+        {
+            if (this.entity == null)
+            {
+                return;
+            }
+
+            this.signalBus?.Publish(new AbilityChargesChangedSignal
+            {
+                Target = this.entity,
+                Charges = this.Charges,
+                MaxCharges = this.MaxCharges,
+                RechargeRemaining = this.RechargeRemaining,
+                RechargeDuration = this.rechargeDuration,
+            });
         }
     }
 }

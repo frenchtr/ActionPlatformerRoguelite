@@ -1,4 +1,5 @@
 using PrimeTween;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,7 +10,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         [SerializeField]
         private Image fillImage;
         [SerializeField]
+        private TMP_Text chargeCountLabel;
+        [SerializeField]
         private TweenSettings fillTweenSettings = new(0.2f, Ease.OutQuad);
+        [SerializeField]
+        [Range(0f, 1f)]
+        private float cooldownDimAlpha = 0.9f;
+        [SerializeField]
+        [Range(0f, 1f)]
+        private float slightDimAlpha = 0.35f;
 
         public void AnimateTo(float readyPercentage)
         {
@@ -20,13 +29,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         public void SetTo(float readyPercentage)
         {
             readyPercentage = Mathf.Clamp01(readyPercentage);
+            if (this.fillImage == null)
+            {
+                return;
+            }
+
             Tween.StopAll(this.fillImage);
             this.fillImage.fillAmount = 1 - readyPercentage;
         }
 
+        public void SetClockDim(AbilityClockDim dim)
+        {
+            if (this.fillImage == null)
+            {
+                return;
+            }
+
+            var color = this.fillImage.color;
+            color.a = dim switch
+            {
+                AbilityClockDim.None => 0f,
+                AbilityClockDim.Slight => this.slightDimAlpha,
+                _ => this.cooldownDimAlpha,
+            };
+            this.fillImage.color = color;
+        }
+
+        public void SetChargeCountVisible(bool visible)
+        {
+            if (this.chargeCountLabel == null)
+            {
+                return;
+            }
+
+            this.chargeCountLabel.gameObject.SetActive(visible);
+        }
+
+        public void SetChargeCount(int charges)
+        {
+            if (this.chargeCountLabel == null)
+            {
+                return;
+            }
+
+            this.chargeCountLabel.text = Mathf.Max(0, charges).ToString();
+        }
+
         private void OnDisable()
         {
-            Tween.StopAll(this.fillImage);
+            if (this.fillImage != null)
+            {
+                Tween.StopAll(this.fillImage);
+            }
         }
     }
 }

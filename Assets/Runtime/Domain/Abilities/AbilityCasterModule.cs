@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// Character sim bridge: maps AbilityDown/Held to trigger Pull/Release, ticks the active ability,
     /// and exposes <see cref="IAbilityLoadout"/> / <see cref="IHasAbilityCooldown"/> for offerings and HUD.
     /// </summary>
-    public class AbilityCasterModule : CharacterModule, IHasAbilityCooldown, IAbilityLoadout, IDamageSource
+    public class AbilityCasterModule : CharacterModule, IHasAbilityCooldown, IHasAbilityCharges, IAbilityLoadout, IDamageSource
     {
         /// <summary>
         /// Full cooldown investment (Quickened Focus, Swift Mind, Long Breath, Echo Cast) lands here.
@@ -94,6 +94,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public IAbilityCooldown Ability => this.AbilityCooldown;
 
         public IAbilityCooldown AbilityCooldown => this.ability?.CooldownCost;
+
+        public IAbilityCharges AbilityCharges => this.ability?.ChargeCost;
 
         public IAbilityCooldown Cooldown => this.AbilityCooldown;
 
