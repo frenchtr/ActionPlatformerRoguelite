@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
+{
+    public class OfferingDealTests
+    {
+        [Test]
+        public void FeaturedSlot_PrefersTheLeaningTag()
+        {
+            var mana = new RankedBoon("mana", BoonRarity.Rare, 4, BuildTag.Mana);
+            var health = new RankedBoon("health", BoonRarity.Rare, 4, BuildTag.Health);
+            var firstHeal = Heal("Mending");
+            var secondHeal = Heal("Second Wind");
+            var sympathy = new Sympathy(BuildTag.Mana);
+            var candidates = new List<OfferingChoice>
+            {
+                OfferingChoice.FromBoon(health, 1),
+                OfferingChoice.FromBoon(mana, 1),
+                OfferingChoice.FromHeal(firstHeal),
+                OfferingChoice.FromHeal(secondHeal),
+            };
+
+            for (var seed = 0; seed < 12; seed++)
+            {
+                var dealt = OfferingDeal.Draw(
+                    candidates,
+                    OfferingEncounter.Horde,
+                    sympathy,
+                    null,
+                    3,
+                    new System.Random(seed));
+                Assert.That(Contains(dealt, mana), Is.True, "seed " + seed);
+                Assert.That(Contains(dealt, health), Is.False, "seed " + seed);
+            }
+
+            Object.DestroyImmediate(firstHeal);
+            Object.DestroyImmediate(secondHeal);
+        }
+
+        [Test]
+        public void PassedEpic_IsForcedIntoTheNextEliteFeature()
+        {
+            var player = new GameObject(nameof(OfferingDealTests));
+            var pity = player.AddComponent<TakenBoonBehaviour>();
+            var passed = new RankedBoon("passed-epic", BoonRarity.Epic, 1, BuildTag.Mana);
+            var other = new RankedBoon("other-epic", BoonRarity.Epic, 1, BuildTag.Health);
+            pity.NoteEpic(passed.Id, false);
+            pity.NoteEpic("someone-else", false);
+            Assert.That(pity.TryForcedEpic(out _), Is.False);
+
+            pity.NoteEpic(passed.Id, false);
+            pity.NoteEpic(passed.Id, false);
+            var heal = Heal("Mending");
+            var otherHeal = Heal("Vital Surge");
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice>
+                {
+                    OfferingChoice.FromBoon(other, 1),
+                    OfferingChoice.FromBoon(passed, 1),
+                    OfferingChoice.FromHeal(heal),
+                    OfferingChoice.FromHeal(otherHeal),
+                },
+                OfferingEncounter.Elite,
+                null,
+                pity,
+                3,
+                new System.Random(2));
+
+            Assert.That(Contains(dealt, passed), Is.True);
+            Assert.That(Contains(dealt, other), Is.False);
+            Object.DestroyImmediate(heal);
+            Object.DestroyImmediate(otherHeal);
+            Object.DestroyImmediate(player);
+        }
+
+        private static bool Contains(IReadOnlyList<OfferingChoice> dealt, IBoon boon)
+        {
+            for (var i = 0; i < dealt.Count; i++)
+            {
+                if (ReferenceEquals(dealt[i].Boon, boon))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static HealOffering Heal(string name)
+        {
+            var heal = ScriptableObject.CreateInstance<HealOffering>();
+            heal.name = name;
+            return heal;
+        }
+
+        private sealed class RankedBoon : IBoon
+        {
+            private readonly BuildTag[] tags;
+
+            public RankedBoon(string id, BoonRarity rarity, int rankCap, params BuildTag[] tags)
+            {
+                this.Id = id;
+                this.Rarity = rarity;
+                this.RankCap = rankCap;
+                this.tags = tags ?? System.Array.Empty<BuildTag>();
+            }
+
+            public string Id { get; }
+
+            public string DisplayName => this.Id;
+
+            public string Description => this.Id;
+
+            public Sprite Icon => null;
+
+            public BoonKind Kind => BoonKind.Relic;
+
+            public IReadOnlyList<BuildTag> Tags => this.tags;
+
+            public BoonRarity Rarity { get; }
+
+            public int RankCap { get; }
+
+            public bool CanApply(IRunHost host)
+            {
+                return true;
+            }
+
+            public void Apply(IRunHost host)
+            {
+            }
+        }
+
+        private sealed class Sympathy : IDraftSympathy
+        {
+            public Sympathy(params BuildTag[] lean)
+            {
+                this.LeanToward = lean;
+                this.Drop = System.Array.Empty<BuildTag>();
+            }
+
+            public bool IsArmed => true;
+
+            public IReadOnlyList<BuildTag> LeanToward { get; }
+
+            public IReadOnlyList<BuildTag> Drop { get; }
+
+            public void Arm(IReadOnlyList<BuildTag> leanToward, IReadOnlyList<BuildTag> drop)
+            {
+            }
+
+            public void Disarm()
+            {
+            }
+        }
+    }
+}

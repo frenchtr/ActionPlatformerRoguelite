@@ -1,10 +1,16 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Audio;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Timing;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Audio;
+using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
 using TravisRFrench.Signals;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
+namespace TravisRFrench.ActionPlatformerRoguelite.Application
 {
     /// <summary>
     /// Owns Initialize/Dispose for nested application ScriptableObjects only.

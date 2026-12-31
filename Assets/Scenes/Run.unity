@@ -388,7 +388,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ef026ee78ec85fb63983c6f65ab65da3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.UI.Framework.UIRoot
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework.UIRoot
 --- !u!224 &338682200 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 323664433527811574, guid: 9fb1c610e990940309886c434bc0a4a2, type: 3}
@@ -422,7 +422,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 21e92a03da7a0e5bbbeb82b579e2e1b6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Boss.BossClearFlowBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Boss.BossClearFlowBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   runEndTracker: {fileID: 1094265361}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
@@ -644,7 +644,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6518905a96b54b16ac1338eb8929b7c7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunEndTrackerBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Application::TravisRFrench.ActionPlatformerRoguelite.Application.Run.RunEndTrackerBehaviour
   player: {fileID: 1609678545}
   playerExperience: {fileID: 1609678543}
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
@@ -754,7 +754,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: acb4c4806033483b8d547e1cd88cc7ce, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Gold.RoomClearGoldGrantBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Application::TravisRFrench.ActionPlatformerRoguelite.Application.Gold.RoomClearGoldGrantBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   runMetaBootstrap: {fileID: 1527138113}
   amountPerClear: 25
@@ -801,7 +801,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f2fc8b46654a45708ea9ea938231bd1f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.MetaProgression.RunMetaBootstrap
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Application::TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression.RunMetaBootstrap
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
   player: {fileID: 0}
   signatureAbilityCatalog: {fileID: 11400000, guid: a170000000000005a1b2c3d4e5f67805, type: 2}
@@ -892,7 +892,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 230cda58e0084ee3802c31892a09c7ed, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Ability.AbilityCasterModule
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Ability.AbilityCasterModule
 --- !u!114 &1609678543 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8946501894385580827, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -903,7 +903,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5df907d27b7e4f4d994d6be3ccd880dc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Experience.ExperienceBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Experience.ExperienceBehaviour
 --- !u!114 &1609678544 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5719043862918471023, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -914,7 +914,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9b4e9ef622e499d80b31c5d0ebdda9e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Mana.ManaBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Mana.ManaBehaviour
 --- !u!114 &1609678545 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4262198056626182989, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -925,7 +925,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9513dedf4b3742db8983162bdd52acc7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Health.HealthBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Health.HealthBehaviour
 --- !u!114 &1609678547 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8844221100112233445, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -936,7 +936,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 932ad70dea984a3191727d6ab3e37d23, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Conditions.ConditionBank
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionBank
 --- !u!114 &1609678546 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7712048391827364501, guid: 79a8d4ed686c08a40bbcebf89462d3d5, type: 3}
@@ -947,7 +947,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e4a94cb7dfe4698a11593aae8b626b9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Run.RunHostBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Run.RunHostBehaviour
 --- !u!1 &1628222837
 GameObject:
   m_ObjectHideFlags: 0
@@ -976,7 +976,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6775b711c43eeda5bbd5f798ede0590c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Runtime::TravisRFrench.ActionPlatformerRoguelite.Runtime.Elite.EliteClearFlowBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Elite.EliteClearFlowBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   runEndTracker: {fileID: 0}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}

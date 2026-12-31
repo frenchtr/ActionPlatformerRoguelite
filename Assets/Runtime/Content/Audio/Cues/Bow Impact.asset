@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
+  m_Name: Bow Impact
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.SoundCue
+  bus: 6
+  volumeDb: -4
+  resource: {fileID: 8300000, guid: a1b7655805667f948a95e0619e46e1de, type: 3}
+  variants:
+  - {fileID: 8300000, guid: 8f5caf4cf6dab3e409d3ed68c601b8a4, type: 3}
+  - {fileID: 8300000, guid: 665121da705a1684b9c96c436de2bd7f, type: 3}
+  - {fileID: 8300000, guid: 8d3c12eba7e51da40afed1b686882e51, type: 3}
+  - {fileID: 8300000, guid: 0d0033c1798004f4bb718e6df6a1ca58, type: 3}
+  - {fileID: 8300000, guid: 140fb9fe015006c42b82acb837140e25, type: 3}
+  - {fileID: 8300000, guid: 47ff3daa6d79574488530848a65fc4bd, type: 3}
+  - {fileID: 8300000, guid: dec6a88aadfe6da40b45ed999d84605b, type: 3}
+  - {fileID: 8300000, guid: bb090e86137c5a74ea0f31c18f7b7c9c, type: 3}
+  - {fileID: 8300000, guid: e46bb33676a09b74a92583b3baed71c3, type: 3}
+  voiceCap: 4
+  minInterval: 0.04

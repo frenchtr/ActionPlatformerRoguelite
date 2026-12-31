@@ -1,28 +1,56 @@
 ---
-description: Where to place scripts, tests, editor tools, and third-party files
+description: Where to place scripts, tests, editor tools, assets, and third-party files by application layer
 alwaysApply: true
 ---
 
 # File placement
 
-Identity is `TravisRFrench.ActionPlatformerRoguelite`. Runtime is one assembly. Do not add per-feature asmdefs or layer assemblies.
+Identity is `TravisRFrench.ActionPlatformerRoguelite`. Runtime code is split into six layer assemblies. Do not add per-feature asmdefs.
 
-Feature-specific editor scripts and tests stay next to that feature. An `.asmref` compiles them into the matching editor or test assembly. Do not give a feature its own editor or test asmdef, and do not move that code up to `Assets/Editor` or `Assets/Tests`. Deleting `Assets/Runtime/<Feature>/` must remove that feature's runtime, editor, and test code together.
+## Layers
+
+| Layer | Folder | Assembly | May reference |
+| --- | --- | --- | --- |
+| Core | `Assets/Runtime/Core/` | `TravisRFrench.ActionPlatformerRoguelite.Core` | — |
+| Domain | `Assets/Runtime/Domain/` | `TravisRFrench.ActionPlatformerRoguelite.Domain` | Core |
+| Content | `Assets/Runtime/Content/` | `TravisRFrench.ActionPlatformerRoguelite.Content` | Core, Domain |
+| Infrastructure | `Assets/Runtime/Infrastructure/` | `TravisRFrench.ActionPlatformerRoguelite.Infrastructure` | Core, Domain, Content |
+| Application | `Assets/Runtime/Application/` | `TravisRFrench.ActionPlatformerRoguelite.Application` | Core, Domain, Content, Infrastructure |
+| Presentation | `Assets/Runtime/Presentation/` | `TravisRFrench.ActionPlatformerRoguelite.Presentation` | Core, Domain, Content, Infrastructure, Application |
+
+- **Core** — shared helpers with no gameplay meaning: `IsExternalInit`, `SignalBusAccess`, `RunPresence`, `SceneReference`. Core must not reference other layers.
+- **Domain** — gameplay core: entities, rules, signals, gameplay MonoBehaviours and ScriptableObjects, time/audio services, AI.
+- **Content** — data definitions and **all non-code assets** (prefabs, ScriptableObject `.asset` files, audio, materials, Resources, scenes-owned assets). Content scripts define data only and reference Core and Domain.
+- **Infrastructure** — technical adapters and tooling (timeline animation, engine helpers, file stores).
+- **Application** — use cases, orchestration, services, run/room/reward flow.
+- **Presentation** — `UI/**`, DebugConsole, Playtest, input/flow controllers, interaction behaviours, screen feedback.
+
+Never add a reference that breaks the allowed direction above. Shared contracts that both sides need go in a lower layer: Core for layer-neutral helpers, otherwise Domain.
+
+Namespaces mirror layer and folder: `TravisRFrench.ActionPlatformerRoguelite.<Layer>.<Folder path>`.
+
+Each layer root has `TravisRFrench.ActionPlatformerRoguelite.<Layer>.asmdef` and `AssemblyInfo.cs`. `IsExternalInit.cs` exists once, in Core.
+
+## Feature scripts and assets
+
+Scripts live in the layer folder that owns their responsibility. Non-code assets live under `Assets/Runtime/Content/<Feature>/` with the same relative path they had before the split. Keep `.meta` files with their assets and scripts.
+
+Feature-specific editor scripts and tests stay next to that feature inside its layer folder. An `.asmref` compiles them into the matching editor or test assembly. Do not give a feature its own editor or test asmdef, and do not move feature code up to `Assets/Editor` or `Assets/Tests`.
 
 ```
-Assets/Runtime/Health/
-  Health.cs
-  HealthBehaviour.cs
+Assets/Runtime/Presentation/UI/HUD/HealthBar/
+  HealthBar.cs
+  HealthBar.cs.meta
   Editor/
     TravisRFrench.ActionPlatformerRoguelite.Editor.asmref
-    HealthBehaviourEditor.cs
+    HealthBarEditor.cs
   Tests/
     EditMode/
       TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.asmref
-      HealthTests.cs
-    PlayMode/
-      TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.asmref
-      HealthBehaviourTests.cs
+      HealthBarTests.cs
+Assets/Runtime/Content/UI/HUD/HealthBar/
+  HealthBar.prefab
+  HealthBar.prefab.meta
 ```
 
 Asmref contents are `{ "reference": "<assembly name>" }`.
@@ -33,9 +61,8 @@ Asmref contents are `{ "reference": "<assembly name>" }`.
 | `<Feature>/Tests/EditMode/` | `TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.asmref` | `TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode` |
 | `<Feature>/Tests/PlayMode/` | `TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode.asmref` | `TravisRFrench.ActionPlatformerRoguelite.Tests.PlayMode` |
 
-`Assets/Editor` owns the Editor asmdef and holds only project-wide editor tools. `Assets/Tests/EditMode` and `Assets/Tests/PlayMode` own the test asmdefs and hold no feature tests.
+`Assets/Editor` owns the Editor asmdef and holds only project-wide editor tools. `Assets/Tests/EditMode` and `Assets/Tests/PlayMode` own the test asmdefs and hold no feature tests. All three reference all six layer assemblies.
 
-- Put a feature's scripts and assets in `Assets/Runtime/<Feature>/`.
 - `Assets/Plugins` is for third-party code or DLLs that must stay under Assets. `Assets/ThirdParty` is for Asset Store and other imported bundles, including Kinematic Character Controller.
-- `Assets/ThirdParty/KinematicCharacterController/Core` is the `KinematicCharacterController` assembly, and `Core/Editor` compiles into `KinematicCharacterController.Editor`. Runtime references `KinematicCharacterController`. Leave the package samples and walkthrough outside that assembly. `FrameratePanel.cs` contains an editor class and must stay in the default assembly.
+- `Assets/ThirdParty/KinematicCharacterController/Core` is the `KinematicCharacterController` assembly, and `Core/Editor` compiles into `KinematicCharacterController.Editor`. Layer assemblies that need it reference `KinematicCharacterController`. Leave the package samples and walkthrough outside that assembly. `FrameratePanel.cs` contains an editor class and must stay in the default assembly.
 - Leave template assets where they are: `Assets/Scenes`, `Assets/Settings`, `Assets/InputSystem_Actions.inputactions`, `Assets/TutorialInfo`, `Assets/Readme.asset`. Do not put new gameplay files at the `Assets` root.

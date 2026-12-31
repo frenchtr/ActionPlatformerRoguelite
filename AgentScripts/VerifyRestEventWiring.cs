@@ -13,12 +13,12 @@ public static class VerifyRestEventWiring
             "Assets/Scenes/SyntyKitbash/EnchantedForestRest.prefab",
             "Rest",
             5,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rest.RestHealInteractable"));
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Rest.RestHealInteractable"));
         report.AppendLine(Check(
             "Assets/Scenes/SyntyKitbash/EnchantedForestEvent.prefab",
             "Event",
             4,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Event.EventNpcInteractable"));
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Event.EventNpcInteractable"));
         report.AppendLine(CheckGameplay(
             "Assets/Scenes/Gameplay/Rooms/Rest.unity",
             "3983a7c8cc35be7238c713167df56cb8",
@@ -38,8 +38,8 @@ public static class VerifyRestEventWiring
             var sb = new StringBuilder();
             sb.Append(path).Append(" name=").Append(root.name);
 
-            var moduleType = FindType("TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule");
-            var roomTypeT = FindType("TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room");
+            var moduleType = FindType("TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
+            var roomTypeT = FindType("TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
             var module = root.GetComponent(moduleType);
             var room = root.GetComponent(roomTypeT);
             sb.Append(" module=").Append(module != null);
@@ -153,7 +153,7 @@ public static class VerifyRestEventWiring
 
     static Type FindType(string typeName)
     {
-        var typed = Type.GetType(typeName + ", TravisRFrench.ActionPlatformerRoguelite.Runtime");
+        Type typed = null;
         if (typed != null)
         {
             return typed;

@@ -60,15 +60,15 @@ public static class WireEnchantedForestTraining
         couplers.transform.SetParent(root.transform, false);
         var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerWest, 0f, 0f));
         var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerEast, 0f, 0f));
-        var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
-        var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
+        var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Coupler");
+        var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Coupler");
 
         var triggers = new GameObject("Triggers");
         triggers.transform.SetParent(root.transform, false);
         var enter = CreateVolume(triggers.transform, "EnterTrigger", EnterX, EnterY, EnterZ);
         var approach = CreateVolume(triggers.transform, "ApproachTrigger", EnterX, EnterY, EnterZ);
-        var enterTrigger = AddRuntimeComponent(enter, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Trigger");
-        var approachTrigger = AddRuntimeComponent(approach, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Trigger");
+        var enterTrigger = AddRuntimeComponent(enter, "TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Trigger");
+        var approachTrigger = AddRuntimeComponent(approach, "TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Trigger");
 
         var gates = root.transform.Find("Gates");
         if (gates != null && !gates.gameObject.activeSelf)
@@ -79,10 +79,10 @@ public static class WireEnchantedForestTraining
         StripExistingRoomWiring(root);
         var levelModule = AddRuntimeComponent(
             root,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule");
+            "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
         var room = AddRuntimeComponent(
             root,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room");
+            "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
 
         AssignObjectRef(levelModule, "previous", previousCoupler);
         AssignObjectRef(levelModule, "next", nextCoupler);
@@ -96,13 +96,13 @@ public static class WireEnchantedForestTraining
         var directorGo = CreateChild(root.transform, "RoomWaveDirector", Vector3.zero);
         var director = AddRuntimeComponent(
             directorGo,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.RoomWaveDirector");
+            "TravisRFrench.ActionPlatformerRoguelite.Application.Room.RoomWaveDirector");
         var waveSpawns = CreateChild(directorGo.transform, "WaveSpawnPoints", Vector3.zero);
         var spawnTransforms = new Transform[SpawnLocals.Length];
         for (var i = 0; i < SpawnLocals.Length; i++)
         {
             var spawn = CreateChild(waveSpawns.transform, "Spawn_" + i, SpawnLocals[i]);
-            AddRuntimeComponent(spawn, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.EnemySpawnPoint");
+            AddRuntimeComponent(spawn, "TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint");
             spawnTransforms[i] = spawn.transform;
         }
 
@@ -262,9 +262,9 @@ public static class WireEnchantedForestTraining
 
     static void StripExistingRoomWiring(GameObject root)
     {
-        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room");
-        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule");
-        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Room.RoomWaveDirector");
+        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
+        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
+        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Application.Room.RoomWaveDirector");
     }
 
     static void DestroyComponentsOfType(GameObject go, string typeName)
@@ -294,7 +294,7 @@ public static class WireEnchantedForestTraining
 
     static Type FindRuntimeType(string typeName)
     {
-        var typed = Type.GetType(typeName + ", TravisRFrench.ActionPlatformerRoguelite.Runtime");
+        Type typed = null;
         if (typed != null)
         {
             return typed;

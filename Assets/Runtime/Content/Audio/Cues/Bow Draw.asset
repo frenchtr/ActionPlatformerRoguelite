@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f78f299da224deb9b811e919ef2ded9, type: 3}
+  m_Name: Bow Draw
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.SoundCue
+  bus: 8
+  volumeDb: -3
+  resource: {fileID: 8300000, guid: 09a6d41d01f98644d9c172858d29f5da, type: 3}
+  variants:
+  - {fileID: 8300000, guid: d1971ba3e16ebf54184e493be5a1a966, type: 3}
+  - {fileID: 8300000, guid: 22e7de1ac89a8ea48915c5fa89daefd3, type: 3}
+  - {fileID: 8300000, guid: 4e79a7cf47a35a946a79f4d9a87b97af, type: 3}
+  - {fileID: 8300000, guid: 4ad57c0c3e70ee5448822cfc4df56e01, type: 3}
+  - {fileID: 8300000, guid: e818e586c41075e41856a918fa4e8e7d, type: 3}
+  - {fileID: 8300000, guid: b7de212d252719c4a8d9d43f69494a33, type: 3}
+  - {fileID: 8300000, guid: b90bf5183027d07478f48d23a0aca25a, type: 3}
+  - {fileID: 8300000, guid: b3b13a01fd76ec640a1ce29b8b6a93c4, type: 3}
+  - {fileID: 8300000, guid: 233bf9ecbb336e046ba3dd8253b2b00c, type: 3}
+  voiceCap: 2
+  minInterval: 0.05

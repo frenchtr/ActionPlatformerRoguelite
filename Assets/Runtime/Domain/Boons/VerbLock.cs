@@ -1,0 +1,11 @@
+namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
+{
+    public enum VerbLock
+    {
+        None = 0,
+        Parry = 1,
+        Backstep = 2,
+        Dash = 3,
+        Block = 4,
+    }
+}

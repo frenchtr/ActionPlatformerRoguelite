@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Editor.Core;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.Core;
 using UnityEditor;
 using UnityEngine;
 

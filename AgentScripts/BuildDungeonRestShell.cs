@@ -1,6 +1,7 @@
 using System.Text;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Core;
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.Core;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -14,11 +15,11 @@ public static class BuildDungeonRestShell
 {
 public static string All()
 {
-    const string PrefabPath = "Assets/Runtime/Environments/Rest.prefab";
+    const string PrefabPath = "Assets/Runtime/Content/Environments/Rest.prefab";
     const string Wall = "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Environments/Walls/SM_Env_Wall_01.prefab";
     const string Ceiling = "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Environments/Walls/SM_Env_Ceiling_Stone_Flat_01.prefab";
     const string Tiles = "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Environments/Floors/SM_Env_Tiles_02.prefab";
-    const string DoorPath = "Assets/Runtime/Environments/Doors/Door.prefab";
+    const string DoorPath = "Assets/Runtime/Content/Environments/Doors/Door.prefab";
     const float Spread = 12.5f;
 
     var preview = EditorSceneManager.NewPreviewScene();

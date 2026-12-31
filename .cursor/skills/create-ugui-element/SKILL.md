@@ -10,7 +10,7 @@ description: >-
 
 # Create UGUI element
 
-Build reactive UGUI widgets the way `Assets/Runtime/UI/HUD/HealthBar/` is built.
+Build reactive UGUI widgets the way `Assets/Runtime/Presentation/UI/HUD/HealthBar/` is built.
 Do not collapse the pattern into a single MonoBehaviour unless the element has
 no domain/signal binding (see When not to use).
 
@@ -32,7 +32,7 @@ Data flow: **domain signals → presenter → view → UGUI**.
 ## Placement
 
 ```
-Assets/Runtime/UI/<Area>/<Name>/
+Assets/Runtime/Presentation/UI/<Area>/<Name>/ (scripts) and `Assets/Runtime/Content/UI/<Area>/<Name>/` (prefabs)
   {Name}.cs
   {Name}Presenter.cs
   I{Name}View.cs
@@ -40,8 +40,8 @@ Assets/Runtime/UI/<Area>/<Name>/
   {Name}.prefab
 ```
 
-- HUD widgets: `Assets/Runtime/UI/HUD/<Name>/`
-- Other UI areas: `Assets/Runtime/UI/<Area>/<Name>/`
+- HUD widgets: `Assets/Runtime/Presentation/UI/HUD/<Name>/`
+- Other UI areas: `Assets/Runtime/Presentation/UI/<Area>/<Name>/ (scripts) and `Assets/Runtime/Content/UI/<Area>/<Name>/` (prefabs)`
 - Namespace mirrors path, e.g. `…Runtime.UI.HUD.ManaBar`
 - Prefab lives next to the scripts. Wire view child refs and composition deps in the inspector.
 - Follow project file-placement rules (one runtime assembly; feature editor/tests co-located with asmrefs if needed).
@@ -91,7 +91,7 @@ Match existing HealthBar code:
 
 ```
 UGUI element progress:
-- [ ] Name + area folder under Assets/Runtime/UI/
+- [ ] Name + area folder under Assets/Runtime/Presentation/UI/
 - [ ] I{Name}View API
 - [ ] {Name}View + UGUI hierarchy / prefab
 - [ ] {Name}Presenter (signals + entity filter)

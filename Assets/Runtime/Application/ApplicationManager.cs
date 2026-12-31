@@ -1,7 +1,13 @@
-using TravisRFrench.ActionPlatformerRoguelite.Runtime.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Core.Signals;
 
-namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
+namespace TravisRFrench.ActionPlatformerRoguelite.Application
 {
     [DefaultExecutionOrder(-10000)]
     public class ApplicationManager : MonoBehaviour
@@ -40,12 +46,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Runtime.Application
 
             instance = this;
             this.applicationService.Initialize();
+            SignalBusAccess.Current = this.applicationService.SignalBus;
         }
 
         private void OnDestroy()
         {
             if (instance == this)
             {
+                if (ReferenceEquals(SignalBusAccess.Current, this.applicationService.SignalBus))
+                {
+                    SignalBusAccess.Current = null;
+                }
+
                 this.applicationService.Dispose();
                 instance = null;
             }

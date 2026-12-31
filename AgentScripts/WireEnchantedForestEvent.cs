@@ -55,15 +55,15 @@ public static class WireEnchantedForestEvent
         couplers.transform.SetParent(root.transform, false);
         var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerWest, 0f, 0f));
         var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerEast, 0f, 0f));
-        var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
-        var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
+        var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Coupler");
+        var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Coupler");
 
         var triggers = new GameObject("Triggers");
         triggers.transform.SetParent(root.transform, false);
         var enter = CreateVolume(triggers.transform, "EnterTrigger", EnterX, EnterY, EnterZ);
         var approach = CreateVolume(triggers.transform, "ApproachTrigger", EnterX, EnterY, EnterZ);
-        var enterTrigger = AddRuntimeComponent(enter, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Trigger");
-        var approachTrigger = AddRuntimeComponent(approach, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Trigger");
+        var enterTrigger = AddRuntimeComponent(enter, "TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Trigger");
+        var approachTrigger = AddRuntimeComponent(approach, "TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Trigger");
 
         var npc = CreateChild(root.transform, "EventNpc", EventNpcLocal);
         var npcBox = npc.AddComponent<BoxCollider>();
@@ -72,7 +72,7 @@ public static class WireEnchantedForestEvent
         npcBox.size = new Vector3(3.5f, 2.5f, 3.5f);
         var npcInteractable = AddRuntimeComponent(
             npc,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Event.EventNpcInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Event.EventNpcInteractable");
         AssignAsset(npcInteractable, "actions", ActionsGuid);
         AssignAsset(npcInteractable, "signalBus", SignalBusGuid);
         AssignAsset(npcInteractable, "inputGate", InputGateGuid);
@@ -92,10 +92,10 @@ public static class WireEnchantedForestEvent
         StripExistingRoomWiring(root);
         var levelModule = AddRuntimeComponent(
             root,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule");
+            "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
         var room = AddRuntimeComponent(
             root,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room");
+            "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
 
         AssignObjectRef(levelModule, "previous", previousCoupler);
         AssignObjectRef(levelModule, "next", nextCoupler);
@@ -134,8 +134,8 @@ public static class WireEnchantedForestEvent
 
     static void StripExistingRoomWiring(GameObject root)
     {
-        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room");
-        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule");
+        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
+        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
     }
 
     static void DestroyComponentsOfType(GameObject go, string typeName)
@@ -165,7 +165,7 @@ public static class WireEnchantedForestEvent
 
     static Type FindRuntimeType(string typeName)
     {
-        var typed = Type.GetType(typeName + ", TravisRFrench.ActionPlatformerRoguelite.Runtime");
+        Type typed = null;
         if (typed != null)
         {
             return typed;

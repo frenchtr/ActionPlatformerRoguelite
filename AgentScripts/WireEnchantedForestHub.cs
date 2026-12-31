@@ -58,34 +58,34 @@ public static class WireEnchantedForestHub
         couplers.transform.SetParent(root.transform, false);
         var previous = CreateChild(couplers.transform, "PreviousRoom", new Vector3(-CouplerX, 0f, 0f));
         var next = CreateChild(couplers.transform, "NextRoom", new Vector3(CouplerX, 0f, 0f));
-        var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
-        var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Coupler");
+        var previousCoupler = AddRuntimeComponent(previous, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Coupler");
+        var nextCoupler = AddRuntimeComponent(next, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Coupler");
 
         var triggers = new GameObject("Triggers");
         triggers.transform.SetParent(root.transform, false);
         var enter = CreateVolume(triggers.transform, "EnterTrigger", EnterX, EnterY, EnterZ);
         var approach = CreateVolume(triggers.transform, "ApproachTrigger", EnterX, EnterY, EnterZ);
-        var enterTrigger = AddRuntimeComponent(enter, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Trigger");
-        var approachTrigger = AddRuntimeComponent(approach, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Core.Trigger");
+        var enterTrigger = AddRuntimeComponent(enter, "TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Trigger");
+        var approachTrigger = AddRuntimeComponent(approach, "TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Trigger");
 
         var playerSpawn = CreateChild(root.transform, "PlayerSpawn", PlayerSpawnLocal);
 
         var meta = CreateInteractVolume(root.transform, "MetaShopCounter", MetaShopLocal, new Vector3(2.2f, 2.2f, 2.2f));
         var metaComp = AddRuntimeComponent(
             meta,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub.HubMetaShopInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Hub.HubMetaShopInteractable");
         WireHubInteractable(metaComp, "Meta Shop");
 
         var ability = CreateInteractVolume(root.transform, "AbilityCounter", AbilityLocal, new Vector3(2.2f, 2.2f, 2.2f));
         var abilityComp = AddRuntimeComponent(
             ability,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub.HubSignatureAbilityInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Hub.HubSignatureAbilityInteractable");
         WireHubInteractable(abilityComp, "Abilities");
 
         var weapons = CreateInteractVolume(root.transform, "WeaponsCounter", WeaponsLocal, new Vector3(2.2f, 2.2f, 2.2f));
         var weaponsComp = AddRuntimeComponent(
             weapons,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub.HubStartingWeaponInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Hub.HubStartingWeaponInteractable");
         WireHubInteractable(weaponsComp, "Weapons");
 
         // Legacy begin-run volume near the east door — under Gameplay shell it no-ops
@@ -99,7 +99,7 @@ public static class WireEnchantedForestHub
 
         var beginComp = AddRuntimeComponent(
             beginRun,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Hub.BeginRunInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Hub.BeginRunInteractable");
         AssignAsset(beginComp, "runSession", RunSessionGuid);
         AssignAsset(beginComp, "starterKit", StarterKitGuid);
         AssignString(beginComp, "playerTag", "Player");
@@ -113,10 +113,10 @@ public static class WireEnchantedForestHub
         StripExistingRoomWiring(root);
         var levelModule = AddRuntimeComponent(
             root,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule");
+            "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
         var room = AddRuntimeComponent(
             root,
-            "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room");
+            "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
 
         AssignObjectRef(levelModule, "previous", previousCoupler);
         AssignObjectRef(levelModule, "next", nextCoupler);
@@ -178,8 +178,8 @@ public static class WireEnchantedForestHub
 
     static void StripExistingRoomWiring(GameObject root)
     {
-        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.Room");
-        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Runtime.Rooms.LevelModule");
+        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
+        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
     }
 
     static void DestroyComponentsOfType(GameObject go, string typeName)
@@ -210,7 +210,7 @@ public static class WireEnchantedForestHub
 
     static Type FindRuntimeType(string typeName)
     {
-        var typed = Type.GetType(typeName + ", TravisRFrench.ActionPlatformerRoguelite.Runtime");
+        Type typed = null;
         if (typed != null)
         {
             return typed;

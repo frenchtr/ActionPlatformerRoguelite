@@ -1,0 +1,27 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemy.Tests.EditMode
+{
+    public class EnemyPrefabContactDamageTests
+    {
+        [TestCase("Assets/Runtime/Content/Enemy/MeleeEnemy.prefab")]
+        [TestCase("Assets/Runtime/Content/Enemy/RangedEnemy.prefab")]
+        [TestCase("Assets/Runtime/Content/Elite/Elite.prefab")]
+        [TestCase("Assets/Runtime/Content/Boss/Boss.prefab")]
+        public void Prefab_HasNoContactDamage(string path)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Assert.That(prefab, Is.Not.Null, path);
+
+            var components = prefab.GetComponentsInChildren<MonoBehaviour>(true);
+            for (var i = 0; i < components.Length; i++)
+            {
+                var component = components[i];
+                Assert.That(component, Is.Not.Null, path + " has a missing script.");
+                Assert.That(component.GetType().Name, Is.Not.EqualTo("ContactDamageBehaviour"), path);
+            }
+        }
+    }
+}
