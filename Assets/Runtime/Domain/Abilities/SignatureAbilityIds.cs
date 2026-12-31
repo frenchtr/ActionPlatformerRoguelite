@@ -11,6 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public const string RollingThunder = "rolling-thunder";
 
+        public const string Skyfall = "skyfall";
+
         public static string Normalize(string abilityId)
         {
             if (string.IsNullOrEmpty(abilityId))
