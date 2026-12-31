@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Encounters;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters;
@@ -171,6 +172,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
                 {
                     matches.Add((DebugConsoleSelectionKind.Shop, shopId));
                 }
+            }
+
+            var shops = ShopsAccess.Current;
+            if (shops != null && shops.IsOpen && !string.IsNullOrEmpty(shops.OpenShopId)
+                && string.Equals(shops.OpenShopId, token, StringComparison.OrdinalIgnoreCase)
+                && !ContainsId(matches, DebugConsoleSelectionKind.Shop, shops.OpenShopId))
+            {
+                matches.Add((DebugConsoleSelectionKind.Shop, shops.OpenShopId));
             }
 
             var shopScreens = UnityEngine.Object.FindObjectsByType<ShopScreen>(FindObjectsSortMode.None);

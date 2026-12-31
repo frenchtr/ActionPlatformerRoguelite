@@ -650,7 +650,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopCounterInteractable
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   inputGate: {fileID: 11400000, guid: 9386319385d2752998df3905ee9a7ebb, type: 2}
-  uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   playerTag: Player
   shopId: 
   promptLabel: Shop

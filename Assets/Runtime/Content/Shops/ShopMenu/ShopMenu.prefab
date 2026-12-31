@@ -4306,16 +4306,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu.ShopScreen
   id: 
   pausesGameplay: 1
-  recipientHost: {fileID: 0}
   view: {fileID: 4851242882554716130}
-  stockPool: {fileID: 11400000, guid: 48fa57eb9bed4282919e39ef52b60065, type: 2}
-  stockLedger: {fileID: 11400000, guid: 258437621e181e1678f1a487fb8a2138, type: 2}
-  runMetaBootstrap: {fileID: 0}
-  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  shopsService: {fileID: 11400000, guid: 012b4c7f92a747519da2634671024f0b, type: 2}
   uiRoot: {fileID: 0}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
-  playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
-  rewardService: {fileID: 11400000, guid: 981e35ff466713ee4999b90ee110396b, type: 2}
 --- !u!114 &4851242882554716130
 MonoBehaviour:
   m_ObjectHideFlags: 0

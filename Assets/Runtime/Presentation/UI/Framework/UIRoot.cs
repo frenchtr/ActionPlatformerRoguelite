@@ -15,6 +15,7 @@ using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
 {
@@ -26,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
     /// <see cref="CanOpenOfferingWindow"/>, and offering window commands here.
     /// Offerings owns Pending Offering policy; this root shows the Offering Window.
     /// </summary>
-    public sealed class UIRoot : MonoBehaviour, IOfferingWindow
+    public sealed class UIRoot : MonoBehaviour, IOfferingWindow, IShopWindow
     {
         [SerializeField]
         private UILayer backgroundLayer;
@@ -124,6 +125,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
                 this.inputGate,
                 this.PublishUiPauseChanged);
             this.uiService?.Initialize(this);
+            ShopsAccess.Current?.BindWindow(this);
 
             if (this.offeringScreen != null)
             {
@@ -167,8 +169,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
             bus?.Publish(new UiPauseChangedSignal { IsPaused = isPaused });
         }
 
+        private void OnEnable()
+        {
+            ShopsAccess.Current?.BindWindow(this);
+        }
+
         private void OnDestroy()
         {
+            ShopsAccess.Current?.UnbindWindow(this);
             this.uiService?.Dispose(this);
         }
 
@@ -275,15 +283,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
                 return false;
             }
 
-            if (this.shopScreen is ShopScreen shop)
-            {
-                shop.PrepareVisit(shopId);
-            }
-            else
-            {
-                Debug.LogWarning("[UIRoot] shopScreen is assigned but is not a ShopScreen.", this);
-            }
-
             this.controller.PushOverlay(this.shopScreen);
 
             // Empty stock / missing deps self-close during OnShown; treat as push failure
@@ -295,6 +294,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IShopWindow.ShowShop"/>. Shops calls this after it
+        /// opens a visit; the screen only renders the open state.
+        /// </summary>
+        public bool ShowShop(string shopId)
+        {
+            return this.PushShop(shopId);
+        }
+
+        /// <summary>
+        /// Implementation for <see cref="IShopWindow.HideShop"/>. Shops calls this after it
+        /// closes the visit.
+        /// </summary>
+        public void HideShop()
+        {
+            if (this.controller == null || this.shopScreen == null)
+            {
+                return;
+            }
+
+            this.controller.PopOverlay(this.shopScreen);
         }
 
         /// <summary>

@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
@@ -36,7 +37,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application
         [SerializeField]
         private MetaProgressionService metaProgression;
 
+        [SerializeField]
+        private ShopsService shops;
+
         public IRunSession RunSession => this.runSession;
+
+        public IShops Shops => this.shops;
 
         public IMetaProgressionService MetaProgression => this.metaProgression;
 

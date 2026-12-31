@@ -2,7 +2,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -23,9 +22,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops
 
         [SerializeField]
         private GameplayInputGate inputGate;
-
-        [SerializeField]
-        private UIService uiService;
 
         [SerializeField]
         private string playerTag = "Player";
@@ -148,11 +144,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops
 
             var shops = ShopsAccess.Current;
             var opened = shops != null && shops.OpenShop(this.ResolveShopId());
-            if (!opened && this.uiService != null)
-            {
-                opened = this.uiService.PushShop(this.ResolveShopId());
-            }
-
             if (opened)
             {
                 ISignalBus acceptedBus = this.signalBus;

@@ -1350,10 +1350,6 @@ PrefabInstance:
       propertyPath: uiRoot
       value: 
       objectReference: {fileID: 933651234861186062}
-    - target: {fileID: 332468257087609206, guid: 4ac298ec29db2472489555a9bb061f14, type: 3}
-      propertyPath: stockPool
-      value: 
-      objectReference: {fileID: 11400000, guid: 48fa57eb9bed4282919e39ef52b60065, type: 2}
     - target: {fileID: 6876566885504861319, guid: 4ac298ec29db2472489555a9bb061f14, type: 3}
       propertyPath: m_Name
       value: ShopMenu

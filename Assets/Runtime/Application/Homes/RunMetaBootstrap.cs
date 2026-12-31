@@ -18,6 +18,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.IncomingDamageReduction;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
@@ -293,6 +294,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Homes
 
         public void ClearShopStock()
         {
+            var shops = ShopsAccess.Current;
+            if (shops != null)
+            {
+                shops.ClearStock();
+                return;
+            }
+
             new ShopsStock(this.shopStockLedger).ClearStock();
         }
 
