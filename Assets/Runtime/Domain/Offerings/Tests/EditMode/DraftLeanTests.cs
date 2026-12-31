@@ -13,6 +13,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
@@ -231,7 +232,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var pool = PoolOf(out var provider, wildA, wildB, mana);
             var host = new MemoryHost();
             host.Sympathy.Arm(Health, Mana);
-            var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(3));
+            var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(3), rewards: CreateRewards());
 
             try
             {
@@ -264,7 +265,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 {
                     var host = new MemoryHost();
                     host.Sympathy.Arm(Health, Mana);
-                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed));
+                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed), rewards: CreateRewards());
                     presenter.Initialize();
                     presenter.OpenChoices();
 
@@ -280,7 +281,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                     var host = new MemoryHost();
                     host.Inventory.TryAdd(ironHeart);
                     host.Sympathy.Arm(Health, Mana);
-                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed));
+                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed), rewards: CreateRewards());
                     presenter.Initialize();
                     presenter.OpenChoices();
                     if (presenter.DescribeChoices().Contains("mana-barrier"))
@@ -383,6 +384,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(manaBarrier.Tags, Is.EqualTo(Mana));
             Assert.That(bloodOak.Tags, Is.EqualTo(Health));
             Assert.That(player.GetComponent<DraftSympathyBehaviour>(), Is.Not.Null);
+        }
+
+        private static RewardService CreateRewards()
+        {
+            return ScriptableObject.CreateInstance<RewardService>();
         }
 
         private static CompositeOfferingPool PoolOf(out OfferingPool provider, params ScriptableObject[] offerings)

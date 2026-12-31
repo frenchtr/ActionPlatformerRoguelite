@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
@@ -27,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
     public class ShopTests
     {
         [Test]
-        public void TryBuy_WhenAffordable_SpendsGoldAndAppliesOffering()
+        public void TryBuy_WhenAffordable_SpendsGoldAndRewardsAppliesOffering()
         {
             var wallet = new GoldWallet();
             wallet.Add(50);
@@ -40,18 +41,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shop
 
             var offering = CreateOffering("Mending", OfferingEffectType.Heal, 25f);
             var host = new FakeHost(recipient);
+            var choice = OfferingChoice.FromHeal(offering);
             var shop = new ShopVisit(
                 wallet,
                 host,
-                new List<ShopStockItem> { new(OfferingChoice.FromHeal(offering), 20) });
+                new List<ShopStockItem> { new(choice, 20) });
+            var rewards = ScriptableObject.CreateInstance<RewardService>();
 
             var before = health.Current.Value;
             Assert.IsTrue(shop.TryBuy(0));
             Assert.AreEqual(30, wallet.Balance);
             Assert.IsTrue(shop.Stock[0].IsSold);
+            Assert.AreEqual(before, health.Current.Value);
+
+            Assert.IsTrue(rewards.Grant(choice, host, RunChoiceSource.Shop, signalBus));
             Assert.Greater(health.Current.Value, before);
 
             health.Dispose();
+            Object.DestroyImmediate(rewards);
             Object.DestroyImmediate(offering);
         }
 

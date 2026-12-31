@@ -462,6 +462,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             SetField(root, "eventDialogScreen", dialog);
             var swap = ScriptableObject.CreateInstance<BoonSwapService>();
             SetField(swap, "signalBus", bus);
+            var rewards = CreateRewards(bus, null);
+            SetField(swap, "rewardService", rewards);
             var host = new SwapHost();
             using var tracker = new RunEndTracker(host, null, bus, null, startTimeOverride: 0f);
             swap.BindRun(host, tracker);
@@ -514,6 +516,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Object.DestroyImmediate(trade);
                 Object.DestroyImmediate(nothing);
                 Object.DestroyImmediate(swap);
+                Object.DestroyImmediate(rewards);
                 DestroyPool(pool);
                 Object.DestroyImmediate(roomObject);
                 Object.DestroyImmediate(root.gameObject);
@@ -542,6 +545,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
             SetField(root, "eventDialogScreen", dialog);
             var swap = ScriptableObject.CreateInstance<BoonSwapService>();
             SetField(swap, "signalBus", bus);
+            var rewards = CreateRewards(bus, null);
+            SetField(swap, "rewardService", rewards);
             var host = new SwapHost();
             using var tracker = new RunEndTracker(host, null, bus, null, startTimeOverride: 0f);
             swap.BindRun(host, tracker);
@@ -589,6 +594,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Event
                 Object.DestroyImmediate(trade);
                 Object.DestroyImmediate(nothing);
                 Object.DestroyImmediate(swap);
+                Object.DestroyImmediate(rewards);
                 DestroyPool(pool);
                 Object.DestroyImmediate(roomObject);
                 Object.DestroyImmediate(root.gameObject);

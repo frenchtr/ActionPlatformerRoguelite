@@ -9,6 +9,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
@@ -33,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 CreateOffering("D", OfferingEffectType.Heal, 10f),
                 CreateOffering("E", OfferingEffectType.Heal, 10f));
             var host = new FakeHost(new FakeHasHealth());
-            var presenter = new OfferingMenuPresenter(view, new SignalBus(), pool, host, new System.Random(3));
+            var presenter = new OfferingMenuPresenter(view, new SignalBus(), pool, host, new System.Random(3), rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -59,7 +60,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 pool,
                 host: null,
                 new System.Random(3),
-                () => closeRequested++);
+                () => closeRequested++, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -91,7 +92,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 pool,
                 new FakeHost(recipient),
                 new System.Random(11),
-                () => closeRequested++);
+                () => closeRequested++, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -124,7 +125,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 pool,
                 new FakeHost(recipient),
                 new System.Random(11),
-                () => closeRequested++);
+                () => closeRequested++, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -158,7 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 pool,
                 new FakeHost(new FakeHasHealth()),
                 new System.Random(1),
-                rerollsPerOffering: 0);
+                rerollsPerOffering: 0, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -191,7 +192,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 pool,
                 new FakeHost(new FakeHasHealth()),
                 new System.Random(1),
-                rerollsPerOffering: 2);
+                rerollsPerOffering: 2, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -233,7 +234,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 pool,
                 new FakeHost(new FakeHasHealth()),
                 new System.Random(1),
-                rerollsPerOffering: 1);
+                rerollsPerOffering: 1, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -268,7 +269,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 pool,
                 new FakeHost(new FakeHasHealth()),
                 new System.Random(1),
-                rerollsPerOffering: 1);
+                rerollsPerOffering: 1, rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -299,7 +300,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 healBus,
                 healPool,
                 new FakeHost(new FakeHasHealth()),
-                new System.Random(1));
+                new System.Random(1), rewards: CreateRewards());
 
             healPresenter.Initialize();
             healPresenter.OpenChoices();
@@ -327,7 +328,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
                 signalBus,
                 pool,
                 new FakeHost(new FakeHasHealth()),
-                new System.Random(1));
+                new System.Random(1), rewards: CreateRewards());
 
             presenter.Initialize();
             presenter.OpenChoices();
@@ -341,6 +342,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Screens.Offe
             Assert.IsTrue(resolved.HasValue);
             Assert.IsTrue(resolved.Value.GrantedBoon);
             presenter.Dispose();
+        }
+
+        private static RewardService CreateRewards()
+        {
+            return ScriptableObject.CreateInstance<RewardService>();
         }
 
         private static HealOffering CreateOffering(string displayName, OfferingEffectType type, float amount)
