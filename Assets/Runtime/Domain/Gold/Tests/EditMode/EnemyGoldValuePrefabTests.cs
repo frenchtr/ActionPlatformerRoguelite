@@ -19,6 +19,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
 {
     public class EnemyGoldValuePrefabTests
     {
+        private const string PlayerPrefabPath =
+            "Assets/Runtime/Content/PlayerCharacter/PlayerCharacter.prefab";
+
+        [Test]
+        public void PlayerPrefab_HasALiveGoldWallet()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
+            Assert.That(prefab, Is.Not.Null, PlayerPrefabPath);
+
+            var wallet = prefab.GetComponent<GoldWalletBehaviour>();
+            Assert.That(wallet, Is.Not.Null, "Player prefab GoldWalletBehaviour is a missing script.");
+
+            var player = prefab.GetComponent<TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.PlayerCharacter>();
+            Assert.That(player, Is.Not.Null, PlayerPrefabPath);
+            Assert.That(player.GoldWallet, Is.SameAs(wallet));
+        }
+
         [TestCase("Assets/Runtime/Content/Enemy/MeleeEnemy.prefab", 2)]
         [TestCase("Assets/Runtime/Content/Enemy/RangedEnemy.prefab", 2)]
         [TestCase("Assets/Runtime/Content/Elite/Elite.prefab", 8)]
@@ -118,6 +135,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
             public RunHostBehaviour RunHost => null;
 
             public GoldWalletBehaviour GoldWallet => this.Wallet;
+        }
+
+        [Test]
+        public void Death_PaysIntoThePlayerPrefabWallet()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
+            Assert.That(prefab, Is.Not.Null, PlayerPrefabPath);
+
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var service = ScriptableObject.CreateInstance<ScriptablePlayerService>();
+            var player = Object.Instantiate(prefab);
+            player.name = "PlayerPrefabGoldWallet";
+            player.SetActive(false);
+            var face = player.GetComponent<TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.PlayerCharacter>();
+            var wallet = player.GetComponent<GoldWalletBehaviour>();
+            Assert.That(face, Is.Not.Null);
+            Assert.That(wallet, Is.Not.Null);
+            player.SetActive(true);
+            InvokeMessage(face, "Awake");
+            service.Bind(face);
+
+            var enemy = new GameObject("enemy");
+            enemy.SetActive(false);
+            var health = enemy.AddComponent<HealthBehaviour>();
+            var gold = enemy.AddComponent<EnemyGoldValue>();
+            SetReference(health, "signalBus", bus);
+            SetInt(gold, "amount", 2);
+            SetReference(gold, "signalBus", bus);
+            SetReference(gold, "playerService", service);
+            enemy.SetActive(true);
+            if (health.Health == null)
+            {
+                InvokeMessage(health, "Awake");
+                InvokeMessage(gold, "Awake");
+                InvokeMessage(gold, "OnEnable");
+            }
+
+            try
+            {
+                var before = wallet.Balance;
+                health.Health.TakeDamage(null, health.Health.Maximum.Value, null);
+                Assert.That(wallet.Balance, Is.EqualTo(before + 2));
+            }
+            finally
+            {
+                service.Clear(face);
+                Object.DestroyImmediate(enemy);
+                Object.DestroyImmediate(player);
+                Object.DestroyImmediate(bus);
+                Object.DestroyImmediate(service);
+            }
         }
 
         [Test]
