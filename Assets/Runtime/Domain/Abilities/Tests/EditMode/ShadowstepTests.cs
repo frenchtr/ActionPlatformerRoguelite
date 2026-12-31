@@ -1,0 +1,340 @@
+using System.Reflection;
+using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools.Utils;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
+{
+    public class ShadowstepTests
+    {
+        private const float StageOneCooldown = 8f;
+        private const float BehinOffset = 1.25f;
+        private const float EdgeMargin = 0.12f;
+        private const float WeaponDamage = 14f;
+
+        private static readonly Vector3EqualityComparer Comparer = new(0.001f);
+        private static int nextLane;
+
+        private readonly System.Collections.Generic.List<GameObject> spawned = new();
+
+        [TearDown]
+        public void TearDown()
+        {
+            for (var i = this.spawned.Count - 1; i >= 0; i--)
+            {
+                if (this.spawned[i] != null)
+                {
+                    Object.DestroyImmediate(this.spawned[i]);
+                }
+            }
+
+            this.spawned.Clear();
+        }
+
+        [Test]
+        public void StageOne_Cast_CloaksPlayer_AndHidesFromEnemies()
+        {
+            var rig = this.CreateRig(1);
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+            Assert.That(rig.Delivery.IsCloaked, Is.True);
+            Assert.That(rig.Delivery.IsHiddenFromEnemies, Is.True);
+            Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
+            Assert.That(rig.Cost.IsReady, Is.True);
+            Assert.That(rig.Cost.Remaining, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
+        }
+
+        [Test]
+        public void StageTwo_Miss_KeepsCloak_AndStageTwoStaysReady()
+        {
+            var rig = this.CreateRig(1);
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Delivery.MissCount, Is.EqualTo(1));
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+            Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
+            Assert.That(rig.Cost.IsReady, Is.True);
+            Assert.That(rig.Delivery.IsHiddenFromEnemies, Is.True);
+        }
+
+        [Test]
+        public void StageTwo_IgnoresEnemiesBehindThePlayer()
+        {
+            var rig = this.CreateRig(1);
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(-3f, 0f, 0f));
+            rig.Delivery.ViewCamera = rig.Camera;
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Delivery.MissCount, Is.EqualTo(1));
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+        }
+
+        [Test]
+        public void StageTwo_PicksNearestOnScreenEnemy_IncludingScreenEdgeMargin()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var farther = this.CreateEnemy(rig.Origin + new Vector3(6f, 0f, 0f));
+            var nearer = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            var offScreen = this.CreateEnemy(rig.Origin + new Vector3(13f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Delivery.LastMarkedTarget, Is.SameAs(nearer));
+            Assert.That(nearer.Health.Current.Value, Is.EqualTo(100f - WeaponDamage).Within(0.001f));
+            Assert.That(farther.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(offScreen.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+        }
+
+        [Test]
+        public void StageTwo_BlinkAppearsBehindMarkedEnemy_OnThePlayPlane()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 1.5f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            var expected = new Vector3(
+                enemy.transform.position.x + BehinOffset,
+                rig.Origin.y,
+                rig.Origin.z);
+            Assert.That(rig.Delivery.LastBlinkDestination, Is.EqualTo(expected).Using(Comparer));
+            Assert.That(rig.Owner.transform.position, Is.EqualTo(expected).Using(Comparer));
+        }
+
+        [Test]
+        public void StageTwo_BlinkLandsOnFarSide_WhenFacingLeft()
+        {
+            var rig = this.CreateRig(-1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(-3f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            var expected = new Vector3(
+                enemy.transform.position.x - BehinOffset,
+                rig.Origin.y,
+                rig.Origin.z);
+            Assert.That(rig.Owner.transform.position, Is.EqualTo(expected).Using(Comparer));
+            Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(1));
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - WeaponDamage).Within(0.001f));
+        }
+
+        [Test]
+        public void StageTwo_Strike_BreaksCloak_ReturnsToStageOne_AndStartsCooldown()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Cost.IsCloaked, Is.False);
+            Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
+            Assert.That(rig.Cost.IsReady, Is.False);
+            Assert.That(rig.Cost.Remaining, Is.EqualTo(StageOneCooldown).Within(0.001f));
+            Assert.That(rig.Ability.TryCast(), Is.False);
+        }
+
+        [Test]
+        public void TakingDamage_BreaksCloak_ReturnsToStageOne_AndStartsCooldown()
+        {
+            var rig = this.CreateRig(1);
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+
+            rig.OwnerHealth.Health.TakeDamage(null, 10f, null);
+            rig.Ability.Tick(0.01f);
+
+            Assert.That(rig.Cost.IsCloaked, Is.False);
+            Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
+            Assert.That(rig.Cost.IsReady, Is.False);
+            Assert.That(rig.Cost.Remaining, Is.EqualTo(StageOneCooldown).Within(0.001f));
+        }
+
+        [Test]
+        public void StageOneCooldown_BlocksCloak_UntilItElapses()
+        {
+            var rig = this.CreateRig(1);
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            rig.Cost.BreakCloak();
+            Assert.That(rig.Ability.TryCast(), Is.False);
+
+            rig.Ability.Tick(StageOneCooldown);
+
+            Assert.That(rig.Cost.IsReady, Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+        }
+
+        [Test]
+        public void CloakedPlayer_IsHiddenFromEnemyPlayerTargetSensor()
+        {
+            var rig = this.CreateRig(1);
+            var sensorObject = new GameObject("ShadowstepTargetSensor");
+            this.spawned.Add(sensorObject);
+            sensorObject.transform.position = rig.Origin + new Vector3(4f, 0f, 0f);
+            var sensor = sensorObject.AddComponent<PlayerTargetSensor>();
+            sensor.SetPlayerTarget(rig.Owner.transform);
+
+            sensor.Refresh();
+            Assert.That(sensor.DistanceToPlayer, Is.EqualTo(4f).Within(0.001f));
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            sensor.Refresh();
+            Assert.That(sensor.DistanceToPlayer, Is.EqualTo(999f).Within(0.001f));
+
+            rig.Cost.BreakCloak();
+            sensor.Refresh();
+            Assert.That(sensor.DistanceToPlayer, Is.EqualTo(4f).Within(0.001f));
+        }
+
+        [Test]
+        public void CatalogAsset_ListsShadowstep()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(
+                "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset");
+            Assert.That(catalog, Is.Not.Null);
+            Assert.That(catalog.TryGet(SignatureAbilityIds.Shadowstep, out var entry), Is.True);
+            Assert.That(entry.DisplayName, Is.EqualTo("Shadowstep"));
+            Assert.That(entry.Description, Is.EqualTo("Cloak, then blink behind a marked foe and weapon-attack."));
+            Assert.That(entry.AbilityPrefab, Is.Not.Null);
+            Assert.That(entry.AbilityPrefab.GetComponent<FacingAim>(), Is.Not.Null);
+            Assert.That(entry.AbilityPrefab.GetComponent<ManaCost>(), Is.Not.Null);
+            Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepStageCost>(), Is.Not.Null);
+            Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepDelivery>(), Is.Not.Null);
+            Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepCamoVisual>(), Is.Not.Null);
+            Assert.That(
+                entry.AbilityPrefab.GetComponent<ShadowstepStageCost>().StageOneCooldown,
+                Is.EqualTo(StageOneCooldown).Within(0.001f));
+            var delivery = entry.AbilityPrefab.GetComponent<ShadowstepDelivery>();
+            Assert.That(delivery.ScreenEdgeMargin, Is.EqualTo(EdgeMargin).Within(0.001f));
+            Assert.That(delivery.BehindOffset, Is.EqualTo(BehinOffset).Within(0.001f));
+            Assert.That(
+                entry.AbilityPrefab.GetComponent<SignatureAbilityIdentity>().Id,
+                Is.EqualTo(SignatureAbilityIds.Shadowstep));
+        }
+
+        private Rig CreateRig(int facingSign)
+        {
+            var lane = nextLane++;
+            var origin = new Vector3(9000f + (lane * 80f), 0f, 0f);
+            var owner = new GameObject($"ShadowstepOwner{lane}");
+            owner.SetActive(false);
+            owner.transform.position = origin;
+            this.spawned.Add(owner);
+
+            var health = owner.AddComponent<HealthBehaviour>();
+            InvokePrivate(health, "Awake");
+
+            var facing = owner.AddComponent<FacingStub>();
+            facing.FacingSign = facingSign;
+            var caster = owner.AddComponent<AbilityCasterModule>();
+
+            var abilityGo = new GameObject("Shadowstep");
+            abilityGo.transform.SetParent(owner.transform, false);
+            var ability = abilityGo.AddComponent<Ability>();
+            abilityGo.AddComponent<PressTrigger>();
+            var aim = abilityGo.AddComponent<FacingAim>();
+            aim.HeightOffset = 1f;
+            var cost = abilityGo.AddComponent<ShadowstepStageCost>();
+            cost.SetDuration(StageOneCooldown);
+            var delivery = abilityGo.AddComponent<ShadowstepDelivery>();
+            delivery.StageCost = cost;
+            delivery.ScreenEdgeMargin = EdgeMargin;
+            delivery.BehindOffset = BehinOffset;
+            delivery.FallbackWeaponDamage = WeaponDamage;
+            abilityGo.AddComponent<SignatureAbilityIdentity>().Assign(SignatureAbilityIds.Shadowstep);
+
+            owner.SetActive(true);
+
+            var camera = this.CreateCamera(origin);
+            Physics.SyncTransforms();
+
+            return new Rig
+            {
+                Owner = owner,
+                OwnerHealth = health,
+                Origin = origin,
+                Ability = ability,
+                Caster = caster,
+                Cost = cost,
+                Delivery = delivery,
+                Facing = facing,
+                Camera = camera,
+            };
+        }
+
+        private Camera CreateCamera(Vector3 origin)
+        {
+            var cameraObject = new GameObject("ShadowstepCamera");
+            this.spawned.Add(cameraObject);
+            cameraObject.transform.position = origin + new Vector3(0f, 1f, -10f);
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 5f;
+            camera.aspect = 16f / 9f;
+            return camera;
+        }
+
+        private HealthBehaviour CreateEnemy(Vector3 position)
+        {
+            var enemy = new GameObject("ShadowstepEnemy");
+            this.spawned.Add(enemy);
+            enemy.transform.position = position;
+            var health = enemy.AddComponent<HealthBehaviour>();
+            InvokePrivate(health, "Awake");
+            return health;
+        }
+
+        private static void InvokePrivate(object target, string methodName)
+        {
+            target.GetType()
+                .GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.Invoke(target, null);
+        }
+
+        private sealed class Rig
+        {
+            public GameObject Owner;
+            public HealthBehaviour OwnerHealth;
+            public Vector3 Origin;
+            public Ability Ability;
+            public AbilityCasterModule Caster;
+            public ShadowstepStageCost Cost;
+            public ShadowstepDelivery Delivery;
+            public FacingStub Facing;
+            public Camera Camera;
+        }
+
+        private sealed class FacingStub : MonoBehaviour, IAbilityFacing
+        {
+            public int FacingSign { get; set; } = 1;
+        }
+    }
+}

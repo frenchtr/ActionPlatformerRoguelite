@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// Character sim bridge: maps AbilityDown/Held to trigger Pull/Release, ticks the active ability,
     /// and exposes <see cref="IAbilityLoadout"/> / <see cref="IHasAbilityCooldown"/> for offerings and HUD.
     /// </summary>
-    public class AbilityCasterModule : CharacterModule, IHasAbilityCooldown, IHasAbilityCharges, IAbilityLoadout, IDamageSource
+    public class AbilityCasterModule : CharacterModule, IHasAbilityCooldown, IHasAbilityCharges, IHasAbilityStage, IAbilityLoadout, IDamageSource
     {
         /// <summary>
         /// Full cooldown investment (Quickcast, Haste, Deep Focus, Spell Echo) lands here.
@@ -99,6 +99,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public float CooldownDuration =>
             this.ability?.Cooldown?.Duration ?? this.cooldownDuration;
+
+        /// <summary>HUD stage id for staged abilities such as Shadowstep; zero when unstaged.</summary>
+        public int AbilityStage
+        {
+            get
+            {
+                var stageCost = this.ability != null ? this.ability.GetComponent<ShadowstepStageCost>() : null;
+                return stageCost != null ? stageCost.StageIndex : 0;
+            }
+        }
 
         public bool IsEvolved => this.isEvolved;
 

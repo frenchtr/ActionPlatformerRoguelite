@@ -33,6 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
 
         public void Refresh()
         {
+            this.ApplyStage();
             var charges = (this.entity as IHasAbilityCharges)?.AbilityCharges;
             if (charges != null)
             {
@@ -44,6 +45,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
             this.indicatorView.SetClockDim(AbilityClockDim.Cooldown);
             var cooldown = this.entity?.AbilityCooldown;
             this.indicatorView.SetTo(cooldown != null ? cooldown.GetReadyPercentage() : 1f);
+        }
+
+        private void ApplyStage()
+        {
+            if (this.entity is IHasAbilityStage stage)
+            {
+                this.indicatorView.SetStageIcon(stage.AbilityStage);
+            }
         }
 
         private void OnAbilityCast(AbilityCastSignal signal)
