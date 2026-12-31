@@ -134,7 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
 
             if (this.ResolveWallet() == null)
             {
-                missing.Add("gold wallet (playerService / runMetaBootstrap)");
+                missing.Add("gold wallet (Runs)");
             }
 
             if (this.ResolveHost() == null)
@@ -211,12 +211,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
                 return fromRuns;
             }
 
+            var fromPlayerBody = this.BindRunsGoldFromPlayerBody();
+            if (fromPlayerBody != null)
+            {
+                return fromPlayerBody;
+            }
+
             if (this.runMetaBootstrap != null)
             {
                 return this.runMetaBootstrap.GoldWallet;
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Runs owns the in-run wallet. If the static bind has not happened yet,
+        /// take Gold from the player body and bind it through <see cref="RunGoldAccess"/>.
+        /// </summary>
+        private IGoldWallet BindRunsGoldFromPlayerBody()
+        {
+            var root = this.playerService?.Player?.Root;
+            if (root == null)
+            {
+                return null;
+            }
+
+            var behaviour = root.GetComponent<GoldWalletBehaviour>()
+                ?? root.GetComponentInChildren<GoldWalletBehaviour>(true);
+            if (behaviour == null)
+            {
+                return null;
+            }
+
+            RunGoldAccess.Bind(behaviour, behaviour);
+            return RunGoldAccess.Wallet;
         }
 
         private IRunHost ResolveHost()
