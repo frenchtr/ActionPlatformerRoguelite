@@ -17,6 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
     /// The scripted boss banks meta currency and opens the run summary, where the player ends
     /// the run or continues into endless mode. It does not grant an offering.
     /// An endless boss grants an offering and stays in the run. It does not open the summary.
+    /// The clear outcome module decides the fanfare, exit hold, and offering beat; this flow
+    /// only moves through the beat phases.
     /// </summary>
     public sealed class BossClearFlow : IDisposable
     {
@@ -30,25 +32,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
         private readonly string roomId;
         private readonly bool waitForDeathCelebration;
         private readonly bool waitForVictoryFanfare;
+        private readonly RoomClearOutcome outcome = RoomClearOutcomes.For(RoomClearKind.Boss);
+        private BeatPhase phase;
         private bool wasDisposed;
-        private bool waitingForCelebration;
-        private bool waitingForFanfare;
-        private bool waitingForOffering;
-        private bool waitingForEndlessChoice;
-        private bool celebrationFinished;
-        private bool publishingFanfareRequest;
-        private bool deferredVictory;
-        private bool endless;
 
-        public bool IsWaitingForCelebration => this.waitingForCelebration;
+        public bool IsWaitingForCelebration =>
+            this.phase == BeatPhase.WaitingForCelebration
+            || this.phase == BeatPhase.EndlessWaitingForCelebration;
 
-        public bool IsWaitingForFanfare => this.waitingForFanfare;
+        public bool IsWaitingForFanfare => IsFanfarePhase(this.phase);
 
-        public bool IsWaitingForOffering => this.waitingForOffering;
+        public bool IsWaitingForOffering => this.phase == BeatPhase.WaitingForOffering;
 
-        public bool IsWaitingForEndlessChoice => this.waitingForEndlessChoice;
+        public bool IsWaitingForEndlessChoice => this.phase == BeatPhase.WaitingForEndlessChoice;
 
-        public bool IsEndless => this.endless;
+        public bool IsEndless => IsEndlessPhase(this.phase);
 
         public BossClearFlow(
             ISignalBus signalBus,
@@ -80,13 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
 
         public void ResetForNewRun()
         {
-            this.waitingForCelebration = false;
-            this.waitingForFanfare = false;
-            this.waitingForOffering = false;
-            this.waitingForEndlessChoice = false;
-            this.celebrationFinished = false;
-            this.deferredVictory = false;
-            this.endless = false;
+            this.phase = BeatPhase.Idle;
         }
 
         public void Dispose()
@@ -108,21 +100,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
 
         private void OnRunEnded(RunEndedSignal signal)
         {
+            _ = signal;
             this.ResetForNewRun();
         }
 
         private void OnRunCycleReset(RunCycleResetSignal signal)
         {
+            _ = signal;
             this.ResetForNewRun();
         }
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
-            if (this.tracker.HasEnded
-                || this.waitingForCelebration
-                || this.waitingForFanfare
-                || this.waitingForOffering
-                || this.waitingForEndlessChoice)
+            if (this.tracker.HasEnded || IsBusy(this.phase))
             {
                 return;
             }
@@ -132,46 +122,70 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
                 return;
             }
 
-            this.tracker.NotifyBossCleared();
-            if (this.waitForDeathCelebration && !this.celebrationFinished)
+            if (!this.outcome.HasOfferingBeat)
             {
-                this.waitingForCelebration = true;
                 return;
             }
 
-            this.BeginFanfareOrReward();
+            var endless = IsEndlessPhase(this.phase);
+            this.tracker.NotifyBossCleared();
+            if (this.waitForDeathCelebration && !IsCelebratedPhase(this.phase))
+            {
+                this.phase = endless
+                    ? BeatPhase.EndlessWaitingForCelebration
+                    : BeatPhase.WaitingForCelebration;
+                return;
+            }
+
+            this.BeginFanfareOrReward(endless);
         }
 
         private void OnCelebrationFinished(BossDeathCelebratedSignal signal)
         {
-            this.celebrationFinished = true;
-            if (!this.waitForDeathCelebration || !this.waitingForCelebration || this.tracker.HasEnded)
+            _ = signal;
+            if (this.tracker.HasEnded)
             {
                 return;
             }
 
-            this.BeginFanfareOrReward();
+            if (!IsWaitingForCelebrationPhase(this.phase))
+            {
+                if (this.waitForDeathCelebration
+                    && (this.phase == BeatPhase.Idle || this.phase == BeatPhase.EndlessIdle))
+                {
+                    this.phase = IsEndlessPhase(this.phase)
+                        ? BeatPhase.EndlessCelebrated
+                        : BeatPhase.Celebrated;
+                }
+
+                return;
+            }
+
+            this.BeginFanfareOrReward(IsEndlessPhase(this.phase));
         }
 
         private void OnFanfareFinished(BossVictoryFanfareFinishedSignal signal)
         {
-            if (!this.waitingForFanfare || this.tracker.HasEnded)
+            _ = signal;
+            if (!IsFanfarePhase(this.phase) || this.tracker.HasEnded)
             {
                 return;
             }
 
             // A banner that cannot play finishes inside the request publish. Ending the
             // run there publishes RunEndedSignal before the fanfare sting listener runs.
-            if (this.publishingFanfareRequest)
+            if (IsRequestingFanfare(this.phase))
             {
-                this.deferredVictory = true;
+                this.phase = IsEndlessPhase(this.phase)
+                    ? BeatPhase.EndlessDeferredVictory
+                    : BeatPhase.DeferredVictory;
                 return;
             }
 
-            this.FinishBossClear();
+            this.FinishBossClear(IsEndlessPhase(this.phase));
         }
 
-        private void BeginFanfareOrReward()
+        private void BeginFanfareOrReward(bool endless)
         {
             if (this.tracker.HasEnded)
             {
@@ -180,46 +194,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
 
             if (!this.waitForVictoryFanfare)
             {
-                this.FinishBossClear();
+                this.FinishBossClear(endless);
                 return;
             }
 
-            this.waitingForCelebration = false;
-            this.waitingForFanfare = true;
+            this.phase = endless
+                ? BeatPhase.EndlessRequestingFanfare
+                : BeatPhase.RequestingFanfare;
             var request = new BossVictoryFanfareRequest();
-            this.publishingFanfareRequest = true;
-            try
-            {
-                this.signalBus.Publish(new BossVictoryFanfareRequestedSignal { Request = request });
-            }
-            finally
-            {
-                this.publishingFanfareRequest = false;
-            }
+            this.signalBus.Publish(new BossVictoryFanfareRequestedSignal { Request = request });
 
-            if (this.deferredVictory)
+            if (this.phase == BeatPhase.DeferredVictory
+                || this.phase == BeatPhase.EndlessDeferredVictory)
             {
-                this.deferredVictory = false;
-                this.FinishBossClear();
+                this.FinishBossClear(endless);
                 return;
             }
 
-            if (!request.Accepted && this.waitingForFanfare && !this.tracker.HasEnded)
+            if (this.tracker.HasEnded)
             {
-                this.FinishBossClear();
+                return;
+            }
+
+            if (!request.Accepted)
+            {
+                this.FinishBossClear(endless);
+                return;
+            }
+
+            if (this.phase == BeatPhase.RequestingFanfare)
+            {
+                this.phase = BeatPhase.WaitingForFanfare;
+            }
+            else if (this.phase == BeatPhase.EndlessRequestingFanfare)
+            {
+                this.phase = BeatPhase.EndlessWaitingForFanfare;
             }
         }
 
-        private void FinishBossClear()
+        private void FinishBossClear(bool endless)
         {
             if (this.tracker.HasEnded)
             {
                 return;
             }
 
-            this.waitingForCelebration = false;
-            this.waitingForFanfare = false;
-            if (this.endless)
+            if (endless)
             {
                 this.OpenEndlessOfferingOrStay();
                 return;
@@ -236,19 +256,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
                 return;
             }
 
-            this.waitingForEndlessChoice = true;
+            this.phase = BeatPhase.WaitingForEndlessChoice;
             if (this.pushScriptedSummary != null && this.pushScriptedSummary.Invoke(summary))
             {
                 return;
             }
 
-            this.waitingForEndlessChoice = false;
             this.CompleteVictory();
         }
 
         private void OpenEndlessOfferingOrStay()
         {
-            this.waitingForOffering = true;
+            this.phase = BeatPhase.WaitingForOffering;
             if (this.pushBossOffering != null && this.pushBossOffering.Invoke())
             {
                 return;
@@ -259,9 +278,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
 
         private void OnOfferingResolved(OfferingResolvedSignal signal)
         {
-            if (!this.endless
-                || !this.waitingForOffering
-                || this.tracker.HasEnded)
+            _ = signal;
+            if (this.phase != BeatPhase.WaitingForOffering || this.tracker.HasEnded)
             {
                 return;
             }
@@ -271,29 +289,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
 
         private void OnEndlessChoice(EndlessContinueChoiceSignal signal)
         {
-            if (!this.waitingForEndlessChoice || this.tracker.HasEnded)
+            if (this.phase != BeatPhase.WaitingForEndlessChoice || this.tracker.HasEnded)
             {
                 return;
             }
 
-            this.waitingForEndlessChoice = false;
             if (!signal.ContinueRun)
             {
                 this.CompleteVictory();
                 return;
             }
 
-            this.endless = true;
             this.StayInRun();
         }
 
         private void StayInRun()
         {
-            this.waitingForOffering = false;
-            this.waitingForCelebration = false;
-            this.waitingForFanfare = false;
-            this.waitingForEndlessChoice = false;
-            this.celebrationFinished = false;
+            this.phase = BeatPhase.EndlessIdle;
             this.tracker.CancelPendingBossVictory();
             this.onEndlessContinued?.Invoke();
         }
@@ -305,11 +317,72 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
                 return;
             }
 
-            this.waitingForCelebration = false;
-            this.waitingForFanfare = false;
-            this.waitingForOffering = false;
-            this.waitingForEndlessChoice = false;
+            this.phase = BeatPhase.Idle;
             this.tracker.CompleteBossVictory();
+        }
+
+        private static bool IsFanfarePhase(BeatPhase phase)
+        {
+            return phase == BeatPhase.RequestingFanfare
+                || phase == BeatPhase.WaitingForFanfare
+                || phase == BeatPhase.EndlessRequestingFanfare
+                || phase == BeatPhase.EndlessWaitingForFanfare;
+        }
+
+        private static bool IsRequestingFanfare(BeatPhase phase)
+        {
+            return phase == BeatPhase.RequestingFanfare
+                || phase == BeatPhase.EndlessRequestingFanfare;
+        }
+
+        private static bool IsWaitingForCelebrationPhase(BeatPhase phase)
+        {
+            return phase == BeatPhase.WaitingForCelebration
+                || phase == BeatPhase.EndlessWaitingForCelebration;
+        }
+
+        private static bool IsCelebratedPhase(BeatPhase phase)
+        {
+            return phase == BeatPhase.Celebrated || phase == BeatPhase.EndlessCelebrated;
+        }
+
+        private static bool IsEndlessPhase(BeatPhase phase)
+        {
+            return phase == BeatPhase.EndlessWaitingForCelebration
+                || phase == BeatPhase.EndlessCelebrated
+                || phase == BeatPhase.EndlessRequestingFanfare
+                || phase == BeatPhase.EndlessWaitingForFanfare
+                || phase == BeatPhase.EndlessDeferredVictory
+                || phase == BeatPhase.WaitingForOffering
+                || phase == BeatPhase.EndlessIdle;
+        }
+
+        private static bool IsBusy(BeatPhase phase)
+        {
+            return IsWaitingForCelebrationPhase(phase)
+                || IsFanfarePhase(phase)
+                || phase == BeatPhase.DeferredVictory
+                || phase == BeatPhase.EndlessDeferredVictory
+                || phase == BeatPhase.WaitingForOffering
+                || phase == BeatPhase.WaitingForEndlessChoice;
+        }
+
+        private enum BeatPhase
+        {
+            Idle,
+            Celebrated,
+            WaitingForCelebration,
+            RequestingFanfare,
+            WaitingForFanfare,
+            DeferredVictory,
+            WaitingForEndlessChoice,
+            EndlessIdle,
+            EndlessCelebrated,
+            EndlessWaitingForCelebration,
+            EndlessRequestingFanfare,
+            EndlessWaitingForFanfare,
+            EndlessDeferredVictory,
+            WaitingForOffering,
         }
     }
 }

@@ -84,8 +84,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
 
             this.armScript = new BossArmScript(this);
             this.session = new EncounterSession(this.armScript);
+            this.session.ClearKind = RoomClearKind.Boss;
             this.armScript.AttachTracker(this.session.Tracker);
-            this.session.SuppressClearFanfare = true;
             this.session.SetRoomIdSource(this.ResolveRoomId);
             this.ResolveReferences();
             this.SetCombatEnabled(false);

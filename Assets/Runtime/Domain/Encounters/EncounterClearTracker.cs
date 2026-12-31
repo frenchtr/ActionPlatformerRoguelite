@@ -67,12 +67,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
         /// <summary>
         /// Publishes <see cref="RoomClearedSignal"/> at most once when <paramref name="isCleared"/>
         /// is true and publish is not suppressed (e.g. endless wave mode).
+        /// The signal carries the outcome facts decided by <see cref="RoomClearOutcomes"/>.
         /// </summary>
         public bool TryPublishCleared(
             bool isCleared,
             bool suppressPublish = false,
-            bool suppressClearFanfare = false,
-            bool holdExit = false)
+            RoomClearOutcome outcome = default)
         {
             if (suppressPublish || this.publishedCleared || !isCleared)
             {
@@ -83,8 +83,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             this.bus?.Publish(new RoomClearedSignal
             {
                 RoomId = this.roomId,
-                SuppressClearFanfare = suppressClearFanfare,
-                HoldExit = holdExit,
+                GrantFlatGold = outcome.GrantsFlatGold,
+                SuppressGoldReward = outcome.SuppressGoldReward,
+                SuppressClearFanfare = outcome.SuppressClearFanfare,
+                HoldExit = outcome.HoldExit,
+                Outcome = outcome,
             });
             return true;
         }

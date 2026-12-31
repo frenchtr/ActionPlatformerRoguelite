@@ -27,6 +27,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
         /// Elite victory keeps the next room from arming while the fanfare is still playing.
         /// </summary>
         public bool HoldExit { get; init; }
+
+        /// <summary>
+        /// The clear outcome facts decided by <see cref="RoomClearOutcomes"/> from who cleared
+        /// the Room. The boolean flags mirror these facts while existing subscribers move over.
+        /// </summary>
+        public RoomClearOutcome Outcome { get; init; }
     }
 
     /// <summary>

@@ -16,7 +16,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
 {
     /// <summary>
     /// After the elite room clears: optional victory fanfare, then an elite offering draft.
-    /// Does not end the run.
+    /// Does not end the run. The clear outcome module decides the fanfare, exit hold,
+    /// and offering beat; this flow only moves through the beat phases.
     /// </summary>
     public sealed class EliteClearFlow : IDisposable
     {
@@ -25,19 +26,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
         private readonly Action pushEliteOffering;
         private readonly string roomId;
         private readonly bool waitForVictoryFanfare;
+        private readonly RoomClearOutcome outcome = RoomClearOutcomes.For(RoomClearKind.Elite);
+        private BeatPhase phase;
         private bool wasDisposed;
-        private bool waitingForFanfare;
-        private bool waitingForOffering;
-        private bool rewardGranted;
-        private bool openOfferingOnFinish;
-        private bool publishingFanfareRequest;
-        private bool deferredOffering;
 
-        public bool IsWaitingForFanfare => this.waitingForFanfare;
+        public bool IsWaitingForFanfare =>
+            this.phase == BeatPhase.RequestingFanfare || this.phase == BeatPhase.WaitingForFanfare;
 
-        public bool IsWaitingForOffering => this.waitingForOffering;
+        public bool IsWaitingForOffering => this.phase == BeatPhase.WaitingForOffering;
 
-        public bool RewardGranted => this.rewardGranted;
+        public bool RewardGranted => this.phase != BeatPhase.Idle;
 
         public EliteClearFlow(
             ISignalBus signalBus,
@@ -63,11 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
         /// </summary>
         public void ResetForNewRun()
         {
-            this.rewardGranted = false;
-            this.openOfferingOnFinish = false;
-            this.waitingForFanfare = false;
-            this.waitingForOffering = false;
-            this.deferredOffering = false;
+            this.phase = BeatPhase.Idle;
         }
 
         public void Dispose()
@@ -104,12 +98,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
                 return;
             }
 
-            if (this.waitingForFanfare)
+            if (this.phase == BeatPhase.RequestingFanfare
+                || this.phase == BeatPhase.WaitingForFanfare
+                || this.phase == BeatPhase.DeferredOffering)
             {
                 return;
             }
 
-            if (this.waitingForOffering)
+            if (this.phase == BeatPhase.WaitingForOffering)
+            {
+                this.ReleaseHeldExit();
+                return;
+            }
+
+            if (!this.outcome.HasOfferingBeat)
             {
                 this.ReleaseHeldExit();
                 return;
@@ -117,9 +119,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
 
             // Each elite clear opens a draft after the beat. A clear that arrives while
             // that beat or draft is still open only releases the exit.
-            this.openOfferingOnFinish = true;
-            this.rewardGranted = true;
-
             if (this.waitForVictoryFanfare)
             {
                 this.BeginFanfare();
@@ -131,16 +130,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
 
         private void OnFanfareFinished(EliteVictoryFanfareFinishedSignal signal)
         {
-            if (!this.waitingForFanfare || this.tracker.HasEnded)
+            _ = signal;
+            if (this.tracker.HasEnded
+                || (this.phase != BeatPhase.RequestingFanfare
+                    && this.phase != BeatPhase.WaitingForFanfare))
             {
                 return;
             }
 
             // A banner that cannot play finishes inside the request publish. Opening the
             // offering there can pause and play the screen-open cue before the sting listener runs.
-            if (this.publishingFanfareRequest)
+            if (this.phase == BeatPhase.RequestingFanfare)
             {
-                this.deferredOffering = true;
+                this.phase = BeatPhase.DeferredOffering;
                 return;
             }
 
@@ -151,57 +153,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
         {
             if (this.tracker.HasEnded)
             {
+                this.phase = BeatPhase.Idle;
                 this.ReleaseHeldExit();
                 return;
             }
 
-            this.waitingForFanfare = true;
+            this.phase = BeatPhase.RequestingFanfare;
             var request = new EliteVictoryFanfareRequest();
-            this.publishingFanfareRequest = true;
-            try
-            {
-                this.signalBus.Publish(new EliteVictoryFanfareRequestedSignal { Request = request });
-            }
-            finally
-            {
-                this.publishingFanfareRequest = false;
-            }
+            this.signalBus.Publish(new EliteVictoryFanfareRequestedSignal { Request = request });
 
             if (this.tracker.HasEnded)
             {
-                this.waitingForFanfare = false;
-                this.openOfferingOnFinish = false;
+                this.phase = BeatPhase.Idle;
                 this.ReleaseHeldExit();
                 return;
             }
 
-            if (this.deferredOffering)
+            if (this.phase == BeatPhase.DeferredOffering)
             {
-                this.deferredOffering = false;
                 this.FinishBeat();
                 return;
             }
 
-            if (!request.Accepted && this.waitingForFanfare)
+            if (!request.Accepted)
             {
                 this.FinishBeat();
+                return;
+            }
+
+            if (this.phase == BeatPhase.RequestingFanfare)
+            {
+                this.phase = BeatPhase.WaitingForFanfare;
             }
         }
 
         private void FinishBeat()
         {
-            this.waitingForFanfare = false;
             this.ReleaseHeldExit();
-            if (!this.openOfferingOnFinish || this.tracker.HasEnded)
+            if (this.tracker.HasEnded)
             {
+                this.phase = BeatPhase.Idle;
                 return;
             }
 
-            this.openOfferingOnFinish = false;
-            this.waitingForOffering = true;
+            if (!this.outcome.HasOfferingBeat)
+            {
+                this.phase = BeatPhase.Completed;
+                return;
+            }
+
+            this.phase = BeatPhase.WaitingForOffering;
             if (this.pushEliteOffering == null)
             {
-                this.waitingForOffering = false;
+                this.phase = BeatPhase.Completed;
                 return;
             }
 
@@ -210,17 +214,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
 
         private void ReleaseHeldExit()
         {
+            if (!this.outcome.HoldExit)
+            {
+                return;
+            }
+
             this.signalBus.Publish(new ExitHoldReleasedSignal());
         }
 
         private void OnOfferingResolved(OfferingResolvedSignal signal)
         {
-            if (!this.waitingForOffering)
+            _ = signal;
+            if (this.phase != BeatPhase.WaitingForOffering)
             {
                 return;
             }
 
-            this.waitingForOffering = false;
+            this.phase = BeatPhase.Completed;
+        }
+
+        private enum BeatPhase
+        {
+            Idle,
+            RequestingFanfare,
+            WaitingForFanfare,
+            DeferredOffering,
+            WaitingForOffering,
+            Completed,
         }
     }
 }
