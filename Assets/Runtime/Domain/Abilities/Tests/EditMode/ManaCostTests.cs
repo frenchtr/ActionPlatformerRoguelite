@@ -46,6 +46,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void Evaluate_WhenManaFrozen_ReturnsTrueEvenIfInsufficient()
+        {
+            var owner = CreateOwnerWithMana(20f, out var mana);
+            mana.Spend(null, 10f);
+            mana.IsFrozen = true;
+
+            var costGo = new GameObject("ManaCost");
+            var cost = costGo.AddComponent<ManaCost>();
+            cost.Amount = 25f;
+
+            var context = new AbilityContext();
+            context.ResetForCast(null, null, owner);
+
+            Assert.That(cost.Evaluate(context), Is.True);
+
+            Object.DestroyImmediate(costGo);
+            Object.DestroyImmediate(owner);
+        }
+
+        [Test]
+        public void Commit_WhenManaFrozen_DoesNotSpend()
+        {
+            var owner = CreateOwnerWithMana(100f, out var mana);
+            mana.IsFrozen = true;
+
+            var costGo = new GameObject("ManaCost");
+            var cost = costGo.AddComponent<ManaCost>();
+            cost.Amount = 25f;
+
+            var context = new AbilityContext();
+            context.ResetForCast(null, null, owner);
+            cost.Commit(context);
+
+            Assert.That(mana.Current.Value, Is.EqualTo(100f));
+
+            Object.DestroyImmediate(costGo);
+            Object.DestroyImmediate(owner);
+        }
+
+        [Test]
         public void Evaluate_WhenOwnerHasNoMana_ReturnsFalse()
         {
             var owner = new GameObject("OwnerWithoutMana");

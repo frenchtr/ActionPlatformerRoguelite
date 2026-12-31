@@ -82,6 +82,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void Spend_WhenFrozen_LeavesCurrentUnchanged()
+        {
+            var entity = new TestEntity();
+            using var mana = new Mana(entity, null, 50f);
+            mana.IsFrozen = true;
+
+            mana.Spend(new TestSpendSource(), 20f);
+
+            Assert.That(mana.Current.Value, Is.EqualTo(50f));
+        }
+
+        [Test]
+        public void Spend_WhenFrozen_DoesNotPublishSpentSignal()
+        {
+            var entity = new TestEntity();
+            var bus = new SignalBus();
+            var spentCount = 0;
+            bus.Subscribe<SpentSignal>(_ => spentCount++);
+
+            using var mana = new Mana(entity, bus, 50f);
+            mana.IsFrozen = true;
+            mana.Spend(new TestSpendSource(), 20f);
+
+            Assert.That(mana.Current.Value, Is.EqualTo(50f));
+            Assert.That(spentCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Spend_AfterUnfreeze_ReducesCurrentAgain()
+        {
+            var entity = new TestEntity();
+            using var mana = new Mana(entity, null, 50f);
+            mana.IsFrozen = true;
+            mana.Spend(new TestSpendSource(), 20f);
+            Assert.That(mana.Current.Value, Is.EqualTo(50f));
+
+            mana.IsFrozen = false;
+            mana.Spend(new TestSpendSource(), 20f);
+
+            Assert.That(mana.Current.Value, Is.EqualTo(30f));
+        }
+
+        [Test]
         public void Spend_PublishesSpentSignal()
         {
             var entity = new TestEntity();
