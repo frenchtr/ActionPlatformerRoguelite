@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09545d31e3964f00a264d021fe69e721, type: 3}
+  m_Name: Flurry
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.WeaponDamageBoon
+  displayName: Flurry
+  description: Attack recovery is 0.02 seconds shorter.
+  icon: {fileID: 21300000, guid: 0cf9b5f4c67e4924cbb86a873a2b3fb3, type: 3}
+  effects:
+  - {fileID: 2000000001}
+  amount: 0
+  isUnique: 0
+  tags:
+  - 3
+  maxStacks: 0
+  rarity: 0
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13c24077b37845d1af356c4dfa7e8836, type: 3}
+  m_Name: Flurry Effect
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ReduceAttackRecoveryEffectTemplate
+  amount: 0.02

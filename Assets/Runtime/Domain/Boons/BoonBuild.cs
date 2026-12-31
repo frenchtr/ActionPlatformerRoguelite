@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         /// Clears run-scoped offering build state. Order: inventories
         /// (relics and taken unique offerings), conditions (so a persistent rule unregisters
         /// without counting as a dispel), dash contact, on-kill registrations, then loadouts.
-        /// The ability loadout also restores a mana cost that Blood Price toggled off.
+        /// The ability loadout also restores a mana cost that Hemomancer toggled off.
         /// </summary>
         public static void Clear(BoonBuildParts parts)
         {

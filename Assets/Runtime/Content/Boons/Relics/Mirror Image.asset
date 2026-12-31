@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02cffc810fbf43e988b2cc85044acc2c, type: 3}
+  m_Name: Mirror Image
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics.RelicDefinition
+  id: leaving-image
+  displayName: Mirror Image
+  description: "The ability deals 70% damage. A dash or backstep leaves an image that hits enemies within 2.5 meters for your ability damage."
+  icon: {fileID: 21300000, guid: 79927b15981bcbd4598cd51c224a8551, type: 3}
+  effects: []
+  requiresMetaUnlock: 0
+  rule: 37
+  rulePrimary: 0
+  ruleSecondary: 0
+  weaponFilter: 0
+  requiresVerb: 0
+  excludedIds: []
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

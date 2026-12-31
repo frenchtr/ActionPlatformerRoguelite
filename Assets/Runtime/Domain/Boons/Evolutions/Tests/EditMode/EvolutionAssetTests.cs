@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
         [Test]
         public void CrimsonArc_AddsWeaponDamage_AndStillRequiresKeenBlade()
         {
-            var evolution = Load("Crimson Arc.asset");
+            var evolution = Load("Crimson Brand.asset");
             Assert.That(evolution.Id, Is.EqualTo("crimson-arc"));
             Assert.That(evolution.RequiredRelicId, Is.EqualTo("keen-blade"));
             Assert.That(evolution.Target, Is.EqualTo(EvolutionTarget.Weapon));
@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
         [Test]
         public void EchoCast_ReducesCooldown_AndStillRequiresSwiftMind()
         {
-            var evolution = Load("Echo Cast.asset");
+            var evolution = Load("Spell Echo.asset");
             Assert.That(evolution.Id, Is.EqualTo("echo-cast"));
             Assert.That(evolution.RequiredRelicId, Is.EqualTo("swift-mind"));
             Assert.That(evolution.Target, Is.EqualTo(EvolutionTarget.Ability));

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8d24c70737841b3a90525e8dacb7202, type: 3}
+  m_Name: Unlock Deep Focus
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Homes.MetaUpgradeDefinition
+  id: unlock-long-breath
+  displayName: Unlock Deep Focus
+  description: Add Deep Focus to the relic draft pool.
+  cost: 30
+  effectType: 2
+  amount: 0
+  relic: {fileID: 11400000, guid: 52acd30f170e41eb8f8c81534e61b0c9, type: 2}

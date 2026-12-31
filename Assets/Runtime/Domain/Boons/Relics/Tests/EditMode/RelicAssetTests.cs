@@ -21,7 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void IronHeart_RaisesMaxHealthThenHeals()
         {
-            var relic = Load("Iron Heart.asset");
+            var relic = Load("Fortitude.asset");
             AssertIdentity(relic, "iron-heart", false);
             AssertMaxHealthThenHeal(relic, 18f);
         }
@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void BloodOak_RaisesMaxHealthThenHeals()
         {
-            var relic = Load("Blood Oak.asset");
+            var relic = Load("Colossus.asset");
             AssertIdentity(relic, "blood-oak", false);
             AssertMaxHealthThenHeal(relic, 25f);
         }
@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void KeenBlade_AddsWeaponDamage()
         {
-            var relic = Load("Keen Blade.asset");
+            var relic = Load("Keen Edge.asset");
             AssertIdentity(relic, "keen-blade", false);
             AssertWeaponDamage(relic, 2f);
         }
@@ -45,7 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void GlassFang_AddsWeaponDamage()
         {
-            var relic = Load("Glass Fang.asset");
+            var relic = Load("Masterwork.asset");
             AssertIdentity(relic, "glass-fang", false);
             AssertWeaponDamage(relic, 4f);
         }
@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void LongBreath_ReducesCooldown_AndStaysLocked()
         {
-            var relic = Load("Long Breath.asset");
+            var relic = Load("Deep Focus.asset");
             AssertIdentity(relic, "long-breath", true);
             AssertCooldown(relic, 0.2f);
         }
@@ -61,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void SwiftMind_ReducesCooldown()
         {
-            var relic = Load("Swift Mind.asset");
+            var relic = Load("Haste.asset");
             AssertIdentity(relic, "swift-mind", false);
             AssertCooldown(relic, 0.15f);
         }
@@ -69,7 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void Bloodrush_RegistersExistingCondition()
         {
-            var relic = Load("Bloodrush.asset");
+            var relic = Load("Rampage.asset");
             AssertIdentity(relic, "bloodrush", false);
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
             var register = relic.Effects[0] as RegisterConditionOnKillEffectTemplate;
@@ -84,7 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void BloodPrice_ConvertsAbilityCost()
         {
-            var relic = Load("Blood Price.asset");
+            var relic = Load("Hemomancer.asset");
             AssertIdentity(relic, "blood-price", false);
             Assert.That(relic.DisplayName, Is.EqualTo("Hemomancer"));
             Assert.That(relic.Effects.Count, Is.EqualTo(2));
@@ -100,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void PhantomEdge_EnablesDashContact()
         {
-            var relic = Load("Phantom Edge.asset");
+            var relic = Load("Phantom Dash.asset");
             AssertIdentity(relic, "phantom-edge", false);
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
             var dash = relic.Effects[0] as EnableDashContactDamageEffectTemplate;
@@ -111,7 +111,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         [Test]
         public void ManaBarrier_EnablesAuthoredCondition()
         {
-            var relic = Load("Mana Barrier.asset");
+            var relic = Load("Aegis.asset");
             AssertIdentity(relic, "mana-barrier", false);
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
             var barrier = relic.Effects[0] as EnableManaBarrierEffectTemplate;

@@ -444,7 +444,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Audio
                 return;
             }
 
-            // Living Well and other regen offerings tick Heal every frame. The sting is for a discrete heal.
+            // Spring and other regen offerings tick Heal every frame. The sting is for a discrete heal.
             if (signal.Source is IVitalRegen)
             {
                 return;

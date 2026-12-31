@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     public class AbilityCasterModule : CharacterModule, IHasAbilityCooldown, IHasAbilityCharges, IAbilityLoadout, IDamageSource
     {
         /// <summary>
-        /// Full cooldown investment (Quickened Focus, Swift Mind, Long Breath, Echo Cast) lands here.
+        /// Full cooldown investment (Quickcast, Haste, Deep Focus, Spell Echo) lands here.
         /// </summary>
         public const float MinimumCooldownDuration = 1.35f;
 
