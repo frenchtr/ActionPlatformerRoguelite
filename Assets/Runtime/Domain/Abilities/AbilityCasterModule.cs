@@ -55,6 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private bool abilityHeld;
         private bool isEvolved;
         private float baselineCooldownDuration = -1f;
+        private float authoredCooldownDuration = -1f;
         private float baselineManaCost = -1f;
         private float baselineHealthCost = -1f;
         private bool baselinesCostCaptured;
@@ -116,6 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.radiusStat.Changed += this.OnAbilityTuningStatChanged;
             this.ResolveAbility();
             this.CaptureBaselineCooldown();
+            this.CaptureAuthoredCooldown();
             this.CaptureBaselineCosts();
             this.ability?.BindCaster(this);
             this.PushAbilityTuningToAbility();
@@ -201,7 +203,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.CaptureBaselineCosts();
             this.isEvolved = false;
             this.cooldownDuration = Mathf.Max(0f, this.baselineCooldownDuration);
-            this.ability?.CooldownCost?.SetDuration(this.cooldownDuration);
+            this.RestoreAuthoredCooldown();
             this.ability?.CooldownCost?.ResetCooldown();
             if (this.damageStat != null)
             {
@@ -239,6 +241,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.baselineCooldownDuration = this.cooldownDuration;
+        }
+
+        private void CaptureAuthoredCooldown()
+        {
+            if (this.ability?.CooldownCost == null)
+            {
+                this.authoredCooldownDuration = -1f;
+                return;
+            }
+
+            this.authoredCooldownDuration = this.ability.CooldownCost.Duration;
+        }
+
+        private void RestoreAuthoredCooldown()
+        {
+            if (this.ability?.CooldownCost == null)
+            {
+                return;
+            }
+
+            var restore = this.authoredCooldownDuration >= 0f
+                ? this.authoredCooldownDuration
+                : this.cooldownDuration;
+            this.ability.CooldownCost.SetDuration(restore);
         }
 
         private void CaptureBaselineCosts()
@@ -326,7 +352,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         /// <summary>
         /// Makes <paramref name="next"/> the ability the Ability button casts, and drops the previous pipeline.
-        /// Pushes this caster's cooldown, damage, and radius baselines onto the new pipeline.
+        /// Keeps the adopted Ability's authored cooldown or charges, then pushes damage and radius.
         /// </summary>
         public void AdoptAbility(Ability next)
         {
@@ -343,7 +369,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 DestroyObject(previous.gameObject);
             }
 
-            next.CooldownCost?.SetDuration(this.cooldownDuration);
+            this.CaptureAuthoredCooldown();
             this.PushAbilityTuningToAbility();
         }
 
@@ -368,6 +394,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.ability = this.BootstrapSignaturePulse();
             this.ability.BindCaster(this);
             this.ability.CooldownCost?.SetDuration(this.cooldownDuration);
+            this.CaptureAuthoredCooldown();
             this.PushAbilityTuningToAbility();
         }
 
@@ -440,6 +467,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.ability?.BindCaster(this);
+            if (this.authoredCooldownDuration < 0f)
+            {
+                this.CaptureAuthoredCooldown();
+            }
         }
 
         private void EnsureAbilitiesRoot()
