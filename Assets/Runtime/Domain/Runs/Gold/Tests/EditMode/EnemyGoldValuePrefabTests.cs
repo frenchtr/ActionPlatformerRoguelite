@@ -154,6 +154,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Runs.Gold
             InvokeMessage(face, "Awake");
             InvokeMessage(wallet, "OnEnable");
             service.Bind(face);
+            RunGoldAccess.Bind(wallet, wallet);
 
             var enemy = new GameObject("enemy");
             enemy.SetActive(false);
