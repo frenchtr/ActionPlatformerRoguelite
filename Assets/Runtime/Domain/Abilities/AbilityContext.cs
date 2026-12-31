@@ -28,6 +28,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         /// <summary>0–1 charge level from charge triggers; press triggers leave this at 1.</summary>
         public float ChargeLevel { get; set; } = 1f;
 
+        /// <summary>Left/right stick input during an aim window, in [-1, 1].</summary>
+        public float MoveInput { get; set; }
+
         public AimData AimData { get; set; }
 
         public List<IHasHealth> Targets { get; }
@@ -51,6 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.CancelReason = null;
             this.WasCancelled = false;
             this.ChargeLevel = 1f;
+            this.MoveInput = 0f;
             this.AimData = default;
             this.Targets.Clear();
             this.ExcludedTargets.Clear();
