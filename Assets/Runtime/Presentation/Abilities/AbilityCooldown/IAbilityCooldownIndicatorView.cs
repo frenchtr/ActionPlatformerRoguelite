@@ -14,5 +14,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         void SetChargeCountVisible(bool visible);
 
         void SetChargeCount(int charges);
+
+        /// <summary>
+        /// Swaps the icon for a staged ability: 2 for Stage 2, otherwise Stage 1.
+        /// </summary>
+        void SetStageIcon(int stage);
     }
 }
