@@ -59,6 +59,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Object.DestroyImmediate(view.gameObject);
         }
 
+        [Test]
+        public void SetStageIcon_SwapsBetweenStageOneAndStageTwoIcons()
+        {
+            var view = CreateView(out _, out _);
+            var iconObject = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            iconObject.transform.SetParent(view.transform, false);
+            var icon = iconObject.GetComponent<Image>();
+            var stageOne = Sprite.Create(new Texture2D(4, 4), new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
+            var stageTwo = Sprite.Create(new Texture2D(4, 4), new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
+            SetField(view, "iconImage", icon);
+            SetField(view, "stageOneIcon", stageOne);
+            SetField(view, "stageTwoIcon", stageTwo);
+
+            view.SetStageIcon(1);
+            Assert.That(icon.sprite, Is.SameAs(stageOne));
+
+            view.SetStageIcon(2);
+            Assert.That(icon.sprite, Is.SameAs(stageTwo));
+
+            Object.DestroyImmediate(stageOne);
+            Object.DestroyImmediate(stageTwo);
+            Object.DestroyImmediate(view.gameObject);
+        }
+
         private static AbilityCooldownIndicatorView CreateView(out Image fill, out TMP_Text label)
         {
             var root = new GameObject("AbilityCooldown", typeof(RectTransform));

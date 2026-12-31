@@ -83,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
         public void Refresh()
         {
             var target = this.PlayerTarget;
-            var hasTarget = target != null;
+            var hasTarget = target != null && !IsHiddenFromEnemies(target);
             var here = this.transform.position;
 
             this.DistanceToPlayer = hasTarget ? Mathf.Abs(target.position.x - here.x) : NoTargetDistance;
@@ -116,6 +116,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
             {
                 this.isPlayerElevatedVar.Value = this.IsPlayerElevated;
             }
+        }
+
+        private static bool IsHiddenFromEnemies(Transform target)
+        {
+            var hiding = target.GetComponentInChildren<IPlayerTargetHiding>(true);
+            return hiding != null && hiding.IsHiddenFromEnemies;
         }
 
         private void EnsureBlackboardBindings()
