@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7972d8be15774d1bb34403a3e12922eb, type: 3}
   m_Name: DefaultRunRoomSequenceRecipe
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Run.RunRoomSequenceRecipe
-  midRoomCount: 30
+  midRoomCount: 20
   endlessRoomsBetweenBosses: 20
   enemyStatScalePerRoom: 0.04
   enemyDamageScalePerRoom: 0.015
