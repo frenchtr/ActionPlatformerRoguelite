@@ -1,22 +1,15 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter
 {
     /// <summary>
-    /// Runtime façade for the active player character. Bound through <see cref="IPlayerService"/>.
+    /// Players module interface. Body, movement, input, and defeat.
+    /// Health, Gold, and RunHost stay off the player body.
     /// </summary>
     public interface IPlayer
     {
         Transform Root { get; }
 
-        HealthBehaviour Health { get; }
-
-        RunHostBehaviour RunHost { get; }
-
-        GoldWalletBehaviour GoldWallet { get; }
+        bool IsDefeated { get; }
     }
 }

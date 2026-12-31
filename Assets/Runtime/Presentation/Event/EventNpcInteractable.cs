@@ -5,6 +5,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialog;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Dialog;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
@@ -20,7 +22,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.EventDialo
 using TravisRFrench.Signals;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Event;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Event;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Event
@@ -63,10 +64,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Event
         private BoonSwapService swapService;
 
         [SerializeField]
-        private RewardService rewardService;
-
-        [SerializeField]
         private CompositeOfferingPool offeringPool;
+
+        private IEvents events;
 
         private Collider triggerCollider;
         private InputAction interact;
@@ -78,6 +78,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Event
         private ConversationPlayer activeConversation;
 
         public bool IsCleared => this.cleared;
+
+        public void BindEvents(IEvents events)
+        {
+            this.events = events;
+        }
 
         private void Awake()
         {
@@ -146,53 +151,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Event
                 return false;
             }
 
-            var playing = this.conversation;
-            EventDialogTrade trade = default;
-            if (this.swapService != null && this.swapService.TryPrepare(this.offeringPool))
-            {
-                trade = new EventDialogTrade(
-                    this.swapService.Sacrifice != null ? this.swapService.Sacrifice.Icon : null,
-                    this.swapService.Sacrifice != null ? this.swapService.Sacrifice.DisplayName : string.Empty,
-                    this.swapService.Replacement != null ? this.swapService.Replacement.Icon : null,
-                    this.swapService.Replacement != null ? this.swapService.Replacement.DisplayName : string.Empty,
-                    BoonSwapChoices.Prompt);
-            }
-            else if (this.swapService != null)
-            {
-                if (this.emptyConversation != null)
-                {
-                    playing = this.emptyConversation;
-                }
-                else
-                {
-                    return false;
-                }
-            }
+            this.events ??= new EventsService(RewardsAccess.Current, this.uiService);
 
-            IConversationDialog dialog = new UiConversationDialog(this.uiService, trade);
-            if (trade.IsShown)
-            {
-                dialog = new FormattedConversationDialog(dialog, this.swapService.Format);
-            }
-
-            this.rewardService?.BindPool(this.offeringPool);
-            var player = new ConversationPlayer();
-            var started = player.TryStart(
-                playing,
-                dialog,
+            var identity = this.GetComponentInParent<IRoomIdentity>();
+            var started = this.events.TryStart(
+                identity,
+                this.conversation,
+                this.emptyConversation,
+                this.offeringPool,
+                this.swapService,
                 this.OnConversationFinished);
             if (!started)
             {
-                this.rewardService?.ClearPool(this.offeringPool);
                 return false;
             }
 
-            if (!player.IsRunning)
+            var dialogs = this.events as EventsService;
+            if (dialogs == null || dialogs.Dialogs == null || !dialogs.Dialogs.IsPlaying)
             {
                 return true;
             }
 
-            this.activeConversation = player;
+            this.activeConversation = (dialogs.Dialogs as DialogsPlayer)?.Active;
             this.dialogOpen = true;
             this.PublishPrompt(false);
             ISignalBus acceptedBus = this.signalBus;
@@ -202,7 +182,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Event
 
         private void OnConversationFinished()
         {
-            this.rewardService?.ClearPool(this.offeringPool);
             this.dialogOpen = false;
             this.activeConversation = null;
             if (this.choiceSpent)

@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Run
         {
             if (this.player == null)
             {
-                this.player = this.playerService?.Player?.Health;
+                this.player = VitalsAccess.PlayerHealth(this.playerService);
             }
 
             if (this.playerExperience == null && this.player != null)

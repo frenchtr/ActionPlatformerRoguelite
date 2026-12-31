@@ -134,7 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Room
 
             if (this.room == null)
             {
-                this.room = EncounterRoomResolver.Resolve(this);
+                this.room = RoomPassages.AsRoom(EncounterRoomResolver.Resolve(this));
             }
 
             if (this.squadCoordinator == null)

@@ -199,7 +199,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
                 return this.recipientHost;
             }
 
-            this.recipientHost = this.playerService?.Player?.RunHost;
+            this.recipientHost = RunHostAccess.FromPlayer(this.playerService?.Player);
             if (this.recipientHost != null)
             {
                 return this.recipientHost;

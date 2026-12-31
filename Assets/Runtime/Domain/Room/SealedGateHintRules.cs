@@ -7,7 +7,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.HUD.SealedGateHint;
 using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
-using RoomShell = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
+using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room
 {
@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room
     {
         private readonly ISignalBus signalBus;
         private readonly HashSet<Door> occupiedDoors = new(RefComparer<Door>.Instance);
-        private readonly HashSet<RoomShell> clearedRooms = new(RefComparer<RoomShell>.Instance);
+        private readonly HashSet<IRoomIdentity> clearedRooms = new(RefComparer<IRoomIdentity>.Instance);
         private readonly Dictionary<Door, bool> published = new(RefComparer<Door>.Instance);
         private bool wasDisposed;
 
@@ -92,16 +92,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room
 
         private void OnRoomCleared(RoomClearedSignal signal)
         {
-            this.MarkCleared(RoomShell.ActiveRooms, signal.RoomId);
+            this.MarkCleared(RoomPassages.ActiveIdentities, signal.RoomId);
             this.MarkCleared(
-                UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+                UnityEngine.Object.FindObjectsByType<RoomModule>(FindObjectsInactive.Include, FindObjectsSortMode.None),
                 signal.RoomId);
             this.RefreshOccupied();
         }
 
-        private void MarkCleared(IReadOnlyList<RoomShell> rooms, string roomId)
+        private void MarkCleared(IReadOnlyList<IRoomIdentity> rooms, string roomId)
         {
             for (var i = 0; i < rooms.Count; i++)
+            {
+                var room = rooms[i];
+                if (room != null
+                    && string.Equals(room.RoomId, roomId, StringComparison.Ordinal))
+                {
+                    this.clearedRooms.Add(room);
+                }
+            }
+        }
+
+        private void MarkCleared(RoomModule[] rooms, string roomId)
+        {
+            for (var i = 0; i < rooms.Length; i++)
             {
                 var room = rooms[i];
                 if (room != null
@@ -217,22 +230,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room
             return !this.clearedRooms.Contains(room);
         }
 
-        private static RoomShell FindOwningRoom(Door door)
+        private static IRoomIdentity FindOwningRoom(Door door)
         {
-            var listed = MatchOwner(RoomShell.ActiveRooms, door);
+            var listed = MatchOwner(RoomPassages.ActiveIdentities, door);
             if (listed != null)
             {
                 return listed;
             }
 
             // EditMode fixtures and a stale active-room list can miss a live room.
-            // The east-gate link is on the room component either way.
-            return MatchOwner(
-                UnityEngine.Object.FindObjectsByType<RoomShell>(FindObjectsInactive.Include, FindObjectsSortMode.None),
-                door);
+            // The east passage lock is on the room identity either way.
+            var found = UnityEngine.Object.FindObjectsByType<RoomModule>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (var i = 0; i < found.Length; i++)
+            {
+                var room = found[i];
+                if (room != null && ReferenceEquals(RoomPassages.ExitLock(room), door))
+                {
+                    return room;
+                }
+            }
+
+            return null;
         }
 
-        private static RoomShell MatchOwner(IReadOnlyList<RoomShell> rooms, Door door)
+        private static IRoomIdentity MatchOwner(IReadOnlyList<IRoomIdentity> rooms, Door door)
         {
             for (var i = 0; i < rooms.Count; i++)
             {
@@ -242,7 +263,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Room
                     continue;
                 }
 
-                if (ReferenceEquals(room.GetEastGate()?.WestLockable, door))
+                if (ReferenceEquals(RoomPassages.ExitLock(room), door))
                 {
                     return room;
                 }

@@ -22,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.HealthBar
             // Resolve in Start so the player's HealthBehaviour.Awake has created Health.
             if (this.entity == null)
             {
-                this.entity = this.playerService?.Player?.Health;
+                this.entity = VitalsAccess.PlayerHealth(this.playerService);
             }
 
             if (this.entity == null || this.entity.Health == null)

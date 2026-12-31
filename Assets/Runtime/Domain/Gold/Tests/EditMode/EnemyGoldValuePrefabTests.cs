@@ -132,11 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
 
             public Transform Root => this.transform;
 
-            public HealthBehaviour Health => null;
-
-            public RunHostBehaviour RunHost => null;
-
-            public GoldWalletBehaviour GoldWallet => this.Wallet;
+            public bool IsDefeated => false;
         }
 
         [Test]

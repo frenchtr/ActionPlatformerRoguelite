@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
     /// </summary>
     public readonly struct RoomApproachSignal
     {
-        public Room Room { get; init; }
+        public IRoomIdentity Room { get; init; }
 
         public RoomType RoomType { get; init; }
     }

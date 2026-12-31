@@ -162,7 +162,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Event
                 return this.boundHost;
             }
 
-            var bound = this.playerService != null ? this.playerService.Player?.RunHost : null;
+            var bound = this.playerService != null
+                ? RunHostAccess.FromPlayer(this.playerService.Player)
+                : null;
             if (bound != null)
             {
                 return bound;

@@ -63,7 +63,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.ScreenShake
                 return default;
             }
 
-            var playerHealth = playerService?.Player?.Health;
+            var playerHealth = VitalsAccess.PlayerHealth(playerService);
             if (playerHealth != null && ReferenceEquals(signal.Target, playerHealth))
             {
                 var fromSource = ResolveEnemyTier(signal.Source as Component);
@@ -104,7 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.ScreenShake
                 return default;
             }
 
-            var playerHealth = playerService?.Player?.Health;
+            var playerHealth = VitalsAccess.PlayerHealth(playerService);
             if (playerHealth != null
                 && signal.Target != null
                 && !ReferenceEquals(signal.Target, playerHealth))

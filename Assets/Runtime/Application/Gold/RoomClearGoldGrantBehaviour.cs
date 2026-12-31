@@ -3,6 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.RunEconomy;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
@@ -77,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Gold
         private float ResolveGoldGainMultiplier()
         {
             IRunRewardScalars scalars = null;
-            this.playerService?.Player?.RunHost?.TryGet(out scalars);
+            RunHostAccess.FromPlayer(this.playerService?.Player)?.TryGet(out scalars);
             return scalars?.GoldGain?.Value ?? 1f;
         }
 

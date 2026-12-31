@@ -2,6 +2,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
 {
     public readonly struct RoomUnloadedSignal
     {
-        public Room Room { get; init; }
+        public IRoomIdentity Room { get; init; }
     }
 }

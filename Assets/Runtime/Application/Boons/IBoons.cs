@@ -3,12 +3,14 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boons
 {
     /// <summary>
-    /// Boons owner. Clears the run build on a new Run.
+    /// Boons owner. Grant, query, and clear the run build.
     /// </summary>
     public interface IBoons
     {
         void ResetForNewRun();
 
         void ClearBuild(BoonBuildParts parts);
+
+        bool HasTaken(IBoon boon);
     }
 }

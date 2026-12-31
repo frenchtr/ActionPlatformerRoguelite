@@ -642,7 +642,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Audio
         private bool IsPlayer(IHasHealth target)
         {
             var player = this.players != null ? this.players.Player : null;
-            return player != null && ReferenceEquals(target, player.Health);
+            var health = VitalsAccess.PlayerHealth(player);
+            return health != null && ReferenceEquals(target, health);
         }
 
         private static bool IsPlayerDamageSource(IDamageSource source)

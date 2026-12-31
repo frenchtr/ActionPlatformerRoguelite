@@ -28,11 +28,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter
 
         public Transform Root => this.transform;
 
-        public HealthBehaviour Health => this.health;
+        public bool IsDefeated =>
+            this.health != null && this.health.Health != null && this.health.Health.IsDead;
 
-        public RunHostBehaviour RunHost => this.runHost;
+        internal HealthBehaviour Health => this.health;
 
-        public GoldWalletBehaviour GoldWallet => this.goldWallet;
+        internal RunHostBehaviour RunHost => this.runHost;
+
+        internal GoldWalletBehaviour GoldWallet => this.goldWallet;
 
         private void Awake()
         {

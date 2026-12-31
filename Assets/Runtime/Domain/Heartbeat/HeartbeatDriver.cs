@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Heartbeat
         private PlayerHealth ResolveHealth()
         {
             var player = this.playerService != null ? this.playerService.Player : null;
-            var behaviour = player != null ? player.Health : null;
+            var behaviour = VitalsAccess.PlayerHealth(player);
             return behaviour != null ? behaviour.Health : null;
         }
     }

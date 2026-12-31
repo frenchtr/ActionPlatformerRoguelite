@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
 using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
@@ -43,6 +44,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
         private MetaCurrencyWallet metaCurrency;
 
         private CompositeOfferingPool pool;
+
+        private void OnEnable()
+        {
+            RewardsAccess.Bind(this);
+        }
+
+        private void OnDisable()
+        {
+            RewardsAccess.Unbind(this);
+        }
 
         public void BindPool(CompositeOfferingPool pool)
         {
@@ -167,7 +178,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            var health = this.ResolvePlayer()?.Health;
+            var health = VitalsAccess.PlayerHealth(this.ResolvePlayer());
             if (health == null || health.Health == null)
             {
                 Debug.LogWarning("[Reward] No player health to damage.");
@@ -324,7 +335,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
 
         private IRunHost ResolveHost()
         {
-            var bound = this.ResolvePlayer()?.RunHost;
+            var bound = RunHostAccess.FromPlayer(this.ResolvePlayer());
             if (bound != null)
             {
                 return bound;
