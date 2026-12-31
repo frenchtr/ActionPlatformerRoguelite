@@ -173,7 +173,7 @@ Avoid raw stat sticks as the dominant reward—synergy discovery is the strategi
 
 **Rarity** is the card frame and the ceiling: Common (white), Uncommon (green), Rare (blue), Epic (purple), Legendary (orange).
 
-**Rank** is how many times that Boon has been taken. Common stacks without a cap, and each take applies its effect again. A finite cap is the take limit. Mana Barrier is the absolute case: each rank replaces the share of a hit paid from mana (10%, 25%, 50%, 100%) instead of adding a second barrier. At 100%, mana pays the hit and health pays whatever mana cannot cover.
+**Rank** is how many times that Boon has been taken. Common stacks without a cap, and each take applies its effect again. A finite cap is the take limit. Aegis is the absolute case: each rank replaces the share of a hit paid from mana (10%, 25%, 50%, 100%) instead of adding a second barrier. At 100%, mana pays the hit and health pays whatever mana cannot cover.
 
 A Hand follows a Recipe of three cards, then shuffles. A Horde deals two Commons and a Featured card. An Elite deals Uncommon, Rare, and a Featured card. A Boss deals Rare, Epic, and Legendary. Build Tags still choose the Featured card: the draft prefers `LeanToward` and skips `Drop`. Commons stay an unweighted pair. An empty slot becomes a Heal.
 

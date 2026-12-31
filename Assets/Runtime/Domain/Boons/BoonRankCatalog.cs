@@ -69,7 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             new Dictionary<string, BoonRankSpec>
             {
             {
-                "Thrifty Cast",
+                "Frugal Mage",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -81,7 +81,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Wall Racer",
+                "Wall Runner",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Wide Pulse",
+                "Shockwave",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -105,7 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Arc Surge",
+                "Evoker",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -117,7 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Blood Siphon",
+                "Leech",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     4,
@@ -129,7 +129,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Broader Blade",
+                "Cleave",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -141,7 +141,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Dash Force",
+                "Windstep",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -153,7 +153,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Dash Spring",
+                "Escape Artist",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -165,7 +165,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Dash Stretch",
+                "Longstride",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -177,7 +177,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Dash Veil",
+                "Phase Step",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     3,
@@ -189,7 +189,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Deep Reservoir",
+                "Mana Font",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -201,7 +201,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Fleet Footing",
+                "Scout",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -213,7 +213,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Gilded Eye",
+                "Treasure Hunter",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -225,7 +225,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Guard Oil",
+                "Bastion",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -237,7 +237,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "High Bound",
+                "Leap",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -249,7 +249,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Iron Reserve",
+                "Endurance",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -261,7 +261,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Iron Skin",
+                "Ironhide",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -273,7 +273,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Keen Guard",
+                "Sword Saint",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -285,7 +285,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Kill Feast",
+                "Reaper",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     4,
@@ -297,7 +297,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Lingering Edge",
+                "Sweep",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -309,7 +309,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Long Arm",
+                "Pikeman",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -321,7 +321,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Phantom Tip",
+                "Phantom Blade",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -333,7 +333,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Quick Hands",
+                "Flurry",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -345,7 +345,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Riposte Honing",
+                "Riposte",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -357,7 +357,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Scholar Mark",
+                "Scholar",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -369,7 +369,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Sharpened Edge",
+                "Honed Blade",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -381,7 +381,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Swift Draw",
+                "Quick Draw",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     0,
@@ -393,7 +393,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Deeper Nick",
+                "Lacerate",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     3,
@@ -405,7 +405,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Far Shot",
+                "Deadeye",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     4,
@@ -417,7 +417,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Full Draw",
+                "Marksman",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     5,
@@ -429,7 +429,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Heavier Edge",
+                "Overcharge",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     3,
@@ -441,7 +441,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Patient Guard",
+                "Sentinel",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     5,
@@ -453,7 +453,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Quarry Reach",
+                "Hunter's Reach",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     3,
@@ -465,7 +465,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Short Retreat",
+                "Disengage",
                 new BoonRankSpec(
                     BoonRarity.Common,
                     4,
@@ -477,7 +477,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Glass Fang",
+                "Masterwork",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     3,
@@ -489,7 +489,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Iron Heart",
+                "Fortitude",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     3,
@@ -501,7 +501,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Keen Blade",
+                "Keen Edge",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     3,
@@ -513,7 +513,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Long Breath",
+                "Deep Focus",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     3,
@@ -525,43 +525,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Swift Mind",
-                new BoonRankSpec(
-                    BoonRarity.Uncommon,
-                    3,
-                    BoonRankMode.Additive,
-                    System.Array.Empty<float>(),
-                    "",
-                    new[] { BuildTag.Ability },
-                    System.Array.Empty<BuildTag>(),
-                    System.Array.Empty<BuildTag>())
-            },
-            {
-                "Blood Oak",
-                new BoonRankSpec(
-                    BoonRarity.Uncommon,
-                    2,
-                    BoonRankMode.Additive,
-                    System.Array.Empty<float>(),
-                    "",
-                    new[] { BuildTag.Health },
-                    System.Array.Empty<BuildTag>(),
-                    System.Array.Empty<BuildTag>())
-            },
-            {
-                "Fortify",
-                new BoonRankSpec(
-                    BoonRarity.Uncommon,
-                    2,
-                    BoonRankMode.Additive,
-                    System.Array.Empty<float>(),
-                    "",
-                    new[] { BuildTag.Health },
-                    System.Array.Empty<BuildTag>(),
-                    System.Array.Empty<BuildTag>())
-            },
-            {
-                "Quickened Focus",
+                "Haste",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     3,
@@ -573,7 +537,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Hardened Hide",
+                "Colossus",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    2,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Knight's Oath",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    2,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Quickcast",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    3,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Stoneskin",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     4,
@@ -585,7 +585,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Living Well",
+                "Spring",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     4,
@@ -597,7 +597,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Kill Spark",
+                "Soul Spark",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     3,
@@ -609,7 +609,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Mana Siphon",
+                "Mana Leech",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     3,
@@ -621,7 +621,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Quiet Focus",
+                "Meditation",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     3,
@@ -633,7 +633,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Merchant Badge",
+                "Haggler",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     4,
@@ -645,7 +645,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Bloodrush",
+                "Rampage",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     1,
@@ -657,7 +657,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Second Bound",
+                "Double Jump",
                 new BoonRankSpec(
                     BoonRarity.Uncommon,
                     1,
@@ -669,7 +669,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Mana Barrier",
+                "Aegis",
                 new BoonRankSpec(
                     BoonRarity.Rare,
                     4,
@@ -681,7 +681,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Phantom Edge",
+                "Phantom Dash",
                 new BoonRankSpec(
                     BoonRarity.Rare,
                     1,
@@ -693,7 +693,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Crimson Arc",
+                "Crimson Brand",
                 new BoonRankSpec(
                     BoonRarity.Epic,
                     1,
@@ -705,7 +705,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Echo Cast",
+                "Spell Echo",
                 new BoonRankSpec(
                     BoonRarity.Epic,
                     1,
@@ -717,7 +717,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>())
             },
             {
-                "Blood Price",
+                "Hemomancer",
                 new BoonRankSpec(
                     BoonRarity.Legendary,
                     1,

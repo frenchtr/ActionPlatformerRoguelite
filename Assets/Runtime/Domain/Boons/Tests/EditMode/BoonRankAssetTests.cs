@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [Test]
         public void ManaBarrier_DescribesTheRankRatio()
         {
-            var relic = Load<RelicDefinition>("Mana Barrier");
+            var relic = Load<RelicDefinition>("Aegis");
             Assert.That(relic.DescribeRank(1), Is.EqualTo("While you have mana, 10% of each hit is paid from mana."));
             Assert.That(relic.DescribeRank(4), Is.EqualTo("While you have mana, 100% of each hit is paid from mana."));
             Assert.That(relic.RankValues, Is.EqualTo(new[] { 0.1f, 0.25f, 0.5f, 1f }));

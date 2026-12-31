@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Homes
         public void UnlockLongBreath_StaysAFlag()
         {
             var upgrade = UnityEditor.AssetDatabase.LoadAssetAtPath<MetaUpgradeDefinition>(
-                "Assets/Runtime/Content/Homes/Unlock Long Breath.asset");
+                "Assets/Runtime/Content/Homes/Unlock Deep Focus.asset");
             Assert.That(upgrade.EffectType, Is.EqualTo(MetaUpgradeEffectType.UnlockRelic));
             Assert.That(upgrade.Relic, Is.Not.Null);
             Assert.That(upgrade.Relic.Id, Is.EqualTo("long-breath"));

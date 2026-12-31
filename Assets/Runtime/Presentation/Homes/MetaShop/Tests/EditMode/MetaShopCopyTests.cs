@@ -94,9 +94,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Homes.MetaShop
         public void UnlockLongBreath_ShopLineExplainsTheRelic()
         {
             var upgrade = AssetDatabase.LoadAssetAtPath<MetaUpgradeDefinition>(
-                "Assets/Runtime/Content/Homes/Unlock Long Breath.asset");
+                "Assets/Runtime/Content/Homes/Unlock Deep Focus.asset");
             var relic = AssetDatabase.LoadAssetAtPath<RelicDefinition>(
-                "Assets/Runtime/Content/Boons/Relics/Long Breath.asset");
+                "Assets/Runtime/Content/Boons/Relics/Deep Focus.asset");
 
             Assert.That(upgrade, Is.Not.Null);
             Assert.That(relic, Is.Not.Null);

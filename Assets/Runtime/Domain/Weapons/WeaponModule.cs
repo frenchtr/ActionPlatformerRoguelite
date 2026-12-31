@@ -276,7 +276,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
             this.ResolveRefs();
             this.CaptureBaselines();
             // A bow's charge time is the draw. Lengthening it makes the bow slower,
-            // so Lingering Edge is a no-op while a bow is equipped.
+            // so Sweep is a no-op while a bow is equipped.
             if (this.UsesBow)
             {
                 return;

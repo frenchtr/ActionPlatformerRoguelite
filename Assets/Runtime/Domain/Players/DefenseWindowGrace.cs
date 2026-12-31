@@ -4,7 +4,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 {
     /// <summary>
     /// Extra seconds added to the shared pre-impact window used by parry and timed block.
-    /// Keen Guard remains the range scalar.
+    /// Sword Saint remains the range scalar.
     /// </summary>
     public sealed class DefenseWindowGrace : MonoBehaviour
     {

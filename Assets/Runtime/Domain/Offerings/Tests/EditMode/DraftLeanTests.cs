@@ -366,13 +366,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void Catalog_TagsTheNamedBloodPriceCards_AndTagsBloodOakHealth()
         {
-            var bloodPrice = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Blood Price.asset");
-            var ironHeart = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Iron Heart.asset");
-            var manaBarrier = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Mana Barrier.asset");
-            var bloodOak = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Blood Oak.asset");
-            var mending = Load<HealOffering>("Assets/Runtime/Content/Offerings/Mending.asset");
+            var bloodPrice = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Hemomancer.asset");
+            var ironHeart = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Fortitude.asset");
+            var manaBarrier = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Aegis.asset");
+            var bloodOak = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Colossus.asset");
+            var mending = Load<HealOffering>("Assets/Runtime/Content/Offerings/Lay on Hands.asset");
             var secondWind = Load<HealOffering>("Assets/Runtime/Content/Offerings/Second Wind.asset");
-            var vitalSurge = Load<HealOffering>("Assets/Runtime/Content/Offerings/Vital Surge.asset");
+            var vitalSurge = Load<HealOffering>("Assets/Runtime/Content/Offerings/Healing Draught.asset");
             var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/Content/Players/PlayerCharacter.prefab");
 
             Assert.That(bloodPrice.LeanToward, Is.EqualTo(Health));

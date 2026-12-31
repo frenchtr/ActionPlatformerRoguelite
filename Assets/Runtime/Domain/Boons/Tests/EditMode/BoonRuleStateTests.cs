@@ -177,63 +177,63 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
 
     public class RuleBoonAssetTests
     {
-        [TestCase("Enchanted Edge", 3)]
-        [TestCase("Deep Draw", 4)]
+        [TestCase("Mana Strike", 3)]
+        [TestCase("Overchannel", 4)]
         [TestCase("Smite", 5)]
-        [TestCase("Earned Breath", 6)]
-        [TestCase("Returned", 7)]
-        [TestCase("Settled", 8)]
-        [TestCase("No Peace", 9)]
-        [TestCase("The Bite", 10)]
-        [TestCase("Nicked", 11)]
-        [TestCase("Venom", 12)]
-        [TestCase("Kindling", 13)]
-        [TestCase("Rime", 14)]
-        [TestCase("Proven Edge", 15)]
-        [TestCase("The Quarry", 16)]
-        [TestCase("First Blood", 17)]
-        [TestCase("Blindside", 18)]
-        [TestCase("Full Vein", 19)]
-        [TestCase("One Partner", 20)]
-        [TestCase("Into the Press", 21)]
-        [TestCase("Inside the Guard", 22)]
-        [TestCase("Receive It", 23)]
-        [TestCase("Untouched Form", 24)]
-        [TestCase("Briar", 25)]
-        [TestCase("The Veil", 26)]
-        [TestCase("Gone", 27)]
-        [TestCase("Blink", 28)]
-        [TestCase("Leave the Stand", 29)]
-        [TestCase("Couched", 30)]
-        [TestCase("Set Feet", 31)]
-        [TestCase("Hawk", 32)]
-        [TestCase("Unbroken Line", 33)]
-        [TestCase("The Palm", 34)]
-        [TestCase("Overload", 35)]
-        [TestCase("Gravity", 36)]
-        [TestCase("Leaving Image", 37)]
-        [TestCase("One in the Sight", 38)]
-        [TestCase("One Gesture", 39)]
-        [TestCase("The Marked Soul", 40)]
-        [TestCase("The Cadence", 41)]
-        [TestCase("Blood Up", 42)]
-        [TestCase("The Frenzy", 43)]
-        [TestCase("All In", 44)]
-        [TestCase("Still Mine", 45)]
-        [TestCase("Two Forms", 46)]
-        [TestCase("Turned", 47)]
-        [TestCase("Kept", 48)]
-        [TestCase("Once", 49)]
-        [TestCase("Their Work", 50)]
-        [TestCase("After the First", 51)]
-        [TestCase("Audience", 52)]
-        [TestCase("The Build", 53)]
-        [TestCase("Seed", 54)]
-        [TestCase("In the Plate", 55)]
-        [TestCase("No Yield", 56)]
-        [TestCase("Occupied", 57)]
-        [TestCase("This Ground", 58)]
-        [TestCase("Bear", 59)]
+        [TestCase("Spellblade", 6)]
+        [TestCase("Perfect Riposte", 7)]
+        [TestCase("Blood Tithe", 8)]
+        [TestCase("Soul Feast", 9)]
+        [TestCase("Vampirism", 10)]
+        [TestCase("Hemorrhage", 11)]
+        [TestCase("Poisoner", 12)]
+        [TestCase("Pyromancer", 13)]
+        [TestCase("Frost Mage", 14)]
+        [TestCase("Combo", 15)]
+        [TestCase("Hunter's Mark", 16)]
+        [TestCase("Ambusher", 17)]
+        [TestCase("Backstab", 18)]
+        [TestCase("Opening Cut", 19)]
+        [TestCase("Nemesis", 20)]
+        [TestCase("Whirlwind", 21)]
+        [TestCase("Duelist", 22)]
+        [TestCase("Spiked Bulwark", 23)]
+        [TestCase("Flawless", 24)]
+        [TestCase("Thorns", 25)]
+        [TestCase("Feint", 26)]
+        [TestCase("Vanish", 27)]
+        [TestCase("Shadowstep", 28)]
+        [TestCase("Skirmisher", 29)]
+        [TestCase("Couched Lance", 30)]
+        [TestCase("Grounded", 31)]
+        [TestCase("Skyhunter", 32)]
+        [TestCase("Blade Dance", 33)]
+        [TestCase("Crushing Landing", 34)]
+        [TestCase("Glass Cannon", 35)]
+        [TestCase("Gravity Well", 36)]
+        [TestCase("Mirror Image", 37)]
+        [TestCase("Headshot", 38)]
+        [TestCase("Spellweaving", 39)]
+        [TestCase("Brand", 40)]
+        [TestCase("Battlerhythm", 41)]
+        [TestCase("Last Stand", 42)]
+        [TestCase("Reckless", 43)]
+        [TestCase("Berserker", 44)]
+        [TestCase("Untouchable", 45)]
+        [TestCase("Shapeshifter", 46)]
+        [TestCase("Martyr", 47)]
+        [TestCase("Trollblood", 48)]
+        [TestCase("Cheat Death", 49)]
+        [TestCase("Corpse Burst", 50)]
+        [TestCase("Executioner", 51)]
+        [TestCase("Warlord", 52)]
+        [TestCase("Momentum", 53)]
+        [TestCase("Hunter's Rite", 54)]
+        [TestCase("Ironclad", 55)]
+        [TestCase("Immovable", 56)]
+        [TestCase("Stalwart", 57)]
+        [TestCase("Desecration", 58)]
+        [TestCase("Juggernaut", 59)]
         public void RuleBoon_IsTheNamedRelic(string assetName, int rule)
         {
             var path = "Assets/Runtime/Content/Boons/Relics/" + assetName + ".asset";
@@ -246,9 +246,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [Test]
         public void BowScalars_AreFiltered()
         {
-            var far = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Far Shot.asset");
-            var full = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Full Draw.asset");
-            var linger = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Lingering Edge.asset");
+            var far = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Deadeye.asset");
+            var full = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Marksman.asset");
+            var linger = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Sweep.asset");
             Assert.That(far.WeaponFilter, Is.EqualTo(WeaponOfferFilter.BowOnly));
             Assert.That(full.WeaponFilter, Is.EqualTo(WeaponOfferFilter.BowOnly));
             Assert.That(linger.WeaponFilter, Is.EqualTo(WeaponOfferFilter.MeleeOnly));
@@ -257,9 +257,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [Test]
         public void ConditionalMagnitudes_RequireTheirRule()
         {
-            var nick = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Deeper Nick.asset");
-            var edge = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Heavier Edge.asset");
-            var retreat = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Short Retreat.asset");
+            var nick = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Lacerate.asset");
+            var edge = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Overcharge.asset");
+            var retreat = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Disengage.asset");
             Assert.That(nick.RequiresBoonId, Is.EqualTo("nicked"));
             Assert.That(edge.RequiresBoonId, Is.EqualTo("enchanted-edge"));
             Assert.That(retreat.RequiresVerb, Is.EqualTo(VerbLock.Backstep));

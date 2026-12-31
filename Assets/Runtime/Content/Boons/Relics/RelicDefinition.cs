@@ -98,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
         public BoonRarity Rarity => this.rarity;
 
         /// <summary>
-        /// A missing cap stays a single take. Authored caps, including Mana Barrier's four ranks, win.
+        /// A missing cap stays a single take. Authored caps, including Aegis's four ranks, win.
         /// </summary>
         public int RankCap => this.maxStacks <= 0 ? 1 : this.maxStacks;
 
