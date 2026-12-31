@@ -220,6 +220,11 @@ fi
 
 echo "lint: report written to $report"
 
+# Show the report on the GitHub Actions run page when running in CI.
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  cat "$report" >> "$GITHUB_STEP_SUMMARY"
+fi
+
 if [[ "$failures" -ne 0 ]]; then
   echo "lint: $failures check(s) failed." >&2
   exit 1
