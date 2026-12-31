@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Elite;
@@ -25,6 +26,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Elite
 
         [SerializeField]
         private UIService uiService;
+
+        [SerializeField]
+        private RunUiCoordinator offerings;
 
         [SerializeField]
         private string roomId = EliteEncounterDirector.DefaultRoomId;
@@ -65,12 +69,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Elite
 
         private void PushEliteOfferingOrWarn()
         {
-            if (this.uiService != null && this.uiService.PushEliteOffering())
+            var owner = this.ResolveOfferings();
+            if (owner != null && owner.EarnHand(OfferingHandKind.Elite))
             {
                 return;
             }
 
             Debug.LogWarning("[EliteClearFlow] Elite offering UI unavailable; continuing without draft.", this);
+        }
+
+        private IOfferings ResolveOfferings()
+        {
+            if (this.offerings != null)
+            {
+                return this.offerings;
+            }
+
+            this.offerings = Object.FindAnyObjectByType<RunUiCoordinator>(FindObjectsInactive.Include);
+            return this.offerings;
         }
     }
 }

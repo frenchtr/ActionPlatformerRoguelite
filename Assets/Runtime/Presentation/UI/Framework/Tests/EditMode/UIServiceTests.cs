@@ -56,6 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsFalse(this.service.PopOverlay(screen));
             Assert.DoesNotThrow(() => this.service.NotifyOfferingClosed());
             Assert.IsFalse(this.service.PushBossOffering());
+            Assert.IsFalse(this.service.CanOpenOfferingWindow);
             Assert.IsFalse(this.service.PushEventDialog("line", "a", "b", "c", _ => { }));
             Assert.AreEqual(1f, Time.timeScale);
             Assert.AreEqual(1f, this.clock.Scale);
@@ -191,7 +192,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsFalse(offeringScreen.IsShowingChoices);
             Assert.AreEqual(0, this.service.OverlayCount);
             Assert.AreEqual(0, coordinator.PendingLevelUpCount);
-            Assert.IsFalse(coordinator.IsOfferingOpen);
+            Assert.IsFalse(coordinator.IsHandOpen);
 
             Object.DestroyImmediate(emptyBossPool);
             Object.DestroyImmediate(defaultPool);

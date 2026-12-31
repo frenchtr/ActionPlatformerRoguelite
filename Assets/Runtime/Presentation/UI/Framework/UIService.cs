@@ -76,6 +76,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
             this.boundRoot?.NotifyOfferingClosed();
         }
 
+        public bool CanOpenOfferingWindow =>
+            this.boundRoot != null && this.boundRoot.CanOpenOfferingWindow;
+
         public bool PushBossOffering()
         {
             return this.boundRoot != null && this.boundRoot.PushBossOffering();
