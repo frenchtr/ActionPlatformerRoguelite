@@ -100,6 +100,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             {
                 this.CooldownCost.Configure(module, module.SignalBus, this.CooldownCost.Duration);
             }
+
+            if (this.ChargeCost != null && module != null)
+            {
+                this.ChargeCost.BindHud(module, module.SignalBus);
+            }
         }
 
         /// <summary>

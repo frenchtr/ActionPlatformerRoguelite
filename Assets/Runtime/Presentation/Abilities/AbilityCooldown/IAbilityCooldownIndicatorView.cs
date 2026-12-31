@@ -8,5 +8,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         void AnimateTo(float readyPercentage);
 
         void SetTo(float readyPercentage);
+
+        void SetClockDim(AbilityClockDim dim);
+
+        void SetChargeCountVisible(bool visible);
+
+        void SetChargeCount(int charges);
     }
 }

@@ -1,6 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.AbilityCooldown
@@ -17,27 +17,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         private AbilityCooldownIndicatorView indicatorView;
         [SerializeField]
         private ScriptableSignalBus signalBus;
+        [SerializeField]
+        private ScriptablePlayerService playerService;
         private AbilityCooldownPresenter presenter;
-
-        private void Awake()
-        {
-            this.presenter = new AbilityCooldownPresenter(this.indicatorView, this.signalBus, this.entity);
-            this.presenter.Initialize();
-        }
 
         private void Start()
         {
-            if (this.entity == null || this.entity.AbilityCooldown == null || this.indicatorView == null)
+            this.ResolveEntity();
+            if (this.indicatorView == null || this.signalBus == null)
             {
                 return;
             }
 
-            this.indicatorView.SetTo(this.entity.AbilityCooldown.GetReadyPercentage());
+            this.presenter = new AbilityCooldownPresenter(this.indicatorView, this.signalBus, this.entity);
+            this.presenter.Initialize();
         }
 
         private void OnDestroy()
         {
             this.presenter?.Dispose();
+        }
+
+        private void ResolveEntity()
+        {
+            if (this.entity != null)
+            {
+                return;
+            }
+
+            var root = this.playerService != null ? this.playerService.Player?.Root : null;
+            if (root == null)
+            {
+                return;
+            }
+
+            this.entity = root.GetComponent<AbilityCasterModule>()
+                ?? root.GetComponentInChildren<AbilityCasterModule>(true);
         }
     }
 }

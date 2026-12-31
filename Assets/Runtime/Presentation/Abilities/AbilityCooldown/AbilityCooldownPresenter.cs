@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
 using TravisRFrench.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.AbilityCooldown
@@ -21,12 +20,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         {
             this.signalBus.Subscribe<AbilityCastSignal>(this.OnAbilityCast);
             this.signalBus.Subscribe<AbilityCooldownChangedSignal>(this.OnAbilityCooldownChanged);
+            this.signalBus.Subscribe<AbilityChargesChangedSignal>(this.OnAbilityChargesChanged);
+            this.Refresh();
         }
 
         public void Dispose()
         {
             this.signalBus.Unsubscribe<AbilityCastSignal>(this.OnAbilityCast);
             this.signalBus.Unsubscribe<AbilityCooldownChangedSignal>(this.OnAbilityCooldownChanged);
+            this.signalBus.Unsubscribe<AbilityChargesChangedSignal>(this.OnAbilityChargesChanged);
+        }
+
+        public void Refresh()
+        {
+            var charges = (this.entity as IHasAbilityCharges)?.AbilityCharges;
+            if (charges != null)
+            {
+                this.ApplyCharges(charges);
+                return;
+            }
+
+            this.indicatorView.SetChargeCountVisible(false);
+            this.indicatorView.SetClockDim(AbilityClockDim.Cooldown);
+            var cooldown = this.entity?.AbilityCooldown;
+            this.indicatorView.SetTo(cooldown != null ? cooldown.GetReadyPercentage() : 1f);
         }
 
         private void OnAbilityCast(AbilityCastSignal signal)
@@ -36,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
                 return;
             }
 
-            this.indicatorView.SetTo(signal.Target.AbilityCooldown.GetReadyPercentage());
+            this.Refresh();
         }
 
         private void OnAbilityCooldownChanged(AbilityCooldownChangedSignal signal)
@@ -47,7 +64,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
             }
 
             // Snap each tick so the radial fill tracks cooldown without fighting short tweens.
-            this.indicatorView.SetTo(signal.Target.AbilityCooldown.GetReadyPercentage());
+            this.Refresh();
+        }
+
+        private void OnAbilityChargesChanged(AbilityChargesChangedSignal signal)
+        {
+            if (!ReferenceEquals(signal.Target, this.entity))
+            {
+                return;
+            }
+
+            this.Refresh();
+        }
+
+        private void ApplyCharges(IAbilityCharges charges)
+        {
+            this.indicatorView.SetChargeCountVisible(true);
+            this.indicatorView.SetChargeCount(charges.Charges);
+
+            if (charges.Charges >= charges.MaxCharges)
+            {
+                this.indicatorView.SetClockDim(AbilityClockDim.None);
+                this.indicatorView.SetTo(1f);
+                return;
+            }
+
+            this.indicatorView.SetClockDim(
+                charges.Charges >= 1 ? AbilityClockDim.Slight : AbilityClockDim.Cooldown);
+            this.indicatorView.SetTo(charges.GetRechargeReadyPercentage());
         }
     }
 }
