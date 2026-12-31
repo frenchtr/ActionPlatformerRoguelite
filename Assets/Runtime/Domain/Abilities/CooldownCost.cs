@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// Gating cost: ready when remaining &lt;= 0; commit starts the cooldown timer.
     /// Implements <see cref="IAbilityCooldown"/> for HUD / loadout facades.
     /// </summary>
-    public sealed class CooldownCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityCooldown, IAbilityTickable
+    public sealed class CooldownCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityCooldownTuning, IAbilityTickable
     {
         [SerializeField]
         private float duration = 3f;
