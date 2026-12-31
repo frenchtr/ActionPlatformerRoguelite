@@ -28,10 +28,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public float GetRechargeReadyPercentage() => this.ReadyPercentage;
         }
 
-        private sealed class FakeEntity : IHasAbilityCooldown, IHasAbilityCharges
+        private sealed class FakeEntity : IHasAbilityCooldown, IHasAbilityCharges, IHasAbilityStage
         {
             public IAbilityCooldown AbilityCooldown { get; set; }
             public IAbilityCharges AbilityCharges { get; set; }
+            public int AbilityStage { get; set; } = 1;
         }
 
         private sealed class FakeIndicatorView : IAbilityCooldownIndicatorView
@@ -41,12 +42,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public AbilityClockDim LastDim { get; private set; } = AbilityClockDim.None;
             public bool ChargeCountVisible { get; private set; }
             public int LastChargeCount { get; private set; } = -1;
+            public int LastStage { get; private set; } = -1;
 
             public void AnimateTo(float readyPercentage) => this.LastAnimated = readyPercentage;
             public void SetTo(float readyPercentage) => this.LastSet = readyPercentage;
             public void SetClockDim(AbilityClockDim dim) => this.LastDim = dim;
             public void SetChargeCountVisible(bool visible) => this.ChargeCountVisible = visible;
             public void SetChargeCount(int charges) => this.LastChargeCount = charges;
+            public void SetStageIcon(int stage) => this.LastStage = stage;
         }
 
         [Test]
@@ -218,6 +221,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(view.LastDim, Is.EqualTo(AbilityClockDim.None));
             Assert.That(view.ChargeCountVisible, Is.True);
             Assert.That(view.LastChargeCount, Is.EqualTo(3));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void StagedAbility_SwapsIconWhenTheStageChanges()
+        {
+            var entity = new FakeEntity
+            {
+                AbilityCooldown = new FakeCooldown { ReadyPercentage = 1f },
+                AbilityStage = 1,
+            };
+            var bus = new SignalBus();
+            var view = new FakeIndicatorView();
+            var presenter = new AbilityCooldownPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            Assert.That(view.LastStage, Is.EqualTo(1));
+
+            entity.AbilityStage = 2;
+            bus.Publish(new AbilityCastSignal { Target = entity });
+
+            Assert.That(view.LastStage, Is.EqualTo(2));
             presenter.Dispose();
         }
 
