@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
+using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boons.Relics
+{
+    [CreateAssetMenu(
+        fileName = "RelicBoonProvider",
+        menuName = "Action Platformer/Relics/Relic Boon Provider")]
+    public sealed class RelicBoonProvider : ScriptableObject, IBoonProvider
+    {
+        [SerializeField]
+        private RelicDefinition[] relics = Array.Empty<RelicDefinition>();
+        [SerializeField]
+        private MetaProgressionService metaProgression;
+
+        public BoonKind Kind => BoonKind.Relic;
+
+        public IReadOnlyList<RelicDefinition> Relics => this.relics;
+
+        public void CollectBoons(IRunHost host, ICollection<IBoon> into)
+        {
+            if (into == null || this.relics == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < this.relics.Length; i++)
+            {
+                var relic = this.relics[i];
+                if (relic == null)
+                {
+                    continue;
+                }
+
+                if (relic.RequiresMetaUnlock
+                    && (this.metaProgression == null || !this.metaProgression.IsRelicUnlocked(relic)))
+                {
+                    continue;
+                }
+
+                if (!relic.CanApply(host))
+                {
+                    continue;
+                }
+
+                into.Add(relic);
+            }
+        }
+    }
+}

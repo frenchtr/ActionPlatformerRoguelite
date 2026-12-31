@@ -3,7 +3,7 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using UnityEngine;

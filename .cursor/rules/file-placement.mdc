@@ -23,7 +23,7 @@ Identity is `TravisRFrench.ActionPlatformerRoguelite`. Runtime code is split int
 - **Content** — data definitions and **all non-code assets** (prefabs, ScriptableObject `.asset` files, audio, materials, Resources, scenes-owned assets). Content scripts define data only and reference Core and Domain.
 - **Infrastructure** — technical adapters and tooling (timeline animation, engine helpers, file stores).
 - **Application** — use cases, orchestration, services, run/room/reward flow.
-- **Presentation** — `UI/**`, DebugConsole, Playtest, input/flow controllers, interaction behaviours, screen feedback.
+- **Presentation** — module widgets and screens, shared `UI/` framework, DebugConsole, Playtest, input/flow controllers, interaction behaviours, screen feedback.
 
 Never add a reference that breaks the allowed direction above. Shared contracts that both sides need go in a lower layer: Core for layer-neutral helpers, otherwise Domain.
 
@@ -31,14 +31,27 @@ Namespaces mirror layer and folder: `TravisRFrench.ActionPlatformerRoguelite.<La
 
 Each layer root has `TravisRFrench.ActionPlatformerRoguelite.<Layer>.asmdef` and `AssemblyInfo.cs`. `IsExternalInit.cs` exists once, in Core.
 
+## Module folders
+
+Gameplay code and assets live under layer-first plural module folders:
+
+`Assets/Runtime/{Domain,Application,Content,Presentation}/<Module>/`
+
+Settled modules: `Runs`, `Rooms`, `Encounters`, `Offerings`, `Rewards`, `Shops`, `Events`, `Dialogs`, `Homes`, `Players`, `Weapons`, `Abilities`, `Enemies`, `Vitals`, `Combat`, `Boons`, `Stats`, `Effects`, `Conditions`, `Experience`.
+
+- Encounters stays separate from Rooms.
+- Gold lives under `Runs/Gold/`.
+- Shared UI framework and chrome stay in `Presentation/UI/` and `Content/UI/`. Each gameplay module owns its widgets and screens.
+- Non-module helpers such as Audio, Time, Core, DebugConsole, Playtest, and Kitbash keep their existing folders.
+
 ## Feature scripts and assets
 
-Scripts live in the layer folder that owns their responsibility. Non-code assets live under `Assets/Runtime/Content/<Feature>/` with the same relative path they had before the split. Keep `.meta` files with their assets and scripts.
+Scripts live in the layer folder that owns their responsibility. Non-code assets live under `Assets/Runtime/Content/<Module>/` with the same relative path as the owning module. Keep `.meta` files with their assets and scripts.
 
 Feature-specific editor scripts and tests stay next to that feature inside its layer folder. An `.asmref` compiles them into the matching editor or test assembly. Do not give a feature its own editor or test asmdef, and do not move feature code up to `Assets/Editor` or `Assets/Tests`.
 
 ```
-Assets/Runtime/Presentation/UI/HUD/HealthBar/
+Assets/Runtime/Presentation/Vitals/HealthBar/
   HealthBar.cs
   HealthBar.cs.meta
   Editor/
@@ -48,7 +61,7 @@ Assets/Runtime/Presentation/UI/HUD/HealthBar/
     EditMode/
       TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.asmref
       HealthBarTests.cs
-Assets/Runtime/Content/UI/HUD/HealthBar/
+Assets/Runtime/Content/Vitals/HealthBar/
   HealthBar.prefab
   HealthBar.prefab.meta
 ```

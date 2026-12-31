@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Evolutions;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Evolutions;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 

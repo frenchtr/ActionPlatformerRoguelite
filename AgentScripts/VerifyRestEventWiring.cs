@@ -13,12 +13,12 @@ public static class VerifyRestEventWiring
             "Assets/Scenes/SyntyKitbash/EnchantedForestRest.prefab",
             "Rest",
             5,
-            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Rest.RestHealInteractable"));
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Rest.RestHealInteractable"));
         report.AppendLine(Check(
             "Assets/Scenes/SyntyKitbash/EnchantedForestEvent.prefab",
             "Event",
             4,
-            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Event.EventNpcInteractable"));
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Events.EventNpcInteractable"));
         report.AppendLine(CheckGameplay(
             "Assets/Scenes/Gameplay/Rooms/Rest.unity",
             "3983a7c8cc35be7238c713167df56cb8",

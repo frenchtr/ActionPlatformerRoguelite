@@ -1,9 +1,9 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.Signals;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Environments.Doors;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Core.Signals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors

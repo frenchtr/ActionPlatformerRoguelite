@@ -21,12 +21,12 @@ Source: Will Armstrong, [Unite 2016 — Mecanim Bonsai: Lessons from Firewatch a
 
 | Piece | File |
 | --- | --- |
-| Parameter names, layer names | `Assets/Runtime/Domain/PlayerCharacter/CharacterAnimationPose.cs` (`CharacterAnimationParameters`) |
+| Parameter names, layer names | `Assets/Runtime/Domain/Players/CharacterAnimationPose.cs` (`CharacterAnimationParameters`) |
 | Speeds, blend times, weight snap, swing timing | `CharacterAnimationPose` in the same file |
-| Who writes parameters and layer weights | `Assets/Runtime/Domain/PlayerCharacter/CharacterAnimator.cs` |
-| Graph, mask, transitions | `Assets/Runtime/Domain/PlayerCharacter/Editor/PlayerAnimatorBuilder.cs` |
-| Per-character clip swaps | `Assets/Runtime/Domain/PlayerCharacter/Editor/CharacterPresentationBuilder.cs` |
-| Graph contract | `Assets/Runtime/Domain/PlayerCharacter/Tests/EditMode/PlayerAnimatorGraphTests.cs` |
+| Who writes parameters and layer weights | `Assets/Runtime/Domain/Players/CharacterAnimator.cs` |
+| Graph, mask, transitions | `Assets/Runtime/Domain/Players/Editor/PlayerAnimatorBuilder.cs` |
+| Per-character clip swaps | `Assets/Runtime/Domain/Players/Editor/CharacterPresentationBuilder.cs` |
+| Graph contract | `Assets/Runtime/Domain/Players/Tests/EditMode/PlayerAnimatorGraphTests.cs` |
 
 Rebuild with **Tools/Player/Build Mecanim Animator**. That menu also rewires the player, horde, elite, and boss prefabs.
 

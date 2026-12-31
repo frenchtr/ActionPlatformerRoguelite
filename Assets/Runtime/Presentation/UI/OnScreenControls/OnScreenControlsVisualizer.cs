@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Style;
 using UnityEngine;
 using UnityEngine.InputSystem;

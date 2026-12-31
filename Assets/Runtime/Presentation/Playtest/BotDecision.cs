@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
 {

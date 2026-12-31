@@ -58,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 return "UIService not bound.";
             }
 
-            var shops = TravisRFrench.ActionPlatformerRoguelite.Application.Shop.ShopsAccess.Current;
+            var shops = TravisRFrench.ActionPlatformerRoguelite.Application.Shops.ShopsAccess.Current;
             var opened = shops != null && shops.OpenShop(resolved);
             if (!opened)
             {
@@ -78,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 return "No open shop. Use shop.open first.";
             }
 
-            var shops = TravisRFrench.ActionPlatformerRoguelite.Application.Shop.ShopsAccess.Current;
+            var shops = TravisRFrench.ActionPlatformerRoguelite.Application.Shops.ShopsAccess.Current;
             var bought = shops != null ? shops.TryPurchase(index) : screen.TryBuyItem(index);
             return bought
                 ? $"Bought shop index {index}. {screen.DescribeOpenStock()}"

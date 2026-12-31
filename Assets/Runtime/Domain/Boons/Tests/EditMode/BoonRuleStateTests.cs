@@ -2,11 +2,11 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using UnityEditor;
 using UnityEngine;
 
@@ -236,7 +236,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [TestCase("Bear", 59)]
         public void RuleBoon_IsTheNamedRelic(string assetName, int rule)
         {
-            var path = "Assets/Runtime/Content/Relics/" + assetName + ".asset";
+            var path = "Assets/Runtime/Content/Boons/Relics/" + assetName + ".asset";
             var relic = AssetDatabase.LoadAssetAtPath<RelicDefinition>(path);
             Assert.That(relic, Is.Not.Null, path);
             Assert.That(relic.Rule, Is.EqualTo((BoonRuleId)rule));

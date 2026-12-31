@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 

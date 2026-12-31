@@ -9,16 +9,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
     {
         private static readonly string[] RowPrefabs =
         {
-            "Assets/Runtime/Content/UI/Hub/SignatureAbility/SignatureAbilityRow.prefab",
-            "Assets/Runtime/Content/UI/Hub/StartingWeapon/StartingWeaponRow.prefab",
-            "Assets/Runtime/Content/UI/Hub/MetaShop/MetaShopRow.prefab",
+            "Assets/Runtime/Content/Homes/SignatureAbility/SignatureAbilityRow.prefab",
+            "Assets/Runtime/Content/Homes/StartingWeapon/StartingWeaponRow.prefab",
+            "Assets/Runtime/Content/Homes/MetaShop/MetaShopRow.prefab",
         };
 
         private static readonly string[] HubScreens =
         {
-            "Assets/Runtime/Content/UI/Hub/SignatureAbility/SignatureAbility.prefab",
-            "Assets/Runtime/Content/UI/Hub/StartingWeapon/StartingWeapon.prefab",
-            "Assets/Runtime/Content/UI/Hub/MetaShop/MetaShop.prefab",
+            "Assets/Runtime/Content/Homes/SignatureAbility/SignatureAbility.prefab",
+            "Assets/Runtime/Content/Homes/StartingWeapon/StartingWeapon.prefab",
+            "Assets/Runtime/Content/Homes/MetaShop/MetaShop.prefab",
         };
 
         [Test]
@@ -66,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         public void BloodVignette_DoesNotRaycast()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Runtime/Content/UI/HUD/BloodVignette/BloodVignette.prefab");
+                "Assets/Runtime/Content/Vitals/BloodVignette/BloodVignette.prefab");
             var image = prefab.GetComponentInChildren<Image>(true);
 
             Assert.That(image.raycastTarget, Is.False);

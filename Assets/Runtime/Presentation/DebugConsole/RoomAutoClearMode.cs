@@ -1,8 +1,8 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.Signals;
 

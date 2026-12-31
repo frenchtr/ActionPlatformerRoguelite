@@ -1,5 +1,5 @@
 using KinematicCharacterController;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms

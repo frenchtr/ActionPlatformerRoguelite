@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Combat
 {

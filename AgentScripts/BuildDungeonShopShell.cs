@@ -2,10 +2,10 @@ using System.Text;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -19,13 +19,13 @@ public static class BuildDungeonShopShell
 {
     public static string All()
     {
-        const string PrefabPath = "Assets/Runtime/Content/Environments/Shop.prefab";
+        const string PrefabPath = "Assets/Runtime/Content/Rooms/Environments/Shop.prefab";
         const string ScenePath = "Assets/Scenes/Gameplay/Rooms/Shop.unity";
         const string Wall = "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Environments/Walls/SM_Env_Wall_01.prefab";
         const string Ceiling = "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Environments/Walls/SM_Env_Ceiling_Stone_Flat_01.prefab";
         const string Tiles = "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Environments/Floors/SM_Env_Tiles_02.prefab";
         const string Table = "Assets/ThirdParty/Synty/PolygonDungeon/Prefabs/Props/SM_Prop_Table_01.prefab";
-        const string DoorPath = "Assets/Runtime/Content/Environments/Doors/Door.prefab";
+        const string DoorPath = "Assets/Runtime/Content/Rooms/Environments/Doors/Door.prefab";
         const float Spread = 12.5f;
 
         var preview = EditorSceneManager.NewPreviewScene();

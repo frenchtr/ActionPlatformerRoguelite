@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {

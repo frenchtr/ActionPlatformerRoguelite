@@ -1,17 +1,17 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.VitalRegen;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.VitalRegen;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using TravisRFrench.Signals;
 using UnityEngine;
-using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Domain.Health.Health;
+using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 {

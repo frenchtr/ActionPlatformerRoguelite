@@ -1,14 +1,14 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Evolutions;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.IncomingDamageReduction;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.IncomingDamageReduction;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.RunEconomy;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Sustain;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.VitalRegen;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunEconomy;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Sustain;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.VitalRegen;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons

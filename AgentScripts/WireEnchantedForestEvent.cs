@@ -72,7 +72,7 @@ public static class WireEnchantedForestEvent
         npcBox.size = new Vector3(3.5f, 2.5f, 3.5f);
         var npcInteractable = AddRuntimeComponent(
             npc,
-            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Event.EventNpcInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Events.EventNpcInteractable");
         AssignAsset(npcInteractable, "actions", ActionsGuid);
         AssignAsset(npcInteractable, "signalBus", SignalBusGuid);
         AssignAsset(npcInteractable, "inputGate", InputGateGuid);

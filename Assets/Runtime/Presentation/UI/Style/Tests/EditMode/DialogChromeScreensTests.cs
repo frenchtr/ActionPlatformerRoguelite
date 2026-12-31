@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using TMPro;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Pause;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Runs.Pause;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Style;
 using UnityEditor;
 using UnityEngine;
@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         [Test]
         public void Pause_UsesTheDialogPanelAndOptions()
         {
-            var root = Load("Assets/Runtime/Content/UI/Screens/Pause/PauseScreen.prefab");
+            var root = Load("Assets/Runtime/Content/Runs/Pause/PauseScreen.prefab");
             Assert.That(Find(root.transform, "Dim").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Dimmer));
             var card = Find(root.transform, "Card");
             Assert.That(card.GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Panel));
@@ -57,7 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         [Test]
         public void Offering_UsesTheDialogWindowAndOptionCards()
         {
-            var root = Load("Assets/Runtime/Content/UI/Screens/Offering/OfferingMenu.prefab");
+            var root = Load("Assets/Runtime/Content/Offerings/OfferingMenu.prefab");
             Assert.That(Find(root.transform, "Dimmer").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Dimmer));
             var window = Find(root.transform, "Window");
             Assert.That(window.GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Panel));
@@ -72,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         [Test]
         public void Shop_UsesTheDialogPanelAndOptionCards()
         {
-            var root = Load("Assets/Runtime/Content/UI/Screens/Shop/ShopMenu.prefab");
+            var root = Load("Assets/Runtime/Content/Shops/ShopMenu/ShopMenu.prefab");
             Assert.That(Find(root.transform, "Dimmer").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Dimmer));
             var panel = Find(root.transform, "Panel");
             Assert.That(panel.GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Panel));
@@ -88,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         [Test]
         public void RunSummary_UsesTheDialogWindow()
         {
-            var root = Load("Assets/Runtime/Content/UI/Screens/RunSummary/RunSummaryScreen.prefab");
+            var root = Load("Assets/Runtime/Content/Runs/RunSummary/RunSummaryScreen.prefab");
             var panel = Find(root.transform, "Panel");
             Assert.That(panel.GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Dimmer));
             var window = Find(panel, "Window");
@@ -98,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             var title = Find(window, "Title").GetComponent<TMP_Text>();
             Assert.That(title.color, Is.EqualTo(DialogChromePalette.Ink));
             Assert.That(title.fontSize, Is.EqualTo(UiTypeScale.ScreenTitle));
-            var row = Load("Assets/Runtime/Content/UI/Screens/RunSummary/RunChoiceRow.prefab");
+            var row = Load("Assets/Runtime/Content/Runs/RunSummary/RunChoiceRow.prefab");
             Assert.That(row.GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Option));
             Assert.That(Find(row.transform, "Source").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));
         }
@@ -106,7 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         [Test]
         public void HudFrames_UseTheDialogPalette()
         {
-            var health = Load("Assets/Runtime/Content/UI/HUD/HealthBar/HealthBar.prefab");
+            var health = Load("Assets/Runtime/Content/Vitals/HealthBar/HealthBar.prefab");
             Assert.That(Find(health.transform, "BackgroundImage").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Panel));
             Assert.That(Find(health.transform, "BorderImage").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Hairline));
 
@@ -116,12 +116,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             Assert.That(Find(promptPanel, "EmberRim").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
             Assert.That(Find(promptPanel, "Label").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ink));
 
-            var banner = Load("Assets/Runtime/Content/UI/HUD/RoomClearedBanner/RoomClearedBanner.prefab");
+            var banner = Load("Assets/Runtime/Content/Encounters/RoomClearedBanner/RoomClearedBanner.prefab");
             Assert.That(Find(banner.transform, "BackgroundImage").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Panel));
             Assert.That(Find(banner.transform, "Label").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ink));
             Assert.That(Find(banner.transform, "AccentLine").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
 
-            var levelUp = Load("Assets/Runtime/Content/UI/HUD/PendingOfferingBadge/PendingOfferingBadge.prefab");
+            var levelUp = Load("Assets/Runtime/Content/Offerings/PendingOfferingBadge/PendingOfferingBadge.prefab");
             Assert.That(levelUp.GetComponent<DialogOptionChrome>(), Is.Not.Null);
             Assert.That(levelUp.GetComponent<RectTransform>().sizeDelta.y, Is.EqualTo(52f));
             var levelUpLabel = Find(levelUp.transform, "Label").GetComponent<TMP_Text>();
@@ -129,10 +129,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             Assert.That(levelUpLabel.color, Is.EqualTo(DialogChromePalette.Ink));
             Assert.That(Find(levelUp.transform, "Badge").GetComponent<RectTransform>().anchoredPosition.x, Is.LessThan(0f));
 
-            var currency = Load("Assets/Runtime/Content/UI/Hub/HubCurrencyHud.prefab");
+            var currency = Load("Assets/Runtime/Content/Homes/HubCurrencyHud.prefab");
             Assert.That(Find(currency.transform, "Currency").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));
 
-            var runCurrency = Load("Assets/Runtime/Content/UI/HUD/RunCurrency/RunCurrency.prefab");
+            var runCurrency = Load("Assets/Runtime/Content/Runs/RunCurrency/RunCurrency.prefab");
             Assert.That(Find(runCurrency.transform, "BackgroundImage").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Panel));
             Assert.That(Find(runCurrency.transform, "EmberRim").GetComponent<Image>().color, Is.EqualTo(DialogChromePalette.Ember));
             Assert.That(Find(runCurrency.transform, "Gold").GetComponent<TMP_Text>().color, Is.EqualTo(DialogChromePalette.Ember));

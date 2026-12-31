@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.IncomingDamageReduction;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.IncomingDamageReduction;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {

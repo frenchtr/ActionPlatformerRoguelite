@@ -240,7 +240,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             root.transform.position = position;
 
             var movementType = typeof(RoomComponent).Assembly.GetType(
-                "TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.CharacterMovementController");
+                "TravisRFrench.ActionPlatformerRoguelite.Domain.Players.CharacterMovementController");
             Assert.That(movementType, Is.Not.Null, "CharacterMovementController type not found.");
             root.AddComponent(movementType);
 
