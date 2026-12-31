@@ -25,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var stat = EffectStatResolver.ResolveStat(this.Situation.Subject, this.statTarget);
+            var stat = EffectStatResolver.ResolveStat(this.Situation.Host, this.statTarget);
             if (stat == null || this.value == 0f)
             {
                 return;

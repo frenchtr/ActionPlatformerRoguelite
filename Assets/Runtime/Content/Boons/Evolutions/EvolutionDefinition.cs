@@ -128,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions
                 return;
             }
 
-            EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            new EffectsGrants().Apply(this.effects, EffectHosts.ForRunHost(host), this);
 
             switch (this.target)
             {

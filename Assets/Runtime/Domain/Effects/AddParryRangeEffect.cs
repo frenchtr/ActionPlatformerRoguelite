@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = EffectStatResolver.Resolve<IParryTuning>(this.Situation.Subject);
+            var tuning = this.Situation.Host.ParryTuning;
             if (tuning == null)
             {
                 return;

@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var grace = EffectStatResolver.Resolve<DefenseWindowGrace>(this.Situation.Subject);
+            var grace = this.Situation.Host.DefenseWindowGrace;
             grace?.Add(this.amount);
         }
     }

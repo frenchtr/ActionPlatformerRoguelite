@@ -1,7 +1,7 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     /// <summary>
-    /// Default <see cref="IEffect"/> base. <see cref="Invoke"/> no-ops when the subject is missing.
+    /// Default <see cref="IEffect"/> base. <see cref="Invoke"/> no-ops when the host is missing.
     /// </summary>
     public abstract class Effect : IEffect
     {
@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public void Invoke()
         {
-            if (this.Situation.Subject == null)
+            if (this.Situation.Host == null)
             {
                 return;
             }

@@ -20,7 +20,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            if (this.Situation.Subject is not IConditionBank bank)
+            var bank = this.Situation.Host.ConditionBank;
+            if (bank == null)
             {
                 return;
             }
@@ -40,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return condition.Source;
             }
 
-            if (situation.Subject is Component component)
+            if (situation.Host?.HostComponent is Component component)
             {
                 return component.gameObject;
             }

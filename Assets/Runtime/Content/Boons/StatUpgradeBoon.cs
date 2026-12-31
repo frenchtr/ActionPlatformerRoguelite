@@ -132,7 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
                 return;
             }
 
-            EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+            new EffectsGrants().Apply(this.effects, EffectHosts.ForRunHost(host), this);
             UniqueBoonRules.MarkTaken(this.isUnique, this, host);
             BoonOfferRules.Note(host, this, this.maxStacks);
         }

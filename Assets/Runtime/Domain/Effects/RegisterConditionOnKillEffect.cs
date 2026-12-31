@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var relay = EffectStatResolver.Resolve<IConditionOnKillRelay>(this.Situation.Subject);
+            var relay = this.Situation.Host.ConditionOnKillRelay;
             relay?.Add(this.conditionTemplate);
         }
     }

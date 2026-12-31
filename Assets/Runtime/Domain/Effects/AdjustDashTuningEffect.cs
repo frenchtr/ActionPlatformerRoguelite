@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = EffectStatResolver.Resolve<IDashTuning>(this.Situation.Subject);
+            var tuning = this.Situation.Host.DashTuning;
             if (tuning == null)
             {
                 return;
@@ -46,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 case DashTuningField.InvulnerabilityDuration:
                     // Added i-frames may outlast the ghosts by a short margin, and no further.
                     var fade = 0f;
-                    if (this.Situation.Subject is Component host)
+                    if (this.Situation.Host.HostComponent is Component host)
                     {
                         var afterimage = host.GetComponent<DashAfterimage>();
                         if (afterimage != null)

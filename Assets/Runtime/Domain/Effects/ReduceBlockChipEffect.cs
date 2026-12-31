@@ -15,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = EffectStatResolver.Resolve<IBlockTuning>(this.Situation.Subject);
+            var tuning = this.Situation.Host.BlockTuning;
             if (tuning == null)
             {
                 return;

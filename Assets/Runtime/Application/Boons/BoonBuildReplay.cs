@@ -217,13 +217,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boons
 
         private static void StripModifiers(IRunHost host, List<IBoon> sources)
         {
+            var effectHost = EffectHosts.ForRunHost(host);
             var targets = (EffectStatTarget[])Enum.GetValues(typeof(EffectStatTarget));
             for (var i = 0; i < sources.Count; i++)
             {
                 var source = sources[i];
                 for (var t = 0; t < targets.Length; t++)
                 {
-                    EffectStatResolver.ResolveStat(host, targets[t])?.RemoveModifiersFromSource(source);
+                    EffectStatResolver.ResolveStat(effectHost, targets[t])?.RemoveModifiersFromSource(source);
                 }
             }
         }

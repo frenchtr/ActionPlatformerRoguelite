@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var mana = EffectStatResolver.ResolveMana(this.Situation.Subject);
+            var mana = this.Situation.Host.Mana;
             mana?.Restore(this.Situation.Source as IManaRestoreSource, this.amount);
         }
     }

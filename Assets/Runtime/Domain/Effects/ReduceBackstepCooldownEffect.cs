@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = EffectStatResolver.Resolve<IBackstepTuning>(this.Situation.Subject);
+            var tuning = this.Situation.Host.BackstepTuning;
             if (tuning == null || this.amount <= 0f)
             {
                 return;

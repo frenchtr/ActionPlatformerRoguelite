@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var reduction = EffectStatResolver.Resolve<IIncomingDamageReduction>(this.Situation.Subject);
+            var reduction = this.Situation.Host.IncomingDamageReduction;
             reduction?.AddReduction(this.amount);
         }
     }

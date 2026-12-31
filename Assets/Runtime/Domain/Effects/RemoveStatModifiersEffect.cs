@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var stat = EffectStatResolver.ResolveStat(this.Situation.Subject, this.statTarget);
+            var stat = EffectStatResolver.ResolveStat(this.Situation.Host, this.statTarget);
             stat?.RemoveModifiersFromSource(this.Situation.Source);
         }
     }
