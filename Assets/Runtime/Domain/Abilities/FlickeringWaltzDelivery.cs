@@ -209,7 +209,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 origin = this.castPosition;
             }
 
-            var enemies = Object.FindObjectsByType<EnemyDeath>(
+            var enemies = UnityEngine.Object.FindObjectsByType<EnemyDeath>(
                 FindObjectsInactive.Exclude,
                 FindObjectsSortMode.None);
             for (var i = 0; i < enemies.Length; i++)
@@ -292,7 +292,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             applyEffects?.Invoke();
-            if (this.IsDead(target))
+            if (IsDead(target))
             {
                 this.GetComponent<ChargeCost>()?.GrantCharge();
             }
@@ -311,7 +311,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             {
                 var index = (this.cursor + i) % this.chain.Count;
                 var candidate = this.chain[index];
-                if (this.IsLiving(candidate))
+                if (IsLiving(candidate))
                 {
                     this.cursor = (index + 1) % this.chain.Count;
                     return candidate;
@@ -325,7 +325,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         {
             for (var i = 0; i < this.chain.Count; i++)
             {
-                if (this.IsLiving(this.chain[i]))
+                if (IsLiving(this.chain[i]))
                 {
                     return true;
                 }
@@ -359,7 +359,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return byDistance;
             }
 
-            return a.Transform.GetInstanceID().CompareTo(b.Transform.GetInstanceID());
+            var byName = string.CompareOrdinal(a.Transform.name, b.Transform.name);
+            if (byName != 0)
+            {
+                return byName;
+            }
+
+            return a.Transform.position.x.CompareTo(b.Transform.position.x);
         }
 
         private bool IsOnScreen(Vector3 world)
