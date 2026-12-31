@@ -16,6 +16,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         private const string Folder = "Assets/Runtime/Content/Offerings/";
 
         [Test]
+        public void EveryHeal_AssetNameMatchesDisplayName()
+        {
+            var guids = UnityEditor.AssetDatabase.FindAssets("t:HealOffering", new[] { Folder.TrimEnd('/') });
+            Assert.That(guids.Length, Is.GreaterThan(0));
+            for (var i = 0; i < guids.Length; i++)
+            {
+                var path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[i]);
+                var offering = Load<HealOffering>(System.IO.Path.GetFileName(path));
+                Assert.That(offering.name, Is.EqualTo(offering.DisplayName), path);
+            }
+        }
+
+        [Test]
         public void VitalSurge_Heals()
         {
             AssertHeal("Healing Draught.asset", 12f);

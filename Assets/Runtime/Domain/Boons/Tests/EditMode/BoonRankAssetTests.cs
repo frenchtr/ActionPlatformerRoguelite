@@ -35,6 +35,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
+        public void EveryRunBoon_AssetNameMatchesDisplayName()
+        {
+            AssertNameMatches<RelicDefinition>();
+            AssertNameMatches<StatUpgradeBoon>();
+            AssertNameMatches<WeaponDamageBoon>();
+            AssertNameMatches<AbilityCooldownBoon>();
+            AssertNameMatches<MaxHealthBoon>();
+            AssertNameMatches<EvolutionDefinition>();
+        }
+
+        [Test]
         public void ManaBarrier_DescribesTheRankRatio()
         {
             var relic = Load<RelicDefinition>("Aegis");
@@ -74,6 +85,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
                     CollectionAssert.AreEquivalent(spec.LeanToward, relic.LeanToward, asset.name);
                     CollectionAssert.AreEquivalent(spec.Drop, relic.Drop, asset.name);
                 }
+            }
+        }
+
+        private static void AssertNameMatches<T>() where T : ScriptableObject, IBoon
+        {
+            var guids = AssetDatabase.FindAssets("t:" + typeof(T).Name);
+            Assert.That(guids.Length, Is.GreaterThan(0), typeof(T).Name);
+            for (var i = 0; i < guids.Length; i++)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+                Assert.That(asset, Is.Not.Null, path);
+                Assert.That(asset.name, Is.EqualTo(asset.DisplayName), path);
             }
         }
 
