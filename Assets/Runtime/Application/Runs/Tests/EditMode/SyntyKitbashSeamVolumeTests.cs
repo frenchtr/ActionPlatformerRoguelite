@@ -47,7 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Tests.EditMode
             "Assets/Scenes/SyntyKitbash/EnchantedForestEvent.prefab";
 
         private const string HubPrefabPath =
-            "Assets/Runtime/Content/Environments/Home.prefab";
+            "Assets/Runtime/Content/Rooms/Environments/Home.prefab";
 
 
         [Test]
