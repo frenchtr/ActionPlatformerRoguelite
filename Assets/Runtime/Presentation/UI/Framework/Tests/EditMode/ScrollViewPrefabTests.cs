@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Hub.MetaShop;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.RunSummary;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Runs.RunSummary;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,8 +12,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
     public class ScrollViewPrefabTests
     {
         private const string ScrollPath = "Assets/Runtime/Content/UI/Framework/ScrollView.prefab";
-        private const string ShopPath = "Assets/Runtime/Content/UI/Hub/MetaShop/MetaShop.prefab";
-        private const string SummaryPath = "Assets/Runtime/Content/UI/Screens/RunSummary/RunSummaryScreen.prefab";
+        private const string ShopPath = "Assets/Runtime/Content/Homes/MetaShop/MetaShop.prefab";
+        private const string SummaryPath = "Assets/Runtime/Content/Runs/RunSummary/RunSummaryScreen.prefab";
 
         [Test]
         public void ScrollViewPrefab_IsTheMetaShopScroller()

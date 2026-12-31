@@ -3,20 +3,20 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offering;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 {
@@ -181,16 +181,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 "OnRunEnded",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(onRunEnded);
-            bus.Subscribe<TravisRFrench.ActionPlatformerRoguelite.Domain.Run.RunEndedSignal>(
+            bus.Subscribe<TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunEndedSignal>(
                 signal => onRunEnded.Invoke(harness.Coordinator, new object[] { signal }));
 
             offerings.EarnHand(OfferingHandKind.LevelUp);
             offerings.EarnHand(OfferingHandKind.LevelUp);
             Assert.AreEqual(2, offerings.PendingLevelUpCount);
 
-            bus.Publish(new TravisRFrench.ActionPlatformerRoguelite.Domain.Run.RunEndedSignal
+            bus.Publish(new TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunEndedSignal
             {
-                Outcome = TravisRFrench.ActionPlatformerRoguelite.Domain.Run.RunOutcome.Death,
+                Outcome = TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunOutcome.Death,
             });
 
             Assert.AreEqual(0, offerings.PendingLevelUpCount);

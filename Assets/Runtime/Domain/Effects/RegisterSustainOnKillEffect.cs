@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Sustain;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Sustain;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {

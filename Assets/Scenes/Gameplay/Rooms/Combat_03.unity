@@ -243,7 +243,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5a39c8a054a5d92d6be8849667cc5894, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Application::TravisRFrench.ActionPlatformerRoguelite.Application.Room.RoomWaveDirector
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Application::TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.RoomWaveDirector
   roomId: Combat_01
   room: {fileID: 67695972}
   spawnPoints:
@@ -321,7 +321,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &399283137
 GameObject:
@@ -366,7 +366,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &694543668
 GameObject:
@@ -411,7 +411,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &769217110
 GameObject:
@@ -456,7 +456,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &800131034
 GameObject:
@@ -501,7 +501,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &801915400
 GameObject:
@@ -546,7 +546,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &900916608
 GameObject:
@@ -591,7 +591,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1015705944
 GameObject:
@@ -636,7 +636,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1022790698
 GameObject:
@@ -681,7 +681,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1026406867
 GameObject:
@@ -726,7 +726,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1207915466
 GameObject:
@@ -771,7 +771,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1209908120
 GameObject:
@@ -816,7 +816,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1252618739
 GameObject:
@@ -861,7 +861,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1312361847
 GameObject:
@@ -906,7 +906,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1336643660
 GameObject:
@@ -951,7 +951,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1698902096
 GameObject:
@@ -1047,7 +1047,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1791959898
 GameObject:
@@ -1092,7 +1092,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1850327545
 GameObject:
@@ -1137,7 +1137,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &1857624419
 GameObject:
@@ -1182,7 +1182,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1 &2023959868
 GameObject:
@@ -1227,7 +1227,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e8a1b67d3f4e90a2b5c8d1e6f7093a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint
   drawGizmo: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

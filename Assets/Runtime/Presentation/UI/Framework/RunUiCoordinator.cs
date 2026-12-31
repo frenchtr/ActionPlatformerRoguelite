@@ -3,9 +3,9 @@ using TravisRFrench.ActionPlatformerRoguelite.Application;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.Signals;
 using UnityEngine;
 

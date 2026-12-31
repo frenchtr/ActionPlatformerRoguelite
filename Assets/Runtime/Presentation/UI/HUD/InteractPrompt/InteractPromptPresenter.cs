@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.HUD.InteractPrompt;
 

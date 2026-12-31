@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects

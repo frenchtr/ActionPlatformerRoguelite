@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5561428abf242569819a888c40f8224, type: 3}
+  m_Name: Echo Cast
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions.EvolutionDefinition
+  id: echo-cast
+  displayName: Spell Echo
+  description: Ability cooldown is 0.3 seconds shorter.
+  icon: {fileID: 21300000, guid: 10492d3ab5b3c3443ae4c4f89de52caa, type: 3}
+  target: 1
+  requiredRelicId: swift-mind
+  effects:
+  - {fileID: 2000000001}
+  tags:
+  - 5
+  rarity: 3
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ba447c138d14ea6ad84af3e1fd9d498, type: 3}
+  m_Name: Echo Cast Cooldown
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ReduceAbilityCooldownEffectTemplate
+  amount: 0.3

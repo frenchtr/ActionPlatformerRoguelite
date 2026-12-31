@@ -10,7 +10,7 @@ description: >-
 
 # Create UGUI element
 
-Build reactive UGUI widgets the way `Assets/Runtime/Presentation/UI/HUD/HealthBar/` is built.
+Build reactive UGUI widgets the way `Assets/Runtime/Presentation/Vitals/HealthBar/` is built.
 Do not collapse the pattern into a single MonoBehaviour unless the element has
 no domain/signal binding (see When not to use).
 

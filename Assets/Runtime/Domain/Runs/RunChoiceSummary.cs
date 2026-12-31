@@ -1,0 +1,17 @@
+using UnityEngine;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs
+{
+    public readonly struct RunChoiceSummary
+    {
+        public string Id { get; init; }
+        public string Title { get; init; }
+        public string Description { get; init; }
+        public Sprite Icon { get; init; }
+        public RunChoiceSource Source { get; init; }
+        public bool ShowRarity { get; init; }
+        public BoonRarity Rarity { get; init; }
+        public int RankCap { get; init; }
+    }
+}

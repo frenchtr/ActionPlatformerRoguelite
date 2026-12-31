@@ -81,14 +81,16 @@ Optional exception: a separate assembly when a Unity package or plugin **require
 
 ## Feature folders (co-location)
 
-Scripts live under the layer folder that owns them. Non-code assets live under `Assets/Runtime/Content/<Feature>/` with the same relative path. Keep script, editor, test, and asset folders together.
+Scripts live under the layer-first plural module folder that owns them: `Assets/Runtime/{Domain,Application,Content,Presentation}/<Module>/`. Non-code assets live under `Assets/Runtime/Content/<Module>/` with the same relative path. Keep script, editor, test, and asset folders together.
 
-### Room vs Rooms (ubiquitous language)
+Settled modules: `Runs`, `Rooms`, `Encounters`, `Offerings`, `Rewards`, `Shops`, `Events`, `Dialogs`, `Homes`, `Players`, `Weapons`, `Abilities`, `Enemies`, `Vitals`, `Combat`, `Boons`, `Stats`, `Effects`, `Conditions`, `Experience`. Shared UI framework stays in `Presentation/UI/` and `Content/UI/`.
+
+### Rooms vs Encounters (ubiquitous language)
 
 | Folder | Meaning |
 | --- | --- |
 | `Assets/Runtime/Domain/Rooms/`, `Assets/Runtime/Content/Rooms/` | **Place / shell** — spatial `Room`, gates, couplers, `IRoomIdentity` |
-| `Assets/Runtime/Domain/Room/`, `Assets/Runtime/Application/Room/`, `Assets/Runtime/Content/Room/` | **Encounter** — waves, `RoomWaveDirector`, `RoomClearedSignal` |
+| `Assets/Runtime/Domain/Encounters/`, `Assets/Runtime/Application/Encounters/`, `Assets/Runtime/Content/Encounters/` | **Encounter** — waves, `RoomWaveDirector`, `RoomClearedSignal` |
 
 Share room ids through `IRoomIdentity` on the spatial shell so shop ledger, gold grants, and elite clear filters agree.
 
@@ -97,7 +99,7 @@ Share room ids through `IRoomIdentity` on the spatial shell so shop ledger, gold
 Play Mode and player builds enter on **`Gameplay`** (first scene in build settings). `GameplayBootstrap` / `RunController` load **`Hub` additively** when needed. Opening `Hub` alone for Play is unsupported — Hub must not load Gameplay.
 
 ```
-Assets/<Layer>/<Feature>/
+Assets/Runtime/<Layer>/<Module>/
   <FeatureType>.cs
   <FeatureBehaviour>.cs
   Editor/
@@ -110,7 +112,7 @@ Assets/<Layer>/<Feature>/
     PlayMode/
       {Company}.{Product}.Tests.PlayMode.asmref
       <Feature>PlayModeTests.cs
-Assets/Runtime/Content/<Feature>/
+Assets/Runtime/Content/<Module>/
   <Feature>.prefab
   <Feature>.asset
 ```
@@ -135,9 +137,9 @@ Rules:
 
 - Feature editor/test code stays next to the feature — **not** under `Assets/Editor` or `Assets/Tests`.
 - Do **not** give a feature its own editor or test asmdef.
-- Deleting a feature folder must remove that feature’s code, editor, and test code together. Delete its `Assets/Runtime/Content/<Feature>/` folder to remove its assets.
+- Deleting a feature folder must remove that feature’s code, editor, and test code together. Delete its `Assets/Runtime/Content/<Module>/` folder to remove its assets.
 
-Nested features (for example `Assets/Runtime/Presentation/UI/HUD/ManaBar/`) follow the same pattern: `Editor/` and `Tests/EditMode|PlayMode/` with the same asmrefs, and assets in `Assets/Runtime/Content/UI/HUD/ManaBar/`.
+Nested features (for example `Assets/Runtime/Presentation/Vitals/ManaBar/`) follow the same pattern: `Editor/` and `Tests/EditMode|PlayMode/` with the same asmrefs, and assets in `Assets/Runtime/Content/Vitals/ManaBar/`.
 
 ## Third-party and plugins
 
@@ -161,8 +163,8 @@ Nested features (for example `Assets/Runtime/Presentation/UI/HUD/ManaBar/`) foll
 
 ## Checklist for a new feature
 
-1. Put each script in its layer folder under `Assets/<Layer>/<Feature>/`.
-2. Put non-code assets under `Assets/Runtime/Content/<Feature>/`.
+1. Put each script in its layer folder under `Assets/Runtime/<Layer>/<Module>/`.
+2. Put non-code assets under `Assets/Runtime/Content/<Module>/`.
 3. If custom inspectors or editor windows are needed: add `Editor/` + Editor asmref next to the feature.
 4. If tests are needed: add `Tests/EditMode/` and/or `Tests/PlayMode/` + matching asmrefs.
-5. Align namespaces with `rootNamespace` / feature path (for example `{Company}.{Product}.Domain.<Feature>`).
+5. Align namespaces with `rootNamespace` / module path (for example `{Company}.{Product}.Domain.<Module>`).

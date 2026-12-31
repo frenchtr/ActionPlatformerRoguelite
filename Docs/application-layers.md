@@ -14,7 +14,7 @@ Presentation -> Application -> Infrastructure -> Content -> Domain -> Core
 | Content | `Assets/Runtime/Content/` | `TravisRFrench.ActionPlatformerRoguelite.Content` | Core, Domain | Data definitions and all non-code assets (prefabs, `.asset` files, audio, materials, Resources) |
 | Infrastructure | `Assets/Runtime/Infrastructure/` | `TravisRFrench.ActionPlatformerRoguelite.Infrastructure` | Core, Domain, Content | Technical adapters and tooling: timeline animation, engine helpers, file stores |
 | Application | `Assets/Runtime/Application/` | `TravisRFrench.ActionPlatformerRoguelite.Application` | Core, Domain, Content, Infrastructure | Use cases, orchestration services, run/room/reward flow |
-| Presentation | `Assets/Runtime/Presentation/` | `TravisRFrench.ActionPlatformerRoguelite.Presentation` | Core, Domain, Content, Infrastructure, Application | `UI/**`, DebugConsole, Playtest, interaction and flow controllers, screen feedback |
+| Presentation | `Assets/Runtime/Presentation/` | `TravisRFrench.ActionPlatformerRoguelite.Presentation` | Core, Domain, Content, Infrastructure, Application | Module widgets and screens, shared `UI/` framework, DebugConsole, Playtest, interaction and flow controllers, screen feedback |
 
 Each layer root has:
 
@@ -31,19 +31,19 @@ The glossary decides which concepts are Domain entities. An entity and its rules
 
 | Glossary term | Domain home |
 | --- | --- |
-| Run, Run Outcome, Run Summary, Abandon Run | `Domain/Run/` (`RunOutcome`, `RunSummaryData`, `RunPacingSession`, `EncounterProgress`) |
-| Sequence | `Domain/Run/RunSequence` (ordered Segments; `Content/Run/EncounterChainDefinition` supplies entries through `IRunSequenceSource`) |
-| Segment, Room, Passage | `Domain/Rooms/` (`Room`, gates under `Rooms/Gates` as Passages, `Domain/Environments/Passage`) |
-| Encounter, Combat Room, Horde | `Domain/Room/` (`EncounterSession`, `WaveDefinition`, `RoomClearedSignal`, `SealedGateHintRules`); directors stay in `Application/Room/` |
-| Elite, Boss | `Domain/Elite/`, `Domain/Boss/` |
+| Run, Run Outcome, Run Summary, Abandon Run | `Domain/Runs/` (`RunOutcome`, `RunSummaryData`, `RunPacingSession`, `EncounterProgress`) |
+| Sequence | `Domain/Runs/RunSequence` (ordered Segments; `Content/Runs/EncounterChainDefinition` supplies entries through `IRunSequenceSource`) |
+| Segment, Room, Passage | `Domain/Rooms/` (`Room`, gates under `Rooms/Gates` as Passages, `Domain/Rooms/Environments/Passage`) |
+| Encounter, Combat Room, Horde | `Domain/Encounters/` (`EncounterSession`, `WaveDefinition`, `RoomClearedSignal`, `SealedGateHintRules`); directors stay in `Application/Encounters/` |
+| Elite, Boss | `Domain/Encounters/Elite/`, `Domain/Encounters/Boss/` |
 | Offering, Hand, Pending Offering, Recipe, Featured, Reroll, Pity, Draft Sympathy, Prerequisite, Build Tag | `Domain/Offerings/` |
-| Reward, Heal, Sustain | `Domain/Offerings/`, `Domain/Sustain/`; `RewardService` is an Application use case |
-| Boon, Passive Boon, Evolution, Rarity, Rank, Stack, Condition | `Domain/Boons/`, `Domain/Evolutions/`, `Domain/Conditions/` |
-| Gold, Keepsakes, Home Upgrade | `Domain/Gold/`, `Domain/MetaProgression/` (`MetaCurrencyWallet`, upgrade data; `MetaProgressionService` is an Application use case) |
-| Shop, Shop Stock, Restock, Price | `Domain/Shop/` (`ShopVisit`, `ShopStockItem`, `ShopPricing`, `IShopStockLedger`, `ShopStockLedger`) |
-| Rest, Crossroads, Event, Trade | `Domain/Rest/`, `Domain/Crossroads/`, `Domain/Event/` |
-| Loadout, Weapon, Ability | `Domain/Run/StartingWeapons/`, `Domain/Weapon/`, `Domain/Ability/`; authored Loadout data lives in `Content/Run/` |
-| Home, Biome, Traversal, Endless Continue | `Domain/Hub/` (Home placement), `Domain/Run/` (`EndlessContinueChoiceSignal`), scene and content data in `Content/` |
+| Reward, Heal, Sustain | `Domain/Offerings/`, `Domain/Vitals/Sustain/`; `RewardService` is an Application use case |
+| Boon, Passive Boon, Evolution, Rarity, Rank, Stack, Condition | `Domain/Boons/`, `Domain/Boons/Evolutions/`, `Domain/Conditions/` |
+| Gold, Keepsakes, Home Upgrade | `Domain/Runs/Gold/`, `Domain/Homes/` (`MetaCurrencyWallet`, upgrade data; Homes service is an Application use case) |
+| Shop, Shop Stock, Restock, Price | `Domain/Shops/` (`ShopVisit`, `ShopStockItem`, `ShopPricing`, `IShopStockLedger`, `ShopStockLedger`) |
+| Rest, Crossroads, Event, Trade | `Domain/Rooms/Rest/`, `Domain/Rooms/Crossroads/`, `Domain/Events/` |
+| Loadout, Weapon, Ability | `Domain/Runs/StartingWeapons/`, `Domain/Weapons/`, `Domain/Abilities/`; authored Loadout data lives in `Content/Runs/` |
+| Home, Biome, Traversal, Endless Continue | `Domain/Homes/` (Home placement), `Domain/Runs/` (`EndlessContinueChoiceSignal`), scene and content data in `Content/` |
 
 ## Cross-layer contracts
 
@@ -58,7 +58,7 @@ Use these Core members when a lower layer must stay independent of a higher one:
 
 ## Assets
 
-Non-code assets live under `Assets/Runtime/Content/<OriginalRelativePath>/`, with their `.meta` files and GUIDs intact. Scripts reference them by GUID through serialized fields. Path strings point at `Assets/Runtime/Content/...`.
+Non-code assets live under `Assets/Runtime/Content/<Module>/`, with their `.meta` files and GUIDs intact. Scripts reference them by GUID through serialized fields. Path strings point at `Assets/Runtime/Content/...`.
 
 ## Editor and tests
 
@@ -66,9 +66,7 @@ Non-code assets live under `Assets/Runtime/Content/<OriginalRelativePath>/`, wit
 
 ## Modules
 
-Keep the six layer assemblies and the current layer-first folders. Each gameplay module has one external interface and clear ownership. Folder moves wait until those interfaces exist.
-
-Target paths, after the later folder pass: `Assets/Runtime/{Domain,Application,Content,Presentation}/<Module>/`. Until then, code stays in the folders named below.
+Keep the six layer assemblies and layer-first folders. Each gameplay module has one external interface and clear ownership. Code and assets live in the settled plural module folders: `Assets/Runtime/{Domain,Application,Content,Presentation}/<Module>/`.
 
 A module’s external interface lives in Application, or in Domain when another Domain module must query it. Presentation talks to that interface. Internals stay inside the module.
 
@@ -87,28 +85,28 @@ flowchart LR
   Rooms -->|IRoomIdentity| Encounters
 ```
 
-| Module | Owns | Current folders |
+| Module | Owns | Folders |
 | --- | --- | --- |
-| Runs | Run lifecycle, Sequence, Pause, Gold, Begin Run reset order | `Domain/Run/`, `Domain/Gold/`, `Domain/RunEconomy/`, `Application/Run/`, `Application/Gold/`, `Presentation/UI/Screens/Pause/`, `Presentation/UI/Screens/RunSummary/`, `Presentation/UI/Screens/EndlessContinue/`, `Presentation/UI/HUD/RunCurrency/` |
-| Rooms | Spatial shell, Passages, Gates, `IRoomIdentity`, enter/load signals | `Domain/Rooms/`, `Domain/Environments/`, `Domain/Rest/`, `Domain/Crossroads/`, `Presentation/Environments/`, `Presentation/Rest/`, `Presentation/Crossroads/` |
-| Encounters | Horde, Elite, and Boss challenges; spawn tables and directors stay inside | `Domain/Room/`, `Domain/Elite/`, `Domain/Boss/`, `Domain/Arena/`, `Application/Room/`, `Application/Elite/`, `Application/Boss/`, `Presentation/Room/`, `Presentation/Elite/`, `Presentation/Boss/` |
-| Offerings | Hands, Recipes, Reroll, Pity, Pending Offering policy | `Domain/Offerings/`, `Presentation/UI/Screens/Offering/`, `Presentation/UI/HUD/PendingOfferingBadge/` |
+| Runs | Run lifecycle, Sequence, Pause, Gold, Begin Run reset order | `Domain/Runs/`, `Domain/Runs/Gold/`, `Domain/Runs/RunEconomy/`, `Application/Runs/`, `Application/Runs/Gold/`, `Presentation/Runs/` |
+| Rooms | Spatial shell, Passages, Gates, `IRoomIdentity`, enter/load signals | `Domain/Rooms/`, `Domain/Rooms/Environments/`, `Domain/Rooms/Rest/`, `Domain/Rooms/Crossroads/`, `Presentation/Rooms/` |
+| Encounters | Horde, Elite, and Boss challenges; spawn tables and directors stay inside | `Domain/Encounters/`, `Application/Encounters/`, `Presentation/Encounters/` |
+| Offerings | Hands, Recipes, Reroll, Pity, Pending Offering policy | `Domain/Offerings/`, `Presentation/Offerings/` |
 | Rewards | The only grant entry for Offerings, Shops, Events, and Dialogs | `Application/Rewards/` |
-| Shops | Shop Stock, Price, Restock, visit flow | `Domain/Shop/`, `Application/Shop/`, `Presentation/Shop/`, `Presentation/UI/Screens/Shop/` |
-| Events | Event Encounters; starts Dialogs; grants through Rewards | `Domain/Event/`, `Application/Event/`, `Presentation/Event/` |
-| Dialogs | Conversations and invokes | `Domain/Dialog/`, `Presentation/Dialog/`, `Presentation/UI/Screens/EventDialog/` |
-| Homes | Home placement, Loadout, Keepsakes, Home Upgrades, Unlocks | `Domain/Hub/`, `Domain/MetaProgression/`, `Application/MetaProgression/`, `Presentation/Hub/`, `Presentation/UI/Hub/` |
-| Players | Body, movement, input, defeat | `Domain/PlayerCharacter/` |
-| Weapons | Equipped Weapon and attack | `Domain/Weapon/` |
-| Abilities | Equipped Ability | `Domain/Ability/`, `Presentation/Ability/` |
-| Enemies | Enemy bodies and AI | `Domain/Enemy/`, `Domain/AI/` |
-| Vitals | Health, Mana, Sustain | `Domain/Health/`, `Domain/Mana/`, `Domain/Sustain/`, `Domain/VitalRegen/`, `Domain/Heartbeat/`, `Presentation/UI/HUD/HealthBar/`, `Presentation/UI/HUD/ManaBar/` |
-| Combat | Damage, defense, and feel | `Domain/Combat/`, `Domain/CombatImpact/`, `Domain/CombatVfx/`, `Domain/MeleeDefense/`, `Domain/IncomingDamageReduction/`, `Domain/ScreenShake/`, `Presentation/ScreenShake/`, `Presentation/Hitstop/` |
-| Boons | Lasting build upgrades, Evolutions, taken Boons and Heals | `Domain/Boons/`, `Domain/Evolutions/`, `Domain/Relics/`, `Application/Boons/`, `Application/Relics/`, `Presentation/UI/HUD/ActiveBoons/` |
+| Shops | Shop Stock, Price, Restock, visit flow | `Domain/Shops/`, `Application/Shops/`, `Presentation/Shops/` |
+| Events | Event Encounters; starts Dialogs; grants through Rewards | `Domain/Events/`, `Application/Events/`, `Presentation/Events/` |
+| Dialogs | Conversations and invokes | `Domain/Dialogs/`, `Application/Dialogs/`, `Presentation/Dialogs/` |
+| Homes | Home placement, Loadout, Keepsakes, Home Upgrades, Unlocks | `Domain/Homes/`, `Application/Homes/`, `Presentation/Homes/` |
+| Players | Body, movement, input, defeat | `Domain/Players/` |
+| Weapons | Equipped Weapon and attack | `Domain/Weapons/` |
+| Abilities | Equipped Ability | `Domain/Abilities/`, `Presentation/Abilities/` |
+| Enemies | Enemy bodies and AI | `Domain/Enemies/` |
+| Vitals | Health, Mana, Sustain | `Domain/Vitals/`, `Presentation/Vitals/` |
+| Combat | Damage, defense, and feel | `Domain/Combat/`, `Presentation/Combat/` |
+| Boons | Lasting build upgrades, Evolutions, taken Boons and Heals | `Domain/Boons/`, `Application/Boons/`, `Presentation/Boons/` |
 | Stats | Stats and modifiers | `Domain/Stats/` |
 | Effects | Effect templates and application | `Domain/Effects/` |
-| Conditions | Conditions and Stacks | `Domain/Conditions/`, `Presentation/UI/HUD/ConditionTracker/` |
-| Experience | XP, levels, and the level-up signal that asks Rewards for a Hand | `Domain/Experience/`, `Presentation/UI/HUD/ExperienceBar/` |
+| Conditions | Conditions and Stacks | `Domain/Conditions/`, `Presentation/Conditions/` |
+| Experience | XP, levels, and the level-up signal that asks Rewards for a Hand | `Domain/Experience/`, `Presentation/Experience/` |
 | UI | Framework and shared chrome only | `Presentation/UI/Framework/`, shared HUD chrome |
 
 Encounters is separate from Rooms. Other modules ask Rooms only for `IRoomIdentity` plus enter/load signals. Players exposes the body only. Gold sits behind Runs. Pause stays with Runs. Each gameplay module owns its widgets and screens; shared UI framework stays in `Presentation/UI/`.
@@ -117,7 +115,7 @@ Begin Run: Runs asks each module to `ResetForNewRun`, then Homes applies Loadout
 
 ## External interfaces
 
-These contracts lock ownership for later phases. Current types stay in place until that module’s interface lands. Today’s public members are not the module boundary.
+These contracts lock ownership. Callers use the module interface. Internals stay inside the module.
 
 | Module | External interface | Callers may |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Screens.EventDialog;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.EventDialog;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDialog;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework

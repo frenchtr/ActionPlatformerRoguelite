@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.Signals;
 using ExperienceModel = TravisRFrench.ActionPlatformerRoguelite.Domain.Experience.Experience;
 
@@ -76,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Experience
         {
             public FakeHasHealth(ISignalBus signalBus, float maximum)
             {
-                this.Health = new global::TravisRFrench.ActionPlatformerRoguelite.Domain.Health.Health(
+                this.Health = new global::TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Health(
                     this,
                     signalBus,
                     maximum);

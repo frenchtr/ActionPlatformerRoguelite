@@ -199,7 +199,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 33aa22bb33cc44dd85ee66ff77889903, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Pause.PauseInput
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Runs.Pause.PauseInput
   actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   uiService: {fileID: 11400000, guid: b90860fea269448bacf60a9b2d60a099, type: 2}
   pauseScreen: {fileID: 730}
@@ -214,7 +214,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 194801bff0b741548d49e21d386fe43e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Hitstop.HitstopBehaviour
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Combat.Hitstop.HitstopBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
   timeService: {fileID: 11400000, guid: 8d5f2bac3e904f7b8d1c2e3f4a5b6c7d, type: 2}
@@ -824,7 +824,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 90a37d77878ead601bc1373c7d11f13f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.EventDialog.EventDialogScreen
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDialog.EventDialogScreen
 --- !u!224 &7806733296629094281 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7608343823868752793, guid: 5065c867bdc5b391b94eef5d34c0343e, type: 3}
@@ -941,7 +941,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f8a2c1e9b7d4056a3e8f0c2d1b59764, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Hub.MetaShop.MetaShopScreen
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.MetaShop.MetaShopScreen
 --- !u!224 &5218998810431171991 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6628219238044146075, guid: 918a167ad3f46a690ac8db39778351a9, type: 3}
@@ -1058,7 +1058,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e55a742cf81a836e3c105f9b4d7e0a26, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Hub.StartingWeapon.StartingWeaponScreen
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.StartingWeapon.StartingWeaponScreen
 --- !u!224 &8800100000000000002 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6628219238044146075, guid: 5cc1eb936f81fad5a387c602b4e5719d, type: 3}
@@ -1462,7 +1462,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 863abb507e8d41f5bcc928fa93462cc3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop.ShopScreen
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu.ShopScreen
 --- !u!1001 &6302821724038095116
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1579,7 +1579,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c6a388839eeb23c7b460958a3c9bec3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offering.OfferingScreen
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings.OfferingScreen
 --- !u!1001 &7100000000000000701
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1691,7 +1691,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 11aa22bb33cc44dd85ee66ff77889901, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Pause.PauseScreen
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Runs.Pause.PauseScreen
 --- !u!224 &731 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7100000000000000102, guid: a4c0e1d27b894f6e9c3a5d8b1e7042f6, type: 3}
@@ -1959,7 +1959,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c4e9a1b2d8f4e6a9c0b5d3e7f1a2846, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.EndlessContinue.EndlessContinueScreen
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Runs.EndlessContinue.EndlessContinueScreen
 
 --- !u!1001 &8800200000000000001
 PrefabInstance:
@@ -1992,7 +1992,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a170000000000006a1b2c3d4e5f67806, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Hub.SignatureAbility.SignatureAbilityScreen
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAbility.SignatureAbilityScreen
 --- !u!224 &8800200000000000003 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6628219238044146075, guid: a17000000000000ca1b2c3d4e5f6780c, type: 3}

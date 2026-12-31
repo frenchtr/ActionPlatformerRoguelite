@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Environments.Doors;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors
 {

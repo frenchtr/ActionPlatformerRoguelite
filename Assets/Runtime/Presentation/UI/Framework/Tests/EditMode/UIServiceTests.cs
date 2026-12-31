@@ -6,12 +6,12 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Hub.MetaShop;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Screens.EventDialog;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.EventDialog;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offering;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDialog;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework

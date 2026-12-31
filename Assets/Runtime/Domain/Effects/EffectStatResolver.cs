@@ -1,12 +1,12 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.RunEconomy;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using UnityEngine;
 
@@ -48,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public static IMana ResolveMana(object subject)
         {
-            if (subject is Mana.Mana mana)
+            if (subject is Mana mana)
             {
                 return mana;
             }
@@ -58,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public static IHealth ResolveHealth(object subject)
         {
-            if (subject is Health.Health health)
+            if (subject is Health health)
             {
                 return health;
             }
@@ -68,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         private static IStat ResolveMaximum(object subject)
         {
-            if (subject is Health.Health health)
+            if (subject is Health health)
             {
                 return health.Maximum;
             }
@@ -78,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         private static IStat ResolveMaximumMana(object subject)
         {
-            if (subject is Mana.Mana mana)
+            if (subject is Mana mana)
             {
                 return mana.Maximum;
             }

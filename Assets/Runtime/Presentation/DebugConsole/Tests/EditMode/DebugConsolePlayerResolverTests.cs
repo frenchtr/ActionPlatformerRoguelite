@@ -1,14 +1,14 @@
 using System.Reflection;
 using NUnit.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole;
-using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.PlayerCharacter;
+using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.Players.PlayerCharacter;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Tests.EditMode
 {
