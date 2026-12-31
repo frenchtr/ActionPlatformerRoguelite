@@ -498,7 +498,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite
 
             var instance = UnityEngine.Object.Instantiate(prefab, pose.Position, pose.Rotation);
             this.host.SpendSpawn(prefab);
-            EncounterStatScaler.ApplyTo(instance);
+            EncounterThreatAdapter.ApplySpawn(instance, this.host.GetComponentInParent<EncounterThreatAdapter>());
             var waveIndex = this.state != null ? this.state.WaveIndex : 0;
             instance.name = $"{prefab.name}_W{waveIndex}_{index}";
             this.InjectPlayer(instance);

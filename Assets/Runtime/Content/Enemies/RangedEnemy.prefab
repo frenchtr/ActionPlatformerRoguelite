@@ -887,9 +887,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 3476046305144883486}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9e5a3d46f8b4c209dae3f4a5b6c7d8e, type: 3}
+  m_Script: {fileID: 11500000, guid: d4e6f8a0b2c44e6f9a1c3e5b7d9f1a2b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunThreatScale
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.EncounterThreatAdapter
   scaleHealth: 1
 --- !u!114 &3135639412165471227
 MonoBehaviour:

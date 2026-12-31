@@ -220,23 +220,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
             }
         }
 
-        private RunThreatScale threatScale;
-
-        private bool threatScaleChecked;
-
         protected float DamageScale
         {
             get
             {
                 var phase = this.phaseProfile != null ? this.phaseProfile.DamageScale : 1f;
-                if (!this.threatScaleChecked)
-                {
-                    this.threatScale = this.GetComponent<RunThreatScale>();
-                    this.threatScaleChecked = true;
-                }
-
-                var threat = this.threatScale != null ? this.threatScale.DamageMultiplier : 1f;
-                return phase * threat * EncounterDamageScale.Of(this);
+                return phase * EncounterThreatAdapter.Of(this);
             }
         }
 
