@@ -4,6 +4,7 @@ using System.Reflection;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Ability;
 using TravisRFrench.ActionPlatformerRoguelite.Application;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boss;
@@ -297,6 +298,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
         {
             root = Object.FindAnyObjectByType<UIRoot>();
             return root != null;
+        }
+
+        public static bool TryResolveOfferings(out IOfferings offerings)
+        {
+            var coordinator = Object.FindAnyObjectByType<RunUiCoordinator>(FindObjectsInactive.Include);
+            offerings = coordinator;
+            return offerings != null;
         }
 
         public static bool TryResolveOfferingScreen(out OfferingScreen screen)

@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEBUG
 using QFSW.QC;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
@@ -26,32 +27,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
         [Command("offering.open", "Open offering overlay. Optional: elite|boss.")]
         private static string Open(string kind = null)
         {
-            if (!DebugConsolePlayerResolver.TryResolveUiService(out var ui) || !ui.IsBound)
+            if (!DebugConsolePlayerResolver.TryResolveOfferings(out var offerings))
             {
-                return "UIService not bound.";
+                return "Offerings not found.";
             }
 
             if (string.IsNullOrWhiteSpace(kind))
             {
-                if (!DebugConsolePlayerResolver.TryResolveUiRoot(out var root))
-                {
-                    return "UIRoot not found for default offering push.";
-                }
-
-                root.PushOffering();
+                offerings.EarnHand(OfferingHandKind.LevelUp);
                 return "Queued/pushed default offering.";
             }
 
             if (string.Equals(kind, "elite", System.StringComparison.OrdinalIgnoreCase))
             {
-                return ui.PushEliteOffering()
+                return offerings.EarnHand(OfferingHandKind.Elite)
                     ? "Opened elite offering."
                     : "Failed to open elite offering.";
             }
 
             if (string.Equals(kind, "boss", System.StringComparison.OrdinalIgnoreCase))
             {
-                return ui.PushBossOffering()
+                return offerings.EarnHand(OfferingHandKind.Boss)
                     ? "Opened boss offering."
                     : "Failed to open boss offering.";
             }
@@ -68,7 +64,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 return "No offering choices open. Use offering.open first.";
             }
 
-            return screen.TryPickChoice(index)
+            var picked = DebugConsolePlayerResolver.TryResolveOfferings(out var offerings)
+                ? offerings.CommitChoice(index)
+                : screen.TryPickChoice(index);
+            return picked
                 ? $"Picked offering index {index}."
                 : $"Pick failed for index {index}. {screen.DescribeOpenChoices()}";
         }

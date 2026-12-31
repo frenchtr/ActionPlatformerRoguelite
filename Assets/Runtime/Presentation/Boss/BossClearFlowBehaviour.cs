@@ -6,6 +6,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.RunSummary;
 using UnityEngine;
@@ -26,6 +27,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boss
 
         [SerializeField]
         private UIService uiService;
+
+        [SerializeField]
+        private RunUiCoordinator offerings;
 
         [SerializeField]
         private string roomId = BossClearFlow.DefaultRoomId;
@@ -69,13 +73,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boss
 
         private bool TryPushBossOffering()
         {
-            if (this.uiService != null && this.uiService.PushBossOffering())
+            var owner = this.ResolveOfferings();
+            if (owner != null && owner.EarnHand(OfferingHandKind.Boss))
             {
                 return true;
             }
 
             Debug.LogWarning("[BossClearFlow] Boss offering UI unavailable; staying in the run.", this);
             return false;
+        }
+
+        private IOfferings ResolveOfferings()
+        {
+            if (this.offerings != null)
+            {
+                return this.offerings;
+            }
+
+            this.offerings = Object.FindAnyObjectByType<RunUiCoordinator>(FindObjectsInactive.Include);
+            return this.offerings;
         }
 
         private bool TryPushScriptedSummary(RunSummaryData summary)

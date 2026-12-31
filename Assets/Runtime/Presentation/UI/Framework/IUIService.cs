@@ -30,6 +30,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
 
         void NotifyOfferingClosed();
 
+        /// <summary>
+        /// True when UI can show an Offering Window. Offerings keeps a Hand pending when this is false.
+        /// </summary>
+        bool CanOpenOfferingWindow { get; }
+
         bool PushBossOffering();
 
         bool PushEndlessContinue();

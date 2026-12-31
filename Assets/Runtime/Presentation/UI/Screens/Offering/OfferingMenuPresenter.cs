@@ -97,6 +97,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offeri
             return true;
         }
 
+        public bool TryReroll(int index)
+        {
+            if (!this.isOpen)
+            {
+                return false;
+            }
+
+            if (index < 0 || index >= this.currentChoices.Count || index >= this.remainingRerolls.Count)
+            {
+                return false;
+            }
+
+            if (this.remainingRerolls[index] <= 0)
+            {
+                return false;
+            }
+
+            var previous = this.currentChoices[index];
+            this.OnRerollChosen(index);
+            return !ReferenceEquals(this.currentChoices[index], previous);
+        }
+
         public void Dispose()
         {
             this.view.OfferingChosen -= this.OnOfferingChosen;

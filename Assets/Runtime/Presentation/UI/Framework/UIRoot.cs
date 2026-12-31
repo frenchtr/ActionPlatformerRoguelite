@@ -14,6 +14,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop;
 using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
 {
@@ -21,12 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
     /// Layer host and concrete implementation behind <see cref="IUIService"/> / <see cref="UIService"/>.
     /// Domain and gameplay callers must use a SerializeField <see cref="UIService"/> /
     /// <see cref="IUIService"/> reference, not these methods on <see cref="UIRoot"/> directly.
-    /// <see cref="UIService"/> binds this root on Awake and forwards PushBossOffering /
-    /// PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop /
-    /// ShowSignatureAbilities / HideSignatureAbilities / ShowStartingWeapon / HideStartingWeapon /
-    /// NotifyOfferingClosed here.
+    /// <see cref="UIService"/> binds this root on Awake and forwards overlay navigation,
+    /// <see cref="CanOpenOfferingWindow"/>, and offering window commands here.
+    /// Offerings owns Pending Offering policy; this root shows the Offering Window.
     /// </summary>
-    public sealed class UIRoot : MonoBehaviour
+    public sealed class UIRoot : MonoBehaviour, IOfferingWindow
     {
         [SerializeField]
         private UILayer backgroundLayer;
@@ -69,6 +69,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
         private UIController controller;
 
         public UIController Controller => this.controller;
+
+        public bool CanOpenOfferingWindow =>
+            this.controller != null
+            && this.offeringScreen != null
+            && !this.IsOfferingWindowOpen;
+
+        public bool IsOfferingWindowOpen
+        {
+            get
+            {
+                if (this.offeringScreen == null || !this.offeringScreen.gameObject.activeSelf)
+                {
+                    return false;
+                }
+
+                return this.offeringScreen is not OfferingScreen offering || offering.IsShowingChoices;
+            }
+        }
 
         /// <summary>
         /// Parents developer UI onto the System layer so it draws and raycasts with that layer
@@ -157,7 +175,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
         [ContextMenu("Push Offering Overlay")]
         public void PushOffering()
         {
-            this.ResolveCoordinator()?.EnqueueOffering();
+            this.ResolveOfferings()?.EarnHand(OfferingHandKind.LevelUp);
         }
 
         /// <summary>
@@ -165,13 +183,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
         /// </summary>
         public void NotifyOfferingClosed()
         {
-            this.ResolveCoordinator()?.NotifyOfferingClosed();
+            this.ResolveOfferings()?.NotifyHandClosed();
         }
 
         /// <summary>
-        /// Used by <see cref="RunUiCoordinator"/> to push a queued offering overlay of the given kind.
+        /// Shows a Hand of <paramref name="kind"/>. Offerings calls this; UI owns overlay stacking.
         /// </summary>
-        public bool TryPushQueuedOffering(OfferingQueueKind kind)
+        public bool TryShowHand(OfferingHandKind kind)
         {
             if (this.controller == null || this.offeringScreen == null)
             {
@@ -182,7 +200,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
             {
                 switch (kind)
                 {
-                    case OfferingQueueKind.Boss:
+                    case OfferingHandKind.Boss:
                         if (offering.BossRewardPool == null)
                         {
                             return false;
@@ -190,7 +208,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
 
                         offering.PrepareBossReward();
                         break;
-                    case OfferingQueueKind.Elite:
+                    case OfferingHandKind.Elite:
                         if (offering.EliteRewardPool == null)
                         {
                             return false;
@@ -204,7 +222,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
             this.controller.PushOverlay(this.offeringScreen);
 
             // Empty draws (or missing host) self-close during OnShown; treat as push failure
-            // so the coordinator does not mark the overlay open / drop LevelUps incorrectly.
+            // so Offerings does not mark the Hand open / drop LevelUps incorrectly.
             if (this.offeringScreen is OfferingScreen shownOffering
                 && !shownOffering.IsShowingChoices)
             {
@@ -215,18 +233,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
             return true;
         }
 
+        public bool TryCommitChoice(int index)
+        {
+            return this.offeringScreen is OfferingScreen offering && offering.TryPickChoice(index);
+        }
+
+        public bool TryReroll(int index)
+        {
+            return this.offeringScreen is OfferingScreen offering && offering.TryRerollChoice(index);
+        }
+
         /// <summary>
         /// Implementation for <see cref="IUIService.PushBossOffering"/>. Prefer the service facade.
         /// </summary>
         public bool PushBossOffering()
         {
-            var coordinator = this.ResolveCoordinator();
-            if (coordinator == null)
-            {
-                return false;
-            }
-
-            return coordinator.EnqueueAndOpen(OfferingQueueKind.Boss);
+            return this.ResolveOfferings()?.EarnHand(OfferingHandKind.Boss) ?? false;
         }
 
         /// <summary>
@@ -334,13 +356,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
         /// </summary>
         public bool PushEliteOffering()
         {
-            var coordinator = this.ResolveCoordinator();
-            if (coordinator == null)
-            {
-                return false;
-            }
-
-            return coordinator.EnqueueAndOpen(OfferingQueueKind.Elite);
+            return this.ResolveOfferings()?.EarnHand(OfferingHandKind.Elite) ?? false;
         }
 
         /// <summary>
@@ -348,11 +364,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
         /// </summary>
         public bool TryOpenPendingLevelUpOffering()
         {
-            return this.ResolveCoordinator()?.TryOpenNextLevelUp() ?? false;
+            return this.ResolveOfferings()?.OpenNextLevelUp() ?? false;
         }
 
         public int PendingLevelUpOfferingCount =>
-            this.ResolveCoordinator()?.PendingLevelUpCount ?? 0;
+            this.ResolveOfferings()?.PendingLevelUpCount ?? 0;
 
         /// <summary>
         /// Implementation for <see cref="IUIService.ShowMetaShop"/>. Prefer the service facade.
@@ -444,7 +460,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
             return true;
         }
 
-        private RunUiCoordinator ResolveCoordinator()
+        private IOfferings ResolveOfferings()
         {
             if (this.runUiCoordinator != null)
             {

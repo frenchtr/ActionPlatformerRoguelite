@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
@@ -24,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.PendingOff
 
         private ISignalBus bus;
         private bool subscribedToQueue;
+
+        private IOfferings Offerings => this.offeringQueue;
 
         private void Awake()
         {
@@ -67,13 +70,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.PendingOff
 
         private void OnClicked()
         {
-            if (this.uiService != null && this.uiService.IsBound)
+            if (this.Offerings != null)
             {
-                this.uiService.TryOpenPendingLevelUpOffering();
+                this.Offerings.OpenNextLevelUp();
                 return;
             }
 
-            this.offeringQueue?.TryOpenNextLevelUp();
+            if (this.uiService != null && this.uiService.IsBound)
+            {
+                this.uiService.TryOpenPendingLevelUpOffering();
+            }
         }
 
         private void OnLevelUpSignal(LevelUpSignal _)
@@ -88,8 +94,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.PendingOff
                 return;
             }
 
-            var count = this.offeringQueue != null
-                ? this.offeringQueue.PendingLevelUpCount
+            var count = this.Offerings != null
+                ? this.Offerings.PendingLevelUpCount
                 : this.uiService != null
                     ? this.uiService.PendingLevelUpOfferingCount
                     : 0;
