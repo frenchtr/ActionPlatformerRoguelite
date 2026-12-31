@@ -156,6 +156,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
             Assert.That(wallet, Is.Not.Null);
             player.SetActive(true);
             InvokeMessage(face, "Awake");
+            InvokeMessage(wallet, "OnEnable");
             service.Bind(face);
 
             var enemy = new GameObject("enemy");
@@ -182,6 +183,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Gold
             }
             finally
             {
+                RunGoldAccess.Unbind(wallet);
                 service.Clear(face);
                 Object.DestroyImmediate(enemy);
                 Object.DestroyImmediate(player);
