@@ -1,0 +1,148 @@
+# Abilities
+
+Working rules for the player's equipped Ability. Use with [`core-gameplay-loop.md`](./core-gameplay-loop.md). Verb feel stays current as playtests change numbers; the jobs and fight rules stay stable.
+
+**Loadout:** one Ability.  
+**Input:** one Ability button.  
+**Aim:** facing. Left or right chooses the side.  
+**Camera:** side-view. Ability movement stays on the XY play plane.
+
+These four verbs replace Pulse and Arc. Rolling Thunder stays in the catalog. Pulse and Arc leave the Loadout once the replacements are playable.
+
+Prototype source: throwaway branch `prototype/ability-verbs`. Production work starts from `main` and this page. Do not merge the prototype branch.
+
+---
+
+## Shared rules
+
+- An Ability starts a readable fight event. The player should see the wind-up, the hit, and the recovery.
+- Targeting uses facing and the current camera view. A small screen-edge margin still counts as on-screen, so a foe just leaving the frame can be hooked or marked.
+- Teleports, pulls, blinks, and plunges keep the player's Z on the play plane. Depth stays a readability rail, as in [`level-design-rules.md`](./level-design-rules.md).
+- Each Ability has a unique thematic icon on the ability HUD and in the Home Loadout.
+- Mana is the spend. Cooldown or charges gate the next cast.
+- God Mode may freeze mana for debugging. That rule is not player-facing Ability design.
+
+### Ability HUD
+
+The ability indicator shows whether the Ability can be cast.
+
+- **Cooldown:** a clock wipe darkens the icon until the Ability is ready, in the World of Warcraft style.
+- **Charges, charges remaining:** a slight dim clock while at least one charge remains.
+- **Charges, empty:** the normal cooldown dim until a charge returns.
+- **Charge count:** a number on the icon.
+
+Shadowstep uses two icons: Stage 1 cloak, and Stage 2 strike. The HUD swaps them with the stage.
+
+---
+
+## Roster
+
+| Ability | Job | Gate |
+| --- | --- | --- |
+| Skyfall | Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away | Cooldown |
+| Grapple | Hook the nearest on-screen foe in facing, pull them in, then weapon-attack | Cooldown |
+| Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | Stage 1 long cooldown; Stage 2 immediate while cloaked |
+| Flickering Waltz | Blink-strike a chain of on-screen foes, then return | Charges |
+| Rolling Thunder | Roll a line of strikes forward until it hits a wall | Cooldown |
+
+Pulse and Arc are retired once Skyfall, Grapple, Shadowstep, and Flickering Waltz are in the catalog.
+
+---
+
+## Skyfall
+
+Fantasy: leap out of the fight, mark the ground, and come down like a held superhero landing.
+
+1. Cast. The player vanishes with i-frames and stays inside the arena.
+2. A landing mark appears on the ground. Left and right slide that mark along the ground surface.
+3. The camera follows the mark.
+4. After a short delay the player appears above the mark. Control of the mark ends. The player plunges, accelerating on an exponential curve.
+5. Impact is a held landing: fall pose, squash on the visual only, an expanding pulse sphere, and a camera kick.
+6. The pulse damages foes in radius and launches them away on a slower, readable arc while the landing pose is held.
+7. Collision and control return only after the player is grounded and the land pose finishes.
+8. If the cast is interrupted, leftover marks, camera follow, hidden visuals, i-frames, and collision restore with the player.
+
+Skyfall takes camera follow during aim and plunge, then restores the player camera.
+
+Prototype-tuned starting values: leap `0.18s`, aim `1s`, plunge height `8`, plunge start speed `72`, plunge accel `28`, impact radius `2.8`, damage `55`, knock distance `3.2`, knock time `0.62s`, knock height `1.45`, land hold `0.68s`.
+
+---
+
+## Grapple
+
+Fantasy: yank a foe into a committed weapon hit.
+
+1. Cast. Hook the nearest on-screen enemy in facing, including the screen-edge margin.
+2. If no valid foe is in facing on screen, the cast misses and ends.
+3. The hooked enemy is suppressed for the pull: they cannot act while being dragged in.
+4. The pull stays on the XY play plane and brings the enemy to a point in front of the player.
+5. On arrival the player faces the enemy and performs a weapon attack. That attack deals double damage and stuns.
+6. The enemy stays suppressed until the arrival hit resolves.
+
+Prototype-tuned starting values: screen-edge margin `0.12` viewport, pull speed `22`, arrive distance `1.15`, stun `1s`.
+
+---
+
+## Shadowstep
+
+Fantasy: vanish in plain sight, then appear behind a foe and strike.
+
+Two stages share one Ability button.
+
+**Stage 1 — cloak**
+
+- Cast cloaks the player. Enemies lose the player as a target.
+- A Halo-style camo keeps the player's silhouette visible so the player can still read position and weapon reach.
+- The cloak lasts until it breaks. It has no duration timer.
+- Stage 1 has a long cooldown so the cloak cannot be spammed.
+- After a successful cloak, Stage 2 is ready immediately.
+
+**Stage 2 — strike**
+
+- Cast marks the nearest on-screen enemy in facing, including the screen-edge margin.
+- If no valid foe is in facing on screen, the strike misses. The player stays cloaked and Stage 2 stays ready.
+- A successful strike blinks the player behind the marked enemy, on the XY play plane, then performs a weapon attack.
+- The strike ends the cloak and returns Shadowstep to Stage 1.
+
+**Cloak break**
+
+- Taking damage, performing the strike, or swapping the Ability breaks the cloak.
+- Losing the cloak returns Shadowstep to Stage 1 and starts the Stage 1 cooldown.
+- The HUD icon follows the stage.
+
+Prototype-tuned starting values: Stage 1 cooldown `8s`, screen-edge margin `0.12` viewport, behind offset `1.25`.
+
+---
+
+## Flickering Waltz
+
+Fantasy: a charge-gated flurry of blink-strikes that splits across the pack.
+
+1. Cast. The player gains i-frames. Hits split across on-screen enemies.
+2. The hit chain is nearest-first from the cast origin, then round-robins living foes in that chain until the hit count is spent or no living foe remains.
+3. Each blink appears on the side of the next enemy furthest from the player. Facing turns toward that enemy.
+4. A short pause sits between blinks so each strike reads.
+5. Blink destinations stay on the player's XY play plane.
+6. A kill during the Waltz grants a charge.
+7. When the chain ends, the player returns to the cast position on the same play plane.
+
+Prototype-tuned starting values: `10` strikes, `3` charges, `8s` recharge, strike interval `0.15s`, side offset `1.2`, damage `18`.
+
+---
+
+## Enemy reactions
+
+Shared AI yield rules live here so Horde, Elite, and Boss all obey the same Ability states. Architecture stays in [`boss-ai.md`](./boss-ai.md).
+
+- A cloaked player is hidden from enemy targeting and movement. The camera still sees the camo silhouette.
+- A Grapple-suppressed enemy stops attacking and moving under its own AI until the pull and arrival hit finish.
+- Skyfall knockback and stun interrupt the current enemy verb long enough for the launch or stun to read.
+
+---
+
+## Out of scope for this page
+
+- Prototype overlay, `[` / `]` cycling, and throwaway delivery code
+- God Mode mana freeze, except as a debug note above
+- New Ability buttons, stick aim, or vertical tilts
+- Evolutions and Boons that modify these verbs

@@ -76,11 +76,11 @@ Keep inputs small for gamepad and possible mobile later.
 | Dash | Dash; combines with Attack for dash-strike |
 | Backstep | Retreat opposite facing; own i-frames; facing stays on the threat |
 | Attack | The equipped weapon decides. A heavy swing taps for the light and holds for the heavy. The bow taps for a short shot and holds to draw. |
-| Ability | One Ability button |
+| Ability | One Ability button. Facing aim. Verb rules live in [`abilities.md`](./abilities.md). |
 
 **Build depth ≠ more buttons.** Many equipped effects can exist as passives/evolutions; only a tiny set are hotkeyed.
 
-> Open: exact button model (1 vs 2 ability buttons), aim model (facing-only vs stick aim vs vertical tilts).
+> Open: exact button model (1 vs 2 ability buttons). Weapon aim (facing-only vs stick aim vs vertical tilts) stays open. Ability aim is facing.
 
 ---
 
@@ -95,6 +95,8 @@ Always-available primary attack. Defines *how you hit* (range, cadence, arc). Ch
 ### Ability
 
 Active skills with player timing (cooldown, charges, or similar). Target **few actives** in the loadout—ideally **1** hotkeyed ability in v1, with room to grow carefully toward a small set (hard cap mindset: well under 4–6 simultaneous hotkeys).
+
+An Ability should start a readable fight event, with a wind-up, a hit, and a recovery the player can see. Pulse and Arc are retired in favor of Skyfall, Grapple, Shadowstep, and Flickering Waltz. Rolling Thunder stays. Full verb rules: [`abilities.md`](./abilities.md).
 
 ### Passive Boon
 
@@ -239,7 +241,7 @@ If that slice feels good, expand regions, reward variety, vertical arenas, autof
 ## Open Questions (do not block this doc)
 
 1. Final control scheme (ability button count; interact mapping).
-2. Aim model (facing vs stick aim vs up/down tilts).
+2. Weapon aim model (facing vs stick aim vs up/down tilts). Ability aim is facing.
 3. Run-start Loadout (Weapon only vs Weapon + Ability vs Weapon pick).
 4. Evolution trigger rules.
 5. Exact Horde density and wave rules. The rules and recipes for other Combat Room kinds.

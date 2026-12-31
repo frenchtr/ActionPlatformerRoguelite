@@ -47,7 +47,7 @@ UIRoot (Canvas + CanvasScaler + GraphicRaycaster)
 | Layer | Role | Typical content | Raycast when empty |
 | --- | --- | --- | --- |
 | **Background** | Full-bleed chrome behind play UI | Menus backdrop, dimmers owned by chrome | Off |
-| **HUD** | Persistent in-run / in-session widgets | Bars, cooldowns, currency, touch controls | On (if widgets need hits) |
+| **HUD** | Persistent in-run / in-session widgets | Bars, cooldowns, currency, touch controls. Ability cooldown and charge clock: [`abilities.md`](./abilities.md) | On (if widgets need hits) |
 | **Screens** | At most **one** exclusive full screen | Pause, settings, inventory (exclusive mode), game over | Off until a screen is shown |
 | **Overlays** | **LIFO** modal stack | Level-up pick, confirm dialog, tutorial tip | Off until stack non-empty |
 | **System** | Always-on-top blockers | Loading, connection lost, soft locks | Off until needed |
