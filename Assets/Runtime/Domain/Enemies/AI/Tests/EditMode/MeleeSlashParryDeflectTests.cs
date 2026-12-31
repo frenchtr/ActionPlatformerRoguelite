@@ -80,15 +80,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
 
             protected override void Awake()
             {
-                base.Awake();
-                this.Timeline.Host.OnActiveEnter = () => this.ActiveEnterCount++;
-                this.Timeline.Host.OnDeflected = _ => this.DeflectCount++;
+                this.EnsureCallbacks();
             }
 
             public override bool Begin()
             {
+                this.EnsureCallbacks();
                 this.BeginScheduledAttack(0.5f, 0.2f, 0.3f);
                 return true;
+            }
+
+            private bool callbacksBound;
+
+            private void EnsureCallbacks()
+            {
+                if (this.callbacksBound)
+                {
+                    return;
+                }
+
+                this.callbacksBound = true;
+                base.Awake();
+                this.Timeline.Host.OnActiveEnter = () => this.ActiveEnterCount++;
+                this.Timeline.Host.OnDeflected = _ => this.DeflectCount++;
             }
         }
     }

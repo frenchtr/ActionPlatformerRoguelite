@@ -35,7 +35,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
             for (var i = 0; i < candidates.Count; i++)
             {
                 var candidate = candidates[i];
-                if (candidate == null || !candidate.IsParryWindowOpen)
+                if (candidate == null)
+                {
+                    continue;
+                }
+
+                if (candidate is UnityEngine.Object unityCandidate && unityCandidate == null)
+                {
+                    continue;
+                }
+
+                if (!candidate.IsParryWindowOpen)
                 {
                     continue;
                 }

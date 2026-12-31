@@ -1,7 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation.Binding;
 using UnityEngine;
 using UnityEngine.Playables;
-using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation.Tracks
 {
@@ -18,6 +17,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
         private bool touchedScale;
 
         public TimelineAnimationSession Session { get; set; }
+
+        public PlayableDirector Director { get; set; }
+
+        public double[] ClipStarts { get; set; }
+
+        public double[] ClipEnds { get; set; }
 
         public override void OnGraphStart(Playable playable)
         {
@@ -81,71 +86,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
                         break;
                 }
 
-                var weight = playable.GetInputWeight(i);
+                var weight = TweenMixerUtility.GetClipWeight(playable, i, this.Director, this.ClipStarts, this.ClipEnds);
                 if (weight <= 0f)
                 {
                     continue;
                 }
 
-                var normalized = TweenMixerUtility.GetNormalizedTime(input);
+                var normalized = TweenMixerUtility.GetSampleNormalizedTime(playable, i, input);
                 var ease = behaviour.CreateEaseSettings();
                 var kind = AnimatedPropertyKindUtil.FromTransformChannel(behaviour.Channel);
 
                 switch (behaviour.Channel)
                 {
                     case TransformChannel.Position:
-                    {
-                        var absolute = ClipValueEvaluator.EvaluateVector3(
-                            behaviour.From,
-                            behaviour.To,
-                            normalized,
-                            ease,
-                            behaviour.ValueMode,
-                            rest.LocalPosition);
-                        var contribution = ClipValueEvaluator.ToContributionValue(
-                            absolute,
-                            rest.LocalPosition,
-                            behaviour.BlendMode);
-                        buffer.PushVector3(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
-                        this.touchedPosition = true;
-                        break;
-                    }
+                        {
+                            var absolute = ClipValueEvaluator.EvaluateVector3(
+                                behaviour.From,
+                                behaviour.To,
+                                normalized,
+                                ease,
+                                behaviour.ValueMode,
+                                rest.LocalPosition);
+                            var contribution = ClipValueEvaluator.ToContributionValue(
+                                absolute,
+                                rest.LocalPosition,
+                                behaviour.BlendMode);
+                            buffer.PushVector3(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
+                            this.touchedPosition = true;
+                            break;
+                        }
 
                     case TransformChannel.Scale:
-                    {
-                        var absolute = ClipValueEvaluator.EvaluateVector3(
-                            behaviour.From,
-                            behaviour.To,
-                            normalized,
-                            ease,
-                            behaviour.ValueMode,
-                            rest.LocalScale);
-                        var contribution = ClipValueEvaluator.ToContributionValue(
-                            absolute,
-                            rest.LocalScale,
-                            behaviour.BlendMode);
-                        buffer.PushVector3(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
-                        this.touchedScale = true;
-                        break;
-                    }
+                        {
+                            var absolute = ClipValueEvaluator.EvaluateVector3(
+                                behaviour.From,
+                                behaviour.To,
+                                normalized,
+                                ease,
+                                behaviour.ValueMode,
+                                rest.LocalScale);
+                            var contribution = ClipValueEvaluator.ToContributionValue(
+                                absolute,
+                                rest.LocalScale,
+                                behaviour.BlendMode);
+                            buffer.PushVector3(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
+                            this.touchedScale = true;
+                            break;
+                        }
 
                     case TransformChannel.Rotation:
-                    {
-                        var absolute = ClipValueEvaluator.EvaluateQuaternion(
-                            behaviour.From,
-                            behaviour.To,
-                            normalized,
-                            ease,
-                            behaviour.ValueMode,
-                            rest.LocalRotation);
-                        var contribution = ClipValueEvaluator.ToContributionValue(
-                            absolute,
-                            rest.LocalRotation,
-                            behaviour.BlendMode);
-                        buffer.PushQuaternion(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
-                        this.touchedRotation = true;
-                        break;
-                    }
+                        {
+                            var absolute = ClipValueEvaluator.EvaluateQuaternion(
+                                behaviour.From,
+                                behaviour.To,
+                                normalized,
+                                ease,
+                                behaviour.ValueMode,
+                                rest.LocalRotation);
+                            var contribution = ClipValueEvaluator.ToContributionValue(
+                                absolute,
+                                rest.LocalRotation,
+                                behaviour.BlendMode);
+                            buffer.PushQuaternion(new PropertyKey(targetId, kind), contribution, weight, behaviour.BlendMode);
+                            this.touchedRotation = true;
+                            break;
+                        }
                 }
             }
 

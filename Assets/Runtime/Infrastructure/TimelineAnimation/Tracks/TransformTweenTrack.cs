@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
-using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation.Tracks
 {
@@ -18,6 +17,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
             var playable = ScriptPlayable<TransformTweenMixerBehaviour>.Create(graph, inputCount);
             var mixer = playable.GetBehaviour();
             mixer.Session = TimelineAnimationSession.GetOrCreate(go);
+            mixer.Director = go != null ? go.GetComponent<PlayableDirector>() : null;
+            TweenMixerUtility.CaptureClipWindows(this, inputCount, out var starts, out var ends);
+            mixer.ClipStarts = starts;
+            mixer.ClipEnds = ends;
             return playable;
         }
 

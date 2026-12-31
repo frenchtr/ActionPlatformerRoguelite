@@ -1,6 +1,5 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Audio;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Audio;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Runs.Pause
 {

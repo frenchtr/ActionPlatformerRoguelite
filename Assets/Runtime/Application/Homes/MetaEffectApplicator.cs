@@ -1,5 +1,4 @@
 using System;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Runs.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Gold;

@@ -55,12 +55,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         internal float Remaining => this.scheduler.Remaining;
 
-        internal IAttackIndicator LaneIndicator => this.indicators.Lane;
+        internal IAttackIndicator LaneIndicator
+        {
+            get
+            {
+                this.EnsureInitialized();
+                return this.indicators.Lane;
+            }
+        }
 
         internal IAttackIndicator BodyIndicator => this.ActiveAttackIndicator;
 
         protected override void Awake()
         {
+            this.EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (this.shape != null)
+            {
+                return;
+            }
+
             base.Awake();
             this.shape = new FacingBoxShape(
                 () => this.ReadAttackSpace(),
@@ -96,6 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         public override bool Begin()
         {
+            this.EnsureInitialized();
             if (!this.CanRun)
             {
                 return false;

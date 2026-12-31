@@ -1,6 +1,4 @@
 using System.Threading.Tasks;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
-using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;

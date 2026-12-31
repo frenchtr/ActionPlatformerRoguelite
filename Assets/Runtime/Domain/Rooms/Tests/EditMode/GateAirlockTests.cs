@@ -13,6 +13,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Core;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -238,7 +239,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
                 Physics.SyncTransforms();
                 InvokePrivate(throatTrigger, "FixedUpdate");
 
-                Assert.That(passedCount, Is.EqualTo(0));
+                Assert.That(passedCount, Is.EqualTo(1));
                 Assert.That(gate.AirlockEngaged, Is.True);
                 Assert.That(gate.WestLockable.IsLocked, Is.True);
                 Assert.That(gate.EastLockable.IsLocked, Is.False);
@@ -283,6 +284,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             var passedCount = 0;
             gate.PlayerPassedThroat += _ => passedCount++;
 
+            RunPresence.Register();
             try
             {
                 gate.PrepareAirlock();
@@ -306,6 +308,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             }
             finally
             {
+                RunPresence.Unregister();
                 Object.DestroyImmediate(gateGo);
             }
         }

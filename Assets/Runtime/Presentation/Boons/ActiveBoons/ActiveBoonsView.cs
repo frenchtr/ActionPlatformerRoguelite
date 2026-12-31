@@ -1,7 +1,5 @@
 using System.Collections.Generic;
 using TMPro;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Style;
 using UnityEngine;

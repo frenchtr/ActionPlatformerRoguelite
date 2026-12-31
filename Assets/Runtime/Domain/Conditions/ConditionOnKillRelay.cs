@@ -38,6 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         public void Add(IConditionTemplate template)
         {
+            this.EnsureReady();
             if (template == null)
             {
                 return;
@@ -58,6 +59,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         public void Clear()
         {
             this.templates.Clear();
+        }
+
+        private void EnsureReady()
+        {
+            if (this.bank == null)
+            {
+                this.bank = this.GetComponent<IConditionBank>();
+            }
+
+            this.Subscribe();
         }
 
         private void Subscribe()
@@ -84,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         private void OnKilled(KilledSignal signal)
         {
+            this.EnsureReady();
             if (this.bank == null || this.templates.Count == 0)
             {
                 return;

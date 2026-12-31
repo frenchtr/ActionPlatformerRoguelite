@@ -52,12 +52,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
 
         private ISignalBus Bus => this.signalBus;
 
-        public bool IsArmed => this.session != null && this.session.HasBegun;
+        public bool IsArmed
+        {
+            get
+            {
+                this.EnsureInitialized();
+                return this.session != null && this.session.HasBegun;
+            }
+        }
 
-        public bool IsDormant => this.session == null || this.session.IsDormant;
+        public bool IsDormant
+        {
+            get
+            {
+                this.EnsureInitialized();
+                return this.session == null || this.session.IsDormant;
+            }
+        }
 
         private void Awake()
         {
+            this.EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (this.session != null)
+            {
+                return;
+            }
+
             this.armScript = new BossArmScript(this);
             this.session = new EncounterSession(this.armScript);
             this.armScript.AttachTracker(this.session.Tracker);
@@ -164,6 +188,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
 
         private void OnEnable()
         {
+            this.EnsureInitialized();
             this.session.Configure(this.Bus, this.ResolveRoomId());
             this.session.OnHostEnabled(this.BuildPolicy(), this.CurrentView());
         }

@@ -1,7 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation.Binding;
 using UnityEngine;
 using UnityEngine.Playables;
-using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation.Tracks
 {
@@ -15,6 +14,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
         private bool authoredSizeDelta;
 
         public TimelineAnimationSession Session { get; set; }
+
+        public PlayableDirector Director { get; set; }
+
+        public double[] ClipStarts { get; set; }
+
+        public double[] ClipEnds { get; set; }
 
         public override void OnGraphStart(Playable playable)
         {
@@ -82,13 +87,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimati
                     this.authoredAnchoredPosition = true;
                 }
 
-                var weight = playable.GetInputWeight(i);
+                var weight = TweenMixerUtility.GetClipWeight(playable, i, this.Director, this.ClipStarts, this.ClipEnds);
                 if (weight <= 0f)
                 {
                     continue;
                 }
 
-                var normalized = TweenMixerUtility.GetNormalizedTime(input);
+                var normalized = TweenMixerUtility.GetSampleNormalizedTime(playable, i, input);
                 var rest = behaviour.Channel == RectTransformChannel.SizeDelta ? sizeRest : anchoredRest;
                 var absolute = ClipValueEvaluator.EvaluateVector2(
                     behaviour.From,

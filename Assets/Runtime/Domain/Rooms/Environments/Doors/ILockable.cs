@@ -3,7 +3,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Door
     public interface ILockable
     {
         bool IsLocked { get; }
-        
+
         void SetLocked(bool state);
     }
 }

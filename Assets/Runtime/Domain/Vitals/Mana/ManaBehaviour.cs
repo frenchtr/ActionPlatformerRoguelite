@@ -1,4 +1,3 @@
-using System;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using UnityEngine;
 

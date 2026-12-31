@@ -40,6 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
         private ScriptableSignalBus signalBus;
 
         private static readonly List<Room> ActiveRoomList = new();
+        private bool triggersSubscribed;
 
         public static IReadOnlyList<Room> ActiveRooms => ActiveRoomList;
 
@@ -96,6 +97,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
         /// </summary>
         public bool IsPlayerInside()
         {
+            this.EnsureReady();
             if (this.enterTrigger == null)
             {
                 return false;
@@ -151,11 +153,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
 
         private void OnEnable()
         {
+            this.EnsureReady();
+        }
+
+        private void OnDisable()
+        {
+            if (this.triggersSubscribed && this.enterTrigger != null)
+            {
+                this.enterTrigger.Entered -= this.OnEnterTriggerEntered;
+            }
+
+            if (this.triggersSubscribed && this.approachTrigger != null)
+            {
+                this.approachTrigger.Entered -= this.OnApproachTriggerEntered;
+            }
+
+            this.triggersSubscribed = false;
+            ActiveRoomList.Remove(this);
+            this.ResolveBus()?.Publish(new RoomUnloadedSignal { Room = this });
+        }
+
+        private void EnsureReady()
+        {
             this.ResolveDependencies();
 
             if (!ActiveRoomList.Contains(this))
             {
                 ActiveRoomList.Add(this);
+            }
+
+            if (this.triggersSubscribed)
+            {
+                return;
             }
 
             if (this.enterTrigger != null)
@@ -168,23 +197,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
                 this.approachTrigger.Entered += this.OnApproachTriggerEntered;
             }
 
+            this.triggersSubscribed = true;
             this.ResolveBus()?.Publish(new RoomLoadedSignal { Room = this });
-        }
-
-        private void OnDisable()
-        {
-            if (this.enterTrigger != null)
-            {
-                this.enterTrigger.Entered -= this.OnEnterTriggerEntered;
-            }
-
-            if (this.approachTrigger != null)
-            {
-                this.approachTrigger.Entered -= this.OnApproachTriggerEntered;
-            }
-
-            ActiveRoomList.Remove(this);
-            this.ResolveBus()?.Publish(new RoomUnloadedSignal { Room = this });
         }
 
         /// <summary>Gate on the module linked west of this room.</summary>

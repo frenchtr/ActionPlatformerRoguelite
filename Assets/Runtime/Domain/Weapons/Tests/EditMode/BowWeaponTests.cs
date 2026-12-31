@@ -52,6 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapons
             this.playerHealth = this.player.AddComponent<HealthBehaviour>();
             InvokeMessage(this.playerHealth, "Awake");
             this.animator = this.player.AddComponent<CharacterAnimator>();
+            InvokeMessage(this.weapon, "Awake");
             this.player.SetActive(true);
 
             this.enemy = new GameObject("BowTarget");
@@ -436,7 +437,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapons
         [Test]
         public void PartialDraw_FallsLessAsTheDrawGrows_AndAFullDrawStaysLevel()
         {
-            this.PlaceEnemy(40f);
+            // Keep this flight off leftover EditMode colliders from earlier fixtures.
+            var lane = new Vector3(0f, 400f, 0f);
+            this.player.transform.position = lane;
+            this.enemy.transform.position = lane + new Vector3(40f, 0f, 0f);
+            Physics.SyncTransforms();
 
             this.ReleaseTap();
             var tap = FindArrow();
@@ -784,12 +789,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapons
 
             this.weapon.Equip(this.sword);
             this.PlaceEnemy(1.5f);
+            Physics.SyncTransforms();
             this.weapon.BeforeUpdate(new CharacterSimulationContext
             {
                 Command = new CharacterCommand { AttackDown = true },
                 FacingSign = 1,
                 DeltaTime = 0.016f,
             });
+            for (var i = 0; i < 12 && this.enemyHealth.Health.Current.Value >= 100f; i++)
+            {
+                this.weapon.BeforeUpdate(new CharacterSimulationContext
+                {
+                    Command = default,
+                    FacingSign = 1,
+                    DeltaTime = 0.02f,
+                });
+            }
 
             Assert.That(this.weapon.UsesBow, Is.False);
             Assert.That(this.player.GetComponentInChildren<ChargeOnHoldTrigger>(true), Is.Null);

@@ -26,6 +26,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using TravisRFrench.Signals;
+using UnityEditor;
 using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.Events;
@@ -35,6 +36,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
 {
     public sealed class RewardServiceTests
     {
+        [Test]
+        public void Asset_BindsTheMetaCurrencyWallet()
+        {
+            var rewards = AssetDatabase.LoadAssetAtPath<RewardService>(
+                "Assets/Runtime/Content/Rewards/Reward Service.asset");
+            var wallet = AssetDatabase.LoadAssetAtPath<MetaCurrencyWallet>(
+                "Assets/Runtime/Content/Homes/Meta Currency Wallet.asset");
+            Assert.That(rewards, Is.Not.Null);
+            Assert.That(wallet, Is.Not.Null);
+
+            var serialized = new SerializedObject(rewards);
+            Assert.That(
+                serialized.FindProperty("metaCurrency").objectReferenceValue,
+                Is.SameAs(wallet));
+        }
+
         [Test]
         public void GrantWeaponUpgrade_DrawsThatKind_AndDoesNotClearTheRoom()
         {

@@ -122,7 +122,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
                 slash.Tick(0.25f);
                 Assert.That(GetPrivate<float>(motion, "burstSpeed"), Is.EqualTo(0f).Within(0.0001f));
 
-                slash.Tick(0.05f);
+                slash.Tick(0.2f);
                 slash.Tick(0.05f);
                 Assert.That(slash.SwipeIndex, Is.EqualTo(1));
                 slash.Tick(0.25f);
@@ -164,7 +164,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.AI
 
                 Assert.That(slash.Begin(), Is.True);
                 slash.Tick(0.25f);
-                slash.Tick(0.05f);
+                slash.Tick(0.2f);
                 slash.Tick(0.05f);
                 slash.Tick(0.25f);
                 Assert.That(GetPrivate<float>(motion, "burstSpeed"), Is.EqualTo(4f).Within(0.0001f));

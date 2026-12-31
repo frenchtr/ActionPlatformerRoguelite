@@ -1,5 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
 {
     public enum RoomType

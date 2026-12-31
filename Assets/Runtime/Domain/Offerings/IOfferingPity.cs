@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 {
     /// <summary>

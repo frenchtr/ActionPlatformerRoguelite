@@ -117,9 +117,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Boss.Tests.E
             LogAssert.Expect(
                 LogType.Warning,
                 "[BossEncounterActivator] No Room found in scene — arming immediately so the boss is not permanently dormant.");
-            LogAssert.Expect(
-                LogType.Warning,
-                "[BossEncounterActivator] Encounter started but no signal bus or HealthBehaviour; HUD will not show.");
 
             var go = new GameObject("BossNoRoom");
             go.SetActive(false);

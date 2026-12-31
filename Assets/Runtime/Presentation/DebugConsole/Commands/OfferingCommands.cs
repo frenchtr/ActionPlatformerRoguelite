@@ -5,7 +5,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Commands
 {

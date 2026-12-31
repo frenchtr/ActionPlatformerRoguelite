@@ -3,9 +3,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using QFSW.QC;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -469,6 +467,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
 
             this.systemLayerOwned = false;
         }
-        
+
     }
 }

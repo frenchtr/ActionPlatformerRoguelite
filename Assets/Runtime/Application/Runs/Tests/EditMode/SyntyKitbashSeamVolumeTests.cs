@@ -1,6 +1,4 @@
-using System.Text.RegularExpressions;
 using NUnit.Framework;
-using UnityEngine.TestTools;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Crossroads;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Crossroads;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Events;
@@ -47,7 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Tests.EditMode
             "Assets/Scenes/SyntyKitbash/EnchantedForestEvent.prefab";
 
         private const string HubPrefabPath =
-            "Assets/Scenes/SyntyKitbash/EnchantedForestHub.prefab";
+            "Assets/Runtime/Content/Rooms/Environments/Home.prefab";
 
 
         [Test]
@@ -118,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Tests.EditMode
             var root = PrefabUtility.LoadPrefabContents(CrossroadsPrefabPath);
             try
             {
-                Assert.That(root.name, Is.EqualTo("Crossroads"));
+                Assert.That(root.name, Is.EqualTo("EnchantedForestCrossroads"));
 
                 var module = root.GetComponent<LevelModule>();
                 Assert.That(module, Is.Not.Null);
@@ -317,10 +315,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Tests.EditMode
         [Test]
         public void Event_EnterSpansCouplers_AndKeepsEventNpc()
         {
-            // Loading the Event prefab still surfaces Unity's wallet script load error.
-            LogAssert.Expect(
-                LogType.Error,
-                new Regex("Failed to load '.*MetaCurrencyWallet\\.cs'"));
             var root = PrefabUtility.LoadPrefabContents(EventPrefabPath);
             try
             {
@@ -378,18 +372,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Tests.EditMode
             var root = PrefabUtility.LoadPrefabContents(HubPrefabPath);
             try
             {
-                Assert.That(root.name, Is.EqualTo("EnchantedForestHub"));
+                Assert.That(root.name, Is.EqualTo("Home"));
 
                 var module = root.GetComponent<LevelModule>();
                 Assert.That(module, Is.Not.Null);
                 Assert.That(
                     module.PreviousCoupler.transform.localPosition.x,
-                    Is.EqualTo(-60f).Within(0.01f),
-                    "Hub uses Gate/Shop coupler span (±60); art doors sit at HalfWidth ±12.");
+                    Is.EqualTo(-50f).Within(0.01f),
+                    "Home couplers sit at ±50.");
                 Assert.That(
                     module.NextCoupler.transform.localPosition.x,
-                    Is.EqualTo(60f).Within(0.01f),
-                    "Hub uses Gate/Shop coupler span (±60); art doors sit at HalfWidth ±12.");
+                    Is.EqualTo(50f).Within(0.01f),
+                    "Home couplers sit at ±50.");
 
                 var room = root.GetComponent<RoomModule>();
                 Assert.That(room, Is.Not.Null);
@@ -423,12 +417,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Tests.EditMode
                     Is.Not.Null,
                     "PlayerSpawn required for HubPlayerPlacement after death recovery.");
 
-                var gates = root.transform.Find("Gates");
-                Assert.That(gates, Is.Not.Null);
+                var doors = root.transform.Find("Doors");
+                Assert.That(doors, Is.Not.Null);
                 Assert.That(
-                    gates.gameObject.activeSelf,
+                    doors.gameObject.activeSelf,
                     Is.True,
-                    "Hub keeps Synty door visuals (not a competing Gate module).");
+                    "Home keeps door visuals (not a competing Gate module).");
 
                 Assert.That(FindChildNamed(root.transform, "Home"), Is.Not.Null);
             }

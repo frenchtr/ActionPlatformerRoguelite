@@ -3,13 +3,21 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Tests.EditMode
 {
     public class RoomEnemyContainmentTests
     {
+        [SetUp]
+        public void SetUp()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
         [Test]
         public void HasEscaped_KeepsPointsInsideTheMargin_OnEveryAxis()
         {

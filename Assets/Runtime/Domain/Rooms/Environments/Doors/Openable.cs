@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors
 {

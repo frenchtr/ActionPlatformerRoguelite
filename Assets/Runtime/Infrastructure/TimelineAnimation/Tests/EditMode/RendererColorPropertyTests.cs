@@ -58,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(this.material.GetColor("_BaseColor"), Is.EqualTo(sharedBefore));
 
             var block = new MaterialPropertyBlock();
-            this.renderer.GetPropertyBlock(block);
+            this.renderer.GetPropertyBlock(block, 0);
             var written = block.GetColor("_BaseColor");
             Assert.That(written.r, Is.EqualTo(1f).Within(1e-4f));
             Assert.That(written.g, Is.EqualTo(0.2f).Within(1e-4f));

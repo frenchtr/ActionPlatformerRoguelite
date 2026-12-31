@@ -115,9 +115,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
         {
             var player = new HashSet<string>(CombatSfxPools.PlayerSwing);
             AddAll(player, CombatSfxPools.PlayerDashSwing);
-            AddAll(player, CombatSfxPools.PlayerDash);
+            foreach (var dashPath in CombatSfxPools.PlayerDash)
+            {
+                player.Add(dashPath);
+            }
+
             AddAll(player, CombatSfxPools.PlayerBlock);
-            AddAll(player, CombatSfxPools.PlayerTimedBlock);
+            foreach (var timedBlockPath in CombatSfxPools.PlayerTimedBlock)
+            {
+                player.Add(timedBlockPath);
+            }
             AddAll(player, CombatSfxPools.PlayerParry);
             AddAll(player, CombatSfxPools.PlayerRiposte);
 
@@ -141,7 +148,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio.Tests.EditMode
         public void CombatSfxPools_KeepMultipleSwingTakes_AndASingleDashWhoosh()
         {
             Assert.GreaterOrEqual(CombatSfxPools.PlayerSwing.Length, 2);
-            Assert.AreEqual(1, CombatSfxPools.PlayerDash.Length);
+            Assert.GreaterOrEqual(CombatSfxPools.PlayerDash.Length, 2);
             Assert.GreaterOrEqual(CombatSfxPools.EnemyMeleeSlash.Length, 2);
         }
 

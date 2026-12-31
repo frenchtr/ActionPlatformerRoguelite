@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Infrastructure.TimelineAnimation.Blending
 {

@@ -11,71 +11,70 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio
     {
         public static readonly string[] PlayerSwing =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_05.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_18.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_19.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_24.wav",
+            "Assets/ThirdParty/Whooshes SFX Pack LITE Edition Unity/Short/Standard/MOVEActv_Short_HA_WHOOSH_01.wav",
+            "Assets/ThirdParty/Whooshes SFX Pack LITE Edition Unity/Short/Standard/MOVEActv_Short_HA_WHOOSH_08.wav",
         };
 
         public static readonly string[] PlayerDashSwing =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_06.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_10.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_22.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_23.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/kick_short_whoosh_12.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/kick_short_whoosh_23.wav",
         };
 
         /// <summary>
-        /// Clip inside the Player Dash Audio Random Container. Pitch and volume scatter live on
-        /// that container, so this list is the clip identity for disjointness rather than a take pool.
+        /// Clips inside the Dash Audio Random Container shared by Player Dash and Player Dash Swing.
         /// </summary>
         public static readonly string[] PlayerDash =
         {
-            "Assets/ThirdParty/Casual Game Sounds U6/CasualGameSounds/DM-CGS-39.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/kick_short_whoosh_12.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/kick_short_whoosh_23.wav",
         };
 
         public static readonly string[] PlayerBlock =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_02.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_13.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_14.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_large_59.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_large_71.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_medium_09.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_medium_25.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_small_69.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_small_73.wav",
         };
 
         public static readonly string[] PlayerTimedBlock =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_04.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_07.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_25.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_large_59.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_large_71.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_medium_09.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_medium_25.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_small_69.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/block_small_73.wav",
         };
 
         public static readonly string[] PlayerParry =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_01.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_03.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_08.wav",
+            "Assets/ThirdParty/SwordSoundPack/SWORD_05.wav",
+            "Assets/ThirdParty/SwordSoundPack/SWORD_18.wav",
+            "Assets/ThirdParty/SwordSoundPack/SWORD_24.wav",
         };
 
         public static readonly string[] PlayerRiposte =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_11.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_26.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_28.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/blade_hit_07.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/blade_hit_08.wav",
         };
 
         public static readonly string[] EnemyMeleeSlash =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_15.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_16.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_21.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_27.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/body_hit_small_11.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/body_hit_small_20.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/body_hit_small_23.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/body_hit_small_79.wav",
         };
 
         public static readonly string[] EnemyTelegraph =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_09.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_12.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_17.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_20.wav",
+            "Assets/ThirdParty/Whooshes SFX Pack LITE Edition Unity/Short/Standard/MOVEActv_Short_HA_WHOOSH_01.wav",
+            "Assets/ThirdParty/Whooshes SFX Pack LITE Edition Unity/Short/Standard/MOVEActv_Short_HA_WHOOSH_08.wav",
         };
 
         /// <summary>
@@ -95,14 +94,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Audio
         /// </summary>
         public static readonly string[] EnemySlashFamily =
         {
-            "Assets/ThirdParty/SwordSoundPack/SWORD_15.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_16.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_21.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_27.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_09.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_12.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_17.wav",
-            "Assets/ThirdParty/SwordSoundPack/SWORD_20.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/body_hit_small_11.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/body_hit_small_20.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/body_hit_small_23.wav",
+            "Assets/ThirdParty/Deadly Kombat Free version/body_hit_small_79.wav",
         };
     }
 }

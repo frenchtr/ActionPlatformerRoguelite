@@ -4,7 +4,6 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.HUD.InteractPrompt;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;
 using UnityEngine;
 using UnityEngine.InputSystem;

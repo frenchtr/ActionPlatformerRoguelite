@@ -1,5 +1,4 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
-using TravisRFrench.ActionPlatformerRoguelite.Infrastructure.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;

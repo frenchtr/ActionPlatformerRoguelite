@@ -30,6 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         private IHasHealth selfHealth;
         private readonly HashSet<IHasHealth> hitThisDash = new();
         private bool wasDashing;
+        private int seenDashSerial;
         private bool isEnabled;
         private float damage;
 
@@ -83,9 +84,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             }
 
             var isDashing = this.dash.IsDashing;
-            if (isDashing && !this.wasDashing)
+            if (isDashing && (!this.wasDashing || this.dash.DashSerial != this.seenDashSerial))
             {
                 this.hitThisDash.Clear();
+                this.seenDashSerial = this.dash.DashSerial;
             }
 
             this.wasDashing = isDashing;

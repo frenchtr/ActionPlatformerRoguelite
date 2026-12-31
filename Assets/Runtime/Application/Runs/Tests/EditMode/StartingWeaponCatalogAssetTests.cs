@@ -82,7 +82,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Runs
             Assert.That(shot.GetComponent<BowShot>().MinSpeed, Is.EqualTo(16f).Within(0.001f));
             Assert.That(shot.GetComponent<BowShot>().MaxSpeed, Is.EqualTo(48f).Within(0.001f));
             Assert.That(shot.GetComponent<TimedRecovery>().Duration, Is.EqualTo(0.35f).Within(0.001f));
-            Assert.That(shot.GetComponent<BowPresentation>().LooseClip.name, Is.EqualTo("RangeAttack1"));
+            Assert.That(shot.GetComponent<BowPresentation>().LooseClip.name, Is.EqualTo("A_POLY_BOW_Stand_Shoot_ToAiming_Neut"));
             Assert.That(shot.GetComponent<BowPresentation>().MoveClip.name, Is.EqualTo("RangeAttack1_Run"));
             Assert.That(shot.GetComponent<BowShot>().ArrowVisual.name, Is.EqualTo("Archer-Arrow"));
             Assert.That(

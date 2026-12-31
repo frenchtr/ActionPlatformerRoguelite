@@ -70,6 +70,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         protected override void Awake()
         {
+            this.EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (this.chain != null)
+            {
+                return;
+            }
+
             base.Awake();
             this.chain = new AttackChain();
             this.leap = new LeapArcMotion(() => this.motionModule, () => this.jumpHeight);
@@ -97,6 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         public override bool Begin()
         {
+            this.EnsureInitialized();
             if (!this.CanRun)
             {
                 return false;

@@ -8,9 +8,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
         float Base { get; }
         float Value { get; }
         IReadOnlyList<StatModifier> Modifiers { get; }
-        
+
         event Action Changed;
-        
+
         void AddModifier(StatModifier modifier);
         bool RemoveModifier(StatModifier modifier);
         int RemoveModifiersFromSource(object source);

@@ -62,6 +62,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.HUD.Interact
                 Assert.That(view.IsVisible, Is.False);
 
                 gate.PopLock("ui");
+                for (var i = 0; i < GameplayInputGate.DefaultUiReleaseHoldFrames; i++)
+                {
+                    gate.Tick();
+                }
+
                 Assert.That(view.IsVisible, Is.True);
                 Assert.That(view.LastLabel, Is.EqualTo("[E] Shop"));
 

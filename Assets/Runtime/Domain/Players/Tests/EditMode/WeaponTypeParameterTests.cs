@@ -29,6 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Players
         [Test]
         public void Apply_WritesHammerWhenTheCleaverSetIsEquipped()
         {
+            EnsureFolder("Assets/Runtime/Content/Players/Tests/EditMode");
             AssetDatabase.CreateFolder("Assets/Runtime/Content/Players/Tests/EditMode", "TempWeaponType");
             var controller = PlayerAnimatorBuilder.BuildController(ClipSet(), TempDirectory + "/WeaponType.controller");
             this.player = new GameObject("Player");
@@ -53,6 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Players
         [Test]
         public void Apply_WritesKnightWhenNoWeaponSetIsEquipped()
         {
+            EnsureFolder("Assets/Runtime/Content/Players/Tests/EditMode");
             AssetDatabase.CreateFolder("Assets/Runtime/Content/Players/Tests/EditMode", "TempWeaponType");
             var controller = PlayerAnimatorBuilder.BuildController(ClipSet(), TempDirectory + "/WeaponType.controller");
             this.player = new GameObject("Player");
@@ -64,6 +66,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Players
             character.Apply(0f);
 
             Assert.That(animator.GetInteger(CharacterAnimationParameters.WeaponType), Is.EqualTo(CharacterAnimationParameters.KnightWeapon));
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+
+            var parts = path.Split('/');
+            var current = parts[0];
+            for (var i = 1; i < parts.Length; i++)
+            {
+                var next = current + "/" + parts[i];
+                if (!AssetDatabase.IsValidFolder(next))
+                {
+                    AssetDatabase.CreateFolder(current, parts[i]);
+                }
+
+                current = next;
+            }
         }
 
         private static PlayerAnimatorClipSet ClipSet()

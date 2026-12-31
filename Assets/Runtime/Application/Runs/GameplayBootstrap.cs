@@ -1,5 +1,4 @@
 using Cysharp.Threading.Tasks;
-using TravisRFrench.ActionPlatformerRoguelite.Application;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Application.Runs

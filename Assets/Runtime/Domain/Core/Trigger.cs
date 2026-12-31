@@ -55,6 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Core
 
         private void FixedUpdate()
         {
+            this.EnsureCollider();
             if (this.triggerCollider == null)
             {
                 return;
@@ -139,6 +140,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Core
 
         private bool QueryOverlaps(Collider collider)
         {
+            this.EnsureCollider();
             if (this.triggerCollider == null)
             {
                 return false;
@@ -159,12 +161,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Core
 
         private bool QueryOverlaps()
         {
+            this.EnsureCollider();
             if (this.triggerCollider == null)
             {
                 return false;
             }
 
             return this.GetOverlapCount() > 0;
+        }
+
+        private void EnsureCollider()
+        {
+            if (this.triggerCollider != null)
+            {
+                return;
+            }
+
+            this.triggerCollider = this.GetComponent<Collider>();
+            if (this.triggerCollider != null)
+            {
+                this.triggerCollider.isTrigger = true;
+            }
         }
 
         private int GetOverlapCount()

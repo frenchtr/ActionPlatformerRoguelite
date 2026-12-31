@@ -13,14 +13,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         public override int Priority => 10;
 
-        public IStat MoveSpeed => this.moveSpeedStat;
+        public IStat MoveSpeed => this.EnsureMoveSpeed();
 
         private void Awake()
         {
-            this.moveSpeedStat = new Stat
+            this.EnsureMoveSpeed();
+        }
+
+        private Stat EnsureMoveSpeed()
+        {
+            if (this.moveSpeedStat == null)
             {
-                Base = this.MaxStableSpeed,
-            };
+                this.moveSpeedStat = new Stat
+                {
+                    Base = this.MaxStableSpeed,
+                };
+            }
+
+            return this.moveSpeedStat;
         }
 
         private void OnValidate()

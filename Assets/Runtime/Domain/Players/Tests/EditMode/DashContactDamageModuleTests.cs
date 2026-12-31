@@ -92,6 +92,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Players
             Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(90f));
 
             this.FinishDash();
+            this.player.transform.position = Vector3.zero;
+            this.enemy.transform.position = new Vector3(0.5f, 0f, 0f);
+            Physics.SyncTransforms();
             this.SimulateDashFrame();
             Assert.That(this.enemyHealth.Health.Current.Value, Is.EqualTo(80f));
         }

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 {

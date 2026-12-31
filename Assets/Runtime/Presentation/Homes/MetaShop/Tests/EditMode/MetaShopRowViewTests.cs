@@ -98,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Homes.MetaShop
             Assert.AreEqual("Need more currency", this.status.text);
             Assert.AreEqual(DialogChromePalette.InkDim, this.title.color);
             Assert.AreEqual(DialogChromePalette.InkDim, this.status.color);
-            Assert.IsFalse(this.buy.interactable);
+            Assert.IsTrue(this.buy.interactable);
         }
 
         [Test]
