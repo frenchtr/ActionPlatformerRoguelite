@@ -1,5 +1,5 @@
 using TMPro;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.PendingOfferingBadge;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings.PendingOfferingBadge;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.InputPrompts;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Style;
 using UnityEngine;

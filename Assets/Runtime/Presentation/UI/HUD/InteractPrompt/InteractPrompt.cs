@@ -1,5 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.InteractPrompt

@@ -1,8 +1,8 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using UnityEngine;
-using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Domain.Health.Health;
+using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {

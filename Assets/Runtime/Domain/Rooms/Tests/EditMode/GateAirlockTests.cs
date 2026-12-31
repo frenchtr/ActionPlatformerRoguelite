@@ -8,11 +8,11 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Core;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -372,7 +372,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             root.transform.position = position;
 
             var movementType = typeof(Gate).Assembly.GetType(
-                "TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.CharacterMovementController");
+                "TravisRFrench.ActionPlatformerRoguelite.Domain.Players.CharacterMovementController");
             Assert.That(movementType, Is.Not.Null, "CharacterMovementController type not found.");
             root.AddComponent(movementType);
 

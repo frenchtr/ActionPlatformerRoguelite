@@ -4,33 +4,34 @@ using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Evolutions;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Evolutions;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offering;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings;
 using TravisRFrench.Signals;
 using UnityEditor;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 {
@@ -231,7 +232,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var pool = PoolOf(out var provider, wildA, wildB, mana);
             var host = new MemoryHost();
             host.Sympathy.Arm(Health, Mana);
-            var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(3));
+            var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(3), rewards: CreateRewards());
 
             try
             {
@@ -264,7 +265,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 {
                     var host = new MemoryHost();
                     host.Sympathy.Arm(Health, Mana);
-                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed));
+                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed), rewards: CreateRewards());
                     presenter.Initialize();
                     presenter.OpenChoices();
 
@@ -280,7 +281,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                     var host = new MemoryHost();
                     host.Inventory.TryAdd(ironHeart);
                     host.Sympathy.Arm(Health, Mana);
-                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed));
+                    var presenter = new OfferingMenuPresenter(new FakeView(), new SignalBus(), pool, host, new System.Random(seed), rewards: CreateRewards());
                     presenter.Initialize();
                     presenter.OpenChoices();
                     if (presenter.DescribeChoices().Contains("mana-barrier"))
@@ -311,7 +312,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             try
             {
                 Assert.IsTrue(sympathy.IsArmed);
-                RunMetaBootstrap.ClearBoonBuild(host);
+                BoonBuild.Clear(BoonBuildParts.FromPlayer(go));
                 Assert.IsFalse(sympathy.IsArmed);
             }
             finally
@@ -365,14 +366,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void Catalog_TagsTheNamedBloodPriceCards_AndTagsBloodOakHealth()
         {
-            var bloodPrice = Load<RelicDefinition>("Assets/Runtime/Content/Relics/Blood Price.asset");
-            var ironHeart = Load<RelicDefinition>("Assets/Runtime/Content/Relics/Iron Heart.asset");
-            var manaBarrier = Load<RelicDefinition>("Assets/Runtime/Content/Relics/Mana Barrier.asset");
-            var bloodOak = Load<RelicDefinition>("Assets/Runtime/Content/Relics/Blood Oak.asset");
+            var bloodPrice = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Blood Price.asset");
+            var ironHeart = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Iron Heart.asset");
+            var manaBarrier = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Mana Barrier.asset");
+            var bloodOak = Load<RelicDefinition>("Assets/Runtime/Content/Boons/Relics/Blood Oak.asset");
             var mending = Load<HealOffering>("Assets/Runtime/Content/Offerings/Mending.asset");
             var secondWind = Load<HealOffering>("Assets/Runtime/Content/Offerings/Second Wind.asset");
             var vitalSurge = Load<HealOffering>("Assets/Runtime/Content/Offerings/Vital Surge.asset");
-            var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/Content/PlayerCharacter/PlayerCharacter.prefab");
+            var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Runtime/Content/Players/PlayerCharacter.prefab");
 
             Assert.That(bloodPrice.LeanToward, Is.EqualTo(Health));
             Assert.That(bloodPrice.Drop, Is.EqualTo(Mana));
@@ -383,6 +384,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(manaBarrier.Tags, Is.EqualTo(Mana));
             Assert.That(bloodOak.Tags, Is.EqualTo(Health));
             Assert.That(player.GetComponent<DraftSympathyBehaviour>(), Is.Not.Null);
+        }
+
+        private static RewardService CreateRewards()
+        {
+            return ScriptableObject.CreateInstance<RewardService>();
         }
 
         private static CompositeOfferingPool PoolOf(out OfferingPool provider, params ScriptableObject[] offerings)

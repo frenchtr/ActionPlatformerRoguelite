@@ -1,38 +1,59 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Application;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boss;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Elite;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Event;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Events;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Events;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Events;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Evolutions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
-using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offering;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu;
 using TravisRFrench.Signals;
 using UnityEngine;
 using ExperienceState = TravisRFrench.ActionPlatformerRoguelite.Domain.Experience.Experience;
-using HealthState = TravisRFrench.ActionPlatformerRoguelite.Domain.Health.Health;
-using ManaState = TravisRFrench.ActionPlatformerRoguelite.Domain.Mana.Mana;
+using HealthState = TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Health;
+using ManaState = TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana.Mana;
 using Object = UnityEngine.Object;
-using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.PlayerCharacter;
+using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.Players.PlayerCharacter;
 using RoomBehaviour = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
@@ -192,6 +213,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
         {
             wallet = null;
 
+            if (RunGoldAccess.Wallet != null)
+            {
+                wallet = RunGoldAccess.Wallet;
+                return true;
+            }
+
             var behaviour = Object.FindAnyObjectByType<GoldWalletBehaviour>();
             if (behaviour != null)
             {
@@ -277,6 +304,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
         {
             root = Object.FindAnyObjectByType<UIRoot>();
             return root != null;
+        }
+
+        public static bool TryResolveOfferings(out IOfferings offerings)
+        {
+            var coordinator = Object.FindAnyObjectByType<RunUiCoordinator>(FindObjectsInactive.Include);
+            offerings = coordinator;
+            return offerings != null;
         }
 
         public static bool TryResolveOfferingScreen(out OfferingScreen screen)

@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.VitalRegen;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.VitalRegen;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {

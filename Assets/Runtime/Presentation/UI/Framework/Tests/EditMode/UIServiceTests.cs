@@ -5,12 +5,13 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Hub.MetaShop;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Screens.EventDialog;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.EventDialog;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offering;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.MetaShop;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDialog;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
@@ -56,6 +57,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsFalse(this.service.PopOverlay(screen));
             Assert.DoesNotThrow(() => this.service.NotifyOfferingClosed());
             Assert.IsFalse(this.service.PushBossOffering());
+            Assert.IsFalse(this.service.CanOpenOfferingWindow);
             Assert.IsFalse(this.service.PushEventDialog("line", "a", "b", "c", _ => { }));
             Assert.AreEqual(1f, Time.timeScale);
             Assert.AreEqual(1f, this.clock.Scale);
@@ -179,6 +181,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             screenType.GetField("signalBus", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, signalBus);
             screenType.GetField("pool", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, defaultPool);
             screenType.GetField("bossRewardPool", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, emptyBossPool);
+            var rewards = ScriptableObject.CreateInstance<RewardService>();
+            screenType.GetField("rewardService", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, rewards);
             screenType.GetField("uiService", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(offeringScreen, this.service);
 
             typeof(UIRoot)
@@ -191,8 +195,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
             Assert.IsFalse(offeringScreen.IsShowingChoices);
             Assert.AreEqual(0, this.service.OverlayCount);
             Assert.AreEqual(0, coordinator.PendingLevelUpCount);
-            Assert.IsFalse(coordinator.IsOfferingOpen);
+            Assert.IsFalse(coordinator.IsHandOpen);
 
+            Object.DestroyImmediate(rewards);
             Object.DestroyImmediate(emptyBossPool);
             Object.DestroyImmediate(defaultPool);
             Object.DestroyImmediate(signalBus);

@@ -1,22 +1,38 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI.Behavior;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Application;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Boss;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters.Boss;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Elite;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters.Elite;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapon;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.HUD.InteractPrompt;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.VitalRegen;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.InteractPrompt;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.VitalRegen;
 using TravisRFrench.Signals;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Audio;
@@ -626,7 +642,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Audio
         private bool IsPlayer(IHasHealth target)
         {
             var player = this.players != null ? this.players.Player : null;
-            return player != null && ReferenceEquals(target, player.Health);
+            var health = VitalsAccess.PlayerHealth(player);
+            return health != null && ReferenceEquals(target, health);
         }
 
         private static bool IsPlayerDamageSource(IDamageSource source)

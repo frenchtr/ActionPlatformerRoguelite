@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Mana;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {

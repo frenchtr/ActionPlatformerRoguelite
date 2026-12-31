@@ -1,6 +1,7 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 {

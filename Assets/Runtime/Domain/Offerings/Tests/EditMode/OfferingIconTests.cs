@@ -17,8 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         private static readonly string[] CatalogFolders =
         {
             "Assets/Runtime/Content/Offerings",
-            "Assets/Runtime/Content/Relics",
-            "Assets/Runtime/Content/Evolutions",
+            "Assets/Runtime/Content/Boons/Relics",
+            "Assets/Runtime/Content/Boons/Evolutions",
         };
 
         [Test]

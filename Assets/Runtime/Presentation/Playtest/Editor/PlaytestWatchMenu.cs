@@ -1,5 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest;
-using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.PlayerCharacter;
+using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.Players.PlayerCharacter;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;

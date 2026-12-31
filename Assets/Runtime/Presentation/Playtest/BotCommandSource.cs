@@ -1,4 +1,5 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
 {

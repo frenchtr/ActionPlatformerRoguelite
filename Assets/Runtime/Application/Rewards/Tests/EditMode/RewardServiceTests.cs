@@ -6,25 +6,25 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Experience;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Gold;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Application.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Content.MetaProgression;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.MetaProgression;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Gold;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using TravisRFrench.Signals;
 using UnityEditor.Events;
 using UnityEngine;
@@ -61,6 +61,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             finally
             {
                 DestroyPool(pool, offering);
+                Object.DestroyImmediate(rewards);
+                Object.DestroyImmediate(bus);
+            }
+        }
+
+        [Test]
+        public void GrantChoice_AppliesThePick_AndPublishesTheRequestedSource()
+        {
+            var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
+            var offering = CreateStub("Shop Relic", BoonKind.Relic);
+            var rewards = CreateService(bus, null);
+            BoonGrantedSignal? taken = null;
+            ISignalBus listener = bus;
+            listener.Subscribe<BoonGrantedSignal>(signal => taken = signal);
+            var host = new FakeHost();
+
+            try
+            {
+                Assert.That(
+                    rewards.Grant(OfferingChoice.FromBoon(offering), host, RunChoiceSource.Shop, bus),
+                    Is.True);
+                Assert.That(offering.ApplyCount, Is.EqualTo(1));
+                Assert.That(taken.HasValue, Is.True);
+                Assert.That(taken.Value.DisplayName, Is.EqualTo("Shop Relic"));
+                Assert.That(taken.Value.Source, Is.EqualTo(RunChoiceSource.Shop));
+            }
+            finally
+            {
+                Object.DestroyImmediate(offering);
                 Object.DestroyImmediate(rewards);
                 Object.DestroyImmediate(bus);
             }
@@ -261,6 +290,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
         {
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var rewards = CreateService(bus, null);
+            RunGoldAccess.Clear();
             LogAssert.Expect(LogType.Warning, "[Reward] No player gold to grant.");
 
             try
@@ -349,6 +379,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             var service = ScriptableObject.CreateInstance<ScriptablePlayerService>();
             service.Bind(player);
             SetField(rewards, "playerService", service);
+            RunGoldAccess.Bind(wallet, wallet);
             return player;
         }
 
@@ -420,6 +451,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
 
             if (root != null)
             {
+                var wallet = root.GetComponent<GoldWalletBehaviour>();
+                if (wallet != null)
+                {
+                    RunGoldAccess.Unbind(wallet);
+                }
+
                 Object.DestroyImmediate(root);
             }
         }
@@ -435,11 +472,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
 
             public Transform Root { get; }
 
+            public bool IsDefeated =>
+                this.Health != null && this.Health.Health != null && this.Health.Health.IsDead;
+
             public HealthBehaviour Health { get; }
 
-            public RunHostBehaviour RunHost => null;
-
             public GoldWalletBehaviour GoldWallet { get; }
+        }
+
+        private sealed class FakeHost : IRunHost
+        {
+            public bool TryGet<T>(out T service) where T : class
+            {
+                service = null;
+                return false;
+            }
         }
 
         private sealed class RewardStub : ScriptableObject, IBoon

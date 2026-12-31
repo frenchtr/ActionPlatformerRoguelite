@@ -1,14 +1,18 @@
 using KinematicCharacterController;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.AI;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Rest;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Rest;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Rest;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops;
 using UnityEngine;
-using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter.PlayerCharacter;
-using RoomShell = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
+using PlayerRoot = TravisRFrench.ActionPlatformerRoguelite.Domain.Players.PlayerCharacter;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
 {
@@ -61,15 +65,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
             {
                 snapshot.HasRoom = true;
                 snapshot.RoomType = room.RoomType;
-                var module = room.LevelModule;
-                var next = module != null ? module.NextCoupler : null;
-                if (next != null)
+                if (RoomPassages.TryGetEastTarget(room, position.y, position.z, out var eastTarget))
                 {
                     snapshot.HasEastTarget = true;
-                    snapshot.EastTarget = new Vector3(next.Position.x, position.y, position.z);
+                    snapshot.EastTarget = eastTarget;
                 }
 
-                var exit = room.GetEastGate()?.WestLockable;
+                var exit = RoomPassages.ExitLock(room);
                 snapshot.EastDoorLocked = exit != null && exit.IsLocked;
             }
 
@@ -88,17 +90,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
             snapshot.LandingWest = ProbeLandingDistance(position, -1f);
         }
 
-        private static RoomShell FindCurrentRoom(Vector3 position, out float minX, out float maxX)
+        private static IRoomIdentity FindCurrentRoom(Vector3 position, out float minX, out float maxX)
         {
             minX = 0f;
             maxX = 0f;
-            RoomShell best = null;
+            IRoomIdentity best = null;
             var bestDistance = float.MaxValue;
-            var rooms = RoomShell.ActiveRooms;
+            var rooms = RoomsCatalog.Shared.ActiveRooms;
             for (var i = 0; i < rooms.Count; i++)
             {
                 var room = rooms[i];
-                if (!TryGetSpan(room, out var spanMin, out var spanMax))
+                if (!RoomsCatalog.Shared.TryGetSpan(room, out var spanMin, out var spanMax))
                 {
                     continue;
                 }
@@ -122,33 +124,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
             }
 
             return best;
-        }
-
-        private static bool TryGetSpan(RoomShell room, out float minX, out float maxX)
-        {
-            minX = 0f;
-            maxX = 0f;
-            var module = room != null ? room.LevelModule : null;
-            if (module == null)
-            {
-                return false;
-            }
-
-            var previous = module.PreviousCoupler;
-            var next = module.NextCoupler;
-            if (previous == null && next == null)
-            {
-                return false;
-            }
-
-            minX = previous != null ? previous.Position.x : next.Position.x - 8f;
-            maxX = next != null ? next.Position.x : previous.Position.x + 8f;
-            if (maxX < minX)
-            {
-                (minX, maxX) = (maxX, minX);
-            }
-
-            return maxX > minX;
         }
 
         private static void NoteDoorAhead(Vector3 position, BotSnapshot snapshot)

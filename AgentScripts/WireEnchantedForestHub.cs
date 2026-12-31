@@ -73,19 +73,19 @@ public static class WireEnchantedForestHub
         var meta = CreateInteractVolume(root.transform, "MetaShopCounter", MetaShopLocal, new Vector3(2.2f, 2.2f, 2.2f));
         var metaComp = AddRuntimeComponent(
             meta,
-            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Hub.HubMetaShopInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.HubMetaShopInteractable");
         WireHubInteractable(metaComp, "Meta Shop");
 
         var ability = CreateInteractVolume(root.transform, "AbilityCounter", AbilityLocal, new Vector3(2.2f, 2.2f, 2.2f));
         var abilityComp = AddRuntimeComponent(
             ability,
-            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Hub.HubSignatureAbilityInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.HubSignatureAbilityInteractable");
         WireHubInteractable(abilityComp, "Abilities");
 
         var weapons = CreateInteractVolume(root.transform, "WeaponsCounter", WeaponsLocal, new Vector3(2.2f, 2.2f, 2.2f));
         var weaponsComp = AddRuntimeComponent(
             weapons,
-            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Hub.HubStartingWeaponInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.HubStartingWeaponInteractable");
         WireHubInteractable(weaponsComp, "Weapons");
 
         // Legacy begin-run volume near the east door — under Gameplay shell it no-ops
@@ -99,7 +99,7 @@ public static class WireEnchantedForestHub
 
         var beginComp = AddRuntimeComponent(
             beginRun,
-            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Hub.BeginRunInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.BeginRunInteractable");
         AssignAsset(beginComp, "runSession", RunSessionGuid);
         AssignAsset(beginComp, "starterKit", StarterKitGuid);
         AssignString(beginComp, "playerTag", "Player");

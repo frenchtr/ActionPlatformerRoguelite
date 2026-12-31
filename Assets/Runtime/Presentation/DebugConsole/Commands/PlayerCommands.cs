@@ -1,8 +1,10 @@
 #if UNITY_EDITOR || DEBUG
 using System.Text;
 using QFSW.QC;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Ability;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Commands
 {

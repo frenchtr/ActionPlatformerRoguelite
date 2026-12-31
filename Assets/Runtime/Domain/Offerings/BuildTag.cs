@@ -1,3 +1,7 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
+
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 {
     public enum BuildTag

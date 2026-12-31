@@ -62,7 +62,7 @@ A Room where the player spends Gold.
 
 ## Shop Stock
 
-The set of Offerings a Shop sells on a visit.
+The set of Offerings a Shop sells on a visit. Shop Stock is not a Pending Offering.
 
 ## Restock
 
@@ -86,7 +86,7 @@ A Room without an Encounter. The player moves through it with jump, dash, and wa
 
 ## Event
 
-An Encounter cleared without combat, through a choice, story, or Trade.
+An Encounter cleared without combat, through a choice, story, or Trade. An Event grant is a Reward. An Event grant is not a Pending Offering.
 
 ## Trade
 
@@ -122,7 +122,11 @@ The set of Offerings dealt for one choice. Also called an Offering Hand.
 
 ## Pending Offering
 
-An Offering the player has earned but has not opened.
+One unopened Hand the player has earned. A Pending Offering is a Hand, not a single card.
+
+Shop Stock and Event grants are not Pending Offerings.
+
+A level-up Hand stays pending until the player opens it. The badge counts only those Hands. An Elite Hand opens immediately when idle, waits if a Hand is already open, then opens before leftover level-ups. A Boss Hand follows the same open rule when the Run earns one. An empty level-up Hand stays pending. An empty Elite Hand is dropped. Death or Abandon Run loses Pending Offerings.
 
 ## Reward
 

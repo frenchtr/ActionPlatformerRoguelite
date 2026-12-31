@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons

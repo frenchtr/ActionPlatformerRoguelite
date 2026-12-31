@@ -96,13 +96,13 @@ public static class WireEnchantedForestTraining
         var directorGo = CreateChild(root.transform, "RoomWaveDirector", Vector3.zero);
         var director = AddRuntimeComponent(
             directorGo,
-            "TravisRFrench.ActionPlatformerRoguelite.Application.Room.RoomWaveDirector");
+            "TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.RoomWaveDirector");
         var waveSpawns = CreateChild(directorGo.transform, "WaveSpawnPoints", Vector3.zero);
         var spawnTransforms = new Transform[SpawnLocals.Length];
         for (var i = 0; i < SpawnLocals.Length; i++)
         {
             var spawn = CreateChild(waveSpawns.transform, "Spawn_" + i, SpawnLocals[i]);
-            AddRuntimeComponent(spawn, "TravisRFrench.ActionPlatformerRoguelite.Domain.Room.EnemySpawnPoint");
+            AddRuntimeComponent(spawn, "TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.EnemySpawnPoint");
             spawnTransforms[i] = spawn.transform;
         }
 
@@ -264,7 +264,7 @@ public static class WireEnchantedForestTraining
     {
         DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
         DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
-        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Application.Room.RoomWaveDirector");
+        DestroyComponentsOfType(root, "TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.RoomWaveDirector");
     }
 
     static void DestroyComponentsOfType(GameObject go, string typeName)

@@ -1,36 +1,39 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Health;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Framework;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Offering;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Run.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Run.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
 {
     public class RunUiCoordinatorTests
     {
         [Test]
-        public void EnqueueLevelUp_DoesNotOpenOverlay_AndRaisesPendingCount()
+        public void EarnHand_LevelUp_DoesNotOpenOverlay_AndRaisesPendingCount()
         {
             var harness = Harness.Create();
+            IOfferings offerings = harness.Coordinator;
             var changed = 0;
-            harness.Coordinator.PendingLevelUpCountChanged += () => changed++;
+            offerings.PendingLevelUpCountChanged += () => changed++;
 
-            harness.Coordinator.EnqueueLevelUp();
+            offerings.EarnHand(OfferingHandKind.LevelUp);
 
-            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
-            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+            Assert.AreEqual(1, offerings.PendingLevelUpCount);
+            Assert.IsFalse(offerings.IsHandOpen);
             Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
             Assert.GreaterOrEqual(changed, 1);
 
@@ -38,108 +41,110 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
-        public void TryOpenNextLevelUp_KeepsTheLevelUpUntilTheOfferingCloses()
+        public void OpenNextLevelUp_KeepsTheLevelUpUntilTheOfferingCloses()
         {
             var harness = Harness.Create();
-            harness.Coordinator.EnqueueLevelUp();
+            IOfferings offerings = harness.Coordinator;
+            offerings.EarnHand(OfferingHandKind.LevelUp);
 
-            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
-            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
-            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
+            Assert.IsTrue(offerings.OpenNextLevelUp());
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(1, offerings.PendingLevelUpCount);
             Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
+            Assert.IsFalse(harness.Root.CanOpenOfferingWindow);
 
-            // OfferingScreen pops itself before NotifyOfferingClosed in production.
-            // Closing is the pick: that is when the level-up leaves the badge.
             harness.Root.Controller.PopOverlay();
-            harness.Coordinator.NotifyOfferingClosed();
-            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+            offerings.NotifyHandClosed();
+            Assert.IsFalse(offerings.IsHandOpen);
             Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
-            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
 
             harness.Destroy();
         }
 
         [Test]
-        public void TryOpenNextLevelUp_WhenDrawFails_KeepsPendingAndDoesNotMarkOpen()
+        public void OpenNextLevelUp_WhenDrawFails_KeepsPendingAndDoesNotMarkOpen()
         {
             var harness = Harness.Create(drawablePools: false);
-            harness.Coordinator.EnqueueLevelUp();
+            IOfferings offerings = harness.Coordinator;
+            offerings.EarnHand(OfferingHandKind.LevelUp);
 
-            Assert.IsFalse(harness.Coordinator.TryOpenNextLevelUp());
-            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
-            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
+            Assert.IsFalse(offerings.OpenNextLevelUp());
+            Assert.IsFalse(offerings.IsHandOpen);
+            Assert.AreEqual(1, offerings.PendingLevelUpCount);
             Assert.AreEqual(0, harness.Root.Controller.OverlayCount);
 
             harness.Destroy();
         }
 
         [Test]
-        public void TryOpenNextLevelUp_ClearsStaleOpenFlag_WhenOverlayAlreadyGone()
+        public void OpenNextLevelUp_ClearsStaleOpenFlag_WhenOverlayAlreadyGone()
         {
             var harness = Harness.Create();
-            harness.Coordinator.EnqueueLevelUp();
-            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
+            IOfferings offerings = harness.Coordinator;
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            Assert.IsTrue(offerings.OpenNextLevelUp());
 
-            // Simulate a self-closed overlay that left the coordinator flag stuck.
             harness.Root.Controller.PopOverlay();
-            SetField(harness.Coordinator, "isOfferingOpen", true);
-
-            harness.Coordinator.EnqueueLevelUp();
-            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
-            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            Assert.IsTrue(offerings.OpenNextLevelUp());
+            Assert.IsTrue(offerings.IsHandOpen);
             Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
 
             harness.Destroy();
         }
 
         [Test]
-        public void EnqueueAndOpenElite_WhenIdle_OpensImmediately()
+        public void EarnHand_Elite_WhenIdle_OpensImmediately()
         {
             var harness = Harness.Create(withElitePool: true);
+            IOfferings offerings = harness.Coordinator;
 
-            Assert.IsTrue(harness.Coordinator.EnqueueAndOpen(OfferingQueueKind.Elite));
-            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
-            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
+            Assert.IsTrue(offerings.EarnHand(OfferingHandKind.Elite));
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
             Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
 
             harness.Destroy();
         }
 
         [Test]
-        public void EnqueueAndOpenBoss_WhileLevelUpOpen_WaitsThenOpensOnClose()
+        public void EarnHand_Boss_WhileLevelUpOpen_WaitsThenOpensOnClose()
         {
             var harness = Harness.Create(withBossPool: true);
-            harness.Coordinator.EnqueueLevelUp();
-            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
+            IOfferings offerings = harness.Coordinator;
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            Assert.IsTrue(offerings.OpenNextLevelUp());
 
-            Assert.IsFalse(harness.Coordinator.EnqueueAndOpen(OfferingQueueKind.Boss));
-            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
+            Assert.IsFalse(offerings.EarnHand(OfferingHandKind.Boss));
+            Assert.IsTrue(offerings.IsHandOpen);
 
             harness.Root.Controller.PopOverlay();
-            harness.Coordinator.NotifyOfferingClosed();
+            offerings.NotifyHandClosed();
 
-            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
+            Assert.IsTrue(offerings.IsHandOpen);
             Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
-            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
 
             harness.Destroy();
         }
 
         [Test]
-        public void NotifyOfferingClosed_PrefersBossOverLevelUp()
+        public void NotifyHandClosed_PrefersBossOverLevelUp()
         {
             var harness = Harness.Create(withBossPool: true);
-            harness.Coordinator.EnqueueLevelUp();
-            harness.Coordinator.EnqueueLevelUp();
-            Assert.IsTrue(harness.Coordinator.TryOpenNextLevelUp());
-            Assert.AreEqual(2, harness.Coordinator.PendingLevelUpCount);
-            Assert.IsFalse(harness.Coordinator.EnqueueAndOpen(OfferingQueueKind.Boss));
+            IOfferings offerings = harness.Coordinator;
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            Assert.IsTrue(offerings.OpenNextLevelUp());
+            Assert.AreEqual(2, offerings.PendingLevelUpCount);
+            Assert.IsFalse(offerings.EarnHand(OfferingHandKind.Boss));
 
             harness.Root.Controller.PopOverlay();
-            harness.Coordinator.NotifyOfferingClosed();
+            offerings.NotifyHandClosed();
 
-            Assert.IsTrue(harness.Coordinator.IsOfferingOpen);
-            Assert.AreEqual(1, harness.Coordinator.PendingLevelUpCount);
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(1, offerings.PendingLevelUpCount);
 
             harness.Destroy();
         }
@@ -148,17 +153,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         public void ClearForNewRun_DropsQueueAndOpenFlag()
         {
             var harness = Harness.Create();
-            harness.Coordinator.EnqueueLevelUp();
-            harness.Coordinator.EnqueueLevelUp();
-            SetField(harness.Coordinator, "isOfferingOpen", true);
-            SetField(harness.Coordinator, "openKind", OfferingQueueKind.LevelUp);
+            IOfferings offerings = harness.Coordinator;
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            Assert.IsTrue(offerings.OpenNextLevelUp());
 
             var changed = 0;
-            harness.Coordinator.PendingLevelUpCountChanged += () => changed++;
+            offerings.PendingLevelUpCountChanged += () => changed++;
             harness.Coordinator.ClearForNewRun();
 
-            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
-            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
+            Assert.IsFalse(offerings.IsHandOpen);
             Assert.GreaterOrEqual(changed, 1);
 
             harness.Destroy();
@@ -168,6 +173,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         public void RunEnded_ClearsPendingLevelUpQueue()
         {
             var harness = Harness.Create();
+            IOfferings offerings = harness.Coordinator;
             var bus = new TravisRFrench.Signals.SignalBus();
             SetField(harness.Coordinator, "bus", bus);
 
@@ -175,20 +181,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 "OnRunEnded",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(onRunEnded);
-            bus.Subscribe<TravisRFrench.ActionPlatformerRoguelite.Domain.Run.RunEndedSignal>(
+            bus.Subscribe<TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunEndedSignal>(
                 signal => onRunEnded.Invoke(harness.Coordinator, new object[] { signal }));
 
-            harness.Coordinator.EnqueueLevelUp();
-            harness.Coordinator.EnqueueLevelUp();
-            Assert.AreEqual(2, harness.Coordinator.PendingLevelUpCount);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            Assert.AreEqual(2, offerings.PendingLevelUpCount);
 
-            bus.Publish(new TravisRFrench.ActionPlatformerRoguelite.Domain.Run.RunEndedSignal
+            bus.Publish(new TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunEndedSignal
             {
-                Outcome = TravisRFrench.ActionPlatformerRoguelite.Domain.Run.RunOutcome.Death,
+                Outcome = TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunOutcome.Death,
             });
 
-            Assert.AreEqual(0, harness.Coordinator.PendingLevelUpCount);
-            Assert.IsFalse(harness.Coordinator.IsOfferingOpen);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
+            Assert.IsFalse(offerings.IsHandOpen);
 
             harness.Destroy();
         }
@@ -228,8 +234,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 var view = offeringGo.AddComponent<OfferingMenuView>();
                 var offeringScreen = offeringGo.AddComponent<OfferingScreen>();
                 offeringGo.SetActive(false);
-                // Edit Mode does not run Awake on a component added to an inactive object,
-                // and Awake is what points an unwired view at its own GameObject.
                 SetField(view, "root", offeringGo);
                 var signalBus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
                 signalBus.Initialize();
@@ -243,6 +247,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
                 SetField(offeringScreen, "view", view);
                 SetField(offeringScreen, "signalBus", signalBus);
                 SetField(offeringScreen, "pool", pool);
+                var rewards = ScriptableObject.CreateInstance<RewardService>();
+                harness.owned.Add(rewards);
+                SetField(rewards, "signalBus", signalBus);
+                SetField(offeringScreen, "rewardService", rewards);
 
                 if (drawablePools)
                 {

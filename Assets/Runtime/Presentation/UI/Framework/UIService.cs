@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.Screens.EventDialog;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDialog;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
@@ -9,9 +10,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
     /// ScriptableObject intermediary for UI push/pop — the primary <see cref="IUIService"/>
     /// implementation for gameplay callers. <see cref="UIRoot"/> binds itself on Awake and
     /// clears the bind on destroy so domain reload / scene unload cannot leave a stale root.
-    /// PushBossOffering / PushEliteOffering / PushShop / ShowMetaShop / HideMetaShop /
-    /// ShowSignatureAbilities / HideSignatureAbilities / ShowStartingWeapon / HideStartingWeapon /
-    /// NotifyOfferingClosed forward to the bound root.
+    /// Module screens ask this concrete service to show their overlays.
+    /// The UI framework interface stays show, hide, and overlay stacking.
     /// </summary>
     [CreateAssetMenu(menuName = "Scriptables/Services/UI Service")]
     public sealed class UIService : ScriptableObject, IUIService
@@ -74,6 +74,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
         {
             this.boundRoot?.NotifyOfferingClosed();
         }
+
+        public bool CanOpenOfferingWindow =>
+            this.boundRoot != null && this.boundRoot.CanOpenOfferingWindow;
 
         public bool PushBossOffering()
         {

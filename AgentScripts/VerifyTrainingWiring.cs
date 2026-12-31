@@ -25,7 +25,7 @@ public static class VerifyTrainingWiring
 
             var moduleType = FindType("TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.LevelModule");
             var roomType = FindType("TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room");
-            var directorType = FindType("TravisRFrench.ActionPlatformerRoguelite.Application.Room.RoomWaveDirector");
+            var directorType = FindType("TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.RoomWaveDirector");
             var module = root.GetComponent(moduleType);
             var room = root.GetComponent(roomType);
             var director = root.GetComponentInChildren(directorType, true);

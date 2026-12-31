@@ -1,9 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Room;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shop;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Screens.Shop;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu;
 using UnityEngine;
 using RoomBehaviour = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 

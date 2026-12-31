@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
     /// <summary>
     /// Thin room identity composed with <see cref="LevelModule"/> on the same GameObject.
     /// Exposes type, id, and enter detection only.
-    /// Spatial place identity — combat waves live under <c>Assets/Runtime/Content/Room</c> (encounter).
+    /// Spatial place identity — combat waves live under <c>Assets/Runtime/Content/Encounters</c> (encounter).
     /// </summary>
     public class Room : MonoBehaviour, IRoomIdentity
     {
@@ -79,7 +80,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
             }
 
             this.InhabitantsUnlocked = true;
-            RoomDormancy.WakeEncounters(this);
+            if (EncountersAccess.Current != null)
+            {
+                EncountersAccess.Current.Arm(this);
+            }
+            else
+            {
+                RoomDormancy.WakeEncounters(this);
+            }
             Debug.Log($"[Room] Unlocked inhabitants for '{this.roomId}' ({this.roomType}).", this);
         }
 

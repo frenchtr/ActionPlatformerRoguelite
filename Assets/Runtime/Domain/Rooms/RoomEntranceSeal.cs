@@ -47,38 +47,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
 
         private void OnRoomLoaded(RoomLoadedSignal signal)
         {
-            this.TrackRoom(signal.Room);
+            this.TrackRoom(RoomPassages.AsRoom(signal.Room));
         }
 
         private void OnRoomUnloaded(RoomUnloadedSignal signal)
         {
-            this.activeRooms.Remove(signal.Room);
-            this.enteredRooms.Remove(signal.Room);
+            var room = RoomPassages.AsRoom(signal.Room);
+            this.activeRooms.Remove(room);
+            this.enteredRooms.Remove(room);
         }
 
         private void OnRoomEntered(RoomEnteredSignal signal)
         {
+            var room = RoomPassages.AsRoom(signal.Room);
             // Ignore unlinked rooms sitting at world origin during additive preload;
             // OnRoomLinksChanged checks IsPlayerInside once snapped and linked.
-            if (signal.Room == null || signal.Room.GetWestGate() == null)
+            if (room == null || room.GetWestGate() == null)
             {
                 return;
             }
 
-            this.HandleRoomEntered(signal.Room, animate: true);
+            this.HandleRoomEntered(room, animate: true);
         }
 
         private void OnRoomLinksChanged(RoomLinksChangedSignal signal)
         {
-            if (signal.Room == null)
+            var room = RoomPassages.AsRoom(signal.Room);
+            if (room == null)
             {
                 return;
             }
 
-            if (this.enteredRooms.Contains(signal.Room)
-                || (signal.Room.GetWestGate() != null && signal.Room.IsPlayerInside()))
+            if (this.enteredRooms.Contains(room)
+                || (room.GetWestGate() != null && room.IsPlayerInside()))
             {
-                this.HandleRoomEntered(signal.Room, animate: false);
+                this.HandleRoomEntered(room, animate: false);
             }
         }
 

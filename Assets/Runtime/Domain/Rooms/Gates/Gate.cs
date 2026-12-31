@@ -1,6 +1,8 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Core;
 

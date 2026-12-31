@@ -65,7 +65,7 @@ public static class WireEnchantedForestRest
         restBox.center = new Vector3(0f, 1f, 0f);
         var heal = AddRuntimeComponent(
             restObject,
-            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Rest.RestHealInteractable");
+            "TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Rest.RestHealInteractable");
         AssignAsset(heal, "signalBus", SignalBusGuid);
         AssignAsset(heal, "inputGate", InputGateGuid);
         AssignString(heal, "promptLabel", "Rest");

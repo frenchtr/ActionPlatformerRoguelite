@@ -8170,7 +8170,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5973d1c7a43c47b086ccac792fe0c410, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads.CrossroadsDestinationInteractable
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Crossroads.CrossroadsDestinationInteractable
 --- !u!1001 &7102846512000000030
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8243,7 +8243,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5973d1c7a43c47b086ccac792fe0c410, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads.CrossroadsDestinationInteractable
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Crossroads.CrossroadsDestinationInteractable
 --- !u!1 &7102846512000000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -8438,7 +8438,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3892d75e331b40309025eec244e0102a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Crossroads.CrossroadsBranchController
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Crossroads.CrossroadsBranchController
   room: {fileID: 979250538565234181}
   destinationA: {fileID: 7102846512000000040}
   destinationB: {fileID: 7102846512000000041}

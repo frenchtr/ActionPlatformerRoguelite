@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.PlayerCharacter;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.UI.HUD.InteractPrompt;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.HUD.InteractPrompt;
 using TravisRFrench.Signals;

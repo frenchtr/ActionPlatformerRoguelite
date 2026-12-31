@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02cffc810fbf43e988b2cc85044acc2c, type: 3}
+  m_Name: Bear
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics.RelicDefinition
+  id: bear
+  displayName: Juggernaut
+  description: Weapon hits deal double damage and recover 0.08 seconds slower.
+  icon: {fileID: 21300000, guid: e5ca738b97bcb3645a7a303f49f9dc6f, type: 3}
+  effects: []
+  requiresMetaUnlock: 0
+  rule: 59
+  rulePrimary: 0
+  ruleSecondary: 0
+  weaponFilter: 0
+  requiresVerb: 0
+  excludedIds:
+  - hawk
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: ""

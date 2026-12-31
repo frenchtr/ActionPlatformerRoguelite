@@ -12,7 +12,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         [Test]
         public void PlayerFacingPrefabs_KeepTextAtLeastStackCount()
         {
-            var guids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Runtime/Content/UI" });
+            var guids = AssetDatabase.FindAssets("t:Prefab", new[]
+            {
+                "Assets/Runtime/Content/UI",
+                "Assets/Runtime/Content/Offerings",
+                "Assets/Runtime/Content/Vitals",
+                "Assets/Runtime/Content/Runs",
+                "Assets/Runtime/Content/Homes",
+                "Assets/Runtime/Content/Shops",
+                "Assets/Runtime/Content/Dialogs",
+                "Assets/Runtime/Content/Encounters",
+                "Assets/Runtime/Content/Boons",
+                "Assets/Runtime/Content/Conditions",
+                "Assets/Runtime/Content/Experience",
+                "Assets/Runtime/Content/Abilities",
+                "Assets/Runtime/Content/Combat",
+            });
             var tooSmall = new List<string>();
             foreach (var guid in guids)
             {
@@ -38,12 +53,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         [Test]
         public void MetaShop_UsesTheReadableScale()
         {
-            var shop = Load("Assets/Runtime/Content/UI/Hub/MetaShop/MetaShop.prefab");
+            var shop = Load("Assets/Runtime/Content/Homes/MetaShop/MetaShop.prefab");
             Assert.That(Font(shop, "Title"), Is.EqualTo(UiTypeScale.ScreenTitle));
             Assert.That(Font(shop, "Balance"), Is.EqualTo(UiTypeScale.Readout));
             Assert.That(Font(shop, "Label"), Is.EqualTo(UiTypeScale.Button));
 
-            var row = Load("Assets/Runtime/Content/UI/Hub/MetaShop/MetaShopRow.prefab");
+            var row = Load("Assets/Runtime/Content/Homes/MetaShop/MetaShopRow.prefab");
             Assert.That(Font(row, "Title"), Is.EqualTo(UiTypeScale.CardTitle));
             Assert.That(Font(row, "Description"), Is.EqualTo(UiTypeScale.Body));
             Assert.That(Font(row, "Cost"), Is.EqualTo(UiTypeScale.Caption));
@@ -54,7 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
         [Test]
         public void ChoiceScreens_UseTheReadableScale()
         {
-            var dialog = Load("Assets/Runtime/Content/UI/Screens/EventDialog/EventDialog.prefab");
+            var dialog = Load("Assets/Runtime/Content/Dialogs/EventDialog/EventDialog.prefab");
             Assert.That(Font(dialog, "Line"), Is.EqualTo(UiTypeScale.DialogLine));
             Assert.That(Font(dialog, "Verb"), Is.EqualTo(UiTypeScale.Body));
             Assert.That(FontStyle(dialog, "Line"), Is.EqualTo(FontStyles.Italic));
@@ -65,10 +80,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Style
             Assert.That(Font(dialog, "Rule"), Is.EqualTo(UiTypeScale.Caption));
             Assert.That(Font(dialog, "Key"), Is.EqualTo(UiTypeScale.Chip));
 
-            var offering = Load("Assets/Runtime/Content/UI/Screens/Offering/OfferingMenu.prefab");
+            var offering = Load("Assets/Runtime/Content/Offerings/OfferingMenu.prefab");
             Assert.That(Font(offering, "Description"), Is.EqualTo(UiTypeScale.Body));
 
-            var shop = Load("Assets/Runtime/Content/UI/Screens/Shop/ShopMenu.prefab");
+            var shop = Load("Assets/Runtime/Content/Shops/ShopMenu/ShopMenu.prefab");
             Assert.That(Font(shop, "Description"), Is.EqualTo(UiTypeScale.Body));
             Assert.That(Font(shop, "Price"), Is.EqualTo(UiTypeScale.Caption));
         }

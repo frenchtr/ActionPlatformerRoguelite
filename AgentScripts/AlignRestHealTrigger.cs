@@ -1,10 +1,10 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Rest;
-using TravisRFrench.ActionPlatformerRoguelite.Presentation.Rest;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Rest;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Rooms.Rest;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-var path = "Assets/Runtime/Content/Environments/Rest.prefab";
+var path = "Assets/Runtime/Content/Rooms/Environments/Rest.prefab";
 var stage = PrefabStageUtility.GetCurrentPrefabStage();
 var editingStage = stage != null && stage.assetPath == path;
 var root = editingStage ? stage.prefabContentsRoot : PrefabUtility.LoadPrefabContents(path);
