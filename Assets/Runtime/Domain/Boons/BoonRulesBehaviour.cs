@@ -37,6 +37,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         [SerializeField]
         private ConditionTemplate chill;
 
+        [SerializeField]
+        private ConditionTemplate deathMark;
+
         private readonly BoonRuleState state = new();
         private GameActions actions;
         private bool subscribed;
@@ -44,8 +47,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private bool wasAirborne;
         private bool justLanded;
         private float sinceDashEnd = 99f;
+        private IHasHealth shownDeathMark;
 
         public BoonRuleState State => this.state;
+
+        public IHasHealth DeathMark => this.state.DeathMark;
 
         private GameActions Actions => this.actions ??= new GameActions(this);
 
@@ -73,7 +79,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         {
             this.state.Grant(rule, primary, secondary);
             this.state.OnGranted(rule, this.Actions);
+            this.state.RefreshDeathMark(this.Actions);
             this.TryRegisterMitigator();
+            this.SyncDeathMarkVisual();
         }
 
         public void AddMagnitude(string key, float amount)
@@ -88,6 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         public void Clear()
         {
+            this.ClearDeathMarkVisual();
             this.state.Clear();
             this.GetComponent<AbilityRoomSeal>()?.Unseal();
         }
@@ -100,7 +109,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             this.FillBody(query);
-            return this.state.ModifyWeaponHit(query, this.Actions);
+            var scale = this.state.ModifyWeaponHit(query, this.Actions);
+            this.SyncDeathMarkVisual();
+            return scale;
         }
 
         public void BeginAbility(float manaFraction)
@@ -111,7 +122,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         public float ModifyAbilityHit(float damage, int targetCount, float charge, float manaFraction, IHasHealth target, bool sameBeat)
         {
             this.state.NoteEquippedAbility(this.EquippedAbilityId());
-            return this.state.ModifyAbilityHit(damage, targetCount, charge, manaFraction, target, sameBeat, this.Actions);
+            var scaled = this.state.ModifyAbilityHit(damage, targetCount, charge, manaFraction, target, sameBeat, this.Actions);
+            this.SyncDeathMarkVisual();
+            return scaled;
         }
 
         public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
@@ -199,6 +212,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         private void OnDisable()
         {
+            this.ClearDeathMarkVisual();
             this.Unsubscribe();
         }
 
@@ -216,6 +230,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 this.state.ConsumePulse();
                 this.PulseNearby(pulse);
             }
+
+            this.SyncDeathMarkVisual();
         }
 
         private void FillBody(WeaponHitQuery query)
@@ -312,14 +328,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         private IHasHealth PickRandomEnemy()
         {
-            var count = Physics.OverlapSphereNonAlloc(this.transform.position, 18f, Nearby, ~0, QueryTriggerInteraction.Ignore);
+            var hits = Physics.OverlapSphere(this.transform.position, 18f, ~0, QueryTriggerInteraction.Ignore);
             var self = this.GetComponent<IHasHealth>();
             IHasHealth chosen = null;
             var seen = 0;
-            for (var i = 0; i < count; i++)
+            for (var i = 0; i < hits.Length; i++)
             {
-                var health = Nearby[i] != null ? Nearby[i].GetComponentInParent<IHasHealth>() : null;
+                var health = hits[i] != null ? hits[i].GetComponentInParent<IHasHealth>() : null;
                 if (health == null || ReferenceEquals(health, self) || health.Health == null || health.Health.Current.Value <= 0f)
+                {
+                    continue;
+                }
+
+                if (AlreadySeen(hits, i, health))
                 {
                     continue;
                 }
@@ -332,6 +353,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             return chosen;
+        }
+
+        private static bool AlreadySeen(Collider[] hits, int index, IHasHealth health)
+        {
+            for (var i = 0; i < index; i++)
+            {
+                var other = hits[i] != null ? hits[i].GetComponentInParent<IHasHealth>() : null;
+                if (ReferenceEquals(other, health))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void PulseNearby(float amount)
@@ -399,7 +434,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private void OnRoom(RoomEnteredSignal signal)
         {
             this.state.BeginRoom();
+            this.state.RefreshDeathMark(this.Actions);
             this.GetComponent<AbilityRoomSeal>()?.Unseal();
+            this.SyncDeathMarkVisual();
         }
 
         private void OnKilled(KilledSignal signal)
@@ -417,6 +454,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
             var byAbility = signal.Killer is AbilityCasterModule;
             this.state.OnKill(signal.Target, byAbility, this.Actions);
+            this.SyncDeathMarkVisual();
         }
 
         private void OnDamaged(DamagedSignal signal)
@@ -454,6 +492,126 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private static ConditionTemplate RuntimeDot(string id, string name, float perSecond, bool chill)
         {
             return ConditionTemplate.CreateRuntime(id, name, 4f, 3, false, ConditionIncomingMitigation.None, perSecond, 1f, chill, 1.4f);
+        }
+
+        private void SyncDeathMarkVisual()
+        {
+            var next = this.state.DeathMark;
+            if (SameMark(this.shownDeathMark, next) && (next == null || this.HasDeathMarkCondition(next)))
+            {
+                return;
+            }
+
+            this.ClearDeathMarkCondition(this.shownDeathMark);
+            this.shownDeathMark = next;
+            this.ApplyDeathMarkCondition(next);
+        }
+
+        private void ClearDeathMarkVisual()
+        {
+            this.ClearDeathMarkCondition(this.shownDeathMark);
+            this.shownDeathMark = null;
+        }
+
+        private void ApplyDeathMarkCondition(IHasHealth target)
+        {
+            var bank = this.EnsureBank(target);
+            var template = this.DeathMarkTemplate();
+            if (bank == null || template == null)
+            {
+                return;
+            }
+
+            if (bank.CountByTemplateId(DeathMarkIds.TemplateId) == 0)
+            {
+                bank.Apply(template, this.gameObject);
+            }
+        }
+
+        private void ClearDeathMarkCondition(IHasHealth target)
+        {
+            var bank = this.FindBank(target);
+            if (bank == null)
+            {
+                return;
+            }
+
+            var conditions = bank.Conditions;
+            for (var i = conditions.Count - 1; i >= 0; i--)
+            {
+                var condition = conditions[i];
+                if (condition != null && condition.TemplateId == DeathMarkIds.TemplateId)
+                {
+                    bank.Remove(condition);
+                }
+            }
+        }
+
+        private bool HasDeathMarkCondition(IHasHealth target)
+        {
+            var bank = this.FindBank(target);
+            return bank != null && bank.CountByTemplateId(DeathMarkIds.TemplateId) > 0;
+        }
+
+        private ConditionTemplate DeathMarkTemplate()
+        {
+            if (this.deathMark != null)
+            {
+                return this.deathMark;
+            }
+
+            this.deathMark = ConditionTemplate.CreateRuntime(
+                DeathMarkIds.TemplateId,
+                "Marked for Death",
+                0f,
+                1,
+                true,
+                ConditionIncomingMitigation.None);
+            return this.deathMark;
+        }
+
+        private ConditionBank EnsureBank(IHasHealth target)
+        {
+            if (target is not Component component || component == null)
+            {
+                return null;
+            }
+
+            var bank = this.FindBank(target);
+            if (bank == null)
+            {
+                bank = component.gameObject.AddComponent<ConditionBank>();
+            }
+
+            bank.AssignSignalBus(this.signalBus);
+            return bank;
+        }
+
+        private ConditionBank FindBank(IHasHealth target)
+        {
+            if (target is not Component component || component == null)
+            {
+                return null;
+            }
+
+            return component.GetComponent<ConditionBank>()
+                ?? component.GetComponentInParent<ConditionBank>()
+                ?? component.GetComponentInChildren<ConditionBank>(true);
+        }
+
+        private static bool SameMark(IHasHealth left, IHasHealth right)
+        {
+            if (left is Component leftComponent && leftComponent == null)
+            {
+                left = null;
+            }
+
+            if (right is Component rightComponent && rightComponent == null)
+            {
+                right = null;
+            }
+
+            return ReferenceEquals(left, right);
         }
 
         internal void ApplyDot(IHasHealth target, string id, float bonus)

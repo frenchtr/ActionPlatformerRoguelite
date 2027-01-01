@@ -2021,6 +2021,7 @@ MonoBehaviour:
   poison: {fileID: 0}
   burn: {fileID: 0}
   chill: {fileID: 0}
+  deathMark: {fileID: 11400000, guid: 497c6de2d58fbb4c792cfab7e1fc569d, type: 2}
 --- !u!114 &7818057738846741269
 MonoBehaviour:
   m_ObjectHideFlags: 0

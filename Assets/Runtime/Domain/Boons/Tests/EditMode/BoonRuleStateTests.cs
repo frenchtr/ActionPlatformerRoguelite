@@ -212,11 +212,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             var otherHit = Hit(10f);
             otherHit.Target = other;
             Assert.That(state.ModifyWeaponHit(markedHit, actions), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.DeathMark, Is.SameAs(marked));
             Assert.That(state.ModifyWeaponHit(otherHit, actions), Is.EqualTo(5f).Within(0.001f));
 
             marked.HealthModel.Spend(null, 100f);
             actions.NextEnemy = other;
             state.OnKill(marked, false, actions);
+            Assert.That(state.DeathMark, Is.SameAs(other));
             var next = Hit(10f);
             next.Target = other;
             Assert.That(state.ModifyWeaponHit(next, actions), Is.EqualTo(20f).Within(0.001f));

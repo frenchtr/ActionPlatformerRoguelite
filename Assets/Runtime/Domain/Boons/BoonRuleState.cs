@@ -79,6 +79,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             return rule != BoonRuleId.None && this.tuning.ContainsKey(rule);
         }
 
+        /// <summary>The living enemy Marked for Death currently hunts, or null.</summary>
+        public IHasHealth DeathMark => IsAlive(this.deathMark) ? this.deathMark : null;
+
+        /// <summary>
+        /// Picks or clears the Marked for Death target to match the granted rule.
+        /// </summary>
+        public void RefreshDeathMark(BoonActions actions)
+        {
+            if (!this.Has(BoonRuleId.MarkedForDeath))
+            {
+                this.deathMark = null;
+                return;
+            }
+
+            this.EnsureDeathMark(actions);
+        }
+
         public bool AffectsAbilities =>
             this.Has(BoonRuleId.Smite)
             || this.Has(BoonRuleId.Turned)
@@ -214,6 +231,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 case BoonRuleId.ForkedLightning:
                 case BoonRuleId.Afterclap:
                     actions.TuneEquippedAbility(rule);
+                    break;
+                case BoonRuleId.MarkedForDeath:
+                    this.EnsureDeathMark(actions);
                     break;
             }
         }
