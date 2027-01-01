@@ -41,7 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.RunsEconomy
             SetField(template, "statTarget", target);
             SetField(template, "mode", ModifierStackingMode.Additive);
             SetField(template, "value", value);
-            template.Create(new EffectSituation(subject, subject)).Invoke();
+            template.Create(EffectPayloads.From(subject, subject)).Invoke();
             Object.DestroyImmediate(template);
         }
 

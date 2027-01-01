@@ -70,20 +70,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void OldPayloads_StillConstruct()
+        public void ConditionPayload_StoresSubjectAndDeltaTime()
         {
-            var situation = new EffectSituation(new object(), new object(), 3f);
-            var context = new EffectContext
-            {
-                Source = null,
-                Target = null,
-                DeltaTime = 0.5f,
-                Condition = null,
-            };
+            var payload = new ConditionPayload(null, 0.5f);
 
-            Assert.IsTrue(situation.HasRankValue);
-            Assert.AreEqual(3f, situation.RankValue, 0.001f);
-            Assert.AreEqual(0.5f, context.DeltaTime, 0.001f);
+            Assert.IsNull(payload.Subject);
+            Assert.AreEqual(0.5f, payload.DeltaTime, 0.001f);
+        }
+
+        [Test]
+        public void Payload_DoesNotCarryRank()
+        {
+            var payload = new EffectPayload(new object(), EffectSource.None, null);
+
+            Assert.IsFalse(payload.HasMagnitude);
+            Assert.AreEqual(1f, payload.Magnitude, 0.001f);
+            Assert.IsNull(typeof(EffectPayload).GetProperty("Rank"));
+            Assert.IsNull(typeof(EffectPayload).GetProperty("RankValue"));
+            Assert.IsNull(typeof(EffectPayload).GetProperty("HasRankValue"));
         }
 
         private sealed class FakeBoon : IBoon
@@ -115,23 +119,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public float RemainingDuration { get; set; }
 
-            public void OnApplied(EffectContext context)
+            public void OnApplied(ConditionPayload payload)
             {
             }
 
-            public void OnTicked(EffectContext context)
+            public void OnTicked(ConditionPayload payload)
             {
             }
 
-            public void OnExpired(EffectContext context)
+            public void OnExpired(ConditionPayload payload)
             {
             }
 
-            public void OnDispelled(EffectContext context)
+            public void OnDispelled(ConditionPayload payload)
             {
             }
 
-            public void OnRemoved(EffectContext context)
+            public void OnRemoved(ConditionPayload payload)
             {
             }
         }

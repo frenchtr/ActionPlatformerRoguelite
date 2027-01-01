@@ -94,23 +94,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public float RemainingDuration { get; set; } = 3f;
 
-            public void OnApplied(EffectContext context)
+            public void OnApplied(ConditionPayload payload)
             {
             }
 
-            public void OnTicked(EffectContext context)
+            public void OnTicked(ConditionPayload payload)
             {
             }
 
-            public void OnExpired(EffectContext context)
+            public void OnExpired(ConditionPayload payload)
             {
             }
 
-            public void OnDispelled(EffectContext context)
+            public void OnDispelled(ConditionPayload payload)
             {
             }
 
-            public void OnRemoved(EffectContext context)
+            public void OnRemoved(ConditionPayload payload)
             {
             }
         }

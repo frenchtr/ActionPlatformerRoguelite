@@ -25,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
             var boon = CreateBoon("payload-boon");
             var modify = CreateMaxHealthModifier(25f);
-            var payload = EffectPayloadSituations.ForBoon(host, boon);
+            var payload = ContentEffectPayloads.ForBoon(host, boon);
 
             Assert.AreEqual(EffectSourceKind.Boon, payload.Source.Kind);
             Assert.AreSame(boon, payload.Source.Value);
@@ -50,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var boon = CreateBoon("heal-boon");
             var heal = ScriptableObject.CreateInstance<HealEffectTemplate>();
             SetField(heal, "amount", 15f);
-            var payload = EffectPayloadSituations.ForBoon(host, boon);
+            var payload = ContentEffectPayloads.ForBoon(host, boon);
 
             heal.Create(payload).Invoke();
 
@@ -62,28 +62,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void Create_FromEffectSituation_StillAppliesForUnmigratedCallers()
+        public void Create_FromEffectPayload_AppliesManaBarrierMagnitude()
         {
-            var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
-            var host = new Host().With<IHasHealth>(new HealthOwner(health));
-            var boon = CreateBoon("legacy-boon");
-            var modify = CreateMaxHealthModifier(10f);
-            var situation = new EffectSituation(EffectHosts.ForRunHost(host), boon);
-
-            modify.Create(situation).Invoke();
-
-            Assert.That(health.Maximum.Value, Is.EqualTo(110f).Within(0.001f));
-            Assert.That(health.Maximum.Modifiers[0].Source, Is.SameAs(boon));
-
-            Object.DestroyImmediate(modify);
-            Object.DestroyImmediate(boon);
-            health.Dispose();
-        }
-
-        [Test]
-        public void Create_FromEffectPayload_KeepsRankOnManaBarrier()
-        {
-            var player = new GameObject(nameof(Create_FromEffectPayload_KeepsRankOnManaBarrier));
+            var player = new GameObject(nameof(Create_FromEffectPayload_AppliesManaBarrierMagnitude));
             player.SetActive(false);
             var signalBus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var health = player.AddComponent<HealthBehaviour>();
@@ -111,9 +92,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var payload = new EffectPayload(
                 EffectHosts.ForRunHost(host),
                 EffectSource.FromBoon(boon),
-                player);
+                player,
+                1f);
 
-            effect.Create(payload, new EffectRank(1f)).Invoke();
+            effect.Create(payload).Invoke();
             mana.Mana.Current.Base = 100f;
             health.Health.TakeDamage(null, 30f, null);
 
