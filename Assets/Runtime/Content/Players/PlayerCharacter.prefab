@@ -2024,8 +2024,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.BoonRulesBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   bleed: {fileID: 11400000, guid: 7a1c0e3173174a01b1eed1e9c0a1b007, type: 2}
-  poison: {fileID: 0}
-  burn: {fileID: 0}
+  poison: {fileID: 11400000, guid: 315a0e3173174a01b1eed1e9c0a10003, type: 2}
+  burn: {fileID: 11400000, guid: 315a0e3173174a01b1eed1e9c0a10004, type: 2}
   chill: {fileID: 0}
   deathMark: {fileID: 11400000, guid: 497c6de2d58fbb4c792cfab7e1fc569d, type: 2}
 --- !u!114 &7818057738846741269
