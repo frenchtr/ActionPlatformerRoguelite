@@ -11,12 +11,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// <summary>
     /// Runs both Shadowstep stages from the Ability button. Stage 1 is applied by
     /// <see cref="ShadowstepStageCost"/> at commit and leaves the player cloaked.
-    /// Stage 2 marks the nearest on-screen enemy in facing, blinks the player behind
-    /// that enemy's facing on the XY play plane, faces the enemy, and performs a
-    /// guaranteed backstab weapon attack. A miss keeps the cloak and leaves Stage 2
-    /// ready. A strike breaks the cloak. A kill resets the Stage 1 cooldown.
+    /// Stage 2 requires a nearest on-screen enemy in facing before the cast can
+    /// commit. A successful strike blinks the player behind that enemy's facing on
+    /// the XY play plane, faces the enemy, and performs a guaranteed backstab
+    /// weapon attack. With no valid foe, Stage 2 does nothing: mana stays, the
+    /// cloak stays, and Stage 2 stays ready. A strike breaks the cloak. A kill
+    /// resets the Stage 1 cooldown.
     /// </summary>
-    public sealed class ShadowstepDelivery : MonoBehaviour, IAbilityDelivery, IPlayerTargetHiding
+    public sealed class ShadowstepDelivery : MonoBehaviour, IAbilityDelivery, IAbilityCondition, IPlayerTargetHiding
     {
         [SerializeField]
         private ShadowstepStageCost stageCost;
@@ -68,6 +70,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public bool IsHiddenFromEnemies => this.IsCloaked;
 
+        public bool Evaluate(AbilityContext context)
+        {
+            var cost = this.StageCost;
+            if (cost == null || !cost.IsCloaked)
+            {
+                return true;
+            }
+
+            return this.FindTarget(context) != null;
+        }
+
         public IHasHealth LastMarkedTarget { get; private set; }
 
         public Vector3 LastBlinkDestination { get; private set; }
@@ -92,14 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            var facingSign = context.AimData.Direction.x < 0f ? -1 : 1;
-            var target = ShadowstepTargetFinder.FindNearestOnScreenEnemy(
-                context.AimData.Origin,
-                facingSign,
-                owner,
-                this.ResolveCamera(),
-                this.screenEdgeMargin);
-
+            var target = this.FindTarget(context);
             if (target == null)
             {
                 this.MissCount++;
@@ -205,6 +211,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             return movement.FacingSign < 0 ? -1 : 1;
+        }
+
+        private IHasHealth FindTarget(AbilityContext context)
+        {
+            var owner = context?.Owner;
+            if (owner == null)
+            {
+                return null;
+            }
+
+            this.ResolveAim(context, owner, out var origin, out var facingSign);
+            return ShadowstepTargetFinder.FindNearestOnScreenEnemy(
+                origin,
+                facingSign,
+                owner,
+                this.ResolveCamera(),
+                this.screenEdgeMargin);
+        }
+
+        private void ResolveAim(AbilityContext context, GameObject owner, out Vector3 origin, out int facingSign)
+        {
+            if (context.AimData.Direction.sqrMagnitude > 0f)
+            {
+                origin = context.AimData.Origin;
+                facingSign = context.AimData.Direction.x < 0f ? -1 : 1;
+                return;
+            }
+
+            var facing = owner.GetComponent<IAbilityFacing>()
+                ?? owner.GetComponentInParent<IAbilityFacing>();
+            facingSign = facing == null || facing.FacingSign >= 0 ? 1 : -1;
+            var aim = this.GetComponent<FacingAim>();
+            var height = aim != null ? aim.HeightOffset : 0f;
+            origin = owner.transform.position + (Vector3.up * height);
         }
 
         private Camera ResolveCamera()

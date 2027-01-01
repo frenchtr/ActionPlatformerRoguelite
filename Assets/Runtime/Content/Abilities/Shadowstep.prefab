@@ -55,6 +55,7 @@ MonoBehaviour:
   conditionComponents:
   - {fileID: 5292000000000000005}
   - {fileID: 5292000000000000007}
+  - {fileID: 5292000000000000008}
   costComponents:
   - {fileID: 5292000000000000005}
   - {fileID: 5292000000000000007}

@@ -99,8 +99,8 @@ Two stages share one Ability button.
 
 **Stage 2 — strike**
 
-- Cast marks the nearest on-screen enemy in facing, including the screen-edge margin.
-- If no valid foe is in facing on screen, the strike misses. The player stays cloaked and Stage 2 stays ready.
+- Stage 2 requires a nearest on-screen enemy in facing, including the screen-edge margin.
+- If no valid foe is in facing on screen, Stage 2 does nothing. Mana is not spent, the player stays cloaked, and Stage 2 stays ready.
 - A successful strike blinks the player behind the marked enemy's facing, on the XY play plane, faces the enemy, then performs a weapon attack.
 - That strike is a guaranteed backstab, including backstab damage and Boon effects that key off a hit from behind.
 - The strike ends the cloak and returns Shadowstep to Stage 1.
