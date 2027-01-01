@@ -110,6 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         public float ModifyAbilityHit(float damage, int targetCount, float charge, float manaFraction, IHasHealth target, bool sameBeat)
         {
+            this.state.NoteEquippedAbility(this.EquippedAbilityId());
             return this.state.ModifyAbilityHit(damage, targetCount, charge, manaFraction, target, sameBeat, this.Actions);
         }
 
@@ -246,6 +247,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 query.TargetHealthFraction = query.Target.Health.Current.Value / query.Target.Health.Maximum.Value;
             }
+
+            query.EquippedAbilityId = this.EquippedAbilityId();
+            this.state.NoteEquippedAbility(query.EquippedAbilityId);
+            query.IsCloaked = query.IsCloaked || this.IsCloaked();
+            query.TargetIsStunned = query.TargetIsStunned || IsTargetStunned(query.Target);
+            if (!query.FromGrappleStrike)
+            {
+                var swing = this.GetComponent<SwingDamageEffect>()
+                    ?? this.GetComponentInChildren<SwingDamageEffect>(true);
+                query.FromGrappleStrike = swing != null && swing.GrappleStrikeArmed;
+            }
+        }
+
+        private string EquippedAbilityId()
+        {
+            var equipped = this.GetComponent<IHasEquippedAbility>()
+                ?? this.GetComponentInParent<IHasEquippedAbility>();
+            return equipped != null ? equipped.EquippedAbilityId : string.Empty;
+        }
+
+        private static bool IsTargetStunned(IHasHealth target)
+        {
+            if (target is not Component component)
+            {
+                return false;
+            }
+
+            var stun = component.GetComponent<StunMark>()
+                ?? component.GetComponentInParent<StunMark>();
+            return stun != null && stun.IsStunned;
+        }
+
+        private bool IsCloaked()
+        {
+            var bank = this.GetComponent<IConditionBank>()
+                ?? this.GetComponentInParent<IConditionBank>();
+            if (bank != null && bank.CountByTemplateId(InvisibilityIds.TemplateId) > 0)
+            {
+                return true;
+            }
+
+            var stage = this.GetComponent<ShadowstepStageCost>()
+                ?? this.GetComponentInChildren<ShadowstepStageCost>(true);
+            return stage != null && stage.IsCloaked;
         }
 
         private int CountNearby()
@@ -263,6 +308,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             return Mathf.Max(1, enemies);
+        }
+
+        private IHasHealth PickRandomEnemy()
+        {
+            var count = Physics.OverlapSphereNonAlloc(this.transform.position, 18f, Nearby, ~0, QueryTriggerInteraction.Ignore);
+            var self = this.GetComponent<IHasHealth>();
+            IHasHealth chosen = null;
+            var seen = 0;
+            for (var i = 0; i < count; i++)
+            {
+                var health = Nearby[i] != null ? Nearby[i].GetComponentInParent<IHasHealth>() : null;
+                if (health == null || ReferenceEquals(health, self) || health.Health == null || health.Health.Current.Value <= 0f)
+                {
+                    continue;
+                }
+
+                seen++;
+                if (UnityEngine.Random.Range(0, seen) == 0)
+                {
+                    chosen = health;
+                }
+            }
+
+            return chosen;
         }
 
         private void PulseNearby(float amount)
@@ -584,6 +653,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 }
 
                 loadout.SetCooldownDuration(Mathf.Max(AbilityCasterModule.MinimumCooldownDuration, loadout.CooldownDuration + seconds));
+            }
+
+            public override IHasHealth PickRandomEnemy()
+            {
+                return this.owner.PickRandomEnemy();
+            }
+
+            public override void ReadyAbility()
+            {
+                AbilityBoonTuning.ReadyAbility(this.owner.gameObject);
+            }
+
+            public override void TuneEquippedAbility(BoonRuleId rule)
+            {
+                AbilityBoonTuning.Apply(this.owner.gameObject, rule);
             }
         }
     }

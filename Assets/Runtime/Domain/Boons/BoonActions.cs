@@ -80,6 +80,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         {
         }
 
+        public virtual IHasHealth PickRandomEnemy()
+        {
+            return null;
+        }
+
+        public virtual void ReadyAbility()
+        {
+        }
+
+        public virtual void AddAbilityChargeCap(int amount)
+        {
+        }
+
+        public virtual void TuneEquippedAbility(BoonRuleId rule)
+        {
+        }
+
         public virtual bool SuppressManaRegen { get; set; }
 
         public virtual bool SuppressDashDamage { get; set; }

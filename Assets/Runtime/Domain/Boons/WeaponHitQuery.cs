@@ -40,5 +40,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         public int NearbyEnemies = 1;
 
         public IHasHealth Target;
+
+        public bool IsCloaked;
+
+        public bool FromShadowstepStrike;
+
+        public bool FromGrappleStrike;
+
+        public string EquippedAbilityId;
+
+        public bool TargetIsStunned;
     }
 }

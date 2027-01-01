@@ -84,6 +84,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         }
 
         /// <summary>
+        /// Raises or lowers the charge cap. Extra cap grants those charges immediately.
+        /// </summary>
+        public void AddMaxCharges(int amount)
+        {
+            if (amount == 0)
+            {
+                return;
+            }
+
+            this.maxCharges = Mathf.Max(1, this.maxCharges + amount);
+            if (amount > 0)
+            {
+                this.charges += amount;
+            }
+
+            this.charges = Mathf.Clamp(this.charges, 0, this.maxCharges);
+            if (this.charges >= this.maxCharges)
+            {
+                this.rechargeRemaining = 0f;
+            }
+
+            this.PublishChanged();
+        }
+
+        /// <summary>
         /// Adds one charge, up to <see cref="MaxCharges"/>, and publishes the HUD change.
         /// </summary>
         public void GrantCharge()

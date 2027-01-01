@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using UnityEngine;
@@ -408,6 +409,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 aim.Radius = this.impactRadius;
                 this.context.AimData = aim;
                 this.context.Ability.ResolveTargets(this.context);
+            }
+
+            if (this.owner != null)
+            {
+                var rules = this.owner.GetComponent<BoonRulesBehaviour>()
+                    ?? this.owner.GetComponentInParent<BoonRulesBehaviour>();
+                rules?.State.NoteSkyfallLand();
             }
 
             this.applyEffects?.Invoke();

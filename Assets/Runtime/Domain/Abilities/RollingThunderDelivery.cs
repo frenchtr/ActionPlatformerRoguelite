@@ -70,13 +70,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public Vector3 SegmentSize
         {
             get => this.segmentSize;
-            set
-            {
-                value.x = Mathf.Max(0.05f, value.x);
-                value.y = Mathf.Max(0.05f, value.y);
-                value.z = Mathf.Max(0.05f, value.z);
-                this.segmentSize = value;
-            }
+            set => this.segmentSize = new Vector3(
+                Mathf.Max(0.05f, value.x),
+                Mathf.Max(0.05f, value.y),
+                Mathf.Max(0.05f, value.z));
         }
 
         public float Step

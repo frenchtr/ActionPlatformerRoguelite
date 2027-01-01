@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using UnityEngine;
 
@@ -18,10 +20,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private readonly HashSet<VerbLock> locks = new();
         private readonly Dictionary<string, float> magnitudes = new();
         private readonly Dictionary<IHasHealth, int> hitsOnTarget = new();
+        private readonly Dictionary<IHasHealth, int> abilityHitsOnTarget = new();
         private readonly HashSet<IHasHealth> branded = new();
         private readonly HashSet<IHasHealth> poisoned = new();
 
         private IHasHealth quarry;
+        private IHasHealth deathMark;
+        private string equippedAbilityId;
+        private int abilityHitIndex;
+        private int abilityTargetCount = 1;
+        private int waltzChainSize = 1;
+        private bool waltzLastStrike;
+        private readonly HashSet<IHasHealth> waltzUnique = new();
+        private float closeQuartersRemaining;
+        private float dropZoneRemaining;
+        private bool lastWeaponWasGrapple;
         private IHasHealth lastAttacker;
         private IHasHealth lastWeaponTarget;
         private int provenStreak;
@@ -79,7 +92,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             || this.Has(BoonRuleId.LeavingImage)
             || this.Has(BoonRuleId.ProvenEdge)
             || this.Has(BoonRuleId.TheMarkedSoul)
-            || this.Has(BoonRuleId.OneGesture);
+            || this.Has(BoonRuleId.OneGesture)
+            || this.Has(BoonRuleId.MarkedForDeath)
+            || this.Has(BoonRuleId.KillingDrop)
+            || this.Has(BoonRuleId.WaltzOpener)
+            || this.Has(BoonRuleId.Thunderhead)
+            || this.Has(BoonRuleId.Aftershock)
+            || this.Has(BoonRuleId.GroundZero)
+            || this.Has(BoonRuleId.Crescendo)
+            || this.Has(BoonRuleId.FullCard)
+            || this.Has(BoonRuleId.LastStep)
+            || this.Has(BoonRuleId.Needlework)
+            || this.Has(BoonRuleId.SoloTurn)
+            || this.Has(BoonRuleId.Conductor)
+            || this.Has(BoonRuleId.DistantThunder)
+            || this.Has(BoonRuleId.Cloudburst);
 
         public float Primary(BoonRuleId rule)
         {
@@ -177,7 +204,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     actions.SuppressDashDamage = true;
                     actions.SetDashCooldown(this.Primary(rule) > 0f ? this.Primary(rule) : 1.6f);
                     break;
+                case BoonRuleId.SecondShade:
+                case BoonRuleId.IronShackle:
+                case BoonRuleId.ComeAlong:
+                case BoonRuleId.Crater:
+                case BoonRuleId.Scatter:
+                case BoonRuleId.Encore:
+                case BoonRuleId.LongRoll:
+                case BoonRuleId.ForkedLightning:
+                case BoonRuleId.Afterclap:
+                    actions.TuneEquippedAbility(rule);
+                    break;
             }
+        }
+
+        public void NoteWaltzStrike(int chainSize, bool lastStrike)
+        {
+            this.waltzChainSize = Mathf.Max(1, chainSize);
+            this.waltzLastStrike = lastStrike;
+        }
+
+        public void NoteSkyfallLand()
+        {
+            if (this.Has(BoonRuleId.DropZone))
+            {
+                this.dropZoneRemaining = 1.2f;
+            }
+        }
+
+        public void NoteEquippedAbility(string abilityId)
+        {
+            this.equippedAbilityId = abilityId ?? string.Empty;
         }
 
         public void Clear()
@@ -185,6 +242,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             this.tuning.Clear();
             this.locks.Clear();
             this.magnitudes.Clear();
+            this.equippedAbilityId = string.Empty;
             this.BeginRoom();
             this.suppressManaRegen = false;
             this.dashSuppressesDamage = false;
@@ -196,9 +254,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         public void BeginRoom()
         {
             this.hitsOnTarget.Clear();
+            this.abilityHitsOnTarget.Clear();
             this.branded.Clear();
             this.poisoned.Clear();
             this.quarry = null;
+            this.deathMark = null;
+            this.abilityHitIndex = 0;
+            this.abilityTargetCount = 1;
+            this.waltzChainSize = 1;
+            this.waltzLastStrike = false;
+            this.waltzUnique.Clear();
+            this.closeQuartersRemaining = 0f;
+            this.dropZoneRemaining = 0f;
+            this.lastWeaponWasGrapple = false;
             this.lastWeaponTarget = null;
             this.provenStreak = 0;
             this.lineStreak = 0;
@@ -247,6 +315,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 var rate = this.Secondary(BoonRuleId.ThisGround) > 0f ? this.Secondary(BoonRuleId.ThisGround) : 4f;
                 this.Pulse = rate * deltaTime;
+            }
+
+            if (this.Has(BoonRuleId.MarkedForDeath))
+            {
+                this.EnsureDeathMark(actions);
+            }
+
+            if (this.closeQuartersRemaining > 0f)
+            {
+                this.closeQuartersRemaining = Mathf.Max(0f, this.closeQuartersRemaining - deltaTime);
+            }
+
+            if (this.dropZoneRemaining > 0f)
+            {
+                this.dropZoneRemaining = Mathf.Max(0f, this.dropZoneRemaining - deltaTime);
             }
         }
 
@@ -348,6 +431,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         public void BeginAbility(float manaFraction, BoonActions actions)
         {
             this.sinceAbility = 0f;
+            this.abilityHitIndex = 0;
+            this.waltzUnique.Clear();
             if (this.Has(BoonRuleId.DeepDraw) && actions != null)
             {
                 var spend = (this.Primary(BoonRuleId.DeepDraw) > 0f ? this.Primary(BoonRuleId.DeepDraw) : 25f)
@@ -430,6 +515,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             if (this.Has(BoonRuleId.OneGesture))
             {
                 scale *= sameBeatAsWeapon ? 2f : 0.5f;
+            }
+
+            this.abilityTargetCount = Mathf.Max(1, targetCount);
+            if (target != null)
+            {
+                this.waltzUnique.Add(target);
+            }
+
+            scale *= this.AbilityHuntScale(target, actions);
+            this.abilityHitIndex++;
+            if (target != null)
+            {
+                this.abilityHitsOnTarget.TryGetValue(target, out var hits);
+                this.abilityHitsOnTarget[target] = hits + 1;
             }
 
             var amount = Mathf.Max(0f, damage) * scale;
@@ -583,6 +682,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             if (this.Has(BoonRuleId.TheCadence) && killedByAbility)
             {
                 actions?.ShortenRecovery();
+            }
+
+            if (this.Has(BoonRuleId.MarkedForDeath) && ReferenceEquals(target, this.deathMark))
+            {
+                this.deathMark = null;
+                this.EnsureDeathMark(actions);
+            }
+
+            if (this.Has(BoonRuleId.PublicExecution)
+                && this.lastWeaponWasGrapple
+                && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.Grapple))
+            {
+                actions?.ReadyAbility();
+            }
+
+            if (this.Has(BoonRuleId.HerosReturn)
+                && killedByAbility
+                && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.Skyfall))
+            {
+                actions?.ReadyAbility();
             }
         }
 
@@ -857,7 +976,202 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 actions?.RestoreMana(mana);
             }
 
+            scale *= this.WeaponHuntScale(query, actions);
             return scale;
+        }
+
+        private float WeaponHuntScale(WeaponHitQuery query, BoonActions actions)
+        {
+            var scale = 1f;
+            var abilityId = !string.IsNullOrEmpty(query.EquippedAbilityId)
+                ? query.EquippedAbilityId
+                : this.equippedAbilityId;
+
+            if (this.Has(BoonRuleId.UmbralCut) && AbilityMatches(abilityId, SignatureAbilityIds.Shadowstep))
+            {
+                scale *= query.IsCloaked ? 3f : 0.5f;
+            }
+
+            if (this.Has(BoonRuleId.Nightblade) && AbilityMatches(abilityId, SignatureAbilityIds.Shadowstep))
+            {
+                scale *= query.FromShadowstepStrike ? 3f : 0.5f;
+            }
+
+            if (this.Has(BoonRuleId.FirstCut) && AbilityMatches(abilityId, SignatureAbilityIds.Shadowstep))
+            {
+                var first = query.Target == null || !this.hitsOnTarget.ContainsKey(query.Target);
+                scale *= first ? 3f : 0.5f;
+            }
+
+            if (this.Has(BoonRuleId.Cull) && AbilityMatches(abilityId, SignatureAbilityIds.Shadowstep))
+            {
+                scale *= query.TargetHealthFraction >= 0.6f ? 2f : 0.5f;
+            }
+
+            if (this.Has(BoonRuleId.HangmansPull) && AbilityMatches(abilityId, SignatureAbilityIds.Grapple))
+            {
+                scale *= query.FromGrappleStrike ? 3f : 0.5f;
+            }
+
+            if (this.Has(BoonRuleId.LineBreaker)
+                && AbilityMatches(abilityId, SignatureAbilityIds.Grapple)
+                && query.FromGrappleStrike)
+            {
+                scale *= query.TargetHealthFraction >= 0.6f ? 2f : 0.75f;
+            }
+
+            if (this.Has(BoonRuleId.NoEscape)
+                && AbilityMatches(abilityId, SignatureAbilityIds.Grapple)
+                && query.TargetIsStunned)
+            {
+                scale *= 2f;
+            }
+
+            if (this.Has(BoonRuleId.CloseQuarters)
+                && AbilityMatches(abilityId, SignatureAbilityIds.Grapple)
+                && this.closeQuartersRemaining > 0f)
+            {
+                scale *= 1.6f;
+            }
+
+            if (this.Has(BoonRuleId.DropZone)
+                && AbilityMatches(abilityId, SignatureAbilityIds.Skyfall)
+                && this.dropZoneRemaining > 0f)
+            {
+                scale *= 2f;
+            }
+
+            if (this.Has(BoonRuleId.MarkedForDeath))
+            {
+                this.EnsureDeathMark(actions);
+                scale *= this.DeathMarkScale(query.Target);
+            }
+
+            this.lastWeaponWasGrapple = query.FromGrappleStrike;
+            if (query.FromGrappleStrike && this.Has(BoonRuleId.CloseQuarters))
+            {
+                this.closeQuartersRemaining = 2.5f;
+            }
+
+            return scale;
+        }
+
+        private float AbilityHuntScale(IHasHealth target, BoonActions actions)
+        {
+            var scale = 1f;
+            var fraction = HealthFraction(target);
+
+            if (this.Has(BoonRuleId.KillingDrop) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.Skyfall))
+            {
+                scale *= fraction >= 0.6f ? 2f : 0.5f;
+            }
+
+            if (this.Has(BoonRuleId.WaltzOpener) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.FlickeringWaltz))
+            {
+                var first = target == null || !this.abilityHitsOnTarget.ContainsKey(target);
+                scale *= first ? 3f : 0.5f;
+            }
+
+            if (this.Has(BoonRuleId.Thunderhead) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.RollingThunder))
+            {
+                scale *= this.abilityHitIndex == 0 ? 3f : 0.5f;
+            }
+
+            if (this.Has(BoonRuleId.Aftershock) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.Skyfall))
+            {
+                scale *= this.abilityTargetCount >= 2 ? 1.6f : 0.7f;
+            }
+
+            if (this.Has(BoonRuleId.GroundZero) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.Skyfall))
+            {
+                scale *= this.abilityTargetCount <= 1 ? 2f : 0.6f;
+            }
+
+            if (this.Has(BoonRuleId.Crescendo) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.FlickeringWaltz))
+            {
+                scale *= Mathf.Min(2.2f, 1f + (0.12f * this.abilityHitIndex));
+            }
+
+            if (this.Has(BoonRuleId.Needlework) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.FlickeringWaltz))
+            {
+                scale *= Mathf.Min(2f, 1f + (0.2f * this.waltzUnique.Count));
+            }
+
+            if (this.Has(BoonRuleId.FullCard) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.FlickeringWaltz))
+            {
+                scale *= this.waltzChainSize >= 3 ? 1.5f : 0.7f;
+            }
+
+            if (this.Has(BoonRuleId.LastStep) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.FlickeringWaltz))
+            {
+                scale *= this.waltzLastStrike ? 3f : 0.75f;
+            }
+
+            if (this.Has(BoonRuleId.SoloTurn) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.FlickeringWaltz))
+            {
+                scale *= this.waltzChainSize <= 1 ? 2f : 0.7f;
+            }
+
+            if (this.Has(BoonRuleId.Conductor) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.RollingThunder))
+            {
+                scale *= Mathf.Min(2f, 1f + (0.2f * this.waltzUnique.Count));
+            }
+
+            if (this.Has(BoonRuleId.DistantThunder) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.RollingThunder))
+            {
+                scale *= Mathf.Min(2.2f, 1f + (0.1f * this.abilityHitIndex));
+            }
+
+            if (this.Has(BoonRuleId.Cloudburst) && AbilityMatches(this.equippedAbilityId, SignatureAbilityIds.RollingThunder))
+            {
+                scale *= 1.5f;
+            }
+
+            if (this.Has(BoonRuleId.MarkedForDeath))
+            {
+                this.EnsureDeathMark(actions);
+                scale *= this.DeathMarkScale(target);
+            }
+
+            return scale;
+        }
+
+        private float DeathMarkScale(IHasHealth target)
+        {
+            return target != null && ReferenceEquals(target, this.deathMark) ? 2f : 0.5f;
+        }
+
+        private void EnsureDeathMark(BoonActions actions)
+        {
+            if (IsAlive(this.deathMark))
+            {
+                return;
+            }
+
+            this.deathMark = actions?.PickRandomEnemy();
+        }
+
+        private static bool AbilityMatches(string equipped, string required)
+        {
+            return string.Equals(
+                SignatureAbilityIds.Normalize(equipped),
+                required,
+                StringComparison.Ordinal);
+        }
+
+        private static bool IsAlive(IHasHealth target)
+        {
+            return target?.Health != null && target.Health.Current != null && target.Health.Current.Value > 0f;
+        }
+
+        private static float HealthFraction(IHasHealth target)
+        {
+            if (target?.Health?.Maximum == null || target.Health.Maximum.Value <= 0f)
+            {
+                return 1f;
+            }
+
+            return target.Health.Current.Value / target.Health.Maximum.Value;
         }
     }
 }

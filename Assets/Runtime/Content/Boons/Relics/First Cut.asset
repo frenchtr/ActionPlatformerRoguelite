@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02cffc810fbf43e988b2cc85044acc2c, type: 3}
+  m_Name: First Cut
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics.RelicDefinition
+  id: first-cut
+  displayName: First Cut
+  description: "The first weapon hit on each enemy deals triple damage. Later hits on that enemy deal half damage."
+  icon: {fileID: 21300000, guid: 0c2dbb9f54af82240885d71d791500d3, type: 3}
+  effects: []
+  requiresMetaUnlock: 0
+  tags:
+  - 5
+  leanToward:
+  - 5
+  drop: []
+  prerequisites:
+  - {fileID: 11400000, guid: b7e1a9c04d2f4e8a91c3d5e7f8091a11, type: 2}
+  rule: 62
+  rulePrimary: 0
+  ruleSecondary: 0
+  maxStacks: 1
+  rarity: 1
+  rankMode: 0
+  rankValues: []
+  rankDescriptionFormat: 
+  weaponFilter: 0
+  requiresVerb: 0
+  excludedIds: []

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
@@ -280,6 +281,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.strikePositions.Add(destination);
             this.struckTargetNames.Add(target.Transform.name);
             this.performedStrikes++;
+            var lastStrike = this.performedStrikes >= this.strikeCount || !this.HasOtherLiving(target);
+            var rules = owner.GetComponent<BoonRulesBehaviour>()
+                ?? owner.GetComponentInParent<BoonRulesBehaviour>();
+            rules?.State.NoteWaltzStrike(this.chain.Count, lastStrike);
 
             var ctx = this.context;
             if (ctx != null)
@@ -316,6 +321,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             return null;
+        }
+
+        private bool HasOtherLiving(EnemyTarget current)
+        {
+            for (var i = 0; i < this.chain.Count; i++)
+            {
+                if (!ReferenceEquals(this.chain[i], current) && IsLiving(this.chain[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool HasLivingTarget()
