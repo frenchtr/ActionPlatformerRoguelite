@@ -206,23 +206,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         public void UpdateVelocity(ref Vector3 currentVelocity, float deltaTime)
         {
+            if (this.modules == null)
+            {
+                this.modules = this.GetComponents<CharacterModule>();
+            }
+
+            var command = this.input != null && this.input.isActiveAndEnabled ? this.input.Consume() : default;
+            if (this.MovementSuspended)
+            {
+                command.JumpDown = false;
+                command.JumpHeld = false;
+                command.DashDown = false;
+                command.BackstepDown = false;
+                command.AttackDown = false;
+                command.AttackHeld = false;
+                command.AttackReleased = false;
+                command.AttackCancelled = true;
+                command.BlockDown = false;
+                command.BlockHeld = false;
+                command.AbilityDown = false;
+                command.AbilityHeld = false;
+            }
+
+            this.ledgeAssistMoveX = command.MoveX;
+            var context = new CharacterSimulationContext
+            {
+                Command = command,
+                Motor = this.motor != null ? this.ReadMotor() : default,
+                DeltaTime = deltaTime,
+                FacingSign = this.facingSign,
+                SuppressLocomotion = this.MovementSuspended,
+                SuppressAttack = this.MovementSuspended,
+                SuppressGravity = this.MovementSuspended,
+                LockFacing = this.MovementSuspended,
+            };
+
+            var facingBeforeSimulate = this.facingSign;
+            Simulate(context, this.modules, this.gravity, ref currentVelocity);
+
             if (this.MovementSuspended)
             {
                 currentVelocity = Vector3.zero;
                 return;
             }
-
-            var command = this.input != null && this.input.isActiveAndEnabled ? this.input.Consume() : default;
-            this.ledgeAssistMoveX = command.MoveX;
-            var context = new CharacterSimulationContext
-            {
-                Command = command,
-                Motor = this.ReadMotor(),
-                DeltaTime = deltaTime,
-                FacingSign = this.facingSign,
-            };
-
-            Simulate(context, this.modules, this.gravity, ref currentVelocity);
 
             this.canWallJump = false;
             this.hasWallContact = false;
@@ -237,7 +263,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 context.FacingSign = command.MoveX > 0f ? 1 : -1;
             }
 
-            if (context.FacingSign != 0)
+            if (context.FacingSign != facingBeforeSimulate)
             {
                 this.facingSign = context.FacingSign;
             }

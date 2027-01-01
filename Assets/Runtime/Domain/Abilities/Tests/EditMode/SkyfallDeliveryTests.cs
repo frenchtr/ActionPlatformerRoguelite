@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
+using KinematicCharacterController;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
@@ -50,8 +51,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Ability.TryCast(), Is.True);
 
             Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Leap));
-            Assert.That(rig.Delivery.IsPlayerHidden, Is.True);
-            Assert.That(rig.BodyRenderer.enabled, Is.False);
+            Assert.That(rig.Delivery.IsPlayerHidden, Is.False);
+            Assert.That(rig.BodyRenderer.enabled, Is.True);
             Assert.That(rig.Health.Health.IsInvulnerable, Is.True);
             Assert.That(rig.Movement.MovementSuspended, Is.True);
             Assert.That(rig.Movement.CollisionSuspended, Is.True);
@@ -60,8 +61,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Camera.FollowTarget, Is.Not.Null);
             Assert.That(
                 rig.Camera.FollowTarget.position,
-                Is.EqualTo(rig.Delivery.MarkPosition).Using(Comparer));
+                Is.EqualTo(rig.Origin).Using(Comparer));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Firing));
+        }
+
+        [Test]
+        public void Leap_CarriesPlayerTowardTheMarkWhileRising()
+        {
+            var rig = this.CreateRig();
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Tick(rig, rig.Delivery.LeapDuration * 0.5f);
+
+            Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Leap));
+            Assert.That(
+                rig.Owner.transform.position.x,
+                Is.EqualTo(rig.Origin.x + (rig.Delivery.MarkLeadDistance * 0.5f)).Within(0.001f));
+            Assert.That(rig.Owner.transform.position.y, Is.GreaterThan(rig.Origin.y));
         }
 
         [Test]
@@ -74,6 +90,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Tick(rig, 0.2f);
             Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Aim));
             Assert.That(rig.Delivery.HasActiveMark, Is.True);
+            Assert.That(rig.Delivery.IsPlayerHidden, Is.True);
+            Assert.That(
+                rig.Delivery.MarkPosition.x,
+                Is.EqualTo(rig.Origin.x + rig.Delivery.MarkLeadDistance).Within(0.001f));
 
             var startX = rig.Delivery.MarkPosition.x;
             Tick(rig, 0.25f, 1f);
@@ -145,8 +165,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             var rig = this.CreateRig();
             rig.Delivery.AimDuration = 0f;
-            var enemy = this.CreateEnemy(rig.Origin + new Vector3(1.5f, 1f, 0f));
-            var farEnemy = this.CreateEnemy(rig.Origin + new Vector3(6f, 1f, 0f));
+            var landX = rig.Origin.x + 2f;
+            var enemy = this.CreateEnemy(new Vector3(landX + 1.5f, 1f, 0f));
+            var farEnemy = this.CreateEnemy(new Vector3(landX + 6f, 1f, 0f));
             Physics.SyncTransforms();
 
             Assert.That(rig.Ability.TryCast(), Is.True);
@@ -196,7 +217,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Movement.CollisionSuspended, Is.True);
             Assert.That(rig.Delivery.IsControlLocked, Is.True);
 
-            Tick(rig, 0.67f);
+            Tick(rig, 0.21f);
             Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Land));
             Assert.That(rig.Movement.MovementSuspended, Is.True);
 
@@ -266,6 +287,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void Cast_ThenMotorUpdates_AdvanceSkyfallAndRestoreControl()
+        {
+            var rig = this.CreateRig();
+            var motor = rig.Owner.GetComponent<KinematicCharacterMotor>()
+                ?? rig.Owner.AddComponent<KinematicCharacterMotor>();
+            var caster = rig.Owner.GetComponent<AbilityCasterModule>();
+            InvokeAwake(motor);
+            InvokeAwake(rig.Movement);
+            caster.AdoptAbility(rig.Ability);
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Leap));
+            Assert.That(rig.Movement.MovementSuspended, Is.True);
+            Assert.That(caster.ActiveAbility, Is.EqualTo(rig.Ability));
+
+            StepMotor(rig, 0.2f);
+            Assert.That(
+                rig.Delivery.Phase,
+                Is.EqualTo(SkyfallPhase.Aim),
+                "Skyfall must keep ticking after the motor suspends movement.");
+            Assert.That(rig.Delivery.HasActiveMark, Is.True);
+            Assert.That(rig.Delivery.IsPlayerHidden, Is.True);
+
+            StepMotor(rig, 1f);
+            Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Plunge));
+            Assert.That(rig.Delivery.IsPlayerHidden, Is.False);
+
+            StepMotor(rig, 0.25f);
+            Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Land));
+
+            StepMotor(rig, 0.7f);
+            Assert.That(rig.Delivery.Phase, Is.EqualTo(SkyfallPhase.Idle));
+            Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(rig.Movement.MovementSuspended, Is.False);
+            Assert.That(rig.Movement.CollisionSuspended, Is.False);
+            Assert.That(rig.Health.Health.IsInvulnerable, Is.False);
+            Assert.That(rig.BodyRenderer.enabled, Is.True);
+            Assert.That(rig.Delivery.IsPlayerHidden, Is.False);
+        }
+
+        [Test]
         public void CharacterMovementController_SuspensionStopsVelocityAndCollisions()
         {
             var host = new GameObject("SkyfallMovementHost");
@@ -304,6 +366,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(delivery, Is.Not.Null);
             Assert.That(prefab.GetComponent<SkyfallKnockbackEffect>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<SkyfallFeedbackEffect>(), Is.Not.Null);
+            var cameraPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Runtime/Content/Players/DefaultVirtualCamera.prefab");
+            Assert.That(cameraPrefab, Is.Not.Null);
+            Assert.That(cameraPrefab.GetComponent<SkyfallCinemachineCamera>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<SphereAoEResolver>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<FacingAim>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<ManaCost>().Amount, Is.EqualTo(75f).Within(0.001f));
@@ -314,13 +380,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Is.EqualTo(SignatureAbilityIds.Skyfall));
 
             Assert.That(delivery.LeapDuration, Is.EqualTo(0.18f).Within(0.001f));
+            Assert.That(delivery.LeapHeight, Is.EqualTo(10f).Within(0.001f));
+            Assert.That(delivery.MarkLeadDistance, Is.EqualTo(2f).Within(0.001f));
             Assert.That(delivery.AimDuration, Is.EqualTo(1f).Within(0.001f));
             Assert.That(delivery.AimSlideSpeed, Is.EqualTo(12f).Within(0.001f));
-            Assert.That(delivery.PlungeHeight, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(delivery.PlungeHeight, Is.EqualTo(12f).Within(0.001f));
             Assert.That(delivery.PlungeStartSpeed, Is.EqualTo(72f).Within(0.001f));
             Assert.That(delivery.PlungeAccel, Is.EqualTo(28f).Within(0.001f));
             Assert.That(delivery.ImpactRadius, Is.EqualTo(2.8f).Within(0.001f));
-            Assert.That(delivery.LandHold, Is.EqualTo(0.68f).Within(0.001f));
+            Assert.That(delivery.LandHold, Is.EqualTo(0.22f).Within(0.001f));
 
             var knockback = prefab.GetComponent<SkyfallKnockbackEffect>();
             Assert.That(knockback.KnockDistance, Is.EqualTo(KnockDistance).Within(0.001f));
@@ -332,6 +400,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             rig.Ability.Context.MoveInput = moveInput;
             rig.Ability.Tick(deltaTime);
+        }
+
+        private static void StepMotor(Rig rig, float duration)
+        {
+            const float step = 0.05f;
+            var remaining = duration;
+            while (remaining > 0f)
+            {
+                var dt = remaining < step ? remaining : step;
+                var velocity = Vector3.zero;
+                rig.Movement.UpdateVelocity(ref velocity, dt);
+                remaining -= dt;
+            }
         }
 
         private static void DestroyNamed(string objectName)

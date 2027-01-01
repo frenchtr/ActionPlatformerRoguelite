@@ -85,6 +85,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public Vector3 Destination => this.destination;
 
+        public Vector3 HookedPosition => this.targetTransform != null ? this.targetTransform.position : this.currentPosition;
+
         public void Deliver(AbilityContext context, Action applyEffects, Action onComplete)
         {
             this.completing = false;
@@ -108,6 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 || aimTarget.Health == null
                 || aimTarget.Health.Current.Value <= 0f)
             {
+                applyEffects?.Invoke();
                 this.Finish();
                 return;
             }
@@ -116,6 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.targetTransform = aimTarget is Component component ? component.transform : null;
             if (this.targetTransform == null)
             {
+                applyEffects?.Invoke();
                 this.Finish();
                 return;
             }
@@ -134,6 +138,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.suppression?.Suppress();
             this.StopTargetMotion();
             this.active = true;
+            applyEffects?.Invoke();
         }
 
         public void Tick(AbilityContext context, float deltaTime, Action applyEffects, Action onComplete)

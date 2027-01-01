@@ -36,7 +36,7 @@ MonoBehaviour:
   - id: flickering-waltz
     displayName: Flickering Waltz
     description: Blink-strike a chain of on-screen foes, then return.
-    abilityPrefab: {fileID: 8200000000000000001, guid: a170000000000032a1b2c3d4e5f67832, type: 3}
+    abilityPrefab: {fileID: 8200000000000000001, guid: 59520769de5eadd45b8166c2ab501995, type: 3}
   - id: shadowstep
     displayName: Shadowstep
     description: Cloak, then blink behind a marked foe and weapon-attack.

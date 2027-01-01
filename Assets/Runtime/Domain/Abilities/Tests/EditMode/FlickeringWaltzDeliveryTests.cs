@@ -142,20 +142,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void Cast_IgnoresFoesBehindAndOffScreen()
+        public void Cast_HitsOnScreenFoesBehind_AndIgnoresOffScreen()
         {
             var rig = this.CreateRig(1);
+            rig.Delivery.StrikeCount = 1;
             var behind = this.CreateEnemy(rig.Origin + new Vector3(-0.4f, 0f, 0f));
             var offScreen = this.CreateEnemy(rig.Origin + new Vector3(60f, 0f, 0f));
 
             Assert.That(rig.Ability.TryCast(), Is.True);
 
-            Assert.That(rig.Delivery.PerformedStrikeCount, Is.EqualTo(0));
-            Assert.That(behind.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(rig.Delivery.PerformedStrikeCount, Is.EqualTo(1));
+            Assert.That(behind.Health.Current.Value, Is.EqualTo(100f - Damage).Within(0.001f));
             Assert.That(offScreen.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
-            Assert.That(rig.Owner.transform.position, Is.EqualTo(rig.Origin).Using(Comparer));
+            Assert.That(
+                rig.Delivery.LastStrikePosition,
+                Is.EqualTo(rig.Origin + new Vector3(-0.4f - SideOffset, 0f, 0f)).Using(Comparer));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(rig.Owner.transform.position, Is.EqualTo(rig.Origin).Using(Comparer));
             Assert.That(rig.Health.IsInvulnerable, Is.False);
+        }
+
+        [Test]
+        public void Cast_SortsBothSidesNearestFirst()
+        {
+            var rig = this.CreateRig(1);
+            var nearAhead = this.CreateEnemy(rig.Origin + new Vector3(0.3f, 0f, 0f));
+            var nearBehind = this.CreateEnemy(rig.Origin + new Vector3(-0.4f, 0f, 0f));
+            var farAhead = this.CreateEnemy(rig.Origin + new Vector3(8f, 0f, 0f));
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(nearAhead.Health.Current.Value, Is.EqualTo(100f - Damage).Within(0.001f));
+            Assert.That(nearBehind.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(farAhead.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+
+            this.Advance(rig, 1);
+            Assert.That(nearAhead.Health.Current.Value, Is.EqualTo(100f - Damage).Within(0.001f));
+            Assert.That(nearBehind.Health.Current.Value, Is.EqualTo(100f - Damage).Within(0.001f));
+            Assert.That(farAhead.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
         }
 
         [Test]
@@ -181,14 +204,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Health.IsInvulnerable, Is.True);
+            Assert.That(rig.Movement.MovementSuspended, Is.True);
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Firing));
 
             this.Advance(rig, 1);
             Assert.That(rig.Health.IsInvulnerable, Is.True);
+            Assert.That(rig.Movement.MovementSuspended, Is.True);
 
             this.Advance(rig, 1);
             Assert.That(rig.Delivery.PerformedStrikeCount, Is.EqualTo(3));
             Assert.That(rig.Health.IsInvulnerable, Is.False);
+            Assert.That(rig.Movement.MovementSuspended, Is.False);
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
         }
 
@@ -235,7 +261,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         public void Cast_SpendsOneChargeAndMana_AndChargesGateTheNextCast()
         {
             var rig = this.CreateRig(1, maxCharges: 1);
-            this.CreateEnemy(rig.Origin + new Vector3(4f, 0f, 0f));
+            var near = this.CreateEnemy(rig.Origin + new Vector3(4f, 0f, 0f));
+            var far = this.CreateEnemy(rig.Origin + new Vector3(8f, 0f, 0f));
 
             Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Charges.Charges, Is.EqualTo(0));
@@ -247,6 +274,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 this.Advance(rig, 1);
             }
 
+            Assert.That(near.Health.IsDead, Is.False);
+            Assert.That(far.Health.IsDead, Is.False);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(0));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(rig.Ability.TryCast(), Is.False);
             Assert.That(rig.Mana.Current.Value, Is.EqualTo(125f).Within(0.001f));
@@ -268,6 +298,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(rig.Owner.transform.position, Is.EqualTo(rig.Origin).Using(Comparer));
             Assert.That(rig.Movement.FacingSign, Is.EqualTo(1));
+            Assert.That(rig.Movement.MovementSuspended, Is.False);
             Assert.That(rig.Health.IsInvulnerable, Is.False);
         }
 
@@ -289,6 +320,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(prefab.GetComponent<FacingAim>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<ManaCost>().Amount, Is.EqualTo(75f).Within(0.001f));
             Assert.That(prefab.GetComponent<DamageEffect>().Damage, Is.EqualTo(Damage).Within(0.001f));
+            Assert.That(prefab.GetComponent<DamageEffect>().UseCasterDamage, Is.False);
             Assert.That(
                 prefab.GetComponent<SignatureAbilityIdentity>().Id,
                 Is.EqualTo(SignatureAbilityIds.FlickeringWaltz));
@@ -320,6 +352,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.FlickeringWaltz),
                 Is.True);
             Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.FlickeringWaltz));
+            Assert.That(
+                caster.ActiveAbility.GetComponent<DamageEffect>().Damage,
+                Is.EqualTo(Damage).Within(0.001f));
 
             var charges = caster.ActiveAbility.GetComponent<ChargeCost>();
             Assert.That(charges, Is.Not.Null);

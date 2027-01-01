@@ -7,9 +7,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 {
     /// <summary>
-    /// Skyfall cast driver: vanish with i-frames, slide a landing mark along the ground
-    /// while the camera follows it, plunge on an exponential curve, hold the landing,
-    /// then restore control and collision.
+    /// Skyfall cast driver: hand camera follow to a mark anchor, launch with i-frames,
+    /// slide the mark along the ground, plunge on an exponential curve, hold the landing
+    /// until the slam shake is nearly settled, then restore control and collision.
     /// </summary>
     public sealed class SkyfallDelivery : MonoBehaviour, IAbilityDelivery
     {
@@ -18,17 +18,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private float leapDuration = 0.18f;
 
         [SerializeField]
+        private float leapHeight = 10f;
+
+        [SerializeField]
+        private float markLeadDistance = 2f;
+
+        [SerializeField]
         private float aimDuration = 1f;
 
         [SerializeField]
-        private float landHold = 0.68f;
+        private float landHold = 0.22f;
 
         [Header("Aim")]
         [SerializeField]
         private float aimSlideSpeed = 12f;
 
         [SerializeField]
-        private float plungeHeight = 8f;
+        private float plungeHeight = 12f;
 
         [Header("Plunge")]
         [SerializeField]
@@ -45,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private float impactHeightOffset = 0.5f;
 
         [SerializeField]
-        private float kickForce = 1f;
+        private float kickForce = 1.8f;
 
         [Header("Arena")]
         [SerializeField]
@@ -93,6 +99,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private float markX;
         private float markY;
         private float leapRemaining;
+        private float leapElapsed;
         private float aimRemaining;
         private float plungeElapsed;
         private float landRemaining;
@@ -126,6 +133,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         {
             get => this.leapDuration;
             set => this.leapDuration = Mathf.Max(0f, value);
+        }
+
+        public float LeapHeight
+        {
+            get => this.leapHeight;
+            set => this.leapHeight = Mathf.Max(0f, value);
+        }
+
+        public float MarkLeadDistance
+        {
+            get => this.markLeadDistance;
+            set => this.markLeadDistance = Mathf.Max(0f, value);
         }
 
         public float AimDuration
@@ -218,20 +237,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.castZ = this.castPosition.z;
             this.facingSign = ResolveFacingSign(context);
             this.ResolveArenaAndGround();
-            this.markX = this.castPosition.x;
+            this.markX = this.castPosition.x + (this.facingSign * this.markLeadDistance);
             this.markY = this.groundY;
             this.ClampMarkToArena();
-            this.MarkPosition = new Vector3(this.markX, this.markY, this.castZ);
+            this.RefreshMarkGround();
 
             this.CaptureVisuals();
-            this.SetPlayerHidden(true);
             this.GrantInvulnerability();
             this.SetPlayerLocked(true);
             this.BeginCameraFollow();
 
             this.Phase = SkyfallPhase.Leap;
             this.leapRemaining = this.leapDuration;
-            this.HasActiveMark = false;
+            this.leapElapsed = 0f;
+            this.HasActiveMark = true;
             if (this.leapDuration <= 0f)
             {
                 this.EnterAim();
@@ -253,12 +272,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             switch (this.Phase)
             {
                 case SkyfallPhase.Leap:
-                    this.leapRemaining -= dt;
-                    if (this.leapRemaining <= 0f)
-                    {
-                        this.EnterAim();
-                    }
-
+                    this.TickLeap(dt);
                     break;
 
                 case SkyfallPhase.Aim:
@@ -291,13 +305,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.Finish();
         }
 
+        private void TickLeap(float dt)
+        {
+            this.leapElapsed += dt;
+            this.leapRemaining -= dt;
+            var duration = Mathf.Max(0.0001f, this.leapDuration);
+            var progress = Mathf.Clamp01(this.leapElapsed / duration);
+            var remaining = 1f - progress;
+            var height = this.leapHeight * (1f - (remaining * remaining));
+            this.MovePlayer(new Vector3(
+                Mathf.Lerp(this.castPosition.x, this.markX, progress),
+                this.castPosition.y + height,
+                this.castZ));
+            this.UpdateAnchor(dt, snap: false);
+            if (this.leapRemaining <= 0f)
+            {
+                this.EnterAim();
+            }
+        }
+
         private void EnterAim()
         {
             this.Phase = SkyfallPhase.Aim;
             this.aimRemaining = this.aimDuration;
             this.HasActiveMark = true;
+            this.SetPlayerHidden(true);
             this.RefreshMarkGround();
-            this.UpdateAnchor();
+            this.UpdateAnchor(0f, snap: true);
             if (this.aimDuration <= 0f)
             {
                 this.EnterPlunge();
@@ -315,7 +349,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     this.ArenaMinX,
                     this.ArenaMaxX);
                 this.RefreshMarkGround();
-                this.UpdateAnchor();
+                this.UpdateAnchor(dt, snap: true);
             }
 
             this.aimRemaining -= dt;
@@ -333,7 +367,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.SetPlayerHidden(false);
             var startY = this.markY + this.plungeHeight;
             this.MovePlayer(new Vector3(this.markX, startY, this.castZ));
-            this.UpdateAnchor();
+            this.UpdateAnchor(0f, snap: true);
         }
 
         private void TickPlunge(float dt)
@@ -663,23 +697,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void BeginCameraFollow()
         {
-            if (this.camera == null)
+            if (this.camera == null || this.cameraFollowing)
             {
                 return;
             }
 
             this.markAnchor = new GameObject("SkyfallMarkAnchor");
-            this.markAnchor.transform.position = this.MarkPosition;
+            this.markAnchor.transform.position = this.ownerTransform != null
+                ? this.ownerTransform.position
+                : this.MarkPosition;
             this.camera.Follow(this.markAnchor.transform);
             this.cameraFollowing = true;
         }
 
-        private void UpdateAnchor()
+        private void UpdateAnchor(float deltaTime, bool snap)
         {
-            if (this.markAnchor != null)
+            if (this.markAnchor == null)
+            {
+                return;
+            }
+
+            if (snap || deltaTime <= 0f)
             {
                 this.markAnchor.transform.position = this.MarkPosition;
+                return;
             }
+
+            this.markAnchor.transform.position = Vector3.MoveTowards(
+                this.markAnchor.transform.position,
+                this.MarkPosition,
+                this.aimSlideSpeed * deltaTime);
         }
 
         private void EndCameraFollow()
@@ -730,6 +777,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private void ClampSerialized()
         {
             this.leapDuration = Mathf.Max(0f, this.leapDuration);
+            this.leapHeight = Mathf.Max(0f, this.leapHeight);
+            this.markLeadDistance = Mathf.Max(0f, this.markLeadDistance);
             this.aimDuration = Mathf.Max(0f, this.aimDuration);
             this.aimSlideSpeed = Mathf.Max(0f, this.aimSlideSpeed);
             this.plungeHeight = Mathf.Max(0f, this.plungeHeight);

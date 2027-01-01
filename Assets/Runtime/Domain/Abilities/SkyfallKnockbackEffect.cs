@@ -46,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             for (var i = 0; i < context.Targets.Count; i++)
             {
                 var target = context.Targets[i];
-                if (target?.Health == null || target.Health.Current.Value <= 0f)
+                if (target?.Health == null)
                 {
                     continue;
                 }

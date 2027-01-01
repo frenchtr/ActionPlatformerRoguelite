@@ -17,7 +17,8 @@
         "Unity.Timeline",
         "Unity.Timeline.Editor",
         "Unity.Cinemachine",
-        "PrimeTween.Runtime"
+        "PrimeTween.Runtime",
+        "Unity.Pipeline.Attributes"
     ],
     "includePlatforms": [
         "Editor"
