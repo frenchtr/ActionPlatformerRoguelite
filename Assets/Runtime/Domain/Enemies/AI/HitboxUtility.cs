@@ -21,7 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
             float damage,
             LayerMask hitMask,
             ISet<int> hitTargetsThisSwing,
-            bool ignoreAllies = true)
+            bool ignoreAllies = true,
+            IDamageType type = null)
         {
             if (damage <= 0f)
             {
@@ -74,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
                 }
 
                 var amount = BackstabDamage.Resolve(source, target, damage);
-                target.Health.TakeDamage(source, amount, null);
+                target.Health.TakeDamage(source, amount, DamageTypes.Resolve(type));
                 applied++;
             }
 

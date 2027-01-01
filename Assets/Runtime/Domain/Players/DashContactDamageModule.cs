@@ -26,6 +26,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         [SerializeField]
         private bool drawHitboxGizmo = true;
 
+        [SerializeField]
+        [Tooltip("Damage type asset. Empty uses Physical.")]
+        private DamageType damageType;
+
         private DashModule dash;
         private IHasHealth selfHealth;
         private readonly HashSet<IHasHealth> hitThisDash = new();
@@ -41,6 +45,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public bool IsEnabled => this.isEnabled;
 
         public float Damage => this.damage;
+
+        public IDamageType Type
+        {
+            get => DamageTypes.Resolve(this.damageType);
+            set => this.damageType = value as DamageType;
+        }
 
         private void Awake()
         {
@@ -138,7 +148,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 }
 
                 var amount = BackstabDamage.Resolve(this, target, (this.isEnabled ? this.damage : 0f) + bonus);
-                target.Health.TakeDamage(this, amount, null);
+                target.Health.TakeDamage(this, amount, this.Type);
             }
         }
 

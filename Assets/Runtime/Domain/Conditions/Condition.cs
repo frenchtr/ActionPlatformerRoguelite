@@ -134,7 +134,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             }
 
             var health = bank.GetComponent<IHasHealth>() ?? bank.GetComponentInParent<IHasHealth>();
-            health?.Health?.TakeDamage(null, rate * ticks, null);
+            health?.Health?.TakeDamage(null, rate * ticks, DamageTypes.Physical);
         }
 
         private void ArmChill()

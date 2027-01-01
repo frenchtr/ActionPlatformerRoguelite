@@ -283,7 +283,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             if (amount > 0f)
             {
-                this.target.Health.TakeDamage(source, amount, null);
+                this.target.Health.TakeDamage(source, amount, DamageTypes.Physical);
             }
 
             StunMark.Arm(this.targetTransform.gameObject, this.stunDuration);
