@@ -15,6 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public const string Grapple = "grapple";
 
+        public const string FlickeringWaltz = "flickering-waltz";
+
         public static string Normalize(string abilityId)
         {
             if (string.IsNullOrEmpty(abilityId))
