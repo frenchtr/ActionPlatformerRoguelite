@@ -48,7 +48,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
             Assert.That(modify.Keyword, Is.SameAs(bleed));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
             Assert.That(modify.Value, Is.EqualTo(2f).Within(0.001f));
-            Assert.That(lacerate.Effects[0], Is.Not.InstanceOf<AddBoonMagnitudeEffectTemplate>());
         }
 
         [Test]

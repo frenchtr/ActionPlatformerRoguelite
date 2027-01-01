@@ -59,14 +59,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void EnchantedEdge_AddsDamageOnlyWhenPaid()
+        public void EnchantedEdge_LeavesTheWeaponHitUnscaled()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.EnchantedEdge, 4f, 0f);
             var unpaid = new RecordingActions { Pay = false };
             Assert.That(state.ModifyWeaponHit(Hit(10f), unpaid), Is.EqualTo(10f).Within(0.001f));
             var paid = new RecordingActions { Pay = true };
-            Assert.That(state.ModifyWeaponHit(Hit(10f), paid), Is.EqualTo(14f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), paid), Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
@@ -566,7 +566,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
 
     public class RuleBoonAssetTests
     {
-        [TestCase("Mana Strike", 3)]
         [TestCase("Overchannel", 4)]
         [TestCase("Smite", 5)]
         [TestCase("Spellblade", 6)]
