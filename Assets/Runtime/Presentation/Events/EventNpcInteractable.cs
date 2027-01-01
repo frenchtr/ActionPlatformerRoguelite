@@ -220,11 +220,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Events
             this.cleared = true;
             this.dialogOpen = false;
             this.PublishPrompt(false);
+            var outcome = RoomClearOutcomes.For(RoomClearKind.Event);
             ISignalBus bus = this.signalBus;
             bus.Publish(new RoomClearedSignal
             {
                 RoomId = roomId,
-                GrantFlatGold = true,
+                GrantFlatGold = outcome.GrantsFlatGold,
+                SuppressGoldReward = outcome.SuppressGoldReward,
+                SuppressClearFanfare = outcome.SuppressClearFanfare,
+                HoldExit = outcome.HoldExit,
+                Outcome = outcome,
             });
             return true;
         }

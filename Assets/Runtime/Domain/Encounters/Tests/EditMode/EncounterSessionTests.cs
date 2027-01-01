@@ -235,7 +235,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Tests.EditMo
             {
                 var tracked = trackedGo.AddComponent<FakeHasHealthBehaviour>();
                 session.Configure(bus, "Endless");
-                session.SuppressClearFanfare = true;
+                session.ClearKind = RoomClearKind.Boss;
                 session.OnHostEnabled(default, null);
                 session.Wake();
                 session.Tracker.Register(tracked.GetEntityId());

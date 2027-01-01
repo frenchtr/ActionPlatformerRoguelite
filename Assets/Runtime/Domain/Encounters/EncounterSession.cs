@@ -38,14 +38,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
         public bool IsDormant => this.Phase == EncounterSessionPhase.Dormant;
 
         /// <summary>
-        /// Boss death plays its own timeline. Horde and elite leave this false.
+        /// Who clears this encounter. The outcome module turns it into the clear facts:
+        /// flat Gold purse, fanfare suppression, exit hold, and offering beat.
         /// </summary>
-        public bool SuppressClearFanfare { get; set; }
+        public RoomClearKind ClearKind { get; set; } = RoomClearKind.CombatRoom;
 
         /// <summary>
-        /// Elite victory holds the east exit until the fanfare beat ends.
+        /// The clear outcome facts for <see cref="ClearKind"/>, decided by
+        /// <see cref="RoomClearOutcomes"/>.
         /// </summary>
-        public bool HoldExit { get; set; }
+        public RoomClearOutcome ClearOutcome => RoomClearOutcomes.For(this.ClearKind);
 
         public event Action ClearedPublished;
 
@@ -183,8 +185,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             if (!this.tracker.TryPublishCleared(
                     isCleared: this.script.IsCleared,
                     suppressPublish: this.script.SuppressClearPublish,
-                    suppressClearFanfare: this.SuppressClearFanfare,
-                    holdExit: this.HoldExit))
+                    outcome: this.ClearOutcome))
             {
                 return;
             }
@@ -208,7 +209,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             if (!this.tracker.TryPublishCleared(
                     isCleared: true,
                     suppressPublish: false,
-                    suppressClearFanfare: this.SuppressClearFanfare))
+                    outcome: this.ClearOutcome))
             {
                 return false;
             }

@@ -145,6 +145,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters
 
             this.waveScript = new WaveScript(this);
             this.session = new EncounterSession(this.waveScript);
+            this.session.ClearKind = RoomClearKind.CombatRoom;
             this.waveScript.AttachTracker(this.session.Tracker);
             this.session.ClearedPublished += this.OnClearedPublished;
             this.session.SetRoomIdSource(this.ReadClearRoomId);
