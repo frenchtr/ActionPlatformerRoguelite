@@ -9,25 +9,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
+  m_Script: {fileID: 11500000, guid: aa7bf0365d4345d599dc7fcbc53a8989, type: 3}
   m_Name: Lacerate
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.StatUpgradeBoon
-  displayName: Lacerate
-  description: Bleed deals 2 more damage per second.
-  icon: {fileID: 21300000, guid: 2d6a5bd9ee03bb9478193bb66241a3a1, type: 3}
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonTemplate
   effects:
   - {fileID: 2000000001}
   kind: 5
-  requiresBoonId: nicked
   isUnique: 0
   tags:
   - 3
+  prerequisites: []
   maxStacks: 3
   rarity: 0
   rankMode: 0
   rankValues: []
-  rankDescriptionFormat: ""
-
+  weaponFilter: 0
+  requiresBoon: {fileID: 11400000, guid: a1c0e1f0000000000000000000000c09, type: 2}
+  requiresVerb: 0
+  excludedIds: []
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

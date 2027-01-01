@@ -21,10 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boons
         {
             var guids = new List<string>();
             guids.AddRange(AssetDatabase.FindAssets("t:RelicDefinition"));
-            guids.AddRange(AssetDatabase.FindAssets("t:StatUpgradeBoon"));
-            guids.AddRange(AssetDatabase.FindAssets("t:WeaponDamageBoon"));
-            guids.AddRange(AssetDatabase.FindAssets("t:AbilityCooldownBoon"));
-            guids.AddRange(AssetDatabase.FindAssets("t:MaxHealthBoon"));
+            guids.AddRange(AssetDatabase.FindAssets("t:BoonTemplate"));
             guids.AddRange(AssetDatabase.FindAssets("t:EvolutionDefinition"));
 
             var written = 0;

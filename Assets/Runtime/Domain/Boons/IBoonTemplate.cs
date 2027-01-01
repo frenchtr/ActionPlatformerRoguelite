@@ -36,7 +36,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         WeaponOfferFilter WeaponFilter { get; }
 
-        string RequiresBoonId { get; }
+        /// <summary>
+        /// Required owned boon, compared by asset identity. Relics stay on the relic path.
+        /// </summary>
+        IBoon RequiresBoon { get; }
 
         VerbLock RequiresVerb { get; }
 

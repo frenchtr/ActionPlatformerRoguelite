@@ -5,6 +5,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
@@ -15,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
     [CreateAssetMenu(
         fileName = "BoonTemplate",
         menuName = "Action Platformer/Boons/Boon Template")]
-    public sealed class BoonTemplate : ScriptableObject, IBoonTemplate, IBoon, IOfferingPrerequisites
+    public sealed class BoonTemplate : ScriptableObject, IBoonTemplate, IBoon, IHealingSource, IManaRestoreSource, IOfferingPrerequisites
     {
         [SerializeField]
         private EffectTemplate[] effects;
@@ -38,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
         [SerializeField]
         private WeaponOfferFilter weaponFilter;
         [SerializeField]
-        private string requiresBoonId;
+        private ScriptableObject requiresBoon;
         [SerializeField]
         private VerbLock requiresVerb;
         [SerializeField]
@@ -65,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
 
         public WeaponOfferFilter WeaponFilter => this.weaponFilter;
 
-        public string RequiresBoonId => this.requiresBoonId;
+        public IBoon RequiresBoon => this.requiresBoon as IBoon;
 
         public VerbLock RequiresVerb => this.requiresVerb;
 
@@ -103,11 +105,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
                 return;
             }
 
-            if (this.effects != null && this.effects.Length > 0)
+            if (this.effects == null || this.effects.Length == 0)
             {
-                ContentEffectPayloads.Apply(this.effects, host, this);
+                return;
             }
 
+            ContentEffectPayloads.Apply(this.effects, host, this);
             BoonTemplateRules.NoteGranted(this, host);
         }
     }

@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
@@ -25,12 +26,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             var asBoon = template as IBoon;
             return UniqueBoonRules.Allows(template.IsUnique, asBoon, host)
                 && OfferingPrerequisiteRules.Allows(template.Prerequisites, host)
+                && OwnsRequired(template, host)
                 && BoonOfferRules.Allows(
                     host,
                     asBoon,
                     template.MaxStacks,
                     template.WeaponFilter,
-                    template.RequiresBoonId,
+                    null,
                     template.RequiresVerb,
                     ToArray(template.ExcludedIds));
         }
@@ -79,6 +81,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             return CurrentRank(template, host) >= cap;
+        }
+
+        private static bool OwnsRequired(IBoonTemplate template, IRunHost host)
+        {
+            var required = template.RequiresBoon;
+            if (required == null)
+            {
+                return true;
+            }
+
+            if (required is IBoonTemplate requiredTemplate)
+            {
+                return host != null
+                    && host.TryGet<IBoonInstances>(out var instances)
+                    && instances.Find(requiredTemplate) != null;
+            }
+
+            if (required is IRelic relic)
+            {
+                return host != null
+                    && host.TryGet<IRelicInventory>(out var inventory)
+                    && OwnsRelic(inventory, relic);
+            }
+
+            return host != null
+                && host.TryGet<ITakenBoons>(out var taken)
+                && taken.Contains(required);
+        }
+
+        private static bool OwnsRelic(IRelicInventory inventory, IRelic relic)
+        {
+            if (inventory == null || relic == null)
+            {
+                return false;
+            }
+
+            var relics = inventory.Relics;
+            for (var i = 0; i < relics.Count; i++)
+            {
+                if (ReferenceEquals(relics[i], relic))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool HasCapability(IBoonTemplate template, IRunHost host)
