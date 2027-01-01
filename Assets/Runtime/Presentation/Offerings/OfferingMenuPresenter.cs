@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
@@ -307,11 +308,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
         {
             var boon = offering != null && offering.IsBoon ? offering.Boon : null;
             var rank = offering != null ? offering.OfferRank : 0;
+            var view = BoonViews.ForChoice(offering);
             return new OfferingPresentation
             {
-                Title = offering != null ? offering.DisplayName : string.Empty,
-                Description = offering != null ? offering.Description : string.Empty,
-                Icon = offering != null ? offering.Icon : null,
+                Title = view.DisplayName,
+                Description = view.Description,
+                Icon = view.Icon,
                 ShowRarity = boon != null,
                 Rarity = boon != null ? boon.Rarity : BoonRarity.Common,
                 Rank = rank < 1 ? 1 : rank,

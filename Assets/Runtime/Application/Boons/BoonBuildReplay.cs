@@ -140,6 +140,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boons
                     return ability.Effects;
                 case MaxHealthBoon health:
                     return health.Effects;
+                case BoonTemplate template:
+                    return template.Effects;
                 default:
                     return null;
             }
