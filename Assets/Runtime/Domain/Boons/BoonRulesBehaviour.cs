@@ -471,9 +471,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 case "bleed":
                     return this.bleed != null ? this.bleed : this.bleed = RuntimeDot("Bleeding", 4f, false);
                 case "poison":
-                    return this.poison != null ? this.poison : this.poison = RuntimeDot("Poisoned", 4f, false);
+                    return this.poison;
                 case "burn":
-                    return this.burn != null ? this.burn : this.burn = RuntimeDot("Burning", 5f, false);
+                    return this.burn;
                 case "chill":
                     return this.chill != null ? this.chill : this.chill = RuntimeDot("Chilled", 0f, true);
                 default:
@@ -641,7 +641,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             bank.Apply(template, this, this.gameObject, DotMagnitude(id));
             if (bonus != 0f
                 && bank is ConditionBank concrete
-                && template != this.bleed)
+                && template != this.bleed
+                && template != this.poison
+                && template != this.burn)
             {
                 concrete.ArmLatestTick(template, bonus);
             }
