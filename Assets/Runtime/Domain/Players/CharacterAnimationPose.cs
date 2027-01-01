@@ -424,6 +424,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         }
 
         /// <summary>
+        /// Yaw carried by a root-motion delta. Pitch and roll stay off the play plane.
+        /// </summary>
+        public static float YawDelta(Quaternion deltaRotation)
+        {
+            var flat = deltaRotation * Vector3.forward;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 0.0001f)
+            {
+                return 0f;
+            }
+
+            return Vector3.SignedAngle(Vector3.forward, flat, Vector3.up);
+        }
+
+        /// <summary>
+        /// Play-plane rotation: yaw only, pitch and roll locked at zero.
+        /// </summary>
+        public static Quaternion PlayPlaneRotation(float yawDegrees)
+        {
+            return Quaternion.Euler(0f, yawDegrees, 0f);
+        }
+
+        /// <summary>
         /// Horizontal facing implied by the shoulder line. The chest bone's own axes are not the character's facing.
         /// </summary>
         public static Vector3 ShoulderFacing(Vector3 rightShoulder, Vector3 leftShoulder)
