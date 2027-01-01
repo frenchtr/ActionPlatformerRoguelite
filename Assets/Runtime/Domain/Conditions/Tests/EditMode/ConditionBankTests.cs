@@ -43,6 +43,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
         }
 
         [Test]
+        public void Apply_Independent_KeepsEachStackTimeAndMagnitude()
+        {
+            using var fixture = new Fixture();
+            SetField(fixture.Template, "stackRefreshMode", ConditionStackRefreshMode.Independent);
+
+            var first = fixture.Bank.Apply(fixture.Template, fixture.Root, fixture.Root, 4f);
+            fixture.Bank.Tick(1f);
+            var second = fixture.Bank.Apply(fixture.Template, fixture.Root, fixture.Root, 7f);
+
+            Assert.AreEqual(2, fixture.Bank.Count(fixture.Template));
+            Assert.AreNotSame(first, second);
+            Assert.AreEqual(2f, first.Time, 0.001f);
+            Assert.AreEqual(3f, second.Time, 0.001f);
+            Assert.AreEqual(4f, first.Magnitude, 0.001f);
+            Assert.AreEqual(7f, second.Magnitude, 0.001f);
+            Assert.AreEqual(12f, fixture.Move.MoveSpeed.Value, 0.001f);
+        }
+
+        [Test]
         public void Apply_AtMaxStacks_ReturnsWinnerWithoutExceedingCap()
         {
             using var fixture = new Fixture();
@@ -154,6 +173,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
         }
 
         [Test]
+        public void Dispel_One_RemovesOnlyTheNamedStack()
+        {
+            using var fixture = new Fixture();
+            SetField(fixture.Template, "dispelStackMode", ConditionDispelStackMode.One);
+            var first = fixture.Bank.Apply(fixture.Template, fixture.Root, fixture.Root);
+            var second = fixture.Bank.Apply(fixture.Template, fixture.Root, fixture.Root);
+
+            Assert.IsTrue(fixture.Bank.Dispel(first));
+            Assert.AreEqual(1, fixture.Bank.Count(fixture.Template));
+            Assert.AreSame(second, fixture.Bank.Conditions[0]);
+            Assert.AreEqual(1, fixture.DispelledCalls);
+            Assert.AreEqual(1, fixture.RemovedCalls);
+            Assert.AreEqual(10f, fixture.Move.MoveSpeed.Value, 0.001f);
+        }
+
+        [Test]
+        public void Dispel_All_RemovesTheWholeStackGroup_DispelledThenRemoved()
+        {
+            using var fixture = new Fixture();
+            SetField(fixture.Template, "dispelStackMode", ConditionDispelStackMode.All);
+            fixture.Bank.Apply(fixture.Template, fixture.Root, fixture.Root);
+            fixture.Bank.Apply(fixture.Template, fixture.Root, fixture.Root);
+            var named = fixture.Bank.Conditions[0];
+
+            Assert.IsTrue(fixture.Bank.Dispel(named));
+            Assert.AreEqual(0, fixture.Bank.Count(fixture.Template));
+            Assert.AreEqual(0, fixture.ExpiredCalls);
+            Assert.AreEqual(2, fixture.DispelledCalls);
+            Assert.AreEqual(2, fixture.RemovedCalls);
+            Assert.AreEqual(8f, fixture.Move.MoveSpeed.Value, 0.001f);
+        }
+
+        [Test]
         public void Clear_RunsOnRemovedOnly()
         {
             using var fixture = new Fixture();
@@ -244,7 +296,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
                 this.removedCounter.OnApply = () => this.RemovedCalls++;
 
                 this.Template = ScriptableObject.CreateInstance<ConditionTemplate>();
-                this.Template.name = "Kill Momentum";
+                this.Template.name = "Rampaging";
                 SetField(this.Template, "duration", 3f);
                 SetField(this.Template, "maxStacks", 5);
                 SetField(this.Template, "stackRefreshMode", ConditionStackRefreshMode.RefreshAll);

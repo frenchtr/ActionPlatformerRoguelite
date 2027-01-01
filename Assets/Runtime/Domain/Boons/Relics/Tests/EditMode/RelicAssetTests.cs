@@ -75,10 +75,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var register = relic.Effects[0] as RegisterConditionOnKillEffectTemplate;
             Assert.That(register, Is.Not.Null);
             Assert.That(register.ConditionTemplate, Is.Not.Null);
-            Assert.That(register.ConditionTemplate.DisplayName, Is.EqualTo("Kill Momentum"));
+            Assert.That(register.ConditionTemplate.DisplayName, Is.EqualTo("Rampaging"));
             Assert.That(
                 AssetDatabase.GetAssetPath(register.ConditionTemplate),
-                Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Kill Momentum.asset"));
+                Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Rampaging.asset"));
         }
 
         [Test]
