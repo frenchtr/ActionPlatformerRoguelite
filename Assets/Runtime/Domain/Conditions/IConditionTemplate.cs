@@ -29,6 +29,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         ConditionStackRefreshMode StackRefreshMode { get; }
 
+        ConditionDispelStackMode DispelStackMode { get; }
+
         bool PersistsUntilRemoved { get; }
 
         ICondition Create(object source, GameObject originator, IConditionBank bank, float magnitude);

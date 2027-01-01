@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
@@ -20,7 +21,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             var relay = this.Host.ConditionOnKillRelay;
-            relay?.Add(this.conditionTemplate);
+            relay?.Add(
+                this.conditionTemplate,
+                this.SourceObject,
+                this.ResolveOriginator(),
+                this.Payload.Magnitude);
+        }
+
+        private GameObject ResolveOriginator()
+        {
+            if (this.Payload.Originator != null)
+            {
+                return this.Payload.Originator;
+            }
+
+            if (this.SourceObject is GameObject gameObject)
+            {
+                return gameObject;
+            }
+
+            if (this.SourceObject is Condition condition)
+            {
+                return condition.Originator;
+            }
+
+            if (this.Host?.HostComponent is Component component)
+            {
+                return component.gameObject;
+            }
+
+            return null;
         }
     }
 }

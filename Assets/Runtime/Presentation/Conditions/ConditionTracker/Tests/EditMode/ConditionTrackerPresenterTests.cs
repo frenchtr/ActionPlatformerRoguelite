@@ -231,6 +231,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             public ConditionStackRefreshMode StackRefreshMode => ConditionStackRefreshMode.RefreshAll;
 
+            public ConditionDispelStackMode DispelStackMode => ConditionDispelStackMode.One;
+
             public bool PersistsUntilRemoved => false;
 
             public ICondition Create(

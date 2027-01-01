@@ -23,6 +23,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         /// <summary>
         /// Strips <paramref name="condition"/> as a game effect:
         /// <see cref="ICondition.Dispel"/>, then <see cref="ICondition.Remove"/>.
+        /// When the template uses <see cref="ConditionDispelStackMode.All"/>,
+        /// every live copy of that template leaves the same way.
         /// </summary>
         bool Dispel(ICondition condition);
 

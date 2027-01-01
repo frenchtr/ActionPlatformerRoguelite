@@ -15,7 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         [SerializeField]
         private ScriptableSignalBus signalBus;
 
-        private readonly List<IConditionTemplate> templates = new();
+        private readonly List<Registration> registrations = new();
         private IConditionBank bank;
         private bool isSubscribed;
 
@@ -36,7 +36,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.Unsubscribe();
         }
 
-        public void Add(IConditionTemplate template)
+        public void Add(
+            IConditionTemplate template,
+            object source,
+            GameObject originator,
+            float magnitude = 1f)
         {
             this.EnsureReady();
             if (template == null)
@@ -44,20 +48,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 return;
             }
 
-            for (var i = 0; i < this.templates.Count; i++)
+            for (var i = 0; i < this.registrations.Count; i++)
             {
-                if (ReferenceEquals(this.templates[i], template))
+                if (ReferenceEquals(this.registrations[i].Template, template))
                 {
                     return;
                 }
             }
 
-            this.templates.Add(template);
+            this.registrations.Add(new Registration(template, source, originator, magnitude));
         }
 
         public void Clear()
         {
-            this.templates.Clear();
+            this.registrations.Clear();
         }
 
         private void EnsureReady()
@@ -95,7 +99,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         private void OnKilled(KilledSignal signal)
         {
             this.EnsureReady();
-            if (this.bank == null || this.templates.Count == 0)
+            if (this.bank == null || this.registrations.Count == 0)
             {
                 return;
             }
@@ -105,12 +109,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 return;
             }
 
-            for (var i = 0; i < this.templates.Count; i++)
+            for (var i = 0; i < this.registrations.Count; i++)
             {
-                var template = this.templates[i];
-                if (template != null)
+                var registration = this.registrations[i];
+                if (registration.Template != null)
                 {
-                    this.bank.Apply(template, this, this.gameObject);
+                    this.bank.Apply(
+                        registration.Template,
+                        registration.Source,
+                        registration.Originator,
+                        registration.Magnitude);
                 }
             }
         }
@@ -127,6 +135,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 || component.transform.IsChildOf(this.transform)
                 || this.transform.IsChildOf(component.transform)
                 || component.gameObject == this.gameObject;
+        }
+
+        private readonly struct Registration
+        {
+            public Registration(
+                IConditionTemplate template,
+                object source,
+                GameObject originator,
+                float magnitude)
+            {
+                this.Template = template;
+                this.Source = source;
+                this.Originator = originator;
+                this.Magnitude = magnitude;
+            }
+
+            public IConditionTemplate Template { get; }
+
+            public object Source { get; }
+
+            public GameObject Originator { get; }
+
+            public float Magnitude { get; }
         }
     }
 }

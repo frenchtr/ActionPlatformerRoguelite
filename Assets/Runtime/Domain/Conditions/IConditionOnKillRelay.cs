@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
     /// <summary>
@@ -5,7 +7,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
     /// </summary>
     public interface IConditionOnKillRelay
     {
-        void Add(IConditionTemplate template);
+        /// <summary>
+        /// Registers a delayed apply. The kill later uses the stored template,
+        /// source, originator, and Magnitude so it matches a direct apply.
+        /// </summary>
+        void Add(
+            IConditionTemplate template,
+            object source,
+            GameObject originator,
+            float magnitude = 1f);
 
         void Clear();
     }
