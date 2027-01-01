@@ -1,19 +1,12 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using UnityEngine;
-using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
-    public sealed class Condition : ICondition, IIncomingDamageMitigator, IManaSpendSource
+    public sealed class Condition : ICondition
     {
         private readonly ConditionTemplate template;
-        private HealthModel registeredHealth;
-        private ManaBehaviour manaBehaviour;
-        private ConditionIncomingMitigation mitigation;
         private bool staysUntilRemoved;
-        private float absorptionRatio = 0.5f;
 
         public Condition(
             ConditionTemplate template,
@@ -28,12 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.Bank = bank;
             this.Magnitude = magnitude;
             this.Time = template != null ? template.Duration : 0f;
-            this.mitigation = template != null
-                ? template.IncomingMitigation
-                : ConditionIncomingMitigation.None;
-            this.staysUntilRemoved = template != null
-                && (template.PersistsUntilRemoved
-                    || template.IncomingMitigation != ConditionIncomingMitigation.None);
+            this.staysUntilRemoved = template != null && template.PersistsUntilRemoved;
         }
 
         /// <summary>
@@ -86,68 +74,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             }
         }
 
-        /// <summary>
-        /// Relic apply arms the live condition so a duration of 0, or a template whose
-        /// new fields did not load, still spends mana until the bank removes it.
-        /// </summary>
-        internal void ArmSpendManaUntilRemoved()
-        {
-            this.mitigation = ConditionIncomingMitigation.SpendManaBeforeHealth;
-            this.staysUntilRemoved = true;
-            this.TryRegisterMitigator();
-        }
-
-        public void SetAbsorptionRatio(float ratio)
-        {
-            if (ratio < 0f)
-            {
-                ratio = 0f;
-            }
-
-            if (ratio > 1f)
-            {
-                ratio = 1f;
-            }
-
-            this.absorptionRatio = ratio;
-        }
-
-        public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
-        {
-            if (this.mitigation != ConditionIncomingMitigation.SpendManaBeforeHealth || amount <= 0f)
-            {
-                return amount;
-            }
-
-            var pool = this.ResolveMana();
-            if (pool == null || pool.Current.Value <= 0f)
-            {
-                return amount;
-            }
-
-            // The rank's share of each hit can be paid from mana. The rest still lands
-            // on health, and an empty mana pool lets the hit through.
-            var absorbable = amount * this.absorptionRatio;
-            var spent = Mathf.Min(absorbable, pool.Current.Value);
-            if (spent <= 0f)
-            {
-                return amount;
-            }
-
-            pool.Spend(this, spent);
-            return amount - spent;
-        }
-
         private void OnApplied(ConditionPayload payload)
         {
             this.RunEffects(this.template?.OnAppliedEntries, payload);
-            this.TryRegisterMitigator();
         }
 
         private void OnTicked(ConditionPayload payload)
         {
             this.RunEffects(this.template?.OnTickedEntries, payload);
-            this.TryRegisterMitigator();
         }
 
         private void OnExpired(ConditionPayload payload)
@@ -162,59 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         private void OnRemoved(ConditionPayload payload)
         {
-            this.UnregisterMitigator();
             this.RunEffects(this.template?.OnRemovedEntries, payload);
-        }
-
-        private void TryRegisterMitigator()
-        {
-            if (this.registeredHealth != null
-                || this.mitigation == ConditionIncomingMitigation.None)
-            {
-                return;
-            }
-
-            var healthBehaviour = this.FindBehaviour<HealthBehaviour>();
-            if (healthBehaviour?.Health == null)
-            {
-                return;
-            }
-
-            healthBehaviour.Health.AddDamageMitigator(this);
-            this.registeredHealth = healthBehaviour.Health;
-        }
-
-        private void UnregisterMitigator()
-        {
-            if (this.registeredHealth == null)
-            {
-                return;
-            }
-
-            this.registeredHealth.RemoveDamageMitigator(this);
-            this.registeredHealth = null;
-        }
-
-        private IMana ResolveMana()
-        {
-            if (this.manaBehaviour == null)
-            {
-                this.manaBehaviour = this.FindBehaviour<ManaBehaviour>();
-            }
-
-            return this.manaBehaviour != null ? this.manaBehaviour.Mana : null;
-        }
-
-        private T FindBehaviour<T>() where T : Component
-        {
-            if (this.Bank is not Component component)
-            {
-                return null;
-            }
-
-            return component.GetComponent<T>()
-                ?? component.GetComponentInParent<T>(true)
-                ?? component.GetComponentInChildren<T>(true);
         }
 
         private void RunEffects(EffectEntry[] entries, ConditionPayload payload)

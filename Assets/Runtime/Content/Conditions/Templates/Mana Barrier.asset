@@ -19,11 +19,14 @@ MonoBehaviour:
   duration: 0
   maxStacks: 1
   stackRefreshMode: 0
-  onAppliedEntries: []
+  onAppliedEntries:
+  - effect: {fileID: 11400000, guid: a325d00131774a01b1eed1e9c0a32506, type: 2}
+    ratio: 1
   onTickedEntries: []
   onExpiredEntries: []
   onDispelledEntries: []
-  onRemovedEntries: []
+  onRemovedEntries:
+  - effect: {fileID: 11400000, guid: a325d00131774a01b1eed1e9c0a32507, type: 2}
+    ratio: 0
   persistsUntilRemoved: 1
-  incomingMitigation: 1
   tickInterval: 1

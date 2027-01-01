@@ -255,7 +255,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var rewards = CreateService(bus, null);
             BindPlayer(rewards, out var root);
-            var condition = ConditionTemplate.CreateRuntime("Marked", 5f, 1, false, default);
+            var condition = ConditionTemplate.CreateRuntime("Marked", 5f, 1, false);
             var bank = root.GetComponent<ConditionBank>();
 
             try

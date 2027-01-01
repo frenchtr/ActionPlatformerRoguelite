@@ -51,9 +51,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         private bool persistsUntilRemoved;
 
         [SerializeField]
-        private ConditionIncomingMitigation incomingMitigation = ConditionIncomingMitigation.None;
-
-        [SerializeField]
         private float tickInterval = 1f;
 
         /// <summary>
@@ -99,8 +96,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         /// </summary>
         public bool PersistsUntilRemoved => this.persistsUntilRemoved;
 
-        public ConditionIncomingMitigation IncomingMitigation => this.incomingMitigation;
-
         public float TickInterval => this.tickInterval > 0f ? this.tickInterval : 1f;
 
         public ICondition Create(
@@ -121,7 +116,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             float duration,
             int maxStacks,
             bool persistsUntilRemoved,
-            ConditionIncomingMitigation incomingMitigation,
             float tickInterval = 1f,
             bool hidden = false,
             EffectEntry[] onTickedEntries = null,
@@ -134,7 +128,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             template.duration = duration;
             template.maxStacks = maxStacks;
             template.persistsUntilRemoved = persistsUntilRemoved;
-            template.incomingMitigation = incomingMitigation;
             template.tickInterval = tickInterval;
             template.hidden = hidden;
             template.onTickedEntries = onTickedEntries;
