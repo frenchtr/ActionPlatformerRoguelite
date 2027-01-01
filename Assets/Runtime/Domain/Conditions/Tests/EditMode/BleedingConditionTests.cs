@@ -4,6 +4,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.Signals;
 using UnityEditor;
@@ -32,6 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             var damage = (DealDamageEffectTemplate)template.OnTickedEntries[0].Effect;
             Assert.That(damage.Amount, Is.EqualTo(0f).Within(0.001f));
             Assert.That(damage.DamageType, Is.SameAs(DamageTypes.Physical));
+            Assert.That(damage.Keyword, Is.SameAs(Keywords.Bleed));
             Assert.That(
                 typeof(ConditionTemplate).GetField(
                     "tickDamagePerSecond",
