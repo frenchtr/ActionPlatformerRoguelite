@@ -163,7 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters.Boss
             }
 
             this.encounterScaleApplied = true;
-            EncounterStatScaler.ApplyTo(this.gameObject);
+            EncounterThreatAdapter.ApplySpawn(this.gameObject, this.GetComponentInParent<EncounterThreatAdapter>());
         }
 
         /// <summary>
