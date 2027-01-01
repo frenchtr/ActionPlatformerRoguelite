@@ -785,6 +785,9 @@ GameObject:
   - component: {fileID: 3985084959001399241}
   - component: {fileID: 8620611498795473076}
   - component: {fileID: 5292000000000000011}
+  - component: {fileID: 1534102675829274459}
+  - component: {fileID: 7818057738846741269}
+  - component: {fileID: 3542230404236411865}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -2001,6 +2004,47 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5292a00000000012a1b2c3d4e5f67812, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.InvisibilityHiding
+--- !u!114 &1534102675829274459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0ffee00b00b0000000000000000b001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.BoonRulesBehaviour
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  bleed: {fileID: 0}
+  poison: {fileID: 0}
+  burn: {fileID: 0}
+  chill: {fileID: 0}
+--- !u!114 &7818057738846741269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0ffee00b00b0000000000000000b002, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Players.DefenseWindowGrace
+--- !u!114 &3542230404236411865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0ffee00b00b0000000000000000b003, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.AbilityRoomSeal
 --- !u!1001 &493609050635292676
 PrefabInstance:
   m_ObjectHideFlags: 0
