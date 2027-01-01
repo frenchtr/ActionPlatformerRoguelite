@@ -76,13 +76,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             this.BindBus(owner);
             this.ApplyCondition(owner);
-            var watch = new Watch
+            var watch = this.FindWatch(target);
+            if (watch == null)
             {
-                Target = target,
-                OnCredit = onCredit,
-                Remaining = this.duration,
-            };
-            this.watches.Add(watch);
+                watch = new Watch
+                {
+                    Target = target,
+                    OnCredit = onCredit,
+                    Remaining = this.duration,
+                };
+                this.watches.Add(watch);
+            }
+            else
+            {
+                watch.OnCredit = onCredit;
+                watch.Remaining = this.duration;
+            }
+
             this.TryGrant(watch);
             this.PruneGranted();
         }
@@ -275,6 +285,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
         }
 
+        private Watch FindWatch(IHasHealth target)
+        {
+            for (var i = 0; i < this.watches.Count; i++)
+            {
+                var watch = this.watches[i];
+                if (!watch.Granted && IsSameTarget(watch.Target, target))
+                {
+                    return watch;
+                }
+            }
+
+            return null;
+        }
+
         private static bool IsSameTarget(IHasHealth left, IHasHealth right)
         {
             if (ReferenceEquals(left, right))
@@ -287,9 +311,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private static bool IsDead(IHasHealth target)
         {
-            return target?.Health == null
-                || target.Health.IsDead
-                || target.Health.Current.Value <= 0f;
+            if (target == null || (target is UnityEngine.Object unityTarget && unityTarget == null))
+            {
+                return true;
+            }
+
+            var health = target.Health;
+            if (health == null || (health is UnityEngine.Object unityHealth && unityHealth == null))
+            {
+                return true;
+            }
+
+            if (health is Health concrete && concrete.IsDead)
+            {
+                return true;
+            }
+
+            return health.Current == null || health.Current.Value <= 0f;
         }
 
         private sealed class Watch

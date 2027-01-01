@@ -25,8 +25,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private bool cloaked;
         private float cloakedHealth;
         private bool subscribed;
+        private bool castCostSnapshotValid;
+        private bool strikeCast;
 
         public bool IsCloaked => this.cloaked;
+
+        /// <summary>
+        /// True when the current cast is Stage 2. Captured from cloak state at the
+        /// first cost query so later Stage 1 cloak cannot change the spend.
+        /// </summary>
+        internal bool IsStrikeCast
+        {
+            get
+            {
+                this.EnsureCastCostSnapshot();
+                return this.strikeCast;
+            }
+        }
 
         public ConditionTemplate InvisibilityTemplate
         {
@@ -54,6 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public void Commit(AbilityContext context)
         {
+            this.EnsureCastCostSnapshot();
             if (this.cloaked)
             {
                 this.CastStage = ShadowstepCastStage.Strike;
@@ -97,10 +113,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.ClearCloak();
         }
 
+        /// <summary>
+        /// Drops the Stage 1/2 spend snapshot after the cast finishes or the cloak breaks.
+        /// </summary>
+        internal void ClearCastCostSnapshot()
+        {
+            this.castCostSnapshotValid = false;
+        }
+
+        private void EnsureCastCostSnapshot()
+        {
+            if (this.castCostSnapshotValid)
+            {
+                return;
+            }
+
+            this.strikeCast = this.cloaked;
+            this.castCostSnapshotValid = true;
+        }
+
         private void ClearCloak()
         {
             this.cloaked = false;
             this.CastStage = ShadowstepCastStage.None;
+            this.ClearCastCostSnapshot();
             this.RemoveInvisibility();
         }
 

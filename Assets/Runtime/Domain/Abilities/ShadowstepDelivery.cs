@@ -91,6 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public void Deliver(AbilityContext context, Action applyEffects, Action onComplete)
         {
             var cost = this.StageCost;
+            cost?.ClearCastCostSnapshot();
             if (cost == null || cost.CastStage != ShadowstepCastStage.Strike)
             {
                 onComplete?.Invoke();

@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public static bool SkipSpendCost(Component component)
         {
             var stage = FindStage(component);
-            return stage != null && !stage.IsCloaked;
+            return stage != null && !stage.IsStrikeCast;
         }
 
         /// <summary>
@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public static bool SkipChargeCost(Component component)
         {
             var stage = FindStage(component);
-            return stage != null && stage.IsCloaked;
+            return stage != null && stage.IsStrikeCast;
         }
 
         private static ShadowstepStageCost FindStage(Component component)
