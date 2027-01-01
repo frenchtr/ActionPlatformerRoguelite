@@ -142,7 +142,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         {
             this.RunEffects(this.template?.OnAppliedEntries, payload);
             this.TryRegisterMitigator();
-            this.ArmChill();
         }
 
         private void OnTicked(ConditionPayload payload)
@@ -164,28 +163,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         private void OnRemoved(ConditionPayload payload)
         {
             this.UnregisterMitigator();
-            this.ClearChill();
             this.RunEffects(this.template?.OnRemovedEntries, payload);
-        }
-
-        private void ArmChill()
-        {
-            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
-            {
-                return;
-            }
-
-            ChillMark.Arm(bank.gameObject, this.template.Duration, this.template.ChillScale);
-        }
-
-        private void ClearChill()
-        {
-            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
-            {
-                return;
-            }
-
-            ChillMark.Clear(bank.gameObject);
         }
 
         private void TryRegisterMitigator()

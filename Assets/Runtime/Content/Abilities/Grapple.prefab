@@ -155,6 +155,7 @@ MonoBehaviour:
   pullSpeed: 22
   arriveDistance: 1.15
   stunDuration: 1
+  stunned: {fileID: 11400000, guid: 321a0e3173174a01b1eed1e9c0a10008, type: 2}
   damageMultiplier: 2
   arrivalHitTimeout: 2
 --- !u!114 &8200000000000000010

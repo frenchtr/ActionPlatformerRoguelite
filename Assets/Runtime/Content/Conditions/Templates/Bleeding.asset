@@ -29,5 +29,3 @@ MonoBehaviour:
   persistsUntilRemoved: 0
   incomingMitigation: 0
   tickInterval: 1
-  appliesChill: 0
-  chillScale: 1.4
