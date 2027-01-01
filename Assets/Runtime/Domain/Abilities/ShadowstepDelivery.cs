@@ -157,12 +157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             var weapon = owner.GetComponent<WeaponModule>()
                 ?? owner.GetComponentInParent<WeaponModule>();
-            var source = weapon != null ? (IDamageSource)weapon : context.Caster;
-            if (source == null)
-            {
-                return;
-            }
-
+            var source = weapon != null ? (IDamageSource)weapon : context?.Caster;
             var damage = weapon != null && weapon.Damage != null
                 ? weapon.Damage.Value
                 : this.fallbackWeaponDamage;

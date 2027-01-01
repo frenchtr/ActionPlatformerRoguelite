@@ -165,13 +165,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private IHasHealth ResolveOwnerHealth()
         {
-            if (this.entity is not Component component)
+            if (this.entity is Component component)
             {
-                return null;
+                var fromEntity = component.GetComponentInParent<IHasHealth>()
+                    ?? component.GetComponentInChildren<IHasHealth>(true);
+                if (fromEntity != null)
+                {
+                    return fromEntity;
+                }
             }
 
-            return component.GetComponentInParent<IHasHealth>()
-                ?? component.GetComponentInChildren<IHasHealth>(true);
+            return this.GetComponentInParent<IHasHealth>()
+                ?? this.GetComponentInChildren<IHasHealth>(true);
         }
 
         private void PublishCast()
