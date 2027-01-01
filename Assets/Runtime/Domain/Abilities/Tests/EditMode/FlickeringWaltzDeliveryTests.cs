@@ -261,7 +261,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         public void Cast_SpendsOneChargeAndMana_AndChargesGateTheNextCast()
         {
             var rig = this.CreateRig(1, maxCharges: 1);
-            this.CreateEnemy(rig.Origin + new Vector3(4f, 0f, 0f));
+            var near = this.CreateEnemy(rig.Origin + new Vector3(4f, 0f, 0f));
+            var far = this.CreateEnemy(rig.Origin + new Vector3(8f, 0f, 0f));
 
             Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Charges.Charges, Is.EqualTo(0));
@@ -273,6 +274,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 this.Advance(rig, 1);
             }
 
+            Assert.That(near.Health.IsDead, Is.False);
+            Assert.That(far.Health.IsDead, Is.False);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(0));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(rig.Ability.TryCast(), Is.False);
             Assert.That(rig.Mana.Current.Value, Is.EqualTo(125f).Within(0.001f));
