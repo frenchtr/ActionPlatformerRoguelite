@@ -22,6 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private const float ManaAmount = 75f;
         private const float ScreenEdgeMargin = 0.12f;
         private const string CatalogPath = "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset";
+        private const string StunnedPath = "Assets/Runtime/Content/Conditions/Templates/Stunned.asset";
 
         private static int nextLane;
         private readonly List<GameObject> spawned = new();
@@ -160,19 +161,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var expected = 100f - (WeaponProfile.Shortsword.Damage * DamageMultiplier);
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(expected).Within(0.001f));
-            var stun = enemy.GetComponent<StunMark>();
-            Assert.That(stun, Is.Not.Null);
-            Assert.That(stun.IsStunned, Is.True);
+            Assert.That(ConditionAilments.IsStunned(enemy.gameObject), Is.True);
             Assert.That(TargetSuppression.IsSuppressedOn(enemy.gameObject), Is.True, "suppression holds until the arrival hit resolves");
 
             player.Ability.Tick(0.1f);
 
             Assert.That(player.Ability.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(TargetSuppression.IsSuppressedOn(enemy.gameObject), Is.False);
-            Assert.That(stun.IsStunned, Is.True);
+            Assert.That(ConditionAilments.IsStunned(enemy.gameObject), Is.True);
 
-            stun.Tick(StunDuration);
-            Assert.That(stun.IsStunned, Is.False);
+            var bank = enemy.GetComponent<ConditionBank>();
+            Assert.That(bank, Is.Not.Null);
+            bank.Tick(StunDuration);
+            Assert.That(ConditionAilments.IsStunned(enemy.gameObject), Is.False);
 
             this.TickWeapon(player.Weapon, new CharacterCommand { AttackDown = true }, 0.016f);
             FinishWeaponCast(player.Weapon);
@@ -180,7 +181,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var normalDamage = WeaponProfile.Shortsword.Damage;
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(expected - normalDamage).Within(0.001f), "the grapple bonus is spent on one swing");
-            Assert.That(stun.IsStunned, Is.False, "a normal swing does not stun");
+            Assert.That(ConditionAilments.IsStunned(enemy.gameObject), Is.False, "a normal swing does not stun");
         }
 
         [Test]
@@ -205,13 +206,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bridge.SetMoveX(1f);
             Assert.That(bridge.Consume().MoveX, Is.EqualTo(1f).Within(0.001f));
 
-            StunMark.Arm(enemy, StunDuration);
+            var stunned = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(StunnedPath);
+            Assert.That(stunned, Is.Not.Null);
+            var bank = enemy.AddComponent<ConditionBank>();
+            bank.Apply(stunned, enemy, enemy);
             Assert.That(EnemyActionGate.IsBlocked(enemy), Is.True);
             bridge.SetMoveX(1f);
             Assert.That(bridge.Consume().MoveX, Is.EqualTo(0f).Within(0.001f));
 
-            var stun = enemy.GetComponent<StunMark>();
-            stun.Tick(StunDuration);
+            bank.Tick(StunDuration);
             Assert.That(EnemyActionGate.IsBlocked(enemy), Is.False);
             bridge.SetMoveX(1f);
             Assert.That(bridge.Consume().MoveX, Is.EqualTo(1f).Within(0.001f));
@@ -243,6 +246,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(delivery.ArriveDistance, Is.EqualTo(ArriveDistance).Within(0.001f));
             Assert.That(delivery.StunDuration, Is.EqualTo(StunDuration).Within(0.001f));
             Assert.That(delivery.DamageMultiplier, Is.EqualTo(DamageMultiplier).Within(0.001f));
+            Assert.That(delivery.Stunned, Is.SameAs(AssetDatabase.LoadAssetAtPath<ConditionTemplate>(StunnedPath)));
         }
 
         private static Vector3 NextOrigin()
@@ -278,6 +282,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             delivery.ArriveDistance = ArriveDistance;
             delivery.StunDuration = StunDuration;
             delivery.DamageMultiplier = DamageMultiplier;
+            SetField(delivery, "stunned", AssetDatabase.LoadAssetAtPath<ConditionTemplate>(StunnedPath));
 
             var weaponGo = new GameObject("Weapon");
             weaponGo.transform.SetParent(root.transform, false);
@@ -360,6 +365,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             Assert.That(method, Is.Not.Null, methodName);
             method.Invoke(target, null);
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, fieldName);
+            field.SetValue(target, value);
         }
 
         private sealed class PlayerRig
