@@ -117,7 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             }
 
             Debug.Log($"[RoomEnemyContainment] {enemy.name} left its room and was killed.", enemy);
-            health.TakeDamage(source, health.Current.Value + 1f, null);
+            health.TakeDamage(source, health.Current.Value + 1f, DamageTypes.Physical);
         }
     }
 }

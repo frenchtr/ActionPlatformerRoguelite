@@ -14,6 +14,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         [Tooltip("When set, the caster damage stat replaces the authored damage. Turn off for abilities that tune their own per-hit damage.")]
         private bool useCasterDamage = true;
 
+        [SerializeField]
+        [Tooltip("Damage type asset. Empty uses Physical.")]
+        private DamageType damageType;
+
         public float Damage
         {
             get => this.damage;
@@ -24,6 +28,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         {
             get => this.useCasterDamage;
             set => this.useCasterDamage = value;
+        }
+
+        public IDamageType Type
+        {
+            get => DamageTypes.Resolve(this.damageType);
+            set => this.damageType = value as DamageType;
         }
 
         public void Apply(AbilityContext context)
@@ -57,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     ?? context.Owner.GetComponentInParent<IHasHealth>();
             }
 
-            SignatureAbilityPulse.ApplyHits(source, self, context.Targets, amount);
+            SignatureAbilityPulse.ApplyHits(source, self, context.Targets, amount, this.Type);
         }
 
         private void ApplyShaped(AbilityContext context, BoonRulesBehaviour rules, IDamageSource source)
@@ -88,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 var amount = rules.ModifyAbilityHit(baseDamage, count, context.ChargeLevel, fraction, target, sameBeat);
                 if (amount > 0f)
                 {
-                    target.Health.TakeDamage(source, amount, null);
+                    target.Health.TakeDamage(source, amount, this.Type);
                 }
             }
         }

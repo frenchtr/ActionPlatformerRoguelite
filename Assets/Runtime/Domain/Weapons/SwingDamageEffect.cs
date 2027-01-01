@@ -20,6 +20,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         [SerializeField]
         private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
 
+        [SerializeField]
+        [Tooltip("Damage type asset. Empty uses Physical.")]
+        private DamageType damageType;
+
         public float Damage
         {
             get => this.damage;
@@ -30,6 +34,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         {
             get => this.riposteDamageMultiplier;
             set => this.riposteDamageMultiplier = Mathf.Max(0f, value);
+        }
+
+        public IDamageType Type
+        {
+            get => DamageTypes.Resolve(this.damageType);
+            set => this.damageType = value as DamageType;
         }
 
         /// <summary>
@@ -106,7 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                 }
 
                 amount *= grappleMultiplier;
-                target.Health.TakeDamage(source, amount, null);
+                target.Health.TakeDamage(source, amount, this.Type);
                 if (grappleStun > 0f && target is Component targetComponent)
                 {
                     StunMark.Arm(targetComponent.gameObject, grappleStun);

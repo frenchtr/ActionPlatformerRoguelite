@@ -154,6 +154,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals
                 return;
             }
 
+            type = DamageTypes.Resolve(type);
             amount = this.ApplyMitigation(source, amount, type);
             amount = this.FinishBoonIncoming(amount);
             if (amount <= 0f)

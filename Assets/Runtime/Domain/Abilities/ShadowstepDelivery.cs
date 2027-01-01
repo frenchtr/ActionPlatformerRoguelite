@@ -203,7 +203,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 });
             }
 
-            target.Health.TakeDamage(source, amount, null);
+            target.Health.TakeDamage(source, amount, DamageTypes.Physical);
             return target.Health.Current.Value <= 0f;
         }
 
