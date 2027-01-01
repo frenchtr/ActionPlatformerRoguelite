@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public const string IsGrounded = "IsGrounded";
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
+        public const string IsTurning = "IsTurning";
+        public const string TurnLeft = "TurnLeft";
         public const string SwingPlayback = "SwingPlayback";
         public const string SwingState = "Swing";
         public const string WeaponType = "WeaponType";
@@ -114,6 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public const float SwingWindow = ActiveDuration + RecoveryDuration;
         public const float DashDuration = 0.12f;
         public const float BackstepDuration = 0.08f;
+        public const float TurnaroundSeconds = 1.5f;
 
         /// <summary>
         /// Normalized time of the hop crouch in Knight@DashBackward.
@@ -418,6 +421,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public static float VisualYaw(int facingSign)
         {
             return facingSign < 0 ? -90f : 90f;
+        }
+
+        /// <summary>
+        /// Yaw carried by a root-motion delta. Pitch and roll stay off the play plane.
+        /// </summary>
+        public static float YawDelta(Quaternion deltaRotation)
+        {
+            var flat = deltaRotation * Vector3.forward;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 0.0001f)
+            {
+                return 0f;
+            }
+
+            return Vector3.SignedAngle(Vector3.forward, flat, Vector3.up);
+        }
+
+        /// <summary>
+        /// Play-plane rotation: yaw only, pitch and roll locked at zero.
+        /// </summary>
+        public static Quaternion PlayPlaneRotation(float yawDegrees)
+        {
+            return Quaternion.Euler(0f, yawDegrees, 0f);
         }
 
         /// <summary>

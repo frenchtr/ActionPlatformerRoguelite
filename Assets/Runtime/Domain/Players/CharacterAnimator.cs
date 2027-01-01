@@ -11,7 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 {
     /// <summary>
     /// Writes Mecanim parameters from the motor and modules. The motor keeps owning
-    /// velocity. Root motion stays off so the dash pose cannot pitch the skeleton.
+    /// velocity. Root motion stays off except during a turn clip, and even then only
+    /// the yaw is applied. When the turn ends, facing snaps back onto the play plane.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CharacterAnimator : MonoBehaviour
@@ -94,11 +95,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         public float GroundedWeight => this.groundedWeight;
 
+        /// <summary>
+        /// True while the turn clip's root yaw should rotate the visual.
+        /// </summary>
+        public bool ApplyingTurnRootMotion { get; private set; }
+
         private void Awake()
         {
             this.ResolveReferences();
             this.CacheLayers();
             this.EnsureFootsteps();
+            this.EnsureTurnRootMotion();
             this.Apply(0f);
         }
 
@@ -256,6 +263,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
+            if (this.ClipOwnsTurn())
+            {
+                var turning = this.movement != null && this.movement.IsTurning && !sample.Dead;
+                this.animator.SetBool(CharacterAnimationParameters.IsTurning, turning);
+                this.animator.SetBool(
+                    CharacterAnimationParameters.TurnLeft,
+                    turning && this.movement.TurnLeft);
+                this.SetTurnRootMotion(turning);
+            }
+            else
+            {
+                this.SetTurnRootMotion(false);
+            }
             var weaponSet = this.ActiveWeaponSet();
             this.animator.SetInteger(
                 CharacterAnimationParameters.WeaponType,
@@ -524,11 +544,90 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             var magnitude = Mathf.Abs(scale.x);
             scale.x = magnitude < 0.0001f ? 1f : magnitude;
             this.visualRoot.localScale = scale;
-            this.visualRoot.localRotation = Quaternion.Euler(
-                0f,
-                CharacterAnimationPose.VisualYaw(this.movement.FacingSign),
-                0f);
+            if (this.ApplyingTurnRootMotion)
+            {
+                this.visualRoot.localRotation = CharacterAnimationPose.PlayPlaneRotation(
+                    this.visualRoot.localEulerAngles.y);
+            }
+            else
+            {
+                this.visualRoot.localRotation = CharacterAnimationPose.PlayPlaneRotation(
+                    this.movement.VisualYawDegrees(this.ClipOwnsTurn()));
+            }
+
+            this.LockPlayPlaneFacing();
             this.StraightenBowAim();
+        }
+
+        /// <summary>
+        /// Adds the turn clip's root yaw to the visual. Position stays with the motor.
+        /// </summary>
+        public void ApplyTurnRootYaw(Quaternion deltaRotation)
+        {
+            if (!this.ApplyingTurnRootMotion || this.visualRoot == null)
+            {
+                return;
+            }
+
+            var yaw = this.visualRoot.localEulerAngles.y + CharacterAnimationPose.YawDelta(deltaRotation);
+            this.visualRoot.localRotation = CharacterAnimationPose.PlayPlaneRotation(yaw);
+        }
+
+        private void SetTurnRootMotion(bool enabled)
+        {
+            this.EnsureTurnRootMotion();
+            this.ApplyingTurnRootMotion = enabled && this.animator != null;
+            if (this.animator != null)
+            {
+                this.animator.applyRootMotion = this.ApplyingTurnRootMotion;
+            }
+        }
+
+        private void EnsureTurnRootMotion()
+        {
+            if (this.animator == null)
+            {
+                return;
+            }
+
+            var driver = this.animator.GetComponent<TurnRootMotionDriver>();
+            if (driver == null)
+            {
+                driver = this.animator.gameObject.AddComponent<TurnRootMotionDriver>();
+            }
+
+            driver.Bind(this);
+        }
+
+        /// <summary>
+        /// Keeps the motor root on the play plane. Visual yaw is locked separately.
+        /// </summary>
+        private void LockPlayPlaneFacing()
+        {
+            var root = this.motor != null ? this.motor.transform : this.transform;
+            if (Quaternion.Angle(root.rotation, Quaternion.identity) > 0.01f)
+            {
+                root.rotation = Quaternion.identity;
+            }
+        }
+
+        private bool ClipOwnsTurn()
+        {
+            if (this.animator == null || this.animator.runtimeAnimatorController == null)
+            {
+                return false;
+            }
+
+            var parameters = this.animator.parameters;
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                if (parameters[i].name == CharacterAnimationParameters.IsTurning)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -788,6 +887,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             if (this.animator == null)
             {
                 this.animator = this.GetComponent<Animator>();
+            }
+
+            if (this.animator == null)
+            {
+                this.animator = this.GetComponentInChildren<Animator>();
             }
         }
     }

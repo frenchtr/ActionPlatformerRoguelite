@@ -37,7 +37,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior
         public BlackboardVariable<bool> RecordAsLastVerb;
 
         private AIVerbBase activeVerb;
+        private GameObject self;
         private bool started;
+        private bool waitingToFace;
 
         protected override Status OnStart()
         {
@@ -60,6 +62,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior
             }
 
             ExecuteVerbActionBase<AIVerbBase>.ApplyFacingPolicy(self, verb.FacingPolicy);
+            this.self = self;
+            this.activeVerb = verb;
+            if (ExecuteVerbActionBase<AIVerbBase>.IsTurning(self))
+            {
+                this.waitingToFace = true;
+                this.started = true;
+                return Status.Running;
+            }
 
             if (!verb.TryBegin())
             {
@@ -84,6 +94,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior
                 return Status.Failure;
             }
 
+            if (this.waitingToFace)
+            {
+                ExecuteVerbActionBase<AIVerbBase>.ApplyFacingPolicy(this.self, this.activeVerb.FacingPolicy);
+                if (ExecuteVerbActionBase<AIVerbBase>.IsTurning(this.self))
+                {
+                    return Status.Running;
+                }
+
+                this.waitingToFace = false;
+                if (!this.activeVerb.TryBegin())
+                {
+                    return Status.Failure;
+                }
+
+                var shouldRecord = this.RecordAsLastVerb == null || this.RecordAsLastVerb.Value;
+                if (shouldRecord && this.LastExecutedVerb != null)
+                {
+                    this.LastExecutedVerb.Value = this.activeVerb;
+                }
+            }
+
             return this.activeVerb.IsRunning ? Status.Running : Status.Success;
         }
 
@@ -95,7 +126,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior
             }
 
             this.activeVerb = null;
+            this.self = null;
             this.started = false;
+            this.waitingToFace = false;
         }
     }
 }

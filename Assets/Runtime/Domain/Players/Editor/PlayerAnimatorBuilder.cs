@@ -184,7 +184,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Players
                     state.speed = 0f;
                     state.cycleOffset = CharacterAnimationPose.BackstepHold;
                 });
+            AnimatorState turnLeft = null;
+            AnimatorState turnRight = null;
+            if (clips.TurnLeft != null && clips.TurnRight != null)
+            {
+                turnLeft = baseMachine.AddState("TurnLeft", new Vector3(560f, 380f, 0f));
+                turnLeft.motion = clips.TurnLeft;
+                turnLeft.writeDefaultValues = true;
+                turnRight = baseMachine.AddState("TurnRight", new Vector3(560f, 460f, 0f));
+                turnRight.motion = clips.TurnRight;
+                turnRight.writeDefaultValues = true;
+            }
+
             WireBaseTransitions(locomotion, air, dash, backstep);
+            if (turnLeft != null && turnRight != null)
+            {
+                WireTurnTransitions(locomotion, air, dash, backstep, turnLeft, turnRight);
+            }
+
             WireWeaponSelection(locomotion);
             WireWeaponSelection(air);
             WireWeaponSelection(dash);
@@ -848,6 +865,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Players
             return Mathf.Clamp(clip.length * 0.3f, 0.0001f, clip.length);
         }
 
+        private static void WireTurnTransitions(
+            AnimatorStateMachine locomotion,
+            AnimatorStateMachine air,
+            AnimatorStateMachine dash,
+            AnimatorStateMachine backstep,
+            AnimatorState turnLeft,
+            AnimatorState turnRight)
+        {
+            AddTransition(
+                locomotion,
+                turnLeft,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.TurnLeft));
+            AddTransition(
+                locomotion,
+                turnRight,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.TurnLeft));
+            AddTransition(
+                air,
+                turnLeft,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.TurnLeft));
+            AddTransition(
+                air,
+                turnRight,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.TurnLeft));
+            AddTransition(
+                turnLeft,
+                locomotion,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded));
+            AddTransition(
+                turnLeft,
+                air,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded));
+            AddTransition(
+                turnRight,
+                locomotion,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsGrounded));
+            AddTransition(
+                turnRight,
+                air,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsGrounded));
+            AddTransition(
+                dash,
+                turnLeft,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.TurnLeft),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsDashing));
+            AddTransition(
+                backstep,
+                turnLeft,
+                CharacterAnimationPose.PoseBlend,
+                (AnimatorConditionMode.If, CharacterAnimationParameters.IsTurning),
+                (AnimatorConditionMode.If, CharacterAnimationParameters.TurnLeft),
+                (AnimatorConditionMode.IfNot, CharacterAnimationParameters.IsBackstepping));
+        }
+
         private static void AddParameters(AnimatorController controller)
         {
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.Speed, 0f));
@@ -864,6 +953,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Players
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsGrounded));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsBlocking));
             controller.AddParameter(BoolParameter(CharacterAnimationParameters.Dead));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.IsTurning));
+            controller.AddParameter(BoolParameter(CharacterAnimationParameters.TurnLeft));
             controller.AddParameter(FloatParameter(CharacterAnimationParameters.SwingPlayback, 1f));
             controller.AddParameter(IntParameter(CharacterAnimationParameters.WeaponType, CharacterAnimationParameters.KnightWeapon));
         }
@@ -1202,6 +1293,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Players
             set.MoveAttack = PickRole(byName, new[] { "MoveAttack_S", "MoveAttack1" }, "MoveAttack1_S", KnightPack);
             set.Block = PickRole(byName, new[] { "Block" }, "Knight@Block.", KnightPack);
             set.Death = PickRole(byName, new[] { "Death" }, "Knight@Death.", KnightPack);
+            set.TurnLeft = FindImportedClip("Armed-Turn-Left-180");
+            set.TurnRight = FindImportedClip("Armed-Turn-Right-180");
             set.Avatar = FindHumanoidAvatar(root);
             return set;
         }
@@ -1395,6 +1488,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Players
         public AnimationClip MoveAttack;
         public AnimationClip Block;
         public AnimationClip Death;
+        public AnimationClip TurnLeft;
+        public AnimationClip TurnRight;
         public Avatar Avatar;
         public bool UsedStandIn;
 

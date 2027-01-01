@@ -16,7 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior
         where TVerb : AIVerbBase
     {
         private TVerb activeVerb;
+        private GameObject self;
         private bool started;
+        private bool waitingToFace;
 
         protected abstract BlackboardVariable<GameObject> SelfVariable { get; }
 
@@ -53,6 +55,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior
             }
 
             ApplyFacingPolicy(self, verb.FacingPolicy);
+            this.self = self;
+            this.activeVerb = verb;
+            if (IsTurning(self))
+            {
+                this.waitingToFace = true;
+                this.started = true;
+                return Status.Running;
+            }
 
             if (!verb.TryBegin())
             {
@@ -78,6 +88,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior
                 return Status.Failure;
             }
 
+            if (this.waitingToFace)
+            {
+                ApplyFacingPolicy(this.self, this.activeVerb.FacingPolicy);
+                if (IsTurning(this.self))
+                {
+                    return Status.Running;
+                }
+
+                this.waitingToFace = false;
+                if (!this.activeVerb.TryBegin())
+                {
+                    return Status.Failure;
+                }
+
+                var lastVar = this.LastExecutedVerbVariable;
+                var recordVar = this.RecordAsLastVerbVariable;
+                var shouldRecord = recordVar == null || recordVar.Value;
+                if (shouldRecord && lastVar != null)
+                {
+                    lastVar.Value = this.activeVerb;
+                }
+            }
+
             return this.activeVerb.IsRunning ? Status.Running : Status.Success;
         }
 
@@ -89,7 +122,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior
             }
 
             this.activeVerb = null;
+            this.self = null;
             this.started = false;
+            this.waitingToFace = false;
+        }
+
+        internal static bool IsTurning(GameObject self)
+        {
+            var bridge = self != null ? self.GetComponent<AICommandBridge>() : null;
+            return bridge != null && bridge.IsTurning;
         }
 
         internal static void ApplyFacingPolicy(GameObject self, VerbFacingPolicy policy)

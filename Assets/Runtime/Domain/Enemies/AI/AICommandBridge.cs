@@ -17,6 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         public int FacingSign => this.movementController != null ? this.movementController.FacingSign : 1;
 
+        public bool IsTurning => this.movementController != null && this.movementController.IsTurning;
+
         public float CurrentMoveX => this.moveX;
 
         private void Awake()

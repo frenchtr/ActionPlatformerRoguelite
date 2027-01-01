@@ -12,6 +12,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.Tests.EditMode
 {
@@ -74,6 +75,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.Tests.EditMode
 
             AssertRenderersAvoidCapsule(prefab.GetComponent<DamageHitFlash>(), "renderers");
             AssertRenderersAvoidCapsule(prefab.GetComponent<AttackActiveFeedback>(), "bodyRenderers");
+
+            var movement = new SerializedObject(prefab.GetComponent<CharacterMovementController>());
+            Assert.That(movement.FindProperty("turnaroundSeconds").floatValue, Is.GreaterThan(0.2f));
+            Assert.That(movement.FindProperty("yawFacing").boolValue, Is.True);
         }
 
         [Test]
