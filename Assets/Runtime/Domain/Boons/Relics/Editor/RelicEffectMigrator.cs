@@ -108,7 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Boons.Relics
                     created.Add(Heal(relic, amount));
                     break;
                 case IncreaseWeaponDamage:
-                    created.Add(ModifyStat(relic, EffectStatTarget.WeaponDamage, amount));
+                    created.Add(ModifyStat(relic, EffectStatTarget.AttackPower, amount));
                     break;
                 case ReduceAbilityCooldown:
                     created.Add(Cooldown(relic, amount));

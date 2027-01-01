@@ -7,9 +7,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         MoveSpeed = 0,
         MaximumHealth = 1,
-        WeaponDamage = 2,
+        AttackPower = 2,
         MaximumMana = 3,
-        AbilityDamage = 4,
+        AbilityPower = 4,
         AbilityRadius = 5,
         XpGainMultiplier = 6,
         GoldGainMultiplier = 7,

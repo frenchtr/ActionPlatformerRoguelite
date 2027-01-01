@@ -37,6 +37,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public IAbilityLoadout AbilityLoadout => this.Get<IAbilityLoadout>();
 
+        public IPlayerStats PlayerStats => this.Get<IPlayerStats>();
+
         public IRunRewardScalars RewardScalars => this.Get<IRunRewardScalars>();
 
         public IVitalRegen VitalRegen => this.Get<IVitalRegen>();

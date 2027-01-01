@@ -11,6 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
     {
         private readonly List<StatModifier> modifiers = new();
         private float baseValue;
+        private float derivedFlat;
 
         public event Action Changed;
 
@@ -28,6 +29,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
         public float Value { get; private set; }
 
         public IReadOnlyList<StatModifier> Modifiers => this.modifiers;
+
+        /// <summary>
+        /// Extra flat applied with <see cref="Base"/> before modifiers.
+        /// The player stat graph writes this from Might. It is not a modifier.
+        /// </summary>
+        internal float DerivedFlat
+        {
+            get => this.derivedFlat;
+            set => this.derivedFlat = value;
+        }
 
         public void AddModifier(StatModifier modifier)
         {
@@ -94,7 +105,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
         /// </summary>
         public void Recalculate()
         {
-            var value = this.baseValue;
+            var value = this.baseValue + this.derivedFlat;
 
             if (this.modifiers.Count > 0)
             {

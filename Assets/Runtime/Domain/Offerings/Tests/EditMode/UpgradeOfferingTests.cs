@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         {
             var offering = ScriptableObject.CreateInstance<WeaponDamageBoon>();
             var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
-            SetField(modify, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(modify, "statTarget", EffectStatTarget.AttackPower);
             SetField(modify, "mode", ModifierStackingMode.Additive);
             SetField(modify, "value", 10f);
             SetField(offering, "effects", new EffectTemplate[] { modify });

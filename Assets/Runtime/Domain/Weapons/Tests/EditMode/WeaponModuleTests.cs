@@ -20,7 +20,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapons
         {
             var go = new GameObject(nameof(Reset_ClearsDamageModifiers_ThenRestoresSerializedBase));
             var weapon = go.AddComponent<WeaponModule>();
-            var stat = weapon.Damage as Stat;
+            Assert.That(weapon.Damage, Is.Not.Null);
+            var stat = go.GetComponent<PlayerStatGraphBehaviour>().Graph.AttackPowerStat;
             Assert.That(stat, Is.Not.Null);
             var serializedBase = stat.Base;
 
@@ -36,6 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapons
             Assert.That(stat.Base, Is.EqualTo(serializedBase).Within(0.001f));
             Assert.That(stat.Value, Is.EqualTo(serializedBase).Within(0.001f));
             Assert.That(stat.Modifiers.Count, Is.EqualTo(0));
+            Assert.That(weapon.Damage, Is.Not.InstanceOf<Stat>());
             Assert.That(weapon.IsEvolved, Is.False);
 
             Object.DestroyImmediate(go);
