@@ -28,7 +28,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private static ShadowstepStageCost FindStage(Component component)
         {
-            return component != null ? component.GetComponent<ShadowstepStageCost>() : null;
+            if (component == null)
+            {
+                return null;
+            }
+
+            return component.GetComponent<ShadowstepStageCost>()
+                ?? component.GetComponentInParent<ShadowstepStageCost>()
+                ?? component.GetComponentInChildren<ShadowstepStageCost>(true);
         }
     }
 }

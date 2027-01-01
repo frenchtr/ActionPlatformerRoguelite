@@ -106,7 +106,7 @@ Two stages share one Ability button.
 - A successful strike spends mana, blinks the player behind the marked enemy's facing, on the XY play plane, faces the enemy, then performs a weapon attack.
 - That strike is a guaranteed backstab, including backstab damage and Boon effects that key off a hit from behind.
 - The strike ends the cloak and returns Shadowstep to Stage 1.
-- If the strike kills the marked enemy, Shadowstep grants a charge.
+- The strike opens a short hidden Kill Credit window on the player. If the marked enemy dies during that window, Shadowstep grants a charge, even when a later hit finishes the kill.
 - The player can leave the cloak without paying mana by landing a hit, taking damage, or swapping the Ability.
 
 **Cloak break**
@@ -116,7 +116,7 @@ Two stages share one Ability button.
 - Losing the cloak removes the Invisibility Condition and returns Shadowstep to Stage 1.
 - The HUD icon follows the stage. The charge count is on the icon. Stage 2 does not show the charge clock.
 
-Prototype-tuned starting values: `2` charges, `8s` recharge, Stage 2 mana `75`, screen-edge margin `0.12` viewport, behind offset `1.25`.
+Prototype-tuned starting values: `2` charges, `8s` recharge, Stage 2 mana `75`, Kill Credit window `1s`, screen-edge margin `0.12` viewport, behind offset `1.25`.
 
 ---
 
@@ -129,10 +129,10 @@ Fantasy: a charge-gated flurry of blink-strikes that splits across the pack.
 3. Each blink appears on the side of the next enemy furthest from the player. Facing turns toward that enemy.
 4. A short pause sits between blinks so each strike reads.
 5. Blink destinations stay on the player's XY play plane.
-6. A kill during the Waltz grants a charge.
+6. Each strike opens a short hidden Kill Credit window on the player. If that struck foe dies during the window, the Waltz grants a charge.
 7. When the chain ends, the player returns to the cast position on the same play plane.
 
-Prototype-tuned starting values: `10` strikes, `3` charges, `8s` recharge, strike interval `0.15s`, side offset `1.2`, damage `18`.
+Prototype-tuned starting values: `10` strikes, `3` charges, `8s` recharge, strike interval `0.15s`, side offset `1.2`, damage `18`, Kill Credit window `1s`.
 
 ---
 

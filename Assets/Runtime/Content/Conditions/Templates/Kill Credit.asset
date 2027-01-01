@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e200f9a3b8f41fea5a7bb7417d0da45, type: 3}
+  m_Name: Kill Credit
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionTemplate
+  id: kill-credit
+  displayName: Kill Credit
+  polarity: 0
+  icon: {fileID: 0}
+  hidden: 1
+  duration: 1
+  maxStacks: 8
+  stackRefreshMode: 0
+  onAppliedEffects: []
+  onTickedEffects: []
+  onExpiredEffects: []
+  onDispelledEffects: []
+  onRemovedEffects: []
+  persistsUntilRemoved: 0
+  incomingMitigation: 0
+  tickDamagePerSecond: 0
+  tickInterval: 1
+  appliesChill: 0
+  chillScale: 1.4

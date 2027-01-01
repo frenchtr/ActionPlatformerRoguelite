@@ -16,7 +16,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// that enemy's facing on the XY play plane, faces the enemy, and performs a
     /// guaranteed backstab weapon attack. With no valid foe, Stage 2 does nothing:
     /// mana stays, the cloak stays, and Stage 2 stays ready. A strike breaks the
-    /// cloak. A kill grants a charge.
+    /// cloak. A hidden Kill Credit window then grants a charge if the marked
+    /// enemy dies before that window ends.
     /// </summary>
     public sealed class ShadowstepDelivery : MonoBehaviour, IAbilityDelivery, IAbilityCondition
     {
@@ -114,19 +115,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.LastMarkedTarget = target;
             this.StrikeCount++;
             this.BlinkBehind(owner, target);
-            var killed = this.ApplyWeaponStrike(owner, context, target);
+            this.ArmKillCredit(owner, target);
+            this.ApplyWeaponStrike(owner, context, target);
             applyEffects?.Invoke();
             cost.BreakCloak();
-            if (killed)
-            {
-                this.GetComponent<ChargeCost>()?.GrantCharge();
-            }
+            this.ResolveKillCredit();
 
             onComplete?.Invoke();
         }
 
         public void Tick(AbilityContext context, float deltaTime, Action applyEffects, Action onComplete)
         {
+            this.ResolveKillCredit();
         }
 
         public void Stop(AbilityContext context)
@@ -243,6 +243,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             var aim = this.GetComponent<FacingAim>();
             var height = aim != null ? aim.HeightOffset : 0f;
             origin = owner.transform.position + (Vector3.up * height);
+        }
+
+        private void ArmKillCredit(GameObject owner, IHasHealth target)
+        {
+            var window = KillCreditWindow.Ensure(this.gameObject);
+            window?.Arm(owner, target, this.GrantChargeOnKill);
+        }
+
+        private void ResolveKillCredit()
+        {
+            this.GetComponent<KillCreditWindow>()?.Tick(0f);
+        }
+
+        private void GrantChargeOnKill()
+        {
+            this.GetComponent<ChargeCost>()?.GrantCharge();
         }
 
         private Camera ResolveCamera()
