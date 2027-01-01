@@ -9,6 +9,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         private readonly float amount;
 
+        public ReduceBackstepCooldownEffect(EffectPayload payload, float amount)
+            : base(payload)
+        {
+            this.amount = amount;
+        }
+
         public ReduceBackstepCooldownEffect(EffectSituation situation, float amount)
             : base(situation)
         {
@@ -17,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = this.Situation.Host.BackstepTuning;
+            var tuning = this.Host.BackstepTuning;
             if (tuning == null || this.amount <= 0f)
             {
                 return;

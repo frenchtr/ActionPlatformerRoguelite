@@ -9,6 +9,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         private readonly float amount;
 
+        public ReduceAbilityCooldownEffect(EffectPayload payload, float amount)
+            : base(payload)
+        {
+            this.amount = amount;
+        }
+
         public ReduceAbilityCooldownEffect(EffectSituation situation, float amount)
             : base(situation)
         {
@@ -17,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var loadout = this.Situation.Host.AbilityLoadout;
+            var loadout = this.Host.AbilityLoadout;
             if (loadout == null)
             {
                 return;

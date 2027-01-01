@@ -7,6 +7,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly IConditionTemplate conditionTemplate;
 
+        public ApplyConditionEffect(EffectPayload payload, IConditionTemplate conditionTemplate)
+            : base(payload)
+        {
+            this.conditionTemplate = conditionTemplate;
+        }
+
         public ApplyConditionEffect(EffectSituation situation, IConditionTemplate conditionTemplate)
             : base(situation)
         {
@@ -20,28 +26,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var bank = this.Situation.Host.ConditionBank;
+            var bank = this.Host.ConditionBank;
             if (bank == null)
             {
                 return;
             }
 
-            bank.Apply(this.conditionTemplate, ResolveSourceObject(this.Situation));
+            bank.Apply(this.conditionTemplate, this.ResolveOriginator());
         }
 
-        private static GameObject ResolveSourceObject(EffectSituation situation)
+        private GameObject ResolveOriginator()
         {
-            if (situation.Source is GameObject gameObject)
+            if (this.SourceObject is GameObject gameObject)
             {
                 return gameObject;
             }
 
-            if (situation.Source is Condition condition)
+            if (this.SourceObject is Condition condition)
             {
                 return condition.Source;
             }
 
-            if (situation.Host?.HostComponent is Component component)
+            if (this.Payload.Originator != null)
+            {
+                return this.Payload.Originator;
+            }
+
+            if (this.Host?.HostComponent is Component component)
             {
                 return component.gameObject;
             }

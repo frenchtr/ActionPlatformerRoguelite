@@ -19,6 +19,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly JumpTuningField field;
         private readonly float amount;
 
+        public AdjustJumpTuningEffect(EffectPayload payload, JumpTuningField field, float amount)
+            : base(payload)
+        {
+            this.field = field;
+            this.amount = amount;
+        }
+
         public AdjustJumpTuningEffect(EffectSituation situation, JumpTuningField field, float amount)
             : base(situation)
         {
@@ -28,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = this.Situation.Host.JumpTuning;
+            var tuning = this.Host.JumpTuning;
             if (tuning == null)
             {
                 return;

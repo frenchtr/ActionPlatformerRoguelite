@@ -7,6 +7,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly string key;
         private readonly float amount;
 
+        public AddBoonMagnitudeEffect(EffectPayload payload, string key, float amount)
+            : base(payload)
+        {
+            this.key = key;
+            this.amount = amount;
+        }
+
         public AddBoonMagnitudeEffect(EffectSituation situation, string key, float amount)
             : base(situation)
         {
@@ -16,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            this.Situation.Host.BoonRules?.AddMagnitude(this.key, this.amount);
+            this.Host.BoonRules?.AddMagnitude(this.key, this.amount);
         }
     }
 }

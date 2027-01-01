@@ -6,6 +6,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly IConditionTemplate conditionTemplate;
 
+        public RegisterConditionOnKillEffect(EffectPayload payload, IConditionTemplate conditionTemplate)
+            : base(payload)
+        {
+            this.conditionTemplate = conditionTemplate;
+        }
+
         public RegisterConditionOnKillEffect(EffectSituation situation, IConditionTemplate conditionTemplate)
             : base(situation)
         {
@@ -19,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var relay = this.Situation.Host.ConditionOnKillRelay;
+            var relay = this.Host.ConditionOnKillRelay;
             relay?.Add(this.conditionTemplate);
         }
     }

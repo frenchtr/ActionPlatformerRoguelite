@@ -22,5 +22,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
             EffectTemplate.InvokeAll(effects, new EffectSituation(host, source, rank));
         }
+
+        public void Apply(IReadOnlyList<EffectTemplate> effects, EffectPayload payload)
+        {
+            if (effects == null || effects.Count == 0 || payload.Subject == null)
+            {
+                return;
+            }
+
+            EffectTemplate.InvokeAll(effects, payload);
+        }
     }
 }

@@ -13,5 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             IEffectHost host,
             object source,
             EffectRank rank = default);
+
+        void Apply(IReadOnlyList<EffectTemplate> effects, EffectPayload payload);
     }
 }
