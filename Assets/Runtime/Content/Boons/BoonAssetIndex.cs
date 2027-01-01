@@ -62,10 +62,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
         public static List<IBoon> Collect()
         {
             var loaded = new List<IBoon>();
-            Append<MaxHealthBoon>(loaded);
-            Append<StatUpgradeBoon>(loaded);
-            Append<WeaponDamageBoon>(loaded);
-            Append<AbilityCooldownBoon>(loaded);
             Append<BoonTemplate>(loaded);
             Append<RelicDefinition>(loaded);
             Append<EvolutionDefinition>(loaded);

@@ -659,9 +659,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [Test]
         public void BowScalars_AreFiltered()
         {
-            var far = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Deadeye.asset");
-            var full = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Marksman.asset");
-            var linger = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Sweep.asset");
+            var far = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Deadeye.asset");
+            var full = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Marksman.asset");
+            var linger = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Sweep.asset");
             Assert.That(far.WeaponFilter, Is.EqualTo(WeaponOfferFilter.BowOnly));
             Assert.That(full.WeaponFilter, Is.EqualTo(WeaponOfferFilter.BowOnly));
             Assert.That(linger.WeaponFilter, Is.EqualTo(WeaponOfferFilter.MeleeOnly));
@@ -670,11 +670,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [Test]
         public void ConditionalMagnitudes_RequireTheirRule()
         {
-            var nick = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Lacerate.asset");
-            var edge = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Overcharge.asset");
-            var retreat = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Disengage.asset");
-            Assert.That(nick.RequiresBoonId, Is.EqualTo("nicked"));
-            Assert.That(edge.RequiresBoonId, Is.EqualTo("enchanted-edge"));
+            var nick = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Lacerate.asset");
+            var edge = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Overcharge.asset");
+            var retreat = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Disengage.asset");
+            Assert.That(nick.RequiresBoon, Is.SameAs(
+                AssetDatabase.LoadAssetAtPath<RelicDefinition>(
+                    "Assets/Runtime/Content/Boons/Relics/Hemorrhage.asset")));
+            Assert.That(edge.RequiresBoon, Is.SameAs(
+                AssetDatabase.LoadAssetAtPath<RelicDefinition>(
+                    "Assets/Runtime/Content/Boons/Relics/Mana Strike.asset")));
             Assert.That(retreat.RequiresVerb, Is.EqualTo(VerbLock.Backstep));
             Assert.That(nick.MaxStacks, Is.EqualTo(3));
         }

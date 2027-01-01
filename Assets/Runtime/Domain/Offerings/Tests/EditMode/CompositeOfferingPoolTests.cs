@@ -191,21 +191,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return offering;
         }
 
-        private static WeaponDamageBoon CreateWeaponUpgrade(string name)
+        private static BoonTemplate CreateWeaponUpgrade(string name)
         {
-            var offering = ScriptableObject.CreateInstance<WeaponDamageBoon>();
+            var offering = ScriptableObject.CreateInstance<BoonTemplate>();
             offering.name = name;
-            SetField(offering, "displayName", name);
-            SetField(offering, "amount", 10f);
+            SetField(offering, "kind", BoonKind.WeaponUpgrade);
             return offering;
         }
 
-        private static AbilityCooldownBoon CreateAbilityUpgrade(string name)
+        private static BoonTemplate CreateAbilityUpgrade(string name)
         {
-            var offering = ScriptableObject.CreateInstance<AbilityCooldownBoon>();
+            var offering = ScriptableObject.CreateInstance<BoonTemplate>();
             offering.name = name;
-            SetField(offering, "displayName", name);
-            SetField(offering, "amount", 0.5f);
+            SetField(offering, "kind", BoonKind.AbilityUpgrade);
             return offering;
         }
 

@@ -5,7 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons
 {
     /// <summary>
-    /// Builds a <see cref="BoonView"/> from authored presentation. Old cards still read <see cref="IBoon"/> display fields.
+    /// Builds a <see cref="BoonView"/> from authored presentation. Relics still read <see cref="IBoon"/> display fields.
     /// </summary>
     public static class BoonViews
     {

@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Test
             var offering = this.CreateMaxHealth("ZzAsset212", "Zz Heart 212", 10f, false);
             Assert.That(BoonDebugCatalog.TryResolve("zzasset212", out var byId, out _), Is.True);
             Assert.That(byId, Is.SameAs(offering));
-            Assert.That(BoonDebugCatalog.TryResolve("zz heart 212", out var byName, out _), Is.True);
+            Assert.That(BoonDebugCatalog.TryResolve("ZzAsset212", out var byName, out _), Is.True);
             Assert.That(byName, Is.SameAs(offering));
 
             var described = BoonDebugCatalog.Describe("zzasset212");
@@ -121,6 +121,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Test
             using var tracker = this.Tracker(bus);
 
             Assert.That(BoonDebugGrant.Add(host, bus, offering.name), Is.EqualTo("Added 'ZzSecondWind212'."));
+            Assert.That(host.Health.Maximum.Value, Is.EqualTo(125f).Within(0.001f));
             Assert.That(host.Health.Current.Value, Is.EqualTo(65f).Within(0.001f));
             Assert.That(host.Taken.Contains(offering), Is.True);
 
@@ -158,6 +159,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Test
             Assert.That(tracker.Build.Count, Is.EqualTo(1));
             Assert.That(tracker.Build[0].Id, Is.EqualTo(heal.name));
             Assert.That(host.Health.Current.Value, Is.EqualTo(65f).Within(0.001f));
+            Assert.That(host.Health.Maximum.Value, Is.EqualTo(125f).Within(0.001f));
             Assert.That(ModifiersFrom(host.Health.Maximum, stat), Is.EqualTo(0));
             Assert.That(host.Taken.Contains(heal), Is.True);
             Assert.That(heal.CanApply(host), Is.False);
@@ -173,12 +175,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Test
             using var tracker = this.Tracker(bus);
 
             BoonDebugGrant.Add(host, bus, offering.name);
-            Assert.That(host.Health.Maximum.Base, Is.EqualTo(140f).Within(0.001f));
+            Assert.That(host.Health.Maximum.Value, Is.EqualTo(140f).Within(0.001f));
             Assert.That(host.Health.Current.Value, Is.EqualTo(90f).Within(0.001f));
 
             BoonDebugGrant.Remove(host, tracker, offering.name, baselineMaxHp: 100f);
 
             Assert.That(host.Health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(host.Health.Maximum.Value, Is.EqualTo(100f).Within(0.001f));
             Assert.That(host.Health.Current.Value, Is.EqualTo(90f).Within(0.001f));
             host.Health.Dispose();
         }
@@ -315,12 +318,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Test
             return new RunEndTracker(new IdleHealth(), null, bus, null, startTimeOverride: 0f);
         }
 
-        private MaxHealthBoon CreateMaxHealth(string assetName, string displayName, float amount, bool isUnique)
+        private BoonTemplate CreateMaxHealth(string assetName, string displayName, float amount, bool isUnique)
         {
-            var offering = this.Track(ScriptableObject.CreateInstance<MaxHealthBoon>());
+            _ = displayName;
+            var modify = this.Track(ScriptableObject.CreateInstance<ModifyStatEffectTemplate>());
+            SetField(modify, "statTarget", EffectStatTarget.MaximumHealth);
+            SetField(modify, "mode", ModifierStackingMode.Additive);
+            SetField(modify, "value", amount);
+            var heal = this.Track(ScriptableObject.CreateInstance<HealEffectTemplate>());
+            SetField(heal, "amount", amount);
+            var offering = this.Track(ScriptableObject.CreateInstance<BoonTemplate>());
             offering.name = assetName;
-            SetField(offering, "displayName", displayName);
-            SetField(offering, "amount", amount);
+            SetField(offering, "kind", BoonKind.MaxHealth);
+            SetField(offering, "effects", new EffectTemplate[] { modify, heal });
             SetField(offering, "isUnique", isUnique);
             return offering;
         }
@@ -341,15 +351,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Test
             return offering;
         }
 
-        private StatUpgradeBoon CreateStatUpgrade(string assetName, float amount)
+        private BoonTemplate CreateStatUpgrade(string assetName, float amount)
         {
             var effect = this.Track(ScriptableObject.CreateInstance<ModifyStatEffectTemplate>());
             SetField(effect, "statTarget", EffectStatTarget.MaximumHealth);
             SetField(effect, "mode", ModifierStackingMode.Additive);
             SetField(effect, "value", amount);
-            var offering = this.Track(ScriptableObject.CreateInstance<StatUpgradeBoon>());
+            var offering = this.Track(ScriptableObject.CreateInstance<BoonTemplate>());
             offering.name = assetName;
-            SetField(offering, "displayName", assetName);
+            SetField(offering, "kind", BoonKind.StatUpgrade);
             SetField(offering, "effects", new EffectTemplate[] { effect });
             return offering;
         }

@@ -74,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
 
             public WeaponOfferFilter WeaponFilter => WeaponOfferFilter.Any;
 
-            public string RequiresBoonId => null;
+            public IBoon RequiresBoon => null;
 
             public VerbLock RequiresVerb => VerbLock.None;
 

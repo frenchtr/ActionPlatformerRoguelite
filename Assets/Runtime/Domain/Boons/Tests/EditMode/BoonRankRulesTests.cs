@@ -70,7 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             var player = new GameObject("stacks");
             var stacks = player.AddComponent<TakenBoonBehaviour>();
             var host = new Host(null, stacks);
-            var boon = ScriptableObject.CreateInstance<StatUpgradeBoon>();
+            var boon = ScriptableObject.CreateInstance<BoonTemplate>();
             boon.name = "common";
             Set(boon, "maxStacks", 0);
             Set(boon, "isUnique", false);

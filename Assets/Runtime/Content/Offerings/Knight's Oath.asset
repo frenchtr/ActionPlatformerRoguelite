@@ -9,26 +9,25 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4e8a1b27d6f4e0a9b3c5d7e1f204869, type: 3}
+  m_Script: {fileID: 11500000, guid: aa7bf0365d4345d599dc7fcbc53a8989, type: 3}
   m_Name: "Knight's Oath"
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.MaxHealthBoon
-  displayName: "Knight's Oath"
-  description: "Maximum health +20, then heal 20."
-  icon: {fileID: 21300000, guid: 145dae833a6a7af448d0cb6bbcac4f57, type: 3}
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonTemplate
   effects:
   - {fileID: 2000000001}
   - {fileID: 2000000002}
-  effectType: 1
-  amount: 20
+  kind: 6
   isUnique: 0
   tags:
   - 0
+  prerequisites: []
   maxStacks: 2
   rarity: 1
   rankMode: 0
   rankValues: []
-  rankDescriptionFormat: ""
-
+  weaponFilter: 0
+  requiresBoon: {fileID: 0}
+  requiresVerb: 0
+  excludedIds: []
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

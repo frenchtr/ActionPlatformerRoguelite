@@ -132,14 +132,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boons
         {
             switch (offering)
             {
-                case StatUpgradeBoon stat:
-                    return stat.Effects;
-                case WeaponDamageBoon weapon:
-                    return weapon.Effects;
-                case AbilityCooldownBoon ability:
-                    return ability.Effects;
-                case MaxHealthBoon health:
-                    return health.Effects;
                 case BoonTemplate template:
                     return template.Effects;
                 default:

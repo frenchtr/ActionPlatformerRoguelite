@@ -24,7 +24,7 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   weaponFilter: 0
-  requiresBoonId: 
+  requiresBoon: {fileID: 0}
   requiresVerb: 0
   excludedIds: []
 --- !u!114 &2000000001

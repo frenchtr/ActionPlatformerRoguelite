@@ -9,12 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
+  m_Script: {fileID: 11500000, guid: aa7bf0365d4345d599dc7fcbc53a8989, type: 3}
   m_Name: Escape Artist
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.StatUpgradeBoon
-  displayName: Escape Artist
-  description: Dash cooldown is 0.02 seconds shorter.
-  icon: {fileID: 21300000, guid: 0ebc20fe9e27781488897961d43f600e, type: 3}
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonTemplate
   effects:
   - {fileID: 2000000001}
   kind: 5
@@ -22,12 +19,15 @@ MonoBehaviour:
   tags:
   - 2
   - 7
+  prerequisites: []
   maxStacks: 0
   rarity: 0
   rankMode: 0
   rankValues: []
-  rankDescriptionFormat: ""
-
+  weaponFilter: 0
+  requiresBoon: {fileID: 0}
+  requiresVerb: 0
+  excludedIds: []
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
