@@ -19,7 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 {
     public class ShadowstepTests
     {
-        private const float StageOneCooldown = 8f;
+        private const int MaxCharges = 2;
+        private const float RechargeDuration = 8f;
         private const float BehinOffset = 1.25f;
         private const float EdgeMargin = 0.12f;
         private const float WeaponDamage = 14f;
@@ -74,8 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
             Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
-            Assert.That(rig.Cost.IsReady, Is.True);
-            Assert.That(rig.Cost.Remaining, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
         }
 
@@ -95,7 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(0));
             Assert.That(rig.Cost.IsCloaked, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
-            Assert.That(rig.Cost.IsReady, Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
             Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
             Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
         }
@@ -195,7 +195,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void StageTwo_StrikeKill_ResetsCooldown()
+        public void StageTwo_AfterSpendingTheLastCharge_StillStrikes()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            rig.Cost.BreakCloak();
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(0));
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(1));
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(0));
+            Assert.That(rig.Cost.IsCloaked, Is.False);
+            Assert.That(rig.Ability.TryCast(), Is.False);
+        }
+
+        [Test]
+        public void StageTwo_StrikeKill_GrantsACharge()
         {
             var rig = this.CreateRig(1);
             rig.Delivery.ViewCamera = rig.Camera;
@@ -210,14 +233,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Cost.IsCloaked, Is.False);
             Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
-            Assert.That(rig.Cost.IsReady, Is.True);
-            Assert.That(rig.Cost.Remaining, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges));
             Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Cost.IsCloaked, Is.True);
         }
 
         [Test]
-        public void StageTwo_Strike_BreaksCloak_ReturnsToStageOne_AndStartsCooldown()
+        public void StageTwo_Strike_BreaksCloak_AndReturnsToStageOne()
         {
             var rig = this.CreateRig(1);
             rig.Delivery.ViewCamera = rig.Camera;
@@ -230,13 +252,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Cost.IsCloaked, Is.False);
             Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
-            Assert.That(rig.Cost.IsReady, Is.False);
-            Assert.That(rig.Cost.Remaining, Is.EqualTo(StageOneCooldown).Within(0.001f));
-            Assert.That(rig.Ability.TryCast(), Is.False);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Cost.IsCloaked, Is.True);
         }
 
         [Test]
-        public void TakingDamage_BreaksCloak_ReturnsToStageOne_AndStartsCooldown()
+        public void TakingDamage_BreaksCloak_AndReturnsToStageOne()
         {
             var rig = this.CreateRig(1);
 
@@ -248,12 +270,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(rig.Cost.IsCloaked, Is.False);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
-            Assert.That(rig.Cost.IsReady, Is.False);
-            Assert.That(rig.Cost.Remaining, Is.EqualTo(StageOneCooldown).Within(0.001f));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
         }
 
         [Test]
-        public void LandingAHit_BreaksCloak_ReturnsToStageOne_AndStartsCooldown()
+        public void LandingAHit_BreaksCloak_AndReturnsToStageOne()
         {
             var rig = this.CreateRig(1);
             var weapon = rig.Owner.AddComponent<WeaponModule>();
@@ -266,8 +287,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(rig.Cost.IsCloaked, Is.False);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
-            Assert.That(rig.Cost.IsReady, Is.False);
-            Assert.That(rig.Cost.Remaining, Is.EqualTo(StageOneCooldown).Within(0.001f));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
         }
 
         [Test]
@@ -292,17 +312,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void StageOneCooldown_BlocksCloak_UntilItElapses()
+        public void StageOne_SpendsCharges_AndEmptyChargesBlockCloak()
         {
             var rig = this.CreateRig(1);
 
             Assert.That(rig.Ability.TryCast(), Is.True);
             rig.Cost.BreakCloak();
+            Assert.That(rig.Charges.Charges, Is.EqualTo(1));
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(0));
+            rig.Cost.BreakCloak();
             Assert.That(rig.Ability.TryCast(), Is.False);
 
-            rig.Ability.Tick(StageOneCooldown);
+            rig.Ability.Tick(RechargeDuration);
 
-            Assert.That(rig.Cost.IsReady, Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(1));
             Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Cost.IsCloaked, Is.True);
         }
@@ -348,9 +372,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(
                 entry.AbilityPrefab.GetComponent<ShadowstepCamoVisual>().CloakMaterial,
                 Is.Not.Null);
-            Assert.That(
-                entry.AbilityPrefab.GetComponent<ShadowstepStageCost>().StageOneCooldown,
-                Is.EqualTo(StageOneCooldown).Within(0.001f));
+            var charges = entry.AbilityPrefab.GetComponent<ChargeCost>();
+            Assert.That(charges, Is.Not.Null);
+            Assert.That(charges.MaxCharges, Is.EqualTo(MaxCharges));
+            Assert.That(charges.RechargeDuration, Is.EqualTo(RechargeDuration).Within(0.001f));
             var delivery = entry.AbilityPrefab.GetComponent<ShadowstepDelivery>();
             Assert.That(delivery.ScreenEdgeMargin, Is.EqualTo(EdgeMargin).Within(0.001f));
             Assert.That(delivery.BehindOffset, Is.EqualTo(BehinOffset).Within(0.001f));
@@ -468,8 +493,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 abilityGo.AddComponent<ManaCost>().Amount = 75f;
             }
 
+            var charges = abilityGo.AddComponent<ChargeCost>();
+            charges.Configure(MaxCharges, RechargeDuration);
             var cost = abilityGo.AddComponent<ShadowstepStageCost>();
-            cost.SetDuration(StageOneCooldown);
             cost.InvisibilityTemplate = invisibility;
             var delivery = abilityGo.AddComponent<ShadowstepDelivery>();
             delivery.StageCost = cost;
@@ -492,6 +518,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Ability = ability,
                 Caster = caster,
                 Cost = cost,
+                Charges = charges,
                 Delivery = delivery,
                 Facing = facing,
                 Camera = camera,
@@ -557,6 +584,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public Ability Ability;
             public AbilityCasterModule Caster;
             public ShadowstepStageCost Cost;
+            public ChargeCost Charges;
             public ShadowstepDelivery Delivery;
             public FacingStub Facing;
             public Camera Camera;
