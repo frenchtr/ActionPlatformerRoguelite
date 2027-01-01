@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 8820415562719044122}
   - component: {fileID: 8820415562719044124}
   - component: {fileID: 8820415562719044123}
+  - component: {fileID: 2878063937668719829}
   m_Layer: 0
   m_Name: DefaultVirtualCamera
   m_TagString: Untagged
@@ -282,3 +283,18 @@ MonoBehaviour:
       X: {x: -0.5, y: 0.5}
       Y: {x: -1.6, y: -1.2}
       Z: {x: -0.08, y: 0.08}
+      DirectionalSpeed: 1.25
+--- !u!114 &2878063937668719829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1640244995232452928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a170000000000038a1b2c3d4e5f67838, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.SkyfallCinemachineCamera
+  virtualCamera: {fileID: 0}
+  impulseSource: {fileID: 8820415562719044124}

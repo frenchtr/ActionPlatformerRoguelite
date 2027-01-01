@@ -5,8 +5,9 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
 {
     /// <summary>
-    /// Retargets the active Cinemachine camera onto the Skyfall landing mark and restores
-    /// the player camera afterwards. The impact kick uses the camera's impulse source.
+    /// Retargets the Cinemachine Follow target onto the Skyfall landing mark so damping
+    /// carries the camera across, then restores the player follow afterwards.
+    /// The impact kick uses the camera's impulse source.
     /// </summary>
     public sealed class SkyfallCinemachineCamera : MonoBehaviour, ISkyfallCamera
     {
@@ -17,7 +18,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
         private CinemachineImpulseSource impulseSource;
 
         private Transform originalFollow;
-        private Transform originalLookAt;
         private bool hasSavedTargets;
 
         public void Follow(Transform target)
@@ -36,12 +36,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
             if (!this.hasSavedTargets)
             {
                 this.originalFollow = camera.Follow;
-                this.originalLookAt = camera.LookAt;
                 this.hasSavedTargets = true;
             }
 
             camera.Follow = target;
-            camera.LookAt = target;
         }
 
         public void Restore()
@@ -55,7 +53,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
             if (camera != null)
             {
                 camera.Follow = this.originalFollow;
-                camera.LookAt = this.originalLookAt;
             }
 
             this.hasSavedTargets = false;
@@ -84,15 +81,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
 
         private CinemachineImpulseSource ResolveImpulseSource()
         {
-            if (this.impulseSource == null)
+            if (this.impulseSource != null)
             {
-                var camera = this.ResolveCamera();
-                this.impulseSource = camera != null
-                    ? camera.GetComponent<CinemachineImpulseSource>()
-                    : Object.FindFirstObjectByType<CinemachineImpulseSource>();
+                return this.impulseSource;
             }
 
+            var camera = this.ResolveCamera();
+            var sources = camera != null
+                ? camera.GetComponents<CinemachineImpulseSource>()
+                : Object.FindObjectsByType<CinemachineImpulseSource>(
+                    FindObjectsInactive.Exclude,
+                    FindObjectsSortMode.None);
+            this.impulseSource = PickHeavySource(sources);
             return this.impulseSource;
+        }
+
+        private static CinemachineImpulseSource PickHeavySource(CinemachineImpulseSource[] sources)
+        {
+            if (sources == null || sources.Length == 0)
+            {
+                return null;
+            }
+
+            var best = sources[0];
+            var bestDuration = ImpulseDuration(best);
+            for (var i = 1; i < sources.Length; i++)
+            {
+                var duration = ImpulseDuration(sources[i]);
+                if (duration > bestDuration)
+                {
+                    best = sources[i];
+                    bestDuration = duration;
+                }
+            }
+
+            return best;
+        }
+
+        private static float ImpulseDuration(CinemachineImpulseSource source)
+        {
+            return source != null ? source.ImpulseDefinition.ImpulseDuration : 0f;
         }
     }
 }

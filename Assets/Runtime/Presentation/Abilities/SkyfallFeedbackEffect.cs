@@ -2,6 +2,7 @@ using PrimeTween;
 using UnityEngine;
 using UnityEngine.Rendering;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
 {
@@ -10,6 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
     /// and a visual-only squash on the landing pose. Gameplay state stays on
     /// <see cref="SkyfallDelivery"/>.
     /// </summary>
+    [DefaultExecutionOrder(250)]
     public sealed class SkyfallFeedbackEffect : MonoBehaviour, IAbilityEffect, IAbilityTickable
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -20,9 +22,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
 
         [SerializeField]
         private Color pulseColor = new(0.55f, 0.88f, 1f, 0.6f);
-
-        [SerializeField]
-        private float markRadius = 0.9f;
 
         [SerializeField]
         private float pulseDuration = 0.35f;
@@ -41,6 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
         private Vector3 visualScale;
         private bool squashActive;
         private float squashElapsed;
+        private Animator animator;
 
         public Color MarkColor
         {
@@ -56,7 +56,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
 
         public void Apply(AbilityContext context)
         {
-            this.delivery = this.GetComponent<SkyfallDelivery>();
+            this.ResolveDelivery();
             if (this.delivery == null)
             {
                 return;
@@ -68,6 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
 
         public void Tick(float deltaTime)
         {
+            this.ResolveDelivery();
             if (this.delivery == null)
             {
                 return;
@@ -101,6 +102,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
             }
 
             this.TickSquash(deltaTime);
+            this.TickLandPose();
+        }
+
+        private void LateUpdate()
+        {
+            this.TickLandPose();
+        }
+
+        private void ResolveDelivery()
+        {
+            if (this.delivery == null)
+            {
+                this.delivery = this.GetComponent<SkyfallDelivery>();
+            }
         }
 
         private void EnsureMark()
@@ -113,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
             this.mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
             this.mark.name = "SkyfallLandingMark";
             Object.Destroy(this.mark.GetComponent<Collider>());
-            var diameter = Mathf.Max(0.1f, this.markRadius * 2f);
+            var diameter = Mathf.Max(0.1f, this.delivery.ImpactRadius * 2f);
             this.mark.transform.localScale = new Vector3(diameter, 0.04f, diameter);
             this.mark.transform.position = this.delivery.MarkPosition + (Vector3.up * 0.04f);
 
@@ -195,13 +210,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
 
         private void ResolveVisualRoot(AbilityContext context)
         {
-            if (context?.Owner == null)
+            var owner = context?.Owner;
+            if (owner == null && this.delivery != null)
+            {
+                owner = this.delivery.transform.parent != null
+                    ? this.delivery.transform.parent.gameObject
+                    : this.delivery.gameObject;
+            }
+
+            if (owner == null)
             {
                 return;
             }
 
-            var renderer = context.Owner.GetComponentInChildren<Renderer>(true);
+            var renderer = owner.GetComponentInChildren<Renderer>(true);
             this.visualRoot = renderer != null ? renderer.transform : null;
+            this.animator = owner.GetComponent<Animator>()
+                ?? owner.GetComponentInChildren<Animator>(true);
+        }
+
+        private void TickLandPose()
+        {
+            if (this.delivery != null && this.delivery.Phase == SkyfallPhase.Land)
+            {
+                this.HoldLandPose();
+            }
+        }
+
+        private void HoldLandPose()
+        {
+            if (this.animator == null)
+            {
+                var owner = this.transform.parent != null ? this.transform.parent.gameObject : this.gameObject;
+                this.animator = owner.GetComponent<Animator>()
+                    ?? owner.GetComponentInChildren<Animator>(true);
+            }
+
+            if (this.animator == null)
+            {
+                return;
+            }
+
+            this.animator.SetFloat(CharacterAnimationParameters.GroundedWeight, 0f);
+            this.animator.SetFloat(CharacterAnimationParameters.AirborneWeight, 1f);
+            this.animator.SetFloat(CharacterAnimationParameters.LocomotionWeight, 0f);
+            this.animator.SetFloat(CharacterAnimationParameters.VerticalSpeed, CharacterAnimationPose.FallSpeed);
+            this.animator.SetBool(CharacterAnimationParameters.IsGrounded, false);
         }
 
         private void BeginSquash()
