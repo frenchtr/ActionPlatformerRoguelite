@@ -103,9 +103,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var relic = Load("Phantom Dash.asset");
             AssertIdentity(relic, "phantom-edge", false);
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
-            var dash = relic.Effects[0] as EnableDashContactDamageEffectTemplate;
-            Assert.That(dash, Is.Not.Null);
-            Assert.That(dash.Damage, Is.EqualTo(25f).Within(0.001f));
+            var trigger = relic.Effects[0] as RegisterFixedDamageTriggerEffectTemplate;
+            Assert.That(trigger, Is.Not.Null);
+            Assert.That(trigger.Trigger, Is.EqualTo(FixedDamageTrigger.DashContact));
+            Assert.That(trigger.Magnitude, Is.EqualTo(25f).Within(0.001f));
+            Assert.That(trigger.CardValue, Is.EqualTo(25f).Within(0.001f));
         }
 
         [Test]
