@@ -136,9 +136,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Players
             caster.Initialize();
             InvokeAwake(host);
 
-            var honed = Load<WeaponDamageBoon>("Honed Blade.asset");
-            var evoker = Load<AbilityCooldownBoon>("Evoker.asset");
-            var shockwave = Load<AbilityCooldownBoon>("Shockwave.asset");
+            var honed = Load<BoonTemplate>("Honed Blade.asset");
+            var evoker = Load<BoonTemplate>("Evoker.asset");
+            var shockwave = Load<BoonTemplate>("Shockwave.asset");
             Assert.That(((ModifyStatEffectTemplate)honed.Effects[0]).StatTarget, Is.EqualTo(EffectStatTarget.AttackPower));
             Assert.That(((ModifyStatEffectTemplate)evoker.Effects[0]).StatTarget, Is.EqualTo(EffectStatTarget.AbilityPower));
             Assert.That(((ModifyStatEffectTemplate)shockwave.Effects[0]).StatTarget, Is.EqualTo(EffectStatTarget.AbilityRadius));

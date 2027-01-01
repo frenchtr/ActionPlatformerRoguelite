@@ -3,7 +3,10 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Dialogs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs;
@@ -492,7 +495,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Events
                 listener.Subscribe<RoomClearedSignal>(_ => clears++);
 
                 Assert.That(npc.TryOpenDialog(), Is.True);
-                Assert.That(dialog.OpenLine, Is.EqualTo("Give me Give. Take Take."));
+                Assert.That(dialog.OpenLine, Is.EqualTo("Give me ZzNpcGive266. Take ZzNpcTake266."));
                 Assert.That(dialog.OpenOptions.Count, Is.EqualTo(2));
                 Assert.That(dialog.OpenOptions[0], Is.EqualTo(BoonSwapChoices.Accept));
                 Assert.That(dialog.OpenOptions[1], Is.EqualTo(BoonSwapChoices.Leave));
@@ -674,15 +677,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Events
             }
         }
 
-        private static StatUpgradeBoon CreateSwapBoon(string assetName, string displayName)
+        private static BoonTemplate CreateSwapBoon(string assetName, string displayName)
         {
-            var boon = ScriptableObject.CreateInstance<StatUpgradeBoon>();
+            _ = displayName;
+            var effect = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(effect, "statTarget", EffectStatTarget.MaximumHealth);
+            SetField(effect, "mode", ModifierStackingMode.Additive);
+            SetField(effect, "value", 1f);
+            var boon = ScriptableObject.CreateInstance<BoonTemplate>();
             boon.name = assetName;
-            SetField(boon, "displayName", displayName);
+            SetField(boon, "kind", BoonKind.StatUpgrade);
+            SetField(boon, "effects", new EffectTemplate[] { effect });
             return boon;
         }
 
-        private static CompositeOfferingPool CreateSwapPool(params StatUpgradeBoon[] boons)
+        private static CompositeOfferingPool CreateSwapPool(params BoonTemplate[] boons)
         {
             var provider = ScriptableObject.CreateInstance<StaticBoonProvider>();
             SetField(provider, "kind", BoonKind.StatUpgrade);
@@ -955,6 +964,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Events
             this.capabilities[typeof(IHasHealth)] = this;
             this.capabilities[typeof(ITakenBoons)] = new TakenBoonSet();
             this.capabilities[typeof(ITakenHeals)] = new TakenHealSet();
+            this.capabilities[typeof(IBoonInstances)] = new BoonInstanceSet();
         }
 
         public Health Health { get; }

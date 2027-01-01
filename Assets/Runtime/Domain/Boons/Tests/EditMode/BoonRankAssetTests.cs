@@ -22,12 +22,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         {
             var seen = new HashSet<string>();
             Check<RelicDefinition>(seen, unlistedRelic: true);
-            Check<StatUpgradeBoon>(seen, unlistedRelic: false);
-            Check<WeaponDamageBoon>(seen, unlistedRelic: false);
-            Check<AbilityCooldownBoon>(seen, unlistedRelic: false);
-            Check<MaxHealthBoon>(seen, unlistedRelic: false);
-            Check<EvolutionDefinition>(seen, unlistedRelic: false);
             Check<BoonTemplate>(seen, unlistedRelic: false);
+            Check<EvolutionDefinition>(seen, unlistedRelic: false);
 
             foreach (var name in BoonRankCatalog.Names)
             {
@@ -39,12 +35,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         public void EveryRunBoon_AssetNameMatchesDisplayName()
         {
             AssertNameMatches<RelicDefinition>();
-            AssertNameMatches<StatUpgradeBoon>();
-            AssertNameMatches<WeaponDamageBoon>();
-            AssertNameMatches<AbilityCooldownBoon>();
-            AssertNameMatches<MaxHealthBoon>();
-            AssertNameMatches<EvolutionDefinition>();
             AssertNameMatches<BoonTemplate>();
+            AssertNameMatches<EvolutionDefinition>();
         }
 
         [Test]

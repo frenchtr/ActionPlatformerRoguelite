@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Presentation
         {
             var originator = new GameObject(nameof(Presentation_CanBuildEffectAndConditionPayloads));
             var bank = originator.AddComponent<ConditionBank>();
-            var boon = ScriptableObject.CreateInstance<StatUpgradeBoon>();
+            var boon = ScriptableObject.CreateInstance<BoonTemplate>();
             boon.name = "presentation-boon";
             var effectPayload = new EffectPayload(
                 bank,
@@ -46,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Presentation
         {
             var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
-            var boon = ScriptableObject.CreateInstance<StatUpgradeBoon>();
+            var boon = ScriptableObject.CreateInstance<BoonTemplate>();
             boon.name = "presentation-upgrade";
             var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
             SetField(modify, "statTarget", EffectStatTarget.MaximumHealth);

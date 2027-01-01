@@ -22,12 +22,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
     public class ContentBoonPayloadTests
     {
         [Test]
-        public void StatUpgradeBoon_Apply_UsesNewPayloadPath()
+        public void BoonTemplate_Apply_UsesNewPayloadPathForStatEffects()
         {
             var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
             var modify = CreateMaxHealthModifier(25f);
-            var boon = ScriptableObject.CreateInstance<StatUpgradeBoon>();
+            var boon = ScriptableObject.CreateInstance<BoonTemplate>();
             boon.name = "payload-upgrade";
             SetField(boon, "effects", new EffectTemplate[] { modify });
 
@@ -42,14 +42,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void AbilityCooldownBoon_Apply_UsesNewPayloadPath()
+        public void BoonTemplate_Apply_UsesNewPayloadPathForCooldownEffects()
         {
             var loadout = new AbilityLoadout(3.5f);
             var host = new Host().With<IAbilityLoadout>(loadout);
             var modify = ScriptableObject.CreateInstance<ReduceAbilityCooldownEffectTemplate>();
             SetField(modify, "amount", 0.2f);
-            var boon = ScriptableObject.CreateInstance<AbilityCooldownBoon>();
+            var boon = ScriptableObject.CreateInstance<BoonTemplate>();
             boon.name = "payload-cooldown";
+            SetField(boon, "kind", BoonKind.AbilityUpgrade);
             SetField(boon, "effects", new EffectTemplate[] { modify });
 
             boon.Apply(host);

@@ -122,11 +122,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             Object.DestroyImmediate(go);
         }
 
-        private static StatUpgradeBoon CreateBoon(string id)
+        private static BoonTemplate CreateBoon(string id)
         {
-            var boon = ScriptableObject.CreateInstance<StatUpgradeBoon>();
+            var boon = ScriptableObject.CreateInstance<BoonTemplate>();
             boon.name = id;
-            SetField(boon, "displayName", id);
             return boon;
         }
 
