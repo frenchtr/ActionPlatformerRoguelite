@@ -46,8 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
             for (var i = 0; i < this.templates.Count; i++)
             {
-                if (ReferenceEquals(this.templates[i], template)
-                    || (this.templates[i] != null && this.templates[i].Id == template.Id))
+                if (ReferenceEquals(this.templates[i], template))
                 {
                     return;
                 }
@@ -111,7 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 var template = this.templates[i];
                 if (template != null)
                 {
-                    this.bank.Apply(template, this.gameObject);
+                    this.bank.Apply(template, this, this.gameObject);
                 }
             }
         }

@@ -205,7 +205,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            bank.Apply(condition, root.gameObject);
+            bank.Apply(condition, this, root.gameObject);
         }
 
         /// <summary>

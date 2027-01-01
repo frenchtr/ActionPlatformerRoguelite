@@ -6,7 +6,8 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
     /// <summary>
-    /// Holds <see cref="ICondition"/> instances for an entity and ticks their lifetimes.
+    /// Holds <see cref="ICondition"/> instances for an entity.
+    /// Owns the lifecycle clock and tick cadence. Conditions keep no timer.
     /// A template that persists until removed is ticked, but only leaves through remove, dispel, or clear.
     /// </summary>
     public sealed class ConditionBank : MonoBehaviour, IConditionBank
@@ -14,9 +15,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         [SerializeField]
         private ScriptableSignalBus signalBus;
 
+        [SerializeField]
+        private float tickCadence = 1f;
+
         private readonly List<ICondition> conditions = new();
+        private readonly Dictionary<ICondition, float> tickAccumulators = new();
 
         public IReadOnlyList<ICondition> Conditions => this.conditions;
+
+        /// <summary>
+        /// Default seconds between ticks when a template interval is missing.
+        /// </summary>
+        public float TickCadence => this.tickCadence > 0f ? this.tickCadence : 1f;
 
         private ISignalBus Bus => this.signalBus;
 
@@ -31,34 +41,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             }
         }
 
-        public void Apply(IConditionTemplate template, GameObject source)
+        public ICondition Apply(
+            IConditionTemplate template,
+            object source,
+            GameObject originator,
+            float magnitude = 1f)
         {
             if (template == null)
             {
-                return;
+                return null;
             }
 
-            var templateId = template.Id;
-            var currentCount = this.CountByTemplateId(templateId);
+            var currentCount = this.Count(template);
+            ICondition result = null;
 
             if (currentCount < template.MaxStacks)
             {
-                var condition = template.Create(source, this);
+                var condition = template.Create(source, originator, this, magnitude);
                 if (condition == null)
                 {
-                    return;
+                    return null;
                 }
 
                 this.conditions.Add(condition);
-                this.NotifyApplied(condition, source);
+                this.tickAccumulators[condition] = 0f;
+                this.NotifyApplied(condition);
+                result = condition;
+            }
+            else
+            {
+                result = this.FindFirst(template);
             }
 
             if (template.StackRefreshMode == ConditionStackRefreshMode.RefreshAll)
             {
-                this.RefreshAllDurations(templateId, template.Duration);
+                this.RefreshAllTimes(template, template.Duration);
             }
 
             this.PublishChanged();
+            return result;
         }
 
         public bool Remove(ICondition condition)
@@ -85,8 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 return false;
             }
 
-            var source = condition is Condition concrete ? concrete.Source : this.gameObject;
-            this.NotifyDispelled(condition, source);
+            this.NotifyDispelled(condition);
 
             if (this.conditions.IndexOf(condition) < 0)
             {
@@ -121,45 +141,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             for (var i = this.conditions.Count - 1; i >= 0; i--)
             {
                 var condition = this.conditions[i];
-                var source = condition is Condition concrete ? concrete.Source : this.gameObject;
                 if (PersistsUntilRemoved(condition))
                 {
-                    this.NotifyTicked(condition, source, deltaTime);
+                    this.AdvanceTicks(condition, deltaTime);
                     continue;
                 }
 
-                condition.RemainingDuration -= deltaTime;
-                this.NotifyTicked(condition, source, deltaTime);
-                if (condition.RemainingDuration > 0f)
+                condition.Time -= deltaTime;
+                this.AdvanceTicks(condition, deltaTime);
+                if (condition.Time > 0f)
                 {
                     continue;
                 }
 
-                this.NotifyExpired(condition, source);
+                this.NotifyExpired(condition);
                 this.RemoveAt(i, notify: true);
             }
         }
 
-        public void ArmLatestTick(string templateId, float bonusPerSecond)
+        public void ArmLatestTick(IConditionTemplate template, float bonus)
         {
-            if (string.IsNullOrEmpty(templateId) || bonusPerSecond == 0f)
+            if (template == null || bonus == 0f)
             {
                 return;
             }
 
             for (var i = this.conditions.Count - 1; i >= 0; i--)
             {
-                if (this.conditions[i] is Condition condition && condition.TemplateId == templateId)
+                if (this.conditions[i] is Condition condition
+                    && ReferenceEquals(condition.Template, template))
                 {
-                    condition.AddTickBonus(bonusPerSecond);
+                    condition.AddMagnitude(bonus);
                     return;
                 }
             }
         }
 
-        public int CountByTemplateId(string templateId)
+        public int Count(IConditionTemplate template)
         {
-            if (string.IsNullOrEmpty(templateId))
+            if (template == null)
             {
                 return 0;
             }
@@ -167,7 +187,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             var count = 0;
             for (var i = 0; i < this.conditions.Count; i++)
             {
-                if (this.conditions[i].TemplateId == templateId)
+                if (SameTemplate(this.conditions[i].Template, template))
                 {
                     count++;
                 }
@@ -181,26 +201,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.Tick(UnityEngine.Time.deltaTime);
         }
 
-        private void RefreshAllDurations(string templateId, float duration)
+        private void RefreshAllTimes(IConditionTemplate template, float duration)
         {
             for (var i = 0; i < this.conditions.Count; i++)
             {
                 var condition = this.conditions[i];
-                if (condition.TemplateId == templateId)
+                if (SameTemplate(condition.Template, template))
                 {
-                    condition.RemainingDuration = duration;
+                    condition.Time = duration;
                 }
             }
+        }
+
+        private void AdvanceTicks(ICondition condition, float deltaTime)
+        {
+            var interval = this.ResolveTickInterval(condition);
+            this.tickAccumulators.TryGetValue(condition, out var accumulator);
+            accumulator += deltaTime;
+            if (accumulator < interval)
+            {
+                this.tickAccumulators[condition] = accumulator;
+                return;
+            }
+
+            var ticks = Mathf.FloorToInt(accumulator / interval);
+            accumulator -= ticks * interval;
+            this.tickAccumulators[condition] = accumulator;
+            for (var tick = 0; tick < ticks; tick++)
+            {
+                this.NotifyTicked(condition, interval);
+            }
+        }
+
+        private float ResolveTickInterval(ICondition condition)
+        {
+            if (condition?.Template != null && condition.Template.TickInterval > 0f)
+            {
+                return condition.Template.TickInterval;
+            }
+
+            return this.TickCadence;
         }
 
         private void RemoveAt(int index, bool notify)
         {
             var condition = this.conditions[index];
             this.conditions.RemoveAt(index);
+            this.tickAccumulators.Remove(condition);
 
-            // Every exit calls OnRemoved: after OnExpired, after OnDispelled, or on its own for teardown.
-            var source = condition is Condition concrete ? concrete.Source : this.gameObject;
-            this.NotifyRemoved(condition, source);
+            // Every exit calls Remove: after Expire, after Dispel, or on its own for teardown.
+            this.NotifyRemoved(condition);
 
             if (notify)
             {
@@ -213,6 +263,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.Bus?.Publish(new ConditionBankChangedSignal { Bank = this });
         }
 
+        private ICondition FindFirst(IConditionTemplate template)
+        {
+            for (var i = 0; i < this.conditions.Count; i++)
+            {
+                if (SameTemplate(this.conditions[i].Template, template))
+                {
+                    return this.conditions[i];
+                }
+            }
+
+            return null;
+        }
+
         private static bool PersistsUntilRemoved(ICondition condition)
         {
             if (condition is Condition concrete)
@@ -220,7 +283,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 return concrete.StaysUntilRemoved;
             }
 
-            return condition?.Template is ConditionTemplate template && template.PersistsUntilRemoved;
+            return condition?.Template != null && condition.Template.PersistsUntilRemoved;
+        }
+
+        private static bool SameTemplate(IConditionTemplate left, IConditionTemplate right)
+        {
+            if (ReferenceEquals(left, right))
+            {
+                return true;
+            }
+
+            return left is Object leftObject
+                && right is Object rightObject
+                && leftObject == rightObject;
         }
 
         private ConditionPayload CreatePayload(float deltaTime)
@@ -228,29 +303,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             return new ConditionPayload(this, deltaTime);
         }
 
-        private void NotifyApplied(ICondition condition, GameObject source)
+        private void NotifyApplied(ICondition condition)
         {
-            condition.OnApplied(this.CreatePayload(0f));
+            condition.Apply(this.CreatePayload(0f));
         }
 
-        private void NotifyTicked(ICondition condition, GameObject source, float deltaTime)
+        private void NotifyTicked(ICondition condition, float deltaTime)
         {
-            condition.OnTicked(this.CreatePayload(deltaTime));
+            condition.Tick(this.CreatePayload(deltaTime));
         }
 
-        private void NotifyExpired(ICondition condition, GameObject source)
+        private void NotifyExpired(ICondition condition)
         {
-            condition.OnExpired(this.CreatePayload(0f));
+            condition.Expire(this.CreatePayload(0f));
         }
 
-        private void NotifyDispelled(ICondition condition, GameObject source)
+        private void NotifyDispelled(ICondition condition)
         {
-            condition.OnDispelled(this.CreatePayload(0f));
+            condition.Dispel(this.CreatePayload(0f));
         }
 
-        private void NotifyRemoved(ICondition condition, GameObject source)
+        private void NotifyRemoved(ICondition condition)
         {
-            condition.OnRemoved(this.CreatePayload(0f));
+            condition.Remove(this.CreatePayload(0f));
         }
     }
 }

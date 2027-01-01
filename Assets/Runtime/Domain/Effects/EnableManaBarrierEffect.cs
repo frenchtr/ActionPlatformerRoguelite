@@ -33,12 +33,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             var ratio = this.Payload.HasMagnitude ? this.Payload.Magnitude : DefaultAbsorptionRatio;
-            var templateId = this.conditionTemplate.Id;
             var conditions = bank.Conditions;
             for (var i = 0; i < conditions.Count; i++)
             {
                 if (conditions[i] is Condition existing
-                    && existing.TemplateId == templateId)
+                    && ReferenceEquals(existing.Template, this.conditionTemplate))
                 {
                     existing.ArmSpendManaUntilRemoved();
                     existing.SetAbsorptionRatio(ratio);
@@ -46,18 +45,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 }
             }
 
-            var source = bank is Component component ? component.gameObject : null;
-            var before = bank.Conditions.Count;
-            bank.Apply(this.conditionTemplate, source);
-
-            conditions = bank.Conditions;
-            for (var i = before; i < conditions.Count; i++)
+            var originator = bank is Component component ? component.gameObject : null;
+            var applied = bank.Apply(
+                this.conditionTemplate,
+                this.SourceObject,
+                originator,
+                this.Payload.Magnitude);
+            if (applied is Condition condition)
             {
-                if (conditions[i] is Condition condition)
-                {
-                    condition.ArmSpendManaUntilRemoved();
-                    condition.SetAbsorptionRatio(ratio);
-                }
+                condition.ArmSpendManaUntilRemoved();
+                condition.SetAbsorptionRatio(ratio);
             }
         }
     }

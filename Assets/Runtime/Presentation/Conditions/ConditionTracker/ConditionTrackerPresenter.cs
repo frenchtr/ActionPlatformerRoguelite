@@ -9,9 +9,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
         private readonly IConditionTrackerView view;
         private readonly ISignalBus signalBus;
         private readonly IConditionBank bank;
-        private readonly List<string> positiveOrder = new();
-        private readonly List<string> negativeOrder = new();
-        private readonly Dictionary<string, Group> groups = new();
+        private readonly List<IConditionTemplate> positiveOrder = new();
+        private readonly List<IConditionTemplate> negativeOrder = new();
+        private readonly Dictionary<IConditionTemplate, Group> groups = new();
 
         public ConditionTrackerPresenter(IConditionTrackerView view, ISignalBus signalBus, IConditionBank bank)
         {
@@ -56,13 +56,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
                         continue;
                     }
 
-                    if (!this.groups.TryGetValue(condition.TemplateId, out var group))
+                    if (!this.groups.TryGetValue(template, out var group))
                     {
                         group = new Group(template);
-                        this.groups.Add(condition.TemplateId, group);
+                        this.groups.Add(template, group);
                     }
 
-                    group.Add(condition.RemainingDuration);
+                    group.Add(condition.Time);
                 }
             }
 
@@ -76,7 +76,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
                 this.Build(this.negativeOrder));
         }
 
-        private List<ConditionIconState> Build(List<string> order)
+        private List<ConditionIconState> Build(List<IConditionTemplate> order)
         {
             var icons = new List<ConditionIconState>(order.Count);
             for (var i = 0; i < order.Count; i++)
@@ -88,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
 
                 var template = group.Template;
                 icons.Add(new ConditionIconState(
-                    order[i],
+                    template.Id,
                     template.Icon,
                     group.Count,
                     group.Soonest,
@@ -99,8 +99,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
         }
 
         private static void Retain(
-            List<string> order,
-            Dictionary<string, Group> groups,
+            List<IConditionTemplate> order,
+            Dictionary<IConditionTemplate, Group> groups,
             ConditionPolarity side)
         {
             for (var i = order.Count - 1; i >= 0; i--)
@@ -113,7 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
         }
 
         private static void AppendNew(
-            List<string> order,
+            List<IConditionTemplate> order,
             IReadOnlyList<ICondition> conditions,
             ConditionPolarity side)
         {
@@ -131,18 +131,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
                     continue;
                 }
 
-                if (!order.Contains(condition.TemplateId))
+                if (!order.Contains(template))
                 {
-                    order.Add(condition.TemplateId);
+                    order.Add(template);
                 }
             }
         }
 
         private static bool IsTracked(ICondition condition, IConditionTemplate template)
         {
-            return template != null
-                && !template.Hidden
-                && !string.IsNullOrEmpty(condition.TemplateId);
+            return condition != null
+                && template != null
+                && !template.Hidden;
         }
 
         private sealed class Group
