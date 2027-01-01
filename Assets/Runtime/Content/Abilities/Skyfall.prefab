@@ -157,15 +157,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.SkyfallDelivery
   leapDuration: 0.18
+  leapHeight: 10
+  markLeadDistance: 2
   aimDuration: 1
-  landHold: 0.68
+  landHold: 0.22
   aimSlideSpeed: 12
-  plungeHeight: 8
+  plungeHeight: 12
   plungeStartSpeed: 72
   plungeAccel: 28
   impactRadius: 2.8
   impactHeightOffset: 0.5
-  kickForce: 1
+  kickForce: 1.8
   arenaFallbackHalfWidth: 14
   arenaEdgePadding: 0.5
   wallProbeHeight: 1
@@ -217,7 +219,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.SkyfallFeedbackEffect
   markColor: {r: 0.45, g: 0.8, b: 1, a: 0.9}
   pulseColor: {r: 0.55, g: 0.88, b: 1, a: 0.6}
-  markRadius: 0.9
   pulseDuration: 0.35
   squashScaleY: 0.72
   squashDuration: 0.18

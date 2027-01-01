@@ -53,18 +53,18 @@ Pulse and Arc are retired once Skyfall, Grapple, Shadowstep, and Flickering Walt
 
 Fantasy: leap out of the fight, mark the ground, and come down like a held superhero landing.
 
-1. Cast. The player vanishes with i-frames and stays inside the arena.
-2. A landing mark appears on the ground. Left and right slide that mark along the ground surface.
-3. The camera follows the mark.
+1. Cast. Camera follow moves onto a mark anchor that starts at the player and travels to the landing mark, so Cinemachine damping carries the shot across. The player launches up and across toward the mark with i-frames, vanishes, and stays inside the arena.
+2. A landing mark appears on the ground slightly ahead in facing. Left and right slide that mark along the ground surface.
+3. The camera stays on the mark through aim and plunge.
 4. After a short delay the player appears above the mark. Control of the mark ends. The player plunges, accelerating on an exponential curve.
 5. Impact is a held landing: fall pose, squash on the visual only, an expanding pulse sphere, and a camera kick.
 6. The pulse damages foes in radius and launches them away on a slower, readable arc while the landing pose is held.
-7. Collision and control return only after the player is grounded and the land pose finishes.
+7. Collision and control return as the slam shake is nearly settled.
 8. If the cast is interrupted, leftover marks, camera follow, hidden visuals, i-frames, and collision restore with the player.
 
-Skyfall takes camera follow during aim and plunge, then restores the player camera.
+Skyfall changes the Cinemachine Follow target from cast, keeps that follow on the landing mark through aim and plunge, then restores the player follow.
 
-Prototype-tuned starting values: leap `0.18s`, aim `1s`, plunge height `8`, plunge start speed `72`, plunge accel `28`, impact radius `2.8`, damage `55`, knock distance `3.2`, knock time `0.62s`, knock height `1.45`, land hold `0.68s`.
+Prototype-tuned starting values: leap `0.18s`, leap height `10`, mark lead `2`, aim `1s`, plunge height `12`, plunge start speed `72`, plunge accel `28`, impact radius `2.8` (the landing mark matches it), damage `55`, knock distance `3.2`, knock time `0.62s`, knock height `1.45`, land hold `0.22s`, camera kick `1.8`.
 
 ---
 
