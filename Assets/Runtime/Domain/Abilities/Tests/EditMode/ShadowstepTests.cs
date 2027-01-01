@@ -230,6 +230,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepDelivery>(), Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepCamoVisual>(), Is.Not.Null);
             Assert.That(
+                entry.AbilityPrefab.GetComponent<ShadowstepCamoVisual>().CloakMaterial,
+                Is.Not.Null);
+            Assert.That(
                 entry.AbilityPrefab.GetComponent<ShadowstepStageCost>().StageOneCooldown,
                 Is.EqualTo(StageOneCooldown).Within(0.001f));
             var delivery = entry.AbilityPrefab.GetComponent<ShadowstepDelivery>();

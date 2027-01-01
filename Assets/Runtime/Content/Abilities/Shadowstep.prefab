@@ -150,7 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Presentation::TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.ShadowstepCamoVisual
   controller: {fileID: 5292000000000000008}
-  camoVisual: {fileID: 0}
+  cloakMaterial: {fileID: 2100000, guid: 5292a0000000000ca1b2c3d4e5f6780c, type: 2}
 --- !u!114 &5292000000000000010
 MonoBehaviour:
   m_ObjectHideFlags: 0
