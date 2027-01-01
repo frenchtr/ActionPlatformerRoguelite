@@ -12,12 +12,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.amount = amount;
         }
 
-        public HealEffect(EffectSituation situation, float amount)
-            : base(situation)
-        {
-            this.amount = amount;
-        }
-
         protected override void InvokeEffect()
         {
             if (this.amount == 0f)

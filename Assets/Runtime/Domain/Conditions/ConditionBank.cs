@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -229,70 +228,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             return new ConditionPayload(this, deltaTime);
         }
 
-        private EffectContext CreateContext(GameObject source, ICondition condition, float deltaTime)
-        {
-            return new EffectContext
-            {
-                Source = source != null ? source : this.gameObject,
-                Target = this,
-                DeltaTime = deltaTime,
-                Condition = condition,
-            };
-        }
-
         private void NotifyApplied(ICondition condition, GameObject source)
         {
-            if (condition is Condition concrete)
-            {
-                concrete.OnApplied(this.CreatePayload(0f));
-                return;
-            }
-
-            condition.OnApplied(this.CreateContext(source, condition, 0f));
+            condition.OnApplied(this.CreatePayload(0f));
         }
 
         private void NotifyTicked(ICondition condition, GameObject source, float deltaTime)
         {
-            if (condition is Condition concrete)
-            {
-                concrete.OnTicked(this.CreatePayload(deltaTime));
-                return;
-            }
-
-            condition.OnTicked(this.CreateContext(source, condition, deltaTime));
+            condition.OnTicked(this.CreatePayload(deltaTime));
         }
 
         private void NotifyExpired(ICondition condition, GameObject source)
         {
-            if (condition is Condition concrete)
-            {
-                concrete.OnExpired(this.CreatePayload(0f));
-                return;
-            }
-
-            condition.OnExpired(this.CreateContext(source, condition, 0f));
+            condition.OnExpired(this.CreatePayload(0f));
         }
 
         private void NotifyDispelled(ICondition condition, GameObject source)
         {
-            if (condition is Condition concrete)
-            {
-                concrete.OnDispelled(this.CreatePayload(0f));
-                return;
-            }
-
-            condition.OnDispelled(this.CreateContext(source, condition, 0f));
+            condition.OnDispelled(this.CreatePayload(0f));
         }
 
         private void NotifyRemoved(ICondition condition, GameObject source)
         {
-            if (condition is Condition concrete)
-            {
-                concrete.OnRemoved(this.CreatePayload(0f));
-                return;
-            }
-
-            condition.OnRemoved(this.CreateContext(source, condition, 0f));
+            condition.OnRemoved(this.CreatePayload(0f));
         }
     }
 }

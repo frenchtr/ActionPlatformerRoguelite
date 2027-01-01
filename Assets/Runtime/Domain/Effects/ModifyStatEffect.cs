@@ -23,20 +23,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.group = group ?? new PriorityModifierGroup(0);
         }
 
-        public ModifyStatEffect(
-            EffectSituation situation,
-            EffectStatTarget statTarget,
-            ModifierStackingMode mode,
-            float value,
-            IModifierGroup group)
-            : base(situation)
-        {
-            this.statTarget = statTarget;
-            this.mode = mode;
-            this.value = value;
-            this.group = group ?? new PriorityModifierGroup(0);
-        }
-
         protected override void InvokeEffect()
         {
             var stat = EffectStatResolver.ResolveStat(this.Host, this.statTarget);

@@ -14,13 +14,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.manaAmount = manaAmount;
         }
 
-        public RegisterSustainOnWeaponHitEffect(EffectSituation situation, float healthAmount, float manaAmount)
-            : base(situation)
-        {
-            this.healthAmount = healthAmount;
-            this.manaAmount = manaAmount;
-        }
-
         protected override void InvokeEffect()
         {
             var relay = this.Host.SustainOnWeaponHitRelay;

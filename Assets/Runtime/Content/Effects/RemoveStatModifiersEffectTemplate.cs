@@ -13,9 +13,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public EffectStatTarget StatTarget => this.statTarget;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectPayload payload)
         {
-            return new RemoveStatModifiersEffect(situation, this.statTarget);
+            return new RemoveStatModifiersEffect(payload, this.statTarget);
         }
     }
 }

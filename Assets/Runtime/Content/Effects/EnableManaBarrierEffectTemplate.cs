@@ -16,9 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public ConditionTemplate ConditionTemplate => this.conditionTemplate;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectPayload payload)
         {
-            return new EnableManaBarrierEffect(situation, this.ResolveCondition());
+            return new EnableManaBarrierEffect(payload, this.ResolveCondition());
         }
 
         private ConditionTemplate ResolveCondition()

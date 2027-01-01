@@ -24,13 +24,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.amount = amount;
         }
 
-        public AdjustDashTuningEffect(EffectSituation situation, DashTuningField field, float amount)
-            : base(situation)
-        {
-            this.field = field;
-            this.amount = amount;
-        }
-
         protected override void InvokeEffect()
         {
             var tuning = this.Host.DashTuning;

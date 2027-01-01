@@ -31,13 +31,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float Value => this.value;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectPayload payload)
         {
             IModifierGroup group = this.modifierGroup != null
                 ? this.modifierGroup
                 : new PriorityModifierGroup(this.fallbackGroupPriority);
 
-            return new ModifyStatEffect(situation, this.statTarget, this.mode, this.value, group);
+            return new ModifyStatEffect(payload, this.statTarget, this.mode, this.value, group);
         }
     }
 }

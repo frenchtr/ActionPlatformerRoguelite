@@ -12,12 +12,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.amount = amount;
         }
 
-        public AddTapDamageFractionEffect(EffectSituation situation, float amount)
-            : base(situation)
-        {
-            this.amount = amount;
-        }
-
         protected override void InvokeEffect()
         {
             this.Host.BowScalars?.AddTapDamageFraction(this.amount);

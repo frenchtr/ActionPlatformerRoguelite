@@ -18,9 +18,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectPayload payload)
         {
-            return new AddBoonMagnitudeEffect(situation, this.key, this.amount);
+            return new AddBoonMagnitudeEffect(payload, this.key, this.amount);
         }
     }
 }

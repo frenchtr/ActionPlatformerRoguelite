@@ -53,21 +53,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.ArmChill();
         }
 
-        public void OnApplied(EffectContext context)
-        {
-            this.OnApplied(ToPayload(context));
-        }
-
         public void OnTicked(ConditionPayload payload)
         {
             this.RunEffects(this.template?.OnTickedEffects, payload);
             this.TryRegisterMitigator();
             this.TickDamage(payload);
-        }
-
-        public void OnTicked(EffectContext context)
-        {
-            this.OnTicked(ToPayload(context));
         }
 
         internal void AddTickBonus(float amount)
@@ -109,19 +99,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.RunEffects(this.template?.OnExpiredEffects, payload);
         }
 
-        public void OnExpired(EffectContext context)
-        {
-            this.OnExpired(ToPayload(context));
-        }
-
         public void OnDispelled(ConditionPayload payload)
         {
             this.RunEffects(this.template?.OnDispelledEffects, payload);
-        }
-
-        public void OnDispelled(EffectContext context)
-        {
-            this.OnDispelled(ToPayload(context));
         }
 
         public void OnRemoved(ConditionPayload payload)
@@ -129,11 +109,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.UnregisterMitigator();
             this.ClearChill();
             this.RunEffects(this.template?.OnRemovedEffects, payload);
-        }
-
-        public void OnRemoved(EffectContext context)
-        {
-            this.OnRemoved(ToPayload(context));
         }
 
         private void TickDamage(ConditionPayload payload)
@@ -266,7 +241,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 return;
             }
 
-            var effectPayload = EffectPayloadAdapter.FromCondition(payload, this, this.Source);
+            var source = EffectSource.FromCondition(this);
+            var effectPayload = new EffectPayload(
+                EffectHosts.ForObject(payload.Subject),
+                source,
+                this.Source,
+                magnitude: 1f,
+                deltaTime: payload.DeltaTime);
             for (var i = 0; i < templates.Length; i++)
             {
                 var effectTemplate = templates[i];
@@ -277,11 +258,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
                 effectTemplate.Create(effectPayload)?.Invoke();
             }
-        }
-
-        private static ConditionPayload ToPayload(EffectContext context)
-        {
-            return new ConditionPayload(context.Target, context.DeltaTime);
         }
     }
 }

@@ -42,8 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Homes
                         {
                             new EffectsGrants().Apply(
                                 upgrade.Effects,
-                                EffectHosts.ForHealth(health),
-                                upgrade);
+                                EffectPayloads.From(EffectHosts.ForHealth(health), upgrade));
                         }
 
                         break;

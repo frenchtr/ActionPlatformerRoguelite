@@ -10,12 +10,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.statTarget = statTarget;
         }
 
-        public RemoveStatModifiersEffect(EffectSituation situation, EffectStatTarget statTarget)
-            : base(situation)
-        {
-            this.statTarget = statTarget;
-        }
-
         protected override void InvokeEffect()
         {
             if (this.SourceObject == null)
