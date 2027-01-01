@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
@@ -236,6 +237,52 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges));
             Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Cost.IsCloaked, Is.True);
+        }
+
+        [Test]
+        public void KillingVeil_StrikeKill_Recloaks()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var rules = rig.Owner.AddComponent<BoonRulesBehaviour>();
+            rules.Grant(BoonRuleId.KillingVeil, 0f, 0f);
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            enemy.Health.TakeDamage(null, 90f, null);
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(enemy.Health.IsDead, Is.True);
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges));
+        }
+
+        [Test]
+        public void QuietBlade_Strike_KeepsTheCloak()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var rules = rig.Owner.AddComponent<BoonRulesBehaviour>();
+            rules.Grant(BoonRuleId.QuietBlade, 0f, 0f);
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+        }
+
+        [Test]
+        public void SecondShade_AddsACharge()
+        {
+            var rig = this.CreateRig(1);
+            var rules = rig.Owner.AddComponent<BoonRulesBehaviour>();
+            rules.Grant(BoonRuleId.SecondShade, 0f, 0f);
+            Assert.That(rig.Charges.MaxCharges, Is.EqualTo(MaxCharges + 1));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges + 1));
         }
 
         [Test]
