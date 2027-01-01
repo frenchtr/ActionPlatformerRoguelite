@@ -109,6 +109,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         }
 
         [Test]
+        public void AbilityBoons_AreInTheRelicPool()
+        {
+            var provider = AssetDatabase.LoadAssetAtPath<RelicBoonProvider>(
+                "Assets/Runtime/Content/Boons/Relics/Relic Offering Provider.asset");
+            Assert.That(provider, Is.Not.Null);
+            AssertPoolContains(provider, "Umbral Cut");
+            AssertPoolContains(provider, "Nightblade");
+            AssertPoolContains(provider, "First Cut");
+            AssertPoolContains(provider, "Cull");
+            AssertPoolContains(provider, "Marked for Death");
+            AssertPoolContains(provider, "Killing Veil");
+            AssertPoolContains(provider, "Quiet Blade");
+            AssertPoolContains(provider, "Second Shade");
+            AssertPoolContains(provider, "Hangman's Pull");
+            AssertPoolContains(provider, "Iron Shackle");
+            AssertPoolContains(provider, "No Escape");
+            AssertPoolContains(provider, "Come Along");
+            AssertPoolContains(provider, "Public Execution");
+            AssertPoolContains(provider, "Line Breaker");
+            AssertPoolContains(provider, "Close Quarters");
+            AssertPoolContains(provider, "Killing Drop");
+            AssertPoolContains(provider, "Crater");
+            AssertPoolContains(provider, "Aftershock");
+            AssertPoolContains(provider, "Scatter");
+            AssertPoolContains(provider, "Hero's Return");
+            AssertPoolContains(provider, "Ground Zero");
+            AssertPoolContains(provider, "Drop Zone");
+            AssertPoolContains(provider, "Waltz Opener");
+            AssertPoolContains(provider, "Encore");
+            AssertPoolContains(provider, "Crescendo");
+            AssertPoolContains(provider, "Full Card");
+            AssertPoolContains(provider, "Last Step");
+            AssertPoolContains(provider, "Needlework");
+            AssertPoolContains(provider, "Solo Turn");
+            AssertPoolContains(provider, "Thunderhead");
+            AssertPoolContains(provider, "Long Roll");
+            AssertPoolContains(provider, "Forked Lightning");
+            AssertPoolContains(provider, "Conductor");
+            AssertPoolContains(provider, "Distant Thunder");
+            AssertPoolContains(provider, "Cloudburst");
+            AssertPoolContains(provider, "Afterclap");
+        }
+
+        [Test]
         public void ManaBarrier_EnablesAuthoredCondition()
         {
             var relic = Load("Aegis.asset");
@@ -121,6 +165,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(
                 AssetDatabase.GetAssetPath(barrier.ConditionTemplate),
                 Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Mana Barrier.asset"));
+        }
+
+        private static void AssertPoolContains(RelicBoonProvider provider, string displayName)
+        {
+            for (var i = 0; i < provider.Relics.Count; i++)
+            {
+                if (provider.Relics[i] != null && provider.Relics[i].DisplayName == displayName)
+                {
+                    return;
+                }
+            }
+
+            Assert.Fail(displayName + " is missing from the relic pool");
         }
 
         private static RelicDefinition Load(string fileName)

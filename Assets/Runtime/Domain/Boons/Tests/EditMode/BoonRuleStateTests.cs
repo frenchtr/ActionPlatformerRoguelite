@@ -6,6 +6,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using UnityEditor;
 using UnityEngine;
@@ -139,6 +141,308 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
+        public void UmbralCut_TriplesCloakedHitsAndHalvesTheRest()
+        {
+            var state = ShadowstepState(BoonRuleId.UmbralCut);
+            var cloaked = Hit(10f);
+            cloaked.IsCloaked = true;
+            cloaked.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            var visible = Hit(10f);
+            visible.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            Assert.That(state.ModifyWeaponHit(cloaked, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(visible, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+        }
+
+        [Test]
+        public void Nightblade_TriplesShadowstepStrikes()
+        {
+            var state = ShadowstepState(BoonRuleId.Nightblade);
+            var strike = Hit(10f);
+            strike.FromShadowstepStrike = true;
+            strike.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            var swing = Hit(10f);
+            swing.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            Assert.That(state.ModifyWeaponHit(strike, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(swing, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+        }
+
+        [Test]
+        public void FirstCut_TriplesTheOpeningHitOnEachEnemy()
+        {
+            var state = ShadowstepState(BoonRuleId.FirstCut);
+            var firstEnemy = new FakeTarget(100f);
+            var secondEnemy = new FakeTarget(100f);
+            var first = Hit(10f);
+            first.Target = firstEnemy;
+            first.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            var again = Hit(10f);
+            again.Target = firstEnemy;
+            again.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            var other = Hit(10f);
+            other.Target = secondEnemy;
+            other.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            Assert.That(state.ModifyWeaponHit(first, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(again, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(other, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
+        }
+
+        [Test]
+        public void Cull_DoublesHitsOnHealthyEnemies()
+        {
+            var state = ShadowstepState(BoonRuleId.Cull);
+            var healthy = Hit(10f);
+            healthy.TargetHealthFraction = 0.8f;
+            healthy.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            var wounded = Hit(10f);
+            wounded.TargetHealthFraction = 0.4f;
+            wounded.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            Assert.That(state.ModifyWeaponHit(healthy, new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(wounded, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+        }
+
+        [Test]
+        public void MarkedForDeath_DoublesTheMarkedEnemyAndRemakesOnKill()
+        {
+            var state = ShadowstepState(BoonRuleId.MarkedForDeath);
+            var marked = new FakeTarget(100f);
+            var other = new FakeTarget(100f);
+            var actions = new RecordingActions { NextEnemy = marked };
+            var markedHit = Hit(10f);
+            markedHit.Target = marked;
+            var otherHit = Hit(10f);
+            otherHit.Target = other;
+            Assert.That(state.ModifyWeaponHit(markedHit, actions), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.DeathMark, Is.SameAs(marked));
+            Assert.That(state.ModifyWeaponHit(otherHit, actions), Is.EqualTo(5f).Within(0.001f));
+
+            marked.HealthModel.Spend(null, 100f);
+            actions.NextEnemy = other;
+            state.OnKill(marked, false, actions);
+            Assert.That(state.DeathMark, Is.SameAs(other));
+            var next = Hit(10f);
+            next.Target = other;
+            Assert.That(state.ModifyWeaponHit(next, actions), Is.EqualTo(20f).Within(0.001f));
+        }
+
+        [Test]
+        public void HangmansPull_TriplesGrappleArrivalHits()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.HangmansPull, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Grapple);
+            var arrival = Hit(10f);
+            arrival.FromGrappleStrike = true;
+            arrival.EquippedAbilityId = SignatureAbilityIds.Grapple;
+            var swing = Hit(10f);
+            swing.EquippedAbilityId = SignatureAbilityIds.Grapple;
+            Assert.That(state.ModifyWeaponHit(arrival, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(swing, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+        }
+
+        [Test]
+        public void KillingDrop_DoublesSkyfallHitsOnHealthyEnemies()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.KillingDrop, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Skyfall);
+            var healthy = new FakeTarget(100f, 80f);
+            var wounded = new FakeTarget(100f, 40f);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, healthy, false, new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, wounded, false, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+        }
+
+        [Test]
+        public void WaltzOpener_TriplesTheFirstWaltzHitOnEachEnemy()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.WaltzOpener, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.FlickeringWaltz);
+            var enemy = new FakeTarget(100f);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+        }
+
+        [Test]
+        public void Thunderhead_TriplesTheFirstEnemyInTheRoll()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.Thunderhead, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.RollingThunder);
+            state.BeginAbility(1f, new BoonActions());
+            var first = new FakeTarget(100f);
+            var second = new FakeTarget(100f);
+            Assert.That(state.ModifyAbilityHit(10f, 2, 1f, 1f, first, false, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 2, 1f, 1f, second, false, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+        }
+
+        [Test]
+        public void NoEscape_DoublesWeaponHitsOnStunnedEnemies()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.NoEscape, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Grapple);
+            var stunned = Hit(10f);
+            stunned.EquippedAbilityId = SignatureAbilityIds.Grapple;
+            stunned.TargetIsStunned = true;
+            var free = Hit(10f);
+            free.EquippedAbilityId = SignatureAbilityIds.Grapple;
+            Assert.That(state.ModifyWeaponHit(stunned, new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(free, new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+        }
+
+        [Test]
+        public void CloseQuarters_BoostsFollowUpWeaponHitsAfterAGrappleArrival()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.CloseQuarters, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Grapple);
+            var arrival = Hit(10f);
+            arrival.FromGrappleStrike = true;
+            arrival.EquippedAbilityId = SignatureAbilityIds.Grapple;
+            var followUp = Hit(10f);
+            followUp.EquippedAbilityId = SignatureAbilityIds.Grapple;
+            Assert.That(state.ModifyWeaponHit(arrival, new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(followUp, new BoonActions()), Is.EqualTo(16f).Within(0.001f));
+        }
+
+        [Test]
+        public void Aftershock_RewardsCrowdedSkyfallLandings()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.Aftershock, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Skyfall);
+            var enemy = new FakeTarget(100f);
+            Assert.That(state.ModifyAbilityHit(10f, 2, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(16f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(7f).Within(0.001f));
+        }
+
+        [Test]
+        public void GroundZero_RewardsALoneSkyfallTarget()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.GroundZero, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Skyfall);
+            var enemy = new FakeTarget(100f);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 3, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(6f).Within(0.001f));
+        }
+
+        [Test]
+        public void DropZone_DoublesWeaponHitsJustAfterSkyfallLands()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.DropZone, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Skyfall);
+            var before = Hit(10f);
+            before.EquippedAbilityId = SignatureAbilityIds.Skyfall;
+            Assert.That(state.ModifyWeaponHit(before, new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+            state.NoteSkyfallLand();
+            var after = Hit(10f);
+            after.EquippedAbilityId = SignatureAbilityIds.Skyfall;
+            Assert.That(state.ModifyWeaponHit(after, new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+        }
+
+        [Test]
+        public void Crescendo_GrowsAcrossWaltzStrikes()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.Crescendo, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.FlickeringWaltz);
+            state.BeginAbility(1f, new BoonActions());
+            var enemy = new FakeTarget(100f);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(11.2f).Within(0.001f));
+        }
+
+        [Test]
+        public void LastStep_TriplesTheFinalWaltzStrike()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.LastStep, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.FlickeringWaltz);
+            var enemy = new FakeTarget(100f);
+            state.NoteWaltzStrike(2, false);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(7.5f).Within(0.001f));
+            state.NoteWaltzStrike(2, true);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
+        }
+
+        [Test]
+        public void SoloTurn_DoublesAOneEnemyWaltz()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.SoloTurn, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.FlickeringWaltz);
+            var enemy = new FakeTarget(100f);
+            state.NoteWaltzStrike(1, true);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            state.NoteWaltzStrike(3, false);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(7f).Within(0.001f));
+        }
+
+        [Test]
+        public void Conductor_GrowsWithUniqueThunderTargets()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.Conductor, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.RollingThunder);
+            state.BeginAbility(1f, new BoonActions());
+            var first = new FakeTarget(100f);
+            var second = new FakeTarget(100f);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, first, false, new BoonActions()), Is.EqualTo(12f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, second, false, new BoonActions()), Is.EqualTo(14f).Within(0.001f));
+        }
+
+        [Test]
+        public void DistantThunder_GrowsAcrossTheRoll()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.DistantThunder, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.RollingThunder);
+            state.BeginAbility(1f, new BoonActions());
+            var first = new FakeTarget(100f);
+            var second = new FakeTarget(100f);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, first, false, new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, second, false, new BoonActions()), Is.EqualTo(11f).Within(0.001f));
+        }
+
+        [Test]
+        public void Cloudburst_BoostsEveryThunderHit()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.Cloudburst, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.RollingThunder);
+            var enemy = new FakeTarget(100f);
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, enemy, false, new BoonActions()), Is.EqualTo(15f).Within(0.001f));
+        }
+
+        [Test]
+        public void PublicExecution_ReadiesGrappleAfterAnArrivalKill()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.PublicExecution, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Grapple);
+            var arrival = Hit(10f);
+            arrival.FromGrappleStrike = true;
+            arrival.EquippedAbilityId = SignatureAbilityIds.Grapple;
+            state.ModifyWeaponHit(arrival, new BoonActions());
+            var actions = new RecordingActions();
+            state.OnKill(new FakeTarget(100f), false, actions);
+            Assert.That(actions.Readied, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void HerosReturn_ReadiesSkyfallAfterASkyfallKill()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.HerosReturn, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Skyfall);
+            var actions = new RecordingActions();
+            state.OnKill(new FakeTarget(100f), true, actions);
+            Assert.That(actions.Readied, Is.EqualTo(1));
+        }
+
+        [Test]
         public void FullDraw_StopsBelowAFreeFullDamageTap()
         {
             var shot = new GameObject("shot").AddComponent<BowShot>();
@@ -147,9 +451,70 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             Object.DestroyImmediate(shot.gameObject);
         }
 
+        private static BoonRuleState ShadowstepState(BoonRuleId rule)
+        {
+            var state = new BoonRuleState();
+            state.Grant(rule, 0f, 0f);
+            state.NoteEquippedAbility(SignatureAbilityIds.Shadowstep);
+            return state;
+        }
+
         private sealed class MarkedTarget : IHasHealth
         {
             public IHealth Health => null;
+        }
+
+        private sealed class FakeTarget : IHasHealth
+        {
+            public FakeTarget(float maximum, float current = -1f)
+            {
+                this.HealthModel = new FakeHealth(maximum, current < 0f ? maximum : current);
+            }
+
+            public FakeHealth HealthModel { get; }
+
+            public IHealth Health => this.HealthModel;
+        }
+
+        private sealed class FakeHealth : IHealth
+        {
+            public FakeHealth(float maximum, float current)
+            {
+                this.MaximumStat = new Stat { Base = maximum };
+                this.CurrentStat = new Stat { Base = current };
+            }
+
+            public Stat CurrentStat { get; }
+
+            public Stat MaximumStat { get; }
+
+            public IStat Current => this.CurrentStat;
+
+            public IStat Maximum => this.MaximumStat;
+
+            public void TakeDamage(IDamageSource source, float amount, IDamageType type)
+            {
+                this.Spend(null, amount);
+            }
+
+            public void Spend(IHealthSpendSource source, float amount)
+            {
+                this.CurrentStat.Base = Mathf.Max(0f, this.CurrentStat.Base - amount);
+            }
+
+            public void NotifySpendRejected(IHealthSpendSource source)
+            {
+            }
+
+            public void Heal(IHealingSource source, float amount)
+            {
+                this.CurrentStat.Base = Mathf.Min(this.MaximumStat.Value, this.CurrentStat.Base + amount);
+            }
+
+            public void Reset()
+            {
+                this.CurrentStat.Base = this.MaximumStat.Value;
+            }
         }
 
         private sealed class RecordingActions : BoonActions
@@ -157,6 +522,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             public bool Pay = true;
             public float Healed;
             public bool Sealed;
+            public IHasHealth NextEnemy;
+            public int Readied;
 
             public override bool SpendMana(float amount)
             {
@@ -171,6 +538,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             public override void SealAbility()
             {
                 this.Sealed = true;
+            }
+
+            public override IHasHealth PickRandomEnemy()
+            {
+                return this.NextEnemy;
+            }
+
+            public override void ReadyAbility()
+            {
+                this.Readied++;
             }
         }
     }
@@ -234,6 +611,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [TestCase("Stalwart", 57)]
         [TestCase("Desecration", 58)]
         [TestCase("Juggernaut", 59)]
+        [TestCase("Umbral Cut", 60)]
+        [TestCase("Nightblade", 61)]
+        [TestCase("First Cut", 62)]
+        [TestCase("Cull", 63)]
+        [TestCase("Marked for Death", 64)]
+        [TestCase("Hangman's Pull", 65)]
+        [TestCase("Killing Drop", 66)]
+        [TestCase("Waltz Opener", 67)]
+        [TestCase("Thunderhead", 68)]
+        [TestCase("Killing Veil", 69)]
+        [TestCase("Quiet Blade", 70)]
+        [TestCase("Second Shade", 71)]
+        [TestCase("Iron Shackle", 72)]
+        [TestCase("No Escape", 73)]
+        [TestCase("Come Along", 74)]
+        [TestCase("Public Execution", 75)]
+        [TestCase("Line Breaker", 76)]
+        [TestCase("Close Quarters", 77)]
+        [TestCase("Crater", 78)]
+        [TestCase("Aftershock", 79)]
+        [TestCase("Scatter", 80)]
+        [TestCase("Hero's Return", 81)]
+        [TestCase("Ground Zero", 82)]
+        [TestCase("Drop Zone", 83)]
+        [TestCase("Encore", 84)]
+        [TestCase("Crescendo", 85)]
+        [TestCase("Full Card", 86)]
+        [TestCase("Last Step", 87)]
+        [TestCase("Needlework", 88)]
+        [TestCase("Solo Turn", 89)]
+        [TestCase("Long Roll", 90)]
+        [TestCase("Forked Lightning", 91)]
+        [TestCase("Conductor", 92)]
+        [TestCase("Distant Thunder", 93)]
+        [TestCase("Cloudburst", 94)]
+        [TestCase("Afterclap", 95)]
         public void RuleBoon_IsTheNamedRelic(string assetName, int rule)
         {
             var path = "Assets/Runtime/Content/Boons/Relics/" + assetName + ".asset";

@@ -1,4 +1,5 @@
 using System;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
@@ -266,6 +267,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             IDamageSource source = weapon;
             var baseDamage = weapon != null && weapon.Damage != null ? weapon.Damage.Value : 0f;
             var amount = baseDamage * Mathf.Max(1f, this.damageMultiplier);
+            var rules = this.owner != null
+                ? this.owner.GetComponent<BoonRulesBehaviour>() ?? this.owner.GetComponentInParent<BoonRulesBehaviour>()
+                : null;
+            if (rules != null)
+            {
+                amount = rules.ModifyWeaponHit(new WeaponHitQuery
+                {
+                    Damage = amount,
+                    BodiesHit = 1,
+                    FromGrappleStrike = true,
+                    Target = this.target,
+                });
+            }
+
             if (amount > 0f)
             {
                 this.target.Health.TakeDamage(source, amount, null);

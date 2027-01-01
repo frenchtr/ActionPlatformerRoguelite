@@ -728,6 +728,438 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     new[] { BuildTag.Health },
                     new[] { BuildTag.Mana })
             },
+            {
+                "First Cut",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Umbral Cut",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Nightblade",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Cull",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Marked for Death",
+                new BoonRankSpec(
+                    BoonRarity.Epic,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Hangman's Pull",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Killing Drop",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Waltz Opener",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Thunderhead",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Killing Veil",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Quiet Blade",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Second Shade",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Iron Shackle",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "No Escape",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Come Along",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Public Execution",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Line Breaker",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Close Quarters",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Crater",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Aftershock",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Scatter",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Hero's Return",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Ground Zero",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Drop Zone",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Encore",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Crescendo",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Full Card",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Last Step",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Needlework",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Solo Turn",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Long Roll",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Forked Lightning",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Conductor",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Distant Thunder",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Cloudburst",
+                new BoonRankSpec(
+                    BoonRarity.Rare,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Afterclap",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>())
+            },
             };
     }
 }

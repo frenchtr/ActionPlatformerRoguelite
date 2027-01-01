@@ -20,6 +20,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -153,6 +154,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void EquippedAbility_HidesUntilThatAbilityIsEquipped()
+        {
+            var gated = ScriptableObject.CreateInstance<RelicDefinition>();
+            gated.name = "Umbral Cut";
+            SetField(gated, "displayName", "Umbral Cut");
+            SetField(gated, "prerequisites", new OfferingPrerequisite[] { RequiresAbility(SignatureAbilityIds.Shadowstep) });
+            var inventory = new RelicInventory();
+            var equipped = new NamedAbility(SignatureAbilityIds.Skyfall);
+            var host = new Host()
+                .With<IRelicInventory>(inventory)
+                .With<IHasEquippedAbility>(equipped);
+
+            Assert.IsFalse(gated.CanApply(host));
+
+            equipped.EquippedAbilityId = SignatureAbilityIds.Shadowstep;
+            Assert.IsTrue(gated.CanApply(host));
+        }
+
+        [Test]
         public void CombinedPrerequisites_RequireEveryCheck()
         {
             var relic = CreateRelic("keen-blade");
@@ -255,6 +275,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return prerequisite;
         }
 
+        private static EquippedAbilityPrerequisite RequiresAbility(string abilityId)
+        {
+            var prerequisite = ScriptableObject.CreateInstance<EquippedAbilityPrerequisite>();
+            SetField(prerequisite, "abilityId", abilityId);
+            return prerequisite;
+        }
+
         private static GameObject BuildWeapon(string name)
         {
             var root = new GameObject(name);
@@ -318,6 +345,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             public string Id { get; set; }
 
             public bool UsesBow => this.Id == "bow";
+        }
+
+        private sealed class NamedAbility : IHasEquippedAbility
+        {
+            public NamedAbility(string id)
+            {
+                this.EquippedAbilityId = id;
+            }
+
+            public string EquippedAbilityId { get; set; }
         }
 
         private sealed class IdleWeapon : IWeaponLoadout

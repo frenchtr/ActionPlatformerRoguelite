@@ -117,10 +117,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.StrikeCount++;
             this.BlinkBehind(owner, target);
             this.ArmKillCredit(owner, target);
-            this.ApplyWeaponStrike(owner, context, target);
+            var killed = this.ApplyWeaponStrike(owner, context, target);
             applyEffects?.Invoke();
-            cost.BreakCloak();
+            var rules = owner.GetComponent<BoonRulesBehaviour>()
+                ?? owner.GetComponentInParent<BoonRulesBehaviour>();
+            if (rules == null || !rules.Has(BoonRuleId.QuietBlade))
+            {
+                cost.BreakCloak();
+            }
+
             this.ResolveKillCredit();
+            if (killed && rules != null && rules.Has(BoonRuleId.KillingVeil))
+            {
+                cost.Recloak();
+            }
 
             onComplete?.Invoke();
         }
@@ -187,6 +197,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     Damage = amount,
                     BodiesHit = 1,
                     IsBehind = true,
+                    IsCloaked = true,
+                    FromShadowstepStrike = true,
                     Target = target,
                 });
             }

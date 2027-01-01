@@ -100,6 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                         BodiesHit = context.Targets.Count,
                         IsBehind = BackstabDamage.HitsBehind(source, target),
                         IsRiposte = wasRiposte,
+                        FromGrappleStrike = grappleMultiplier > 1f || grappleStun > 0f,
                         Target = target,
                     });
                 }

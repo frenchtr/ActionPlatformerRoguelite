@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.Signals;
@@ -105,6 +106,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.ClearCloak();
+        }
+
+        /// <summary>
+        /// Restores the cloak without spending a charge. Used when a Boon keeps the player unseen.
+        /// </summary>
+        public void Recloak()
+        {
+            if (this.cloaked)
+            {
+                this.CastStage = ShadowstepCastStage.Strike;
+                return;
+            }
+
+            this.cloaked = true;
+            this.CastStage = ShadowstepCastStage.Strike;
+            this.CaptureHealth();
+            this.ApplyInvisibility(null);
+            this.PublishCast();
+        }
+
+        public bool KeepsCloakOnHit()
+        {
+            var rules = this.GetComponent<BoonRulesBehaviour>()
+                ?? this.GetComponentInParent<BoonRulesBehaviour>();
+            return rules != null && rules.Has(BoonRuleId.QuietBlade);
         }
 
         private void OnDestroy()
@@ -245,7 +271,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void OnDamaged(DamagedSignal signal)
         {
-            if (!this.cloaked || signal.Amount <= 0f || !this.IsOwnHit(signal))
+            if (!this.cloaked || signal.Amount <= 0f || !this.IsOwnHit(signal) || this.KeepsCloakOnHit())
             {
                 return;
             }
