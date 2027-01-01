@@ -56,8 +56,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private bool isEvolved;
         private bool initialized;
         private float baselineCooldownDuration = -1f;
-        private Stat damageStat;
-        private Stat radiusStat;
+        private PlayerStatGraphBehaviour playerStats;
+        private IStat damageStat;
+        private IStat radiusStat;
 
         public override int Priority => 35;
 
@@ -112,9 +113,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public bool IsEvolved => this.isEvolved;
 
-        public IStat Damage => this.damageStat;
+        public IStat Damage
+        {
+            get
+            {
+                this.Initialize();
+                return this.damageStat;
+            }
+        }
 
-        public IStat Radius => this.radiusStat;
+        public IStat Radius
+        {
+            get
+            {
+                this.Initialize();
+                return this.radiusStat;
+            }
+        }
 
         private void Awake()
         {
@@ -132,10 +147,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.initialized = true;
-            this.damageStat = new Stat { Base = this.damage };
-            this.radiusStat = new Stat { Base = this.radius };
-            this.damageStat.Changed += this.OnAbilityTuningStatChanged;
-            this.radiusStat.Changed += this.OnAbilityTuningStatChanged;
+            var existingGraph = this.GetComponent<PlayerStatGraphBehaviour>();
+            this.playerStats = PlayerStatGraphBehaviour.ResolveOrAdd(this.gameObject);
+            if (existingGraph == null && this.playerStats != null)
+            {
+                this.playerStats.ApplyCharacterBases(this.damage, this.radius);
+            }
+
+            this.damageStat = this.playerStats != null ? this.playerStats.AbilityPowerView : null;
+            this.radiusStat = this.playerStats != null ? this.playerStats.AbilityRadiusView : null;
+            if (this.damageStat != null)
+            {
+                this.damageStat.Changed += this.OnAbilityTuningStatChanged;
+            }
+
+            if (this.radiusStat != null)
+            {
+                this.radiusStat.Changed += this.OnAbilityTuningStatChanged;
+            }
             this.ResolveAbility();
             this.CaptureBaselineCooldown();
             this.ability?.BindCaster(this);
@@ -193,16 +222,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.isEvolved = false;
             this.cooldownDuration = Mathf.Max(0f, this.baselineCooldownDuration);
             this.ability?.ResetCosts();
-            if (this.damageStat != null)
+            if (this.playerStats != null)
             {
-                this.damageStat.ClearModifiers();
-                this.damageStat.Base = this.damage;
-            }
-
-            if (this.radiusStat != null)
-            {
-                this.radiusStat.ClearModifiers();
-                this.radiusStat.Base = this.radius;
+                this.playerStats.Graph.AbilityPowerStat.ClearModifiers();
+                this.playerStats.Graph.SetAbilityPowerBase(this.damage);
+                this.playerStats.Graph.AbilityRadiusStat.ClearModifiers();
+                this.playerStats.Graph.SetAbilityRadiusBase(this.radius);
             }
 
             this.PushAbilityTuningToAbility();

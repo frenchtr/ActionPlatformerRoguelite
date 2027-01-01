@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
@@ -21,14 +22,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                     return host.MoveSpeedOwner?.MoveSpeed;
                 case EffectStatTarget.MaximumHealth:
                     return host.Health?.Maximum;
-                case EffectStatTarget.WeaponDamage:
-                    return host.WeaponLoadout?.Damage;
+                case EffectStatTarget.AttackPower:
+                    return WritableStat(host.PlayerStats?.AttackPower)
+                        ?? WritableStat(host.WeaponLoadout?.Damage);
                 case EffectStatTarget.MaximumMana:
                     return host.Mana?.Maximum;
-                case EffectStatTarget.AbilityDamage:
-                    return host.AbilityLoadout?.Damage;
+                case EffectStatTarget.AbilityPower:
+                    return WritableStat(host.PlayerStats?.AbilityPower)
+                        ?? WritableStat(host.AbilityLoadout?.Damage);
                 case EffectStatTarget.AbilityRadius:
-                    return host.AbilityLoadout?.Radius;
+                    return WritableStat(host.PlayerStats?.AbilityRadius)
+                        ?? WritableStat(host.AbilityLoadout?.Radius);
                 case EffectStatTarget.XpGainMultiplier:
                     return host.RewardScalars?.XpGain;
                 case EffectStatTarget.GoldGainMultiplier:
@@ -38,6 +42,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 default:
                     return null;
             }
+        }
+
+        private static IStat WritableStat(IStat stat)
+        {
+            return stat is StatView ? null : stat;
         }
     }
 }

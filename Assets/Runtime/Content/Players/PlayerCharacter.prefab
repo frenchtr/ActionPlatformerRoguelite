@@ -788,6 +788,7 @@ GameObject:
   - component: {fileID: 1534102675829274459}
   - component: {fileID: 7818057738846741269}
   - component: {fileID: 3542230404236411865}
+  - component: {fileID: 3130000000000000313}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -1397,6 +1398,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   drawHitboxGizmo: 1
+  damageType: {fileID: 0}
 --- !u!114 &7418293056184729301
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2048,6 +2050,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0ffee00b00b0000000000000000b003, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.AbilityRoomSeal
+--- !u!114 &3130000000000000313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 741363e5ed7b47c4af480a759a897d3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Players.PlayerStatGraphBehaviour
+  abilityPowerBase: 55
+  abilityRadiusBase: 2.2
+  attackWeight: 1
+  abilityWeight: 0.5
 --- !u!1001 &493609050635292676
 PrefabInstance:
   m_ObjectHideFlags: 0

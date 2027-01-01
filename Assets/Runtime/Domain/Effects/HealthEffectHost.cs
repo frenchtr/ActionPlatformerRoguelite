@@ -36,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public IAbilityLoadout AbilityLoadout => null;
 
+        public IPlayerStats PlayerStats => null;
+
         public IRunRewardScalars RewardScalars => null;
 
         public IVitalRegen VitalRegen => null;
