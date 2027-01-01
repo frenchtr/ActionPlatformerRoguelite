@@ -174,12 +174,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            if (bank.CountByTemplateId(this.invisibilityTemplate.Id) > 0)
+            if (bank.Count(this.invisibilityTemplate) > 0)
             {
                 return;
             }
 
-            bank.Apply(this.invisibilityTemplate, this.ResolveSource(context));
+            var originator = this.ResolveSource(context);
+            bank.Apply(this.invisibilityTemplate, this, originator);
         }
 
         private void RemoveInvisibility()
@@ -190,13 +191,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            var templateId = this.invisibilityTemplate != null
-                ? this.invisibilityTemplate.Id
-                : InvisibilityIds.TemplateId;
             for (var i = bank.Conditions.Count - 1; i >= 0; i--)
             {
                 var condition = bank.Conditions[i];
-                if (condition != null && condition.TemplateId == templateId)
+                if (condition != null
+                    && this.invisibilityTemplate != null
+                    && ReferenceEquals(condition.Template, this.invisibilityTemplate))
                 {
                     bank.Remove(condition);
                 }

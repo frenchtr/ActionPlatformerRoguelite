@@ -26,11 +26,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            bank.Apply(this.conditionTemplate, this.ResolveOriginator());
+            bank.Apply(
+                this.conditionTemplate,
+                this.SourceObject,
+                this.ResolveOriginator(),
+                this.Payload.Magnitude);
         }
 
         private GameObject ResolveOriginator()
         {
+            if (this.Payload.Originator != null)
+            {
+                return this.Payload.Originator;
+            }
+
             if (this.SourceObject is GameObject gameObject)
             {
                 return gameObject;
@@ -38,12 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
             if (this.SourceObject is Condition condition)
             {
-                return condition.Source;
-            }
-
-            if (this.Payload.Originator != null)
-            {
-                return this.Payload.Originator;
+                return condition.Originator;
             }
 
             if (this.Host?.HostComponent is Component component)

@@ -299,7 +299,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         {
             var bank = this.GetComponent<IConditionBank>()
                 ?? this.GetComponentInParent<IConditionBank>();
-            if (bank != null && bank.CountByTemplateId(InvisibilityIds.TemplateId) > 0)
+            var hiding = this.GetComponent<InvisibilityHiding>()
+                ?? this.GetComponentInParent<InvisibilityHiding>();
+            if (hiding != null && hiding.IsHiddenFromEnemies)
             {
                 return true;
             }
@@ -477,21 +479,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             switch (id)
             {
                 case "bleed":
-                    return this.bleed != null ? this.bleed : this.bleed = RuntimeDot("bleed", "Bleed", 4f, false);
+                    return this.bleed != null ? this.bleed : this.bleed = RuntimeDot("Bleeding", 4f, false);
                 case "poison":
-                    return this.poison != null ? this.poison : this.poison = RuntimeDot("poison", "Poison", 4f, false);
+                    return this.poison != null ? this.poison : this.poison = RuntimeDot("Poisoned", 4f, false);
                 case "burn":
-                    return this.burn != null ? this.burn : this.burn = RuntimeDot("burn", "Burn", 5f, false);
+                    return this.burn != null ? this.burn : this.burn = RuntimeDot("Burning", 5f, false);
                 case "chill":
-                    return this.chill != null ? this.chill : this.chill = RuntimeDot("chill", "Chill", 0f, true);
+                    return this.chill != null ? this.chill : this.chill = RuntimeDot("Chilled", 0f, true);
                 default:
                     return null;
             }
         }
 
-        private static ConditionTemplate RuntimeDot(string id, string name, float perSecond, bool chill)
+        private static ConditionTemplate RuntimeDot(string name, float perSecond, bool chill)
         {
-            return ConditionTemplate.CreateRuntime(id, name, 4f, 3, false, ConditionIncomingMitigation.None, perSecond, 1f, chill, 1.4f);
+            EffectEntry[] ticks = null;
+            if (perSecond > 0f)
+            {
+                var damage = ScriptableObject.CreateInstance<DealDamageEffectTemplate>();
+                damage.hideFlags = HideFlags.HideAndDontSave;
+                ticks = new[] { new EffectEntry(damage, 1f) };
+            }
+
+            return ConditionTemplate.CreateRuntime(
+                name,
+                4f,
+                3,
+                false,
+                ConditionIncomingMitigation.None,
+                1f,
+                chill,
+                1.4f,
+                onTickedEntries: ticks);
         }
 
         private void SyncDeathMarkVisual()
@@ -522,9 +541,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return;
             }
 
-            if (bank.CountByTemplateId(DeathMarkIds.TemplateId) == 0)
+            if (bank.Count(template) == 0)
             {
-                bank.Apply(template, this.gameObject);
+                bank.Apply(template, this, this.gameObject);
             }
         }
 
@@ -536,11 +555,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return;
             }
 
+            var template = this.DeathMarkTemplate();
             var conditions = bank.Conditions;
             for (var i = conditions.Count - 1; i >= 0; i--)
             {
                 var condition = conditions[i];
-                if (condition != null && condition.TemplateId == DeathMarkIds.TemplateId)
+                if (condition != null && ReferenceEquals(condition.Template, template))
                 {
                     bank.Remove(condition);
                 }
@@ -550,7 +570,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private bool HasDeathMarkCondition(IHasHealth target)
         {
             var bank = this.FindBank(target);
-            return bank != null && bank.CountByTemplateId(DeathMarkIds.TemplateId) > 0;
+            var template = this.DeathMarkTemplate();
+            return bank != null && template != null && bank.Count(template) > 0;
         }
 
         private ConditionTemplate DeathMarkTemplate()
@@ -561,7 +582,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             this.deathMark = ConditionTemplate.CreateRuntime(
-                DeathMarkIds.TemplateId,
                 "Marked for Death",
                 0f,
                 1,
@@ -628,10 +648,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return;
             }
 
-            bank.Apply(template, this.gameObject);
-            if (bank is ConditionBank concrete)
+            bank.Apply(template, this, this.gameObject, DotMagnitude(id));
+            if (bonus != 0f && bank is ConditionBank concrete)
             {
-                concrete.ArmLatestTick(template.Id, bonus);
+                concrete.ArmLatestTick(template, bonus);
+            }
+        }
+
+        private static float DotMagnitude(string id)
+        {
+            switch (id)
+            {
+                case "bleed":
+                    return 4f;
+                case "poison":
+                    return 4f;
+                case "burn":
+                    return 5f;
+                default:
+                    return 1f;
             }
         }
 

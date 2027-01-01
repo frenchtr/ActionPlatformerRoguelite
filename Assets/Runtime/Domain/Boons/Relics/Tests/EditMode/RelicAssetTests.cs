@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var register = relic.Effects[0] as RegisterConditionOnKillEffectTemplate;
             Assert.That(register, Is.Not.Null);
             Assert.That(register.ConditionTemplate, Is.Not.Null);
-            Assert.That(register.ConditionTemplate.Id, Is.EqualTo("kill-momentum"));
+            Assert.That(register.ConditionTemplate.DisplayName, Is.EqualTo("Kill Momentum"));
             Assert.That(
                 AssetDatabase.GetAssetPath(register.ConditionTemplate),
                 Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Kill Momentum.asset"));
@@ -161,7 +161,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var barrier = relic.Effects[0] as EnableManaBarrierEffectTemplate;
             Assert.That(barrier, Is.Not.Null);
             Assert.That(barrier.ConditionTemplate, Is.Not.Null);
-            Assert.That(barrier.ConditionTemplate.Id, Is.EqualTo("mana-barrier"));
+            Assert.That(barrier.ConditionTemplate.DisplayName, Is.EqualTo("Mana Barrier"));
             Assert.That(
                 AssetDatabase.GetAssetPath(barrier.ConditionTemplate),
                 Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Mana Barrier.asset"));

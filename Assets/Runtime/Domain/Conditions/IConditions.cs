@@ -9,7 +9,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
     {
         IConditionBank Bank { get; }
 
-        void Apply(IConditionTemplate template, GameObject source);
+        ICondition Apply(
+            IConditionTemplate template,
+            object source,
+            GameObject originator,
+            float magnitude = 1f);
 
         void Clear();
     }

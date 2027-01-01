@@ -14,15 +14,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         private ConditionIncomingMitigation mitigation;
         private bool staysUntilRemoved;
         private float absorptionRatio = 0.5f;
-        private float tickAccumulator;
-        private float bonusTickPerSecond;
 
-        public Condition(ConditionTemplate template, GameObject source, IConditionBank bank)
+        public Condition(
+            ConditionTemplate template,
+            object source,
+            GameObject originator,
+            IConditionBank bank,
+            float magnitude)
         {
             this.template = template;
             this.Source = source;
+            this.Originator = originator;
             this.Bank = bank;
-            this.RemainingDuration = template != null ? template.Duration : 0f;
+            this.Magnitude = magnitude;
+            this.Time = template != null ? template.Duration : 0f;
             this.mitigation = template != null
                 ? template.IncomingMitigation
                 : ConditionIncomingMitigation.None;
@@ -36,35 +41,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         /// </summary>
         public bool StaysUntilRemoved => this.staysUntilRemoved;
 
-        public string TemplateId => this.template != null ? this.template.Id : string.Empty;
-
         public IConditionTemplate Template => this.template;
 
-        public GameObject Source { get; }
+        public object Source { get; }
+
+        public GameObject Originator { get; }
 
         public IConditionBank Bank { get; }
 
-        public float RemainingDuration { get; set; }
+        public float Magnitude { get; set; }
 
-        public void OnApplied(ConditionPayload payload)
+        public float Time { get; set; }
+
+        public void Apply(ConditionPayload payload)
         {
-            this.RunEffects(this.template?.OnAppliedEffects, payload);
-            this.TryRegisterMitigator();
-            this.ArmChill();
+            this.OnApplied(payload);
         }
 
-        public void OnTicked(ConditionPayload payload)
+        public void Tick(ConditionPayload payload)
         {
-            this.RunEffects(this.template?.OnTickedEffects, payload);
-            this.TryRegisterMitigator();
-            this.TickDamage(payload);
+            this.OnTicked(payload);
         }
 
-        internal void AddTickBonus(float amount)
+        public void Expire(ConditionPayload payload)
+        {
+            this.OnExpired(payload);
+        }
+
+        public void Dispel(ConditionPayload payload)
+        {
+            this.OnDispelled(payload);
+        }
+
+        public void Remove(ConditionPayload payload)
+        {
+            this.OnRemoved(payload);
+        }
+
+        internal void AddMagnitude(float amount)
         {
             if (amount > 0f)
             {
-                this.bonusTickPerSecond += amount;
+                this.Magnitude += amount;
             }
         }
 
@@ -94,69 +112,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.absorptionRatio = ratio;
         }
 
-        public void OnExpired(ConditionPayload payload)
-        {
-            this.RunEffects(this.template?.OnExpiredEffects, payload);
-        }
-
-        public void OnDispelled(ConditionPayload payload)
-        {
-            this.RunEffects(this.template?.OnDispelledEffects, payload);
-        }
-
-        public void OnRemoved(ConditionPayload payload)
-        {
-            this.UnregisterMitigator();
-            this.ClearChill();
-            this.RunEffects(this.template?.OnRemovedEffects, payload);
-        }
-
-        private void TickDamage(ConditionPayload payload)
-        {
-            var rate = (this.template != null ? this.template.TickDamagePerSecond : 0f) + this.bonusTickPerSecond;
-            if (rate <= 0f || payload.DeltaTime <= 0f)
-            {
-                return;
-            }
-
-            var interval = this.template != null ? this.template.TickInterval : 1f;
-            this.tickAccumulator += payload.DeltaTime;
-            if (this.tickAccumulator < interval)
-            {
-                return;
-            }
-
-            var ticks = Mathf.FloorToInt(this.tickAccumulator / interval);
-            this.tickAccumulator -= ticks * interval;
-            if (this.Bank is not Component bank)
-            {
-                return;
-            }
-
-            var health = bank.GetComponent<IHasHealth>() ?? bank.GetComponentInParent<IHasHealth>();
-            health?.Health?.TakeDamage(null, rate * ticks, DamageTypes.Physical);
-        }
-
-        private void ArmChill()
-        {
-            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
-            {
-                return;
-            }
-
-            ChillMark.Arm(bank.gameObject, this.template.Duration, this.template.ChillScale);
-        }
-
-        private void ClearChill()
-        {
-            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
-            {
-                return;
-            }
-
-            ChillMark.Clear(bank.gameObject);
-        }
-
         public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
         {
             if (this.mitigation != ConditionIncomingMitigation.SpendManaBeforeHealth || amount <= 0f)
@@ -181,6 +136,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
             pool.Spend(this, spent);
             return amount - spent;
+        }
+
+        private void OnApplied(ConditionPayload payload)
+        {
+            this.RunEffects(this.template?.OnAppliedEntries, payload);
+            this.TryRegisterMitigator();
+            this.ArmChill();
+        }
+
+        private void OnTicked(ConditionPayload payload)
+        {
+            this.RunEffects(this.template?.OnTickedEntries, payload);
+            this.TryRegisterMitigator();
+        }
+
+        private void OnExpired(ConditionPayload payload)
+        {
+            this.RunEffects(this.template?.OnExpiredEntries, payload);
+        }
+
+        private void OnDispelled(ConditionPayload payload)
+        {
+            this.RunEffects(this.template?.OnDispelledEntries, payload);
+        }
+
+        private void OnRemoved(ConditionPayload payload)
+        {
+            this.UnregisterMitigator();
+            this.ClearChill();
+            this.RunEffects(this.template?.OnRemovedEntries, payload);
+        }
+
+        private void ArmChill()
+        {
+            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
+            {
+                return;
+            }
+
+            ChillMark.Arm(bank.gameObject, this.template.Duration, this.template.ChillScale);
+        }
+
+        private void ClearChill()
+        {
+            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
+            {
+                return;
+            }
+
+            ChillMark.Clear(bank.gameObject);
         }
 
         private void TryRegisterMitigator()
@@ -234,26 +239,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 ?? component.GetComponentInChildren<T>(true);
         }
 
-        private void RunEffects(EffectTemplate[] templates, ConditionPayload payload)
+        private void RunEffects(EffectEntry[] entries, ConditionPayload payload)
         {
-            if (templates == null || templates.Length == 0)
+            if (entries == null || entries.Length == 0)
             {
                 return;
             }
 
             var source = EffectSource.FromCondition(this);
-            var effectPayload = new EffectPayload(
-                EffectHosts.ForObject(payload.Subject),
-                source,
-                this.Source,
-                magnitude: 1f,
-                deltaTime: payload.DeltaTime);
-            for (var i = 0; i < templates.Length; i++)
+            var originator = this.Originator != null
+                ? this.Originator
+                : this.Source as GameObject;
+            for (var i = 0; i < entries.Length; i++)
             {
-                var effectTemplate = templates[i];
+                var entry = entries[i];
+                var effectTemplate = entry.Effect;
                 if (effectTemplate == null)
                 {
                     continue;
+                }
+
+                EffectPayload effectPayload;
+                if (entry.Ratio == 0f)
+                {
+                    // Ratio 0 ignores Condition Magnitude. Payload Magnitude stays unset
+                    // so effects keep their own authored value.
+                    effectPayload = new EffectPayload(
+                        EffectHosts.ForObject(payload.Subject),
+                        source,
+                        originator);
+                }
+                else
+                {
+                    effectPayload = new EffectPayload(
+                        EffectHosts.ForObject(payload.Subject),
+                        source,
+                        originator,
+                        magnitude: ConditionFactor.OwnerContribution(this.Magnitude, entry.Ratio),
+                        deltaTime: payload.DeltaTime);
                 }
 
                 effectTemplate.Create(effectPayload)?.Invoke();

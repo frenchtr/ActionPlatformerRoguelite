@@ -16,9 +16,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         public IConditionBank Bank => this.bank;
 
-        public void Apply(IConditionTemplate template, GameObject source)
+        public ICondition Apply(
+            IConditionTemplate template,
+            object source,
+            GameObject originator,
+            float magnitude = 1f)
         {
-            this.bank?.Apply(template, source);
+            return this.bank?.Apply(template, source, originator, magnitude);
         }
 
         public void Clear()

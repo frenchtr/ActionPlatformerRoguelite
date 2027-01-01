@@ -31,7 +31,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
             if (this.runtimeTemplate == null)
             {
                 this.runtimeTemplate = ConditionTemplate.CreateRuntime(
-                    "mana-barrier",
                     "Mana Barrier",
                     0f,
                     1,

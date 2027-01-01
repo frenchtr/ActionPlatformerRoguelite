@@ -1608,6 +1608,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionBank
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  tickCadence: 1
 --- !u!114 &8844221100112233446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2008,6 +2009,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5292a00000000012a1b2c3d4e5f67812, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.InvisibilityHiding
+  invisibilityTemplate: {fileID: 11400000, guid: c2921a0b00000001c2d3e4f5a6b7c8d9, type: 2}
 --- !u!114 &1534102675829274459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2021,7 +2023,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.BoonRulesBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
-  bleed: {fileID: 0}
+  bleed: {fileID: 11400000, guid: 7a1c0e3173174a01b1eed1e9c0a1b007, type: 2}
   poison: {fileID: 0}
   burn: {fileID: 0}
   chill: {fileID: 0}

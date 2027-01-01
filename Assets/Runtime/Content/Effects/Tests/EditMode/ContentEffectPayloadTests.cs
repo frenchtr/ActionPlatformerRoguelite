@@ -79,7 +79,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             player.SetActive(true);
 
             var condition = ScriptableObject.CreateInstance<ConditionTemplate>();
-            SetField(condition, "id", "mana-barrier");
             SetField(condition, "duration", 0f);
             SetField(condition, "maxStacks", 1);
             SetField(condition, "persistsUntilRemoved", true);

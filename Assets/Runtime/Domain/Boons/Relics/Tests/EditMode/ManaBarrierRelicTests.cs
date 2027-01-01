@@ -61,7 +61,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             this.player.SetActive(true);
 
             this.template = ScriptableObject.CreateInstance<ConditionTemplate>();
-            SetField(this.template, "id", "mana-barrier");
             SetField(this.template, "displayName", "Mana Barrier");
             SetField(this.template, "duration", 0f);
             SetField(this.template, "maxStacks", 1);
@@ -122,10 +121,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             relic.Apply(host);
 
             Assert.That(inventory.Owns(relic), Is.True);
-            Assert.That(this.bank.CountByTemplateId("mana-barrier"), Is.EqualTo(1));
+            Assert.That(this.bank.Count(this.template), Is.EqualTo(1));
 
             this.bank.Tick(100f);
-            Assert.That(this.bank.CountByTemplateId("mana-barrier"), Is.EqualTo(1));
+            Assert.That(this.bank.Count(this.template), Is.EqualTo(1));
 
             Object.DestroyImmediate(relic);
         }
@@ -239,7 +238,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         {
             var hitDuringDispel = ScriptableObject.CreateInstance<HitDuringDispelEffectTemplate>();
             hitDuringDispel.Health = this.health.Health;
-            SetField(this.template, "onDispelledEffects", new EffectTemplate[] { hitDuringDispel });
+            SetField(
+                this.template,
+                "onDispelledEntries",
+                new[] { new EffectEntry(hitDuringDispel, 0f) });
             this.ApplyBarrier();
 
             Assert.That(this.bank.Dispel(this.bank.Conditions[0]), Is.True);
@@ -267,7 +269,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         public void UnconfiguredTemplate_StillSoaksAfterTicks()
         {
             var blank = ScriptableObject.CreateInstance<ConditionTemplate>();
-            SetField(blank, "id", "mana-barrier");
             SetField(blank, "duration", 0f);
             SetField(blank, "maxStacks", 1);
 
@@ -322,7 +323,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
 
         private void ApplyBarrier()
         {
-            this.bank.Apply(this.template, this.player);
+            this.bank.Apply(this.template, this.player, this.player);
         }
 
         private RelicDefinition CreateRelic(ConditionTemplate acquired = null, bool assignAcquired = true)
