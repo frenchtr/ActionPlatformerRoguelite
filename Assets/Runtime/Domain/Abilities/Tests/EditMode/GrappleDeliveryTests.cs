@@ -272,6 +272,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             abilityGo.AddComponent<FacingAim>();
             var resolver = abilityGo.AddComponent<GrappleTargetResolver>();
             resolver.ScreenEdgeMargin = ScreenEdgeMargin;
+            resolver.ViewCamera = CreateViewCamera(origin, this.spawned);
             var delivery = abilityGo.AddComponent<GrappleDelivery>();
             delivery.PullSpeed = PullSpeed;
             delivery.ArriveDistance = ArriveDistance;
@@ -300,6 +301,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Movement = movement,
                 Weapon = weapon,
             };
+        }
+
+        private static Camera CreateViewCamera(Vector3 origin, List<GameObject> spawned)
+        {
+            var cameraGo = new GameObject("GrappleLaneCamera");
+            spawned.Add(cameraGo);
+            cameraGo.transform.position = origin + new Vector3(0f, 0f, -10f);
+            cameraGo.transform.rotation = Quaternion.identity;
+            var camera = cameraGo.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 10f;
+            camera.aspect = 1f;
+            return camera;
         }
 
         private HealthBehaviour CreateEnemy(Vector3 position)
