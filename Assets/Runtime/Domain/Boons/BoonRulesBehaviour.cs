@@ -280,9 +280,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return false;
             }
 
-            var stun = component.GetComponent<StunMark>()
-                ?? component.GetComponentInParent<StunMark>();
-            return stun != null && stun.IsStunned;
+            return ConditionAilments.IsStunned(component.gameObject);
         }
 
         private bool IsCloaked()
@@ -469,19 +467,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             switch (id)
             {
                 case "bleed":
-                    return this.bleed != null ? this.bleed : this.bleed = RuntimeDot("Bleeding", 4f, false);
+                    return this.bleed != null ? this.bleed : this.bleed = RuntimeDot("Bleeding", 4f);
                 case "poison":
                     return this.poison;
                 case "burn":
                     return this.burn;
                 case "chill":
-                    return this.chill != null ? this.chill : this.chill = RuntimeDot("Chilled", 0f, true);
+                    return this.chill;
                 default:
                     return null;
             }
         }
 
-        private static ConditionTemplate RuntimeDot(string name, float perSecond, bool chill)
+        private static ConditionTemplate RuntimeDot(string name, float perSecond)
         {
             EffectEntry[] ticks = null;
             if (perSecond > 0f)
@@ -498,8 +496,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 false,
                 ConditionIncomingMitigation.None,
                 1f,
-                chill,
-                1.4f,
                 onTickedEntries: ticks);
         }
 

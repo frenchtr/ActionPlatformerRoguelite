@@ -2026,7 +2026,7 @@ MonoBehaviour:
   bleed: {fileID: 11400000, guid: 7a1c0e3173174a01b1eed1e9c0a1b007, type: 2}
   poison: {fileID: 11400000, guid: 315a0e3173174a01b1eed1e9c0a10003, type: 2}
   burn: {fileID: 11400000, guid: 315a0e3173174a01b1eed1e9c0a10004, type: 2}
-  chill: {fileID: 0}
+  chill: {fileID: 11400000, guid: 321a0e3173174a01b1eed1e9c0a10007, type: 2}
   deathMark: {fileID: 11400000, guid: 497c6de2d58fbb4c792cfab7e1fc569d, type: 2}
 --- !u!114 &7818057738846741269
 MonoBehaviour:

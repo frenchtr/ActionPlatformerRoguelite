@@ -53,12 +53,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         [SerializeField]
         private float tickInterval = 1f;
 
-        [SerializeField]
-        private bool appliesChill;
-
-        [SerializeField]
-        private float chillScale = 1.4f;
-
         /// <summary>
         /// Asset name. Condition identity is this template asset.
         /// </summary>
@@ -104,10 +98,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         public float TickInterval => this.tickInterval > 0f ? this.tickInterval : 1f;
 
-        public bool AppliesChill => this.appliesChill;
-
-        public float ChillScale => this.chillScale > 1f ? this.chillScale : 1.4f;
-
         public ICondition Create(
             object source,
             GameObject originator,
@@ -128,8 +118,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             bool persistsUntilRemoved,
             ConditionIncomingMitigation incomingMitigation,
             float tickInterval = 1f,
-            bool appliesChill = false,
-            float chillScale = 1.4f,
             bool hidden = false,
             EffectEntry[] onTickedEntries = null)
         {
@@ -142,8 +130,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             template.persistsUntilRemoved = persistsUntilRemoved;
             template.incomingMitigation = incomingMitigation;
             template.tickInterval = tickInterval;
-            template.appliesChill = appliesChill;
-            template.chillScale = chillScale;
             template.hidden = hidden;
             template.onTickedEntries = onTickedEntries;
             return template;

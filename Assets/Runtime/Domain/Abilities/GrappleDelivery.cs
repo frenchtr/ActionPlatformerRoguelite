@@ -1,6 +1,7 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
@@ -27,6 +28,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         [SerializeField]
         private float stunDuration = 1f;
+
+        [SerializeField]
+        private ConditionTemplate stunned;
 
         [SerializeField]
         private float damageMultiplier = 2f;
@@ -67,6 +71,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             get => this.stunDuration;
             set => this.stunDuration = Mathf.Max(0f, value);
         }
+
+        public ConditionTemplate Stunned => this.stunned;
 
         public float DamageMultiplier
         {
@@ -205,7 +211,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             var weapon = this.FindOwnerWeapon();
             this.strikePending = weapon != null
-                && weapon.TryPerformGrappleStrike(this.damageMultiplier, this.stunDuration);
+                && weapon.TryPerformGrappleStrike(this.damageMultiplier, this.stunDuration, this.stunned);
             if (!this.strikePending)
             {
                 this.ApplyFallbackStrike(weapon);
@@ -286,7 +292,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 this.target.Health.TakeDamage(source, amount, DamageTypes.Physical);
             }
 
-            StunMark.Arm(this.targetTransform.gameObject, this.stunDuration);
+            StunEffect.Apply(
+                this.targetTransform.gameObject,
+                this.stunned,
+                this,
+                this.owner,
+                this.stunDuration);
         }
 
         private WeaponModule FindOwnerWeapon()

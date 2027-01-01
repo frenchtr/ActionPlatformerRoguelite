@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.MeleeDefense;
@@ -367,7 +368,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         /// swing deals <paramref name="damageMultiplier"/> times damage and stuns for
         /// <paramref name="stunDuration"/> seconds. Returns false when no melee swing can start.
         /// </summary>
-        public bool TryPerformGrappleStrike(float damageMultiplier, float stunDuration)
+        public bool TryPerformGrappleStrike(
+            float damageMultiplier,
+            float stunDuration,
+            ConditionTemplate stunned)
         {
             this.ResolveRefs();
             if (this.ability == null || this.ability.State != AbilityState.Idle)
@@ -381,7 +385,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                 return false;
             }
 
-            this.damageEffect.ArmGrappleStrike(damageMultiplier, stunDuration);
+            this.damageEffect.ArmGrappleStrike(damageMultiplier, stunDuration, stunned);
             trigger.Pull();
             if (this.ability.State == AbilityState.Idle && this.damageEffect.GrappleStrikeArmed)
             {
