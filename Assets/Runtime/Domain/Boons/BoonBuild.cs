@@ -33,6 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.ConditionOnKill?.Clear();
             parts.SustainOnKill?.Clear();
             parts.SustainOnHit?.Clear();
+            parts.ManaStrikeHit?.Clear();
             parts.RewardScalars?.Reset();
             parts.VitalRegen?.ResetTuning();
             parts.DamageReduction?.ResetTuning();

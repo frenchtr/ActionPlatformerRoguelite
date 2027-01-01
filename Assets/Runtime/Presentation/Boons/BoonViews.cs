@@ -38,10 +38,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons
         {
             IPlayerStats stats = null;
             host?.TryGet(out stats);
-            return ForChoice(choice, stats ?? ResolveStats(host));
+            return ForChoice(choice, stats ?? ResolveStats(host), host);
         }
 
         public static BoonView ForChoice(OfferingChoice choice, IPlayerStats stats)
+        {
+            return ForChoice(choice, stats, null);
+        }
+
+        public static BoonView ForChoice(OfferingChoice choice, IPlayerStats stats, IRunHost host)
         {
             if (choice == null)
             {
@@ -50,12 +55,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons
 
             if (choice.IsBoon && TryCreate(choice.Boon, choice.OfferRank, out var view))
             {
+                var live = ConditionalBoonCardText.Describe(choice.Boon, choice.OfferRank, stats, host);
+                if (!string.IsNullOrEmpty(live) && live != view.Description)
+                {
+                    return new BoonView(view.Icon, view.DisplayName, live, view.RankText);
+                }
+
                 return view;
             }
 
             var rank = choice.OfferRank < 1 ? 1 : choice.OfferRank;
             var description = choice.IsBoon
-                ? ConditionalBoonCardText.Describe(choice.Boon, rank, stats ?? ResolveStats(null))
+                ? ConditionalBoonCardText.Describe(choice.Boon, rank, stats ?? ResolveStats(null), host)
                 : choice.Description;
             return new BoonView(
                 choice.Icon,

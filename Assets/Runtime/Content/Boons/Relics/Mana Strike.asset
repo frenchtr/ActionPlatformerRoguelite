@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Mana Strike
   description: "A weapon hit spends 4 mana and deals that much extra damage. If you cannot pay, the hit is unchanged."
   icon: {fileID: 21300000, guid: 59f5a3842b3fa1b43acebe69bc387e68, type: 3}
-  effects: []
+  effects:
+  - {fileID: 2000000001}
   requiresMetaUnlock: 0
-  rule: 3
-  rulePrimary: 4
+  rule: 0
+  rulePrimary: 0
   ruleSecondary: 0
   weaponFilter: 0
   requiresVerb: 0
@@ -29,3 +30,16 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1735a679bd404bb5b36393f85e7fdcb8, type: 3}
+  m_Name: Mana Strike Hit
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.RegisterManaStrikeHitEffectTemplate
+  baseCost: 4

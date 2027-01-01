@@ -773,6 +773,7 @@ GameObject:
   - component: {fileID: 9100000001}
   - component: {fileID: 9100000002}
   - component: {fileID: 9100000003}
+  - component: {fileID: 9100000006}
   - component: {fileID: 9100000004}
   - component: {fileID: 9100000005}
   - component: {fileID: 2187456390123456789}
@@ -1735,6 +1736,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Sustain.SustainOnWeaponHitRelay
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+--- !u!114 &9100000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07639a1ce73c4982885e726bf779b5cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.ManaStrikeHitRelay
 --- !u!114 &9100000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
