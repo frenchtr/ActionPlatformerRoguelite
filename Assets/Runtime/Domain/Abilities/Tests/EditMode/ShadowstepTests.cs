@@ -272,6 +272,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             abilityGo.AddComponent<SignatureAbilityIdentity>().Assign(SignatureAbilityIds.Shadowstep);
 
             owner.SetActive(true);
+            ability.BindCaster(caster);
 
             var camera = this.CreateCamera(origin);
             Physics.SyncTransforms();
