@@ -26,6 +26,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         public IBoonStacks Stacks { get; set; }
 
+        public IBoonInstances Instances { get; set; }
+
         public ITakenBoons TakenBoons { get; set; }
 
         public ITakenHeals TakenHeals { get; set; }
@@ -82,6 +84,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             host.TryGet(out IRelicInventory relics);
             host.TryGet(out IBoonRules rules);
             host.TryGet(out IBoonStacks stacks);
+            host.TryGet(out IBoonInstances instances);
             host.TryGet(out ITakenBoons takenBoons);
             host.TryGet(out ITakenHeals takenHeals);
             host.TryGet(out IConditionBank conditions);
@@ -107,6 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.Relics = relics;
             parts.Rules = rules;
             parts.Stacks = stacks;
+            parts.Instances = instances;
             parts.TakenBoons = takenBoons;
             parts.TakenHeals = takenHeals;
             parts.Conditions = conditions;
@@ -145,6 +149,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.Relics = Find<IRelicInventory>(root);
             parts.Rules = Find<IBoonRules>(root);
             parts.Stacks = Find<IBoonStacks>(root);
+            parts.Instances = Find<IBoonInstances>(root);
             parts.TakenBoons = Find<ITakenBoons>(root);
             parts.TakenHeals = Find<ITakenHeals>(root);
             parts.Conditions = Find<IConditionBank>(root);

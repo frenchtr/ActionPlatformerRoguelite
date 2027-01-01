@@ -25,6 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.Relics?.Clear();
             parts.Rules?.Clear();
             parts.Stacks?.Clear();
+            parts.Instances?.Clear();
             parts.TakenBoons?.Clear();
             parts.TakenHeals?.Clear();
             parts.Conditions?.Clear();

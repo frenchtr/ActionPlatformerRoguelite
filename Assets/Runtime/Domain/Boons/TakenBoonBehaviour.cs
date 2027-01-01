@@ -4,11 +4,12 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 {
-    public sealed class TakenBoonBehaviour : MonoBehaviour, ITakenBoons, ITakenHeals, IBoonStacks, IOfferingPity
+    public sealed class TakenBoonBehaviour : MonoBehaviour, ITakenBoons, ITakenHeals, IBoonStacks, IBoonInstances, IOfferingPity
     {
         private readonly TakenBoonSet takenBoons = new();
         private readonly List<HealOffering> takenHeals = new();
         private readonly Dictionary<IBoon, int> stacks = new();
+        private readonly BoonInstanceSet instances = new();
         private readonly List<OwedSlot> owed = new();
         private string epicId;
         private int epicPasses;
@@ -73,11 +74,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             this.stacks[boon] = count + 1;
         }
 
+        public IReadOnlyList<BoonInstance> Owned => this.instances.Owned;
+
+        public BoonInstance Find(IBoonTemplate template)
+        {
+            return this.instances.Find(template);
+        }
+
+        public int Rank(IBoonTemplate template)
+        {
+            return this.instances.Rank(template);
+        }
+
+        public BoonInstance Grant(IBoonTemplate template)
+        {
+            return this.instances.Grant(template);
+        }
+
         public void Clear()
         {
             this.takenBoons.Clear();
             this.takenHeals.Clear();
             this.stacks.Clear();
+            this.instances.Clear();
             this.owed.Clear();
             this.epicId = null;
             this.epicPasses = 0;

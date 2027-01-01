@@ -88,7 +88,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
                 return $"Cannot add '{canonical}'.";
             }
 
-            BoonGrant.ApplyAsReward(offering, host, signalBus, RunChoiceSource.Offering);
+            if (offering is IBoonTemplate)
+            {
+                BoonGrant.Apply(offering, host);
+                signalBus.Publish(BoonGrantedSignals.Create(offering, host, RunChoiceSource.Offering));
+            }
+            else
+            {
+                BoonGrant.ApplyAsReward(offering, host, signalBus, RunChoiceSource.Offering);
+            }
+
             return $"Added '{canonical}'.";
         }
 

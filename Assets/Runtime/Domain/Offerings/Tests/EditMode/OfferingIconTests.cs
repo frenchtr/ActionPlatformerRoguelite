@@ -49,7 +49,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
-                if (asset is IBoon boon)
+                if (asset is IBoonTemplate template
+                    && BoonPresentationIndex.TryGet(template, out var presentation))
+                {
+                    offerings.Add(new CatalogIcon(asset, presentation.DisplayName, presentation.Icon));
+                }
+                else if (asset is IBoon boon)
                 {
                     offerings.Add(new CatalogIcon(asset, boon.DisplayName, boon.Icon));
                 }
