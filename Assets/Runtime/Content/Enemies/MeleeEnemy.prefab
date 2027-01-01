@@ -297,6 +297,7 @@ GameObject:
   - component: {fileID: 2324664824438410476}
   - component: {fileID: 8801950000000000001}
   - component: {fileID: 8811000000000000001}
+  - component: {fileID: 7195605057075197837}
   m_Layer: 0
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -931,9 +932,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 3476046305144883486}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9e5a3d46f8b4c209dae3f4a5b6c7d8e, type: 3}
+  m_Script: {fileID: 11500000, guid: d4e6f8a0b2c44e6f9a1c3e5b7d9f1a2b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunThreatScale
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.EncounterThreatAdapter
   scaleHealth: 1
 --- !u!114 &3135639412165471227
 MonoBehaviour:
@@ -995,6 +996,37 @@ MonoBehaviour:
   amount: 2
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
   playerService: {fileID: 11400000, guid: e7cb5cf3ed594ba493f313afe823280d, type: 2}
+--- !u!114 &8811000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476046305144883486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8a1b67d2f49e0a3b5c7d9e1f30417, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.CombatVfx.SlashStrikeVfx
+  slashPrefab: {fileID: 5545173171955001552, guid: 7ac879c2caac1ca41b6c438e77d8b25d, type: 3}
+  impactPrefab: {fileID: 1035977224672214417, guid: 057aa477789506a44bd206e9c5acad19, type: 3}
+  eulerOffset: {x: 0, y: 0, z: 0}
+  contactFraction: 1
+  referenceSpan: 2
+  scaleMultiplier: 1
+--- !u!114 &7195605057075197837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3476046305144883486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 932ad70dea984a3191727d6ab3e37d23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionBank
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!1 &4874145841119692053
 GameObject:
   m_ObjectHideFlags: 0
@@ -1800,21 +1832,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 422976, guid: 4b12cbf8230d02b4890f46dba29baeff, type: 3}
   m_PrefabInstance: {fileID: 6397259522829354084}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8811000000000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3476046305144883486}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c4e8a1b67d2f49e0a3b5c7d9e1f30417, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.CombatVfx.SlashStrikeVfx
-  slashPrefab: {fileID: 5545173171955001552, guid: 7ac879c2caac1ca41b6c438e77d8b25d, type: 3}
-  impactPrefab: {fileID: 1035977224672214417, guid: 057aa477789506a44bd206e9c5acad19, type: 3}
-  eulerOffset: {x: 0, y: 0, z: 0}
-  contactFraction: 1
-  referenceSpan: 2
-  scaleMultiplier: 1

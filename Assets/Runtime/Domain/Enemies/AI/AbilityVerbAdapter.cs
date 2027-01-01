@@ -69,7 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
                 return false;
             }
 
-            return this.ability.TryActivate();
+            return this.ability.TryCast();
         }
 
         public override void Cancel()

@@ -471,7 +471,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Encounters
             var rotation = pose.Rotation;
             var instance = UnityEngine.Object.Instantiate(prefab, position, rotation);
             this.host.SpendSpawn(prefab);
-            EncounterStatScaler.ApplyTo(instance);
+            EncounterThreatAdapter.ApplySpawn(instance, this.host.GetComponentInParent<EncounterThreatAdapter>());
             var absoluteWave = this.host.WaveState.AbsoluteWaveIndex;
             instance.name = $"{prefab.name}_W{absoluteWave}_{index}";
 

@@ -9,6 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
     {
         private GameObject host;
         private Ability ability;
+        private IAbilityCast cast;
         private TimedWindup windup;
         private ActiveWindowDelivery window;
         private TimedRecovery recovery;
@@ -19,6 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             this.host = new GameObject(nameof(AbilityCancelCastTests));
             this.host.SetActive(false);
             this.ability = this.host.AddComponent<Ability>();
+            this.cast = this.ability;
             this.host.AddComponent<PressTrigger>();
             this.windup = this.host.AddComponent<TimedWindup>();
             this.window = this.host.AddComponent<ActiveWindowDelivery>();
@@ -42,31 +44,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         [Test]
         public void CancelCast_DuringWindup_ReturnsToIdleWithoutFiring()
         {
-            this.ability.Trigger.Pull();
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Windup));
+            this.cast.TryCast();
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Windup));
 
-            Assert.That(this.ability.CancelCast(includeActive: false), Is.True);
+            Assert.That(this.cast.Cancel(includeActive: false), Is.True);
 
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(this.window.IsActive, Is.False);
-            this.ability.Tick(0.2f);
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Idle));
+            this.cast.Tick(0.2f);
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Idle));
         }
 
         [Test]
         public void CancelCast_DuringActive_EndsTheWindowAndSkipsRecovery()
         {
             this.windup.SetDuration(0f);
-            this.ability.Trigger.Pull();
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Firing));
+            this.cast.TryCast();
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Firing));
             Assert.That(this.window.IsActive, Is.True);
 
-            Assert.That(this.ability.CancelCast(includeActive: true), Is.True);
+            Assert.That(this.cast.Cancel(includeActive: true), Is.True);
 
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(this.window.IsActive, Is.False);
-            this.ability.Tick(0.2f);
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Idle));
+            this.cast.Tick(0.2f);
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Idle));
         }
 
         [Test]
@@ -74,20 +76,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             this.EnterRecovery();
 
-            Assert.That(this.ability.CancelCast(includeActive: false), Is.True);
+            Assert.That(this.cast.Cancel(includeActive: false), Is.True);
 
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Idle));
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Idle));
         }
 
         [Test]
         public void CancelCast_WithoutActive_LeavesTheHitWindowRunning()
         {
             this.windup.SetDuration(0f);
-            this.ability.Trigger.Pull();
+            this.cast.TryCast();
 
-            Assert.That(this.ability.CancelCast(includeActive: false), Is.False);
+            Assert.That(this.cast.Cancel(includeActive: false), Is.False);
 
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Firing));
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Firing));
             Assert.That(this.window.IsActive, Is.True);
         }
 
@@ -98,15 +100,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             this.ability.RequestStop();
 
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Recovery));
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Recovery));
         }
 
         private void EnterRecovery()
         {
             this.windup.SetDuration(0f);
-            this.ability.Trigger.Pull();
-            this.ability.Tick(0.2f);
-            Assert.That(this.ability.State, Is.EqualTo(AbilityState.Recovery));
+            this.cast.TryCast();
+            this.cast.Tick(0.2f);
+            Assert.That(this.cast.State, Is.EqualTo(AbilityState.Recovery));
         }
     }
 }

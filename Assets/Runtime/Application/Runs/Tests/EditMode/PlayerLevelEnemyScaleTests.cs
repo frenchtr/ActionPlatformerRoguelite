@@ -70,18 +70,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Runs
         }
 
         [Test]
-        public void SpawnMultiplier_IsTheProduct_AndOneTimesLeavesAuthoredHealth()
+        public void Multipliers_AreTheProduct_AndOneTimesLeavesAuthoredHealth()
         {
-            var onPace = EncounterStatScale.ForSpawn(false, 8, 0.04f)
-                * PlayerLevelEnemyScale.ForSpawn(2, 1, 120f, 100f, 0.08f);
-            Assert.That(onPace, Is.EqualTo(1f).Within(0.0001f));
+            var onPace = EncounterThreat.Default.MultipliersFor(new EncounterThreatFacts
+            {
+                RoomType = RoomType.Horde,
+                CombatOrdinal = 0,
+                ExpectedCombatRooms = 31,
+                EndlessActive = false,
+                EncounterRoomsReached = 8,
+                CombatRoomsBefore = 1,
+                HasPlayerLevel = true,
+                PlayerLevel = 2,
+                BaseRequiredXp = 100f,
+                Recipe = EncounterThreatRecipe.Default,
+            });
+            Assert.That(onPace.Health, Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(onPace.Damage, Is.EqualTo(1f).Within(0.0001f));
 
-            var surplus = PlayerLevelEnemyScale.Multiplier(6, 4, 0.08f);
-            var health = EncounterStatScale.ForSpawn(true, 5, 0.04f) * surplus;
-            var damage = EncounterStatScale.ForSpawn(true, 5, 0.015f) * surplus;
-            Assert.That(health, Is.EqualTo(1.2f * 1.16f).Within(0.0001f));
-            Assert.That(damage, Is.EqualTo((1f + (0.015f * 5f)) * 1.16f).Within(0.0001f));
-            Assert.That(damage, Is.LessThan(health));
+            // Depth is 1 on the first room, so this isolates Endless Continue and player level.
+            var scaled = EncounterThreat.Default.MultipliersFor(new EncounterThreatFacts
+            {
+                RoomType = RoomType.Horde,
+                CombatOrdinal = 0,
+                ExpectedCombatRooms = 31,
+                EndlessActive = true,
+                EncounterRoomsReached = 5,
+                CombatRoomsBefore = 3,
+                HasPlayerLevel = true,
+                PlayerLevel = 6,
+                BaseRequiredXp = 100f,
+                Recipe = EncounterThreatRecipe.Default,
+            });
+            Assert.That(scaled.Health, Is.EqualTo(1.2f * 1.24f).Within(0.0001f));
+            Assert.That(scaled.Damage, Is.EqualTo((1f + (0.015f * 5f)) * 1.24f).Within(0.0001f));
+            Assert.That(scaled.Damage, Is.LessThan(scaled.Health));
 
             AssertHealthUntouched(100f, 1f);
             AssertHealthUntouched(2700f, 1f);
@@ -142,11 +165,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Runs
             try
             {
                 var health = ArmedHealth(enemy, authored);
-                EncounterStatScaler.Apply(enemy, multiplier);
+                var adapter = enemy.AddComponent<EncounterThreatAdapter>();
+                adapter.Apply(multiplier, multiplier);
 
                 Assert.That(health.Health.Maximum.Value, Is.EqualTo(authored).Within(0.0001f));
                 Assert.That(health.Health.Current.Value, Is.EqualTo(authored).Within(0.0001f));
-                Assert.That(enemy.GetComponent<EncounterDamageScale>(), Is.Null);
+                Assert.That(adapter.DamageMultiplier, Is.EqualTo(multiplier).Within(0.0001f));
             }
             finally
             {
@@ -160,11 +184,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Runs
             try
             {
                 var health = ArmedHealth(enemy, authored);
-                EncounterStatScaler.Apply(enemy, multiplier);
+                var adapter = enemy.AddComponent<EncounterThreatAdapter>();
+                adapter.Apply(multiplier, multiplier);
 
                 Assert.That(health.Health.Maximum.Value, Is.EqualTo(authored * multiplier).Within(0.0001f));
                 Assert.That(health.Health.Current.Value, Is.EqualTo(authored * multiplier).Within(0.0001f));
-                Assert.That(enemy.GetComponent<EncounterDamageScale>().Multiplier, Is.EqualTo(multiplier).Within(0.0001f));
+                Assert.That(adapter.DamageMultiplier, Is.EqualTo(multiplier).Within(0.0001f));
             }
             finally
             {

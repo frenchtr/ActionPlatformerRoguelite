@@ -166,7 +166,7 @@ The number of times a Boon has been taken during the run. Each Rank adds the Boo
 
 ## Condition
 
-An ongoing effect on an entity. A Condition can be Positive or Negative. It lasts for a duration or until removed. A Condition can Stack. Bleed and Rampage are Conditions.
+An ongoing effect on an entity. A Condition can be Positive or Negative. It lasts for a duration or until removed. A Condition can Stack. Bleed, Rampage, and Invisibility are Conditions.
 
 ## Stack
 

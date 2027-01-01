@@ -17,6 +17,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
         [SerializeField]
         private float spacing = 4f;
 
+        [SerializeField]
+        private Vector2 iconSizeOverride;
+
         private readonly List<ConditionIconView> pool = new();
         private readonly List<LiveIcon> live = new();
         private float shownAt;
@@ -145,6 +148,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
         {
             get
             {
+                if (this.iconSizeOverride.x > 1f && this.iconSizeOverride.y > 1f)
+                {
+                    return this.iconSizeOverride;
+                }
+
                 if (this.iconPrefab != null)
                 {
                     var size = this.iconPrefab.Rect.sizeDelta;

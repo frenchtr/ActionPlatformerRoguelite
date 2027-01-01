@@ -4,9 +4,13 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 {
+    /// <summary>
+    /// Pure Hand draw. Recipe, slot rules, Featured, Draft Sympathy, and Pity steering
+    /// live here. Pity changes are reported in the result, not written while drawing.
+    /// </summary>
     public static class OfferingDeal
     {
-        public static IReadOnlyList<OfferingChoice> Draw(
+        public static OfferingDrawResult Draw(
             IReadOnlyList<OfferingChoice> candidates,
             OfferingEncounter encounter,
             IDraftSympathy sympathy,
@@ -16,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
         {
             if (candidates == null || count <= 0)
             {
-                return Array.Empty<OfferingChoice>();
+                return OfferingDrawResult.Empty;
             }
 
             random ??= new Random();
@@ -24,25 +28,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
             var take = Math.Min(count, slots.Length);
             var used = new List<OfferingChoice>();
             var result = new List<OfferingChoice>(take);
+            var pityChanges = new List<OfferingPityChange>();
             for (var i = 0; i < take; i++)
             {
                 var slot = slots[i];
                 var pick = Pick(candidates, used, slot, encounter, sympathy, pity, random);
                 if (pick == null)
                 {
-                    pity?.Owe(encounter, slot);
+                    pityChanges.Add(new OfferingPityChange(encounter, slot, owed: true));
                     continue;
                 }
 
-                if (pick.IsBoon)
-                {
-                    pity?.ClearOwed(encounter, slot);
-                }
-                else
-                {
-                    pity?.Owe(encounter, slot);
-                }
-
+                pityChanges.Add(new OfferingPityChange(encounter, slot, owed: !pick.IsBoon));
                 used.Add(pick);
                 result.Add(pick);
             }
@@ -53,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 (result[i], result[swap]) = (result[swap], result[i]);
             }
 
-            return result;
+            return new OfferingDrawResult(result, pityChanges);
         }
 
         private static OfferingChoice Pick(
@@ -105,7 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 var support = new List<OfferingChoice>();
                 for (var i = 0; i < legal.Count; i++)
                 {
-                    if (Supports(legal[i], sympathy))
+                    if (OfferingTagLean.Leans(legal[i].Boon, sympathy))
                     {
                         support.Add(legal[i]);
                     }
@@ -118,43 +115,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
             }
 
             return legal[random.Next(legal.Count)];
-        }
-
-        private static bool Supports(OfferingChoice choice, IDraftSympathy sympathy)
-        {
-            var tags = choice.Tags;
-            var lean = sympathy.LeanToward;
-            var drop = sympathy.Drop;
-            if (tags == null || lean == null)
-            {
-                return false;
-            }
-
-            var dropped = false;
-            var leaned = false;
-            for (var i = 0; i < tags.Count; i++)
-            {
-                if (drop != null)
-                {
-                    for (var j = 0; j < drop.Count; j++)
-                    {
-                        if (tags[i] == drop[j])
-                        {
-                            dropped = true;
-                        }
-                    }
-                }
-
-                for (var j = 0; j < lean.Count; j++)
-                {
-                    if (tags[i] == lean[j])
-                    {
-                        leaned = true;
-                    }
-                }
-            }
-
-            return leaned && !dropped;
         }
 
         private static OfferingChoice UnusedHeal(

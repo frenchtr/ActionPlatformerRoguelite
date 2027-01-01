@@ -128,24 +128,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Runs
 
         public bool EndlessActive { get; private set; }
 
-        /// <summary>
-        /// Endless health factor times the player-level surplus. Depth stays on the room stamp.
-        /// A missing player level contributes 1, so it never softens the spawn.
-        /// </summary>
-        public float CurrentEnemyHealthMultiplier =>
-            this.EnemyStatMultiplier(this.chainGenerator.Recipe != null
-                ? this.chainGenerator.Recipe.EnemyStatScalePerRoom
-                : 0.04f) * this.CurrentLevelSurplusMultiplier();
-
-        /// <summary>
-        /// Endless damage factor times the same surplus. Damage still grows slower than health
-        /// across endless rooms.
-        /// </summary>
-        public float CurrentEnemyDamageMultiplier =>
-            this.EnemyStatMultiplier(this.chainGenerator.Recipe != null
-                ? this.chainGenerator.Recipe.EnemyDamageScalePerRoom
-                : 0.015f) * this.CurrentLevelSurplusMultiplier();
-
         public int CurrentChainIndex => this.navigator.CurrentChainIndex;
 
         internal ModuleStreamer Streamer => this.window.Streamer;
@@ -429,7 +411,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Runs
 
         private void PrepareNextRunChain()
         {
-            RunThreat.Reset();
             HordeBudgetPace.Reset();
             HordeBudgetPace.ApplyWallet(EncounterBudgetHost.Shared);
             this.pacing.Reset();
@@ -479,24 +460,97 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Runs
         private void NoteThreatForModule(int chainIndex, LevelModule module)
         {
             var chain = this.navigator.Chain;
-            if (chain == null || module == null)
+            if (chain == null || module == null || chainIndex < 0 || chainIndex >= chain.Count)
             {
                 return;
             }
 
-            var expected = RunThreatCurve.ExpectedCombatRooms(this.chainGenerator.Recipe, chain);
-            if (!RunThreat.TryApplyForEntry(chain, chainIndex, expected))
+            var type = chain.GetRoomType(chainIndex);
+            if (!EncounterThreat.Default.AppliesTo(type))
             {
                 return;
             }
 
-            var stamp = module.GetComponent<RunThreatRoomStamp>();
-            if (stamp == null)
+            var recipe = BuildThreatRecipe(this.chainGenerator.Recipe);
+            var facts = this.BuildThreatFacts(chain, chainIndex, type, recipe);
+            EncounterThreatAdapter.Stamp(module.gameObject, EncounterThreat.Default.MultipliersFor(facts));
+        }
+
+        private static EncounterThreatRecipe BuildThreatRecipe(RunRoomSequenceRecipe recipe)
+        {
+            if (recipe == null)
             {
-                stamp = module.gameObject.AddComponent<RunThreatRoomStamp>();
+                return EncounterThreatRecipe.Default;
             }
 
-            stamp.Set(RunThreat.HealthMultiplier, RunThreat.DamageMultiplier);
+            var hordeWeight = 0f;
+            var eliteWeight = 0f;
+            var totalWeight = 0f;
+            var pools = recipe.MidRoomPools;
+            if (pools != null)
+            {
+                for (var i = 0; i < pools.Length; i++)
+                {
+                    var weight = Mathf.Max(0f, pools[i].Weight);
+                    if (weight <= 0f)
+                    {
+                        continue;
+                    }
+
+                    totalWeight += weight;
+                    if (pools[i].RoomType == RoomType.Horde)
+                    {
+                        hordeWeight += weight;
+                    }
+                    else if (pools[i].RoomType == RoomType.Elite)
+                    {
+                        eliteWeight += weight;
+                    }
+                }
+            }
+
+            return new EncounterThreatRecipe(
+                recipe.EnemyStatScalePerRoom,
+                recipe.EnemyDamageScalePerRoom,
+                recipe.XpPerCombatRoom,
+                recipe.ScalePerSurplusLevel,
+                recipe.MidRoomCount,
+                hordeWeight,
+                eliteWeight,
+                totalWeight);
+        }
+
+        private EncounterThreatFacts BuildThreatFacts(
+            RunSequence chain,
+            int chainIndex,
+            RoomType type,
+            EncounterThreatRecipe recipe)
+        {
+            var combatOrdinal = 0;
+            var last = Mathf.Min(chainIndex, chain.Count);
+            for (var i = 0; i < last; i++)
+            {
+                var earlier = chain.GetRoomType(i);
+                if (earlier is RoomType.Horde or RoomType.Elite)
+                {
+                    combatOrdinal++;
+                }
+            }
+
+            var hasLevel = this.TryReadPlayerLevel(out var level, out var baseRequired);
+            return new EncounterThreatFacts
+            {
+                RoomType = type,
+                CombatOrdinal = combatOrdinal,
+                ExpectedCombatRooms = EncounterThreat.ExpectedCombatRooms(recipe, chain),
+                EncounterRoomsReached = EncounterProgress.CountEncounterRoomsReached(chain, chainIndex),
+                CombatRoomsBefore = EncounterProgress.CountCombatRoomsBefore(chain, chainIndex),
+                EndlessActive = this.EndlessActive,
+                HasPlayerLevel = hasLevel,
+                PlayerLevel = level,
+                BaseRequiredXp = baseRequired,
+                Recipe = recipe,
+            };
         }
 
         private void OnGatePassedAfterUnlock()
@@ -1012,29 +1066,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Runs
             this.PublishPacing();
         }
 
-        private float EnemyStatMultiplier(float scalePerRoom)
-        {
-            var rooms = EncounterProgress.CountEncounterRoomsReached(
-                this.navigator.Chain,
-                this.navigator.CurrentChainIndex);
-            return EncounterStatScale.ForSpawn(this.EndlessActive, rooms, scalePerRoom);
-        }
-
-        private float CurrentLevelSurplusMultiplier()
-        {
-            var recipe = this.chainGenerator.Recipe;
-            var xpPerRoom = recipe != null
-                ? recipe.XpPerCombatRoom
-                : PlayerLevelEnemyScale.DefaultXpPerCombatRoom;
-            var scalePerLevel = recipe != null
-                ? recipe.ScalePerSurplusLevel
-                : PlayerLevelEnemyScale.DefaultScalePerSurplusLevel;
-            var combatBefore = EncounterProgress.CountCombatRoomsBefore(
-                this.navigator.Chain,
-                this.navigator.CurrentChainIndex);
-            return this.LevelSurplusMultiplier(combatBefore, xpPerRoom, scalePerLevel);
-        }
-
         private float ReadHealthFraction()
         {
             return this.TryReadHealthFraction(out var fraction) ? fraction : 1f;
@@ -1092,24 +1123,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Runs
             }
 
             return string.Equals(chain.GetSceneName(index), signal.RoomId, StringComparison.Ordinal);
-        }
-
-        private float LevelSurplusMultiplier(
-            int combatRoomsBefore,
-            float xpPerCombatRoom,
-            float scalePerSurplusLevel)
-        {
-            if (!this.TryReadPlayerLevel(out var level, out var baseRequired))
-            {
-                return 1f;
-            }
-
-            return PlayerLevelEnemyScale.ForSpawn(
-                level,
-                combatRoomsBefore,
-                xpPerCombatRoom,
-                baseRequired,
-                scalePerSurplusLevel);
         }
 
         private bool TryReadPlayerLevel(out int level, out float baseRequired)

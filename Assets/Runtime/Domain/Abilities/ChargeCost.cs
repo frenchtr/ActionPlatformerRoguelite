@@ -64,12 +64,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public bool Evaluate(AbilityContext context)
         {
-            return this.charges >= 1;
+            return this.IsShadowstepStrike() || this.charges >= 1;
         }
 
         public void Commit(AbilityContext context)
         {
-            if (this.charges <= 0)
+            if (this.IsShadowstepStrike() || this.charges <= 0)
             {
                 return;
             }
@@ -78,6 +78,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             if (this.charges < this.maxCharges && this.rechargeRemaining <= 0f)
             {
                 this.rechargeRemaining = this.rechargeDuration;
+            }
+
+            this.PublishChanged();
+        }
+
+        /// <summary>
+        /// Adds one charge, up to <see cref="MaxCharges"/>, and publishes the HUD change.
+        /// </summary>
+        public void GrantCharge()
+        {
+            if (this.charges >= this.maxCharges)
+            {
+                return;
+            }
+
+            this.charges++;
+            if (this.charges >= this.maxCharges)
+            {
+                this.rechargeRemaining = 0f;
             }
 
             this.PublishChanged();
@@ -116,6 +135,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.PublishChanged();
+        }
+
+        /// <summary>
+        /// Shadowstep Stage 2 is the second half of a cloak that already spent a charge.
+        /// </summary>
+        private bool IsShadowstepStrike()
+        {
+            var stage = this.GetComponent<ShadowstepStageCost>();
+            return stage != null && stage.IsCloaked;
         }
 
         private void PublishChanged()

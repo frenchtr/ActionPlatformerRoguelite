@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
@@ -33,10 +32,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             ability.AutoBindFromSiblings();
             ability.BindCaster(caster);
 
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(cooldown.IsReady, Is.False);
             Assert.That(cooldown.Remaining, Is.EqualTo(3f));
-            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(ability.TryCast(), Is.False);
 
             Object.DestroyImmediate(root);
         }
@@ -66,9 +65,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             ability.AutoBindFromSiblings();
             ability.BindCaster(caster);
 
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(mana.Current.Value, Is.EqualTo(75f));
-            Assert.That(ability.ManaCost, Is.SameAs(manaCost));
+            Assert.That(ability.Cooldown, Is.Not.Null);
 
             Object.DestroyImmediate(root);
         }
@@ -100,7 +99,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             ability.BindCaster(caster);
 
             Assert.That(cooldown.IsReady, Is.True);
-            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(ability.TryCast(), Is.False);
             Assert.That(mana.Current.Value, Is.EqualTo(10f));
 
             Object.DestroyImmediate(root);
@@ -133,7 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             ability.AutoBindFromSiblings();
             ability.BindCaster(caster);
 
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(mana.Current.Value, Is.EqualTo(10f));
 
             Object.DestroyImmediate(root);
@@ -165,13 +164,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             ability.AutoBindFromSiblings();
             ability.BindCaster(caster);
 
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(mana.Current.Value, Is.EqualTo(100f));
 
             mana.IsFrozen = false;
             cooldown.Configure(caster, bus, 0f);
 
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(mana.Current.Value, Is.EqualTo(75f));
 
             Object.DestroyImmediate(root);
@@ -205,9 +204,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             ability.BindCaster(caster);
             ability.ConvertManaCostToHealthCost();
 
-            Assert.That(ability.ManaCost, Is.Null);
-            Assert.That(ability.HealthCost, Is.Not.Null);
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(health.Current.Value, Is.EqualTo(75f));
             Assert.That(mana.Current.Value, Is.EqualTo(100f));
             Assert.That(cooldown.IsReady, Is.True);
@@ -231,7 +228,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 0f);
 
-            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(ability.TryCast(), Is.False);
             Assert.That(mana.Current.Value, Is.EqualTo(10f));
             Assert.That(spentDuringAttempt, Is.EqualTo(0));
             Assert.That(denied, Is.Not.Null);
@@ -274,7 +271,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 0f);
 
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(deniedCount, Is.EqualTo(0));
             Assert.That(mana.Current.Value, Is.EqualTo(75f));
 
@@ -294,8 +291,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Subscribe<ManaDeniedSignal>(_ => deniedCount++);
 
             var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 3f);
-            Assert.That(ability.CooldownCost.TryBeginCooldown(), Is.True);
-            Assert.That(ability.TryActivate(), Is.False);
+            mana.IsFrozen = true;
+            Assert.That(ability.TryCast(), Is.True);
+            mana.IsFrozen = false;
+            Assert.That(ability.TryCast(), Is.False);
             Assert.That(deniedCount, Is.EqualTo(0));
             Assert.That(mana.Current.Value, Is.EqualTo(10f));
 
@@ -321,7 +320,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var ability = CreateSignaturePulse(root, bus, manaCostAmount: 25f, cooldownDuration: 0f);
             ability.ConvertManaCostToHealthCost();
 
-            Assert.That(ability.TryActivate(), Is.False);
+            Assert.That(ability.TryCast(), Is.False);
             Assert.That(health.Current.Value, Is.EqualTo(10f));
             Assert.That(mana.Current.Value, Is.EqualTo(100f));
             Assert.That(manaDeniedCount, Is.EqualTo(0));
@@ -346,21 +345,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var ability = abilityGo.AddComponent<Ability>();
             abilityGo.AddComponent<PressTrigger>();
             var cooldown = abilityGo.AddComponent<CooldownCost>();
-            var manaCost = abilityGo.AddComponent<ManaCost>();
-            manaCost.Amount = 25f;
             abilityGo.AddComponent<ChannelDelivery>();
             cooldown.Configure(caster, bus, 0f);
-
-            SetField(ability, "conditionComponents", new MonoBehaviour[] { cooldown });
-            SetField(ability, "costComponents", new MonoBehaviour[] { cooldown });
-            SetField(ability, "channelTickConditionComponents", new MonoBehaviour[] { manaCost });
             ability.AutoBindFromSiblings();
             ability.BindCaster(caster);
+
+            var manaCost = abilityGo.AddComponent<ManaCost>();
+            manaCost.Amount = 25f;
+            ability.BindChannelTickComponents(new MonoBehaviour[] { manaCost }, null);
 
             var deniedCount = 0;
             bus.Subscribe<ManaDeniedSignal>(_ => deniedCount++);
 
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(deniedCount, Is.EqualTo(1));
             Assert.That(mana.Current.Value, Is.EqualTo(0f));
             Assert.That(ability.State, Is.EqualTo(AbilityState.Idle));
@@ -484,13 +481,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             ability.AutoBindFromSiblings();
             ability.BindCaster(caster);
             return ability;
-        }
-
-        private static void SetField(object target, string name, object value)
-        {
-            var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, name);
-            field.SetValue(target, value);
         }
 
         private static IHasHealth CreateHealth(ISignalBus bus, float max, float current)
