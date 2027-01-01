@@ -121,6 +121,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.ShadowstepStageCost
   stageOneCooldown: 8
   damageBreakEpsilon: 0.001
+  invisibilityTemplate: {fileID: 11400000, guid: c2921a0b00000001c2d3e4f5a6b7c8d9, type: 2}
 --- !u!114 &5292000000000000008
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.Signals;
 using UnityEngine;
@@ -7,9 +8,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// <summary>
     /// Gating cost and stage state for Shadowstep.
     /// Stage 1 (cloak) casts while the Stage 1 cooldown is ready and starts no cooldown;
-    /// the Stage 1 cooldown starts only when the cloak breaks. While cloaked, Stage 2
-    /// (strike) is ready at once. Taking damage or landing a hit breaks the cloak,
-    /// returns to Stage 1, and starts the Stage 1 cooldown.
+    /// the Stage 1 cooldown starts only when the cloak breaks. Activating Stage 1 applies
+    /// the Invisibility Condition to the player. Breaking the cloak for any reason removes
+    /// that Condition. While cloaked, Stage 2 (strike) is ready at once. Taking damage or
+    /// landing a hit breaks the cloak, returns to Stage 1, and starts the Stage 1 cooldown.
     /// </summary>
     public sealed class ShadowstepStageCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityCooldownTuning, IAbilityTickable
     {
@@ -19,6 +21,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         [SerializeField]
         private float damageBreakEpsilon = 0.001f;
 
+        [SerializeField]
+        private ConditionTemplate invisibilityTemplate;
+
         private IHasAbilityCooldown entity;
         private ISignalBus signalBus;
         private float remaining;
@@ -27,6 +32,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private bool subscribed;
 
         public bool IsCloaked => this.cloaked;
+
+        public ConditionTemplate InvisibilityTemplate
+        {
+            get => this.invisibilityTemplate;
+            set => this.invisibilityTemplate = value;
+        }
 
         public ShadowstepCastStage CastStage { get; private set; } = ShadowstepCastStage.None;
 
@@ -89,6 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 this.CastStage = ShadowstepCastStage.Cloak;
                 this.cloaked = true;
                 this.CaptureHealth();
+                this.ApplyInvisibility(context);
             }
 
             this.PublishCast();
@@ -118,8 +130,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public void ResetCooldown()
         {
-            this.cloaked = false;
-            this.CastStage = ShadowstepCastStage.None;
+            this.ClearCloak();
             this.remaining = 0f;
             this.PublishCooldownChanged();
         }
@@ -135,8 +146,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            this.cloaked = false;
-            this.CastStage = ShadowstepCastStage.None;
+            this.ClearCloak();
             this.remaining = this.stageOneCooldown;
             this.PublishCooldownChanged();
         }
@@ -144,8 +154,94 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private void OnDestroy()
         {
             this.UnsubscribeDamage();
+            this.ClearCloak();
+        }
+
+        private void ClearCloak()
+        {
             this.cloaked = false;
             this.CastStage = ShadowstepCastStage.None;
+            this.RemoveInvisibility();
+        }
+
+        private void ApplyInvisibility(AbilityContext context)
+        {
+            var bank = this.ResolveConditionBank(context);
+            if (bank == null || this.invisibilityTemplate == null)
+            {
+                return;
+            }
+
+            if (bank.CountByTemplateId(this.invisibilityTemplate.Id) > 0)
+            {
+                return;
+            }
+
+            bank.Apply(this.invisibilityTemplate, this.ResolveSource(context));
+        }
+
+        private void RemoveInvisibility()
+        {
+            var bank = this.ResolveConditionBank(null);
+            if (bank == null)
+            {
+                return;
+            }
+
+            var templateId = this.invisibilityTemplate != null
+                ? this.invisibilityTemplate.Id
+                : InvisibilityIds.TemplateId;
+            for (var i = bank.Conditions.Count - 1; i >= 0; i--)
+            {
+                var condition = bank.Conditions[i];
+                if (condition != null && condition.TemplateId == templateId)
+                {
+                    bank.Remove(condition);
+                }
+            }
+        }
+
+        private IConditionBank ResolveConditionBank(AbilityContext context)
+        {
+            var owner = context?.Owner;
+            if (owner != null)
+            {
+                var fromOwner = owner.GetComponent<ConditionBank>()
+                    ?? owner.GetComponentInParent<ConditionBank>()
+                    ?? owner.GetComponentInChildren<ConditionBank>(true);
+                if (fromOwner != null)
+                {
+                    return fromOwner;
+                }
+            }
+
+            if (this.entity is Component component)
+            {
+                var fromEntity = component.GetComponentInParent<ConditionBank>()
+                    ?? component.GetComponentInChildren<ConditionBank>(true);
+                if (fromEntity != null)
+                {
+                    return fromEntity;
+                }
+            }
+
+            return this.GetComponentInParent<ConditionBank>()
+                ?? this.GetComponentInChildren<ConditionBank>(true);
+        }
+
+        private GameObject ResolveSource(AbilityContext context)
+        {
+            if (context?.Owner != null)
+            {
+                return context.Owner;
+            }
+
+            if (this.entity is Component component)
+            {
+                return component.gameObject;
+            }
+
+            return this.gameObject;
         }
 
         private void SubscribeDamage()

@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// cloak stays, and Stage 2 stays ready. A strike breaks the cloak. A kill
     /// resets the Stage 1 cooldown.
     /// </summary>
-    public sealed class ShadowstepDelivery : MonoBehaviour, IAbilityDelivery, IAbilityCondition, IPlayerTargetHiding
+    public sealed class ShadowstepDelivery : MonoBehaviour, IAbilityDelivery, IAbilityCondition
     {
         [SerializeField]
         private ShadowstepStageCost stageCost;
@@ -67,8 +67,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         }
 
         public bool IsCloaked => this.StageCost != null && this.StageCost.IsCloaked;
-
-        public bool IsHiddenFromEnemies => this.IsCloaked;
 
         public bool Evaluate(AbilityContext context)
         {

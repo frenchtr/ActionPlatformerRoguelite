@@ -91,11 +91,12 @@ Two stages share one Ability button.
 
 **Stage 1 — cloak**
 
-- Cast cloaks the player. Enemies lose the player as a target.
+- Cast cloaks the player and applies the Invisibility Condition. Enemies lose the player as a target.
 - A Halo-style camo keeps the player's silhouette visible so the player can still read position and weapon reach.
 - The cloak lasts until it breaks. It has no duration timer.
 - Stage 1 has a long cooldown so the cloak cannot be spammed.
 - After a successful cloak, Stage 2 is ready immediately.
+- The HUD Stage 1 icon is the shadows icon. The Condition tracker shows the Invisibility icon while the Condition is on the player.
 
 **Stage 2 — strike**
 
@@ -110,7 +111,7 @@ Two stages share one Ability button.
 
 - Taking damage, landing a hit, performing the strike, or swapping the Ability breaks the cloak.
 - A weapon attack that misses is not a hit. The player stays cloaked.
-- Losing the cloak returns Shadowstep to Stage 1 and starts the Stage 1 cooldown, unless the strike killed the marked enemy.
+- Losing the cloak removes the Invisibility Condition, returns Shadowstep to Stage 1, and starts the Stage 1 cooldown, unless the strike killed the marked enemy.
 - The HUD icon follows the stage.
 
 Prototype-tuned starting values: Stage 1 cooldown `8s`, screen-edge margin `0.12` viewport, behind offset `1.25`.
