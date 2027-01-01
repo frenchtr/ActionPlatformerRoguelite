@@ -1,5 +1,3 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
-
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
     public interface ICondition
@@ -10,24 +8,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         float RemainingDuration { get; set; }
 
-        void OnApplied(EffectContext context);
+        void OnApplied(ConditionPayload payload);
 
-        void OnTicked(EffectContext context);
+        void OnTicked(ConditionPayload payload);
 
         /// <summary>
         /// Timer reached zero. The bank then calls <see cref="OnRemoved"/>.
         /// </summary>
-        void OnExpired(EffectContext context);
+        void OnExpired(ConditionPayload payload);
 
         /// <summary>
         /// A game effect stripped this condition before it finished.
         /// The bank then calls <see cref="OnRemoved"/>.
         /// </summary>
-        void OnDispelled(EffectContext context);
+        void OnDispelled(ConditionPayload payload);
 
         /// <summary>
         /// Left the bank for any reason: expiry, dispel, or teardown.
         /// </summary>
-        void OnRemoved(EffectContext context);
+        void OnRemoved(ConditionPayload payload);
     }
 }

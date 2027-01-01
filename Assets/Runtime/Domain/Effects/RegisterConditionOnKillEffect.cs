@@ -12,12 +12,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.conditionTemplate = conditionTemplate;
         }
 
-        public RegisterConditionOnKillEffect(EffectSituation situation, IConditionTemplate conditionTemplate)
-            : base(situation)
-        {
-            this.conditionTemplate = conditionTemplate;
-        }
-
         protected override void InvokeEffect()
         {
             if (this.conditionTemplate == null)

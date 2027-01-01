@@ -3,8 +3,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     /// <summary>
-    /// New effect payload. Lives beside <see cref="EffectSituation"/> until
-    /// callers migrate. Magnitude defaults to 1 when it is not set.
+    /// Creation payload for one effect. Magnitude defaults to 1 when it is not set.
     /// </summary>
     public readonly struct EffectPayload
     {
@@ -14,8 +13,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         public EffectPayload(
             object subject,
             EffectSource source,
+            GameObject originator)
+        {
+            this.Subject = subject;
+            this.Source = source;
+            this.Originator = originator;
+            this.magnitude = 1f;
+            this.magnitudeIsSet = false;
+            this.DeltaTime = 0f;
+        }
+
+        public EffectPayload(
+            object subject,
+            EffectSource source,
             GameObject originator,
-            float magnitude = 1f,
+            float magnitude,
             float deltaTime = 0f)
         {
             this.Subject = subject;
@@ -45,6 +57,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         /// The effect's own value. Defaults to 1.
         /// </summary>
         public float Magnitude => this.magnitudeIsSet ? this.magnitude : 1f;
+
+        /// <summary>
+        /// True when a caller supplied a concrete Magnitude, including a boon rank value.
+        /// </summary>
+        public bool HasMagnitude => this.magnitudeIsSet;
 
         public float DeltaTime { get; }
     }

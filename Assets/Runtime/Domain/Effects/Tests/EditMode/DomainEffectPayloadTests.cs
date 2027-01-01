@@ -83,9 +83,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void OldSituationPath_StillCreatesAndInvokesDomainEffects()
+        public void PayloadPath_CreatesAndInvokesDomainEffects()
         {
-            var go = new GameObject(nameof(OldSituationPath_StillCreatesAndInvokesDomainEffects));
+            var go = new GameObject(nameof(PayloadPath_CreatesAndInvokesDomainEffects));
             var move = go.AddComponent<MoveModule>();
             move.MaxStableSpeed = 8f;
             var moveSpeedField = typeof(MoveModule).GetField(
@@ -101,7 +101,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             SetField(template, "mode", ModifierStackingMode.Additive);
             SetField(template, "value", 2f);
 
-            template.Create(new EffectSituation(bank, source)).Invoke();
+            template.Create(EffectPayloads.From(bank, source)).Invoke();
             Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
             Assert.AreSame(source, moveSpeed.Modifiers[0].Source);
 
@@ -156,11 +156,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public EffectPayload Captured { get; private set; }
 
-            public override IEffect Create(EffectSituation situation)
-            {
-                return this.Create(EffectPayloadAdapter.FromSituation(situation));
-            }
-
             public override IEffect Create(EffectPayload payload)
             {
                 this.Captured = payload;
@@ -184,23 +179,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public float RemainingDuration { get; set; }
 
-            public void OnApplied(EffectContext context)
+            public void OnApplied(ConditionPayload payload)
             {
             }
 
-            public void OnTicked(EffectContext context)
+            public void OnTicked(ConditionPayload payload)
             {
             }
 
-            public void OnExpired(EffectContext context)
+            public void OnExpired(ConditionPayload payload)
             {
             }
 
-            public void OnDispelled(EffectContext context)
+            public void OnDispelled(ConditionPayload payload)
             {
             }
 
-            public void OnRemoved(EffectContext context)
+            public void OnRemoved(ConditionPayload payload)
             {
             }
         }

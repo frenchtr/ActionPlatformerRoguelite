@@ -14,13 +14,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.amount = amount;
         }
 
-        public AddBoonMagnitudeEffect(EffectSituation situation, string key, float amount)
-            : base(situation)
-        {
-            this.key = key;
-            this.amount = amount;
-        }
-
         protected override void InvokeEffect()
         {
             this.Host.BoonRules?.AddMagnitude(this.key, this.amount);

@@ -398,9 +398,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         {
             public Health Health;
 
-            public override IEffect Create(EffectSituation situation)
+            public override IEffect Create(EffectPayload payload)
             {
-                return new HitDuringDispelEffect(situation, this.Health);
+                return new HitDuringDispelEffect(payload, this.Health);
             }
         }
 
@@ -408,8 +408,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         {
             private readonly Health health;
 
-            public HitDuringDispelEffect(EffectSituation situation, Health health)
-                : base(situation)
+            public HitDuringDispelEffect(EffectPayload payload, Health health)
+                : base(payload)
             {
                 this.health = health;
             }

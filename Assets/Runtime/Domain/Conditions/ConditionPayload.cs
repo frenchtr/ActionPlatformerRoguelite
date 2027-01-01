@@ -1,8 +1,7 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
     /// <summary>
-    /// New condition payload. Lives beside <see cref="TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.EffectContext"/>
-    /// until callers migrate.
+    /// Event payload for condition callbacks.
     /// </summary>
     public readonly struct ConditionPayload
     {

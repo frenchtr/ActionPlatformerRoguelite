@@ -9,11 +9,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         {
         }
 
-        public ConvertAbilityCostToHealthEffect(EffectSituation situation)
-            : base(situation)
-        {
-        }
-
         protected override void InvokeEffect()
         {
             var loadout = this.Host.AbilityLoadout;

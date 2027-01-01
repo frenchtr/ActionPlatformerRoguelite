@@ -61,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void RelicDefinition_Apply_KeepsRankValuesOnTheOldPath()
+        public void RelicDefinition_Apply_ResolvesRankBeforeEffectCreation()
         {
             var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
             var inventory = new RelicInventory();

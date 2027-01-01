@@ -13,12 +13,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.conditionTemplate = conditionTemplate;
         }
 
-        public ApplyConditionEffect(EffectSituation situation, IConditionTemplate conditionTemplate)
-            : base(situation)
-        {
-            this.conditionTemplate = conditionTemplate;
-        }
-
         protected override void InvokeEffect()
         {
             if (this.conditionTemplate == null)

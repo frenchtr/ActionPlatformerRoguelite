@@ -14,9 +14,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public ConditionTemplate ConditionTemplate => this.conditionTemplate;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectPayload payload)
         {
-            return new ApplyConditionEffect(situation, this.conditionTemplate);
+            return new ApplyConditionEffect(payload, this.conditionTemplate);
         }
     }
 }

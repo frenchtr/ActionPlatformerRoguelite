@@ -52,7 +52,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Presentation
             SetField(modify, "statTarget", EffectStatTarget.MaximumHealth);
             SetField(modify, "mode", ModifierStackingMode.Additive);
             SetField(modify, "value", 12f);
-            var payload = EffectPayloadSituations.ForBoon(host, boon);
+            var payload = ContentEffectPayloads.ForBoon(host, boon);
 
             modify.Create(payload).Invoke();
 
