@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(relic.Effects[0], Is.InstanceOf<ConvertAbilityCostToHealthEffectTemplate>());
             var damage = relic.Effects[1] as ModifyStatEffectTemplate;
             Assert.That(damage, Is.Not.Null);
-            Assert.That(damage.StatTarget, Is.EqualTo(EffectStatTarget.AbilityDamage));
+            Assert.That(damage.StatTarget, Is.EqualTo(EffectStatTarget.AbilityPower));
             Assert.That(damage.Mode, Is.EqualTo(ModifierStackingMode.PercentAdditive));
             Assert.That(damage.Value, Is.EqualTo(1f).Within(0.001f));
             Assert.That(relic.Rule, Is.EqualTo(BoonRuleId.BloodPact));
@@ -212,7 +212,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
             var modify = relic.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
-            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.WeaponDamage));
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AttackPower));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
             Assert.That(modify.Value, Is.EqualTo(amount).Within(0.001f));
         }

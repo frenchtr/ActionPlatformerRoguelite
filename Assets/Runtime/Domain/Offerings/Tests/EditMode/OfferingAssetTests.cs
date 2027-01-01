@@ -65,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(offering.Effects.Count, Is.EqualTo(1));
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
-            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.WeaponDamage));
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AttackPower));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
             Assert.That(modify.Value, Is.EqualTo(3f).Within(0.001f));
         }
@@ -123,7 +123,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var offering = Load<AbilityCooldownBoon>("Evoker.asset");
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
-            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AbilityDamage));
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AbilityPower));
             Assert.That(modify.Value, Is.EqualTo(6f).Within(0.001f));
         }
 

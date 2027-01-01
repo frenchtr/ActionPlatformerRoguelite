@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapons
             weapon.Equip(cleaver.Root);
 
             var cleaverProfile = WeaponProfile.Cleaver;
-            var stat = weapon.Damage as Stat;
+            var stat = player.GetComponent<PlayerStatGraphBehaviour>().Graph.AttackPowerStat;
             Assert.That(stat.Base, Is.EqualTo(cleaverProfile.Damage).Within(0.001f));
             Assert.That(Swing<SwingDamageEffect>(player).Damage, Is.EqualTo(cleaverProfile.Damage).Within(0.001f));
             Assert.That(Swing<TimedWindup>(player).Duration, Is.EqualTo(cleaverProfile.WindupDuration).Within(0.001f));
@@ -61,7 +61,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Weapons
             weapon.Equip(shortsword.Root);
 
             var shortswordProfile = WeaponProfile.Shortsword;
-            Assert.That((weapon.Damage as Stat).Base, Is.EqualTo(shortswordProfile.Damage).Within(0.001f));
+            Assert.That(stat.Base, Is.EqualTo(shortswordProfile.Damage).Within(0.001f));
+            Assert.That(weapon.Damage.Base, Is.EqualTo(shortswordProfile.Damage).Within(0.001f));
             Assert.That(Swing<TimedWindup>(player).Duration, Is.EqualTo(shortswordProfile.WindupDuration).Within(0.001f));
             Assert.That(Swing<TimedRecovery>(player).Duration, Is.EqualTo(shortswordProfile.RecoveryDuration).Within(0.001f));
             Assert.That(player.transform.Find("Weapons").childCount, Is.EqualTo(1));

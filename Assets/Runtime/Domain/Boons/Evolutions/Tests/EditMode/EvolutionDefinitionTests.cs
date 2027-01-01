@@ -151,7 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
             }
 
             var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
-            SetField(modify, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(modify, "statTarget", EffectStatTarget.AttackPower);
             SetField(modify, "mode", ModifierStackingMode.Additive);
             SetField(modify, "value", amount);
             return modify;
