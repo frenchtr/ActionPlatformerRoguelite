@@ -22,25 +22,84 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
         private TMP_FontAsset fontAsset;
 
         private readonly List<Slot> pool = new();
+        private readonly List<BoonIconState> shown = new();
+        private int slotsPerRow = 1;
+        private int highlighted = -1;
+        private TMP_Text inspectPrompt;
+
+        public int VisibleCount => this.shown.Count;
+
+        public int SlotsPerRow => this.slotsPerRow;
+
+        public bool TryGetSlotRect(int index, out RectTransform rect)
+        {
+            if (index < 0 || index >= this.shown.Count || index >= this.pool.Count)
+            {
+                rect = null;
+                return false;
+            }
+
+            rect = this.pool[index].Rect;
+            return rect != null;
+        }
+
+        public bool TryGetSlotState(int index, out BoonIconState state)
+        {
+            if (index < 0 || index >= this.shown.Count)
+            {
+                state = default;
+                return false;
+            }
+
+            state = this.shown[index];
+            return true;
+        }
+
+        public void SetHighlighted(int index)
+        {
+            this.highlighted = index;
+            for (var i = 0; i < this.pool.Count; i++)
+            {
+                this.ApplyHighlight(this.pool[i], i == index && i < this.shown.Count);
+            }
+        }
+
+        public void SetInspectPrompt(string prompt)
+        {
+            this.EnsurePrompt();
+            if (this.inspectPrompt == null)
+            {
+                return;
+            }
+
+            var shownPrompt = !string.IsNullOrEmpty(prompt);
+            this.inspectPrompt.gameObject.SetActive(shownPrompt);
+            if (shownPrompt)
+            {
+                this.inspectPrompt.text = prompt;
+            }
+        }
 
         public void Show(IReadOnlyList<BoonIconState> icons)
         {
             var count = icons?.Count ?? 0;
             this.EnsurePool(count);
+            this.shown.Clear();
 
             var rowWidth = this.RowWidth();
-            var slotsPerRow = ActiveBoonsLayout.SlotsPerRow(rowWidth, this.iconSize, this.spacing);
+            this.slotsPerRow = ActiveBoonsLayout.SlotsPerRow(rowWidth, this.iconSize, this.spacing);
             var stride = this.iconSize + this.spacing;
             var root = (RectTransform)this.transform;
             root.sizeDelta = new Vector2(
                 root.sizeDelta.x,
-                ActiveBoonsLayout.BandHeight(count, slotsPerRow, this.iconSize, this.spacing));
+                ActiveBoonsLayout.BandHeight(count, this.slotsPerRow, this.iconSize, this.spacing));
 
             for (var i = 0; i < count; i++)
             {
                 var slot = this.pool[i];
                 var state = icons[i];
-                var placement = ActiveBoonsLayout.Place(i, slotsPerRow);
+                this.shown.Add(state);
+                var placement = ActiveBoonsLayout.Place(i, this.slotsPerRow);
                 slot.Root.SetActive(true);
                 slot.Icon.sprite = state.Icon;
                 slot.Icon.enabled = state.Icon != null;
@@ -64,6 +123,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
             {
                 this.pool[i].Root.SetActive(false);
             }
+
+            if (this.highlighted >= count)
+            {
+                this.highlighted = -1;
+            }
+
+            this.SetHighlighted(this.highlighted);
         }
 
         private float RowWidth()
@@ -146,7 +212,45 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
             count.color = DialogChromePalette.Ink;
             count.text = "1";
 
-            return new Slot(root, rect, frame, icon, count);
+            var outline = frame.gameObject.AddComponent<Outline>();
+            outline.effectColor = DialogChromePalette.Ember;
+            outline.effectDistance = new Vector2(2f, 2f);
+            outline.enabled = false;
+
+            return new Slot(root, rect, frame, icon, count, outline);
+        }
+
+        private void ApplyHighlight(Slot slot, bool on)
+        {
+            if (slot.Outline != null)
+            {
+                slot.Outline.enabled = on;
+            }
+        }
+
+        private void EnsurePrompt()
+        {
+            if (this.inspectPrompt != null)
+            {
+                return;
+            }
+
+            var promptObject = new GameObject("InspectPrompt", typeof(RectTransform));
+            var promptRect = (RectTransform)promptObject.transform;
+            promptRect.SetParent(this.transform, false);
+            promptRect.anchorMin = new Vector2(1f, 1f);
+            promptRect.anchorMax = new Vector2(1f, 1f);
+            promptRect.pivot = new Vector2(1f, 1f);
+            promptRect.sizeDelta = new Vector2(36f, 28f);
+            promptRect.anchoredPosition = new Vector2(0f, 0f);
+            this.inspectPrompt = promptObject.AddComponent<TextMeshProUGUI>();
+            var font = this.fontAsset != null ? this.fontAsset : TMP_Settings.defaultFontAsset;
+            this.inspectPrompt.font = font;
+            this.inspectPrompt.fontSize = UiTypeScale.Chip;
+            this.inspectPrompt.alignment = TextAlignmentOptions.MidlineRight;
+            this.inspectPrompt.color = DialogChromePalette.Ink;
+            this.inspectPrompt.raycastTarget = false;
+            promptObject.SetActive(false);
         }
 
         private static Image CreateImage(Transform parent, string name, Image.Type type)
@@ -167,13 +271,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
 
         private readonly struct Slot
         {
-            public Slot(GameObject root, RectTransform rect, Image frame, Image icon, TMP_Text count)
+            public Slot(GameObject root, RectTransform rect, Image frame, Image icon, TMP_Text count, Outline outline)
             {
                 this.Root = root;
                 this.Rect = rect;
                 this.Frame = frame;
                 this.Icon = icon;
                 this.Count = count;
+                this.Outline = outline;
             }
 
             public GameObject Root { get; }
@@ -185,6 +290,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
             public Image Icon { get; }
 
             public TMP_Text Count { get; }
+
+            public Outline Outline { get; }
         }
     }
 }

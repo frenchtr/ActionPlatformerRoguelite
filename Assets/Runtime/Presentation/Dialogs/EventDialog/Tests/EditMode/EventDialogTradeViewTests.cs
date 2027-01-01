@@ -48,6 +48,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Dialogs.EventDi
                 var prompt = trade.Find("Prompt").GetComponent<TMP_Text>();
                 Assert.That(sacrificeIcon.sprite, Is.EqualTo(sacrifice));
                 Assert.That(replacementIcon.sprite, Is.EqualTo(replacement));
+                var sacrificePlate = trade.Find("Icons/Sacrifice/Plate");
+                var replacementPlate = trade.Find("Icons/Replacement/Plate");
+                Assert.That(sacrificePlate.GetComponent<Image>().raycastTarget, Is.True);
+                Assert.That(replacementPlate.GetComponent<Image>().raycastTarget, Is.True);
+                Assert.That(sacrificePlate.GetComponent<TradeBoonPlate>(), Is.Not.Null);
+                Assert.That(replacementPlate.GetComponent<Selectable>(), Is.Not.Null);
                 Assert.That(tradeIcon.sprite, Is.EqualTo(EventDialogTradeMark.Sprite));
                 Assert.That(prompt.text, Is.EqualTo("Trade"));
                 Assert.That(trade.GetChild(trade.childCount - 1).name, Is.EqualTo("Prompt"));
