@@ -40,7 +40,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Homes
                     case MetaUpgradeEffectType.StartingMaxHp:
                         if (health != null)
                         {
-                            upgrade.InvokeEffects(new EffectSituation(health, upgrade));
+                            new EffectsGrants().Apply(
+                                upgrade.Effects,
+                                EffectHosts.ForHealth(health),
+                                upgrade);
                         }
 
                         break;

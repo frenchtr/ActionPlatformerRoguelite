@@ -1,109 +1,43 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunEconomy;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
-using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
+    /// <summary>
+    /// Resolves an <see cref="EffectStatTarget"/> from the typed effect host.
+    /// Target resolution lives in the Effects module.
+    /// </summary>
     public static class EffectStatResolver
     {
-        public static GameObject ResolveTargetObject(IConditionBank bank)
+        public static IStat ResolveStat(IEffectHost host, EffectStatTarget target)
         {
-            return bank is Component component ? component.gameObject : null;
-        }
+            if (host == null)
+            {
+                return null;
+            }
 
-        public static IStat ResolveStat(object subject, EffectStatTarget target)
-        {
             switch (target)
             {
                 case EffectStatTarget.MoveSpeed:
-                    return Resolve<IHasMoveSpeed>(subject)?.MoveSpeed;
+                    return host.MoveSpeedOwner?.MoveSpeed;
                 case EffectStatTarget.MaximumHealth:
-                    return ResolveMaximum(subject);
+                    return host.Health?.Maximum;
                 case EffectStatTarget.WeaponDamage:
-                    return Resolve<IWeaponLoadout>(subject)?.Damage;
+                    return host.WeaponLoadout?.Damage;
                 case EffectStatTarget.MaximumMana:
-                    return ResolveMaximumMana(subject);
+                    return host.Mana?.Maximum;
                 case EffectStatTarget.AbilityDamage:
-                    return Resolve<IAbilityLoadout>(subject)?.Damage;
+                    return host.AbilityLoadout?.Damage;
                 case EffectStatTarget.AbilityRadius:
-                    return Resolve<IAbilityLoadout>(subject)?.Radius;
+                    return host.AbilityLoadout?.Radius;
                 case EffectStatTarget.XpGainMultiplier:
-                    return Resolve<IRunRewardScalars>(subject)?.XpGain;
+                    return host.RewardScalars?.XpGain;
                 case EffectStatTarget.GoldGainMultiplier:
-                    return Resolve<IRunRewardScalars>(subject)?.GoldGain;
+                    return host.RewardScalars?.GoldGain;
                 case EffectStatTarget.ShopPriceMultiplier:
-                    return Resolve<IRunRewardScalars>(subject)?.ShopPrice;
+                    return host.RewardScalars?.ShopPrice;
                 default:
                     return null;
             }
-        }
-
-        public static IMana ResolveMana(object subject)
-        {
-            if (subject is Mana mana)
-            {
-                return mana;
-            }
-
-            return Resolve<IHasMana>(subject)?.Mana;
-        }
-
-        public static IHealth ResolveHealth(object subject)
-        {
-            if (subject is Health health)
-            {
-                return health;
-            }
-
-            return Resolve<IHasHealth>(subject)?.Health;
-        }
-
-        private static IStat ResolveMaximum(object subject)
-        {
-            if (subject is Health health)
-            {
-                return health.Maximum;
-            }
-
-            return Resolve<IHasHealth>(subject)?.Health?.Maximum;
-        }
-
-        private static IStat ResolveMaximumMana(object subject)
-        {
-            if (subject is Mana mana)
-            {
-                return mana.Maximum;
-            }
-
-            return Resolve<IHasMana>(subject)?.Mana?.Maximum;
-        }
-
-        public static T Resolve<T>(object subject) where T : class
-        {
-            if (subject is IRunHost host && host.TryGet<T>(out var fromHost))
-            {
-                return fromHost;
-            }
-
-            if (subject is T direct)
-            {
-                return direct;
-            }
-
-            if (subject is Component component)
-            {
-                return component.GetComponent<T>();
-            }
-
-            return null;
         }
     }
 }

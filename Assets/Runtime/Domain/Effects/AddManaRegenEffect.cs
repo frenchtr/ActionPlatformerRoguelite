@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var regen = EffectStatResolver.Resolve<IVitalRegen>(this.Situation.Subject);
+            var regen = this.Situation.Host.VitalRegen;
             regen?.AddManaRegen(this.amount);
         }
     }

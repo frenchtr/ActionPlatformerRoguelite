@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
@@ -10,14 +11,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         public abstract IEffect Create(EffectSituation situation);
 
-        public static void InvokeAll(EffectTemplate[] templates, EffectSituation situation)
+        public static void InvokeAll(IReadOnlyList<EffectTemplate> templates, EffectSituation situation)
         {
-            if (templates == null || templates.Length == 0)
+            if (templates == null || templates.Count == 0)
             {
                 return;
             }
 
-            for (var i = 0; i < templates.Length; i++)
+            for (var i = 0; i < templates.Count; i++)
             {
                 var template = templates[i];
                 if (template == null)

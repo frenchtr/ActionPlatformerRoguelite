@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var bank = EffectStatResolver.Resolve<IConditionBank>(this.Situation.Subject);
+            var bank = this.Situation.Host.ConditionBank;
             if (bank == null)
             {
                 return;

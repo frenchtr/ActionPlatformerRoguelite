@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var relay = EffectStatResolver.Resolve<ISustainOnKillRelay>(this.Situation.Subject);
+            var relay = this.Situation.Host.SustainOnKillRelay;
             relay?.Add(this.healthAmount, this.manaAmount);
         }
     }

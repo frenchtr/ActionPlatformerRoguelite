@@ -182,10 +182,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
                 return;
             }
 
-            var situation = this.rankMode == BoonRankMode.Absolute
-                ? new EffectSituation(host, this, BoonRankText.ValueAt(this.rankValues, rank, 0.5f))
-                : new EffectSituation(host, this);
-            EffectTemplate.InvokeAll(this.effects, situation);
+            var rankValue = this.rankMode == BoonRankMode.Absolute
+                ? new EffectRank(BoonRankText.ValueAt(this.rankValues, rank, 0.5f))
+                : EffectRank.None;
+            new EffectsGrants().Apply(this.effects, EffectHosts.ForRunHost(host), this, rankValue);
             if (this.rule != BoonRuleId.None && host.TryGet<IBoonRules>(out var rules))
             {
                 rules.Grant(this.rule, this.rulePrimary, this.ruleSecondary);

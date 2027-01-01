@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var dashContact = EffectStatResolver.Resolve<IDashContactDamage>(this.Situation.Subject);
+            var dashContact = this.Situation.Host.DashContactDamage;
             dashContact?.AddDamage(this.amount);
         }
     }

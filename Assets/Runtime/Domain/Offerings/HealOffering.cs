@@ -67,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 
             if (this.effects != null && this.effects.Length > 0)
             {
-                EffectTemplate.InvokeAll(this.effects, new EffectSituation(host, this));
+                new EffectsGrants().Apply(this.effects, EffectHosts.ForRunHost(host), this);
                 UniqueHealRules.MarkTaken(this.isUnique, this, host);
                 return;
             }

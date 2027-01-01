@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var loadout = EffectStatResolver.Resolve<IWeaponLoadout>(this.Situation.Subject);
+            var loadout = this.Situation.Host.WeaponLoadout;
             loadout?.ReduceWindupDuration(this.amount);
         }
     }

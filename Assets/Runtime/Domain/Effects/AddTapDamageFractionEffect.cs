@@ -14,7 +14,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            EffectStatResolver.Resolve<IBowScalars>(this.Situation.Subject)?.AddTapDamageFraction(this.amount);
+            this.Situation.Host.BowScalars?.AddTapDamageFraction(this.amount);
         }
     }
 }

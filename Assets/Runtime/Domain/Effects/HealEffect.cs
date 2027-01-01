@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var health = EffectStatResolver.ResolveHealth(this.Situation.Subject);
+            var health = this.Situation.Host.Health;
             health?.Heal(this.Situation.Source as IHealingSource, this.amount);
         }
     }

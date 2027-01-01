@@ -28,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = EffectStatResolver.Resolve<IJumpTuning>(this.Situation.Subject);
+            var tuning = this.Situation.Host.JumpTuning;
             if (tuning == null)
             {
                 return;

@@ -45,11 +45,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Homes
         public IReadOnlyList<EffectTemplate> Effects =>
             this.effects ?? System.Array.Empty<EffectTemplate>();
 
-        public void InvokeEffects(EffectSituation situation)
-        {
-            EffectTemplate.InvokeAll(this.effects, situation);
-        }
-
         public int Amount => this.amount;
 
         public RelicDefinition Relic => this.relic;

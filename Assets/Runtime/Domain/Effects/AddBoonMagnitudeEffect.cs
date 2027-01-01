@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            EffectStatResolver.Resolve<IBoonRules>(this.Situation.Subject)?.AddMagnitude(this.key, this.amount);
+            this.Situation.Host.BoonRules?.AddMagnitude(this.key, this.amount);
         }
     }
 }
