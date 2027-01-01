@@ -15,7 +15,7 @@ MonoBehaviour:
   id: encore
   displayName: Encore
   description: "Flickering Waltz performs 4 extra strikes."
-  icon: {fileID: 21300000, guid: 79927b15981bcbd4598cd51c224a8551, type: 3}
+  icon: {fileID: 21300000, guid: 2ed145211fe674d4e865d2054f214164, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: solo-turn
   displayName: Solo Turn
   description: "Flickering Waltz hits deal double damage when the chain has one enemy. Larger chains deal 70% damage."
-  icon: {fileID: 21300000, guid: 79927b15981bcbd4598cd51c224a8551, type: 3}
+  icon: {fileID: 21300000, guid: a19f0daf53220204ca76fbe37bf7887e, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:

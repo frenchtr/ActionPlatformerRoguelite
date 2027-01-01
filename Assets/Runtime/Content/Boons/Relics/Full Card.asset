@@ -15,7 +15,7 @@ MonoBehaviour:
   id: full-card
   displayName: Full Card
   description: "Flickering Waltz hits deal 50% more damage when the chain has three or more enemies. Smaller chains deal 70% damage."
-  icon: {fileID: 21300000, guid: 79927b15981bcbd4598cd51c224a8551, type: 3}
+  icon: {fileID: 21300000, guid: 1b0297284c1113e4684c3d456229d938, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:

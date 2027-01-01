@@ -15,7 +15,7 @@ MonoBehaviour:
   id: afterclap
   displayName: Afterclap
   description: "Rolling Thunder keeps one extra strike live."
-  icon: {fileID: 21300000, guid: 97865d275878ab94f9de54f8df269559, type: 3}
+  icon: {fileID: 21300000, guid: 5982748e92c40e24c9c89947782f6339, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:

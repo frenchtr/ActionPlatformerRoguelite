@@ -15,7 +15,7 @@ MonoBehaviour:
   id: needlework
   displayName: Needlework
   description: "Flickering Waltz hits deal more damage for each unique enemy struck in the cast, up to double."
-  icon: {fileID: 21300000, guid: 79927b15981bcbd4598cd51c224a8551, type: 3}
+  icon: {fileID: 21300000, guid: ecbf0e189a0b2c8408cc6dbc385d4147, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:

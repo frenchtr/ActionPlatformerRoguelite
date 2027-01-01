@@ -15,7 +15,7 @@ MonoBehaviour:
   id: marked-for-death
   displayName: Marked for Death
   description: "If no enemy is marked, mark a random enemy. Damage against the marked enemy is doubled. Damage against all other enemies is halved. Killing the marked enemy marks another random enemy."
-  icon: {fileID: 21300000, guid: f69e6c4383bb7324d8615535708f6a37, type: 3}
+  icon: {fileID: 21300000, guid: e4c0aa8377a34c94b8f74b6a72ce3589, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:

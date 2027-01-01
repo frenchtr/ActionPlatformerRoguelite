@@ -15,7 +15,7 @@ MonoBehaviour:
   id: quiet-blade
   displayName: Quiet Blade
   description: "Weapon hits while Invisible do not break the cloak."
-  icon: {fileID: 21300000, guid: 66824370b629b2049b468026b559dade, type: 3}
+  icon: {fileID: 21300000, guid: cbf711d4ead3c574781b5563c9034c22, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:

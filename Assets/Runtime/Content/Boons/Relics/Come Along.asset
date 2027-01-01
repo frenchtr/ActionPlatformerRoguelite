@@ -15,7 +15,7 @@ MonoBehaviour:
   id: come-along
   displayName: Come Along
   description: "Grapple pulls enemies in faster."
-  icon: {fileID: 21300000, guid: 97865d275878ab94f9de54f8df269559, type: 3}
+  icon: {fileID: 21300000, guid: 196f83e3b2ad973419a18c75518d0525, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:

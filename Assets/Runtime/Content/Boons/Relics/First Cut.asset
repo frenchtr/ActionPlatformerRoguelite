@@ -15,7 +15,7 @@ MonoBehaviour:
   id: first-cut
   displayName: First Cut
   description: "The first weapon hit on each enemy deals triple damage. Later hits on that enemy deal half damage."
-  icon: {fileID: 21300000, guid: 0c2dbb9f54af82240885d71d791500d3, type: 3}
+  icon: {fileID: 21300000, guid: 8c070e87a4a65e74d9e40907a303600d, type: 3}
   effects: []
   requiresMetaUnlock: 0
   tags:
