@@ -12,6 +12,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shops;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using TravisRFrench.Signals;
@@ -27,7 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
         private Dictionary<UILayerId, UILayer> layers;
         private UIRoot root;
         private ShopScreen screen;
-        private readonly List<Object> owned = new();
+        private readonly List<UnityEngine.Object> owned = new();
 
         [SetUp]
         public void SetUp()
@@ -68,20 +69,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
             ShopsAccess.Bind(null);
             this.clock.Dispose();
             Time.timeScale = 1f;
-            Object.DestroyImmediate(this.screen.gameObject);
-            Object.DestroyImmediate(this.root.gameObject);
+            UnityEngine.Object.DestroyImmediate(this.screen.gameObject);
+            UnityEngine.Object.DestroyImmediate(this.root.gameObject);
             foreach (var layer in this.layers.Values)
             {
-                Object.DestroyImmediate(layer.gameObject);
+                UnityEngine.Object.DestroyImmediate(layer.gameObject);
             }
 
             this.service.Dispose();
-            Object.DestroyImmediate(this.service);
+            UnityEngine.Object.DestroyImmediate(this.service);
             for (var i = this.owned.Count - 1; i >= 0; i--)
             {
                 if (this.owned[i] != null)
                 {
-                    Object.DestroyImmediate(this.owned[i]);
+                    UnityEngine.Object.DestroyImmediate(this.owned[i]);
                 }
             }
 
@@ -322,9 +323,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
         {
             public bool TryGet<T>(out T service) where T : class
             {
+                if (typeof(T) == typeof(IHasHealth))
+                {
+                    service = new FakeHasHealth() as T;
+                    return service != null;
+                }
+
                 service = null;
                 return false;
             }
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public IHealth Health { get; } = null;
         }
     }
 }

@@ -25,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops
 {
     public class ShopsServiceTests
     {
-        private readonly List<Object> owned = new();
+        private readonly List<UnityEngine.Object> owned = new();
 
         [SetUp]
         public void SetUp()
@@ -44,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops
             {
                 if (this.owned[i] != null)
                 {
-                    Object.DestroyImmediate(this.owned[i]);
+                    UnityEngine.Object.DestroyImmediate(this.owned[i]);
                 }
             }
 
@@ -288,7 +288,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops
                 first.Stock[3].Choice.DisplayName,
             };
             first.Leave();
-            Object.DestroyImmediate(first);
+            UnityEngine.Object.DestroyImmediate(first);
 
             var second = this.CreateService(pool, ledger: ledger, wallet: wallet, host: host, rng: 99);
             Assert.That(second.OpenShop("Shop_A"), Is.True);
@@ -568,9 +568,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops
         {
             public bool TryGet<T>(out T service) where T : class
             {
+                if (typeof(T) == typeof(IHasHealth))
+                {
+                    service = new FakeHasHealth() as T;
+                    return service != null;
+                }
+
                 service = null;
                 return false;
             }
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public IHealth Health { get; } = null;
         }
     }
 }
