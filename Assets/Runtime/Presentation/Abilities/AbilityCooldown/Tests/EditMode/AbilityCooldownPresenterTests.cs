@@ -28,11 +28,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public float GetRechargeReadyPercentage() => this.ReadyPercentage;
         }
 
-        private sealed class FakeEntity : IHasAbilityCooldown, IHasAbilityCharges, IHasAbilityStage
+        private sealed class FakeEntity : IHasAbilityCooldown, IHasAbilityCharges, IHasAbilityStage, IHasEquippedAbility
         {
             public IAbilityCooldown AbilityCooldown { get; set; }
             public IAbilityCharges AbilityCharges { get; set; }
             public int AbilityStage { get; set; } = 1;
+            public string EquippedAbilityId { get; set; } = SignatureAbilityIds.Shadowstep;
         }
 
         private sealed class FakeIndicatorView : IAbilityCooldownIndicatorView
@@ -43,6 +44,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public bool ChargeCountVisible { get; private set; }
             public int LastChargeCount { get; private set; } = -1;
             public int LastStage { get; private set; } = -1;
+            public UnityEngine.Sprite LastStageOneIcon { get; private set; }
+            public UnityEngine.Sprite LastStageTwoIcon { get; private set; }
+
+            public void SetAbilityIcons(UnityEngine.Sprite stageOneIcon, UnityEngine.Sprite stageTwoIcon)
+            {
+                this.LastStageOneIcon = stageOneIcon;
+                this.LastStageTwoIcon = stageTwoIcon;
+            }
 
             public void AnimateTo(float readyPercentage) => this.LastAnimated = readyPercentage;
             public void SetTo(float readyPercentage) => this.LastSet = readyPercentage;
@@ -243,6 +252,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Publish(new AbilityCastSignal { Target = entity });
 
             Assert.That(view.LastStage, Is.EqualTo(2));
+            presenter.Dispose();
+        }
+
+        [Test]
+        public void EquippedAbility_AppliesCatalogIcons()
+        {
+            var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(
+                "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset");
+            Assert.That(catalog.TryGet(SignatureAbilityIds.Shadowstep, out var entry), Is.True);
+
+            var entity = new FakeEntity
+            {
+                AbilityCooldown = new FakeCooldown { ReadyPercentage = 1f },
+                AbilityStage = 1,
+                EquippedAbilityId = SignatureAbilityIds.Shadowstep,
+            };
+            var bus = new SignalBus();
+            var view = new FakeIndicatorView();
+            var presenter = new AbilityCooldownPresenter(view, bus, entity, catalog);
+            presenter.Initialize();
+
+            Assert.That(view.LastStageOneIcon, Is.SameAs(entry.Icon));
+            Assert.That(view.LastStageTwoIcon, Is.SameAs(entry.StageTwoIcon));
             presenter.Dispose();
         }
 

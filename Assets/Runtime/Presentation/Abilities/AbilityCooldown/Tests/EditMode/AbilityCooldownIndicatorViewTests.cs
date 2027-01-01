@@ -78,6 +78,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             view.SetStageIcon(2);
             Assert.That(icon.sprite, Is.SameAs(stageTwo));
 
+            view.SetAbilityIcons(stageOne, stageTwo);
+            view.SetStageIcon(1);
+            Assert.That(icon.sprite, Is.SameAs(stageOne));
+
             Object.DestroyImmediate(stageOne);
             Object.DestroyImmediate(stageTwo);
             Object.DestroyImmediate(view.gameObject);

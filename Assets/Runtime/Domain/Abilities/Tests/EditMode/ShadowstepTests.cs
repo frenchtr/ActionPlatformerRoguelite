@@ -1,8 +1,10 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
@@ -19,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private const float BehinOffset = 1.25f;
         private const float EdgeMargin = 0.12f;
         private const float WeaponDamage = 14f;
+        private const float BackstabStrikeDamage = WeaponDamage * BackstabDamage.DefaultMultiplier;
 
         private static readonly Vector3EqualityComparer Comparer = new(0.001f);
         private static int nextLane;
@@ -107,7 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Ability.TryCast(), Is.True);
 
             Assert.That(rig.Delivery.LastMarkedTarget, Is.SameAs(nearer));
-            Assert.That(nearer.Health.Current.Value, Is.EqualTo(100f - WeaponDamage).Within(0.001f));
+            Assert.That(nearer.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
             Assert.That(farther.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
             Assert.That(offScreen.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
         }
@@ -124,11 +127,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Ability.TryCast(), Is.True);
 
             var expected = new Vector3(
-                enemy.transform.position.x + BehinOffset,
+                enemy.transform.position.x - BehinOffset,
                 rig.Origin.y,
                 rig.Origin.z);
             Assert.That(rig.Delivery.LastBlinkDestination, Is.EqualTo(expected).Using(Comparer));
             Assert.That(rig.Owner.transform.position, Is.EqualTo(expected).Using(Comparer));
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
+        }
+
+        [Test]
+        public void StageTwo_BlinkAppearsBehindEnemyFacing_WhenEnemyFacesLeft()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f), facingSign: -1);
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            var expected = new Vector3(
+                enemy.transform.position.x + BehinOffset,
+                rig.Origin.y,
+                rig.Origin.z);
+            Assert.That(rig.Owner.transform.position, Is.EqualTo(expected).Using(Comparer));
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
         }
 
         [Test]
@@ -148,7 +171,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 rig.Origin.z);
             Assert.That(rig.Owner.transform.position, Is.EqualTo(expected).Using(Comparer));
             Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(1));
-            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - WeaponDamage).Within(0.001f));
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
+        }
+
+        [Test]
+        public void StageTwo_StrikeKill_ResetsCooldown()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            enemy.Health.TakeDamage(null, 90f, null);
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(enemy.Health.IsDead, Is.True);
+            Assert.That(rig.Cost.IsCloaked, Is.False);
+            Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
+            Assert.That(rig.Cost.IsReady, Is.True);
+            Assert.That(rig.Cost.Remaining, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Cost.IsCloaked, Is.True);
         }
 
         [Test]
@@ -289,6 +333,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(
                 entry.AbilityPrefab.GetComponent<SignatureAbilityIdentity>().Id,
                 Is.EqualTo(SignatureAbilityIds.Shadowstep));
+            Assert.That(entry.Icon, Is.Not.Null);
+            Assert.That(entry.StageTwoIcon, Is.Not.Null);
+            Assert.That(entry.StageTwoIcon, Is.Not.SameAs(entry.Icon));
+        }
+
+        [Test]
+        public void CatalogAsset_AssignsAnIconToEveryAbility()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(
+                "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset");
+            Assert.That(catalog, Is.Not.Null);
+            Assert.That(catalog.Entries, Is.Not.Empty);
+            for (var i = 0; i < catalog.Entries.Count; i++)
+            {
+                var entry = catalog.Entries[i];
+                Assert.That(entry, Is.Not.Null);
+                Assert.That(entry.Icon, Is.Not.Null, entry.Id);
+            }
         }
 
         private Rig CreateRig(int facingSign)
@@ -358,7 +420,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             return camera;
         }
 
-        private HealthBehaviour CreateEnemy(Vector3 position, ISignalBus bus = null)
+        private HealthBehaviour CreateEnemy(Vector3 position, ISignalBus bus = null, int? facingSign = null)
         {
             var enemy = new GameObject("ShadowstepEnemy");
             this.spawned.Add(enemy);
@@ -370,6 +432,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             }
 
             InvokePrivate(health, "Awake");
+            if (facingSign.HasValue)
+            {
+                var movement = enemy.AddComponent<CharacterMovementController>();
+                movement.SetFacingSign(facingSign.Value);
+            }
+
             return health;
         }
 
