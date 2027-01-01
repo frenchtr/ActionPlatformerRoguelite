@@ -28,6 +28,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Homes.Signature
             Assert.That(view.Rows, Has.Count.EqualTo(2));
             Assert.That(view.Rows[0].Id, Is.EqualTo(SignatureAbilityIds.Pulse));
             Assert.That(view.Rows[0].IsEquipped, Is.True);
+            Assert.That(view.Rows[0].Icon, Is.Null);
             Assert.That(view.Rows[1].Id, Is.EqualTo("test-slash"));
             Assert.That(view.Rows[1].IsEquipped, Is.False);
             Assert.That(view.Status, Is.EqualTo(SignatureAbilityPresenter.NextRunStatus));

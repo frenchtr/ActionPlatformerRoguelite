@@ -13,6 +13,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
     public sealed class SignatureAbilityRowView : MonoBehaviour
     {
         [SerializeField]
+        private Image iconImage;
+
+        [SerializeField]
         private TextMeshProUGUI titleText;
 
         [SerializeField]
@@ -56,6 +59,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
         public void Bind(SignatureAbilityRowPresentation presentation)
         {
             this.gameObject.SetActive(true);
+
+            if (this.iconImage != null)
+            {
+                this.iconImage.sprite = presentation.Icon;
+                this.iconImage.enabled = presentation.Icon != null;
+                this.iconImage.preserveAspect = true;
+                this.iconImage.color = Color.white;
+            }
 
             if (this.titleText != null)
             {

@@ -57,8 +57,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Playtest
             var dash = player.GetComponent<DashModule>();
             snapshot.DashReady = dash == null || dash.IsReady;
             var caster = player.GetComponent<AbilityCasterModule>();
+            var charges = caster != null ? caster.AbilityCharges : null;
             var cooldown = caster != null ? caster.AbilityCooldown : null;
-            snapshot.AbilityReady = cooldown != null && cooldown.IsReady;
+            snapshot.AbilityReady = charges != null
+                ? charges.Charges >= 1 || (caster != null && caster.AbilityStage >= 2)
+                : cooldown != null && cooldown.IsReady;
 
             var room = FindCurrentRoom(position, out var minX, out var maxX);
             if (room != null)

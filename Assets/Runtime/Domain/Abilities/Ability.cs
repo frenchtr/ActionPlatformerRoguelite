@@ -64,6 +64,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private bool subscribed;
         private bool cachesBuilt;
         private CooldownCost cooldownCost;
+        private IAbilityCooldownTuning cooldownSource;
         private ChargeCost chargeCost;
         private ManaCost manaCost;
         private HealthCost healthCost;
@@ -82,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             get
             {
                 this.EnsureWired();
-                return this.cooldownCost;
+                return this.cooldownSource;
             }
         }
 
@@ -108,6 +109,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         internal AbilityContext Context => this.context;
 
         /// <summary>
+        /// The cooldown source that owns the clock. It is the authored
+        /// <see cref="CooldownCost"/> when present.
+        /// </summary>
+        internal IAbilityCooldownTuning CooldownSource
+        {
+            get
+            {
+                this.EnsureWired();
+                return this.cooldownSource;
+            }
+        }
+
+        /// <summary>
         /// Cast owner when no <see cref="AbilityCasterModule"/> is bound.
         /// Weapon equip points this at the weapon root.
         /// </summary>
@@ -120,6 +134,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             if (this.cooldownCost != null && module != null)
             {
                 this.cooldownCost.Configure(module, module.SignalBus, this.cooldownCost.Duration);
+            }
+
+            var stageCost = this.GetComponent<ShadowstepStageCost>();
+            if (stageCost != null && module != null)
+            {
+                stageCost.Bind(module, module.SignalBus);
             }
 
             if (this.chargeCost != null && module != null)
@@ -208,13 +228,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         internal void SetCooldownDuration(float duration)
         {
             this.EnsureWired();
-            this.cooldownCost?.SetDuration(Mathf.Max(0f, duration));
+            this.cooldownSource?.SetDuration(Mathf.Max(0f, duration));
         }
 
         internal void ResetCooldown()
         {
             this.EnsureWired();
-            this.cooldownCost?.ResetCooldown();
+            this.cooldownSource?.ResetCooldown();
         }
 
         /// <summary>
@@ -224,14 +244,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         internal void ResetCosts()
         {
             this.EnsureWired();
-            if (this.cooldownCost != null)
+            if (this.cooldownSource != null)
             {
                 if (this.authoredCooldownDuration >= 0f)
                 {
-                    this.cooldownCost.SetDuration(this.authoredCooldownDuration);
+                    this.cooldownSource.SetDuration(this.authoredCooldownDuration);
                 }
 
-                this.cooldownCost.ResetCooldown();
+                this.cooldownSource.ResetCooldown();
             }
 
             if (this.manaCost != null && this.baselineManaCost >= 0f)
@@ -771,6 +791,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.channelTickConditions.Clear();
             this.tickables.Clear();
             this.cooldownCost = null;
+            this.cooldownSource = null;
             this.chargeCost = null;
             this.manaCost = null;
             this.healthCost = null;
@@ -804,6 +825,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     this.cooldownCost = cooldown;
                 }
 
+                if (this.costs[i] is IAbilityCooldownTuning tuning && this.cooldownSource == null)
+                {
+                    this.cooldownSource = tuning;
+                }
+
                 if (this.costs[i] is ChargeCost charge)
                 {
                     this.chargeCost = charge;
@@ -818,6 +844,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 {
                     this.healthCost = health;
                 }
+            }
+
+            if (this.cooldownCost != null)
+            {
+                this.cooldownSource = this.cooldownCost;
             }
 
             this.CaptureBaselines();
@@ -841,9 +872,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void CaptureBaselines()
         {
-            if (this.cooldownCost != null && this.authoredCooldownDuration < 0f)
+            if (this.cooldownSource != null && this.authoredCooldownDuration < 0f)
             {
-                this.authoredCooldownDuration = this.cooldownCost.Duration;
+                this.authoredCooldownDuration = this.cooldownSource.Duration;
             }
 
             if (this.baselinesCaptured)

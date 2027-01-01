@@ -19,6 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         private ScriptableSignalBus signalBus;
         [SerializeField]
         private ScriptablePlayerService playerService;
+        [SerializeField]
+        private SignatureAbilityCatalog catalog;
         private AbilityCooldownPresenter presenter;
 
         private void Start()
@@ -29,7 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
                 return;
             }
 
-            this.presenter = new AbilityCooldownPresenter(this.indicatorView, this.signalBus, this.entity);
+            this.presenter = new AbilityCooldownPresenter(this.indicatorView, this.signalBus, this.entity, this.catalog);
             this.presenter.Initialize();
         }
 

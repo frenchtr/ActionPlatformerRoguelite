@@ -8,12 +8,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         private readonly IAbilityCooldownIndicatorView indicatorView;
         private readonly ISignalBus signalBus;
         private readonly IHasAbilityCooldown entity;
+        private readonly SignatureAbilityCatalog catalog;
 
-        public AbilityCooldownPresenter(IAbilityCooldownIndicatorView indicatorView, ISignalBus signalBus, IHasAbilityCooldown entity)
+        public AbilityCooldownPresenter(
+            IAbilityCooldownIndicatorView indicatorView,
+            ISignalBus signalBus,
+            IHasAbilityCooldown entity,
+            SignatureAbilityCatalog catalog = null)
         {
             this.indicatorView = indicatorView;
             this.signalBus = signalBus;
             this.entity = entity;
+            this.catalog = catalog;
         }
 
         public void Initialize()
@@ -33,6 +39,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
 
         public void Refresh()
         {
+            this.ApplyAbilityIcons();
+            this.ApplyStage();
             var charges = (this.entity as IHasAbilityCharges)?.AbilityCharges;
             if (charges != null)
             {
@@ -44,6 +52,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
             this.indicatorView.SetClockDim(AbilityClockDim.Cooldown);
             var cooldown = this.entity?.AbilityCooldown;
             this.indicatorView.SetTo(cooldown != null ? cooldown.GetReadyPercentage() : 1f);
+        }
+
+        private void ApplyAbilityIcons()
+        {
+            if (this.catalog == null || this.entity is not IHasEquippedAbility equipped)
+            {
+                return;
+            }
+
+            if (!this.catalog.TryGet(equipped.EquippedAbilityId, out var entry) || entry == null)
+            {
+                return;
+            }
+
+            this.indicatorView.SetAbilityIcons(entry.Icon, entry.StageTwoIcon);
+        }
+
+        private void ApplyStage()
+        {
+            if (this.entity is IHasAbilityStage stage)
+            {
+                this.indicatorView.SetStageIcon(stage.AbilityStage);
+            }
         }
 
         private void OnAbilityCast(AbilityCastSignal signal)
