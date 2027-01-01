@@ -395,15 +395,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 new Vector3(200f, 1f, 20f),
                 damageable: false);
             this.CreateSolid(
-                new Vector3(origin.x - ArenaHalfWidth, 3f, 0f),
+                new Vector3(origin.x - ArenaHalfWidth - 0.5f, 3f, 0f),
                 new Vector3(1f, 6f, 4f),
                 damageable: false);
             this.CreateSolid(
-                new Vector3(origin.x + ArenaHalfWidth, 3f, 0f),
+                new Vector3(origin.x + ArenaHalfWidth + 0.5f, 3f, 0f),
                 new Vector3(1f, 6f, 4f),
                 damageable: false);
 
             owner.SetActive(true);
+            if (health.Health == null)
+            {
+                InvokeAwake(health);
+            }
+
             ability.BindCaster(caster);
             damage.Damage = Damage;
             Physics.SyncTransforms();
