@@ -334,6 +334,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.abilityHeld = context.Command.AbilityHeld;
+            this.ability.Context.MoveInput = context.Command.MoveX;
             this.ability.Tick(context.DeltaTime);
         }
 

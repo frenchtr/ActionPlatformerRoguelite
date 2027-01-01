@@ -25,3 +25,7 @@ MonoBehaviour:
     displayName: Rolling Thunder
     description: Roll a line of strikes forward until it hits a wall.
     abilityPrefab: {fileID: 8100000000000000001, guid: a17000000000001da1b2c3d4e5f6781d, type: 3}
+  - id: skyfall
+    displayName: Skyfall
+    description: Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away.
+    abilityPrefab: {fileID: 8100000000000000101, guid: a17000000000003fa1b2c3d4e5f6783f, type: 3}
