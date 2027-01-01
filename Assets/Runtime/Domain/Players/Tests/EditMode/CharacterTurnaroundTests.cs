@@ -47,6 +47,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players.Tests.EditMode
         }
 
         [Test]
+        public void YawDelta_KeepsTurnRotationOnThePlayPlane()
+        {
+            var delta = Quaternion.Euler(12f, 90f, -8f);
+            Assert.That(CharacterAnimationPose.YawDelta(delta), Is.EqualTo(90f).Within(0.5f));
+
+            var locked = CharacterAnimationPose.PlayPlaneRotation(-90f);
+            Assert.That(Mathf.DeltaAngle(locked.eulerAngles.y, -90f), Is.EqualTo(0f).Within(0.1f));
+            Assert.That(Mathf.DeltaAngle(locked.eulerAngles.x, 0f), Is.EqualTo(0f).Within(0.1f));
+            Assert.That(Mathf.DeltaAngle(locked.eulerAngles.z, 0f), Is.EqualTo(0f).Within(0.1f));
+        }
+
+        [Test]
         public void ReturningToCurrentFacing_CancelsTheTurn()
         {
             var turn = new CharacterTurnaround { Duration = 1.5f };
