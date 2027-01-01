@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 6284910372840193746}
   - component: {fileID: 7395021483951204857}
   - component: {fileID: 5145428071958951173}
+  - component: {fileID: 8823526930107126143}
   m_Layer: 0
   m_Name: TargetDummy
   m_TagString: Untagged
@@ -73,6 +74,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.HealthBehaviour
   baseMaximum: 250
+  isInvulnerable: 0
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!114 &6284910372840193746
 MonoBehaviour:
@@ -121,6 +123,19 @@ MonoBehaviour:
   flashColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   flashDuration: 0.12
   diesPermanently: 0
+--- !u!114 &8823526930107126143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 863583626413501427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 932ad70dea984a3191727d6ab3e37d23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionBank
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!1 &3102460563703183626
 GameObject:
   m_ObjectHideFlags: 0

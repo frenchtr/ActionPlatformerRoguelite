@@ -21,6 +21,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         private ISignalBus Bus => this.signalBus;
 
+        /// <summary>
+        /// Assigns the signal bus when a bank is added at runtime and has none serialized.
+        /// </summary>
+        public void AssignSignalBus(ScriptableSignalBus bus)
+        {
+            if (this.signalBus == null)
+            {
+                this.signalBus = bus;
+            }
+        }
+
         public void Apply(IConditionTemplate template, GameObject source)
         {
             if (template == null)
