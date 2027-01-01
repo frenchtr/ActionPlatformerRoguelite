@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
@@ -53,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                     Host = host,
                     Encounter = OfferingEncounter.Horde,
                     Count = 3,
-                    Random = new Random(seed),
+                    Random = new System.Random(seed),
                 });
 
                 Assert.That(Contains(result.Choices, mana), Is.True, "seed " + seed);
@@ -78,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 Host = host,
                 Encounter = OfferingEncounter.Elite,
                 Count = 3,
-                Random = new Random(2),
+                Random = new System.Random(2),
             });
 
             Assert.That(Contains(result.Choices, passed), Is.True);
@@ -101,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 Host = host,
                 Encounter = OfferingEncounter.Elite,
                 Count = 3,
-                Random = new Random(4),
+                Random = new System.Random(4),
             });
 
             Assert.That(result.Choices.Count, Is.EqualTo(1));
@@ -130,7 +132,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 Encounter = OfferingEncounter.Horde,
                 Count = 1,
                 Exclude = exclude,
-                Random = new Random(5),
+                Random = new System.Random(5),
             });
 
             Assert.That(result.Choices.Count, Is.EqualTo(1));
@@ -172,9 +174,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return pool;
         }
 
-        private RankedBoon Boon(string id, BoonRarity rarity, int rankCap, params BuildTag[] tags)
+        private RelicDefinition Boon(string id, BoonRarity rarity, int rankCap, params BuildTag[] tags)
         {
-            var boon = new RankedBoon(id, rarity, rankCap, tags);
+            var boon = ScriptableObject.CreateInstance<RelicDefinition>();
+            this.Track(boon);
+            boon.name = id;
+            SetField(boon, "id", id);
+            SetField(boon, "displayName", id);
+            SetField(boon, "rarity", rarity);
+            SetField(boon, "maxStacks", rankCap);
+            SetField(boon, "tags", tags ?? Array.Empty<BuildTag>());
             return boon;
         }
 
@@ -217,46 +226,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             field.SetValue(target, value);
         }
 
-        private sealed class RankedBoon : IBoon
-        {
-            private readonly BuildTag[] tags;
-
-            public RankedBoon(string id, BoonRarity rarity, int rankCap, params BuildTag[] tags)
-            {
-                this.Id = id;
-                this.Rarity = rarity;
-                this.RankCap = rankCap;
-                this.tags = tags ?? Array.Empty<BuildTag>();
-            }
-
-            public string Id { get; }
-
-            public string DisplayName => this.Id;
-
-            public string Description => this.Id;
-
-            public Sprite Icon => null;
-
-            public BoonKind Kind => BoonKind.Relic;
-
-            public IReadOnlyList<BuildTag> Tags => this.tags;
-
-            public BoonRarity Rarity { get; }
-
-            public int RankCap { get; }
-
-            public bool CanApply(IRunHost host)
-            {
-                return true;
-            }
-
-            public void Apply(IRunHost host)
-            {
-            }
-        }
-
         private sealed class MemoryHost : IRunHost
         {
+            public RelicInventory Inventory { get; } = new();
+
             public MemorySympathy Sympathy { get; } = new();
 
             public RecordingPity Pity { get; set; }
@@ -267,6 +240,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             public bool TryGet<T>(out T capability) where T : class
             {
+                if (typeof(T) == typeof(IRelicInventory))
+                {
+                    capability = this.Inventory as T;
+                    return capability != null;
+                }
+
                 if (typeof(T) == typeof(IDraftSympathy))
                 {
                     capability = this.Sympathy as T;
