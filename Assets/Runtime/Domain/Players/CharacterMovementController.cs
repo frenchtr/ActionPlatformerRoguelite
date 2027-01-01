@@ -23,6 +23,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         private bool ignoreDamageableColliders;
         [SerializeField]
         private CharacterModule[] modules;
+        [SerializeField]
+        [Tooltip("Seconds to reverse facing. 0 snaps. Enemies use the turn clip length.")]
+        private float turnaroundSeconds;
+        [SerializeField]
+        [Tooltip("Keep mesh scale positive and let visual yaw own facing.")]
+        private bool yawFacing;
 
         private static readonly float[] LedgeProbePastRadii =
         {
@@ -35,6 +41,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         private readonly RaycastHit[] ledgeProbeHits = new RaycastHit[8];
 
         private int facingSign = 1;
+        private readonly CharacterTurnaround turnaround = new();
         private bool canWallJump;
         private Vector3 wallNormal;
         private bool hasWallContact;
@@ -52,6 +59,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public bool LedgeSlotAssistEnabled { get; set; }
 
         public int FacingSign => this.facingSign;
+
+        public bool IsTurning => this.turnaround.IsTurning;
+
+        public bool TurnLeft => this.turnaround.TurnLeft;
+
+        public float TurnaroundSeconds
+        {
+            get => this.turnaroundSeconds;
+            set
+            {
+                this.turnaroundSeconds = Mathf.Max(0f, value);
+                this.turnaround.Duration = this.turnaroundSeconds;
+            }
+        }
+
+        public float VisualYawDegrees(bool clipOwnsTurn)
+        {
+            this.SyncTurnaround();
+            return this.turnaround.VisualYaw(clipOwnsTurn);
+        }
 
         public CharacterCommandSource CommandSource => this.input;
 
@@ -120,7 +147,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 return;
             }
 
-            this.facingSign = sign > 0 ? 1 : -1;
+            this.SyncTurnaround();
+            this.turnaround.Request(sign);
+            this.facingSign = this.turnaround.FacingSign;
+            this.ApplyFacing();
+        }
+
+        public void SnapFacingSign(int sign)
+        {
+            if (sign == 0)
+            {
+                return;
+            }
+
+            this.SyncTurnaround();
+            this.turnaround.Snap(sign);
+            this.facingSign = this.turnaround.FacingSign;
             this.ApplyFacing();
         }
 
@@ -138,6 +180,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             }
 
             this.motor.CharacterController = this;
+            this.turnaround.Duration = Mathf.Max(0f, this.turnaroundSeconds);
+            this.turnaround.Snap(this.facingSign);
             // KCC Awake leaves InitialTickPosition at (0,0,0), which causes LateUpdate interpolation
             // to sweep newly spawned characters from world origin on their spawn frame.
             this.motor.InitialTickPosition = this.transform.position;
@@ -263,9 +307,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 context.FacingSign = command.MoveX > 0f ? 1 : -1;
             }
 
-            if (context.FacingSign != facingBeforeSimulate)
+            this.SyncTurnaround();
+            // FacingSign stays on the old side until the turn finishes, so a MoveX that
+            // matches the held sign still has to Request. That cancels a turn the other way.
+            if (!context.LockFacing && Mathf.Abs(command.MoveX) > 0.01f)
             {
-                this.facingSign = context.FacingSign;
+                this.turnaround.Request(context.FacingSign);
+            }
+            else if (context.FacingSign != facingBeforeSimulate)
+            {
+                this.turnaround.Request(context.FacingSign);
+            }
+
+            if (!this.MovementSuspended)
+            {
+                this.turnaround.Tick(deltaTime);
+            }
+
+            this.facingSign = this.turnaround.FacingSign;
+            if (this.turnaround.IsTurning)
+            {
+                currentVelocity.x = 0f;
             }
 
             this.ApplyFacing();
@@ -531,8 +593,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 magnitude = 1f;
             }
 
-            scale.x = this.facingSign * magnitude;
+            scale.x = this.yawFacing ? magnitude : this.facingSign * magnitude;
             this.meshRoot.localScale = scale;
+        }
+
+        private void SyncTurnaround()
+        {
+            this.turnaround.Duration = Mathf.Max(0f, this.turnaroundSeconds);
         }
     }
 }

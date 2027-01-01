@@ -476,6 +476,8 @@ MonoBehaviour:
   - {fileID: 6381725235973580475}
   - {fileID: 2897619804808883807}
   - {fileID: 7100000000000000005}
+  turnaroundSeconds: 1.5000001
+  yawFacing: 1
 --- !u!114 &6381725235973580475
 MonoBehaviour:
   m_ObjectHideFlags: 0

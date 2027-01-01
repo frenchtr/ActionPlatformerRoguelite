@@ -412,6 +412,8 @@ MonoBehaviour:
   - {fileID: 2879366347258005731}
   - {fileID: 2690566470745666522}
   - {fileID: 7100000000000000001}
+  turnaroundSeconds: 1.5000001
+  yawFacing: 1
 --- !u!114 &2879366347258005731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -969,7 +971,7 @@ MonoBehaviour:
   block: {fileID: 0}
   defeat: {fileID: 0}
   health: {fileID: 0}
-  visualRoot: {fileID: 0}
+  visualRoot: {fileID: 5186562476604678828}
   capsuleRenderer: {fileID: 0}
   speedDeadzone: 0.01
   runReferenceSpeed: 5.737815

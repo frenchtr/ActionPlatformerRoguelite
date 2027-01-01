@@ -256,6 +256,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             this.animator.SetBool(CharacterAnimationParameters.IsGrounded, grounded);
             this.animator.SetBool(CharacterAnimationParameters.IsBlocking, sample.IsBlocking);
             this.animator.SetBool(CharacterAnimationParameters.Dead, sample.Dead);
+            if (this.ClipOwnsTurn())
+            {
+                var turning = this.movement != null && this.movement.IsTurning && !sample.Dead;
+                this.animator.SetBool(CharacterAnimationParameters.IsTurning, turning);
+                this.animator.SetBool(
+                    CharacterAnimationParameters.TurnLeft,
+                    turning && this.movement.TurnLeft);
+            }
             var weaponSet = this.ActiveWeaponSet();
             this.animator.SetInteger(
                 CharacterAnimationParameters.WeaponType,
@@ -526,9 +534,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             this.visualRoot.localScale = scale;
             this.visualRoot.localRotation = Quaternion.Euler(
                 0f,
-                CharacterAnimationPose.VisualYaw(this.movement.FacingSign),
+                this.movement.VisualYawDegrees(this.ClipOwnsTurn()),
                 0f);
             this.StraightenBowAim();
+        }
+
+        private bool ClipOwnsTurn()
+        {
+            if (this.animator == null || this.animator.runtimeAnimatorController == null)
+            {
+                return false;
+            }
+
+            var parameters = this.animator.parameters;
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                if (parameters[i].name == CharacterAnimationParameters.IsTurning)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

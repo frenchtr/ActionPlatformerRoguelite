@@ -173,6 +173,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Players
                 serialized.FindProperty("swingWindowSeconds").floatValue = CharacterAnimationPose.ActiveDuration;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
+                var movement = root.GetComponent<CharacterMovementController>();
+                if (movement != null)
+                {
+                    var movementObject = new SerializedObject(movement);
+                    var turnClip = PlayerAnimatorBuilder.FindImportedClip("Armed-Turn-Left-180");
+                    movementObject.FindProperty("turnaroundSeconds").floatValue = turnClip != null
+                        ? turnClip.length
+                        : CharacterAnimationPose.TurnaroundSeconds;
+                    movementObject.FindProperty("yawFacing").boolValue = true;
+                    movementObject.ApplyModifiedPropertiesWithoutUndo();
+                }
+
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
                 Debug.Log(
                     $"[CharacterPresentation] {prefabPath} uses {over.name}. "
@@ -234,13 +246,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Players
             var meshRoot = movement != null
                 ? new SerializedObject(movement).FindProperty("meshRoot").objectReferenceValue as Transform
                 : null;
-            var character = unityAnimator.transform;
-            if (meshRoot != null && (character == meshRoot || character.IsChildOf(meshRoot)))
-            {
-                return null;
-            }
-
-            return character;
+            return unityAnimator.transform;
         }
 
         private static Animator FindCharacterAnimator(Transform gfx)

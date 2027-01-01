@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public const string IsGrounded = "IsGrounded";
         public const string IsBlocking = "IsBlocking";
         public const string Dead = "Dead";
+        public const string IsTurning = "IsTurning";
+        public const string TurnLeft = "TurnLeft";
         public const string SwingPlayback = "SwingPlayback";
         public const string SwingState = "Swing";
         public const string WeaponType = "WeaponType";
@@ -114,6 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public const float SwingWindow = ActiveDuration + RecoveryDuration;
         public const float DashDuration = 0.12f;
         public const float BackstepDuration = 0.08f;
+        public const float TurnaroundSeconds = 1.5f;
 
         /// <summary>
         /// Normalized time of the hop crouch in Knight@DashBackward.
