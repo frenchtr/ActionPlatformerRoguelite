@@ -19,6 +19,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         [SerializeField]
         private GameObject abilityPrefab;
 
+        [SerializeField]
+        private Sprite icon;
+
+        [SerializeField]
+        private Sprite stageTwoIcon;
+
         public string Id => this.id;
 
         public string DisplayName =>
@@ -27,6 +33,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public string Description => this.description ?? string.Empty;
 
         public GameObject AbilityPrefab => this.abilityPrefab;
+
+        public Sprite Icon => this.icon;
+
+        /// <summary>Stage 2 HUD icon. Empty uses <see cref="Icon"/>.</summary>
+        public Sprite StageTwoIcon => this.stageTwoIcon != null ? this.stageTwoIcon : this.icon;
+
+        public Sprite IconForStage(int stage)
+        {
+            return stage >= 2 ? this.StageTwoIcon : this.icon;
+        }
     }
 
     /// <summary>

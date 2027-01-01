@@ -1,4 +1,6 @@
 using System;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
@@ -10,8 +12,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// Runs both Shadowstep stages from the Ability button. Stage 1 is applied by
     /// <see cref="ShadowstepStageCost"/> at commit and leaves the player cloaked.
     /// Stage 2 marks the nearest on-screen enemy in facing, blinks the player behind
-    /// it on the XY play plane, faces the enemy, and performs a weapon attack.
-    /// A miss keeps the cloak and leaves Stage 2 ready. A strike breaks the cloak.
+    /// that enemy's facing on the XY play plane, faces the enemy, and performs a
+    /// guaranteed backstab weapon attack. A miss keeps the cloak and leaves Stage 2
+    /// ready. A strike breaks the cloak. A kill resets the Stage 1 cooldown.
     /// </summary>
     public sealed class ShadowstepDelivery : MonoBehaviour, IAbilityDelivery, IPlayerTargetHiding
     {
@@ -107,9 +110,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.LastMarkedTarget = target;
             this.StrikeCount++;
             this.BlinkBehind(owner, target);
-            this.ApplyWeaponStrike(owner, context, target);
+            var killed = this.ApplyWeaponStrike(owner, context, target);
             applyEffects?.Invoke();
             cost.BreakCloak();
+            if (killed)
+            {
+                cost.ResetCooldown();
+            }
+
             onComplete?.Invoke();
         }
 
@@ -126,10 +134,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             var targetTransform = target is Component component ? component.transform : null;
             var targetPosition = targetTransform != null ? targetTransform.position : owner.transform.position;
             var ownerPosition = owner.transform.position;
-
-            // Negative when the player stands to the left of the marked enemy.
-            var playerSide = ownerPosition.x <= targetPosition.x ? -1 : 1;
-            var behindSide = -playerSide;
+            var targetFacing = ResolveFacingSign(target);
+            var behindSide = -targetFacing;
             var destination = new Vector3(
                 targetPosition.x + (behindSide * this.behindOffset),
                 ownerPosition.y,
@@ -140,19 +146,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 ?? owner.GetComponentInParent<CharacterMovementController>();
             if (movement != null)
             {
-                movement.QueueTeleport(destination);
-                movement.SetFacingSign(playerSide);
+                movement.TeleportTo(destination);
+                movement.SetFacingSign(targetFacing);
                 return;
             }
 
             owner.transform.position = destination;
         }
 
-        private void ApplyWeaponStrike(GameObject owner, AbilityContext context, IHasHealth target)
+        private bool ApplyWeaponStrike(GameObject owner, AbilityContext context, IHasHealth target)
         {
             if (target?.Health == null)
             {
-                return;
+                return false;
             }
 
             var weapon = owner.GetComponent<WeaponModule>()
@@ -163,10 +169,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 : this.fallbackWeaponDamage;
             if (damage <= 0f)
             {
-                return;
+                return false;
             }
 
-            target.Health.TakeDamage(source, damage, null);
+            var amount = damage * BackstabDamage.DefaultMultiplier;
+            var rules = owner.GetComponent<BoonRulesBehaviour>()
+                ?? owner.GetComponentInParent<BoonRulesBehaviour>();
+            if (rules != null)
+            {
+                amount = rules.ModifyWeaponHit(new WeaponHitQuery
+                {
+                    Damage = amount,
+                    BodiesHit = 1,
+                    IsBehind = true,
+                    Target = target,
+                });
+            }
+
+            target.Health.TakeDamage(source, amount, null);
+            return target.Health.Current.Value <= 0f;
+        }
+
+        private static int ResolveFacingSign(IHasHealth target)
+        {
+            if (target is not Component component)
+            {
+                return 1;
+            }
+
+            var movement = component.GetComponent<CharacterMovementController>()
+                ?? component.GetComponentInParent<CharacterMovementController>();
+            if (movement == null)
+            {
+                return 1;
+            }
+
+            return movement.FacingSign < 0 ? -1 : 1;
         }
 
         private Camera ResolveCamera()

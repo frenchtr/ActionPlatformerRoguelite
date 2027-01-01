@@ -63,6 +63,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
                     Id = entry.Id,
                     Title = entry.DisplayName,
                     Description = entry.Description,
+                    Icon = entry.Icon,
                     IsEquipped = string.Equals(entry.Id, equippedId, StringComparison.Ordinal),
                 });
             }

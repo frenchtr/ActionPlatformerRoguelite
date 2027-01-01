@@ -101,14 +101,16 @@ Two stages share one Ability button.
 
 - Cast marks the nearest on-screen enemy in facing, including the screen-edge margin.
 - If no valid foe is in facing on screen, the strike misses. The player stays cloaked and Stage 2 stays ready.
-- A successful strike blinks the player behind the marked enemy, on the XY play plane, then performs a weapon attack.
+- A successful strike blinks the player behind the marked enemy's facing, on the XY play plane, faces the enemy, then performs a weapon attack.
+- That strike is a guaranteed backstab, including backstab damage and Boon effects that key off a hit from behind.
 - The strike ends the cloak and returns Shadowstep to Stage 1.
+- If the strike kills the marked enemy, the Stage 1 cooldown resets and Shadowstep is ready at once.
 
 **Cloak break**
 
 - Taking damage, landing a hit, performing the strike, or swapping the Ability breaks the cloak.
 - A weapon attack that misses is not a hit. The player stays cloaked.
-- Losing the cloak returns Shadowstep to Stage 1 and starts the Stage 1 cooldown.
+- Losing the cloak returns Shadowstep to Stage 1 and starts the Stage 1 cooldown, unless the strike killed the marked enemy.
 - The HUD icon follows the stage.
 
 Prototype-tuned starting values: Stage 1 cooldown `8s`, screen-edge margin `0.12` viewport, behind offset `1.25`.

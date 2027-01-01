@@ -1,7 +1,15 @@
+using UnityEngine;
+
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.AbilityCooldown
 {
     public interface IAbilityCooldownIndicatorView
     {
+        /// <summary>
+        /// Sets the HUD icons for the equipped Ability. Stage 2 uses
+        /// <paramref name="stageTwoIcon"/> when that sprite is assigned.
+        /// </summary>
+        void SetAbilityIcons(Sprite stageOneIcon, Sprite stageTwoIcon);
+
         /// <summary>
         /// 1 = ready, 0 = just cast / full cooldown remaining.
         /// </summary>
