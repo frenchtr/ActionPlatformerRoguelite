@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// the XY play plane, faces the enemy, and performs a guaranteed backstab
     /// weapon attack. With no valid foe, Stage 2 does nothing: mana stays, the
     /// cloak stays, and Stage 2 stays ready. A strike breaks the cloak. A kill
-    /// resets the Stage 1 cooldown.
+    /// grants a charge.
     /// </summary>
     public sealed class ShadowstepDelivery : MonoBehaviour, IAbilityDelivery, IAbilityCondition
     {
@@ -119,7 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             cost.BreakCloak();
             if (killed)
             {
-                cost.ResetCooldown();
+                this.GetComponent<ChargeCost>()?.GrantCharge();
             }
 
             onComplete?.Invoke();

@@ -41,7 +41,7 @@ Shadowstep uses two icons: Stage 1 cloak, and Stage 2 strike. The HUD swaps them
 | --- | --- | --- |
 | Skyfall | Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away | Cooldown |
 | Grapple | Hook the nearest on-screen foe in facing, pull them in, then weapon-attack | Cooldown |
-| Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | Stage 1 long cooldown; Stage 2 immediate while cloaked |
+| Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | 2 charges; Stage 2 immediate while cloaked |
 | Flickering Waltz | Blink-strike a chain of on-screen foes, then return | Charges |
 | Rolling Thunder | Roll a line of strikes forward until it hits a wall | Cooldown |
 
@@ -94,8 +94,8 @@ Two stages share one Ability button.
 - Cast cloaks the player and applies the Invisibility Condition. Enemies lose the player as a target.
 - A Halo-style camo keeps the player's silhouette visible so the player can still read position and weapon reach.
 - The cloak lasts until it breaks. It has no duration timer.
-- Stage 1 has a long cooldown so the cloak cannot be spammed.
-- After a successful cloak, Stage 2 is ready immediately.
+- Stage 1 spends a charge. Shadowstep has 2 charges.
+- After a successful cloak, Stage 2 is ready immediately and spends no charge.
 - The HUD Stage 1 icon is the shadows icon. The Condition tracker shows the Invisibility icon while the Condition is on the player.
 
 **Stage 2 — strike**
@@ -105,16 +105,16 @@ Two stages share one Ability button.
 - A successful strike blinks the player behind the marked enemy's facing, on the XY play plane, faces the enemy, then performs a weapon attack.
 - That strike is a guaranteed backstab, including backstab damage and Boon effects that key off a hit from behind.
 - The strike ends the cloak and returns Shadowstep to Stage 1.
-- If the strike kills the marked enemy, the Stage 1 cooldown resets and Shadowstep is ready at once.
+- If the strike kills the marked enemy, Shadowstep grants a charge.
 
 **Cloak break**
 
 - Taking damage, landing a hit, performing the strike, or swapping the Ability breaks the cloak.
 - A weapon attack that misses is not a hit. The player stays cloaked.
-- Losing the cloak removes the Invisibility Condition, returns Shadowstep to Stage 1, and starts the Stage 1 cooldown, unless the strike killed the marked enemy.
-- The HUD icon follows the stage.
+- Losing the cloak removes the Invisibility Condition and returns Shadowstep to Stage 1.
+- The HUD icon follows the stage. The charge count is on the icon.
 
-Prototype-tuned starting values: Stage 1 cooldown `8s`, screen-edge margin `0.12` viewport, behind offset `1.25`.
+Prototype-tuned starting values: `2` charges, `8s` recharge, screen-edge margin `0.12` viewport, behind offset `1.25`.
 
 ---
 

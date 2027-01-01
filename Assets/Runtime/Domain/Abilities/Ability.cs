@@ -110,8 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         /// <summary>
         /// The cooldown source that owns the clock. It is the authored
-        /// <see cref="CooldownCost"/> when present, or another cost that owns the clock,
-        /// such as Shadowstep's staged clock.
+        /// <see cref="CooldownCost"/> when present.
         /// </summary>
         internal IAbilityCooldownTuning CooldownSource
         {
@@ -137,7 +136,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 this.cooldownCost.Configure(module, module.SignalBus, this.cooldownCost.Duration);
             }
 
-            if (this.cooldownSource is ShadowstepStageCost stageCost && module != null)
+            var stageCost = this.GetComponent<ShadowstepStageCost>();
+            if (stageCost != null && module != null)
             {
                 stageCost.Bind(module, module.SignalBus);
             }

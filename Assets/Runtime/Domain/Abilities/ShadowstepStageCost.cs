@@ -6,18 +6,14 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 {
     /// <summary>
-    /// Gating cost and stage state for Shadowstep.
-    /// Stage 1 (cloak) casts while the Stage 1 cooldown is ready and starts no cooldown;
-    /// the Stage 1 cooldown starts only when the cloak breaks. Activating Stage 1 applies
-    /// the Invisibility Condition to the player. Breaking the cloak for any reason removes
-    /// that Condition. While cloaked, Stage 2 (strike) is ready at once. Taking damage or
-    /// landing a hit breaks the cloak, returns to Stage 1, and starts the Stage 1 cooldown.
+    /// Stage state for Shadowstep.
+    /// Stage 1 (cloak) spends a charge. Activating Stage 1 applies the Invisibility
+    /// Condition to the player. Breaking the cloak for any reason removes that Condition.
+    /// While cloaked, Stage 2 (strike) is ready at once and spends no charge. Taking
+    /// damage or landing a hit breaks the cloak and returns to Stage 1.
     /// </summary>
-    public sealed class ShadowstepStageCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityCooldownTuning, IAbilityTickable
+    public sealed class ShadowstepStageCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityTickable
     {
-        [SerializeField]
-        private float stageOneCooldown = 8f;
-
         [SerializeField]
         private float damageBreakEpsilon = 0.001f;
 
@@ -26,7 +22,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private IHasAbilityCooldown entity;
         private ISignalBus signalBus;
-        private float remaining;
         private bool cloaked;
         private float cloakedHealth;
         private bool subscribed;
@@ -44,49 +39,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         /// <summary>HUD stage id: 2 while the player is cloaked and Stage 2 strike is ready, else 1.</summary>
         public int StageIndex => this.cloaked ? ShadowstepStages.Strike : ShadowstepStages.Cloak;
 
-        public float StageOneCooldown
-        {
-            get => this.stageOneCooldown;
-            set => this.SetDuration(value);
-        }
-
-        public bool IsReady => this.cloaked || this.remaining <= 0f;
-
-        public float Remaining => Mathf.Max(0f, this.remaining);
-
-        public float Duration => this.stageOneCooldown;
-
         public void Bind(IHasAbilityCooldown target, ISignalBus bus)
         {
             this.UnsubscribeDamage();
             this.entity = target;
             this.signalBus = bus;
             this.SubscribeDamage();
-            this.PublishCooldownChanged();
-        }
-
-        public void SetDuration(float value)
-        {
-            this.stageOneCooldown = Mathf.Max(0f, value);
-            if (this.remaining > this.stageOneCooldown)
-            {
-                this.remaining = this.stageOneCooldown;
-            }
-        }
-
-        public float GetReadyPercentage()
-        {
-            if (this.cloaked || this.remaining <= 0f || this.stageOneCooldown <= 0f)
-            {
-                return 1f;
-            }
-
-            return 1f - (this.Remaining / this.stageOneCooldown);
         }
 
         public bool Evaluate(AbilityContext context)
         {
-            return this.IsReady;
+            return true;
         }
 
         public void Commit(AbilityContext context)
@@ -104,39 +67,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.PublishCast();
-            this.PublishCooldownChanged();
         }
 
         public void Tick(float deltaTime)
         {
-            if (this.cloaked)
+            if (this.cloaked && this.HasTakenDamage())
             {
-                if (this.HasTakenDamage())
-                {
-                    this.BreakCloak();
-                }
-
-                return;
+                this.BreakCloak();
             }
-
-            if (this.remaining <= 0f)
-            {
-                return;
-            }
-
-            this.remaining = Mathf.Max(0f, this.remaining - Mathf.Max(0f, deltaTime));
-            this.PublishCooldownChanged();
-        }
-
-        public void ResetCooldown()
-        {
-            this.ClearCloak();
-            this.remaining = 0f;
-            this.PublishCooldownChanged();
         }
 
         /// <summary>
-        /// Ends the cloak, returns to Stage 1, and starts the Stage 1 cooldown.
+        /// Ends the cloak and returns to Stage 1.
         /// Does nothing when the player is not cloaked.
         /// </summary>
         public void BreakCloak()
@@ -147,8 +89,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.ClearCloak();
-            this.remaining = this.stageOneCooldown;
-            this.PublishCooldownChanged();
         }
 
         private void OnDestroy()
@@ -351,26 +291,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.signalBus?.Publish(new AbilityCastSignal { Target = this.entity });
         }
 
-        private void PublishCooldownChanged()
-        {
-            if (this.entity == null)
-            {
-                return;
-            }
-
-            this.signalBus?.Publish(new AbilityCooldownChangedSignal
-            {
-                Target = this.entity,
-                Remaining = this.Remaining,
-                Duration = this.stageOneCooldown,
-                IsReady = this.IsReady,
-            });
-        }
-
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            this.stageOneCooldown = Mathf.Max(0f, this.stageOneCooldown);
             this.damageBreakEpsilon = Mathf.Max(0f, this.damageBreakEpsilon);
         }
 #endif
