@@ -17,6 +17,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly DashTuningField field;
         private readonly float amount;
 
+        public AdjustDashTuningEffect(EffectPayload payload, DashTuningField field, float amount)
+            : base(payload)
+        {
+            this.field = field;
+            this.amount = amount;
+        }
+
         public AdjustDashTuningEffect(EffectSituation situation, DashTuningField field, float amount)
             : base(situation)
         {
@@ -26,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = this.Situation.Host.DashTuning;
+            var tuning = this.Host.DashTuning;
             if (tuning == null)
             {
                 return;
@@ -46,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 case DashTuningField.InvulnerabilityDuration:
                     // Added i-frames may outlast the ghosts by a short margin, and no further.
                     var fade = 0f;
-                    if (this.Situation.Host.HostComponent is Component host)
+                    if (this.Host.HostComponent is Component host)
                     {
                         var afterimage = host.GetComponent<DashAfterimage>();
                         if (afterimage != null)

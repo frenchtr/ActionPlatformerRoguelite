@@ -10,6 +10,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly ConditionTemplate conditionTemplate;
 
+        public EnableManaBarrierEffect(EffectPayload payload, ConditionTemplate conditionTemplate)
+            : base(payload)
+        {
+            this.conditionTemplate = conditionTemplate;
+        }
+
         public EnableManaBarrierEffect(EffectSituation situation, ConditionTemplate conditionTemplate)
             : base(situation)
         {
@@ -23,13 +29,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var bank = this.Situation.Host.ConditionBank;
+            var bank = this.Host.ConditionBank;
             if (bank == null)
             {
                 return;
             }
 
-            var ratio = this.Situation.HasRankValue ? this.Situation.RankValue : 0.5f;
+            var ratio = this.Rank.HasValue ? this.Rank.Value : 0.5f;
             var templateId = this.conditionTemplate.Id;
             var conditions = bank.Conditions;
             for (var i = 0; i < conditions.Count; i++)

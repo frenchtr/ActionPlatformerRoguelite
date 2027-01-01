@@ -6,6 +6,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
+        public AddParryRangeEffect(EffectPayload payload, float amount)
+            : base(payload)
+        {
+            this.amount = amount;
+        }
+
         public AddParryRangeEffect(EffectSituation situation, float amount)
             : base(situation)
         {
@@ -14,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var tuning = this.Situation.Host.ParryTuning;
+            var tuning = this.Host.ParryTuning;
             if (tuning == null)
             {
                 return;

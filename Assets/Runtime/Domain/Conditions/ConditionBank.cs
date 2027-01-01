@@ -51,7 +51,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 }
 
                 this.conditions.Add(condition);
-                condition.OnApplied(this.CreateContext(source, condition, 0f));
+                this.NotifyApplied(condition, source);
             }
 
             if (template.StackRefreshMode == ConditionStackRefreshMode.RefreshAll)
@@ -87,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             }
 
             var source = condition is Condition concrete ? concrete.Source : this.gameObject;
-            condition.OnDispelled(this.CreateContext(source, condition, 0f));
+            this.NotifyDispelled(condition, source);
 
             if (this.conditions.IndexOf(condition) < 0)
             {
@@ -123,21 +123,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             {
                 var condition = this.conditions[i];
                 var source = condition is Condition concrete ? concrete.Source : this.gameObject;
-                var context = this.CreateContext(source, condition, deltaTime);
                 if (PersistsUntilRemoved(condition))
                 {
-                    condition.OnTicked(context);
+                    this.NotifyTicked(condition, source, deltaTime);
                     continue;
                 }
 
                 condition.RemainingDuration -= deltaTime;
-                condition.OnTicked(context);
+                this.NotifyTicked(condition, source, deltaTime);
                 if (condition.RemainingDuration > 0f)
                 {
                     continue;
                 }
 
-                condition.OnExpired(context);
+                this.NotifyExpired(condition, source);
                 this.RemoveAt(i, notify: true);
             }
         }
@@ -202,7 +201,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
             // Every exit calls OnRemoved: after OnExpired, after OnDispelled, or on its own for teardown.
             var source = condition is Condition concrete ? concrete.Source : this.gameObject;
-            condition.OnRemoved(this.CreateContext(source, condition, 0f));
+            this.NotifyRemoved(condition, source);
 
             if (notify)
             {
@@ -225,6 +224,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             return condition?.Template is ConditionTemplate template && template.PersistsUntilRemoved;
         }
 
+        private ConditionPayload CreatePayload(float deltaTime)
+        {
+            return new ConditionPayload(this, deltaTime);
+        }
+
         private EffectContext CreateContext(GameObject source, ICondition condition, float deltaTime)
         {
             return new EffectContext
@@ -234,6 +238,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 DeltaTime = deltaTime,
                 Condition = condition,
             };
+        }
+
+        private void NotifyApplied(ICondition condition, GameObject source)
+        {
+            if (condition is Condition concrete)
+            {
+                concrete.OnApplied(this.CreatePayload(0f));
+                return;
+            }
+
+            condition.OnApplied(this.CreateContext(source, condition, 0f));
+        }
+
+        private void NotifyTicked(ICondition condition, GameObject source, float deltaTime)
+        {
+            if (condition is Condition concrete)
+            {
+                concrete.OnTicked(this.CreatePayload(deltaTime));
+                return;
+            }
+
+            condition.OnTicked(this.CreateContext(source, condition, deltaTime));
+        }
+
+        private void NotifyExpired(ICondition condition, GameObject source)
+        {
+            if (condition is Condition concrete)
+            {
+                concrete.OnExpired(this.CreatePayload(0f));
+                return;
+            }
+
+            condition.OnExpired(this.CreateContext(source, condition, 0f));
+        }
+
+        private void NotifyDispelled(ICondition condition, GameObject source)
+        {
+            if (condition is Condition concrete)
+            {
+                concrete.OnDispelled(this.CreatePayload(0f));
+                return;
+            }
+
+            condition.OnDispelled(this.CreateContext(source, condition, 0f));
+        }
+
+        private void NotifyRemoved(ICondition condition, GameObject source)
+        {
+            if (condition is Condition concrete)
+            {
+                concrete.OnRemoved(this.CreatePayload(0f));
+                return;
+            }
+
+            condition.OnRemoved(this.CreateContext(source, condition, 0f));
         }
     }
 }

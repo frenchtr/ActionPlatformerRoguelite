@@ -6,6 +6,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
+        public AddAttackActiveDurationEffect(EffectPayload payload, float amount)
+            : base(payload)
+        {
+            this.amount = amount;
+        }
+
         public AddAttackActiveDurationEffect(EffectSituation situation, float amount)
             : base(situation)
         {
@@ -14,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var loadout = this.Situation.Host.WeaponLoadout;
+            var loadout = this.Host.WeaponLoadout;
             loadout?.AddActiveDuration(this.amount);
         }
     }

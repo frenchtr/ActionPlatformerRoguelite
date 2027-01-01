@@ -6,6 +6,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
+        public RestoreManaEffect(EffectPayload payload, float amount)
+            : base(payload)
+        {
+            this.amount = amount;
+        }
+
         public RestoreManaEffect(EffectSituation situation, float amount)
             : base(situation)
         {
@@ -19,8 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var mana = this.Situation.Host.Mana;
-            mana?.Restore(this.Situation.Source as IManaRestoreSource, this.amount);
+            var mana = this.Host.Mana;
+            mana?.Restore(this.SourceObject as IManaRestoreSource, this.amount);
         }
     }
 }

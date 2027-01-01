@@ -46,18 +46,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         public float RemainingDuration { get; set; }
 
-        public void OnApplied(EffectContext context)
+        public void OnApplied(ConditionPayload payload)
         {
-            this.RunEffects(this.template?.OnAppliedEffects, context);
+            this.RunEffects(this.template?.OnAppliedEffects, payload);
             this.TryRegisterMitigator();
             this.ArmChill();
         }
 
+        public void OnApplied(EffectContext context)
+        {
+            this.OnApplied(ToPayload(context));
+        }
+
+        public void OnTicked(ConditionPayload payload)
+        {
+            this.RunEffects(this.template?.OnTickedEffects, payload);
+            this.TryRegisterMitigator();
+            this.TickDamage(payload);
+        }
+
         public void OnTicked(EffectContext context)
         {
-            this.RunEffects(this.template?.OnTickedEffects, context);
-            this.TryRegisterMitigator();
-            this.TickDamage(context);
+            this.OnTicked(ToPayload(context));
         }
 
         internal void AddTickBonus(float amount)
@@ -94,33 +104,48 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             this.absorptionRatio = ratio;
         }
 
+        public void OnExpired(ConditionPayload payload)
+        {
+            this.RunEffects(this.template?.OnExpiredEffects, payload);
+        }
+
         public void OnExpired(EffectContext context)
         {
-            this.RunEffects(this.template?.OnExpiredEffects, context);
+            this.OnExpired(ToPayload(context));
+        }
+
+        public void OnDispelled(ConditionPayload payload)
+        {
+            this.RunEffects(this.template?.OnDispelledEffects, payload);
         }
 
         public void OnDispelled(EffectContext context)
         {
-            this.RunEffects(this.template?.OnDispelledEffects, context);
+            this.OnDispelled(ToPayload(context));
+        }
+
+        public void OnRemoved(ConditionPayload payload)
+        {
+            this.UnregisterMitigator();
+            this.ClearChill();
+            this.RunEffects(this.template?.OnRemovedEffects, payload);
         }
 
         public void OnRemoved(EffectContext context)
         {
-            this.UnregisterMitigator();
-            this.ClearChill();
-            this.RunEffects(this.template?.OnRemovedEffects, context);
+            this.OnRemoved(ToPayload(context));
         }
 
-        private void TickDamage(EffectContext context)
+        private void TickDamage(ConditionPayload payload)
         {
             var rate = (this.template != null ? this.template.TickDamagePerSecond : 0f) + this.bonusTickPerSecond;
-            if (rate <= 0f || context.DeltaTime <= 0f)
+            if (rate <= 0f || payload.DeltaTime <= 0f)
             {
                 return;
             }
 
             var interval = this.template != null ? this.template.TickInterval : 1f;
-            this.tickAccumulator += context.DeltaTime;
+            this.tickAccumulator += payload.DeltaTime;
             if (this.tickAccumulator < interval)
             {
                 return;
@@ -234,13 +259,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 ?? component.GetComponentInChildren<T>(true);
         }
 
-        private void RunEffects(EffectTemplate[] templates, EffectContext context)
+        private void RunEffects(EffectTemplate[] templates, ConditionPayload payload)
         {
             if (templates == null || templates.Length == 0)
             {
                 return;
             }
 
+            var effectPayload = EffectPayloadAdapter.FromCondition(payload, this, this.Source);
             for (var i = 0; i < templates.Length; i++)
             {
                 var effectTemplate = templates[i];
@@ -249,10 +275,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                     continue;
                 }
 
-                var source = context.Condition != null ? (object)context.Condition : context.Source;
-                var situation = new EffectSituation(context.Target, source);
-                effectTemplate.Create(situation)?.Invoke();
+                effectTemplate.Create(effectPayload)?.Invoke();
             }
+        }
+
+        private static ConditionPayload ToPayload(EffectContext context)
+        {
+            return new ConditionPayload(context.Target, context.DeltaTime);
         }
     }
 }
