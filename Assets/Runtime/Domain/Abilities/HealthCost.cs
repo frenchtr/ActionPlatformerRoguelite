@@ -19,18 +19,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public bool Evaluate(AbilityContext context)
         {
+            if (ShadowstepCostRules.SkipSpendCost(this))
+            {
+                return true;
+            }
+
             var health = ResolveHealth(context);
             return health != null && health.Current.Value >= this.amount;
         }
 
         public void Commit(AbilityContext context)
         {
+            if (ShadowstepCostRules.SkipSpendCost(this))
+            {
+                return;
+            }
+
             var health = ResolveHealth(context);
             health?.Spend(this, this.amount);
         }
 
         public void ReportDenied(AbilityContext context)
         {
+            if (ShadowstepCostRules.SkipSpendCost(this))
+            {
+                return;
+            }
+
             var health = ResolveHealth(context);
             health?.NotifySpendRejected(this);
         }

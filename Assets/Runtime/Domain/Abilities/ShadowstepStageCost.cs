@@ -7,10 +7,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 {
     /// <summary>
     /// Stage state for Shadowstep.
-    /// Stage 1 (cloak) spends a charge. Activating Stage 1 applies the Invisibility
-    /// Condition to the player. Breaking the cloak for any reason removes that Condition.
-    /// While cloaked, Stage 2 (strike) is ready at once and spends no charge. Taking
-    /// damage or landing a hit breaks the cloak and returns to Stage 1.
+    /// Stage 1 (cloak) spends a charge and no mana. Activating Stage 1 applies the
+    /// Invisibility Condition to the player. Breaking the cloak for any reason
+    /// removes that Condition. While cloaked, Stage 2 (strike) spends mana and no
+    /// charge. Taking damage or landing a hit breaks the cloak and returns to Stage 1.
     /// </summary>
     public sealed class ShadowstepStageCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityTickable
     {

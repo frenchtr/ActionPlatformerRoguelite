@@ -11,12 +11,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// <summary>
     /// Runs both Shadowstep stages from the Ability button. Stage 1 is applied by
     /// <see cref="ShadowstepStageCost"/> at commit and leaves the player cloaked.
-    /// Stage 2 requires a nearest on-screen enemy in facing before the cast can
-    /// commit. A successful strike blinks the player behind that enemy's facing on
-    /// the XY play plane, faces the enemy, and performs a guaranteed backstab
-    /// weapon attack. With no valid foe, Stage 2 does nothing: mana stays, the
-    /// cloak stays, and Stage 2 stays ready. A strike breaks the cloak. A kill
-    /// grants a charge.
+    /// Stage 2 requires a nearest on-screen enemy in facing and enough mana
+    /// before the cast can commit. A successful strike blinks the player behind
+    /// that enemy's facing on the XY play plane, faces the enemy, and performs a
+    /// guaranteed backstab weapon attack. With no valid foe, Stage 2 does nothing:
+    /// mana stays, the cloak stays, and Stage 2 stays ready. A strike breaks the
+    /// cloak. A kill grants a charge.
     /// </summary>
     public sealed class ShadowstepDelivery : MonoBehaviour, IAbilityDelivery, IAbilityCondition
     {

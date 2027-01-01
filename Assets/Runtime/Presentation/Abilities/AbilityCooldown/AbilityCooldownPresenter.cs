@@ -42,6 +42,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
             this.ApplyAbilityIcons();
             this.ApplyStage();
             var charges = (this.entity as IHasAbilityCharges)?.AbilityCharges;
+            if (this.IsStrikeStage())
+            {
+                if (charges != null)
+                {
+                    this.indicatorView.SetChargeCountVisible(true);
+                    this.indicatorView.SetChargeCount(charges.Charges);
+                }
+                else
+                {
+                    this.indicatorView.SetChargeCountVisible(false);
+                }
+
+                this.indicatorView.SetClockDim(AbilityClockDim.None);
+                this.indicatorView.SetTo(1f);
+                return;
+            }
+
             if (charges != null)
             {
                 this.ApplyCharges(charges);
@@ -75,6 +92,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
             {
                 this.indicatorView.SetStageIcon(stage.AbilityStage);
             }
+        }
+
+        /// <summary>
+        /// Shadowstep Stage 2 is gated by mana, so the charge clock stays off the strike icon.
+        /// </summary>
+        private bool IsStrikeStage()
+        {
+            return this.entity is IHasAbilityStage stage
+                && stage.AbilityStage >= ShadowstepStages.Strike;
         }
 
         private void OnAbilityCast(AbilityCastSignal signal)

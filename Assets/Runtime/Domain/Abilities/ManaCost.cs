@@ -19,18 +19,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public bool Evaluate(AbilityContext context)
         {
+            if (ShadowstepCostRules.SkipSpendCost(this))
+            {
+                return true;
+            }
+
             var mana = ResolveMana(context);
             return mana != null && (mana.IsFrozen || mana.Current.Value >= this.amount);
         }
 
         public void Commit(AbilityContext context)
         {
+            if (ShadowstepCostRules.SkipSpendCost(this))
+            {
+                return;
+            }
+
             var mana = ResolveMana(context);
             mana?.Spend(this, this.amount);
         }
 
         public void ReportDenied(AbilityContext context)
         {
+            if (ShadowstepCostRules.SkipSpendCost(this))
+            {
+                return;
+            }
+
             var mana = ResolveMana(context);
             mana?.NotifySpendRejected(this);
         }
