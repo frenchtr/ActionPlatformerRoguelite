@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AddBoonMagnitudeEffect",
         menuName = "Action Platformer/Effects/Add Boon Magnitude")]
-    public sealed class AddBoonMagnitudeEffectTemplate : EffectTemplate
+    public sealed class AddBoonMagnitudeEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private string key;

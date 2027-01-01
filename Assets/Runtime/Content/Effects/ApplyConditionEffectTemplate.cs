@@ -7,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ApplyConditionEffect",
         menuName = "Action Platformer/Effects/Apply Condition")]
-    public sealed class ApplyConditionEffectTemplate : EffectTemplate
+    public sealed class ApplyConditionEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private ConditionTemplate conditionTemplate;

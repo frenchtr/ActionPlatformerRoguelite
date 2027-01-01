@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ModifyStatEffect",
         menuName = "Action Platformer/Effects/Modify Stat")]
-    public sealed class ModifyStatEffectTemplate : EffectTemplate
+    public sealed class ModifyStatEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private EffectStatTarget statTarget = EffectStatTarget.MoveSpeed;

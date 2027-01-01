@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AdjustJumpTuningEffect",
         menuName = "Action Platformer/Effects/Adjust Jump Tuning")]
-    public sealed class AdjustJumpTuningEffectTemplate : EffectTemplate
+    public sealed class AdjustJumpTuningEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private JumpTuningField field = JumpTuningField.JumpSpeed;
