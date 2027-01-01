@@ -41,7 +41,7 @@ Shadowstep uses two icons: Stage 1 cloak, and Stage 2 strike. The HUD swaps them
 | --- | --- | --- |
 | Skyfall | Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away | Cooldown |
 | Grapple | Hook the nearest on-screen foe in facing, pull them in, then weapon-attack | Cooldown |
-| Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | 2 charges; Stage 2 immediate while cloaked |
+| Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | Stage 1 charges; Stage 2 mana while cloaked |
 | Flickering Waltz | Blink-strike a chain of on-screen foes, then return | Charges |
 | Rolling Thunder | Roll a line of strikes forward until it hits a wall | Cooldown |
 
@@ -94,27 +94,29 @@ Two stages share one Ability button.
 - Cast cloaks the player and applies the Invisibility Condition. Enemies lose the player as a target.
 - A Halo-style camo keeps the player's silhouette visible so the player can still read position and weapon reach.
 - The cloak lasts until it breaks. It has no duration timer.
-- Stage 1 spends a charge. Shadowstep has 2 charges.
-- After a successful cloak, Stage 2 is ready immediately and spends no charge.
+- Stage 1 spends a charge and no mana. Shadowstep has 2 charges.
+- After a successful cloak, Stage 2 is ready immediately. Stage 2 spends mana and no charge.
 - The HUD Stage 1 icon is the shadows icon. The Condition tracker shows the Invisibility icon while the Condition is on the player.
 
 **Stage 2 — strike**
 
-- Stage 2 requires a nearest on-screen enemy in facing, including the screen-edge margin.
+- Stage 2 requires a nearest on-screen enemy in facing, including the screen-edge margin, and enough mana.
 - If no valid foe is in facing on screen, Stage 2 does nothing. Mana is not spent, the player stays cloaked, and Stage 2 stays ready.
-- A successful strike blinks the player behind the marked enemy's facing, on the XY play plane, faces the enemy, then performs a weapon attack.
+- If mana is short, Stage 2 does nothing. The player stays cloaked.
+- A successful strike spends mana, blinks the player behind the marked enemy's facing, on the XY play plane, faces the enemy, then performs a weapon attack.
 - That strike is a guaranteed backstab, including backstab damage and Boon effects that key off a hit from behind.
 - The strike ends the cloak and returns Shadowstep to Stage 1.
-- If the strike kills the marked enemy, Shadowstep grants a charge.
+- The strike opens a short hidden Kill Credit window on the player. If the marked enemy dies during that window, Shadowstep grants a charge, even when a later hit finishes the kill.
+- The player can leave the cloak without paying mana by landing a hit, taking damage, or swapping the Ability.
 
 **Cloak break**
 
 - Taking damage, landing a hit, performing the strike, or swapping the Ability breaks the cloak.
 - A weapon attack that misses is not a hit. The player stays cloaked.
 - Losing the cloak removes the Invisibility Condition and returns Shadowstep to Stage 1.
-- The HUD icon follows the stage. The charge count is on the icon.
+- The HUD icon follows the stage. The charge count is on the icon. Stage 2 does not show the charge clock.
 
-Prototype-tuned starting values: `2` charges, `8s` recharge, screen-edge margin `0.12` viewport, behind offset `1.25`.
+Prototype-tuned starting values: `2` charges, `8s` recharge, Stage 2 mana `75`, Kill Credit window `1s`, screen-edge margin `0.12` viewport, behind offset `1.25`.
 
 ---
 
@@ -127,10 +129,10 @@ Fantasy: a charge-gated flurry of blink-strikes that splits across the pack.
 3. Each blink appears on the side of the next enemy furthest from the player. Facing turns toward that enemy.
 4. A short pause sits between blinks so each strike reads.
 5. Blink destinations stay on the player's XY play plane.
-6. A kill during the Waltz grants a charge.
+6. Each strike opens a short hidden Kill Credit window on the player. If that struck foe dies during the window, the Waltz grants a charge.
 7. When the chain ends, the player returns to the cast position on the same play plane.
 
-Prototype-tuned starting values: `10` strikes, `3` charges, `8s` recharge, strike interval `0.15s`, side offset `1.2`, damage `18`.
+Prototype-tuned starting values: `10` strikes, `3` charges, `8s` recharge, strike interval `0.15s`, side offset `1.2`, damage `18`, Kill Credit window `1s`.
 
 ---
 

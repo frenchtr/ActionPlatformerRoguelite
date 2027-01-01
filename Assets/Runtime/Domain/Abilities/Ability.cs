@@ -961,6 +961,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             var buffer = new List<MonoBehaviour>();
             var added = false;
 
+            var insertAt = -1;
             if (source != null)
             {
                 for (var i = 0; i < source.Length; i++)
@@ -968,6 +969,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     var behaviour = source[i];
                     if (behaviour == null || behaviour == remove || behaviour is ManaCost)
                     {
+                        if (insertAt < 0)
+                        {
+                            insertAt = buffer.Count;
+                        }
+
                         continue;
                     }
 
@@ -982,7 +988,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             if (!added && add != null)
             {
-                buffer.Add(add);
+                if (insertAt >= 0 && insertAt <= buffer.Count)
+                {
+                    buffer.Insert(insertAt, add);
+                }
+                else
+                {
+                    buffer.Add(add);
+                }
             }
 
             return buffer.ToArray();
@@ -996,6 +1009,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             var buffer = new List<MonoBehaviour>();
             var added = false;
 
+            var insertAt = -1;
             if (source != null)
             {
                 for (var i = 0; i < source.Length; i++)
@@ -1003,6 +1017,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     var behaviour = source[i];
                     if (behaviour == null || behaviour == remove)
                     {
+                        if (insertAt < 0)
+                        {
+                            insertAt = buffer.Count;
+                        }
+
                         continue;
                     }
 
@@ -1017,7 +1036,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             if (!added && add != null)
             {
-                buffer.Add(add);
+                if (insertAt >= 0 && insertAt <= buffer.Count)
+                {
+                    buffer.Insert(insertAt, add);
+                }
+                else
+                {
+                    buffer.Add(add);
+                }
             }
 
             return buffer.ToArray();

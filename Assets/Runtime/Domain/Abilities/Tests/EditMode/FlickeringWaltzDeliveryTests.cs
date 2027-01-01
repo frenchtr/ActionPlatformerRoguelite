@@ -236,6 +236,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void KillDuringCreditWindow_GrantsACharge()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.StrikeCount = 1;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(4f, 0f, 0f));
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(enemy.Health.IsDead, Is.False);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(2));
+
+            enemy.Health.TakeDamage(null, 100f, null);
+            rig.Ability.Tick(0.01f);
+
+            Assert.That(enemy.Health.IsDead, Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(3));
+        }
+
+        [Test]
         public void KillDuringCast_ContinuesRoundRobinOnRemainingLivingFoes()
         {
             var rig = this.CreateRig(1);
@@ -315,6 +333,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var prefab = entry.AbilityPrefab;
             Assert.That(prefab.GetComponent<FlickeringWaltzDelivery>(), Is.Not.Null);
+            Assert.That(prefab.GetComponent<KillCreditWindow>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<CooldownCost>(), Is.Null);
             Assert.That(prefab.GetComponent<InstantDelivery>(), Is.Null);
             Assert.That(prefab.GetComponent<FacingAim>(), Is.Not.Null);
@@ -408,6 +427,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var aim = abilityGo.AddComponent<FacingAim>();
             aim.HeightOffset = 1f;
             var delivery = abilityGo.AddComponent<FlickeringWaltzDelivery>();
+            abilityGo.AddComponent<KillCreditWindow>();
             var damage = abilityGo.AddComponent<DamageEffect>();
             damage.Damage = Damage;
 

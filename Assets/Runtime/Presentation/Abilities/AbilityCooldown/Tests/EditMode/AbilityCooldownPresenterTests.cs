@@ -234,6 +234,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void ShadowstepStageTwo_HidesTheChargeClockWhileStrikeIsReady()
+        {
+            var charges = new FakeCharges
+            {
+                Charges = 0,
+                MaxCharges = 2,
+                ReadyPercentage = 0.1f,
+                RechargeRemaining = 7.2f,
+                RechargeDuration = 8f,
+            };
+            var entity = new FakeEntity
+            {
+                AbilityCharges = charges,
+                AbilityStage = ShadowstepStages.Strike,
+            };
+            var bus = new SignalBus();
+            var view = new FakeIndicatorView();
+            var presenter = new AbilityCooldownPresenter(view, bus, entity);
+            presenter.Initialize();
+
+            Assert.That(view.LastStage, Is.EqualTo(ShadowstepStages.Strike));
+            Assert.That(view.LastSet, Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(view.LastDim, Is.EqualTo(AbilityClockDim.None));
+            Assert.That(view.ChargeCountVisible, Is.True);
+            Assert.That(view.LastChargeCount, Is.EqualTo(0));
+            presenter.Dispose();
+        }
+
+        [Test]
         public void StagedAbility_SwapsIconWhenTheStageChanges()
         {
             var entity = new FakeEntity

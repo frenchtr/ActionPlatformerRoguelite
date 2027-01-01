@@ -132,7 +132,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             float tickDamagePerSecond = 0f,
             float tickInterval = 1f,
             bool appliesChill = false,
-            float chillScale = 1.4f)
+            float chillScale = 1.4f,
+            bool hidden = false)
         {
             var template = CreateInstance<ConditionTemplate>();
             template.hideFlags = HideFlags.HideAndDontSave;
@@ -146,6 +147,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             template.tickInterval = tickInterval;
             template.appliesChill = appliesChill;
             template.chillScale = chillScale;
+            template.hidden = hidden;
             return template;
         }
     }

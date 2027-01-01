@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 5292000000000000008}
   - component: {fileID: 5292000000000000009}
   - component: {fileID: 5292000000000000010}
+  - component: {fileID: 5292000000000000013}
   m_Layer: 0
   m_Name: Shadowstep
   m_TagString: Untagged
@@ -58,6 +59,7 @@ MonoBehaviour:
   - {fileID: 5292000000000000012}
   - {fileID: 5292000000000000007}
   - {fileID: 5292000000000000008}
+  - {fileID: 5292000000000000013}
   costComponents:
   - {fileID: 5292000000000000005}
   - {fileID: 5292000000000000012}
@@ -182,3 +184,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.SignatureAbilityIdentity
   id: shadowstep
+--- !u!114 &5292000000000000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5292000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c73436195fcf450f836878cd55c086fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.KillCreditWindow
+  template: {fileID: 11400000, guid: c2921a0b00000002c2d3e4f5a6b7c8d9, type: 2}
+  duration: 1
