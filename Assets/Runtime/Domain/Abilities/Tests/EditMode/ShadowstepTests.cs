@@ -21,6 +21,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
     {
         private const int MaxCharges = 2;
         private const float RechargeDuration = 8f;
+        private const float ManaAmount = 75f;
+        private const float StartingMana = 100f;
         private const float BehinOffset = 1.25f;
         private const float EdgeMargin = 0.12f;
         private const float WeaponDamage = 14f;
@@ -76,21 +78,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
             Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(StartingMana).Within(0.001f));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
+        }
+
+        [Test]
+        public void StageOne_CloaksWithNoMana()
+        {
+            var rig = this.CreateRig(1);
+            rig.Mana.Spend(null, StartingMana);
+
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(0f).Within(0.001f));
         }
 
         [Test]
         public void StageTwo_WithoutAValidEnemy_DoesNothing()
         {
-            var rig = this.CreateRig(1, withMana: true);
+            var rig = this.CreateRig(1);
 
             Assert.That(rig.Ability.TryCast(), Is.True);
-            Assert.That(rig.Mana.Current.Value, Is.EqualTo(25f).Within(0.001f));
-            rig.Mana.Restore(null, 75f);
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(StartingMana).Within(0.001f));
 
             Assert.That(rig.Ability.TryCast(), Is.False);
 
-            Assert.That(rig.Mana.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(StartingMana).Within(0.001f));
             Assert.That(rig.Delivery.MissCount, Is.EqualTo(0));
             Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(0));
             Assert.That(rig.Cost.IsCloaked, Is.True);
@@ -213,8 +229,72 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(1));
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
             Assert.That(rig.Charges.Charges, Is.EqualTo(0));
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(StartingMana - ManaAmount).Within(0.001f));
             Assert.That(rig.Cost.IsCloaked, Is.False);
             Assert.That(rig.Ability.TryCast(), Is.False);
+        }
+
+        [Test]
+        public void StageTwo_SpendsMana_AndDoesNotSpendACharge()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(StartingMana).Within(0.001f));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(1));
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(StartingMana - ManaAmount).Within(0.001f));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+            Assert.That(rig.Cost.IsCloaked, Is.False);
+        }
+
+        [Test]
+        public void StageTwo_WithoutEnoughMana_KeepsCloak()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            rig.Mana.Spend(null, StartingMana);
+
+            Assert.That(rig.Ability.TryCast(), Is.False);
+
+            Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(0));
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+            Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(0f).Within(0.001f));
+        }
+
+        [Test]
+        public void ConvertedHealthCost_StageOneSpendsNoHealth_StageTwoSpendsHealth()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            Physics.SyncTransforms();
+            rig.Ability.ConvertManaCostToHealthCost();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.OwnerHealth.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+
+            Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(1));
+            Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f - BackstabStrikeDamage).Within(0.001f));
+            Assert.That(rig.OwnerHealth.Health.Current.Value, Is.EqualTo(100f - ManaAmount).Within(0.001f));
+            Assert.That(rig.Cost.IsCloaked, Is.False);
         }
 
         [Test]
@@ -365,6 +445,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(entry.AbilityPrefab, Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<FacingAim>(), Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<ManaCost>(), Is.Not.Null);
+            Assert.That(entry.AbilityPrefab.GetComponent<ManaCost>().Amount, Is.EqualTo(ManaAmount).Within(0.001f));
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepStageCost>(), Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepDelivery>(), Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepDelivery>(), Is.InstanceOf<IAbilityCondition>());
@@ -443,7 +524,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             }
         }
 
-        private Rig CreateRig(int facingSign, bool withMana = false)
+        private Rig CreateRig(int facingSign)
         {
             var lane = nextLane++;
             var origin = new Vector3(9000f + (lane * 80f), 0f, 0f);
@@ -473,14 +554,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 ConditionIncomingMitigation.None);
             this.templates.Add(invisibility);
 
-            Mana mana = null;
-            if (withMana)
-            {
-                var manaBehaviour = owner.AddComponent<ManaBehaviour>();
-                SetField(manaBehaviour, "signalBus", this.bus);
-                InvokePrivate(manaBehaviour, "Awake");
-                mana = manaBehaviour.Mana;
-            }
+            var manaBehaviour = owner.AddComponent<ManaBehaviour>();
+            SetField(manaBehaviour, "signalBus", this.bus);
+            InvokePrivate(manaBehaviour, "Awake");
+            var mana = manaBehaviour.Mana;
 
             var abilityGo = new GameObject("Shadowstep");
             abilityGo.transform.SetParent(owner.transform, false);
@@ -488,10 +565,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             abilityGo.AddComponent<PressTrigger>();
             var aim = abilityGo.AddComponent<FacingAim>();
             aim.HeightOffset = 1f;
-            if (withMana)
-            {
-                abilityGo.AddComponent<ManaCost>().Amount = 75f;
-            }
+            abilityGo.AddComponent<ManaCost>().Amount = ManaAmount;
 
             var charges = abilityGo.AddComponent<ChargeCost>();
             charges.Configure(MaxCharges, RechargeDuration);
