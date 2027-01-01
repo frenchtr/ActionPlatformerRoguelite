@@ -22,12 +22,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players.Tests.EditMode
                 Assert.IsNotNull(visual, path);
                 Assert.AreEqual(visualName, visual.name);
 
-                movement.SetFacingSign(-1);
+                movement.SnapFacingSign(-1);
                 ApplyYaw(character);
                 Assert.That(Mathf.DeltaAngle(visual.localEulerAngles.y, -90f), Is.EqualTo(0f).Within(0.5f));
                 Assert.Greater(visual.localScale.x, 0f);
 
-                movement.SetFacingSign(1);
+                movement.SnapFacingSign(1);
                 ApplyYaw(character);
                 Assert.That(Mathf.DeltaAngle(visual.localEulerAngles.y, 90f), Is.EqualTo(0f).Within(0.5f));
             }

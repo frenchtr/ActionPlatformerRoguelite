@@ -34,6 +34,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Players
             Assert.That(AssetDatabase.GetAssetPath(clips.Death), Does.Contain("Knight@Death."));
             Assert.That(clips.Attack.length, Is.GreaterThan(0.2f));
             Assert.That(clips.Run.length, Is.GreaterThan(0.2f));
+            Assert.That(AssetDatabase.GetAssetPath(clips.TurnLeft), Does.Contain("Armed-Turn-Left-180"));
+            Assert.That(AssetDatabase.GetAssetPath(clips.TurnRight), Does.Contain("Armed-Turn-Right-180"));
+        }
+
+        [Test]
+        public void PlayerController_PlaysTheArmedTurnClips()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
+                PlayerAnimatorBuilder.ControllerPath);
+            Assert.That(controller, Is.Not.Null);
+            Assert.That(
+                controller.parameters.Any(parameter => parameter.name == CharacterAnimationParameters.IsTurning),
+                Is.True);
+            var turnLeft = controller.layers[0].stateMachine.states
+                .Select(child => child.state)
+                .First(state => state.name == "TurnLeft");
+            var turnRight = controller.layers[0].stateMachine.states
+                .Select(child => child.state)
+                .First(state => state.name == "TurnRight");
+            Assert.That(AssetDatabase.GetAssetPath(turnLeft.motion), Does.Contain("Armed-Turn-Left-180"));
+            Assert.That(AssetDatabase.GetAssetPath(turnRight.motion), Does.Contain("Armed-Turn-Right-180"));
         }
 
         [Test]
