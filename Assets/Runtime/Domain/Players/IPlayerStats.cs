@@ -16,6 +16,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         IStat AbilityRadius { get; }
 
+        /// <summary>
+        /// Player layer for one keyword. Creates the layer on first use.
+        /// Base starts at 0. Flat, additive, and multiplicative terms use the settled stat order.
+        /// </summary>
+        IStat GetKeyword(IKeyword keyword);
+
+        /// <summary>
+        /// Scales a live keyword value: (base + flat) * (1 + additive) * multiplicative.
+        /// </summary>
+        float ScaleKeyword(IKeyword keyword, float baseValue);
+
         event Action Changed;
     }
 }

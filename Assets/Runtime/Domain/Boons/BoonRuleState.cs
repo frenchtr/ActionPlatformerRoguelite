@@ -750,7 +750,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             if (this.Has(BoonRuleId.Nicked))
             {
                 scale *= 0.65f;
-                actions?.ApplyDot(query.Target, "bleed", this.Magnitude("bleed"));
+                actions?.ApplyDot(query.Target, "bleed", 0f);
             }
 
             if (this.Has(BoonRuleId.ProvenEdge))

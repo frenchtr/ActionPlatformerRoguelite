@@ -37,8 +37,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a1c0e1f0000000000000000000000a05, type: 3}
+  m_Script: {fileID: 11500000, guid: 3b781c6ae653499fb7bbae97ab203936, type: 3}
   m_Name: Lacerate Effect
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.AddBoonMagnitudeEffectTemplate
-  key: bleed
-  amount: 2
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyKeywordEffectTemplate
+  keyword: {fileID: 11400000, guid: 04cd0c725d744784a5f8ab9a49ebe058, type: 2}
+  mode: 0
+  value: 2
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0

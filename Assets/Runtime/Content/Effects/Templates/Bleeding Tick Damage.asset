@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.DealDamageEffectTemplate
   amount: 0
   damageType: {fileID: 11400000, guid: 4baf66871399429dbcc0e2ab640c8755, type: 2}
+  keyword: {fileID: 11400000, guid: 04cd0c725d744784a5f8ab9a49ebe058, type: 2}

@@ -59,6 +59,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         public IStat AbilityRadius => this.Graph.AbilityRadius;
 
+        public IStat GetKeyword(IKeyword keyword)
+        {
+            return this.Graph.GetKeyword(keyword);
+        }
+
+        public float ScaleKeyword(IKeyword keyword, float baseValue)
+        {
+            return this.Graph.ScaleKeyword(keyword, baseValue);
+        }
+
         public IStat AttackPowerView => this.Graph.AttackPowerView;
 
         public IStat AbilityPowerView => this.Graph.AbilityPowerView;

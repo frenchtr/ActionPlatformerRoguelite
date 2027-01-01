@@ -649,7 +649,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             bank.Apply(template, this, this.gameObject, DotMagnitude(id));
-            if (bonus != 0f && bank is ConditionBank concrete)
+            if (bonus != 0f
+                && bank is ConditionBank concrete
+                && template != this.bleed)
             {
                 concrete.ArmLatestTick(template, bonus);
             }

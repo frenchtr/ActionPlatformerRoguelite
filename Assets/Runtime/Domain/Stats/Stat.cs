@@ -105,7 +105,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
         /// </summary>
         public void Recalculate()
         {
-            var value = this.baseValue + this.derivedFlat;
+            this.Value = this.Compute(this.baseValue);
+        }
+
+        /// <summary>
+        /// Same order as <see cref="Recalculate"/>, starting from
+        /// <paramref name="fromBase"/> plus this stat's own <see cref="Base"/>.
+        /// Keyword ticks pass the effect's live Bleed value as <paramref name="fromBase"/>.
+        /// </summary>
+        public float Evaluate(float fromBase)
+        {
+            return this.Compute(fromBase + this.baseValue);
+        }
+
+        private float Compute(float startBase)
+        {
+            var value = startBase + this.derivedFlat;
 
             if (this.modifiers.Count > 0)
             {
@@ -153,7 +168,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
                 }
             }
 
-            this.Value = value;
+            return value;
         }
 
         private List<List<StatModifier>> BuildOrderedGroups()
