@@ -182,6 +182,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
             public string DisplayName => this.Id;
             public string Description => this.Id;
             public Sprite Icon => null;
+            public BoonRuleId Rule => BoonRuleId.None;
 
             public void OnAcquired(IRunHost host)
             {

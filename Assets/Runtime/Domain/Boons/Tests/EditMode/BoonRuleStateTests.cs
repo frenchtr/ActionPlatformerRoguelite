@@ -22,11 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void Nicked_HitsLighter()
+        public void Nicked_LeavesTheWeaponHitUnscaled()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.Nicked, 0f, 0f);
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(6.5f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
@@ -90,21 +90,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void AllIn_LocksParryAndBackstepAndDoublesWeaponHits()
+        public void AllIn_LocksParryAndBackstepWithoutScalingWeaponHits()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.AllIn, 0f, 0f);
             Assert.That(state.IsLocked(VerbLock.Parry), Is.True);
             Assert.That(state.IsLocked(VerbLock.Backstep), Is.True);
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
-        public void TheFrenzy_DoublesDamageAndIncoming()
+        public void TheFrenzy_RaisesIncomingWithoutScalingWeaponHits()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.TheFrenzy, 0f, 0f);
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(10f).Within(0.001f));
             Assert.That(state.MitigateIncoming(10f, false, null, new BoonActions()), Is.EqualTo(15f).Within(0.001f));
         }
 
@@ -132,12 +132,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void Overload_TriplesAbilityAndHalvesWeapon()
+        public void Overload_LeavesAbilityAndWeaponHitsUnscaled()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.Overload, 25f, 1.5f);
-            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, null, false, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, null, false, new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+        }
+
+        [Test]
+        public void Blindside_DoublesBehindAndHalvesTheRest()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.Blindside, 0f, 0f);
+            var behind = Hit(10f);
+            behind.IsBehind = true;
+            var front = Hit(10f);
+            Assert.That(state.ModifyWeaponHit(behind, new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(front, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
         }
 
         [Test]
