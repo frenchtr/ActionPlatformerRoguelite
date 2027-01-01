@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Pyromancer
   description: The ability deals half damage and burns the target for 5 damage per second for 4 seconds.
   icon: {fileID: 21300000, guid: acf289201fffe904686ec31f4e65a12d, type: 3}
-  effects: []
+  effects:
+  - {fileID: 2000000001}
   requiresMetaUnlock: 0
   rule: 13
   rulePrimary: 0
@@ -29,3 +30,21 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Pyromancer Ability Power
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyStatEffectTemplate
+  statTarget: 4
+  mode: 2
+  value: 0.5
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0

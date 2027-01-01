@@ -27,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 Id = BoonIds.Of(boon),
                 DisplayName = boon.DisplayName,
-                Description = boon.DescribeRank(rank),
+                Description = ConditionalBoonCardText.Describe(boon, rank, host),
                 Icon = boon.Icon,
                 Source = source,
                 ShowRarity = true,

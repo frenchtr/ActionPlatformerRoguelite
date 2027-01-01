@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
             {
                 Id = BoonIds.Of(boon),
                 DisplayName = boon != null ? boon.DisplayName : string.Empty,
-                Description = boon != null ? boon.DescribeRank(rank) : string.Empty,
+                Description = boon != null ? ConditionalBoonCardText.Describe(boon, rank, host) : string.Empty,
                 Icon = boon != null ? boon.Icon : null,
                 Source = source,
                 ShowRarity = boon != null,

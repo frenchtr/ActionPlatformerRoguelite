@@ -11,6 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics
         string Description { get; }
         Sprite Icon { get; }
 
+        BoonRuleId Rule { get; }
+
         void OnAcquired(IRunHost host);
     }
 }

@@ -8,10 +8,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         void Grant(BoonRuleId rule, float primary, float secondary);
 
-        void AddMagnitude(string key, float amount);
-
-        float Magnitude(string key);
-
         void Clear();
     }
 }

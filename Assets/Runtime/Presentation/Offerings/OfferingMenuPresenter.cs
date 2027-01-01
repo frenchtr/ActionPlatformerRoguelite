@@ -304,11 +304,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             return false;
         }
 
-        private static OfferingPresentation ToPresentation(OfferingChoice offering)
+        private OfferingPresentation ToPresentation(OfferingChoice offering)
         {
             var boon = offering != null && offering.IsBoon ? offering.Boon : null;
             var rank = offering != null ? offering.OfferRank : 0;
-            var view = BoonViews.ForChoice(offering);
+            var view = BoonViews.ForChoice(offering, this.host);
             return new OfferingPresentation
             {
                 Title = view.DisplayName,
