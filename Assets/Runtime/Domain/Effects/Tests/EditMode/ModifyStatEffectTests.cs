@@ -34,16 +34,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             SetField(modifyTemplate, "mode", ModifierStackingMode.Additive);
             SetField(modifyTemplate, "value", 2f);
 
-            var situation = new EffectSituation(bank, condition);
-            var first = modifyTemplate.Create(situation);
-            var second = modifyTemplate.Create(situation);
+            var payload = new EffectPayload(
+                bank,
+                EffectSource.FromCondition(condition),
+                go);
+            var first = modifyTemplate.Create(payload);
+            var second = modifyTemplate.Create(payload);
             Assert.AreNotSame(first, second);
             first.Invoke();
             Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
 
             var removeTemplate = ScriptableObject.CreateInstance<RemoveStatModifiersEffectTemplate>();
             SetField(removeTemplate, "statTarget", EffectStatTarget.MoveSpeed);
-            removeTemplate.Create(situation).Invoke();
+            removeTemplate.Create(payload).Invoke();
             Assert.AreEqual(8f, move.MoveSpeed.Value, 0.001f);
 
             Object.DestroyImmediate(modifyTemplate);
@@ -65,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var applyTemplate = ScriptableObject.CreateInstance<ApplyConditionEffectTemplate>();
             SetField(applyTemplate, "conditionTemplate", conditionTemplate);
 
-            applyTemplate.Create(new EffectSituation(bank, go)).Invoke();
+            applyTemplate.Create(new EffectPayload(bank, EffectSource.None, go)).Invoke();
 
             Assert.AreEqual(1, bank.CountByTemplateId("test-condition"));
 
