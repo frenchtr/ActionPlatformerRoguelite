@@ -166,7 +166,7 @@ The number of times a Boon has been taken during the run. Each Rank adds the Boo
 
 ## Condition
 
-An ongoing effect on an entity. A Condition can be Positive or Negative. It lasts for a duration or until removed. A Condition can Stack. Bleed, Rampage, and Invisibility are Conditions.
+An ongoing effect on an entity. A Condition can be Positive or Negative. It lasts for a duration or until removed. A Condition can Stack. Bleeding and Chilled are Conditions. Invisibility is a Condition.
 
 ## Stack
 
@@ -190,7 +190,7 @@ A rule that puts an Epic Boon the player passed twice into the Featured card of 
 
 ## Build Tag
 
-A tag on a Boon or Heal that marks its build direction, such as Bow or Dash.
+A tag on a Boon or Heal that marks its build direction, such as Bow or Dash. A Build Tag is not a Keyword.
 
 ## Draft Sympathy
 
@@ -235,3 +235,39 @@ The primary attack. A Loadout contains one Weapon.
 An active skill that the player triggers. A Loadout contains one Ability.
 
 *Retired: Signature Ability.*
+
+## Might
+
+A player stat. Might adds to Attack Power and Ability Power. Might starts at 0.
+
+## Attack Power
+
+The player damage stat for attacks. Attack Power takes its base from the equipped Weapon. Might adds to Attack Power.
+
+## Ability Power
+
+The player damage stat for Abilities. Ability Power takes its base from the character. Might adds to Ability Power. Every Ability uses Ability Power in some way.
+
+## Ability Radius
+
+A player stat that feeds an Ability's area. Ability Radius stays separate from Ability Power.
+
+## Keyword
+
+A tag on an effect that the player can scale, such as Bleed. A Keyword is not a Damage Type or a Build Tag.
+
+## Bleed
+
+The Keyword that Bleeding uses. Bleed is not a Damage Type. Bleeding is the Condition that uses Bleed.
+
+## Damage Type
+
+How damage is typed, such as Physical or Fire. A Damage Type is not a Keyword. The player can scale a Damage Type separately from a Keyword.
+
+## Magnitude
+
+The own value of a Condition or an Effect. Magnitude is not a player stat. Magnitude can grow or shrink while the Condition or Effect lasts.
+
+## Bleeding
+
+The Condition that uses the Bleed Keyword. Bleeding deals Physical damage.
