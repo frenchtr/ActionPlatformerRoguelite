@@ -40,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                     sympathy,
                     null,
                     3,
-                    new System.Random(seed));
+                    new System.Random(seed)).Choices;
                 Assert.That(Contains(dealt, mana), Is.True, "seed " + seed);
                 Assert.That(Contains(dealt, health), Is.False, "seed " + seed);
             }
@@ -76,13 +76,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                 null,
                 pity,
                 3,
-                new System.Random(2));
+                new System.Random(2)).Choices;
 
             Assert.That(Contains(dealt, passed), Is.True);
             Assert.That(Contains(dealt, other), Is.False);
             Object.DestroyImmediate(heal);
             Object.DestroyImmediate(otherHeal);
             Object.DestroyImmediate(player);
+        }
+
+        [Test]
+        public void Draw_ReportsPityChanges_WithoutMutatingPity()
+        {
+            var pity = new RecordingPity();
+            var epic = new RankedBoon("untagged-epic", BoonRarity.Epic, 1, BuildTag.Health);
+            var result = OfferingDeal.Draw(
+                new List<OfferingChoice> { OfferingChoice.FromBoon(epic, 1) },
+                OfferingEncounter.Horde,
+                null,
+                pity,
+                3,
+                new System.Random(1));
+
+            Assert.That(pity.OweCalls, Is.EqualTo(0));
+            Assert.That(pity.ClearCalls, Is.EqualTo(0));
+            Assert.That(result.PityChanges, Is.Not.Empty);
+            var featuredOwed = false;
+            for (var i = 0; i < result.PityChanges.Count; i++)
+            {
+                if (result.PityChanges[i].Slot == OfferingSlot.Featured && result.PityChanges[i].Owed)
+                {
+                    featuredOwed = true;
+                }
+            }
+
+            Assert.That(featuredOwed, Is.True);
         }
 
         private static bool Contains(IReadOnlyList<OfferingChoice> dealt, IBoon boon)
@@ -140,6 +168,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             public void Apply(IRunHost host)
             {
+            }
+        }
+
+        private sealed class RecordingPity : IOfferingPity
+        {
+            public int OweCalls { get; private set; }
+
+            public int ClearCalls { get; private set; }
+
+            public bool HasOwed(OfferingEncounter encounter, OfferingSlot slot)
+            {
+                return false;
+            }
+
+            public void Owe(OfferingEncounter encounter, OfferingSlot slot)
+            {
+                this.OweCalls++;
+            }
+
+            public void ClearOwed(OfferingEncounter encounter, OfferingSlot slot)
+            {
+                this.ClearCalls++;
+            }
+
+            public void NoteEpic(string boonId, bool taken)
+            {
+            }
+
+            public bool TryForcedEpic(out string boonId)
+            {
+                boonId = null;
+                return false;
             }
         }
 

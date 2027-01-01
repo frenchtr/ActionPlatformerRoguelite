@@ -1,17 +1,12 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Application.Boons.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
-using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -26,6 +21,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
         private readonly IOfferingPool pool;
         private readonly IRunHost host;
         private readonly IRewards rewards;
+        private readonly IOfferingsDraw draw;
         private readonly System.Random random;
         private readonly Action onCloseRequested;
         private readonly int rerollsPerOffering;
@@ -34,6 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
         private readonly List<OfferingChoice> rejected = new();
         private readonly List<int> remainingRerolls = new();
         private IOfferingPool activePool;
+        private OfferingDrawResult currentHand;
         private OfferingEncounter encounter = OfferingEncounter.Horde;
         private bool isOpen;
 
@@ -45,13 +42,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             System.Random random = null,
             Action onCloseRequested = null,
             int rerollsPerOffering = 0,
-            IRewards rewards = null)
+            IRewards rewards = null,
+            IOfferingsDraw draw = null)
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.signalBus = signalBus ?? throw new ArgumentNullException(nameof(signalBus));
             this.pool = pool ?? throw new ArgumentNullException(nameof(pool));
             this.host = host;
             this.rewards = rewards ?? throw new ArgumentNullException(nameof(rewards));
+            this.draw = draw ?? new OfferingsDrawService();
             this.random = random ?? new System.Random();
             this.onCloseRequested = onCloseRequested;
             this.rerollsPerOffering = rerollsPerOffering < 0 ? 0 : rerollsPerOffering;
@@ -142,7 +141,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             this.encounter = encounter;
 
             var drawPool = poolOverride ?? this.pool;
-            var drawn = this.DrawChoices(drawPool);
+            var result = this.draw.Draw(new OfferingDrawRequest
+            {
+                Pool = drawPool,
+                Host = this.host,
+                Encounter = this.encounter,
+                Count = ChoiceCount,
+                Random = this.random,
+            });
+            var drawn = result.Choices;
             if (drawn == null || drawn.Count == 0)
             {
                 var hostHint = this.host == null ? " (run host is null)" : string.Empty;
@@ -153,6 +160,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             }
 
             this.activePool = drawPool;
+            this.currentHand = result;
             this.currentChoices.Clear();
             this.rejected.Clear();
             this.remainingRerolls.Clear();
@@ -182,6 +190,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
 
             this.isOpen = false;
             this.activePool = null;
+            this.currentHand = null;
             this.currentChoices.Clear();
             this.rejected.Clear();
             this.remainingRerolls.Clear();
@@ -222,7 +231,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
                 }
             }
 
-            var drawn = this.activePool.Draw(1, this.host, this.random, exclude);
+            var result = this.draw.Draw(new OfferingDrawRequest
+            {
+                Pool = this.activePool,
+                Host = this.host,
+                Encounter = this.encounter,
+                Count = 1,
+                Exclude = exclude,
+                Random = this.random,
+            });
+            var drawn = result.Choices;
             if (drawn == null || drawn.Count == 0 || drawn[0] == null || ContainsAsset(exclude, drawn[0]))
             {
                 return;
@@ -235,59 +253,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             }
 
             this.currentChoices[index] = drawn[0];
+            this.ReplaceHandChoice(index, drawn[0], result.PityChanges);
             this.remainingRerolls[index]--;
             this.view.ReplaceCard(index, ToPresentation(drawn[0]), this.remainingRerolls[index] > 0);
         }
 
-        private IReadOnlyList<OfferingChoice> DrawChoices(IOfferingPool drawPool)
+        private void ReplaceHandChoice(
+            int index,
+            OfferingChoice replacement,
+            IReadOnlyList<OfferingPityChange> pityChanges)
         {
-            if (drawPool is CompositeOfferingPool composite && this.host != null)
+            var choices = new OfferingChoice[this.currentChoices.Count];
+            for (var i = 0; i < choices.Length; i++)
             {
-                this.host.TryGet<IDraftSympathy>(out var sympathy);
-                this.host.TryGet<IOfferingPity>(out var pity);
-                var stamped = this.StampRanks(composite.CollectCandidates(this.host));
-                return OfferingDeal.Draw(
-                    stamped,
-                    this.encounter,
-                    sympathy,
-                    pity,
-                    ChoiceCount,
-                    this.random);
+                choices[i] = this.currentChoices[i];
             }
 
-            return drawPool.Draw(ChoiceCount, this.host, this.random);
-        }
-
-        private List<OfferingChoice> StampRanks(List<OfferingChoice> candidates)
-        {
-            var stamped = new List<OfferingChoice>(candidates.Count);
-            for (var i = 0; i < candidates.Count; i++)
+            if (index >= 0 && index < choices.Length)
             {
-                var choice = candidates[i];
-                if (choice == null || !choice.IsBoon)
+                choices[index] = replacement;
+            }
+
+            var changes = this.currentHand != null ? this.currentHand.PityChanges : null;
+            if (pityChanges != null && pityChanges.Count > 0)
+            {
+                var merged = new List<OfferingPityChange>();
+                if (changes != null)
                 {
-                    stamped.Add(choice);
-                    continue;
+                    merged.AddRange(changes);
                 }
 
-                stamped.Add(OfferingChoice.FromBoon(choice.Boon, this.NextRank(choice.Boon)));
+                merged.AddRange(pityChanges);
+                changes = merged;
             }
 
-            return stamped;
-        }
-
-        private int NextRank(IBoon boon)
-        {
-            var count = BoonOfferRules.StackCount(this.host, boon);
-            if (count < 1
-                && boon is RelicDefinition relic
-                && this.host.TryGet<IRelicInventory>(out var inventory)
-                && inventory.Owns(relic))
-            {
-                count = 1;
-            }
-
-            return count + 1;
+            this.currentHand = new OfferingDrawResult(choices, changes);
         }
 
         private static bool ContainsAsset(IReadOnlyCollection<OfferingChoice> exclude, OfferingChoice choice)
@@ -332,7 +332,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             }
 
             var offering = this.currentChoices[index];
-            this.NoteEpicPasses(offering);
+            this.draw.RecordChoice(this.currentHand, offering, this.host);
             this.rewards.Grant(offering, this.host, RunChoiceSource.Offering, this.signalBus);
 
             this.signalBus.Publish(new OfferingResolvedSignal
@@ -341,25 +341,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             });
             this.CloseChoices();
             this.onCloseRequested?.Invoke();
-        }
-
-        private void NoteEpicPasses(OfferingChoice chosen)
-        {
-            if (this.host == null || !this.host.TryGet<IOfferingPity>(out var pity))
-            {
-                return;
-            }
-
-            for (var i = 0; i < this.currentChoices.Count; i++)
-            {
-                var choice = this.currentChoices[i];
-                if (choice == null || !choice.IsBoon || choice.Boon.Rarity != BoonRarity.Epic)
-                {
-                    continue;
-                }
-
-                pity.NoteEpic(BoonIds.Of(choice.Boon), ReferenceEquals(choice, chosen));
-            }
         }
     }
 }
