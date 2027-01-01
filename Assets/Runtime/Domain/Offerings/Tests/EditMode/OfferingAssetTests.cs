@@ -73,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void QuickenedFocus_ReducesCooldown()
         {
-            var offering = Load<AbilityCooldownBoon>("Quickcast.asset");
+            var offering = Load<BoonTemplate>("Quickcast.asset");
             Assert.That(offering.Effects.Count, Is.EqualTo(1));
             var cooldown = offering.Effects[0] as ReduceAbilityCooldownEffectTemplate;
             Assert.That(cooldown, Is.Not.Null);

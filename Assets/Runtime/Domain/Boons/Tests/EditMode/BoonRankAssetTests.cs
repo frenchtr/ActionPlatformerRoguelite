@@ -27,6 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             Check<AbilityCooldownBoon>(seen, unlistedRelic: false);
             Check<MaxHealthBoon>(seen, unlistedRelic: false);
             Check<EvolutionDefinition>(seen, unlistedRelic: false);
+            Check<BoonTemplate>(seen, unlistedRelic: false);
 
             foreach (var name in BoonRankCatalog.Names)
             {
@@ -43,6 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             AssertNameMatches<AbilityCooldownBoon>();
             AssertNameMatches<MaxHealthBoon>();
             AssertNameMatches<EvolutionDefinition>();
+            AssertNameMatches<BoonTemplate>();
         }
 
         [Test]
