@@ -298,6 +298,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void StageTwo_KillDuringCreditWindow_GrantsACharge()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(enemy.Health.IsDead, Is.False);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+            Assert.That(rig.Bank.CountByTemplateId(KillCreditIds.TemplateId), Is.EqualTo(1));
+
+            enemy.Health.TakeDamage(null, 100f, null);
+            rig.Ability.Tick(0.01f);
+
+            Assert.That(enemy.Health.IsDead, Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges));
+            Assert.That(rig.Bank.CountByTemplateId(KillCreditIds.TemplateId), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void StageTwo_KillAfterCreditWindow_DoesNotGrantACharge()
+        {
+            var rig = this.CreateRig(1);
+            rig.Delivery.ViewCamera = rig.Camera;
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(3f, 0f, 0f));
+            Physics.SyncTransforms();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+
+            rig.Ability.Tick(KillCreditWindow.DefaultDuration + 0.01f);
+            enemy.Health.TakeDamage(null, 100f, null);
+            rig.Ability.Tick(0.01f);
+
+            Assert.That(enemy.Health.IsDead, Is.True);
+            Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
+        }
+
+        [Test]
+        public void KillCreditAsset_IsHiddenAndShortLived()
+        {
+            var template = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(
+                "Assets/Runtime/Content/Conditions/Templates/Kill Credit.asset");
+            Assert.That(template, Is.Not.Null);
+            Assert.That(template.Id, Is.EqualTo(KillCreditIds.TemplateId));
+            Assert.That(template.DisplayName, Is.EqualTo("Kill Credit"));
+            Assert.That(template.Hidden, Is.True);
+            Assert.That(template.Duration, Is.EqualTo(KillCreditWindow.DefaultDuration).Within(0.001f));
+            Assert.That(template.PersistsUntilRemoved, Is.False);
+        }
+
+        [Test]
         public void StageTwo_StrikeKill_GrantsACharge()
         {
             var rig = this.CreateRig(1);
@@ -448,6 +503,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(entry.AbilityPrefab.GetComponent<ManaCost>().Amount, Is.EqualTo(ManaAmount).Within(0.001f));
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepStageCost>(), Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepDelivery>(), Is.Not.Null);
+            Assert.That(entry.AbilityPrefab.GetComponent<KillCreditWindow>(), Is.Not.Null);
+            Assert.That(
+                entry.AbilityPrefab.GetComponent<KillCreditWindow>().Template,
+                Is.Not.Null);
+            Assert.That(
+                entry.AbilityPrefab.GetComponent<KillCreditWindow>().Template.Hidden,
+                Is.True);
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepDelivery>(), Is.InstanceOf<IAbilityCondition>());
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepCamoVisual>(), Is.Not.Null);
             Assert.That(
@@ -577,6 +639,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             delivery.BehindOffset = BehinOffset;
             delivery.FallbackWeaponDamage = WeaponDamage;
             abilityGo.AddComponent<SignatureAbilityIdentity>().Assign(SignatureAbilityIds.Shadowstep);
+            abilityGo.AddComponent<KillCreditWindow>();
 
             owner.SetActive(true);
             ability.BindCaster(caster);
